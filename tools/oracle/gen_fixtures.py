@@ -25,7 +25,7 @@ import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING
 
 import mpmath
 import numpy as np
@@ -41,19 +41,7 @@ fm = importlib.import_module("formulas")
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Any, Callable as TypeCallable
-else:
-    TypeCallable = object
-
-
-NumberLike = object
-
-
-class ErfcArray(Protocol):
-    """Array interface needed to build a perturbed float model."""
-
-    def __call__(self, x: object) -> object:
-        """Evaluate complementary error function."""
+    from typing import Any
 
 VERSION = "1.1"
 ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
@@ -233,12 +221,17 @@ def perturbed_erfc_ar(typ: str, direction: float) -> fm.Ar:
     """Float model with erfc shifted two type ulps in one direction."""
     np_t = TYPES[typ][2]
     target = np_t(INF if direction > 0 else -INF)
+    return dataclasses.replace(TYPES[typ][0], erfc=perturbed_erfc(np_t, target))
 
-    def erfc(x: object, *, target: object = target) -> object:
+
+def perturbed_erfc(np_t: Callable, target: object) -> Callable:
+    """Return erfc that shifts result by two type ulps toward target."""
+    def erfc(x: object) -> object:
         value = np_t(math.erfc(float(x)))
         for _ in range(2):
             value = np.nextafter(value, target)
         return np_t(value)
+    return erfc
 
     return dataclasses.replace(TYPES[typ][0], erfc=erfc)
 
