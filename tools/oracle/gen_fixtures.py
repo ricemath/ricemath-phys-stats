@@ -227,16 +227,14 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
         np_t = TYPES[g.typ][2]
         target = np_t(INF if direction > 0 else -INF)
 
-        def erfc(x: Any, *, scalar_type: Any = np_t, destination: Any = target) -> Any:
-            value = scalar_type(math.erfc(float(x)))
+        def erfc(x: Any, _np_t=np_t, _target=target) -> Any:
+            value = _np_t(math.erfc(float(x)))
             for _ in range(2):
-                value = np.nextafter(value, destination)
-            return scalar_type(value)
+                value = np.nextafter(value, _target)
+            return _np_t(value)
 
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
-        perr, pmodel = guarded(
-            lambda ar=perturbed: call(ar, fn, model_args)
-        )
+        perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
         if perr is not None:
             raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
         models.append(pmodel)
