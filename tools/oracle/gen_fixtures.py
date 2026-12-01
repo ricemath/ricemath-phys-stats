@@ -221,14 +221,8 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
     """Return the larger float error across both perturbed erfc models."""
     models = []
     for direction in (-1.0, 1.0):
-        np_t = TYPES[g.typ][2]
-        target = np_t(INF if direction > 0 else -INF)
-
-        def erfc(x: Any, *, scalar_type=np_t, destination=target) -> Any:
-            value = scalar_type(math.erfc(float(x)))
-            for _ in range(2):
-                value = np.nextafter(value, destination)
-            return scalar_type(value)
+        def erfc(x: object, dir_value: float = direction) -> object:
+            return _perturbed_erfc(g.typ, dir_value, x)
 
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
         perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
@@ -236,6 +230,16 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
             raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
         models.append(pmodel)
     return models
+
+
+def _perturbed_erfc(typ: str, direction: float, x: object) -> object:
+    """Return math.erfc rounded and shifted two ulps toward the chosen infinity."""
+    np_t = TYPES[typ][2]
+    target = np_t(INF if direction > 0 else -INF)
+    value = np_t(math.erfc(float(x)))
+    for _ in range(2):
+        value = np.nextafter(value, target)
+    return np_t(value)
 
 
 def float_models(g: Gen, fn: str, model_args: list, label: str, model: list) -> list:
