@@ -90,12 +90,15 @@ fn discovery_rises_with_signal() {
     assert!(z05 < z1 && z1 < z2 && z2 < z4, "{z05} {z1} {z2} {z4}");
 }
 
-/// Route P: `s = 1e-12`, `b = 1` keeps `z = 1e-12` (within 4 eps relative).
+/// Route P: `s = 1e-12`, `b = 1` keeps the digits of `Z0` (leading term `1e-12`).
 #[test]
 fn tiny_signal_keeps_digits() {
     // The textbook form `(s + b) ln(1 + s / b) - s` gives 0 or noise here: `ln(1 + s / b)`
     // loses the `s^2` term that the significance is made of.
+    // `Z0 = (s / sqrt(b)) * (1 - s / (6 b) + ...)`, so the value is the leading term `1e-12`
+    // minus that next term (about 750 eps). The stable result matches the true significance
+    // within 4 eps relative.
     let z = asimov_discovery_z(1e-12_f64, 1.0).unwrap();
-    let want = 1e-12_f64;
+    let want = 9.999_999_999_998_334e-13_f64;
     assert!((z - want).abs() <= 4.0 * f64::EPSILON * want, "{z}");
 }
