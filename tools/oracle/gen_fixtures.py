@@ -38,7 +38,10 @@ fm = importlib.import_module("formulas")
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-VERSION = "1.0"
+VERSION = "1.1"
+# The asymptotic profile-likelihood functions whose deep-tail rows (value below DEEP_TAIL) get k x 4.
+ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
+DEEP_TAIL = 1e-290
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ["function", "case", "args", "index", "error", "o", "scale", "k", "x"]
@@ -398,7 +401,10 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
             continue
         e = float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
         g.worst[fn] = max(g.worst.get(fn, 0.0), e)
-        ks.append(pow2_at_least(4 * e))
+        # Deep tail of an asymptotic law (Q(sqrt q) below 1e-290, q about 1400): the float model
+        # is up to 1.42 times the bound (libm erfc one ulp off), so k is multiplied by 4.
+        deep = fn in ASYMPTOTIC_FNS and sc < DEEP_TAIL
+        ks.append(pow2_at_least(4 * e) * (4.0 if deep else 1.0))
         scales.append(sc)
     x = fm.x_values(fn, [float(v) for v in a])
     xs = None
