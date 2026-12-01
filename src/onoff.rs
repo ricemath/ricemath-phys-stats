@@ -76,9 +76,9 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
     let one_alpha = T::ONE + alpha;
     let e_on = (alpha * nn) / one_alpha;
     let e_off = nn / one_alpha;
-    let x_on = d / (alpha * nn);
-    let x_off = -d / nn;
-    let t = e_on * h(x_on) + e_off * h(x_off);
+    let rel_on = d / (alpha * nn);
+    let rel_off = -d / nn;
+    let t = e_on * h(rel_on) + e_off * h(rel_off);
     let z = finite((T::TWO * t).sqrt())?;
     if d < T::ZERO { Ok(-z) } else { Ok(z) }
 }
