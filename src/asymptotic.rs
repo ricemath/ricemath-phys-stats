@@ -109,14 +109,14 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
     check_nonneg("q", q)?;
     check_nonneg("q_asimov", q_asimov)?;
     let a = q.sqrt();
-    let clsb = sf(a);
-    let clb = normal_cdf(q_asimov.sqrt() - a)?;
-    if clb < T::MIN_POSITIVE {
+    let numerator = sf(a);
+    let denominator = normal_cdf(q_asimov.sqrt() - a)?;
+    if denominator < T::MIN_POSITIVE {
         return Err(no_value(
             "the CLs denominator is below the smallest normal value",
         ));
     }
-    let result = clsb / clb;
+    let result = numerator / denominator;
     if !result.is_finite() {
         return Err(no_value("the CLs ratio is not finite"));
     }
