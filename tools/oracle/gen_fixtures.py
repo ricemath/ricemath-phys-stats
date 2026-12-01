@@ -227,11 +227,11 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
         np_t = TYPES[g.typ][2]
         target = np_t(INF if direction > 0 else -INF)
 
-        def erfc(x: Any) -> Any:
-            value = np_t(math.erfc(float(x)))
+        def erfc(x: Any, *, scalar_type: Any = np_t, destination: Any = target) -> Any:
+            value = scalar_type(math.erfc(float(x)))
             for _ in range(2):
-                value = np.nextafter(value, target)
-            return np_t(value)
+                value = np.nextafter(value, destination)
+            return scalar_type(value)
 
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
         perr, pmodel = guarded(
@@ -245,9 +245,8 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
 
 def float_models(g: Gen, fn: str, model_args: list, label: str, model: list) -> list:
     """Select the float models used to measure the tolerance factor."""
-    del model
     if fn not in ASYMPTOTIC_FNS:
-        return [call(g.ar, fn, model_args)]
+        return [model]
     return asymptotic_models(g, fn, model_args, label)
 
 
