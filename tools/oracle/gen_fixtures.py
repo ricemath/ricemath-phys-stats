@@ -26,13 +26,13 @@ import platform
 import sys
 from typing import TYPE_CHECKING
 
-# The generator's scientific dependencies are installed only in the oracle environment.
-# pyright: reportMissingImports=false
-
 import mpmath
 import numpy as np
 import scipy
 from mpmath import mp, mpf
+
+# The generator's scientific dependencies are installed only in the oracle environment.
+# pyright: reportMissingImports=false
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -192,7 +192,7 @@ def text(v: float) -> str:
     return repr(float(v))
 
 
-def call(ar: fm.Ar, fn: str, args: list) -> list:
+def call(ar: object, fn: str, args: list) -> list:
     """The result vector of one function in one arithmetic."""
     f: Callable[..., Any] = getattr(fm, fn)
     with np.errstate(all="ignore"):
