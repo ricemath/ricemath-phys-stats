@@ -2,18 +2,6 @@
 //! and `CLs`, the `CLs` upper limit on the signal, and the expected limits (median and the
 //! one- and two-sigma bands).
 //!
-//! Status: planned. Row `CLS-METHOD` writes this module and its test file `tests/cls.rs`, and
-//! sets `status: implemented` in `spec/cls.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error>
-//! pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error>
-//! pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error>
-//! ```
-//!
 //! Inputs, checked first in this order (helpers of `crate::error`): `cls_values`:
 //! `check_count("n", ..)`, `check_nonneg("s", ..)`, `check_mean("b", ..)`, then
 //! `check_mean("s", s + b)`. `cls_upper_limit`: `check_count("n", ..)`, `check_mean("b", ..)`,
@@ -42,3 +30,134 @@
 //! Fixture rows: `tests/fixtures/cases.tsv` and `cases_f32.tsv`. `args` = `n, s, b`, `n, b, cl`
 //! or `b, cl` (counts with `c.count(i)`, the rest with `c.arg(i)`). Result vectors `[clsb, clb,
 //! cls]`, `[s_up]` and the five limits.
+
+use crate::error::{
+    Error, MAX_COUNT, check_count, check_level, check_mean, check_nonneg, check_positive, no_value,
+};
+use crate::float::Float;
+use crate::normal::normal_cdf;
+use crate::poisson::cdf;
+use crate::solve::root_decreasing;
+
+/// The values `[CLs+b, CLb, CLs]` for a Poisson count `n`, signal `s`, and background `b`:
+/// `CLs+b = P(N <= n; s + b)`, `CLb = P(N <= n; b)`, and `CLs = CLs+b / CLb`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`](crate::MAX_COUNT), `s` is not
+/// finite and nonnegative, or `b` or `s + b` is outside `[0, MAX_MEAN]`.
+/// [`Error::NoValue`] when `CLb` is below the type's smallest positive normal value.
+/// Inputs are checked in the order `n`, `s`, `b`, then `s + b` (named `"s"`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::cls::cls_values;
+/// assert_eq!(cls_values(0, 0.0_f64, 0.0), Ok([1.0, 1.0, 1.0]));
+/// ```
+pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
+    check_count("n", n)?;
+    check_nonneg("s", s)?;
+    check_mean("b", b)?;
+    check_mean("s", s + b)?;
+    let signal_background = cdf(n, s + b);
+    let background = background_cdf(n, b)?;
+    Ok([
+        signal_background,
+        background,
+        signal_background / background,
+    ])
+}
+
+/// The upper signal limit `s_up` at confidence level `cl`, solving
+/// `P(N <= n; s_up + b) / P(N <= n; b) = 1 - cl`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`](crate::MAX_COUNT), `b` is not
+/// finite or outside `[0, MAX_MEAN]`, or `cl` is not finite or outside `(0, 1)`.
+/// Inputs are checked in the order `n`, `b`, `cl`.
+/// [`Error::NoValue`] when the background CDF is below the type's smallest positive
+/// normal value, or the root search cannot find a finite upper end.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::cls::cls_upper_limit;
+/// let up = cls_upper_limit(0, 2.0_f64, 0.5).unwrap();
+/// assert!((up - libm::log(2.0)).abs() < 1e-14);
+/// ```
+pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
+    check_count("n", n)?;
+    check_mean("b", b)?;
+    check_level("cl", cl)?;
+    upper_at(n, b, T::ONE - cl)
+}
+
+/// Expected CLs signal limits at the background Poisson quantile counts for
+/// `Phi(-2), Phi(-1), 0.5, Phi(1), Phi(2)`, in that order.
+/// Each quantile count is the smallest `n` with `P(N <= n; b) >= q`; each limit solves
+/// `CLs(s_up) = 1 - cl`. Discrete counts can give equal neighboring limits.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `b` is not finite or outside `(0, MAX_MEAN]`, or `cl`
+/// is not finite or outside `(0, 1)`. The background is checked before the level.
+/// [`Error::NoValue`] when a quantile count exceeds [`MAX_COUNT`](crate::MAX_COUNT),
+/// the background CDF is below the type's smallest positive normal value, or the root
+/// search cannot find a finite upper end.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::cls::cls_expected_limits;
+/// let limits = cls_expected_limits(0.001_f64, 0.5).unwrap();
+/// for up in limits {
+///     assert!((up - libm::log(2.0)).abs() < 1e-14);
+/// }
+/// ```
+pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error> {
+    check_positive("b", b)?;
+    check_mean("b", b)?;
+    check_level("cl", cl)?;
+    let alpha = T::ONE - cl;
+    let quantiles = [
+        normal_cdf(-T::TWO)?,
+        normal_cdf(-T::ONE)?,
+        T::HALF,
+        normal_cdf(T::ONE)?,
+        normal_cdf(T::TWO)?,
+    ];
+    let mut limits = [T::ZERO; 5];
+    for (limit, q) in limits.iter_mut().zip(quantiles) {
+        let mut n = 0;
+        while cdf(n, b) < q {
+            if n >= MAX_COUNT {
+                return Err(no_value("the background quantile count exceeds MAX_COUNT"));
+            }
+            n += 1;
+        }
+        *limit = upper_at(n, b, alpha)?;
+    }
+    Ok(limits)
+}
+
+fn background_cdf<T: Float>(n: u32, b: T) -> Result<T, Error> {
+    let clb = cdf(n, b);
+    if clb < T::MIN_POSITIVE {
+        Err(no_value(
+            "the background CDF is below the smallest positive normal value",
+        ))
+    } else {
+        Ok(clb)
+    }
+}
+
+fn upper_at<T: Float>(n: u32, b: T, alpha: T) -> Result<T, Error> {
+    let clb = background_cdf(n, b)?;
+    root_decreasing(
+        |s| Ok(cdf(n, s + b) / clb - alpha),
+        T::ZERO,
+        T::from_u32(n) + T::ONE,
+    )
+}
