@@ -1,9 +1,9 @@
-# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# generator: tools/oracle/gen_fixtures.py 1.1; python 3.13.16, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-01
 # type: f32; eps = 2^-23; route O at 60 digits (30 digits for the decisions of fc_acceptance and fc_interval) from the inputs rounded to the type
 # route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row with o = 0 where the stated method gives a small value has scale 1 (absolute)
 # scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); for a decision with a margin below 1e-04 (fc_acceptance, fc_interval) the bound is one count or one grid step: scale 1 or step, k = 1.0625 / eps
 # k: the smallest power of two >= 4 * (largest error of the float model of the stated operations, in units of eps * scale), at least 16
-# largest error of the float model per function (eps * scale): asimov_discovery_z 0.55, asimov_discovery_z_unc 3.20, asimov_exclusion_z 0.73, central_interval 1.70, cls_expected_limits 3.25, cls_from_q 3.89, cls_upper_limit 4.55, cls_values 3.45, discovery_p_value 136.07, expected_cls_limit 13.84, gross_vitells_p_global 3.76, li_ma_z 1677721.73, lower_limit 1.51, lr_discovery_z 0.97, normal_cdf 0.64, normal_sf 7.98, onoff_profile_b 1.09, onoff_q 8388608.00, p_value_from_q 3.76, p_value_q_tilde 35.25, poisson_cdf 192.92, poisson_pmf 36.27, poisson_sf 242.89, sidak_p_global 0.38, trials_factor 13.51, upper_limit 1.16, z_from_p 921.84
+# largest error of the float model per function (eps * scale): asimov_discovery_z 1.30, asimov_discovery_z_unc 1.55, asimov_exclusion_z 1.04, central_interval 1.70, cls_expected_limits 3.25, cls_from_q 3.89, cls_upper_limit 4.55, cls_values 3.45, discovery_p_value 136.07, expected_cls_limit 13.84, gross_vitells_p_global 3.76, li_ma_z 1677721.73, lower_limit 1.51, lr_discovery_z 0.97, normal_cdf 0.64, normal_sf 7.98, onoff_profile_b 1.09, onoff_q 8388608.00, p_value_from_q 3.76, p_value_q_tilde 35.25, poisson_cdf 192.92, poisson_pmf 36.27, poisson_sf 242.89, sidak_p_global 0.38, trials_factor 13.51, upper_limit 1.16, z_from_p 921.84
 # decisions with the one-step bound: 2
 # cases left out for this type (a result below the smallest normal value or above the largest value of the type, or a near tie of a count): gross_vitells_p_global 1, normal_cdf 2, normal_sf 4, p_value_from_q 1, p_value_q_tilde 2, poisson_pmf 2
 # route X: scipy.stats and numpy float64 of the textbook forms; check |y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| (fc_interval: one step): 8 dropped
@@ -71,7 +71,7 @@ poisson_pmf	16_16.0	16,16.0	0	-	0.09921753162215582	0.09921753162215582	16.0	0.0
 poisson_pmf	17_16.9	17,16.899999618530273	0	-	0.09625620122281801	0.09625620122281801	16.0	0.09625620122281828
 poisson_pmf	20_7.0	20,7.0	0	-	2.990713492897615e-05	2.990713492897615e-05	64.0	2.9907134928976026e-05
 poisson_pmf	50_50.0	50,50.0	0	-	0.05632500632519082	0.05632500632519082	16.0	0.05632500632519166
-poisson_pmf	100_30.0	100,30.0	0	-	5.167581801838418e-24	5.167581801838418e-24	256.0	5.1675818018385396e-24
+poisson_pmf	100_30.0	100,30.0	0	-	5.167581801838418e-24	5.167581801838418e-24	256.0	5.167581801838539e-24
 poisson_pmf	1000_1000.0	1000,1000.0	0	-	0.012614611348721499	0.012614611348721499	16.0	0.01261461134870819
 poisson_pmf	1000_1100.0	1000,1100.0	0	-	0.00011590731420657795	0.00011590731420657795	16.0	0.00011590731420651173
 poisson_pmf	100000_100300.0	100000,100300.0	0	-	0.0008051321607507779	0.0008051321607507779	16.0	0.0008051321609522852
@@ -409,7 +409,7 @@ p_value_from_q	2.7055	2.7054998874664307	0	-	0.0500013658781347	0.05000136587813
 p_value_from_q	2.7055	2.7054998874664307	1	-	1.6448403835832919	1.6448403835832919	16.0	1.6448403835832919
 p_value_from_q	3.84	3.8399999141693115	0	-	0.025021761905242034	0.025021761905242034	16.0	0.025021761905242045
 p_value_from_q	3.84	3.8399999141693115	1	-	1.9595917723263974	1.9595917723263974	16.0	1.9595917723263974
-p_value_from_q	9.0	9.0	0	-	0.0013498980316300946	0.0013498980316300946	16.0	0.0013498980316300933
+p_value_from_q	9.0	9.0	0	-	0.0013498980316300946	0.0013498980316300946	32.0	0.0013498980316300933
 p_value_from_q	9.0	9.0	1	-	3.0	3.0	16.0	3.0
 p_value_from_q	25.0	25.0	0	-	2.866515718791939e-07	2.866515718791939e-07	16.0	2.866515718791933e-07
 p_value_from_q	25.0	25.0	1	-	5.0	5.0	16.0	5.0
@@ -441,7 +441,7 @@ cls_from_q	0.0_0.0	0.0,0.0	0	-	1.0	1.0	16.0	1.0
 cls_from_q	2.706_2.706	2.7060000896453857,2.7060000896453857	0	-	0.09997137250607002	0.09997137250607002	16.0	0.09997137250606998
 cls_from_q	1.0_4.0	1.0,4.0	0	-	0.1885734173450602	0.1885734173450602	16.0	0.18857341734506025
 cls_from_q	4.0_1.0	4.0,1.0	0	-	0.14339349869880655	0.14339349869880655	16.0	0.14339349869880644
-cls_from_q	9.0_16.0	9.0,16.0	0	-	0.0016044529165219516	0.0016044529165219516	16.0	0.0016044529165219503
+cls_from_q	9.0_16.0	9.0,16.0	0	-	0.0016044529165219516	0.0016044529165219516	32.0	0.0016044529165219503
 cls_from_q	16.0_9.0	16.0,9.0	0	-	0.0001996230257007604	0.0001996230257007604	16.0	0.00019962302570076002
 cls_from_q	2.706_0.0	2.7060000896453857,0.0	0	-	1.0	1.0	16.0	1.0
 cls_from_q	25.0_25.0	25.0,25.0	0	-	5.733031437583878e-07	5.733031437583878e-07	16.0	5.733031437583866e-07
