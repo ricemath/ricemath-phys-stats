@@ -182,7 +182,7 @@ DISCRETE = {"discovery_count", "fc_acceptance", "fc_interval"}
 def rnd(v: float, typ: str) -> float:
     """The value rounded to the type, as a Python float (inf when it overflows)."""
     with np.errstate(over="ignore"):
-        return float(TYPES[typ][2](v))
+        return TYPES[typ][2](v)
 
 
 def text(v: float) -> str:
