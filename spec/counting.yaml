@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: counting
+module: counting
+status: planned
+row: COUNTING-SIGNIFICANCE
+functions: [discovery_p_value, lr_discovery_z, discovery_count]
+signatures: |
+  pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error>
+  pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error>
+  pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error>
+summary: "the Poisson p-value and significance of an observed count over a known background, the likelihood-ratio significance, and the count needed for a discovery"
+fixture: cases.tsv discovery_p_value
+formula: "p = P(N >= n; b), Z = Phi^-1(1 - p); Z_LR = sign(n - b) sqrt(2 (n ln(n / b) - n + b)); n_disc = min n with P(N >= n; b) <= Q(z)"
+range_note: "n >= 1 (p-value), n <= 1e6; b finite, 0 < b <= 1e7; z finite > 0; NoValue when p underflows or the count passes 1e6"
+citations:
+  - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the regularized incomplete gamma function and the log form); bound k * eps * scale (0 for the count); the error rows"
+    test: tests/counting.rs
+  - route: X
+    what: "scipy.stats.poisson sf and isf, scipy.stats.norm.isf, numpy float64; the x column"
+    test: tests/counting.rs
+  - route: P
+    what: "Z rises with n; Z_LR = 0 at n = b; the count passes its own test and the count less 1 does not; f32 agrees with f64"
+    test: tests/counting.rs
+types: [f32, f64]

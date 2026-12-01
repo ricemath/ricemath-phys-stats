@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: asimov
+module: asimov
+status: planned
+row: ASIMOV-SIGNIFICANCE
+functions: [asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z]
+signatures: |
+  pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error>
+  pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error>
+  pub fn asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error>
+summary: "the median (Asimov) discovery significance of a signal over a known background, with a background uncertainty, and the median exclusion significance"
+fixture: cases.tsv asimov_discovery_z
+formula: "Z0 = sqrt(2 b h(s / b)), h(x) = (1 + x) ln(1 + x) - x; Z1 = sqrt(-2 b g(s / b)), g(x) = ln(1 + x) - x; with sigma_b the profile-likelihood form (module doc), stable for s << b"
+range_note: "s finite >= 0; b finite > 0; sigma_b finite >= 0; NoValue when s / b or the result overflows"
+citations:
+  - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Cowan, G. (2012), Discovery sensitivity for a counting experiment with background uncertainty (a note); not read in the seed session, the formula is derived from the likelihood of n ~ Pois(s + b), m ~ Pois(tau b)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the textbook log forms, and the likelihood of the on/off model at the Asimov data); bound k * eps * scale; the error rows"
+    test: tests/asimov.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column (dropped where the textbook form loses digits)"
+    test: tests/asimov.rs
+  - route: P
+    what: "Z0 rises with s; Z0 > Z1 > 0 for s > 0; for s << b both approach s / sqrt(b); sigma_b = 0 gives the plain value bit for bit; Z0 with sigma_b falls as sigma_b grows"
+    test: tests/asimov.rs
+types: [f32, f64]

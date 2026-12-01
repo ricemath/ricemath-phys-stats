@@ -1,0 +1,28 @@
+ricemath-phys-stats
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical relations.
+
+1. The formulas are the Poisson and normal distributions, the likelihood ratio of counting
+   experiments and its asymptotic laws, the Feldman-Cousins ordering rule, the CLs ratio, the
+   on/off likelihood and the up-crossing bound of the look-elsewhere effect, as the literature
+   gives them. No text source was read for the seed. The specs cite the papers that the plan
+   names (Feldman and Cousins 1998; Cowan, Cranmer, Gross and Vitells 2011) and others as not
+   read. No code of a statistics package was read or copied.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for route X values and the float model of the stated
+   operations. No code of it is in this repository.
+
+4. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only for route X values (scipy.stats, scipy.optimize.brentq). No code of it is in this
+   repository; its source was not read.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

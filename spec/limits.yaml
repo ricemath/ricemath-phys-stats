@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: limits
+module: limits
+status: implemented
+row: seed
+functions: [upper_limit, lower_limit, central_interval]
+signatures: |
+  pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
+  pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
+  pub fn central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error>
+summary: "classical (Neyman) upper and lower limits and the central (Garwood) interval for the mean of a Poisson count"
+fixture: cases.tsv upper_limit
+formula: "P(N <= n; mu_up) = 1 - cl; P(N >= n; mu_lo) = 1 - cl (0 for n = 0); central: (1 - cl) / 2 on each side; roots by the private bracketing solver"
+range_note: "n <= 1e6; cl finite in (0, 1)"
+citations:
+  - source: "Garwood, F. (1936), Fiducial limits for the Poisson distribution; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: Illinois iteration on the regularized incomplete gamma functions); bound k * eps * scale; the error rows"
+    test: tests/limits.rs
+  - route: X
+    what: "scipy.stats.chi2.ppf in float64 (mu_up = chi2_quantile(cl, 2 n + 2) / 2); the x column"
+    test: tests/limits.rs
+  - route: P
+    what: "the limits solve their equations to 1e-14, rise with n and with cl, and enclose n; n = 0 gives -ln(1 - cl)"
+    test: tests/limits.rs
+types: [f32, f64]

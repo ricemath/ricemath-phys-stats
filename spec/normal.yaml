@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal
+module: normal
+status: implemented
+row: seed
+functions: [normal_sf, normal_cdf, z_from_p]
+signatures: |
+  pub fn normal_sf<T: Float>(z: T) -> Result<T, Error>
+  pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error>
+  pub fn z_from_p<T: Float>(p: T) -> Result<T, Error>
+summary: "the standard normal tail Q(z) = 1 - Phi(z), Phi(z), and the one-sided significance Z of a p-value"
+fixture: cases.tsv normal_sf
+formula: "Q(z) = erfc(z / sqrt 2) / 2; Phi(z) = erfc(-z / sqrt 2) / 2; Z solves Q(Z) = p (Newton steps on ln Q from sqrt(-2 ln p))"
+range_note: "z not NaN (infinite z allowed); p finite, at least the smallest normal value, below 1"
+citations:
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the upper incomplete gamma function Gamma(1/2, z^2/2) / (2 sqrt pi), findroot for Z); bound k * eps * scale, k from the float model of the stated operations; the error rows"
+    test: tests/normal.rs
+  - route: X
+    what: "scipy.stats.norm sf, cdf and isf in float64; the x column"
+    test: tests/normal.rs
+  - route: P
+    what: "Q(z) + Q(-z) = 1; Phi(z) = Q(-z) bit for bit; z_from_p(Q(z)) = z; z_from_p(1 - p) = -z_from_p(p) bit for bit; the tail falls monotonically to z = 37.5"
+    test: tests/normal.rs
+types: [f32, f64]

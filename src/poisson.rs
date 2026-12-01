@@ -1,0 +1,259 @@
+//! Poisson probabilities with stable forms: the probability of `n` events, the distribution
+//! function `P(N <= n)` and the survival function `P(N >= n)` for the mean `mu`.
+//!
+//! Design point P6 (`PLAN.md`). The probability is the saddle-point form
+//! `p(n; mu) = exp(-(stirlerr(n) + bd0(n, mu))) / sqrt(2 pi n)`: the exponent has no
+//! cancellation, so the relative error stays near the rounding of one `exp` also for
+//! `n = 10^6` (the textbook form `exp(n ln mu - mu - ln n!)` loses about `|n ln mu| eps`).
+//! The sums run from their largest term into the tail, so each tail keeps its relative
+//! accuracy, and the other side is `1 - tail`.
+//!
+//! Method (the fixtures were measured with this operation order):
+//!
+//! 1. `stirlerr(n) = ln n! - (n + 1/2) ln n + n - ln sqrt(2 pi)`: for `n <= 15`
+//!    `((ln_gamma(x + 1) - (x + 0.5) ln x) + x) - 0.5 ln(TAU)`; for `n > 15` the Stirling
+//!    series `(S0 - (S1 - (S2 - (S3 - S4 / x2) / x2) / x2) / x2) / x`, `x2 = x * x`,
+//!    `S0 = 1/12`, `S1 = 1/360`, `S2 = 1/1260`, `S3 = 1/1680`, `S4 = 1/1188` (each `1 / T::from(k)`).
+//! 2. `bd0(x, mu) = x ln(x / mu) + mu - x`: when `|x - mu| < 0.1 (x + mu)`, with
+//!    `d = x - mu`, `v = d / (x + mu)`: `s = d * v`, `ej = 2 x v` (`(TWO * x) * v`),
+//!    `v2 = v * v`, then for `j = 1, 2, ...`: `ej = ej * v2`, `t = ej / (2 j + 1)`,
+//!    `s = s + t`, stop after the step where `|t| <= |s| eps` (at most 1000 steps); else
+//!    `(x * ln(x / mu) + mu) - x`.
+//! 3. `poisson_pmf`: `mu = 0` gives `1` for `n = 0` and `0` else; `n = 0` gives `exp(-mu)`;
+//!    else `exp(-(stirlerr(n) + bd0(x, mu))) / sqrt(TAU * x)` with `x = T::from_u32(n)`.
+//! 4. `lower(n, mu)` (sum of `p(k)` for `k = n, n - 1, ..., 0`): `t = p(n)`, `s = t`; for
+//!    `k = n` down to 1: `t = (t * k) / mu`, `s = s + t`, stop after the step where
+//!    `t <= s eps`. `upper(m, mu)` (sum for `k = m, m + 1, ...`): `t = p(m)`, `s = t`; for
+//!    `k = m + 1, m + 2, ...`: `t = (t * mu) / k`, `s = s + t`, stop after the step where
+//!    `t <= s eps`.
+//! 5. `poisson_cdf(n, mu)`: `mu = 0` gives 1; `x < mu` gives `lower(n, mu)`, else
+//!    `1 - upper(n + 1, mu)`. `poisson_sf(n, mu)`: `n = 0` gives 1; `mu = 0` gives 0;
+//!    `x > mu` gives `upper(n, mu)`, else `1 - lower(n - 1, mu)`.
+
+use crate::error::{Error, check_count, check_mean};
+use crate::float::Float;
+
+/// The Poisson probability `P(N = n) = mu^n exp(-mu) / n!` of `n` events for the mean `mu`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"mu"` not finite,
+/// below 0 or above [`MAX_MEAN`](crate::MAX_MEAN). A probability below the smallest value of
+/// the type is 0 (no error).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_pmf;
+/// assert_eq!(poisson_pmf(0, 0.0_f64), Ok(1.0));
+/// let p = poisson_pmf(3, 2.0_f64).unwrap(); // 8 exp(-2) / 6
+/// assert!((p - 0.180_447_044_315_483_6).abs() < 1e-16);
+/// ```
+pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
+    check_count("n", n)?;
+    check_mean("mu", mu)?;
+    Ok(pmf(n, mu))
+}
+
+/// The Poisson distribution function `P(N <= n)` for the mean `mu`.
+///
+/// # Errors
+///
+/// As [`poisson_pmf`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_cdf;
+/// let p = poisson_cdf(2, 3.0_f64).unwrap(); // 8.5 exp(-3)
+/// assert!((p - 0.423_190_081_126_843_5).abs() < 1e-15);
+/// ```
+pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
+    check_count("n", n)?;
+    check_mean("mu", mu)?;
+    Ok(cdf(n, mu))
+}
+
+/// The Poisson survival function `P(N >= n)` for the mean `mu` (note: `>=`, so it is the
+/// p-value of an observed count `n`).
+///
+/// # Errors
+///
+/// As [`poisson_pmf`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_sf;
+/// assert_eq!(poisson_sf(0, 5.0_f32), Ok(1.0));
+/// let p = poisson_sf(1, 1e-9_f64).unwrap(); // 1 - exp(-1e-9)
+/// assert!((p - 9.999_999_995e-10).abs() < 1e-23);
+/// ```
+pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
+    check_count("n", n)?;
+    check_mean("mu", mu)?;
+    Ok(sf(n, mu))
+}
+
+/// `P(N <= n)` without the input checks (crate-internal; `n <= MAX_COUNT`, `mu` checked).
+pub(crate) fn cdf<T: Float>(n: u32, mu: T) -> T {
+    if mu <= T::ZERO {
+        return T::ONE;
+    }
+    if T::from_u32(n) < mu {
+        lower(n, mu)
+    } else {
+        T::ONE - upper(n + 1, mu)
+    }
+}
+
+/// `P(N >= n)` without the input checks (crate-internal; `n <= MAX_COUNT`, `mu` checked).
+pub(crate) fn sf<T: Float>(n: u32, mu: T) -> T {
+    let Some(below) = n.checked_sub(1) else {
+        return T::ONE;
+    };
+    if mu <= T::ZERO {
+        return T::ZERO;
+    }
+    if T::from_u32(n) > mu {
+        upper(n, mu)
+    } else {
+        T::ONE - lower(below, mu)
+    }
+}
+
+/// `P(N = n)` without the input checks (crate-internal; `n <= MAX_COUNT + 1`, `mu` checked).
+pub(crate) fn pmf<T: Float>(n: u32, mu: T) -> T {
+    if mu <= T::ZERO {
+        return if n == 0 { T::ONE } else { T::ZERO };
+    }
+    if n == 0 {
+        return (-mu).exp();
+    }
+    let x = T::from_u32(n);
+    (-(stirlerr::<T>(n) + bd0(x, mu))).exp() / (T::TAU * x).sqrt()
+}
+
+/// `ln n! - (n + 1/2) ln n + n - ln sqrt(2 pi)` for `n >= 1`.
+fn stirlerr<T: Float>(n: u32) -> T {
+    let x = T::from_u32(n);
+    if n <= 15 {
+        let ls = T::HALF * T::TAU.ln();
+        return (((x + T::ONE).ln_gamma() - (x + T::HALF) * x.ln()) + x) - ls;
+    }
+    let s0 = T::ONE / T::from(12);
+    let s1 = T::ONE / T::from(360);
+    let s2 = T::ONE / T::from(1260);
+    let s3 = T::ONE / T::from(1680);
+    let s4 = T::ONE / T::from(1188);
+    let x2 = x * x;
+    (s0 - (s1 - (s2 - (s3 - s4 / x2) / x2) / x2) / x2) / x
+}
+
+/// `x ln(x / mu) + mu - x` for `x > 0`, `mu > 0`, without cancellation near `x = mu`.
+fn bd0<T: Float>(x: T, mu: T) -> T {
+    let d = x - mu;
+    let sum = x + mu;
+    if d.abs() < sum / T::from(10) {
+        let v = d / sum;
+        let mut s = d * v;
+        let mut ej = (T::TWO * x) * v;
+        let v2 = v * v;
+        for j in 1..=1000_u16 {
+            ej = ej * v2;
+            let t = ej / T::from(2 * j + 1);
+            s = s + t;
+            if t.abs() <= s.abs() * T::EPSILON {
+                break;
+            }
+        }
+        s
+    } else {
+        (x * (x / mu).ln() + mu) - x
+    }
+}
+
+/// The sum of `P(N = k)` for `k = n, n - 1, ..., 0`, from the largest term down (`n < mu`).
+fn lower<T: Float>(n: u32, mu: T) -> T {
+    let mut t = pmf(n, mu);
+    let mut s = t;
+    let mut k = n;
+    while k > 0 {
+        t = (t * T::from_u32(k)) / mu;
+        s = s + t;
+        if t <= s * T::EPSILON {
+            break;
+        }
+        k -= 1;
+    }
+    s
+}
+
+/// The sum of `P(N = k)` for `k = m, m + 1, ...`, from the largest term up (`m > mu`).
+fn upper<T: Float>(m: u32, mu: T) -> T {
+    let mut t = pmf(m, mu);
+    let mut s = t;
+    let mut k = m;
+    while k < u32::MAX {
+        k += 1;
+        t = (t * mu) / T::from_u32(k);
+        s = s + t;
+        if t <= s * T::EPSILON {
+            break;
+        }
+    }
+    s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{poisson_cdf, poisson_pmf, poisson_sf};
+    use crate::{Error, Float};
+
+    fn close<T: Float>(a: T, b: f64, rel: f64) -> bool {
+        Float::abs(a.to_f64() - b) <= rel * Float::abs(b)
+    }
+
+    #[test]
+    fn small_cases_by_hand() {
+        // P(N = k; 2) = 2^k exp(-2) / k!
+        let e2 = Float::exp(-2.0_f64);
+        let mut f = 1.0;
+        let mut cum = 0.0;
+        for k in 0_u32..30 {
+            if k > 0 {
+                f *= 2.0 / f64::from(k);
+            }
+            let p = f * e2;
+            cum += p;
+            assert!(close(poisson_pmf(k, 2.0_f64).unwrap(), p, 1e-13), "{k}");
+            assert!(close(poisson_cdf(k, 2.0_f64).unwrap(), cum, 1e-14), "{k}");
+            if k < 6 {
+                assert!(
+                    close(poisson_sf(k + 1, 2.0_f64).unwrap(), 1.0 - cum, 1e-13),
+                    "{k}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn edges_and_inputs() {
+        assert_eq!(poisson_pmf(3, 0.0_f64), Ok(0.0));
+        assert_eq!(poisson_cdf(0, 0.0_f32), Ok(1.0));
+        assert_eq!(poisson_sf(2, 0.0_f64), Ok(0.0));
+        assert_eq!(poisson_sf(0, 3.0_f64), Ok(1.0));
+        assert!(matches!(
+            poisson_pmf(1_000_001, 1.0_f64),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
+        assert!(matches!(
+            poisson_cdf(1, -1.0_f32),
+            Err(Error::InvalidInput { name: "mu", .. })
+        ));
+        assert!(matches!(
+            poisson_sf(1, f64::NAN),
+            Err(Error::InvalidInput { name: "mu", .. })
+        ));
+    }
+}
