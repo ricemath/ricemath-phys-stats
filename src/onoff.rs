@@ -2,19 +2,6 @@
 //! `n_off` counts, the background exposure ratio `alpha = 1 / tau`. The significance of
 //! Li and Ma, the profiled background, and the profile likelihood ratio of a signal `s`.
 //!
-//! Status: planned. Row `ON-OFF-PROFILE-LIKELIHOOD` writes this module and its test file
-//! `tests/onoff.rs`, and sets `status: implemented` in `spec/onoff.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error>
-//! pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
-//! pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
-//! ```
-//!
 //! Inputs, checked first in this order (helpers of `crate::error`): `check_count("n_on", ..)`,
 //! `check_count("n_off", ..)`, then `check_positive("alpha", ..)` or `check_positive("tau",
 //! ..)` and `check_nonneg("s", ..)`.
