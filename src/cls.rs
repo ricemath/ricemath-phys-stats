@@ -44,8 +44,8 @@ use crate::solve::root_decreasing;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`](crate::MAX_COUNT), `s` is not
-/// finite and nonnegative, or `b` or `s + b` is outside `[0, MAX_MEAN]`.
+/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`], `s` is nonfinite or negative,
+/// or `b` or `s + b` is nonfinite or outside `[0, MAX_MEAN]`.
 /// [`Error::NoValue`] when `CLb` is below the type's smallest positive normal value.
 /// Inputs are checked in the order `n`, `s`, `b`, then `s + b` (named `"s"`).
 ///
@@ -74,7 +74,7 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`](crate::MAX_COUNT), `b` is not
+/// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`], `b` is not
 /// finite or outside `[0, MAX_MEAN]`, or `cl` is not finite or outside `(0, 1)`.
 /// Inputs are checked in the order `n`, `b`, `cl`.
 /// [`Error::NoValue`] when the background CDF is below the type's smallest positive
@@ -103,7 +103,7 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] when `b` is not finite or outside `(0, MAX_MEAN]`, or `cl`
 /// is not finite or outside `(0, 1)`. The background is checked before the level.
-/// [`Error::NoValue`] when a quantile count exceeds [`MAX_COUNT`](crate::MAX_COUNT),
+/// [`Error::NoValue`] when a quantile count exceeds [`MAX_COUNT`],
 /// the background CDF is below the type's smallest positive normal value, or the root
 /// search cannot find a finite upper end.
 ///
