@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: asimov
 module: asimov
-status: planned
+status: implemented
 row: ASIMOV-SIGNIFICANCE
 functions: [asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z]
 signatures: |
