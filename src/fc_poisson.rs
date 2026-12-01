@@ -105,7 +105,7 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 /// highest rank, `floor(mu + b)` or the next count, and adds the neighboring count of higher
 /// rank until the probability of the interval is at least `cl`. A tie takes the lower count.
 ///
-/// `mu` and `b` are finite and at least 0, `mu + b` is at most [`MAX_MEAN`](crate::MAX_MEAN),
+/// `mu` and `b` are finite and at least 0, `mu + b` is at most [`MAX_MEAN`],
 /// and `cl` is finite and in `(0, 1)`.
 ///
 /// # Errors
@@ -135,9 +135,9 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 /// A grid value is inside when [`fc_acceptance`] of that value holds `n`. The result is the
 /// first and the last such value. The scan stops at `mu_max`.
 ///
-/// `n` is at most [`MAX_COUNT`](crate::MAX_COUNT). `b` is a Poisson mean. `cl` is finite and
+/// `n` is at most [`MAX_COUNT`]. `b` is a Poisson mean. `cl` is finite and
 /// in `(0, 1)`. `step` is finite and above 0. `mu_max` is finite and at least 0, and
-/// `mu_max / step` is at most [`MAX_COUNT`](crate::MAX_COUNT).
+/// `mu_max / step` is at most [`MAX_COUNT`].
 ///
 /// # Errors
 ///
