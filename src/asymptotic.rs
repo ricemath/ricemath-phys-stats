@@ -2,20 +2,6 @@
 //! Wilks and Wald): the p-value of `q0` or `q_mu`, of `q~_mu` with its boundary, the
 //! asymptotic `CLs` from `q_mu` and its Asimov value, and the expected `CLs` limit bands.
 //!
-//! Status: planned. Row `ASYMPTOTIC-PROFILE-LIKELIHOOD` writes this module and its test file
-//! `tests/asymptotic.rs`, and sets `status: implemented` in `spec/asymptotic.yaml`. Nothing
-//! else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error>
-//! pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error>
-//! pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error>
-//! pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error>
-//! ```
-//!
 //! Inputs, checked first in this order (helpers of `crate::error`): `q` with
 //! `check_nonneg("q", ..)`; `mu_over_sigma` with `check_positive("mu_over_sigma", ..)`;
 //! `q_asimov` with `check_nonneg("q_asimov", ..)`; `sigma` with `check_positive("sigma", ..)`,
@@ -44,3 +30,131 @@
 //!
 //! Fixture rows: `tests/fixtures/cases.tsv` and `cases_f32.tsv`, `args` = the inputs in the
 //! order of the signature (`c.arg(i)`); result vectors `[p, z]` or `[value]`.
+
+use crate::error::{Error, check_finite, check_level, check_nonneg, check_positive, no_value};
+use crate::float::Float;
+use crate::normal::{normal_cdf, sf, z_from_p};
+
+/// The half-chi-square p-value and significance `[p, z]` of `q0` or `q_mu`:
+/// `z = sqrt(q)` and `p = 1 - Phi(z)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`"q"`) when `q` is not finite or is negative.
+/// A tail that underflows gives a p-value of zero.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::asymptotic::p_value_from_q;
+/// let [p, z] = p_value_from_q(0.0_f64).unwrap();
+/// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
+/// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
+    check_nonneg("q", q)?;
+    let z = q.sqrt();
+    Ok([sf(z), z])
+}
+
+/// The boundary-adjusted p-value and significance `[p, z]` of `q~_mu`.
+/// With `m = mu_over_sigma`, `z = sqrt(q)` for `q <= m * m`, otherwise
+/// `z = (q + m * m) / (2 * m)`; `p = 1 - Phi(z)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"q"` is not finite or is negative, or `"mu_over_sigma"`
+/// is not finite or is not positive, checked in that order.
+/// [`Error::NoValue`] when the computed significance is not finite.
+/// A tail that underflows gives a p-value of zero.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::asymptotic::p_value_q_tilde;
+/// let [_, z] = p_value_q_tilde(3.0_f64, 1.0).unwrap();
+/// assert_eq!(z.to_bits(), 2.0_f64.to_bits());
+/// ```
+pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error> {
+    check_nonneg("q", q)?;
+    check_positive("mu_over_sigma", mu_over_sigma)?;
+    let r = mu_over_sigma * mu_over_sigma;
+    let z = if q <= r {
+        q.sqrt()
+    } else {
+        (q + r) / (T::TWO * mu_over_sigma)
+    };
+    if !z.is_finite() {
+        return Err(no_value("the boundary-adjusted significance is not finite"));
+    }
+    Ok([sf(z), z])
+}
+
+/// The asymptotic `CLs = (1 - Phi(sqrt(q))) / Phi(sqrt(q_asimov) - sqrt(q))`.
+/// Both statistics must be finite and nonnegative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"q"` or `"q_asimov"` is not finite or is negative,
+/// checked in that order. [`Error::NoValue`] when the denominator is below the
+/// smallest positive normal value of the type, or the ratio is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::asymptotic::cls_from_q;
+/// assert_eq!(cls_from_q(0.0_f64, 0.0).unwrap().to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
+    check_nonneg("q", q)?;
+    check_nonneg("q_asimov", q_asimov)?;
+    let a = q.sqrt();
+    let clsb = sf(a);
+    let clb = normal_cdf(q_asimov.sqrt() - a)?;
+    if clb < T::MIN_POSITIVE {
+        return Err(no_value(
+            "the CLs denominator is below the smallest normal value",
+        ));
+    }
+    let result = clsb / clb;
+    if !result.is_finite() {
+        return Err(no_value("the CLs ratio is not finite"));
+    }
+    Ok(result)
+}
+
+/// The expected `CLs` upper limit in the band `n_sigma`:
+/// `sigma * (Phi^-1(1 - (1 - cl) * Phi(n_sigma)) + n_sigma)`.
+/// `sigma` must be finite and positive, `cl` finite in `(0, 1)`, and `n_sigma` finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `"sigma"`, `"cl"`, or `"n_sigma"`, checked
+/// in that order. [`Error::NoValue`] when the intermediate p-value is below the
+/// smallest positive normal value or at least one, or the limit is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::asymptotic::expected_cls_limit;
+/// use ricemath_phys_stats::normal::z_from_p;
+/// let limit = expected_cls_limit(1.0_f64, 0.5, 0.0).unwrap();
+/// assert!((limit - z_from_p(0.25_f64).unwrap()).abs() <= 4.0 * f64::EPSILON);
+/// ```
+pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error> {
+    check_positive("sigma", sigma)?;
+    check_level("cl", cl)?;
+    check_finite("n_sigma", n_sigma)?;
+    let alpha = T::ONE - cl;
+    let p = alpha * normal_cdf(n_sigma)?;
+    if p < T::MIN_POSITIVE || p >= T::ONE {
+        return Err(no_value(
+            "the expected-limit p-value is outside the normal range",
+        ));
+    }
+    let result = sigma * (z_from_p(p)? + n_sigma);
+    if !result.is_finite() {
+        return Err(no_value("the expected limit is not finite"));
+    }
+    Ok(result)
+}

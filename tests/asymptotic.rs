@@ -11,16 +11,18 @@ use ricemath_phys_stats::{Error, Float};
 fn counts<T: Float>() -> [(usize, usize); 4] {
     let r = |r: common::Report| (r.rows, r.error_rows);
     [
-        r(common::replay::<T, _>("p_value_from_q", |c| Ok(p_value_from_q(c.arg(0))?.to_vec()))
-            .unwrap()),
+        r(
+            common::replay::<T, _>("p_value_from_q", |c| Ok(p_value_from_q(c.arg(0))?.to_vec()))
+                .unwrap(),
+        ),
         r(common::replay::<T, _>("p_value_q_tilde", |c| {
             Ok(p_value_q_tilde(c.arg(0), c.arg(1))?.to_vec())
         })
         .unwrap()),
-        r(common::replay::<T, _>("cls_from_q", |c| {
-            Ok(vec![cls_from_q(c.arg(0), c.arg(1))?])
-        })
-        .unwrap()),
+        r(
+            common::replay::<T, _>("cls_from_q", |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?]))
+                .unwrap(),
+        ),
         r(common::replay::<T, _>("expected_cls_limit", |c| {
             Ok(vec![expected_cls_limit(c.arg(0), c.arg(1), c.arg(2))?])
         })
@@ -139,10 +141,13 @@ fn errors<T: Float>() {
     ));
     assert!(matches!(
         expected_cls_limit(T::ONE, T::HALF, T::INFINITY),
-        Err(Error::InvalidInput { name: "n_sigma", .. })
+        Err(Error::InvalidInput {
+            name: "n_sigma",
+            ..
+        })
     ));
     assert!(matches!(
-        p_value_q_tilde(T::ONE, T::MIN_POSITIVE),
+        p_value_q_tilde(T::MAX, T::MIN_POSITIVE),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
