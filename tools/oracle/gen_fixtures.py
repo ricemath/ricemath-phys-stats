@@ -26,6 +26,9 @@ import platform
 import sys
 from typing import TYPE_CHECKING
 
+# The generator's scientific dependencies are installed only in the oracle environment.
+# pyright: reportMissingImports=false
+
 import mpmath
 import numpy as np
 import scipy
@@ -37,6 +40,7 @@ fm = importlib.import_module("formulas")
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
 VERSION = "1.1"
 # Deep-tail asymptotic rows use four times their modeled tolerance.
@@ -190,13 +194,13 @@ def text(v: float) -> str:
 
 def call(ar: fm.Ar, fn: str, args: list) -> list:
     """The result vector of one function in one arithmetic."""
-    f: Callable = getattr(fm, fn)
+    f: Callable[..., Any] = getattr(fm, fn)
     with np.errstate(all="ignore"):
         out = f(ar, *args)
     return list(out) if isinstance(out, list) else [out]
 
 
-def guarded(fn: Callable[[], object]) -> tuple[str | None, object]:
+def guarded(fn: Callable[[], Any]) -> tuple[str | None, Any]:
     """(error text or None, value)."""
     try:
         return None, fn()
