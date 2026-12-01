@@ -8,32 +8,85 @@ use ricemath_phys_stats::asymptotic::{
 use ricemath_phys_stats::normal::{normal_sf, z_from_p};
 use ricemath_phys_stats::{Error, Float};
 
-fn counts<T: Float>() -> [(usize, usize); 4] {
-    let r = |r: common::Report| (r.rows, r.error_rows);
-    [
-        r(
-            common::replay::<T, _>("p_value_from_q", |c| Ok(p_value_from_q(c.arg(0))?.to_vec()))
-                .unwrap(),
-        ),
-        r(common::replay::<T, _>("p_value_q_tilde", |c| {
-            Ok(p_value_q_tilde(c.arg(0), c.arg(1))?.to_vec())
-        })
-        .unwrap()),
-        r(
-            common::replay::<T, _>("cls_from_q", |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?]))
-                .unwrap(),
-        ),
-        r(common::replay::<T, _>("expected_cls_limit", |c| {
-            Ok(vec![expected_cls_limit(c.arg(0), c.arg(1), c.arg(2))?])
-        })
-        .unwrap()),
-    ]
+fn replay<T: Float>(
+    name: &str,
+    f: impl Fn(&common::Case) -> Result<Vec<T>, Error>,
+    expected: (usize, usize),
+) {
+    let r = common::replay::<T, _>(name, f).unwrap();
+    assert_eq!((r.rows, r.error_rows), expected);
 }
 
 #[test]
-fn replay_f64_and_f32() {
-    assert_eq!(counts::<f64>(), [(23, 3), (23, 3), (12, 3), (12, 3)]);
-    assert_eq!(counts::<f32>(), [(21, 3), (19, 3), (12, 3), (12, 3)]);
+fn replay_p_value_from_q_f64() {
+    replay::<f64>(
+        "p_value_from_q",
+        |c| Ok(p_value_from_q(c.arg(0))?.to_vec()),
+        (23, 3),
+    );
+}
+
+#[test]
+fn replay_p_value_from_q_f32() {
+    replay::<f32>(
+        "p_value_from_q",
+        |c| Ok(p_value_from_q(c.arg(0))?.to_vec()),
+        (21, 3),
+    );
+}
+
+#[test]
+fn replay_p_value_q_tilde_f64() {
+    replay::<f64>(
+        "p_value_q_tilde",
+        |c| Ok(p_value_q_tilde(c.arg(0), c.arg(1))?.to_vec()),
+        (23, 3),
+    );
+}
+
+#[test]
+fn replay_p_value_q_tilde_f32() {
+    replay::<f32>(
+        "p_value_q_tilde",
+        |c| Ok(p_value_q_tilde(c.arg(0), c.arg(1))?.to_vec()),
+        (19, 3),
+    );
+}
+
+#[test]
+fn replay_cls_from_q_f64() {
+    replay::<f64>(
+        "cls_from_q",
+        |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?]),
+        (12, 3),
+    );
+}
+
+#[test]
+fn replay_cls_from_q_f32() {
+    replay::<f32>(
+        "cls_from_q",
+        |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?]),
+        (12, 3),
+    );
+}
+
+#[test]
+fn replay_expected_cls_limit_f64() {
+    replay::<f64>(
+        "expected_cls_limit",
+        |c| Ok(vec![expected_cls_limit(c.arg(0), c.arg(1), c.arg(2))?]),
+        (12, 3),
+    );
+}
+
+#[test]
+fn replay_expected_cls_limit_f32() {
+    replay::<f32>(
+        "expected_cls_limit",
+        |c| Ok(vec![expected_cls_limit(c.arg(0), c.arg(1), c.arg(2))?]),
+        (12, 3),
+    );
 }
 
 fn same<T: Float>(a: T, b: T) {
