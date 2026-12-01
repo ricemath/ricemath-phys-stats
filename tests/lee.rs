@@ -61,11 +61,14 @@ fn trials_factor_rises() {
 }
 
 /// Route P: Sidak for a tiny p. The textbook form `1 - (1 - p)^N` gives a wrong value for
-/// `p = 1e-12` (`1 - p` loses the digits of `p`), so the result is compared with `N p`.
+/// `p = 1e-12` (`1 - p` loses the digits of `p`), so the result is compared with the expansion `N p (1 - (N - 1) p / 2)`
+/// (`1e-10` to 5e-11 relative; the exact value is not `1e-10`).
 #[test]
 fn sidak_small_p_and_limits() {
     let s = sidak_p_global(1e-12_f64, 100.0).unwrap();
-    assert!(((s - 1e-10) / 1e-10).abs() < 1e-14, "{s}");
+    let want = 1e-10 * (1.0 - 99.0 * 1e-12 / 2.0);
+    assert!(((s - want) / want).abs() < 1e-14, "{s}");
+    assert!(((s - 1e-10) / 1e-10).abs() < 1e-10, "{s}");
     let one = sidak_p_global(1.0_f64, 5.0).unwrap();
     assert_eq!(one.to_bits(), 1.0_f64.to_bits());
     let zero = sidak_p_global(0.0_f64, 5.0).unwrap();
