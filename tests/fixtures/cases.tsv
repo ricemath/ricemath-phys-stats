@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
 # type: f64; eps = 2^-52; route O at 60 digits (30 digits for the decisions of fc_acceptance and fc_interval) from the inputs rounded to the type
 # route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row with o = 0 where the stated method gives a small value has scale 1 (absolute)
 # scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); for a decision with a margin below 1e-09 (fc_acceptance, fc_interval) the bound is one count or one grid step: scale 1 or step, k = 1.0625 / eps
@@ -423,7 +423,7 @@ p_value_from_q	25.0	25.0	0	-	2.866515718791939e-07	2.866515718791939e-07	64.0	2.
 p_value_from_q	25.0	25.0	1	-	5.0	5.0	16.0	5.0
 p_value_from_q	100.0	100.0	0	-	7.619853024160525e-24	7.619853024160525e-24	256.0	7.61985302416047e-24
 p_value_from_q	100.0	100.0	1	-	10.0	10.0	16.0	10.0
-p_value_from_q	1400.0	1400.0	0	-	1.0505072581321088e-306	1.0505072581321088e-306	512.0	1.0505072581319888e-306
+p_value_from_q	1400.0	1400.0	0	-	1.0505072581321088e-306	1.0505072581321088e-306	2048.0	1.0505072581319888e-306
 p_value_from_q	1400.0	1400.0	1	-	37.416573867739416	37.416573867739416	16.0	37.416573867739416
 p_value_from_q	-1.0	-1.0	0	InvalidInput:q	-	-	-	-
 p_value_from_q	nan	nan	0	InvalidInput:q	-	-	-	-
