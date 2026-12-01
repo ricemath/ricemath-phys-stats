@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 VERSION = "1.1"
-# The asymptotic profile-likelihood functions whose deep-tail rows (value below DEEP_TAIL) get k x 4.
+# Deep-tail asymptotic rows use four times their modeled tolerance.
 ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
 DEEP_TAIL = 1e-290
 ROOT = HERE.parent.parent
