@@ -145,7 +145,7 @@ pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error> {
     let mut lo = 0_u32;
     while sf(hi, b) > p0 {
         lo = hi;
-        hi = 2 * hi;
+        hi *= 2;
         if hi > MAX_COUNT {
             return Err(no_value("the discovery count passes 1e6"));
         }
