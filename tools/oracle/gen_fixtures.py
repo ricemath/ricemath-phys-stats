@@ -233,8 +233,6 @@ def perturbed_erfc(np_t: Callable, target: object) -> Callable:
         return np_t(value)
     return erfc
 
-    return dataclasses.replace(TYPES[typ][0], erfc=erfc)
-
 
 def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
     """Return the larger float error across two perturbed erfc models."""
