@@ -218,8 +218,11 @@ def pow2_at_least(v: float) -> float:
 
 
 def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
-    """Return the larger float error across two perturbed erfc models."""
-    models = []
+    """Return base and both two-ulp perturbed erfc models."""
+    base_error, base_model = guarded(lambda: call(g.ar, fn, model_args))
+    if base_error is not None:
+        raise SystemExit(f"{g.typ} {fn} {label}: float model gives {base_error}")
+    models = [base_model]
     for direction in (-1.0, 1.0):
         np_t = TYPES[g.typ][2]
         target = np_t(INF if direction > 0 else -INF)
@@ -241,9 +244,10 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
 
 
 def float_models(g: Gen, fn: str, model_args: list, label: str, model: list) -> list:
-    """Select perturbed models for asymptotic functions, base model otherwise."""
+    """Select the float models used to measure the tolerance factor."""
+    del model
     if fn not in ASYMPTOTIC_FNS:
-        return [model]
+        return [call(g.ar, fn, model_args)]
     return asymptotic_models(g, fn, model_args, label)
 
 
