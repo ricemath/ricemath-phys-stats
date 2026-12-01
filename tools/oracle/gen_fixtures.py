@@ -31,14 +31,21 @@ import numpy as np
 import scipy
 from mpmath import mp, mpf
 
+# The generator's scientific dependencies are installed only in the oracle environment.
+# pyright: reportMissingImports=false
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 fm = importlib.import_module("formulas")
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
-VERSION = "1.0"
+VERSION = "1.1"
+# Deep-tail asymptotic rows use four times their modeled tolerance.
+ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
+DEEP_TAIL = 1e-290
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ["function", "case", "args", "index", "error", "o", "scale", "k", "x"]
@@ -185,15 +192,15 @@ def text(v: float) -> str:
     return repr(float(v))
 
 
-def call(ar: fm.Ar, fn: str, args: list) -> list:
+def call(ar: object, fn: str, args: list) -> list:
     """The result vector of one function in one arithmetic."""
-    f: Callable = getattr(fm, fn)
+    f: Callable[..., Any] = getattr(fm, fn)
     with np.errstate(all="ignore"):
         out = f(ar, *args)
     return list(out) if isinstance(out, list) else [out]
 
 
-def guarded(fn: Callable[[], object]) -> tuple[str | None, object]:
+def guarded(fn: Callable[[], Any]) -> tuple[str | None, Any]:
     """(error text or None, value)."""
     try:
         return None, fn()
@@ -398,7 +405,10 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
             continue
         e = float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
         g.worst[fn] = max(g.worst.get(fn, 0.0), e)
-        ks.append(pow2_at_least(4 * e))
+        # Deep tail of an asymptotic law (Q(sqrt q) below 1e-290, q about 1400): the float model
+        # is up to 1.42 times the bound (libm erfc one ulp off), so k is multiplied by 4.
+        deep = fn in ASYMPTOTIC_FNS and sc < DEEP_TAIL
+        ks.append(pow2_at_least(4 * e) * (4.0 if deep else 1.0))
         scales.append(sc)
     x = fm.x_values(fn, [float(v) for v in a])
     xs = None
