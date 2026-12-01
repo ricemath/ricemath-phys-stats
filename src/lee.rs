@@ -2,18 +2,6 @@
 //! up-crossing bound of Gross and Vitells, its trials factor, and the global p-value of `N`
 //! independent trials (Sidak).
 //!
-//! Status: planned. Row `LOOK-ELSEWHERE` writes this module and its test file `tests/lee.rs`,
-//! and sets `status: implemented` in `spec/lee.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
-//! pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
-//! pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error>
-//! ```
-//!
 //! Inputs, checked first in this order (helpers of `crate::error`): `check_nonneg("q", ..)`,
 //! `check_nonneg("n_ref", ..)`, `check_nonneg("q_ref", ..)`. `sidak_p_global`: `p_local`
 //! finite and in `[0, 1]` (`crate::error::invalid("p_local", ..)`), `trials` finite and at
