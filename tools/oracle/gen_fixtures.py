@@ -25,7 +25,7 @@ import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, cast
 
 import mpmath
 import numpy as np
@@ -41,7 +41,19 @@ fm = importlib.import_module("formulas")
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Any
+    from typing import Any, Callable as TypeCallable
+else:
+    TypeCallable = object
+
+
+NumberLike = object
+
+
+class ErfcArray(Protocol):
+    """Array interface needed to build a perturbed float model."""
+
+    def __call__(self, x: object) -> object:
+        """Evaluate complementary error function."""
 
 VERSION = "1.1"
 ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
@@ -222,13 +234,27 @@ def perturbed_erfc_ar(typ: str, direction: float) -> fm.Ar:
     np_t = TYPES[typ][2]
     target = np_t(INF if direction > 0 else -INF)
 
-    def erfc(x: object) -> object:
+    def erfc(x: object, *, target: object = target) -> object:
         value = np_t(math.erfc(float(x)))
         for _ in range(2):
             value = np.nextafter(value, target)
         return np_t(value)
 
     return dataclasses.replace(TYPES[typ][0], erfc=erfc)
+
+
+def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
+    """Return the larger float error across two perturbed erfc models."""
+    models = []
+    for direction in (-1.0, 1.0):
+        perturbed = perturbed_erfc_ar(g.typ, direction)
+        perr, pmodel = guarded(
+            lambda ar=perturbed: call(ar, fn, model_args)
+        )
+        if perr is not None:
+            raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
+        models.append(pmodel)
+    return models
 
 
 class Gen:
@@ -392,16 +418,7 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     if merr is not None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
-    if fn in ASYMPTOTIC_FNS:
-        models = []
-        for direction in (-1.0, 1.0):
-            perturbed = perturbed_erfc_ar(g.typ, direction)
-            perr, pmodel = guarded(lambda: call(perturbed, fn, model_args))
-            if perr is not None:
-                raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
-            models.append(pmodel)
-    else:
-        models = [model]
+    models = asymptotic_models(g, fn, model_args, label) if fn in ASYMPTOTIC_FNS else [model]
     s = s_route(fn, a, o)
     if s is not None:
         for ov, sv in zip(o, s, strict=True):
