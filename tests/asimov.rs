@@ -2,21 +2,21 @@
 
 mod common;
 
-use ricemath_phys_stats::asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 use ricemath_phys_stats::Float;
+use ricemath_phys_stats::asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 
 fn counts<T: Float>() -> [(usize, usize); 3] {
     let r = |report: common::Report| (report.rows, report.error_rows);
     [
-        r(common::replay("asimov_discovery_z", |c| {
+        r(common::replay::<T, _>("asimov_discovery_z", |c| {
             Ok(vec![asimov_discovery_z(c.arg(0), c.arg(1))?])
         })
         .unwrap()),
-        r(common::replay("asimov_discovery_z_unc", |c| {
+        r(common::replay::<T, _>("asimov_discovery_z_unc", |c| {
             Ok(vec![asimov_discovery_z_unc(c.arg(0), c.arg(1), c.arg(2))?])
         })
         .unwrap()),
-        r(common::replay("asimov_exclusion_z", |c| {
+        r(common::replay::<T, _>("asimov_exclusion_z", |c| {
             Ok(vec![asimov_exclusion_z(c.arg(0), c.arg(1))?])
         })
         .unwrap()),
@@ -49,7 +49,13 @@ fn discovery_above_exclusion() {
 /// Route P: `sigma_b = 0` is the plain discovery significance, bit for bit.
 #[test]
 fn zero_uncertainty_matches_bits() {
-    for (s, b) in [(0.0_f64, 1.0), (1e-8, 100.0), (1.0, 1.0), (5.0, 10.0), (10.0, 3.0)] {
+    for (s, b) in [
+        (0.0_f64, 1.0),
+        (1e-8, 100.0),
+        (1.0, 1.0),
+        (5.0, 10.0),
+        (10.0, 3.0),
+    ] {
         let plain = asimov_discovery_z(s, b).unwrap();
         let unc = asimov_discovery_z_unc(s, b, 0.0).unwrap();
         assert_eq!(unc.to_bits(), plain.to_bits(), "{s} {b}");
