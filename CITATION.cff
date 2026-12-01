@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-phys-stats"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Statistics of counting experiments in physics for f32 and f64: stable Poisson probabilities, Gaussian tails, Asimov significances, classical and CLs limits, Feldman-Cousins intervals, on/off profile likelihoods, asymptotic p-values and the look-elsewhere effect."

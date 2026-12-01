@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fc_poisson
+module: fc_poisson
+status: planned
+row: FELDMAN-COUSINS-POISSON
+functions: [fc_acceptance, fc_interval]
+signatures: |
+  pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error>
+  pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error>
+summary: "the Feldman-Cousins acceptance interval of counts for a signal mean with background, and the confidence interval of the signal mean on a grid"
+fixture: cases.tsv fc_acceptance
+formula: "rank n by R(n) = P(n; mu + b) / P(n; max(n, b)) and add counts from the maximum until their probability is >= cl; the interval of mu is the grid values k step whose acceptance holds n"
+range_note: "mu, b finite, >= 0, mu + b <= 1e7; cl finite in (0, 1); step finite > 0; mu_max finite >= 0, mu_max / step <= 1e6; NoValue when the upper end is not below mu_max"
+citations:
+  - source: "Feldman, G. J. and Cousins, R. D. (1998), Unified approach to the classical statistical analysis of small signals; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 30 digits of the stated growth (route S: a full sort of R over all counts at the grid values next to each end); exact bound, or one count or one grid step where a decision is closer than the margin of the fixture header; the error rows"
+    test: tests/fc_poisson.rs
+  - route: X
+    what: "numpy float64 with scipy.stats.poisson and a full sort of R at every grid value; the x column"
+    test: tests/fc_poisson.rs
+  - route: P
+    what: "the acceptance holds the mode, its probability is >= cl and less one end it is < cl; the interval holds n - b when that is >= 0; lo = 0 for small n; the upper end rises with n and falls with b"
+    test: tests/fc_poisson.rs
+types: [f32, f64]

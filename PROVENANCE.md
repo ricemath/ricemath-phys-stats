@@ -1,0 +1,36 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| numpy | 2.5.5 | BSD-3-Clause | documentation | the float model of the stated operations (float32 and float64 scalars) and route X arrays |
+| scipy (`scipy.stats`, `scipy.optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values; source not read |
+| Feldman, G. J. and Cousins, R. D. (1998), Unified approach to the classical statistical analysis of small signals | as published | paper (cite, no text copied) | text | the ordering rule of `fc_poisson`; not read for the seed (`read: none`) |
+| Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics | as published | paper (cite, no text copied) | text | the asymptotic laws and the Asimov data of `asymptotic` and `asimov`; not read (`read: none`) |
+| Read, A. L. (2002), Presentation of search results: the CLs technique | as published | paper | text | `cls`; not read (`read: none`) |
+| Li, T.-P. and Ma, Y.-Q. (1983), Analysis methods for results in gamma-ray astronomy | as published | paper | text | `onoff`; not read (`read: none`) |
+| Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics | as published | paper | text | `lee`; not read (`read: none`) |
+| Loader, C. (2000), Fast and accurate computation of binomial probabilities | as published | report | text | the saddle-point form of `poisson`; not read (`read: none`) |
+| Garwood, F. (1936), Fiducial limits for the Poisson distribution | as published | paper | text | `limits`; not read (`read: none`) |
+
+The oracle packages live in a separate Python environment (owner approval 2026-11-30). The seed session
+CALLED mpmath, numpy and scipy for values only; it did not READ their source to write the Rust code. The
+Rust code is written new from the mathematical relations: the Poisson probability in its saddle-point
+form (the Stirling series of `ln n!` with the coefficients `B_2k / (2k (2k - 1))` and the series of
+`ln((1 + v) / (1 - v))`), the complementary error function of libm for the normal tails, Newton steps on
+`ln Q`, the likelihood ratio of a Poisson count and of the on/off model (its score equation is a
+quadratic), the half-chi-square laws, the ordering rule of Feldman and Cousins, the ratio `CLs+b / CLb`
+and the up-crossing bound. No upstream code is ported.
+
+The plan row (STAT-4) names pyhf as the package this crate complements. pyhf and its code were not read
+or used; there is no comparison with pyhf, ROOT or another statistics package in the validation routes of
+the seed. scipy is an independent library for the distributions only (route X).
+
+Do not read (owner rule, see `AGENTS.md`): ROOT and RooFit/RooStats code, Numerical Recipes (any edition,
+also its code), GSL, the R `stats` sources and any other GPL or LGPL code. Their existence may be named;
+their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of a statistics package while writing this repository. Nothing was downloaded.

@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lee
+module: lee
+status: planned
+row: LOOK-ELSEWHERE
+functions: [gross_vitells_p_global, trials_factor, sidak_p_global]
+signatures: |
+  pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
+  pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
+  pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error>
+summary: "the look-elsewhere effect: the global p-value by the up-crossing bound of Gross and Vitells, its trials factor, and the Sidak global p-value of independent trials"
+fixture: cases.tsv gross_vitells_p_global
+formula: "p_global = Q(sqrt q) + n_ref exp(-(q - q_ref) / 2); trials factor = p_global / Q(sqrt q); Sidak: -expm1(N ln(1 - p))"
+range_note: "q, n_ref, q_ref finite >= 0; p_local finite in [0, 1]; trials finite >= 1"
+citations:
+  - source: "Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the incomplete gamma form of the local p-value; 1 - (1 - p)^N at 120 digits); bound k * eps * scale; the error rows"
+    test: tests/lee.rs
+  - route: X
+    what: "scipy.stats.chi2.sf / 2 and numpy float64 of the textbook forms; the x column (dropped where the textbook form loses digits)"
+    test: tests/lee.rs
+  - route: P
+    what: "the global p-value is at least the local one; the trials factor is 1 for n_ref = 0; Sidak is about N p for small p and 1 for p = 1"
+    test: tests/lee.rs
+types: [f32, f64]

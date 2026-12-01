@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: onoff
+module: onoff
+status: planned
+row: ON-OFF-PROFILE-LIKELIHOOD
+functions: [li_ma_z, onoff_profile_b, onoff_q]
+signatures: |
+  pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error>
+  pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
+  pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
+summary: "the on/off problem: the Li-Ma significance, the profiled background at a signal s, and the profile likelihood ratio q(s)"
+fixture: cases.tsv li_ma_z
+formula: "Z = sign(n_on - alpha n_off) sqrt(2 (e_on h(x_on) + e_off h(x_off))); b(s) = the positive root of (1 + tau) b^2 + ((1 + tau) s - N) b - n_off s = 0 (stable branches); q(s) = 2 sum e h(n / e - 1)"
+range_note: "n_on, n_off <= 1e6; alpha, tau finite > 0; s finite >= 0"
+citations:
+  - source: "Li, T.-P. and Ma, Y.-Q. (1983), Analysis methods for results in gamma-ray astronomy; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the textbook log form of Li-Ma; the root of the score equation and the direct log-likelihood difference); bound k * eps * scale; the error rows"
+    test: tests/onoff.rs
+  - route: X
+    what: "the textbook Li-Ma form (float64 through mpmath) for li_ma_z; the x column"
+    test: tests/onoff.rs
+  - route: P
+    what: "li_ma_z equals the signed root of onoff_q at s = 0 with tau = 1 / alpha; q(s) = 0 at s = n_on - n_off / tau; b(s) solves the score equation; Z changes sign with n_on - alpha n_off"
+    test: tests/onoff.rs
+types: [f32, f64]

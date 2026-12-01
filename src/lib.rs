@@ -1,0 +1,67 @@
+//! Statistics of counting experiments in physics, for `f32` and `f64`.
+//!
+//! Poisson probabilities with stable forms and Gaussian tails (the seed); Asimov
+//! significances with and without a background uncertainty; the p-value and the
+//! significance of an observed count over a known background; classical Poisson limits;
+//! the `CLs` method; Feldman-Cousins intervals for a Poisson count with background; the
+//! profile likelihood of the on/off problem (Li-Ma); the asymptotic p-values of
+//! profile-likelihood test statistics; and the look-elsewhere effect (Gross-Vitells, Sidak).
+//! Every function returns a value or an [`Error`]. The functions are generic over the sealed
+//! trait [`Float`]; counts are `u32` up to [`MAX_COUNT`].
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`normal`], [`poisson`] and [`limits`] are written. Each other module holds the
+//! description of the functions that a row writes; functions are called by their module path,
+//! for example `ricemath_phys_stats::poisson::poisson_sf`.
+//!
+//! Conventions: a p-value `p` and a significance `Z` are linked one-sided,
+//! `p = 1 - Phi(Z)`; a confidence level `cl` is a number in `(0, 1)`, for example `0.9`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_phys_stats::{poisson_sf, z_from_p};
+//! // 10 events seen over a known background of 3.2: the p-value and its significance.
+//! let p = poisson_sf(10, 3.2_f64).unwrap();
+//! let z = z_from_p(p).unwrap();
+//! assert!((p - 1.762e-3).abs() < 1e-6);
+//! assert!((z - 2.918).abs() < 1e-3);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod float;
+mod solve;
+
+pub mod asimov;
+pub mod asymptotic;
+pub mod cls;
+pub mod counting;
+pub mod fc_poisson;
+pub mod lee;
+pub mod limits;
+pub mod normal;
+pub mod onoff;
+pub mod poisson;
+
+pub use error::{Error, MAX_COUNT, MAX_MEAN};
+pub use float::Float;
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use limits::{central_interval, lower_limit, upper_limit};
+pub use normal::{normal_cdf, normal_sf, z_from_p};
+pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}

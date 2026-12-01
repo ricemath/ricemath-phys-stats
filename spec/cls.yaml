@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cls
+module: cls
+status: planned
+row: CLS-METHOD
+functions: [cls_values, cls_upper_limit, cls_expected_limits]
+signatures: |
+  pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error>
+  pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error>
+  pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error>
+summary: "the CLs method for a Poisson count with background: CLs+b, CLb, CLs, the CLs upper limit and the expected limits (median and the 1 and 2 sigma bands)"
+fixture: cases.tsv cls_values
+formula: "CLs = P(N <= n; s + b) / P(N <= n; b); s_up solves CLs(s_up) = 1 - cl; expected limits at the counts of the quantiles Phi(-2), Phi(-1), 0.5, Phi(1), Phi(2) of Pois(b)"
+range_note: "n <= 1e6; s finite >= 0; b finite, 0 <= b <= 1e7 (b > 0 for the expected limits); cl finite in (0, 1)"
+citations:
+  - source: "Read, A. L. (2002), Presentation of search results: the CLs technique; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the Bayesian upper limit with a flat prior on s >= 0 by the incomplete gamma functions, which equals the CLs limit of a count); bound k * eps * scale; the error rows"
+    test: tests/cls.rs
+  - route: X
+    what: "scipy.stats.poisson.cdf and scipy.optimize.brentq in float64; the x column"
+    test: tests/cls.rs
+  - route: P
+    what: "CLs(0) = 1; CLs falls with s; for n = 0 the limit is -ln(1 - cl) for every b; the expected limits rise from -2 to +2 sigma"
+    test: tests/cls.rs
+types: [f32, f64]

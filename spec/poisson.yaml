@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: poisson
+module: poisson
+status: implemented
+row: seed
+functions: [poisson_pmf, poisson_cdf, poisson_sf]
+signatures: |
+  pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+  pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+  pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+summary: "the Poisson probability P(N = n), the distribution function P(N <= n) and the survival function P(N >= n) with stable forms"
+fixture: cases.tsv poisson_pmf
+formula: "p(n) = exp(-(stirlerr(n) + bd0(n, mu))) / sqrt(2 pi n); sums from the largest term into the tail; the other side as 1 - tail (operation order in the module doc)"
+range_note: "n <= 1e6; mu finite, 0 <= mu <= 1e7; results below the smallest value of the type are 0"
+citations:
+  - source: "Loader, C. (2000), Fast and accurate computation of binomial probabilities (the saddle-point form of the Poisson probability); not read in the seed session, the form is written from the Stirling series and the Taylor series of ln((1 + v) / (1 - v))"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations with the exact ln n! (route S: exp(n ln mu - mu - ln n!) and the regularized incomplete gamma functions Q(n + 1, mu), P(n, mu)); bound k * eps * scale; the error rows"
+    test: tests/poisson.rs
+  - route: X
+    what: "scipy.stats.poisson pmf, cdf and sf in float64; the x column"
+    test: tests/poisson.rs
+  - route: P
+    what: "P(N <= n) + P(N >= n + 1) = 1; P(N <= n) = P(N <= n - 1) + p(n); p(n + 1) = p(n) mu / (n + 1) across the branch at n = 15; the saddle-point form keeps its digits at n = mu = 1e6 in f32, the textbook form fails the rows (tests/replay_guard.rs)"
+    test: tests/poisson.rs
+types: [f32, f64]

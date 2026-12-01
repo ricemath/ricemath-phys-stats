@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: asymptotic
+module: asymptotic
+status: planned
+row: ASYMPTOTIC-PROFILE-LIKELIHOOD
+functions: [p_value_from_q, p_value_q_tilde, cls_from_q, expected_cls_limit]
+signatures: |
+  pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error>
+  pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error>
+  pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error>
+  pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error>
+summary: "asymptotic p-values of profile-likelihood test statistics q0, q_mu and q~_mu, the asymptotic CLs, and the expected CLs limit bands"
+fixture: cases.tsv p_value_from_q
+formula: "p = 1 - Phi(sqrt q); q~: p = 1 - Phi((q + mu^2/sigma^2) / (2 mu / sigma)) above mu^2/sigma^2; CLs = (1 - Phi(sqrt q)) / Phi(sqrt qA - sqrt q); mu_up = sigma (Phi^-1(1 - alpha Phi(N)) + N)"
+range_note: "q, q_asimov finite >= 0; mu_over_sigma, sigma finite > 0; cl finite in (0, 1); n_sigma finite; NoValue when a denominator is below the smallest normal value"
+citations:
+  - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations (route S: the incomplete gamma function, quadrature of the density of q~, and a root of the asymptotic CLs at mu_hat = N sigma for the bands); bound k * eps * scale; the error rows"
+    test: tests/asymptotic.rs
+  - route: X
+    what: "scipy.stats.norm in float64; the x column"
+    test: tests/asymptotic.rs
+  - route: P
+    what: "p(q) falls with q; q~ and q give the same p below the boundary; CLs is at most 1 and rises with q_asimov; the median expected limit is sigma Phi^-1(1 - alpha / 2)"
+    test: tests/asymptotic.rs
+types: [f32, f64]

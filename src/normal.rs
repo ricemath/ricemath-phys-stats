@@ -1,0 +1,153 @@
+//! Gaussian tails: the standard normal survival function and distribution function, and the
+//! one-sided significance `Z` of a p-value.
+//!
+//! Design point P5 (`PLAN.md`). The conventions of particle physics: a p-value `p` and a
+//! significance `Z` are linked by `p = 1 - Phi(Z)` (one-sided), so `Z = 5` is `p = 2.87e-7`.
+//!
+//! Method (the fixtures were measured with this operation order):
+//!
+//! 1. `normal_sf(z) = 0.5 * erfc(z * FRAC_1_SQRT_2)` and `normal_cdf(z) = 0.5 * erfc(-z *
+//!    FRAC_1_SQRT_2)`, with `erfc` of libm (no cancellation in either tail).
+//! 2. `z_from_p(p)`: when `p > 0.5`, `r = 1 - p` (exact) and the result is negated; else
+//!    `r = p`. `r >= 0.5` (that is `p = 0.5`) gives 0. With `lr = ln r`, start at `z = sqrt(-2 lr)` (a bound from above, because
+//!    `Q(z) <= exp(-z^2 / 2)`), and take Newton steps on `ln Q(z) - lr`:
+//!    `q = normal_sf(z)`, `phi = exp(-((z * z) * 0.5)) * c` with `c = 1 / sqrt(TAU)`,
+//!    `z_new = z + ((ln q - lr) * q) / phi`. `ln Q` is concave, so the steps fall monotonically
+//!    to the root. Stop when `z_new` is not below `z` (or after 100 steps) and keep `z`.
+
+use crate::error::{Error, check_positive, invalid};
+use crate::float::Float;
+
+/// The standard normal survival function `Q(z) = 1 - Phi(z) = erfc(z / sqrt 2) / 2`: the
+/// one-sided p-value of the significance `z`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`"z"`) when `z` is `NaN`. An infinite `z` gives 0 or 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::normal::normal_sf;
+/// assert_eq!(normal_sf(0.0_f64), Ok(0.5));
+/// let p = normal_sf(5.0_f64).unwrap();
+/// assert!((p - 2.866_515_718_791_939e-7).abs() < 1e-21);
+/// ```
+pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
+    if z.is_nan() {
+        return Err(invalid("z", "must not be NaN"));
+    }
+    Ok(sf(z))
+}
+
+/// The standard normal distribution function `Phi(z) = erfc(-z / sqrt 2) / 2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`"z"`) when `z` is `NaN`. An infinite `z` gives 0 or 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::normal::normal_cdf;
+/// assert_eq!(normal_cdf(0.0_f32), Ok(0.5));
+/// let p = normal_cdf(-1.0_f64).unwrap();
+/// assert!((p - 0.158_655_253_931_457_05).abs() < 1e-16);
+/// ```
+pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
+    if z.is_nan() {
+        return Err(invalid("z", "must not be NaN"));
+    }
+    Ok(T::HALF * (-z * T::FRAC_1_SQRT_2).erfc())
+}
+
+/// The one-sided significance `Z` of the p-value `p`: the solution of `Q(Z) = p`, that is
+/// `Z = Phi^-1(1 - p)`. A p-value above 0.5 gives a negative `Z`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`"p"`) when `p` is not finite, below the smallest positive
+/// normal value of the type, or not below 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_phys_stats::normal::z_from_p;
+/// assert_eq!(z_from_p(0.5_f64), Ok(0.0));
+/// let z = z_from_p(2.866_515_718_791_939e-7_f64).unwrap();
+/// assert!((z - 5.0).abs() < 1e-13);
+/// ```
+pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
+    check_positive("p", p)?;
+    if p < T::MIN_POSITIVE || p >= T::ONE {
+        return Err(invalid(
+            "p",
+            "must be at least the smallest normal value and below 1",
+        ));
+    }
+    let (r, negate) = if p > T::HALF {
+        (T::ONE - p, true)
+    } else {
+        (p, false)
+    };
+    if r >= T::HALF {
+        return Ok(T::ZERO);
+    }
+    let lr = r.ln();
+    let c = T::ONE / T::TAU.sqrt();
+    let mut z = (-(T::TWO * lr)).sqrt();
+    for _ in 0..100 {
+        let q = sf(z);
+        let phi = (-((z * z) * T::HALF)).exp() * c;
+        let z_new = z + ((q.ln() - lr) * q) / phi;
+        if z_new < z {
+            z = z_new;
+        } else {
+            break;
+        }
+    }
+    Ok(if negate { -z } else { z })
+}
+
+/// `Q(z)` without the input check (crate-internal).
+pub(crate) fn sf<T: Float>(z: T) -> T {
+    T::HALF * (z * T::FRAC_1_SQRT_2).erfc()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{normal_cdf, normal_sf, z_from_p};
+    use crate::{Error, Float};
+
+    fn close<T: Float>(a: T, b: T, rel: f64) -> bool {
+        Float::abs(a.to_f64() - b.to_f64()) <= rel * Float::abs(b.to_f64())
+    }
+
+    #[test]
+    fn symmetry_and_round_trip() {
+        for z in [-1.5_f64, -0.25, 0.0, 0.25, 1.5, 6.0, 30.0] {
+            let p = normal_sf(z).unwrap();
+            let c = normal_cdf(-z).unwrap();
+            assert_eq!(p.to_bits(), c.to_bits());
+            assert!(close(z_from_p(p).unwrap(), z, 1e-13));
+        }
+        let p = normal_sf(3.0_f32).unwrap();
+        assert!(close(z_from_p(p).unwrap(), 3.0, 1e-5));
+    }
+
+    #[test]
+    fn input_rules() {
+        assert!(matches!(
+            normal_sf(f64::NAN),
+            Err(Error::InvalidInput { name: "z", .. })
+        ));
+        assert_eq!(normal_sf(f64::INFINITY), Ok(0.0));
+        assert_eq!(normal_cdf(f32::INFINITY), Ok(1.0));
+        for bad in [0.0_f64, 1.0, 1e-310, -0.5, f64::NAN] {
+            assert!(matches!(
+                z_from_p(bad),
+                Err(Error::InvalidInput { name: "p", .. })
+            ));
+        }
+    }
+}
