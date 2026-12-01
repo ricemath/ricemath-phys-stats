@@ -17,7 +17,11 @@ fn z_case<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 }
 
 fn n_case<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(common::counts(&[discovery_count(c.arg(0), c.arg(1))?]))
+    // `discovery_count` returns a count, so the float type is not fixed by the result vector.
+    Ok(common::counts(&[discovery_count(
+        c.arg::<T>(0),
+        c.arg::<T>(1),
+    )?]))
 }
 
 fn counts<T: Float>() -> [(usize, usize); 3] {
