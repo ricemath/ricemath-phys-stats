@@ -40,12 +40,12 @@ use crate::poisson::sf;
 /// The Poisson p-value and significance of `n` events over a known background `b`:
 /// `p = P(N >= n; b)` and `Z = Phi^-1(1 - p)`.
 ///
-/// `n` is at least 1 and at most [`MAX_COUNT`](crate::MAX_COUNT). `b` is finite, above 0 and
+/// `n` is at least 1 and at most [`MAX_COUNT`]. `b` is finite, above 0 and
 /// at most [`MAX_MEAN`](crate::MAX_MEAN).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` below 1 or above [`MAX_COUNT`](crate::MAX_COUNT); `"b"` not
+/// [`Error::InvalidInput`]: `"n"` below 1 or above [`MAX_COUNT`]; `"b"` not
 /// finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when `p`
 /// is below the smallest positive normal value of the type or not below 1.
 ///
@@ -77,12 +77,12 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 /// The likelihood-ratio significance of `n` events over a known background `b`:
 /// `sign(n - b) * sqrt(2 (n ln(n / b) - n + b))`, and `-sqrt(2 b)` when `n` is 0.
 ///
-/// `n` is at most [`MAX_COUNT`](crate::MAX_COUNT). `b` is finite, above 0 and at most
+/// `n` is at most [`MAX_COUNT`]. `b` is finite, above 0 and at most
 /// [`MAX_MEAN`](crate::MAX_MEAN).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"b"` not finite,
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`]; `"b"` not finite,
 /// not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when the excess
 /// ratio or the significance is not finite.
 ///
@@ -126,7 +126,7 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`]: `"b"` not finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN);
 /// `"z"` not finite or not above 0. [`Error::NoValue`] when the count would pass
-/// [`MAX_COUNT`](crate::MAX_COUNT).
+/// [`MAX_COUNT`].
 ///
 /// # Example
 ///
