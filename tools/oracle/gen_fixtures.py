@@ -248,6 +248,13 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
     return models
 
 
+def float_models(g: Gen, fn: str, model_args: list, label: str, model: list) -> list:
+    """Select perturbed models for asymptotic functions, base model otherwise."""
+    if fn not in ASYMPTOTIC_FNS:
+        return [model]
+    return asymptotic_models(g, fn, model_args, label)
+
+
 class Gen:
     """Rows of one type."""
 
@@ -409,7 +416,7 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     if merr is not None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
-    models = asymptotic_models(g, fn, model_args, label) if fn in ASYMPTOTIC_FNS else [model]
+    models = float_models(g, fn, model_args, label, model)
     s = s_route(fn, a, o)
     if s is not None:
         for ov, sv in zip(o, s, strict=True):
