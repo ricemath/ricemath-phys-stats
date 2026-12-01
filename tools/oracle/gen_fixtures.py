@@ -41,7 +41,7 @@ fm = importlib.import_module("formulas")
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Any
+    from typing import Any, SupportsFloat
 
 VERSION = "1.1"
 ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
@@ -222,7 +222,7 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
     models = []
     for direction in (-1.0, 1.0):
         def erfc(x: object, dir_value: float = direction) -> object:
-            return _perturbed_erfc(g.typ, dir_value, x)
+            return _perturbed_erfc(g.typ, dir_value, float(x))
 
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
         perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
