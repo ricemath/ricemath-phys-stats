@@ -38,8 +38,8 @@
 //! header).
 
 use crate::error::{
-    check_count, check_level, check_mean, check_nonneg, check_positive, invalid, no_value, Error,
-    MAX_COUNT, MAX_MEAN,
+    Error, MAX_COUNT, MAX_MEAN, check_count, check_level, check_mean, check_nonneg, check_positive,
+    invalid, no_value,
 };
 use crate::float::Float;
 use crate::poisson::pmf;
@@ -56,11 +56,7 @@ fn count_floor<T: Float>(mean: T) -> u32 {
             hi = mid;
         }
     }
-    if T::from_u32(hi) <= mean {
-        hi
-    } else {
-        lo
-    }
+    if T::from_u32(hi) <= mean { hi } else { lo }
 }
 
 /// `R(k) = P(k; mean) / P(k; max(k, b))`.
