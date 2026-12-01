@@ -392,14 +392,16 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     if merr is not None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
-    models = [model]
     if fn in ASYMPTOTIC_FNS:
+        models = []
         for direction in (-1.0, 1.0):
             perturbed = perturbed_erfc_ar(g.typ, direction)
             perr, pmodel = guarded(lambda: call(perturbed, fn, model_args))
             if perr is not None:
                 raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
             models.append(pmodel)
+    else:
+        models = [model]
     s = s_route(fn, a, o)
     if s is not None:
         for ov, sv in zip(o, s, strict=True):
@@ -413,6 +415,7 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     ks, scales = [], []
     for i, ov in enumerate(o):
         candidate_values = [candidate[i] for candidate in models]
+        base_value = model[i]
         sc = abs(float(ov))
         if sc == 0:
             # o = 0: an absolute bound (scale 1) when the stated method gives a small value.
@@ -421,13 +424,15 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
                 ks.append(16.0)
                 scales.append(0.0)
             else:
-                g.worst[fn] = max(g.worst.get(fn, 0.0), e)
+                base_e = abs(float(base_value)) / g.eps
+                g.worst[fn] = max(g.worst.get(fn, 0.0), base_e)
                 ks.append(pow2_at_least(4 * e))
                 scales.append(1.0)
             continue
         e = max(float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
                 for mv in candidate_values)
-        g.worst[fn] = max(g.worst.get(fn, 0.0), e)
+        base_e = float(abs(mpf(float(base_value)) - ov) / (mpf(g.eps) * abs(ov)))
+        g.worst[fn] = max(g.worst.get(fn, 0.0), base_e)
         ks.append(pow2_at_least(4 * e))
         scales.append(sc)
     x = fm.x_values(fn, [float(v) for v in a])
