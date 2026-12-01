@@ -3,9 +3,9 @@
 
 mod common;
 
+use ricemath_phys_stats::Error;
 use ricemath_phys_stats::fc_poisson::{fc_acceptance, fc_interval};
 use ricemath_phys_stats::poisson::poisson_pmf;
-use ricemath_phys_stats::Error;
 
 fn replay_counts<T>() -> [(usize, usize); 2]
 where
@@ -15,7 +15,7 @@ where
     [
         rows(
             common::replay::<T, _>("fc_acceptance", |c| {
-                Ok(common::counts(&fc_acceptance(
+                Ok(common::counts(&fc_acceptance::<T>(
                     c.arg(0),
                     c.arg(1),
                     c.arg(2),
@@ -104,9 +104,7 @@ fn interval_of_zero_falls_with_background() {
     let mut previous = f64::MAX;
     for b in [0.0_f64, 1.0, 3.0] {
         let [low, up] = fc_interval(0, b, 0.9, 0.01, 10.005).unwrap();
-        if b == 0.0 || b == 3.0 {
-            assert_eq!(low.to_bits(), 0, "{b}");
-        }
+        assert_eq!(low.to_bits(), 0, "{b}");
         assert!(up < previous, "{b} {up}");
         previous = up;
     }
