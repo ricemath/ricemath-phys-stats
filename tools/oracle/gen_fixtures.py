@@ -18,6 +18,7 @@ result `y` passes route O when `|y - o| <= k eps scale` (`eps` of the type of th
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import importlib
 import math
@@ -43,9 +44,7 @@ if TYPE_CHECKING:
     from typing import Any
 
 VERSION = "1.1"
-# Deep-tail asymptotic rows use four times their modeled tolerance.
 ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
-DEEP_TAIL = 1e-290
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ["function", "case", "args", "index", "error", "o", "scale", "k", "x"]
@@ -218,6 +217,20 @@ def pow2_at_least(v: float) -> float:
     return k
 
 
+def perturbed_erfc_ar(typ: str, direction: float) -> fm.Ar:
+    """Float model with erfc shifted two type ulps in one direction."""
+    np_t = TYPES[typ][2]
+    target = np_t(INF if direction > 0 else -INF)
+
+    def erfc(x: object) -> object:
+        value = np_t(math.erfc(float(x)))
+        for _ in range(2):
+            value = np.nextafter(value, target)
+        return np_t(value)
+
+    return dataclasses.replace(TYPES[typ][0], erfc=erfc)
+
+
 class Gen:
     """Rows of one type."""
 
@@ -379,6 +392,14 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     if merr is not None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
+    models = [model]
+    if fn in ASYMPTOTIC_FNS:
+        for direction in (-1.0, 1.0):
+            perturbed = perturbed_erfc_ar(g.typ, direction)
+            perr, pmodel = guarded(lambda: call(perturbed, fn, model_args))
+            if perr is not None:
+                raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
+            models.append(pmodel)
     s = s_route(fn, a, o)
     if s is not None:
         for ov, sv in zip(o, s, strict=True):
@@ -390,11 +411,12 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
             if ov != 0:
                 g.s_max = max(g.s_max, d / abs(ov))
     ks, scales = [], []
-    for ov, mv in zip(o, model, strict=True):
+    for i, ov in enumerate(o):
+        candidate_values = [candidate[i] for candidate in models]
         sc = abs(float(ov))
         if sc == 0:
             # o = 0: an absolute bound (scale 1) when the stated method gives a small value.
-            e = abs(float(mv)) / g.eps
+            e = max(abs(float(mv)) for mv in candidate_values) / g.eps
             if e == 0:
                 ks.append(16.0)
                 scales.append(0.0)
@@ -403,12 +425,10 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
                 ks.append(pow2_at_least(4 * e))
                 scales.append(1.0)
             continue
-        e = float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
+        e = max(float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
+                for mv in candidate_values)
         g.worst[fn] = max(g.worst.get(fn, 0.0), e)
-        # Deep tail of an asymptotic law (Q(sqrt q) below 1e-290, q about 1400): the float model
-        # is up to 1.42 times the bound (libm erfc one ulp off), so k is multiplied by 4.
-        deep = fn in ASYMPTOTIC_FNS and sc < DEEP_TAIL
-        ks.append(pow2_at_least(4 * e) * (4.0 if deep else 1.0))
+        ks.append(pow2_at_least(4 * e))
         scales.append(sc)
     x = fm.x_values(fn, [float(v) for v in a])
     xs = None
