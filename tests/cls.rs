@@ -36,7 +36,7 @@ fn signal_properties<T: Float>() {
         for b in [T::ZERO, T::ONE, T::from(10)] {
             let [_, _, mut last] = cls_values(n, T::ZERO, b).unwrap();
             assert_eq!(last.to_f64().to_bits(), 1.0_f64.to_bits());
-            for s in [T::ONE, T::TWO, T::from(5), T::from(10)] {
+            for s in [T::TWO, T::from(5), T::from(10), T::from(20)] {
                 let [_, _, value] = cls_values(n, s, b).unwrap();
                 assert!(value < last);
                 last = value;
