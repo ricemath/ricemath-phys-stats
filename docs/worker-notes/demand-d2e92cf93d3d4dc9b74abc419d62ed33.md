@@ -1,3 +1,5 @@
 I read PLAN.md and AGENTS.md; this follow-up includes the retained generator change and a separate pyright post-check.
 I will inspect the generator annotations, the gate command, and current workspace changes before editing.
 I will keep the fixture rule and run the focused generator/lint checks plus tools/gate.sh.
+Pyright is clean after typing the dynamic result path and documenting unavailable oracle imports; Ruff is clean.
+The fixture integrity check now identifies a generator hash mismatch, and this environment lacks mpmath/numpy/scipy, so the generator cannot rewrite MANIFEST here. I will run the gate to locate the retained blocker and check whether fixture changes are already in the branch.
