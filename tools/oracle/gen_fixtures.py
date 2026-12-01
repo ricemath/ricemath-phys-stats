@@ -26,6 +26,7 @@ import pathlib
 import platform
 import sys
 from typing import TYPE_CHECKING
+from typing import cast
 
 import mpmath
 import numpy as np
@@ -222,7 +223,7 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
     models = []
     for direction in (-1.0, 1.0):
         def erfc(x: object, dir_value: float = direction) -> object:
-            return _perturbed_erfc(g.typ, dir_value, float(x))
+            return _perturbed_erfc(g.typ, dir_value, float(cast(Any, x)))
 
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
         perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
