@@ -13,14 +13,16 @@ where
 {
     let rows = |report: common::Report| (report.rows, report.error_rows);
     [
-        rows(common::replay::<T, _>("fc_acceptance", |c| {
-            Ok(common::counts(&fc_acceptance(
-                c.arg(0),
-                c.arg(1),
-                c.arg(2),
-            )?))
-        })
-        .unwrap()),
+        rows(
+            common::replay::<T, _>("fc_acceptance", |c| {
+                Ok(common::counts(&fc_acceptance(
+                    c.arg(0),
+                    c.arg(1),
+                    c.arg(2),
+                )?))
+            })
+            .unwrap(),
+        ),
         rows(
             common::replay::<T, _>("fc_interval", |c| {
                 Ok(fc_interval(c.count(0), c.arg(1), c.arg(2), c.arg(3), c.arg(4))?.to_vec())
