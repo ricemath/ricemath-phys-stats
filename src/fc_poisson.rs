@@ -38,8 +38,8 @@
 //! header).
 
 use crate::error::{
-    invalid, no_value, Error, MAX_COUNT, MAX_MEAN, check_count, check_level, check_mean,
-    check_nonneg, check_positive,
+    check_count, check_level, check_mean, check_nonneg, check_positive, invalid, no_value, Error,
+    MAX_COUNT, MAX_MEAN,
 };
 use crate::float::Float;
 use crate::poisson::pmf;
