@@ -277,10 +277,10 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
         .unwrap_or_default();
     let (tasks, _) = tasks.split_once("\n## ").unwrap_or_default();
     assert!(!tasks.is_empty());
-    for (rest, _) in tasks.match_indices("](docs/guide/") {
-        let target = tasks.get(rest..).unwrap_or_default();
+    for task in tasks.lines().filter(|line| line.starts_with("- ")) {
+        let (_, target) = task.split_once("](docs/guide/").unwrap_or_default();
         let (target, _) = target.split_once(')').unwrap_or_default();
-        let target = target.trim_start_matches("](docs/guide/");
+        assert!(!target.is_empty(), "task has no guide: {task}");
         assert!(
             index.contains(&format!("]({target})")),
             "index missing {target}"
@@ -401,4 +401,47 @@ fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::E
     assert!(bound >= p_local && factor >= 1.0);
     assert!(independent >= p_local && independent <= 1.0);
     Ok::<(), Error>(())
+}
+
+#[test]
+fn remaining_guides_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
+    // Given guide edge cases, when evaluated, then boundaries and failure modes match the text.
+    use ricemath_phys_stats::{Error, cls_expected_limits, cls_from_q, cls_values};
+    use ricemath_phys_stats::{fc_acceptance, fc_interval, gross_vitells_p_global, li_ma_z};
+    use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde, sidak_p_global, trials_factor};
+
+    assert!(matches!(
+        cls_expected_limits(0.0_f64, 0.9),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    let [_, _, cls] = cls_values(0, 0.0_f64, 0.0)?;
+    assert_eq!(cls.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(fc_acceptance(0.0_f64, 0.0, 0.9)?, [0, 0]);
+    assert!(matches!(
+        fc_interval(0, 0.0_f64, 0.9, 0.1, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    let [p, z] = p_value_from_q(0.0_f64)?;
+    assert_eq!(p.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(z.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        p_value_from_q(1.0_f64)?.map(f64::to_bits),
+        p_value_q_tilde(1.0_f64, 1.0)?.map(f64::to_bits)
+    );
+    assert!(matches!(
+        cls_from_q(10_000.0_f32, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert_eq!(li_ma_z(0, 0, 0.5_f64)?.to_bits(), 0.0_f64.to_bits());
+    assert!(li_ma_z(1, 40, 0.25_f64)? < 0.0);
+    assert!(gross_vitells_p_global(0.0_f64, 2.0, 0.0)? > 1.0);
+    assert_eq!(
+        trials_factor(4.0_f64, 0.0, 1.0)?.to_bits(),
+        1.0_f64.to_bits()
+    );
+    for p in [0.0_f64, 1.0] {
+        assert!(sidak_p_global(p, 10.0)?.abs() >= p);
+        assert!(sidak_p_global(p, 10.0)?.abs() <= p);
+    }
+    Ok(())
 }
