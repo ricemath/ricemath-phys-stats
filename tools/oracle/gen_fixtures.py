@@ -232,10 +232,12 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
 
 
 def _perturbed_erfc(typ: str, direction: float, x: float) -> object:
-    """Return math.erfc rounded and shifted two ulps toward the chosen infinity."""
+    """Return math.erfc with a tail error and two ulps in the chosen direction."""
     np_t = TYPES[typ][2]
+    eps = TYPES[typ][1]
     target = np_t(INF if direction > 0 else -INF)
     value = np_t(math.erfc(x))
+    value = np_t(value * (1.0 + direction * max(2.0, x * x) * eps))
     for _ in range(2):
         value = np.nextafter(value, target)
     return np_t(value)
