@@ -24,15 +24,8 @@ fn guide_pages_have_sections_and_matching_executable_blocks() {
     let source = include_str!("doc_examples.rs");
     for (page, test_name) in guides {
         assert!(page.lines().count() <= 70, "{test_name}: page too long");
-        for heading in [
-            "## Compute",
-            "## Inputs",
-            "## Handle errors",
-            "## Accuracy",
-            "## Pitfalls",
-            "## Related",
-        ] {
-            assert!(page.contains(heading), "{test_name}: missing {heading}");
+        for heading in "Compute;Inputs;Handle errors;Accuracy;Pitfalls;Related".split(';') {
+            assert!(page.contains(&format!("## {heading}")), "{test_name}: missing {heading}");
         }
         assert_eq!(page.matches("```rust\n").count(), 1);
         let (_, block) = page.split_once("```rust\n").unwrap_or_default();

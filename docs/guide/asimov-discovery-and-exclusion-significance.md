@@ -1,10 +1,8 @@
 # Compute Asimov discovery and exclusion significance
 
-Compute median Asimov discovery or exclusion significance in Gaussian standard deviations (sigma) from expected signal and background event counts, using the forms cited to Cowan, Cranmer, Gross and Vitells.
+Compute median Asimov discovery or exclusion significance in Gaussian standard deviations (sigma) from expected signal and background event counts, using the forms cited to Cowan, Cranmer, Gross and Vitells. Run the example as a function body returning `Result<(), Error>`.
 
 ## Compute median sensitivity with background uncertainty
-
-This block is a function body returning `Result<(), Error>`; [its test](../../tests/doc_examples.rs) runs it as `asimov_discovery_and_exclusion_significance_block_1`.
 
 ```rust
 use ricemath_phys_stats::asimov_exclusion_z;
@@ -63,4 +61,3 @@ Use `?` to propagate `Error`, or display it to identify the first invalid argume
 
 - [Observed-count significance](observed-count-significance.md) assesses data with `discovery_p_value`.
 - [Gaussian conversions](gaussian-p-values-and-significances.md) uses `normal_sf` to convert Z to p.
-- [Function index](../../README.md#find-a-function): `cls_expected_limits` forecasts signal limit bands.
