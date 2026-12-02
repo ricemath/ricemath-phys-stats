@@ -37,7 +37,7 @@ fn guide_pages_have_sections_and_matching_executable_blocks() {
         assert_eq!(page.matches("```rust\n").count(), 1);
         let (_, block) = page.split_once("```rust\n").unwrap_or_default();
         let (body, _) = block.split_once("```").unwrap_or_default();
-        assert!(!body.is_empty());
+        assert_ne!(body, "");
         let (_, test) = source
             .split_once(&format!("fn {test_name}()"))
             .unwrap_or_default();
@@ -217,4 +217,34 @@ fn observed_count_significance_block_1() -> Result<(), ricemath_phys_stats::Erro
     assert!(poisson_sf(threshold, b)? <= target_p);
     assert!(poisson_sf(threshold - 1, b)? > target_p);
     Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
+    // Given documented edge inputs, when evaluated, then results and errors match the guides.
+    use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
+    use ricemath_phys_stats::{discovery_p_value, lower_limit, lr_discovery_z};
+    use ricemath_phys_stats::{normal_sf, poisson_pmf, poisson_sf, z_from_p};
+
+    for p in [0.0_f32, 1.0, f32::MIN_POSITIVE / 2.0] {
+        assert!(matches!(z_from_p(p), Err(Error::InvalidInput { .. })));
+    }
+    assert!(matches!(
+        discovery_p_value(0, 3.2_f64),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        asimov_discovery_z(1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert_eq!(normal_sf(f64::INFINITY)?.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(lower_limit(0, 0.9_f64)?.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(poisson_pmf(0, 0.0_f32)?.to_bits(), 1.0_f32.to_bits());
+    assert_eq!(poisson_sf(1, 0.0_f32)?.to_bits(), 0.0_f32.to_bits());
+    assert!(lr_discovery_z(0, 3.2_f64)? < 0.0);
+    assert_eq!(
+        asimov_discovery_z_unc(5.0_f32, 10.0, 0.0)?.to_bits(),
+        asimov_discovery_z(5.0_f32, 10.0)?.to_bits()
+    );
+    Ok(())
 }

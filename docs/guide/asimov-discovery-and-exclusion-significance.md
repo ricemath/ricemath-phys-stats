@@ -7,8 +7,8 @@ Compute median Asimov discovery or exclusion significance in Gaussian standard d
 This block is a function body returning `Result<(), Error>`; [its test](../../tests/doc_examples.rs) runs it as `asimov_discovery_and_exclusion_significance_block_1`.
 
 ```rust
-use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
 use ricemath_phys_stats::asimov_exclusion_z;
+use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
 
 let s = 5.0_f64; // Expected signal events.
 let b = 10.0; // Expected background events.
