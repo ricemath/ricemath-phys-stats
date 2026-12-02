@@ -1,6 +1,6 @@
 //! Statistics of counting experiments in physics, for `f32` and `f64`.
 //!
-//! Poisson probabilities with stable forms and Gaussian tails (the seed); Asimov
+//! Poisson probabilities with stable forms and Gaussian tails; Asimov
 //! significances with and without a background uncertainty; the p-value and the
 //! significance of an observed count over a known background; classical Poisson limits;
 //! the `CLs` method; Feldman-Cousins intervals for a Poisson count with background; the
@@ -9,10 +9,8 @@
 //! Every function returns a value or an [`Error`]. The functions are generic over the sealed
 //! trait [`Float`]; counts are `u32` up to [`MAX_COUNT`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`normal`], [`poisson`] and [`limits`] are written. Each other module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_phys_stats::poisson::poisson_sf`.
+//! Functions are available at the crate root and through their module paths,
+//! for example `ricemath_phys_stats::poisson_sf` or `ricemath_phys_stats::poisson::poisson_sf`.
 //!
 //! Conventions: a p-value `p` and a significance `Z` are linked one-sided,
 //! `p = 1 - Phi(Z)`; a confidence level `cl` is a number in `(0, 1)`, for example `0.9`.
@@ -27,6 +25,33 @@
 //! let z = z_from_p(p).unwrap();
 //! assert!((p - 1.762e-3).abs() < 1e-6);
 //! assert!((z - 2.918).abs() < 1e-3);
+//! ```
+//! Given the crate, these functions can be imported at its root:
+//!
+//! ```
+//! use ricemath_phys_stats::{
+//!     asimov_discovery_z,
+//!     asimov_discovery_z_unc,
+//!     asimov_exclusion_z,
+//!     discovery_p_value,
+//!     lr_discovery_z,
+//!     discovery_count,
+//!     cls_values,
+//!     cls_upper_limit,
+//!     cls_expected_limits,
+//!     fc_acceptance,
+//!     fc_interval,
+//!     p_value_from_q,
+//!     p_value_q_tilde,
+//!     cls_from_q,
+//!     expected_cls_limit,
+//!     li_ma_z,
+//!     onoff_profile_b,
+//!     onoff_q,
+//!     gross_vitells_p_global,
+//!     trials_factor,
+//!     sidak_p_global,
+//! };
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -49,10 +74,16 @@ pub mod poisson;
 pub use error::{Error, MAX_COUNT, MAX_MEAN};
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of every public function.
+pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
+pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_tilde};
+pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
+pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
+pub use fc_poisson::{fc_acceptance, fc_interval};
+pub use lee::{gross_vitells_p_global, sidak_p_global, trials_factor};
 pub use limits::{central_interval, lower_limit, upper_limit};
 pub use normal::{normal_cdf, normal_sf, z_from_p};
+pub use onoff::{li_ma_z, onoff_profile_b, onoff_q};
 pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
 
 /// The crate version, from `Cargo.toml`.
