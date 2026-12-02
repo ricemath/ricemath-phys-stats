@@ -25,26 +25,44 @@ fn given_missing_sections_when_checked_then_each_is_reported() {
     let faults = String::from_utf8(output.stdout).unwrap();
     assert!(faults.contains("2: missing: missing # Usage, # Examples, # See also, # Errors"));
     for section in ["Usage", "Examples", "See also"] {
-        let source = format!("{}pub fn incomplete() {{}}", SECTIONS.replace(&format!("# {section}"), "Other"));
+        let source = format!(
+            "{}pub fn incomplete() {{}}",
+            SECTIONS.replace(&format!("# {section}"), "Other")
+        );
         let output = check_source(&source);
         assert_eq!(output.status.code(), Some(1));
-        assert!(String::from_utf8(output.stdout).unwrap().contains(&format!("# {section}")));
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains(&format!("# {section}"))
+        );
     }
 }
 
 #[test]
 fn given_result_return_when_checked_then_errors_is_required() {
-    let source = format!("{SECTIONS}#[must_use]\npub fn fallible<T>(\n x: T,\n)\n -> core::result::Result<T, Error> {{}}\n");
+    let source = format!(
+        "{SECTIONS}#[must_use]\npub fn fallible<T>(\n x: T,\n)\n -> core::result::Result<T, Error> {{}}\n"
+    );
     let output = check_source(&source);
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout).unwrap().contains("missing # Errors"));
-    let documented = source.replace("#[must_use]", "/// # Errors\n/// Invalid input.\n#[must_use]");
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("missing # Errors")
+    );
+    let documented = source.replace(
+        "#[must_use]",
+        "/// # Errors\n/// Invalid input.\n#[must_use]",
+    );
     assert!(check_source(&documented).status.success());
 }
 
 #[test]
 fn given_complete_docs_and_attributes_when_checked_then_it_passes() {
-    let source = format!("{SECTIONS}#[cfg_attr(\n feature = \"std\",\n inline\n)]\npub const fn complete() -> u32 {{ 0 }}\n");
+    let source = format!(
+        "{SECTIONS}#[cfg_attr(\n feature = \"std\",\n inline\n)]\npub const fn complete() -> u32 {{ 0 }}\n"
+    );
     assert!(check_source(&source).status.success());
 }
 
@@ -56,7 +74,8 @@ fn given_comments_strings_and_private_items_when_checked_then_they_are_ignored()
 
 #[test]
 fn given_example_headings_when_checked_then_they_do_not_count_as_sections() {
-    let source = "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}";
+    let source =
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}";
     assert_eq!(check_source(source).status.code(), Some(1));
 }
 
@@ -68,5 +87,10 @@ fn given_the_crate_when_checked_then_every_public_function_passes() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
