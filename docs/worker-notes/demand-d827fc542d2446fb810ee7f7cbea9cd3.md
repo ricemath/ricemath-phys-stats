@@ -1,3 +1,4 @@
 I will inspect the fixture generator and its declared generation command.
 I will modify only the erfc perturbation model and regenerate fixtures per the packet.
 I will verify that only asymptotic k values and the manifest changed, then run the gate.
+- 2026-12-02T07:56:45Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-d827fc542d2446fb810ee7f7cbea9cd3.md, tools/oracle/gen_fixtures.py.
