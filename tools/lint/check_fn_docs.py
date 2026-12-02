@@ -15,10 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTION = re.compile(
-    r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b'
+    r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b"
 )
 LITERAL = re.compile(r'r(\#*)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\'', re.DOTALL)
-ATTRIBUTE = re.compile(r'#\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*$', re.DOTALL)
+ATTRIBUTE = re.compile(r"#\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*$", re.DOTALL)
 
 
 def blank(text: str) -> str:

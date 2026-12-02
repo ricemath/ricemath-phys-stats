@@ -4,16 +4,22 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 fn check_source(source: &str) -> Output {
-    Command::new("python3")
+    let output = Command::new("python3")
         .args([
             "-I",
             "-c",
-            "import runpy, sys; checker = runpy.run_path(sys.argv[1]); faults = checker['check_source'](sys.argv[2]); print('\n'.join(faults)); sys.exit(bool(faults))",
+            "import runpy, sys; checker = runpy.run_path(sys.argv[1]); faults = checker['check_source'](sys.argv[2]); print('\\n'.join(faults)); sys.exit(bool(faults))",
         ])
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py"))
         .arg(source)
         .output()
-        .unwrap()
+        .unwrap();
+    assert!(
+        output.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    output
 }
 
 const SECTIONS: &str = "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related functions.\n";
