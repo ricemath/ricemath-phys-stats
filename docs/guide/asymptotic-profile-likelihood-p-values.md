@@ -43,7 +43,7 @@ The [validation report](../validation-report.json) gives worst errors for each f
 ## Pitfalls with boundaries and asymptotic assumptions
 
 - Supply a likelihood-ratio statistic, not Z. The half-chi-square law gives `Z = sqrt(q)` and `p = Q(Z)`; at zero it gives p equal to one half. The formulas assume one parameter of interest and large samples. The crate does not fit a model or check those assumptions.
-For q-tilde, the boundary changes the formula above `(mu / sigma)^2`. Supply `mu / sigma`, not its square. Expected bands use `n_sigma = -2, -1, 0, 1, 2`; zero selects the median. Supply a fractional `cl`.
+- For q-tilde, the boundary changes the formula above `(mu / sigma)^2`. Supply `mu / sigma`, not its square. Expected bands use `n_sigma = -2, -1, 0, 1, 2`; zero selects the median. Supply a fractional `cl`.
 
 ## Related tasks and functions
 

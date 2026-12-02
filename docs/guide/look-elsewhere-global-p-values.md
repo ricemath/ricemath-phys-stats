@@ -42,7 +42,7 @@ The [validation report](../validation-report.json) gives worst errors for each f
 ## Pitfalls with bounds and trial counts
 
 - Gross-Vitells returns `Q(sqrt(q)) + n_ref * exp(-(q - q_ref) / 2)`. This bound is not clipped to one and can exceed one; do not pass such a value to `z_from_p`. `n_ref` is an expected up-crossing count at `q_ref`, not a count of independent trials. The trials factor is the bound divided by the local p-value.
-Sidak assumes independence: `1 - (1 - p_local)^trials`. It accepts endpoint p-values zero and one; one trial preserves the local probability. Use `q`, not Gaussian Z. Higher-dimensional searches and other degrees of freedom are outside this release's scope.
+- Sidak assumes independence: `1 - (1 - p_local)^trials`. It accepts endpoint p-values zero and one; one trial preserves the local probability. Use `q`, not Gaussian Z. Higher-dimensional searches and other degrees of freedom are outside this release's scope.
 
 ## Related tasks and functions
 

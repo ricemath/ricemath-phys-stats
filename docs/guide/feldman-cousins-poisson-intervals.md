@@ -38,7 +38,7 @@ The [validation report](../validation-report.json) gives worst errors for each f
 ## Pitfalls with ordering and grid resolution
 
 - Feldman-Cousins ranks counts by `P(n; mu + b) / P(n; max(n, b))`, adding the higher-ranked neighbor until coverage reaches `cl`. Ties take the lower count. Give the observed count and known background separately; do not subtract background from `n`.
-The returned endpoints lie on `k * step`. Choose the spacing for your use and check a finer grid before interpreting endpoint precision. Zero signal and zero background give the acceptance interval `[0, 0]`. A smaller step may require a larger allowed grid count; `mu_max / step` remains bounded. Prefer `f64` when decisions near ranking ties matter; `f32` may choose a neighboring count or grid point.
+- The returned endpoints lie on `k * step`. Choose the spacing for your use and check a finer grid before interpreting endpoint precision. Zero signal and zero background give the acceptance interval `[0, 0]`. A smaller step may require a larger allowed grid count; `mu_max / step` remains bounded. Prefer `f64` when decisions near ranking ties matter; `f32` may choose a neighboring count or grid point.
 
 ## Related tasks and functions
 
