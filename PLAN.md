@@ -1,11 +1,9 @@
 # PLAN: ricemath-phys-stats
 
-Status 2026-12-01: repository seeded (shared API, `normal`, `poisson` and `limits` with tests, the private
-solver, oracle and fixtures of every planned function, stubs and specs, gate, lint standard v1). The rows
-below are drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `PHYSSTAT-`). Nothing is published. Plan source: the owner's
-`ricemathplan` directory (domains/stat-statistics-mc.md row STAT-4; 08-owner-decisions.md;
-14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
+Status 2026-12-02: all rows of release 0.1 are done; release 0.1.0 is ready for the owner.
+Nothing is published; the owner performs the first publish using `docs/release-checklist-0.1.md`.
+Plan source: the owner's `ricemathplan` directory (domains/stat-statistics-mc.md row STAT-4;
+08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Why this crate (the note of STAT-4: "HEP-heavy; complements pyhf; strong demand")
 

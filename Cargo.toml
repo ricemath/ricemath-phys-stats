@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-phys-stats"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Poisson counting statistics for physics: Gaussian and Asimov significance, CLs limits, Feldman-Cousins intervals, Li-Ma on/off and look-elsewhere corrections; f32/f64, no_std."
