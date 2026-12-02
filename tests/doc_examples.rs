@@ -146,3 +146,75 @@ fn package_and_repository_metadata_fit_search_limits() {
     assert!((10..=20).contains(&phrases.len()));
     assert!(phrases.iter().all(|phrase| !phrase.is_empty()));
 }
+
+#[test]
+fn gaussian_p_values_and_significances_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, normal_cdf, normal_sf, z_from_p};
+
+    let z = 5.0_f64; // Gaussian standard deviations; one-sided.
+    let p = normal_sf(z)?;
+    let cdf = normal_cdf(z)?;
+    let recovered_z = z_from_p(p)?;
+    println!("Z={z} sigma, p={p}, Phi(Z)={cdf}, recovered Z={recovered_z} sigma");
+    assert!(p > 0.0 && p < 0.5);
+    assert!(recovered_z > 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn poisson_probabilities_and_confidence_limits_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, central_interval, lower_limit, poisson_cdf};
+    use ricemath_phys_stats::{poisson_pmf, poisson_sf, upper_limit};
+
+    let n = 3; // Observed events.
+    let mu = 2.0_f64; // Expected events.
+    let cl = 0.9; // Fractional confidence level.
+    let pmf = poisson_pmf(n, mu)?;
+    let cdf = poisson_cdf(n, mu)?;
+    let sf = poisson_sf(n, mu)?;
+    let lower = lower_limit(n, cl)?;
+    let upper = upper_limit(n, cl)?;
+    let [lo, hi] = central_interval(n, cl)?;
+    println!("P(N=n)={pmf}, P(N<=n)={cdf}, P(N>=n)={sf}");
+    println!("One-sided bounds: {lower}, {upper}; central: [{lo}, {hi}] expected events");
+    assert!(pmf > 0.0 && pmf <= cdf && pmf <= sf);
+    assert!(lo < lower && lower < upper && upper < hi);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn asimov_discovery_and_exclusion_significance_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::asimov_exclusion_z;
+    use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
+
+    let s = 5.0_f64; // Expected signal events.
+    let b = 10.0; // Expected background events.
+    let sigma_b = 1.0; // Absolute background uncertainty in events.
+    let discovery = asimov_discovery_z(s, b)?;
+    let uncertain = asimov_discovery_z_unc(s, b, sigma_b)?;
+    let exclusion = asimov_exclusion_z(s, b)?;
+    println!("Discovery={discovery} sigma; with uncertainty={uncertain} sigma");
+    println!("Exclusion={exclusion} sigma");
+    assert!(discovery > exclusion && exclusion > 0.0);
+    assert!(uncertain < discovery);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn observed_count_significance_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, discovery_count, discovery_p_value};
+    use ricemath_phys_stats::{lr_discovery_z, normal_sf, poisson_sf};
+
+    let n = 10; // Observed events.
+    let b = 3.2_f64; // Expected background events.
+    let target_z = 5.0; // One-sided Gaussian standard deviations.
+    let [p, z] = discovery_p_value(n, b)?;
+    let lr_z = lr_discovery_z(n, b)?;
+    let threshold = discovery_count(b, target_z)?;
+    println!("Exact p={p}, Z={z} sigma; likelihood-ratio Z={lr_z} sigma");
+    println!("Target Z={target_z} sigma requires {threshold} observed events");
+    let target_p = normal_sf(target_z)?;
+    assert!(poisson_sf(threshold, b)? <= target_p);
+    assert!(poisson_sf(threshold - 1, b)? > target_p);
+    Ok::<(), Error>(())
+}
