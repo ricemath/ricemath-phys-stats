@@ -18,18 +18,22 @@ result `y` passes route O when `|y - o| <= k eps scale` (`eps` of the type of th
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import importlib
 import math
 import pathlib
 import platform
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import mpmath
 import numpy as np
 import scipy
 from mpmath import mp, mpf
+
+# The generator's scientific dependencies are installed only in the oracle environment.
+# pyright: reportMissingImports=false
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -38,7 +42,8 @@ fm = importlib.import_module("formulas")
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-VERSION = "1.0"
+VERSION = "1.1"
+ASYMPTOTIC_FNS = {"p_value_from_q", "p_value_q_tilde", "cls_from_q", "expected_cls_limit"}
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 COLUMNS = ["function", "case", "args", "index", "error", "o", "scale", "k", "x"]
@@ -177,7 +182,7 @@ DISCRETE = {"discovery_count", "fc_acceptance", "fc_interval"}
 def rnd(v: float, typ: str) -> float:
     """The value rounded to the type, as a Python float (inf when it overflows)."""
     with np.errstate(over="ignore"):
-        return float(TYPES[typ][2](v))
+        return TYPES[typ][2](v)
 
 
 def text(v: float) -> str:
@@ -185,15 +190,15 @@ def text(v: float) -> str:
     return repr(float(v))
 
 
-def call(ar: fm.Ar, fn: str, args: list) -> list:
+def call(ar: object, fn: str, args: list) -> list:
     """The result vector of one function in one arithmetic."""
-    f: Callable = getattr(fm, fn)
+    f: Callable[..., Any] = getattr(fm, fn)
     with np.errstate(all="ignore"):
         out = f(ar, *args)
     return list(out) if isinstance(out, list) else [out]
 
 
-def guarded(fn: Callable[[], object]) -> tuple[str | None, object]:
+def guarded(fn: Callable[[], Any]) -> tuple[str | None, Any]:
     """(error text or None, value)."""
     try:
         return None, fn()
@@ -209,6 +214,40 @@ def pow2_at_least(v: float) -> float:
     while k < v:
         k *= 2.0
     return k
+
+
+def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
+    """Return the larger float error across both perturbed erfc models."""
+    models = []
+    for direction in (-1.0, 1.0):
+        def erfc(x: object, dir_value: float = direction) -> object:
+            return _perturbed_erfc(g.typ, dir_value, cast("float", x))
+
+        perturbed = dataclasses.replace(g.ar, erfc=erfc)
+        perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
+        if perr is not None:
+            raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
+        models.append(pmodel)
+    return models
+
+
+def _perturbed_erfc(typ: str, direction: float, x: float) -> object:
+    """Return math.erfc with a tail error and two ulps in the chosen direction."""
+    np_t = TYPES[typ][2]
+    eps = TYPES[typ][1]
+    target = np_t(INF if direction > 0 else -INF)
+    value = np_t(math.erfc(x))
+    value = np_t(value * (1.0 + direction * max(2.0, x * x) * eps))
+    for _ in range(2):
+        value = np.nextafter(value, target)
+    return np_t(value)
+
+
+def float_models(g: Gen, fn: str, model_args: list, label: str, model: list) -> list:
+    """Select the float models used to measure the tolerance factor."""
+    if fn not in ASYMPTOTIC_FNS:
+        return [model]
+    return asymptotic_models(g, fn, model_args, label)
 
 
 class Gen:
@@ -254,7 +293,7 @@ def typed_args(pattern: str, case: tuple, typ: str) -> tuple[list, list, str]:
             txt.append(str(v))
         else:
             r = rnd(v, typ)
-            mp_args.append(mpf(r))
+            mp_args.append(mpf(r.item()))  # mpmath does not accept numpy.float32
             model_args.append(ar.c(r))
             txt.append(text(r))
     return mp_args, model_args, ",".join(txt)
@@ -372,6 +411,7 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
     if merr is not None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
+    models = float_models(g, fn, model_args, label, model)
     s = s_route(fn, a, o)
     if s is not None:
         for ov, sv in zip(o, s, strict=True):
@@ -383,21 +423,26 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
             if ov != 0:
                 g.s_max = max(g.s_max, d / abs(ov))
     ks, scales = [], []
-    for ov, mv in zip(o, model, strict=True):
+    for i, ov in enumerate(o):
+        candidate_values = [candidate[i] for candidate in models]
+        base_value = model[i]
         sc = abs(float(ov))
         if sc == 0:
             # o = 0: an absolute bound (scale 1) when the stated method gives a small value.
-            e = abs(float(mv)) / g.eps
+            e = max(abs(float(mv)) for mv in candidate_values) / g.eps
             if e == 0:
                 ks.append(16.0)
                 scales.append(0.0)
             else:
-                g.worst[fn] = max(g.worst.get(fn, 0.0), e)
+                base_e = abs(float(base_value)) / g.eps
+                g.worst[fn] = max(g.worst.get(fn, 0.0), base_e)
                 ks.append(pow2_at_least(4 * e))
                 scales.append(1.0)
             continue
-        e = float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
-        g.worst[fn] = max(g.worst.get(fn, 0.0), e)
+        e = max(float(abs(mpf(float(mv)) - ov) / (mpf(g.eps) * abs(ov)))
+                for mv in candidate_values)
+        base_e = float(abs(mpf(float(base_value)) - ov) / (mpf(g.eps) * abs(ov)))
+        g.worst[fn] = max(g.worst.get(fn, 0.0), base_e)
         ks.append(pow2_at_least(4 * e))
         scales.append(sc)
     x = fm.x_values(fn, [float(v) for v in a])

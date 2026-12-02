@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fc_poisson
 module: fc_poisson
-status: planned
+status: implemented
 row: FELDMAN-COUSINS-POISSON
 functions: [fc_acceptance, fc_interval]
 signatures: |
