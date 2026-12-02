@@ -21,18 +21,30 @@ use crate::float::Float;
 /// The standard normal survival function `Q(z) = 1 - Phi(z) = erfc(z / sqrt 2) / 2`: the
 /// one-sided p-value of the significance `z`.
 ///
+/// # Usage
+///
+/// Use for the one-sided upper-tail probability of a Gaussian significance `z`;
+/// use [`normal_cdf`] for the lower tail instead of subtracting from 1.
+/// `z` is dimensionless (standard deviations), may be any real value or infinity,
+/// and must not be `NaN`; positive infinity gives 0 and negative infinity gives 1.
+/// Do not pass a measurement in physical units without standardizing it first.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`"z"`) when `z` is `NaN`. An infinite `z` gives 0 or 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::normal::normal_sf;
+/// use ricemath_phys_stats::normal_sf;
 /// assert_eq!(normal_sf(0.0_f64), Ok(0.5));
 /// let p = normal_sf(5.0_f64).unwrap();
 /// assert!((p - 2.866_515_718_791_939e-7).abs() < 1e-21);
 /// ```
+///
+/// # See also
+///
+/// [`normal_cdf`] gives the lower tail; [`z_from_p`] inverts this upper tail.
 pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -42,18 +54,30 @@ pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
 
 /// The standard normal distribution function `Phi(z) = erfc(-z / sqrt 2) / 2`.
 ///
+/// # Usage
+///
+/// Use for the probability that a standard normal variate is at most `z`;
+/// use [`normal_sf`] directly for a small upper-tail probability.
+/// `z` is dimensionless (standard deviations), may be any real value or infinity,
+/// and must not be `NaN`; negative infinity gives 0 and positive infinity gives 1.
+/// Do not confuse this lower tail with the one-sided discovery p-value.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`"z"`) when `z` is `NaN`. An infinite `z` gives 0 or 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::normal::normal_cdf;
+/// use ricemath_phys_stats::normal_cdf;
 /// assert_eq!(normal_cdf(0.0_f32), Ok(0.5));
 /// let p = normal_cdf(-1.0_f64).unwrap();
 /// assert!((p - 0.158_655_253_931_457_05).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`normal_sf`] gives the upper tail; [`z_from_p`] inverts an upper-tail p-value.
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -64,19 +88,32 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// The one-sided significance `Z` of the p-value `p`: the solution of `Q(Z) = p`, that is
 /// `Z = Phi^-1(1 - p)`. A p-value above 0.5 gives a negative `Z`.
 ///
+/// # Usage
+///
+/// Use to convert a one-sided upper-tail p-value to a dimensionless significance
+/// in standard deviations; use [`normal_sf`] for the reverse conversion.
+/// `p` is dimensionless, finite, at least the type's smallest positive normal value,
+/// and strictly below 1. Use `f64` when `p` is below `f32::MIN_POSITIVE`.
+/// Neither 0 nor 1 is accepted; a two-sided p-value needs conversion first.
+/// A probability above 0.5 gives a negative significance, not an error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`"p"`) when `p` is not finite, below the smallest positive
 /// normal value of the type, or not below 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::normal::z_from_p;
+/// use ricemath_phys_stats::z_from_p;
 /// assert_eq!(z_from_p(0.5_f64), Ok(0.0));
 /// let z = z_from_p(2.866_515_718_791_939e-7_f64).unwrap();
 /// assert!((z - 5.0).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// [`normal_sf`] maps significance to an upper-tail p-value; [`normal_cdf`] gives the lower tail.
 pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
     check_positive("p", p)?;
     if p < T::MIN_POSITIVE || p >= T::ONE {
