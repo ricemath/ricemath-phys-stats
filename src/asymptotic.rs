@@ -38,12 +38,18 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 /// The half-chi-square p-value and significance `[p, z]` of `q0` or `q_mu`:
 /// `z = sqrt(q)` and `p = 1 - Phi(z)`.
 ///
+/// # Usage
+///
+/// Use this for a one-sided discovery or exclusion statistic in the large-sample
+/// approximation. Pass the finite, nonnegative statistic `q`; the result contains
+/// its p-value and equivalent one-sided Gaussian significance `[p, z]`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`"q"`) when `q` is not finite or is negative.
 /// A tail that underflows gives a p-value of zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_phys_stats::asymptotic::p_value_from_q;
@@ -51,6 +57,11 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 /// assert_eq!(p.to_bits(), 0.5_f64.to_bits());
 /// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`p_value_q_tilde`] for the boundary-adjusted statistic; [`cls_from_q`] for
+/// asymptotic `CLs`.
 pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     let z = q.sqrt();
@@ -61,6 +72,12 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 /// With `m = mu_over_sigma`, `z = sqrt(q)` for `q <= m * m`, otherwise
 /// `z = (q + m * m) / (2 * m)`; `p = 1 - Phi(z)`.
 ///
+/// # Usage
+///
+/// Use this for a one-sided exclusion statistic with the physical boundary at zero.
+/// Pass the finite, nonnegative `q` and the finite, positive tested signal divided
+/// by its standard deviation, `mu_over_sigma`. The result is `[p, z]`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"q"` is not finite or is negative, or `"mu_over_sigma"`
@@ -68,13 +85,18 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 /// [`Error::NoValue`] when the computed significance is not finite.
 /// A tail that underflows gives a p-value of zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_phys_stats::asymptotic::p_value_q_tilde;
 /// let [_, z] = p_value_q_tilde(3.0_f64, 1.0).unwrap();
 /// assert_eq!(z.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`p_value_from_q`] for the half-chi-square statistic; [`cls_from_q`] for
+/// asymptotic `CLs`.
 pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     check_positive("mu_over_sigma", mu_over_sigma)?;
@@ -93,18 +115,29 @@ pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error
 /// The asymptotic `CLs = (1 - Phi(sqrt(q))) / Phi(sqrt(q_asimov) - sqrt(q))`.
 /// Both statistics must be finite and nonnegative.
 ///
+/// # Usage
+///
+/// Use this to obtain an asymptotic `CLs` ratio from an observed exclusion statistic
+/// `q` and its background-only Asimov value `q_asimov`. Both inputs are finite
+/// and nonnegative; the result is a dimensionless ratio.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"q"` or `"q_asimov"` is not finite or is negative,
 /// checked in that order. [`Error::NoValue`] when the denominator is below the
 /// smallest positive normal value of the type, or the ratio is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_phys_stats::asymptotic::cls_from_q;
 /// assert_eq!(cls_from_q(0.0_f64, 0.0).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`p_value_from_q`] for the p-value alone; [`expected_cls_limit`] for expected
+/// upper limits.
 pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
     check_nonneg("q", q)?;
     check_nonneg("q_asimov", q_asimov)?;
@@ -127,13 +160,20 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
 /// `sigma * (Phi^-1(1 - (1 - cl) * Phi(n_sigma)) + n_sigma)`.
 /// `sigma` must be finite and positive, `cl` finite in `(0, 1)`, and `n_sigma` finite.
 ///
+/// # Usage
+///
+/// Use this for expected upper limits in the large-sample approximation. Pass the
+/// finite, positive signal standard deviation `sigma`, confidence level `cl` in
+/// `(0, 1)`, and finite Gaussian band `n_sigma` (zero for the median). The result
+/// has the units of `sigma`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for invalid `"sigma"`, `"cl"`, or `"n_sigma"`, checked
 /// in that order. [`Error::NoValue`] when the intermediate p-value is below the
 /// smallest positive normal value or at least one, or the limit is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_phys_stats::asymptotic::expected_cls_limit;
@@ -141,6 +181,11 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
 /// let limit = expected_cls_limit(1.0_f64, 0.5, 0.0).unwrap();
 /// assert!((limit - z_from_p(0.25_f64).unwrap()).abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`cls_from_q`] for the observed ratio; [`crate::cls::cls_expected_limits`] for
+/// expected limits computed from Poisson counts.
 pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error> {
     check_positive("sigma", sigma)?;
     check_level("cl", cl)?;
