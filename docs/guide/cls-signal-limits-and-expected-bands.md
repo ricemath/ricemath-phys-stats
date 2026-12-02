@@ -6,7 +6,6 @@ Compute a CLs upper limit on expected signal events, or background-only median l
 
 ```rust
 use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
-
 let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
 let upper = cls_upper_limit(n, b, cl)?;
 let [signal_background, background, ratio] = cls_values(n, upper, b)?;
@@ -39,11 +38,8 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Pitfalls with tails and expected bands
 
-- CLs uses inclusive lower tails: `P(N <= n; s + b) / P(N <= n; b)`. Zero signal gives CLs equal to one.
-- Pass `cl`, not `1 - cl`; the upper limit solves `CLs = 1 - cl`.
-- Expected limits use Poisson quantile counts ordered at minus two, minus one, zero, plus one and plus two Gaussian standard deviations. Discrete counts can give equal neighboring limits.
-- Zero background is allowed for observed limits, but invalid for expected limits. For zero observations the limit is `-ln(1 - cl)` for every background where the calculation succeeds.
-- Use `f64` when `f32` cannot represent the required background tail.
+- CLs uses inclusive lower tails: `P(N <= n; s + b) / P(N <= n; b)`. Zero signal gives CLs equal to one. Pass `cl`, not `1 - cl`; the upper limit solves `CLs = 1 - cl`.
+Expected limits use Poisson quantile counts ordered at minus two, minus one, zero, plus one and plus two Gaussian standard deviations. Discrete counts can give equal neighboring limits. Zero background is allowed for observed limits, but invalid for expected limits. For zero observations the limit is `-ln(1 - cl)` for every background where the calculation succeeds. Use `f64` when `f32` cannot represent the required background tail.
 
 ## Related tasks and functions
 

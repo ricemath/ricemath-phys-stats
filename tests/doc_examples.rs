@@ -302,7 +302,6 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
 fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
     use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
-
     let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
     let [p, z] = p_value_from_q(q)?;
     let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
@@ -319,7 +318,6 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
 #[test]
 fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
-
     let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
     let upper = cls_upper_limit(n, b, cl)?;
     let [signal_background, background, ratio] = cls_values(n, upper, b)?;
@@ -334,7 +332,6 @@ fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_st
 #[test]
 fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, fc_acceptance, fc_interval};
-
     let (n, b, cl) = (3, 1.0_f64, 0.9); // Count, background mean, confidence level.
     let (step, mu_max) = (0.1, 15.0); // Grid spacing and end in expected signal events.
     let [lo, hi] = fc_interval(n, b, cl, step, mu_max)?;
@@ -347,7 +344,6 @@ fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats
 #[test]
 fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
-
     let (n_on, n_off) = (15, 40); // Observed source and background counts.
     let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
     let tau = 1.0 / alpha; // Off-region mean = tau * on-region background.
@@ -365,7 +361,6 @@ fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::
 fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, gross_vitells_p_global, p_value_from_q};
     use ricemath_phys_stats::{sidak_p_global, trials_factor};
-
     let q = 25.0_f64; // Dimensionless local test statistic, not Z.
     let (n_ref, q_ref) = (2.0, 1.0); // Expected up-crossings and reference level.
     let [p_local, _] = p_value_from_q(q)?;

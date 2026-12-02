@@ -7,7 +7,6 @@ Compute a dimensionless global p-value bound and trials factor with the Gross-Vi
 ```rust
 use ricemath_phys_stats::{Error, gross_vitells_p_global, p_value_from_q};
 use ricemath_phys_stats::{sidak_p_global, trials_factor};
-
 let q = 25.0_f64; // Dimensionless local test statistic, not Z.
 let (n_ref, q_ref) = (2.0, 1.0); // Expected up-crossings and reference level.
 let [p_local, _] = p_value_from_q(q)?;
@@ -42,10 +41,8 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Pitfalls with bounds and trial counts
 
-- Gross-Vitells returns `Q(sqrt(q)) + n_ref * exp(-(q - q_ref) / 2)`. This bound is not clipped to one and can exceed one; do not pass such a value to `z_from_p`.
-- `n_ref` is an expected up-crossing count at `q_ref`, not a count of independent trials. The trials factor is the bound divided by the local p-value.
-- Sidak assumes independence: `1 - (1 - p_local)^trials`. It accepts endpoint p-values zero and one; one trial preserves the local probability.
-- Use `q`, not Gaussian Z. Higher-dimensional searches and other degrees of freedom are outside this release's scope.
+- Gross-Vitells returns `Q(sqrt(q)) + n_ref * exp(-(q - q_ref) / 2)`. This bound is not clipped to one and can exceed one; do not pass such a value to `z_from_p`. `n_ref` is an expected up-crossing count at `q_ref`, not a count of independent trials. The trials factor is the bound divided by the local p-value.
+Sidak assumes independence: `1 - (1 - p_local)^trials`. It accepts endpoint p-values zero and one; one trial preserves the local probability. Use `q`, not Gaussian Z. Higher-dimensional searches and other degrees of freedom are outside this release's scope.
 
 ## Related tasks and functions
 

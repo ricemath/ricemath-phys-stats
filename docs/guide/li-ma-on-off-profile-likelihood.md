@@ -6,7 +6,6 @@ Compute signed Li-Ma significance Z in Gaussian standard deviations (sigma) for 
 
 ```rust
 use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
-
 let (n_on, n_off) = (15, 40); // Observed source and background counts.
 let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
 let tau = 1.0 / alpha; // Off-region mean = tau * on-region background.
@@ -41,11 +40,8 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Pitfalls with exposure ratios and deficits
 
-- `alpha` scales the off-region background to the on region: `b = alpha * E[n_off]`. The profile functions take its reciprocal, `tau = 1 / alpha`.
-- Li-Ma Z is negative for a deficit, positive for an excess, and zero when both counts are zero.
-- `q(s)` is a likelihood-ratio statistic, not signed Z; it is zero at `s = n_on - n_off / tau` when that signal is nonnegative.
-- Background is estimated from the off region. Use observed-count significance only when background is known separately.
-- Prefer `f64` when cancellation near balance matters; neither float type eliminates uncertainty from rounded exposure ratios.
+- `alpha` scales the off-region background to the on region: `b = alpha * E[n_off]`. The profile functions take its reciprocal, `tau = 1 / alpha`. Li-Ma Z is negative for a deficit, positive for an excess, and zero when both counts are zero.
+`q(s)` is a likelihood-ratio statistic, not signed Z; it is zero at `s = n_on - n_off / tau` when that signal is nonnegative. Background is estimated from the off region. Use observed-count significance only when background is known separately. Prefer `f64` when cancellation near balance matters; neither float type eliminates uncertainty from rounded exposure ratios.
 
 ## Related tasks and functions
 
