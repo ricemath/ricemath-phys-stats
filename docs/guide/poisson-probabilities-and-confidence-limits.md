@@ -1,10 +1,8 @@
 # Compute Poisson probabilities and Garwood confidence limits
 
-Compute Poisson event probabilities and classical Neyman confidence limits, including the central Garwood interval, for a mean in expected events (dimensionless counts).
+Compute Poisson event probabilities and classical Neyman confidence limits, including the central Garwood interval, for a mean in expected events (dimensionless counts). Run the example as a function body returning `Result<(), Error>`.
 
 ## Compute probabilities and a confidence interval
-
-This block is a function body returning `Result<(), Error>`; [its test](../../tests/doc_examples.rs) runs it as `poisson_probabilities_and_confidence_limits_block_1`.
 
 ```rust
 use ricemath_phys_stats::{Error, central_interval, lower_limit, poisson_cdf};

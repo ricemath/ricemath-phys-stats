@@ -1,10 +1,8 @@
 # Test an observed count against a known background
 
-Compute an exact Poisson discovery p-value and its one-sided Gaussian significance Z (sigma), a signed likelihood-ratio significance, or the event count needed for discovery over a known background.
+Compute an exact Poisson discovery p-value and its one-sided Gaussian significance Z (sigma), a signed likelihood-ratio significance, or the event count needed for discovery over a known background. Run the example as a function body returning `Result<(), Error>`.
 
 ## Compute significance and the discovery threshold
-
-This block is a function body returning `Result<(), Error>`; [its test](../../tests/doc_examples.rs) runs it as `observed_count_significance_block_1`.
 
 ```rust
 use ricemath_phys_stats::{Error, discovery_count, discovery_p_value};
@@ -64,4 +62,3 @@ Propagate `Error` with `?`, or display it to identify the first invalid argument
 
 - [Poisson probabilities and Garwood limits](poisson-probabilities-and-confidence-limits.md) uses `poisson_sf` for the inclusive tail.
 - [Gaussian conversions](gaussian-p-values-and-significances.md) uses `z_from_p` and `normal_sf`.
-- [Asimov sensitivity](asimov-discovery-and-exclusion-significance.md) uses `asimov_discovery_z` before data are observed.

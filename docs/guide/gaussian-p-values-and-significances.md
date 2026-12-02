@@ -1,10 +1,8 @@
 # Convert Gaussian p-values and one-sided significances
 
-Convert a one-sided Gaussian p-value to significance Z in standard deviations (sigma), or compute the standard normal upper tail Q(Z) and lower tail Phi(Z).
+Convert a one-sided Gaussian p-value to significance Z in standard deviations (sigma), or compute the standard normal upper tail Q(Z) and lower tail Phi(Z). Run the example as a function body returning `Result<(), Error>`.
 
 ## Compute a p-value and recover its significance
-
-This block is a function body returning `Result<(), Error>`; [its test](../../tests/doc_examples.rs) runs it as `gaussian_p_values_and_significances_block_1`.
 
 ```rust
 use ricemath_phys_stats::{Error, normal_cdf, normal_sf, z_from_p};
@@ -57,4 +55,3 @@ An underflowed tail can be zero without error; check the p-value domain before i
 
 - [Assess an observed count](observed-count-significance.md) with `discovery_p_value`.
 - [Forecast Asimov sensitivity](asimov-discovery-and-exclusion-significance.md) with `asimov_discovery_z`.
-- [Function index](../../README.md#find-a-function) for `p_value_from_q` and `p_value_q_tilde`.
