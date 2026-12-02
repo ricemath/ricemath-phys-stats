@@ -50,18 +50,32 @@ use crate::float::Float;
 /// `n_on` and `n_off` are at most [`MAX_COUNT`](crate::MAX_COUNT). `alpha` is finite and
 /// above 0.
 ///
+/// # Usage
+///
+/// Use for a signed significance when background is measured in an off region;
+/// use [`onoff_q`] to test a specified signal instead.
+/// Both dimensionless event counts are in `0..=1_000_000`; `alpha` is finite and positive.
+/// Here `alpha` scales the off-region mean to the on-region background mean:
+/// `b = alpha * E[n_off]`. It is `1 / tau`, not the `tau` used by [`onoff_profile_b`].
+/// Both counts zero give zero; a deficit gives a negative significance.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n_on"` or `"n_off"` above [`MAX_COUNT`](crate::MAX_COUNT);
 /// `"alpha"` not finite or not above 0. [`Error::NoValue`] when `Z` is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_phys_stats::onoff::li_ma_z(0, 0, 0.5_f64), Ok(0.0));
-/// let z = ricemath_phys_stats::onoff::li_ma_z(15, 40, 0.25_f64).unwrap();
+/// use ricemath_phys_stats::li_ma_z;
+/// assert_eq!(li_ma_z(0, 0, 0.5_f64), Ok(0.0));
+/// let z = li_ma_z(15, 40, 0.25_f64).unwrap();
 /// assert!((z - 1.296_083_895_729_438).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`onoff_q`] tests a specified signal; [`onoff_profile_b`] estimates its background.
 pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -92,22 +106,36 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
 /// `n_on` and `n_off` are at most [`MAX_COUNT`](crate::MAX_COUNT). `tau` is finite and
 /// above 0. `s` is finite and at least 0.
 ///
+/// # Usage
+///
+/// Use to estimate the on-region background mean at a fixed signal `s`;
+/// use [`onoff_q`] for the statistic that tests that signal.
+/// Both dimensionless event counts are in `0..=1_000_000`; `s` is a finite,
+/// nonnegative expected on-region signal count. The result is an expected count.
+/// The dimensionless exposure ratio `tau` is finite and positive, with off-region
+/// mean `tau * b`. Do not pass `alpha` from [`li_ma_z`]: `tau = 1 / alpha`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n_on"` or `"n_off"` above [`MAX_COUNT`](crate::MAX_COUNT);
 /// `"tau"` not finite or not above 0; `"s"` not finite or below 0. [`Error::NoValue`]
 /// when `b` is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::onoff_profile_b;
 /// assert_eq!(
-///     ricemath_phys_stats::onoff::onoff_profile_b(10, 20, 2.0_f64, 0.0),
+///     onoff_profile_b(10, 20, 2.0_f64, 0.0),
 ///     Ok(10.0)
 /// );
-/// let b = ricemath_phys_stats::onoff::onoff_profile_b(10, 20, 2.0_f64, 3.0).unwrap();
+/// let b = onoff_profile_b(10, 20, 2.0_f64, 3.0).unwrap();
 /// assert!((b - 9.178_908_345_800_274).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`onoff_q`] uses this background in a likelihood ratio; [`li_ma_z`] gives a signed significance.
 pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -136,22 +164,38 @@ pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<
 ///
 /// The input rules are the same as [`onoff_profile_b`].
 ///
+/// # Usage
+///
+/// Use to test a specified signal `s` with an off-region background measurement;
+/// use [`li_ma_z`] for a signed significance at zero signal instead.
+/// Both dimensionless event counts are in `0..=1_000_000`; `s` is a finite,
+/// nonnegative expected on-region signal count. The returned statistic is dimensionless.
+/// `tau` is finite and positive: the off-region mean is `tau * b`, so `tau = 1 / alpha`.
+/// Do not interpret `q(s)` as signed; it is zero at a nonnegative best-fit signal.
+///
 /// # Errors
 ///
-/// As [`onoff_profile_b`]. [`Error::NoValue`] also when an expected count is not positive
-/// for a positive observed count, or when `q(s)` is not finite.
+/// [`Error::InvalidInput`]: `"n_on"` or `"n_off"` above [`MAX_COUNT`](crate::MAX_COUNT);
+/// `"tau"` not finite or not above 0; `"s"` not finite or below 0.
+/// [`Error::NoValue`] when the profiled background or `q(s)` is not finite,
+/// or an expected count is not positive for a positive observed count.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::onoff_q;
 /// // s = 40 - 100 / 4, the best signal: q is 0.
 /// assert_eq!(
-///     ricemath_phys_stats::onoff::onoff_q(40, 100, 4.0_f64, 15.0),
+///     onoff_q(40, 100, 4.0_f64, 15.0),
 ///     Ok(0.0)
 /// );
-/// let q = ricemath_phys_stats::onoff::onoff_q(10, 20, 2.0_f64, 3.0).unwrap();
+/// let q = onoff_q(10, 20, 2.0_f64, 3.0).unwrap();
 /// assert!((q - 0.558_111_785_504_650_9).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`onoff_profile_b`] returns the fitted background; [`li_ma_z`] gives the signed root at zero signal.
 pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     let bb = onoff_profile_b(n_on, n_off, tau, s)?;
     let e_on = s + bb;
