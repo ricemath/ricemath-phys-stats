@@ -95,8 +95,9 @@ pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, E
 ///
 /// # Errors
 ///
-/// As [`gross_vitells_p_global`]; also [`Error::NoValue`] when the local p-value is below the
-/// smallest positive normal value of the type, or the quotient is not finite.
+/// [`Error::InvalidInput`] when `q`, `n_ref`, or `q_ref` is nonfinite or negative.
+/// [`Error::NoValue`] when the global bound is nonfinite, the local p-value is below
+/// the type's smallest positive normal value, or their quotient is nonfinite.
 ///
 /// # Examples
 ///

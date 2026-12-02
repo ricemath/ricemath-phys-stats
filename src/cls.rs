@@ -101,7 +101,7 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
 /// finite or outside `[0, MAX_MEAN]`, or `cl` is not finite or outside `(0, 1)`.
 /// Inputs are checked in the order `n`, `b`, `cl`.
 /// [`Error::NoValue`] when the background CDF is below the type's smallest positive
-/// normal value, or the root search cannot find a finite upper end.
+/// normal value, or the root search encounters NaN or has no finite upper bracket.
 ///
 /// # Examples
 ///
@@ -144,7 +144,7 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
 /// is not finite or outside `(0, 1)`. The background is checked before the level.
 /// [`Error::NoValue`] when a quantile count exceeds [`MAX_COUNT`],
 /// the background CDF is below the type's smallest positive normal value, or the root
-/// search cannot find a finite upper end.
+/// search encounters NaN or has no finite upper bracket.
 ///
 /// # Examples
 ///

@@ -31,8 +31,9 @@ use crate::solve::root_decreasing;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not in
-/// `(0, 1)`.
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
 /// # Examples
 ///
@@ -67,7 +68,9 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// As [`upper_limit`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
 /// # Examples
 ///
@@ -103,7 +106,9 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// As [`upper_limit`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
 /// # Examples
 ///
