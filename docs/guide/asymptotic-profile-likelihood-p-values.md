@@ -1,0 +1,50 @@
+# Convert asymptotic profile-likelihood statistics to p-values
+
+Convert asymptotic profile-likelihood statistics q0, q_mu and boundary-adjusted q-tilde to one-sided p-values and Gaussian significance Z (sigma), or compute CLs and expected signal limits using the forms cited to Cowan, Cranmer, Gross and Vitells. Run the example as a function body returning `Result<(), Error>`.
+
+## Compute p-values, CLs and expected limits
+
+```rust
+use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
+use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
+let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
+let [p, z] = p_value_from_q(q)?;
+let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
+let cls = cls_from_q(q, q_asimov)?;
+let sigma = 2.0; // Signal-estimator standard deviation in expected events.
+let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
+let median = expected_cls_limit(sigma, 0.9, 0.0)?;
+let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
+assert!(p_tilde < p && z_tilde > z && cls > p);
+assert!(minus_one < median && median < plus_one);
+Ok::<(), Error>(())
+```
+
+## Inputs and units
+
+| Input | Unit | Valid range | Outside the range |
+|---|---|---|---|
+| `q`, `q_asimov` | Dimensionless likelihood-ratio statistic | Finite, nonnegative | `InvalidInput` |
+| `mu_over_sigma` | Dimensionless ratio | Finite, positive | `InvalidInput` |
+| `sigma` | Units of the signal parameter | Finite, positive | `InvalidInput` |
+| `cl` | Dimensionless fraction | Finite, `(0, 1)` | `InvalidInput` |
+| `n_sigma` | Gaussian standard deviations | Finite | `InvalidInput` |
+
+Expected limits have the same units as `sigma`; use expected events when the signal parameter is an event mean. Domains and formulas: [spec](../../spec/asymptotic.yaml), [rustdoc](../../src/asymptotic.rs).
+
+## Handle errors
+
+`NoValue` reports a nonfinite boundary significance or limit, an unusable intermediate p-value, or a CLs denominator below the type's smallest positive normal value. P-value tails may underflow to zero without an error. Use `f64` when `f32` tails are too small.
+
+## Accuracy on validated inputs ([report](../validation-report.json))
+
+The [validation report](../validation-report.json) gives worst errors for each function and float type in `eps * scale` units, not universal bounds. Each fixture uses its own `k * eps * scale` bound; see [PLAN](../../PLAN.md). Numerical fixture errors do not measure the validity of the large-sample approximation.
+
+## Pitfalls with boundaries and asymptotic assumptions
+
+- Supply a likelihood-ratio statistic, not Z. The half-chi-square law gives `Z = sqrt(q)` and `p = Q(Z)`; at zero it gives p equal to one half. The formulas assume one parameter of interest and large samples. The crate does not fit a model or check those assumptions.
+- For q-tilde, the boundary changes the formula above `(mu / sigma)^2`. Supply `mu / sigma`, not its square. Expected bands use `n_sigma = -2, -1, 0, 1, 2`; zero selects the median. Supply a fractional `cl`.
+
+## Related tasks and functions
+
+[Poisson CLs limits](cls-signal-limits-and-expected-bands.md); [Asimov significance](asimov-discovery-and-exclusion-significance.md).
