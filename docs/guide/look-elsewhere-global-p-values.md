@@ -9,8 +9,7 @@ use ricemath_phys_stats::{Error, gross_vitells_p_global, p_value_from_q};
 use ricemath_phys_stats::{sidak_p_global, trials_factor};
 
 let q = 25.0_f64; // Dimensionless local test statistic, not Z.
-let n_ref = 2.0; // Expected number of up-crossings at the reference level.
-let q_ref = 1.0; // Dimensionless reference test-statistic level.
+let (n_ref, q_ref) = (2.0, 1.0); // Expected up-crossings and reference level.
 let [p_local, _] = p_value_from_q(q)?;
 let bound = gross_vitells_p_global(q, n_ref, q_ref)?;
 let factor = trials_factor(q, n_ref, q_ref)?;
@@ -50,4 +49,4 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Related tasks and functions
 
-[Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md); [Gaussian conversions](gaussian-p-values-and-significances.md); [Choose a function](index.md#which-function-do-i-need).
+[Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md); [Gaussian conversions](gaussian-p-values-and-significances.md).

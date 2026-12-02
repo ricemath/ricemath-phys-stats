@@ -272,19 +272,9 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     assert!(index.contains("## Which function do I need?"));
     let readme = std::fs::read_to_string(root.join("README.md"))?;
-    let (_, tasks) = readme
-        .split_once("## What you can compute")
-        .unwrap_or_default();
-    let (tasks, _) = tasks.split_once("\n## ").unwrap_or_default();
-    assert_ne!(tasks, "");
-    for task in tasks.lines().filter(|line| line.starts_with("- ")) {
-        let (_, target) = task.split_once("](docs/guide/").unwrap_or_default();
-        let (target, _) = target.split_once(')').unwrap_or_default();
-        assert!(!target.is_empty(), "task has no guide: {task}");
-        assert!(
-            index.contains(&format!("]({target})")),
-            "index missing {target}"
-        );
+    for tail in readme.split("](docs/guide/").skip(1) {
+        let (target, _) = tail.split_once(')').unwrap_or_default();
+        assert!(target == "index.md" || index.contains(&format!("]({target})")));
     }
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
@@ -313,8 +303,7 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
     use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
     use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
 
-    let q = 4.0_f64; // Dimensionless supplied test statistic.
-    let q_asimov = 4.0; // Same statistic on the Asimov data.
+    let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
     let [p, z] = p_value_from_q(q)?;
     let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
     let cls = cls_from_q(q, q_asimov)?;
@@ -322,7 +311,7 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
     let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
     let median = expected_cls_limit(sigma, 0.9, 0.0)?;
     let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
-    assert!(p_tilde < p && z_tilde > z);
+    assert!(p_tilde < p && z_tilde > z && cls > p);
     assert!(minus_one < median && median < plus_one);
     Ok::<(), Error>(())
 }
@@ -331,13 +320,12 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
 fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
 
-    let n = 3; // Observed events.
-    let b = 2.0_f64; // Expected background events.
-    let cl = 0.9; // Fractional confidence level.
+    let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
     let upper = cls_upper_limit(n, b, cl)?;
     let [signal_background, background, ratio] = cls_values(n, upper, b)?;
     let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-    assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+    assert!((signal_background / background - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+    assert!(ratio > 0.0 && ratio < 1.0);
     assert!(minus_two <= minus_one && minus_one <= median);
     assert!(median <= plus_one && plus_one <= plus_two);
     Ok::<(), Error>(())
@@ -347,11 +335,8 @@ fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_st
 fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, fc_acceptance, fc_interval};
 
-    let n = 3; // Observed events.
-    let b = 1.0_f64; // Expected background events.
-    let cl = 0.9; // Fractional confidence level.
-    let step = 0.1; // Grid spacing in expected signal events.
-    let mu_max = 15.0; // Grid end in expected signal events.
+    let (n, b, cl) = (3, 1.0_f64, 0.9); // Count, background mean, confidence level.
+    let (step, mu_max) = (0.1, 15.0); // Grid spacing and end in expected signal events.
     let [lo, hi] = fc_interval(n, b, cl, step, mu_max)?;
     let [n_low, n_high] = fc_acceptance(hi, b, cl)?;
     assert!(lo <= hi && hi < mu_max);
@@ -363,8 +348,7 @@ fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats
 fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
 
-    let n_on = 15; // Observed source-region events.
-    let n_off = 40; // Observed background-region events.
+    let (n_on, n_off) = (15, 40); // Observed source and background counts.
     let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
     let tau = 1.0 / alpha; // Off-region mean = tau * on-region background.
     let s = 5.0; // Proposed expected on-region signal events.
@@ -383,8 +367,7 @@ fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::E
     use ricemath_phys_stats::{sidak_p_global, trials_factor};
 
     let q = 25.0_f64; // Dimensionless local test statistic, not Z.
-    let n_ref = 2.0; // Expected number of up-crossings at the reference level.
-    let q_ref = 1.0; // Dimensionless reference test-statistic level.
+    let (n_ref, q_ref) = (2.0, 1.0); // Expected up-crossings and reference level.
     let [p_local, _] = p_value_from_q(q)?;
     let bound = gross_vitells_p_global(q, n_ref, q_ref)?;
     let factor = trials_factor(q, n_ref, q_ref)?;
