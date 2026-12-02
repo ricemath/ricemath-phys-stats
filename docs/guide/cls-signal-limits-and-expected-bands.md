@@ -13,8 +13,6 @@ let cl = 0.9; // Fractional confidence level.
 let upper = cls_upper_limit(n, b, cl)?;
 let [signal_background, background, ratio] = cls_values(n, upper, b)?;
 let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-println!("Signal limit={upper} events; CLs+b={signal_background}, CLb={background}, CLs={ratio}");
-println!("Expected bands: {minus_two}, {minus_one}, {median}, {plus_one}, {plus_two}");
 assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
 assert!(minus_two <= minus_one && minus_one <= median);
 assert!(median <= plus_one && plus_one <= plus_two);
@@ -34,18 +32,11 @@ The output order of `cls_values` is `[CLs+b, CLb, CLs]`. Limits are expected sig
 
 ## Handle errors
 
-Propagate `Error` with `?`, or display it to identify the first invalid argument.
 `NoValue` reports a background CDF below the type's smallest positive normal value, a failed root search, or an expected quantile count above `MAX_COUNT`. Report an unavailable limit rather than a numerical bound.
 
 ## Accuracy on validated inputs ([report](../validation-report.json))
 
-| Function | f64 | f32 |
-|---|---|---|
-| `cls_values` | 4.052e0 | 1.239e1 |
-| `cls_upper_limit` | 2.218e0 | 4.551e0 |
-| `cls_expected_limits` | 5.814e0 | 6.916e0 |
-
-Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These are fixture maxima, not universal bounds. Each row uses `k * eps * scale`; [PLAN](../../PLAN.md) explains validation.
+The [validation report](../validation-report.json) gives worst errors for each function and float type in `eps * scale` units, not universal bounds. Each fixture uses its own `k * eps * scale` bound; see [PLAN](../../PLAN.md). Expected bands use discrete Poisson quantiles, so neighboring bands may coincide.
 
 ## Pitfalls with tails and expected bands
 
@@ -57,6 +48,4 @@ Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; 
 
 ## Related tasks and functions
 
-- [Poisson probabilities and Garwood limits](poisson-probabilities-and-confidence-limits.md) bounds a mean without background subtraction.
-- [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md) computes `cls_from_q` from supplied test statistics.
-- [Choose a function](index.md#which-function-do-i-need).
+[Poisson probabilities and Garwood limits](poisson-probabilities-and-confidence-limits.md); [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md); [Choose a function](index.md#which-function-do-i-need).

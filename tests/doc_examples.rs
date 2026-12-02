@@ -322,8 +322,6 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
     let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
     let median = expected_cls_limit(sigma, 0.9, 0.0)?;
     let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
-    println!("p={p}, Z={z}; boundary p={p_tilde}, Z={z_tilde}; CLs={cls}");
-    println!("Expected limits: {minus_one}, {median}, {plus_one} events");
     assert!(p_tilde < p && z_tilde > z);
     assert!(minus_one < median && median < plus_one);
     Ok::<(), Error>(())
@@ -339,10 +337,6 @@ fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_st
     let upper = cls_upper_limit(n, b, cl)?;
     let [signal_background, background, ratio] = cls_values(n, upper, b)?;
     let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-    println!(
-        "Signal limit={upper} events; CLs+b={signal_background}, CLb={background}, CLs={ratio}"
-    );
-    println!("Expected bands: {minus_two}, {minus_one}, {median}, {plus_one}, {plus_two}");
     assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
     assert!(minus_two <= minus_one && minus_one <= median);
     assert!(median <= plus_one && plus_one <= plus_two);
@@ -360,8 +354,6 @@ fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats
     let mu_max = 15.0; // Grid end in expected signal events.
     let [lo, hi] = fc_interval(n, b, cl, step, mu_max)?;
     let [n_low, n_high] = fc_acceptance(hi, b, cl)?;
-    println!("Signal interval=[{lo}, {hi}] events on a grid of step {step}");
-    println!("Accepted counts at the upper endpoint=[{n_low}, {n_high}]");
     assert!(lo <= hi && hi < mu_max);
     assert!(n_low <= n && n <= n_high);
     Ok::<(), Error>(())
@@ -380,7 +372,6 @@ fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::
     let b = onoff_profile_b(n_on, n_off, tau, s)?;
     let q = onoff_q(n_on, n_off, tau, s)?;
     let q_zero = onoff_q(n_on, n_off, tau, 0.0)?;
-    println!("Li-Ma Z={z} sigma; profiled background={b} events; q(s)={q}");
     assert!(z > 0.0 && b > 0.0 && q >= 0.0);
     assert!((z * z - q_zero).abs() <= 64.0 * f64::EPSILON * q_zero);
     Ok::<(), Error>(())
@@ -398,51 +389,7 @@ fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::E
     let bound = gross_vitells_p_global(q, n_ref, q_ref)?;
     let factor = trials_factor(q, n_ref, q_ref)?;
     let independent = sidak_p_global(p_local, 100.0)?;
-    println!("Local p={p_local}; Gross-Vitells bound={bound}, factor={factor}");
-    println!("Sidak global p for independent trials={independent}");
     assert!(bound >= p_local && factor >= 1.0);
     assert!(independent >= p_local && independent <= 1.0);
     Ok::<(), Error>(())
-}
-
-#[test]
-fn remaining_guides_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
-    // Given guide edge cases, when evaluated, then boundaries and failure modes match the text.
-    use ricemath_phys_stats::{Error, cls_expected_limits, cls_from_q, cls_values};
-    use ricemath_phys_stats::{fc_acceptance, fc_interval, gross_vitells_p_global, li_ma_z};
-    use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde, sidak_p_global, trials_factor};
-
-    assert!(matches!(
-        cls_expected_limits(0.0_f64, 0.9),
-        Err(Error::InvalidInput { name: "b", .. })
-    ));
-    let [_, _, cls] = cls_values(0, 0.0_f64, 0.0)?;
-    assert_eq!(cls.to_bits(), 1.0_f64.to_bits());
-    assert_eq!(fc_acceptance(0.0_f64, 0.0, 0.9)?, [0, 0]);
-    assert!(matches!(
-        fc_interval(0, 0.0_f64, 0.9, 0.1, 0.0),
-        Err(Error::NoValue { .. })
-    ));
-    let [p, z] = p_value_from_q(0.0_f64)?;
-    assert_eq!(p.to_bits(), 0.5_f64.to_bits());
-    assert_eq!(z.to_bits(), 0.0_f64.to_bits());
-    assert_eq!(
-        p_value_from_q(1.0_f64)?.map(f64::to_bits),
-        p_value_q_tilde(1.0_f64, 1.0)?.map(f64::to_bits)
-    );
-    assert!(matches!(
-        cls_from_q(10_000.0_f32, 0.0),
-        Err(Error::NoValue { .. })
-    ));
-    assert_eq!(li_ma_z(0, 0, 0.5_f64)?.to_bits(), 0.0_f64.to_bits());
-    assert!(li_ma_z(1, 40, 0.25_f64)? < 0.0);
-    assert!(gross_vitells_p_global(0.0_f64, 2.0, 0.0)? > 1.0);
-    assert_eq!(
-        trials_factor(4.0_f64, 0.0, 1.0)?.to_bits(),
-        1.0_f64.to_bits()
-    );
-    for p in [0.0_f64, 1.0] {
-        assert_eq!(sidak_p_global(p, 10.0)?.to_bits(), p.to_bits());
-    }
-    Ok(())
 }

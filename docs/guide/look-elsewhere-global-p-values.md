@@ -15,8 +15,6 @@ let [p_local, _] = p_value_from_q(q)?;
 let bound = gross_vitells_p_global(q, n_ref, q_ref)?;
 let factor = trials_factor(q, n_ref, q_ref)?;
 let independent = sidak_p_global(p_local, 100.0)?;
-println!("Local p={p_local}; Gross-Vitells bound={bound}, factor={factor}");
-println!("Sidak global p for independent trials={independent}");
 assert!(bound >= p_local && factor >= 1.0);
 assert!(independent >= p_local && independent <= 1.0);
 Ok::<(), Error>(())
@@ -37,18 +35,11 @@ The Gross-Vitells method here covers a search over one parameter with one degree
 
 ## Handle errors
 
-Propagate `Error` with `?`, or display it to identify the first invalid argument.
 Gross-Vitells returns `NoValue` for a nonfinite bound. `trials_factor` also returns `NoValue` for a local tail below the type's smallest positive normal value or a nonfinite ratio. Use `f64` when `f32` cannot represent that denominator.
 
 ## Accuracy on validated inputs ([report](../validation-report.json))
 
-| Function | f64 | f32 |
-|---|---|---|
-| `gross_vitells_p_global` | 7.318e0 | 3.764e0 |
-| `trials_factor` | 2.005e1 | 1.412e1 |
-| `sidak_p_global` | 8.551e-1 | 3.787e-1 |
-
-Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These measure numerical evaluation, not the tightness of the up-crossing bound. Each row uses `k * eps * scale`; see [PLAN](../../PLAN.md).
+The [validation report](../validation-report.json) gives worst errors for each function and float type in `eps * scale` units, not universal bounds. Each fixture uses its own `k * eps * scale` bound; see [PLAN](../../PLAN.md). Numerical fixture errors do not measure the tightness of the up-crossing bound.
 
 ## Pitfalls with bounds and trial counts
 
@@ -59,6 +50,4 @@ Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; 
 
 ## Related tasks and functions
 
-- [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md) supplies the local half-chi-square conversion.
-- [Gaussian conversions](gaussian-p-values-and-significances.md) uses `z_from_p` for a representable global probability strictly between zero and one.
-- [Choose a function](index.md#which-function-do-i-need).
+[Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md); [Gaussian conversions](gaussian-p-values-and-significances.md); [Choose a function](index.md#which-function-do-i-need).
