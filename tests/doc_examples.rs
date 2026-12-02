@@ -1,4 +1,52 @@
-//! Executable README examples and checks that its function index follows the public API.
+//! Executable README and guide examples, with checks against the published Markdown.
+
+#[test]
+fn guide_pages_have_sections_and_matching_executable_blocks() {
+    // Given guide pages, when checked, then each Rust block matches its executable test.
+    let guides = [
+        (
+            include_str!("../docs/guide/gaussian-p-values-and-significances.md"),
+            "gaussian_p_values_and_significances_block_1",
+        ),
+        (
+            include_str!("../docs/guide/poisson-probabilities-and-confidence-limits.md"),
+            "poisson_probabilities_and_confidence_limits_block_1",
+        ),
+        (
+            include_str!("../docs/guide/asimov-discovery-and-exclusion-significance.md"),
+            "asimov_discovery_and_exclusion_significance_block_1",
+        ),
+        (
+            include_str!("../docs/guide/observed-count-significance.md"),
+            "observed_count_significance_block_1",
+        ),
+    ];
+    let source = include_str!("doc_examples.rs");
+    for (page, test_name) in guides {
+        assert!(page.lines().count() <= 70, "{test_name}: page too long");
+        for heading in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
+            assert!(page.contains(heading), "{test_name}: missing {heading}");
+        }
+        assert_eq!(page.matches("```rust\n").count(), 1);
+        let (_, block) = page.split_once("```rust\n").unwrap_or_default();
+        let (body, _) = block.split_once("```").unwrap_or_default();
+        assert!(!body.is_empty());
+        let (_, test) = source
+            .split_once(&format!("fn {test_name}()"))
+            .unwrap_or_default();
+        let (_, test) = test.split_once('{').unwrap_or_default();
+        let (test, _) = test.split_once("\n}").unwrap_or_default();
+        let compact = |text: &str| text.split_whitespace().collect::<String>();
+        assert_eq!(compact(body), compact(test), "{test_name}: block drift");
+    }
+}
 
 #[test]
 fn readme_block_1() -> Result<(), ricemath_phys_stats::Error> {
