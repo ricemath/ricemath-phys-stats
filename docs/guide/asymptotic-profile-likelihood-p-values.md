@@ -7,7 +7,6 @@ Convert asymptotic profile-likelihood statistics q0, q_mu and boundary-adjusted 
 ```rust
 use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
 use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
-
 let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
 let [p, z] = p_value_from_q(q)?;
 let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
@@ -43,10 +42,8 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Pitfalls with boundaries and asymptotic assumptions
 
-- Supply a likelihood-ratio statistic, not Z. The half-chi-square law gives `Z = sqrt(q)` and `p = Q(Z)`; at zero it gives p equal to one half.
-- The formulas assume one parameter of interest and large samples. The crate does not fit a model or check those assumptions.
-- For q-tilde, the boundary changes the formula above `(mu / sigma)^2`. Supply `mu / sigma`, not its square.
-- Expected bands use `n_sigma = -2, -1, 0, 1, 2`; zero selects the median. Supply a fractional `cl`.
+- Supply a likelihood-ratio statistic, not Z. The half-chi-square law gives `Z = sqrt(q)` and `p = Q(Z)`; at zero it gives p equal to one half. The formulas assume one parameter of interest and large samples. The crate does not fit a model or check those assumptions.
+For q-tilde, the boundary changes the formula above `(mu / sigma)^2`. Supply `mu / sigma`, not its square. Expected bands use `n_sigma = -2, -1, 0, 1, 2`; zero selects the median. Supply a fractional `cl`.
 
 ## Related tasks and functions
 
