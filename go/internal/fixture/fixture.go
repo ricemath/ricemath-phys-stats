@@ -16,7 +16,7 @@ type Table struct {
 
 // Read loads a table, skipping comment lines and rejecting inconsistent widths.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Callers select local fixture paths; arbitrary paths are the reader API.
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
