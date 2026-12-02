@@ -43,19 +43,36 @@ use crate::poisson::sf;
 /// `n` is at least 1 and at most [`MAX_COUNT`]. `b` is finite, above 0 and
 /// at most [`MAX_MEAN`](crate::MAX_MEAN).
 ///
+/// # Usage
+///
+/// Assess an observed count using the exact Poisson upper tail; use
+/// [`lr_discovery_z`] for the signed likelihood-ratio significance instead.
+/// `n` is an observed event count in `[1, 10^6]`; `b` is a finite expected
+/// background count in `(0, 10^7]`. Returns `[p, Z]`, a dimensionless p-value
+/// and a one-sided significance in Gaussian standard deviations.
+/// Zero observed events are invalid here; use [`crate::poisson_sf`] for that tail.
+/// Use `f64` for tails below the smallest positive normal `f32` value;
+/// a tail rounded to one also has no finite significance here.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"` below 1 or above [`MAX_COUNT`]; `"b"` not
 /// finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when `p`
 /// is below the smallest positive normal value of the type or not below 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let [p, z] = ricemath_phys_stats::counting::discovery_p_value(10, 3.2_f64).unwrap();
+/// use ricemath_phys_stats::discovery_p_value;
+/// let [p, z] = discovery_p_value(10, 3.2_f64).unwrap();
 /// assert!((p - 1.762e-3).abs() < 1e-6);
 /// assert!((z - 2.918).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// [`lr_discovery_z`] gives the signed likelihood-ratio significance;
+/// [`discovery_count`] finds the count required for a target significance.
 pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
     if n < 1 {
         return Err(invalid("n", "must be at least 1"));
@@ -80,24 +97,39 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 /// `n` is at most [`MAX_COUNT`]. `b` is finite, above 0 and at most
 /// [`MAX_MEAN`](crate::MAX_MEAN).
 ///
+/// # Usage
+///
+/// Use the signed likelihood-ratio significance for an observed event count;
+/// use [`discovery_p_value`] for an exact Poisson p-value and its Gaussian transform.
+/// `n` is an observed count in `[0, 10^6]`; `b` is a finite expected background
+/// count in `(0, 10^7]`. The result is in Gaussian standard deviations.
+/// A deficit gives a negative value, rather than a discovery; zero background
+/// is invalid even when the observed count is zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`]; `"b"` not finite,
 /// not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when the excess
 /// ratio or the significance is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::lr_discovery_z;
 /// assert_eq!(
-///     ricemath_phys_stats::counting::lr_discovery_z(0, 2.0_f64),
+///     lr_discovery_z(0, 2.0_f64),
 ///     Ok(-2.0)
 /// );
 /// assert_eq!(
-///     ricemath_phys_stats::counting::lr_discovery_z(3, 3.0_f64),
+///     lr_discovery_z(3, 3.0_f64),
 ///     Ok(0.0)
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`discovery_p_value`] uses the exact Poisson tail;
+/// [`crate::asimov_discovery_z`] estimates median discovery sensitivity.
 pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_positive("b", b)?;
@@ -122,20 +154,35 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 /// `b` is finite, above 0 and at most [`MAX_MEAN`](crate::MAX_MEAN). `z` is finite and
 /// above 0. The search counts with integers only.
 ///
+/// # Usage
+///
+/// Plan the smallest observed event count reaching a target discovery significance;
+/// use [`discovery_p_value`] to assess a count already observed.
+/// `b` is a finite expected background count in `(0, 10^7]`; `z` is a finite,
+/// positive one-sided significance in Gaussian standard deviations.
+/// The result is an integer event count bounded by `10^6`.
+/// Supply a significance, not its p-value; zero background is invalid.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"b"` not finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN);
 /// `"z"` not finite or not above 0. [`Error::NoValue`] when the count would pass
 /// [`MAX_COUNT`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::discovery_count;
 /// assert_eq!(
-///     ricemath_phys_stats::counting::discovery_count(1.0_f64, 5.0),
+///     discovery_count(1.0_f64, 5.0),
 ///     Ok(10)
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`discovery_p_value`] assesses an observed count;
+/// [`crate::asimov_discovery_z`] forecasts median sensitivity for a signal mean.
 pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error> {
     check_positive("b", b)?;
     check_mean("b", b)?;

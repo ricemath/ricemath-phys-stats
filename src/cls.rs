@@ -42,6 +42,15 @@ use crate::solve::root_decreasing;
 /// The values `[CLs+b, CLb, CLs]` for a Poisson count `n`, signal `s`, and background `b`:
 /// `CLs+b = P(N <= n; s + b)`, `CLb = P(N <= n; b)`, and `CLs = CLs+b / CLb`.
 ///
+/// # Usage
+///
+/// Evaluate a proposed signal against an observed count; use [`cls_upper_limit`]
+/// to solve for the limiting signal instead. The output order is `[CLs+b, CLb, CLs]`.
+/// `n` is an observed event count up to `10^6`; `s` and `b` are finite expected
+/// event counts with `s >= 0`, `b >= 0`, and `s + b <= 10^7`.
+/// These outputs are dimensionless lower-tail probabilities and their ratio.
+/// Do not use the discovery upper tail here; zero signal gives `CLs = 1`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`], `s` is nonfinite or negative,
@@ -49,12 +58,17 @@ use crate::solve::root_decreasing;
 /// [`Error::NoValue`] when `CLb` is below the type's smallest positive normal value.
 /// Inputs are checked in the order `n`, `s`, `b`, then `s + b` (named `"s"`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::cls::cls_values;
+/// use ricemath_phys_stats::cls_values;
 /// assert_eq!(cls_values(0, 0.0_f64, 0.0), Ok([1.0, 1.0, 1.0]));
 /// ```
+///
+/// # See also
+///
+/// [`cls_upper_limit`] solves for an upper bound;
+/// [`crate::discovery_p_value`] uses the Poisson upper tail for discovery.
 pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
     check_count("n", n)?;
     check_nonneg("s", s)?;
@@ -72,21 +86,36 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
 /// The upper signal limit `s_up` at confidence level `cl`, solving
 /// `P(N <= n; s_up + b) / P(N <= n; b) = 1 - cl`.
 ///
+/// # Usage
+///
+/// Set a CLs upper bound on an expected signal count from observed events;
+/// use [`cls_expected_limits`] for sensitivity before observing data.
+/// `n` is an observed event count up to `10^6`; `b` is a finite expected
+/// background count in `[0, 10^7]`; `cl` is finite and in `(0, 1)`.
+/// The result is in expected event counts. Supply a fractional confidence level,
+/// not a percentage or the tail probability `1 - cl`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `n` exceeds [`MAX_COUNT`], `b` is not
 /// finite or outside `[0, MAX_MEAN]`, or `cl` is not finite or outside `(0, 1)`.
 /// Inputs are checked in the order `n`, `b`, `cl`.
 /// [`Error::NoValue`] when the background CDF is below the type's smallest positive
-/// normal value, or the root search cannot find a finite upper end.
+/// normal value, or the root search encounters NaN or has no finite upper bracket.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::cls::cls_upper_limit;
+/// use ricemath_phys_stats::cls_upper_limit;
 /// let up = cls_upper_limit(0, 2.0_f64, 0.5).unwrap();
 /// assert!((up - libm::log(2.0)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`cls_values`] evaluates a proposed signal;
+/// [`cls_expected_limits`] gives background-only bands;
+/// [`crate::upper_limit`] gives a classical Poisson-mean bound without background.
 pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("b", b)?;
@@ -99,23 +128,38 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
 /// Each quantile count is the smallest `n` with `P(N <= n; b) >= q`; each limit solves
 /// `CLs(s_up) = 1 - cl`. Discrete counts can give equal neighboring limits.
 ///
+/// # Usage
+///
+/// Forecast CLs limits under background alone; use [`cls_upper_limit`] for an
+/// observed count. Results are expected signal counts, ordered from the minus-two
+/// through the plus-two Gaussian-standard-deviation bands, with the median third.
+/// `b` is a finite expected background count in `(0, 10^7]`;
+/// `cl` is a finite fractional confidence level in `(0, 1)`.
+/// Zero background is invalid here. Discrete quantile counts can give equal bands;
+/// the quantile count must not exceed `10^6`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `b` is not finite or outside `(0, MAX_MEAN]`, or `cl`
 /// is not finite or outside `(0, 1)`. The background is checked before the level.
 /// [`Error::NoValue`] when a quantile count exceeds [`MAX_COUNT`],
 /// the background CDF is below the type's smallest positive normal value, or the root
-/// search cannot find a finite upper end.
+/// search encounters NaN or has no finite upper bracket.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::cls::cls_expected_limits;
+/// use ricemath_phys_stats::cls_expected_limits;
 /// let limits = cls_expected_limits(0.001_f64, 0.5).unwrap();
 /// for up in limits {
 ///     assert!((up - libm::log(2.0)).abs() < 1e-14);
 /// }
 /// ```
+///
+/// # See also
+///
+/// [`cls_upper_limit`] uses an observed count;
+/// [`crate::expected_cls_limit`] gives asymptotic expected limits.
 pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error> {
     check_positive("b", b)?;
     check_mean("b", b)?;
