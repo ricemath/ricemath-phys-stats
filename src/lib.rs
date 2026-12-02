@@ -28,6 +28,33 @@
 //! assert!((p - 1.762e-3).abs() < 1e-6);
 //! assert!((z - 2.918).abs() < 1e-3);
 //! ```
+//! Given the crate, these functions can be imported at its root:
+//!
+//! ```
+//! use ricemath_phys_stats::{
+//!     asimov_discovery_z,
+//!     asimov_discovery_z_unc,
+//!     asimov_exclusion_z,
+//!     discovery_p_value,
+//!     lr_discovery_z,
+//!     discovery_count,
+//!     cls_values,
+//!     cls_upper_limit,
+//!     cls_expected_limits,
+//!     fc_acceptance,
+//!     fc_interval,
+//!     p_value_from_q,
+//!     p_value_q_tilde,
+//!     cls_from_q,
+//!     expected_cls_limit,
+//!     li_ma_z,
+//!     onoff_profile_b,
+//!     onoff_q,
+//!     gross_vitells_p_global,
+//!     trials_factor,
+//!     sidak_p_global,
+//! };
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
