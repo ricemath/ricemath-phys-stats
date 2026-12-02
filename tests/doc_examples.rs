@@ -1,9 +1,7 @@
 //! Executable README examples and checks that its function index follows the public API.
 
-use ricemath_phys_stats::{Error, discovery_p_value, normal_sf, upper_limit};
-
 #[test]
-fn readme_block_1() -> Result<(), Error> {
+fn readme_block_1() -> Result<(), ricemath_phys_stats::Error> {
     use ricemath_phys_stats::{Error, discovery_p_value, normal_sf, upper_limit};
 
     let [p, z] = discovery_p_value(10, 3.2_f64)?;
@@ -47,7 +45,9 @@ fn readme_lists_every_root_function_in_ordered_sections() {
     let (body, _) = blocks.split_once("```").unwrap_or_default();
     assert!(!body.is_empty());
     let test_source = include_str!("doc_examples.rs");
-    let (_, example) = test_source.split_once("fn readme_block_1()").unwrap_or_default();
+    let (_, example) = test_source
+        .split_once("fn readme_block_1()")
+        .unwrap_or_default();
     let (example, _) = example.split_once("\n}").unwrap_or_default();
     for line in body.lines().filter(|line| !line.is_empty()) {
         assert!(example.lines().any(|test_line| test_line.trim() == line));
