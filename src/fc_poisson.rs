@@ -121,7 +121,7 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"mu"` when `mu` or `mu + b` is not a Poisson mean; `"b"` when
-/// `b` is not a Poisson mean; `"cl"` when `cl` is not in `(0, 1)`. The first input that
+/// `b` is not a Poisson mean; `"cl"` when `cl` is nonfinite or outside `(0, 1)`. The first input that
 /// fails is the name in the error.
 ///
 /// # Examples
@@ -169,7 +169,7 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 ///
 /// [`Error::InvalidInput`]: `"n"`, `"b"`, `"cl"`, `"step"` or `"mu_max"`, the first input
 /// that fails its rule. `"step"` also when `mu_max / step` is above `10^6`. A grid value
-/// that is not a valid signal mean reports `"mu"`.
+/// or its sum with `b` outside `[0, 10^7]` reports `"mu"`.
 /// [`Error::NoValue`] when no grid value holds `n`, or when the last grid value still holds
 /// `n` (the upper end is not below `mu_max`).
 ///
