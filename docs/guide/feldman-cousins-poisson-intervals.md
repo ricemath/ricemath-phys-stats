@@ -7,11 +7,8 @@ Compute a Feldman-Cousins unified confidence interval for a Poisson signal mean 
 ```rust
 use ricemath_phys_stats::{Error, fc_acceptance, fc_interval};
 
-let n = 3; // Observed events.
-let b = 1.0_f64; // Expected background events.
-let cl = 0.9; // Fractional confidence level.
-let step = 0.1; // Grid spacing in expected signal events.
-let mu_max = 15.0; // Grid end in expected signal events.
+let (n, b, cl) = (3, 1.0_f64, 0.9); // Count, background mean, confidence level.
+let (step, mu_max) = (0.1, 15.0); // Grid spacing and end in expected signal events.
 let [lo, hi] = fc_interval(n, b, cl, step, mu_max)?;
 let [n_low, n_high] = fc_acceptance(hi, b, cl)?;
 assert!(lo <= hi && hi < mu_max);
@@ -49,4 +46,4 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Related tasks and functions
 
-[CLs signal limits](cls-signal-limits-and-expected-bands.md); [Garwood intervals](poisson-probabilities-and-confidence-limits.md); [Choose a function](index.md#which-function-do-i-need).
+[CLs signal limits](cls-signal-limits-and-expected-bands.md); [Garwood intervals](poisson-probabilities-and-confidence-limits.md).

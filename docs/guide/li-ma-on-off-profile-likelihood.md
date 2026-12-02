@@ -7,8 +7,7 @@ Compute signed Li-Ma significance Z in Gaussian standard deviations (sigma) for 
 ```rust
 use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
 
-let n_on = 15; // Observed source-region events.
-let n_off = 40; // Observed background-region events.
+let (n_on, n_off) = (15, 40); // Observed source and background counts.
 let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
 let tau = 1.0 / alpha; // Off-region mean = tau * on-region background.
 let s = 5.0; // Proposed expected on-region signal events.
@@ -50,4 +49,4 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Related tasks and functions
 
-[Observed-count significance](observed-count-significance.md); [Asymptotic p-values](asymptotic-profile-likelihood-p-values.md); [Choose a function](index.md#which-function-do-i-need).
+[Observed-count significance](observed-count-significance.md); [Asymptotic p-values](asymptotic-profile-likelihood-p-values.md).

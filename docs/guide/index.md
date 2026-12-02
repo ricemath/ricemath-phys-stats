@@ -4,8 +4,6 @@ Find Rust functions for Poisson counting experiments: probabilities, Gaussian si
 
 ## What you can compute
 
-The groups follow the [README](../../README.md#what-you-can-compute). Each page includes a runnable example, input domains and units, errors, validation results and pitfalls.
-
 - [Convert Gaussian p-values and one-sided significances](gaussian-p-values-and-significances.md): Convert between a one-sided p-value and Z, or evaluate normal upper and lower tails.
 - [Compute Poisson probabilities and Garwood confidence limits](poisson-probabilities-and-confidence-limits.md): Evaluate event probabilities and classical limits on a Poisson mean without background subtraction.
 - [Compute Asimov discovery and exclusion significance](asimov-discovery-and-exclusion-significance.md): Forecast median sensitivity from expected signal and background, including discovery with background uncertainty.
@@ -17,8 +15,6 @@ The groups follow the [README](../../README.md#what-you-can-compute). Each page 
 - [Correct for the look-elsewhere effect](look-elsewhere-global-p-values.md): Calculate a Gross-Vitells up-crossing bound and trials factor, or combine independent trials with Sidak.
 
 ## Which function do I need?
-
-All functions are available at the crate root. Counts, probabilities and exposure ratios are dimensionless; event means are expressed as expected event counts. Z is a one-sided Gaussian significance in standard deviations, also called sigma.
 
 | Question or search terms | Functions | Guide |
 |---|---|---|

@@ -7,13 +7,12 @@ Compute a CLs upper limit on expected signal events, or background-only median l
 ```rust
 use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
 
-let n = 3; // Observed events.
-let b = 2.0_f64; // Expected background events.
-let cl = 0.9; // Fractional confidence level.
+let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
 let upper = cls_upper_limit(n, b, cl)?;
 let [signal_background, background, ratio] = cls_values(n, upper, b)?;
 let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+assert!((signal_background / background - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+assert!(ratio > 0.0 && ratio < 1.0);
 assert!(minus_two <= minus_one && minus_one <= median);
 assert!(median <= plus_one && plus_one <= plus_two);
 Ok::<(), Error>(())
@@ -48,4 +47,4 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Related tasks and functions
 
-[Poisson probabilities and Garwood limits](poisson-probabilities-and-confidence-limits.md); [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md); [Choose a function](index.md#which-function-do-i-need).
+[Poisson probabilities and Garwood limits](poisson-probabilities-and-confidence-limits.md); [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md).

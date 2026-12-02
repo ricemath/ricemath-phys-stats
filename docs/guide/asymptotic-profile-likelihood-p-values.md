@@ -8,8 +8,7 @@ Convert asymptotic profile-likelihood statistics q0, q_mu and boundary-adjusted 
 use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
 use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
 
-let q = 4.0_f64; // Dimensionless supplied test statistic.
-let q_asimov = 4.0; // Same statistic on the Asimov data.
+let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
 let [p, z] = p_value_from_q(q)?;
 let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
 let cls = cls_from_q(q, q_asimov)?;
@@ -17,7 +16,7 @@ let sigma = 2.0; // Signal-estimator standard deviation in expected events.
 let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
 let median = expected_cls_limit(sigma, 0.9, 0.0)?;
 let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
-assert!(p_tilde < p && z_tilde > z);
+assert!(p_tilde < p && z_tilde > z && cls > p);
 assert!(minus_one < median && median < plus_one);
 Ok::<(), Error>(())
 ```
@@ -51,4 +50,4 @@ The [validation report](../validation-report.json) gives worst errors for each f
 
 ## Related tasks and functions
 
-[Poisson CLs limits](cls-signal-limits-and-expected-bands.md); [Asimov significance](asimov-discovery-and-exclusion-significance.md); [Choose a function](index.md#which-function-do-i-need).
+[Poisson CLs limits](cls-signal-limits-and-expected-bands.md); [Asimov significance](asimov-discovery-and-exclusion-significance.md).
