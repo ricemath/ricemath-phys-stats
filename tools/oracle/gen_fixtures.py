@@ -291,7 +291,7 @@ def typed_args(pattern: str, case: tuple, typ: str) -> tuple[list, list, str]:
             txt.append(str(v))
         else:
             r = rnd(v, typ)
-            mp_args.append(mpf(r.item()))
+            mp_args.append(mpf(float(r)))
             model_args.append(ar.c(r))
             txt.append(text(r))
     return mp_args, model_args, ",".join(txt)
