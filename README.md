@@ -18,7 +18,9 @@ These guide paths are reserved for upcoming documentation; the function index be
 
 ## Install and compute a discovery significance
 
-The package is not published; `Cargo.toml` keeps `publish = false`. In a local consumer's
+Release 0.1.0 is ready for the owner; nothing is on crates.io yet.
+`Cargo.toml` keeps `publish = false`; the [release checklist](docs/release-checklist-0.1.md)
+records the remaining owner steps. In a local consumer's
 `[dependencies]`, use the checkout path (adjust it to your directory):
 
 ```toml
@@ -46,6 +48,10 @@ The observed count is 10 events and the background mean is 3.2 expected events.
 The final calculation is a classical upper limit for zero observed events at confidence level 0.9,
 with no background subtraction. See the corresponding [rustdoc](src/counting.rs) and [limits](src/limits.rs).
 
+For an Asimov example, `ricemath_phys_stats::asimov_discovery_z(10.0_f64, 100.0)?`
+computes the median discovery significance for 10 expected signal events over 100 expected
+background events (about 0.984 standard deviations). The background is treated as known.
+
 ## Find a function
 
 Every function below is re-exported at the crate root. All return `Result<value, Error>`.
@@ -53,38 +59,43 @@ Counts and expected counts are dimensionless event numbers. Probabilities, confi
 likelihood-ratio statistics and exposure ratios are dimensionless. `Z` is a one-sided Gaussian
 significance in standard deviations (often called sigma), with `p = 1 - Phi(Z)`.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `normal_sf` | `Q(z)` (probability) | `z` (standard deviations) | Standard normal upper tail, `P(Z >= z)`. |
-| `normal_cdf` | `Phi(z)` (probability) | `z` (standard deviations) | Standard normal lower tail, `P(Z <= z)`. |
-| `z_from_p` | `Z` (standard deviations) | `p` (probability) | Inverts the one-sided upper tail; negative for `p > 0.5`. |
-| `poisson_pmf` | `P(N = n)` (probability) | `n` (events), `mu` (expected events) | Saddle-point form associated with Loader. |
-| `poisson_cdf` | `P(N <= n)` (probability) | `n` (events), `mu` (expected events) | Inclusive lower tail. |
-| `poisson_sf` | `P(N >= n)` (probability) | `n` (events), `mu` (expected events) | Inclusive upper tail; includes `n`. |
-| `upper_limit` | Upper mean (expected events) | `n` (events), `cl` (confidence level) | One-sided classical Poisson limit without background. |
-| `lower_limit` | Lower mean (expected events) | `n` (events), `cl` (confidence level) | One-sided classical limit; zero for zero observed events. |
-| `central_interval` | `[mu_lo, mu_up]` (expected events) | `n` (events), `cl` (confidence level) | Central Garwood interval with equal tail probabilities. |
-| `asimov_discovery_z` | Median discovery `Z` (standard deviations) | `s`, `b` (expected events) | Asimov data, known background; Cowan et al. |
-| `asimov_discovery_z_unc` | Median discovery `Z` (standard deviations) | `s`, `b`, `sigma_b` (expected events) | Absolute background uncertainty `sigma_b`; zero gives the known-background form. |
-| `asimov_exclusion_z` | Median exclusion `Z` (standard deviations) | `s`, `b` (expected events) | Asimov exclusion with known background. |
-| `discovery_p_value` | `[p, Z]` (probability, standard deviations) | `n` (events), `b` (expected events) | Exact Poisson upper tail and its Gaussian equivalent. |
-| `lr_discovery_z` | Signed `Z` (standard deviations) | `n` (events), `b` (expected events) | Signed likelihood-ratio root; deficits give negative values. |
-| `discovery_count` | Smallest `n` (`u32`, events) | `b` (expected events), `z` (standard deviations) | Smallest count whose exact tail reaches the target significance. |
-| `cls_values` | `[CLs+b, CLb, CLs]` (dimensionless) | `n` (events), `s`, `b` (expected events) | Lower-tail probabilities and their ratio; Read's CLs method. |
-| `cls_upper_limit` | Signal upper limit (expected events) | `n` (events), `b` (expected events), `cl` (confidence level) | Solves `CLs = 1 - cl`. |
-| `cls_expected_limits` | Five signal limits (expected events) | `b` (expected events), `cl` (confidence level) | Background Poisson quantiles for bands `-2, -1, 0, +1, +2` sigma. |
-| `fc_acceptance` | `[n_low, n_high]` (`u32`, events) | `mu`, `b` (expected events), `cl` (confidence level) | Feldman-Cousins acceptance interval at a fixed signal mean. |
-| `fc_interval` | `[mu_lo, mu_hi]` (expected events) | `n` (events), `b`, `step`, `mu_max` (expected events), `cl` (confidence level) | First and last accepted signal grid points; grid resolution matters. |
-| `p_value_from_q` | `[p, Z]` (probability, standard deviations) | `q` (dimensionless statistic) | Half-chi-square law for `q0` or `q_mu`; `Z = sqrt(q)`. |
-| `p_value_q_tilde` | `[p, Z]` (probability, standard deviations) | `q`, `mu_over_sigma` (dimensionless) | Boundary-adjusted law for `q~_mu`. |
-| `cls_from_q` | Asymptotic CLs (dimensionless) | `q`, `q_asimov` (dimensionless statistics) | Observed and Asimov profile-likelihood statistics. |
-| `expected_cls_limit` | Expected upper limit (same units as `sigma`) | `sigma` (parameter uncertainty), `cl` (confidence level), `n_sigma` (standard deviations) | One expected asymptotic band; units follow the parameter of interest. |
-| `li_ma_z` | Signed `Z` (standard deviations) | `n_on`, `n_off` (events), `alpha` (dimensionless ratio) | Li-Ma significance; expected on-region background is `alpha * n_off`. |
-| `onoff_profile_b` | Profiled on-region background (expected events) | `n_on`, `n_off` (events), `tau` (dimensionless ratio), `s` (expected events) | Model: `n_on ~ Pois(s+b)`, `n_off ~ Pois(tau*b)`; `tau = 1/alpha`. |
-| `onoff_q` | Profile likelihood-ratio `q(s)` (dimensionless) | `n_on`, `n_off` (events), `tau` (dimensionless ratio), `s` (expected events) | Twice the log-likelihood difference from the best fit. |
-| `gross_vitells_p_global` | Global p-value bound (dimensionless) | `q`, `q_ref` (dimensionless statistics), `n_ref` (expected up-crossings) | Gross-Vitells, one search parameter and one degree of freedom; bound can exceed one. |
-| `trials_factor` | Global/local tail ratio (dimensionless) | `q`, `q_ref` (dimensionless statistics), `n_ref` (expected up-crossings) | Uses the Gross-Vitells bound. |
-| `sidak_p_global` | Global p-value (probability) | `p_local` (probability), `trials` (dimensionless number) | Sidak correction for independent trials. |
+Summaries and short ranges follow [spec/](spec/). The two error columns copy `worst` from
+[the validation report](docs/validation-report.json): maximum route O error in units of
+`eps * scale` across the fixture outputs, with `eps` for the stated float type.
+These are measured errors, not fixture bounds; see the validation section below.
+
+| Function | What it gives | Stated range (short form) | Largest O error f64 | Largest O error f32 |
+|---|---|---|---:|---:|
+| `normal_sf` | `Q(z)` (probability) | z not NaN; infinities allowed | 2.430e+02 | 8.691e+00 |
+| `normal_cdf` | `Phi(z)` (probability) | z not NaN; infinities allowed | 2.430e+02 | 6.429e-01 |
+| `z_from_p` | `Z` (standard deviations) | finite p: smallest normal <= p < 1 | 6.954e+02 | 4.241e+02 |
+| `poisson_pmf` | `P(N = n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 9.156e+01 | 3.627e+01 |
+| `poisson_cdf` | `P(N <= n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 1.135e+02 | 1.929e+02 |
+| `poisson_sf` | `P(N >= n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 2.790e+02 | 2.429e+02 |
+| `upper_limit` | Upper mean (expected events) | n <= 1e6; finite cl in (0, 1) | 1.897e+00 | 1.160e+00 |
+| `lower_limit` | Lower mean (expected events) | n <= 1e6; finite cl in (0, 1) | 1.218e+00 | 3.012e+00 |
+| `central_interval` | `[mu_lo, mu_up]` (expected events) | n <= 1e6; finite cl in (0, 1) | 1.548e+00 | 1.529e+00 |
+| `asimov_discovery_z` | Median discovery `Z` (standard deviations) | finite s >= 0, b > 0; overflow: NoValue | 1.814e+00 | 1.303e+00 |
+| `asimov_discovery_z_unc` | Median discovery `Z` (standard deviations) | finite s, sigma_b >= 0, b > 0; overflow: NoValue | 1.799e+00 | 3.197e+00 |
+| `asimov_exclusion_z` | Median exclusion `Z` (standard deviations) | finite s >= 0, b > 0; overflow: NoValue | 1.150e+00 | 1.037e+00 |
+| `discovery_p_value` | `[p, Z]` (probability, standard deviations) | 1 <= n <= 1e6; finite b in (0, 1e7]; unusable p: NoValue | 2.850e+02 | 1.361e+02 |
+| `lr_discovery_z` | Signed `Z` (standard deviations) | n <= 1e6; finite b in (0, 1e7] | 9.997e-01 | 9.736e-01 |
+| `discovery_count` | Smallest `n` (`u32`, events) | finite b in (0, 1e7], z > 0; count above 1e6: NoValue | 0.000e+00 | 0.000e+00 |
+| `cls_values` | `[CLs+b, CLb, CLs]` (dimensionless) | n <= 1e6; finite s >= 0, b in [0, 1e7] | 4.052e+00 | 1.239e+01 |
+| `cls_upper_limit` | Signal upper limit (expected events) | n <= 1e6; finite b in [0, 1e7], cl in (0, 1) | 2.218e+00 | 4.551e+00 |
+| `cls_expected_limits` | Five signal limits (expected events) | finite b in (0, 1e7], cl in (0, 1) | 5.814e+00 | 6.916e+00 |
+| `fc_acceptance` | `[n_low, n_high]` (`u32`, events) | finite mu, b >= 0, mu + b <= 1e7; cl in (0, 1) | 0.000e+00 | 0.000e+00 |
+| `fc_interval` | `[mu_lo, mu_hi]` (expected events) | n <= 1e6; finite b, mu_max >= 0, step > 0; cl in (0, 1); mu_max / step <= 1e6; upper endpoint: NoValue | 0.000e+00 | 1.922e+02 |
+| `p_value_from_q` | `[p, Z]` (probability, standard deviations) | finite q >= 0 | 7.258e+02 | 3.764e+00 |
+| `p_value_q_tilde` | `[p, Z]` (probability, standard deviations) | finite q >= 0, mu_over_sigma > 0 | 2.202e+02 | 3.525e+01 |
+| `cls_from_q` | Asymptotic CLs (dimensionless) | finite q, q_asimov >= 0; tiny denominator: NoValue | 5.478e+00 | 3.890e+00 |
+| `expected_cls_limit` | Expected upper limit (same units as `sigma`) | finite sigma > 0, cl in (0, 1), n_sigma; tiny denominator: NoValue | 1.039e+01 | 1.384e+01 |
+| `li_ma_z` | Signed `Z` (standard deviations) | n_on, n_off <= 1e6; finite alpha > 0 | 1.000e+06 | 1.678e+06 |
+| `onoff_profile_b` | Profiled on-region background (expected events) | n_on, n_off <= 1e6; finite tau > 0, s >= 0 | 7.040e-01 | 1.093e+00 |
+| `onoff_q` | Profile likelihood-ratio `q(s)` (dimensionless) | n_on, n_off <= 1e6; finite tau > 0, s >= 0 | 3.095e+09 | 8.389e+06 |
+| `gross_vitells_p_global` | Global p-value bound (dimensionless) | finite q, n_ref, q_ref >= 0 | 7.318e+00 | 3.764e+00 |
+| `trials_factor` | Global/local tail ratio (dimensionless) | finite q, n_ref, q_ref >= 0 | 2.005e+01 | 1.412e+01 |
+| `sidak_p_global` | Global p-value (probability) | finite p_local in [0, 1], trials >= 1 | 8.551e-01 | 3.787e-01 |
 
 ## Handle errors and choose a float type
 
