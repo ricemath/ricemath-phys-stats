@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lee
 module: lee
-status: planned
+status: implemented
 row: LOOK-ELSEWHERE
 functions: [gross_vitells_p_global, trials_factor, sidak_p_global]
 signatures: |
