@@ -16,18 +16,12 @@ Find Rust functions for Poisson counting experiments: probabilities, Gaussian si
 
 ## Which function do I need?
 
-| Question or search terms | Functions | Guide |
-|---|---|---|
-| How do I convert p to sigma, Z to p, or evaluate Q(z) and Phi(z)? | `z_from_p`, `normal_sf`, `normal_cdf` | [Gaussian tails and significance](gaussian-p-values-and-significances.md) |
-| What is the probability of exactly n events, at most n, or at least n? PMF, CDF, survival function | `poisson_pmf`, `poisson_cdf`, `poisson_sf` | [Poisson probabilities](poisson-probabilities-and-confidence-limits.md) |
-| What is a classical Poisson upper bound, lower bound or central Garwood interval? | `upper_limit`, `lower_limit`, `central_interval` | [Poisson confidence limits](poisson-probabilities-and-confidence-limits.md) |
-| What median discovery or exclusion sensitivity should I expect? Asimov data, background uncertainty | `asimov_discovery_z`, `asimov_discovery_z_unc`, `asimov_exclusion_z` | [Asimov significance](asimov-discovery-and-exclusion-significance.md) |
-| Is my observed count an excess? Exact Poisson p-value, signed likelihood-ratio Z, discovery threshold | `discovery_p_value`, `lr_discovery_z`, `discovery_count` | [Observed-count significance](observed-count-significance.md) |
-| What signal can I exclude with known background? Read CLs, CLs+b, CLb, expected bands | `cls_values`, `cls_upper_limit`, `cls_expected_limits` | [Poisson CLs limits](cls-signal-limits-and-expected-bands.md) |
-| How do I get a unified confidence interval or an acceptance belt? Feldman-Cousins with background | `fc_interval`, `fc_acceptance` | [Feldman-Cousins intervals](feldman-cousins-poisson-intervals.md) |
-| I already have q0, q_mu or q-tilde: what are p and Z? Wilks, Wald, half chi-square | `p_value_from_q`, `p_value_q_tilde` | [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md) |
-| I have an Asimov statistic or estimator uncertainty: what are asymptotic CLs and limit bands? Cowan, Cranmer, Gross and Vitells | `cls_from_q`, `expected_cls_limit` | [Asymptotic CLs](asymptotic-profile-likelihood-p-values.md) |
-| Background comes from an off region: how significant is the source? Li and Ma, alpha, tau, profile background, q(s) | `li_ma_z`, `onoff_profile_b`, `onoff_q` | [On/off likelihood](li-ma-on-off-profile-likelihood.md) |
-| How do I correct a local p-value for a scan or multiple testing? Look-elsewhere, Gross and Vitells, up-crossings, trials factor, Sidak | `gross_vitells_p_global`, `trials_factor`, `sidak_p_global` | [Global p-values](look-elsewhere-global-p-values.md) |
-
-Use the [README function table](../../README.md#find-a-function) for a compact domain and validation comparison. The [plan](../../PLAN.md) records method scope and the [validation report](../validation-report.json) records measured numerical errors. These errors do not validate a model's statistical assumptions.
+- p to sigma, Z to p, Q(z), Phi(z), normal tails: [Gaussian tails and significance](gaussian-p-values-and-significances.md).
+- Exactly, at most or at least n events; PMF, CDF, survival function; classical upper/lower bounds, Garwood interval: [Poisson probabilities and limits](poisson-probabilities-and-confidence-limits.md).
+- Median discovery or exclusion sensitivity; Asimov data; background uncertainty: [Asimov significance](asimov-discovery-and-exclusion-significance.md).
+- Observed excess; exact Poisson p-value; signed likelihood-ratio Z; discovery threshold: [Observed-count significance](observed-count-significance.md).
+- Signal exclusion with known background; Read CLs, CLs+b, CLb; expected bands: [Poisson CLs limits](cls-signal-limits-and-expected-bands.md).
+- Unified confidence interval; acceptance belt; Feldman-Cousins with background: [Feldman-Cousins intervals](feldman-cousins-poisson-intervals.md).
+- q0, q_mu, q-tilde to p and Z; Wilks, Wald, half chi-square; asymptotic CLs and limit bands; Cowan, Cranmer, Gross and Vitells: [Asymptotic profile likelihood](asymptotic-profile-likelihood-p-values.md).
+- Background from an off region; Li and Ma; alpha, tau; profile background; q(s): [On/off likelihood](li-ma-on-off-profile-likelihood.md).
+- Scan or multiple-testing correction; look-elsewhere; Gross and Vitells; up-crossings; trials factor; Sidak: [Global p-values](look-elsewhere-global-p-values.md).
