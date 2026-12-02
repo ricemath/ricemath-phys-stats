@@ -1,5 +1,5 @@
 [
-  {"name":"asimov_discovery_z","type":"f64","rows":22,"error_rows":7,"x_rows":13,"worst":1.814e0},
+  {"name":"asimov_discovery_z","type":"f64","rows":23,"error_rows":7,"x_rows":13,"worst":1.814e0},
   {"name":"asimov_discovery_z","type":"f32","rows":22,"error_rows":7,"x_rows":13,"worst":1.303e0},
   {"name":"asimov_discovery_z_unc","type":"f64","rows":19,"error_rows":4,"x_rows":14,"worst":1.799e0},
   {"name":"asimov_discovery_z_unc","type":"f32","rows":19,"error_rows":4,"x_rows":14,"worst":3.197e0},
