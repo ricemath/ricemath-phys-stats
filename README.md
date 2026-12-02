@@ -14,7 +14,7 @@ Rust statistics for engineers and scientists analysing Poisson counting experime
 - [Compute Li-Ma significance and on/off profile likelihood](docs/guide/li-ma-on-off-profile-likelihood.md).
 - [Correct for the look-elsewhere effect](docs/guide/look-elsewhere-global-p-values.md) with Gross-Vitells or Sidak.
 
-These guide paths are reserved for upcoming documentation; the function index below covers the current API.
+Use the [guide index and question map](docs/guide/index.md) to choose a function.
 
 ## Install and compute a discovery significance
 

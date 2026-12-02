@@ -20,6 +20,26 @@ fn guide_pages_have_sections_and_matching_executable_blocks() {
             include_str!("../docs/guide/observed-count-significance.md"),
             "observed_count_significance_block_1",
         ),
+        (
+            include_str!("../docs/guide/asymptotic-profile-likelihood-p-values.md"),
+            "asymptotic_profile_likelihood_p_values_block_1",
+        ),
+        (
+            include_str!("../docs/guide/cls-signal-limits-and-expected-bands.md"),
+            "cls_signal_limits_and_expected_bands_block_1",
+        ),
+        (
+            include_str!("../docs/guide/feldman-cousins-poisson-intervals.md"),
+            "feldman_cousins_poisson_intervals_block_1",
+        ),
+        (
+            include_str!("../docs/guide/li-ma-on-off-profile-likelihood.md"),
+            "li_ma_on_off_profile_likelihood_block_1",
+        ),
+        (
+            include_str!("../docs/guide/look-elsewhere-global-p-values.md"),
+            "look_elsewhere_global_p_values_block_1",
+        ),
     ];
     let source = include_str!("doc_examples.rs");
     for (page, test_name) in guides {
@@ -243,4 +263,111 @@ fn guide_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
         asimov_discovery_z(5.0_f32, 10.0)?.to_bits()
     );
     Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io::Error> {
+    // Given README tasks, when followed through the index, then every guide and local link exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    for tail in readme.split("](docs/guide/").skip(1) {
+        let (target, _) = tail.split_once(')').unwrap_or_default();
+        assert!(target == "index.md" || index.contains(&format!("]({target})")));
+    }
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for path in pages {
+        let page = std::fs::read_to_string(&path)?;
+        for tail in page.split("](").skip(1) {
+            let (target, _) = tail.split_once(')').unwrap_or_default();
+            assert!(!target.is_empty(), "empty link in {}", path.display());
+            assert!(!target.contains("://"), "external link: {target}");
+            let (file, _) = target.split_once('#').unwrap_or((target, ""));
+            let parent = path.parent().unwrap_or(root);
+            assert!(parent.join(file).exists(), "{}: {target}", path.display());
+            assert!(parent.join(file).canonicalize()?.starts_with(root));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
+    use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
+    let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
+    let [p, z] = p_value_from_q(q)?;
+    let [p_tilde, z_tilde] = p_value_q_tilde(q, 1.0)?; // mu / sigma = 1.
+    let cls = cls_from_q(q, q_asimov)?;
+    let sigma = 2.0; // Signal-estimator standard deviation in expected events.
+    let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
+    let median = expected_cls_limit(sigma, 0.9, 0.0)?;
+    let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
+    assert!(p_tilde < p && z_tilde > z && cls > p);
+    assert!(minus_one < median && median < plus_one);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
+    let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
+    let upper = cls_upper_limit(n, b, cl)?;
+    let [signal_background, background, ratio] = cls_values(n, upper, b)?;
+    let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
+    assert!((signal_background / background - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+    assert!(ratio > 0.0 && ratio < 1.0);
+    assert!(minus_two <= minus_one && minus_one <= median);
+    assert!(median <= plus_one && plus_one <= plus_two);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, fc_acceptance, fc_interval};
+    let (n, b, cl) = (3, 1.0_f64, 0.9); // Count, background mean, confidence level.
+    let (step, mu_max) = (0.1, 15.0); // Grid spacing and end in expected signal events.
+    let [lo, hi] = fc_interval(n, b, cl, step, mu_max)?;
+    let [n_low, n_high] = fc_acceptance(hi, b, cl)?;
+    assert!(lo <= hi && hi < mu_max);
+    assert!(n_low <= n && n <= n_high);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
+    let (n_on, n_off) = (15, 40); // Observed source and background counts.
+    let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
+    let tau = 1.0 / alpha; // Off-region mean = tau * on-region background.
+    let s = 5.0; // Proposed expected on-region signal events.
+    let z = li_ma_z(n_on, n_off, alpha)?;
+    let b = onoff_profile_b(n_on, n_off, tau, s)?;
+    let q = onoff_q(n_on, n_off, tau, s)?;
+    let q_zero = onoff_q(n_on, n_off, tau, 0.0)?;
+    assert!(z > 0.0 && b > 0.0 && q >= 0.0);
+    assert!((z * z - q_zero).abs() <= 64.0 * f64::EPSILON * q_zero);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
+    use ricemath_phys_stats::{Error, gross_vitells_p_global, p_value_from_q};
+    use ricemath_phys_stats::{sidak_p_global, trials_factor};
+    let q = 25.0_f64; // Dimensionless local test statistic, not Z.
+    let (n_ref, q_ref) = (2.0, 1.0); // Expected up-crossings and reference level.
+    let [p_local, _] = p_value_from_q(q)?;
+    let bound = gross_vitells_p_global(q, n_ref, q_ref)?;
+    let factor = trials_factor(q, n_ref, q_ref)?;
+    let independent = sidak_p_global(p_local, 100.0)?;
+    assert!(bound >= p_local && factor >= 1.0);
+    assert!(independent >= p_local && independent <= 1.0);
+    Ok::<(), Error>(())
 }
