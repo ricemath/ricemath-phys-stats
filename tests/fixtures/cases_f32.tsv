@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-02
+# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
 # type: f32; eps = 2^-23; route O at 60 digits (30 digits for the decisions of fc_acceptance and fc_interval) from the inputs rounded to the type
 # route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row with o = 0 where the stated method gives a small value has scale 1 (absolute)
 # scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); for a decision with a margin below 1e-04 (fc_acceptance, fc_interval) the bound is one count or one grid step: scale 1 or step, k = 1.0625 / eps
