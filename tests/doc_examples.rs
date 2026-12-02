@@ -276,7 +276,7 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
         .split_once("## What you can compute")
         .unwrap_or_default();
     let (tasks, _) = tasks.split_once("\n## ").unwrap_or_default();
-    assert!(!tasks.is_empty());
+    assert_ne!(tasks, "");
     for task in tasks.lines().filter(|line| line.starts_with("- ")) {
         let (_, target) = task.split_once("](docs/guide/").unwrap_or_default();
         let (target, _) = target.split_once(')').unwrap_or_default();
@@ -337,11 +337,13 @@ fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_st
     let b = 2.0_f64; // Expected background events.
     let cl = 0.9; // Fractional confidence level.
     let upper = cls_upper_limit(n, b, cl)?;
-    let [clsb, clb, cls] = cls_values(n, upper, b)?;
+    let [signal_background, background, ratio] = cls_values(n, upper, b)?;
     let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-    println!("Signal upper limit={upper} events; CLs+b={clsb}, CLb={clb}, CLs={cls}");
+    println!(
+        "Signal limit={upper} events; CLs+b={signal_background}, CLb={background}, CLs={ratio}"
+    );
     println!("Expected bands: {minus_two}, {minus_one}, {median}, {plus_one}, {plus_two}");
-    assert!((cls - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+    assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
     assert!(minus_two <= minus_one && minus_one <= median);
     assert!(median <= plus_one && plus_one <= plus_two);
     Ok::<(), Error>(())
@@ -440,8 +442,7 @@ fn remaining_guides_documented_edge_inputs() -> Result<(), ricemath_phys_stats::
         1.0_f64.to_bits()
     );
     for p in [0.0_f64, 1.0] {
-        assert!(sidak_p_global(p, 10.0)?.abs() >= p);
-        assert!(sidak_p_global(p, 10.0)?.abs() <= p);
+        assert_eq!(sidak_p_global(p, 10.0)?.to_bits(), p.to_bits());
     }
     Ok(())
 }

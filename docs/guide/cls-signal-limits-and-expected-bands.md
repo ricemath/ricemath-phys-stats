@@ -11,11 +11,11 @@ let n = 3; // Observed events.
 let b = 2.0_f64; // Expected background events.
 let cl = 0.9; // Fractional confidence level.
 let upper = cls_upper_limit(n, b, cl)?;
-let [clsb, clb, cls] = cls_values(n, upper, b)?;
+let [signal_background, background, ratio] = cls_values(n, upper, b)?;
 let [minus_two, minus_one, median, plus_one, plus_two] = cls_expected_limits(b, cl)?;
-println!("Signal upper limit={upper} events; CLs+b={clsb}, CLb={clb}, CLs={cls}");
+println!("Signal limit={upper} events; CLs+b={signal_background}, CLb={background}, CLs={ratio}");
 println!("Expected bands: {minus_two}, {minus_one}, {median}, {plus_one}, {plus_two}");
-assert!((cls - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
+assert!((ratio - (1.0 - cl)).abs() <= 32.0 * f64::EPSILON);
 assert!(minus_two <= minus_one && minus_one <= median);
 assert!(median <= plus_one && plus_one <= plus_two);
 Ok::<(), Error>(())
