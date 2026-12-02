@@ -49,36 +49,66 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
 /// The global p-value of a search over one parameter, by the up-crossing bound of Gross and
 /// Vitells for one degree of freedom: `Q(sqrt q) + n_ref exp(-(q - q_ref) / 2)`.
 ///
+/// # Usage
+///
+/// Estimate the look-elsewhere bound for a search over one parameter with one
+/// degree of freedom; use [`sidak_p_global`] for independent trials instead.
+/// `q` and `q_ref` are finite, nonnegative, dimensionless test-statistic levels;
+/// `n_ref` is the finite, nonnegative expected number of up-crossings at `q_ref`.
+/// The returned bound is dimensionless and is not clipped to one.
+/// Supply a test statistic, not its Gaussian significance, and do not interpret
+/// `n_ref` as a number of independent trials.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`"q"`, `"n_ref"`, `"q_ref"`) when an input is not finite or is
 /// below 0; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::lee::gross_vitells_p_global;
+/// use ricemath_phys_stats::gross_vitells_p_global;
 /// // n_ref = 0 gives the local p-value Q(1).
 /// let p = gross_vitells_p_global(1.0_f64, 0.0, 0.0).unwrap();
 /// assert!((p - 0.158_655_253_931_457_05).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`trials_factor`] divides this bound by the local p-value;
+/// [`sidak_p_global`] combines independent trials.
 pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     global_and_local(q, n_ref, q_ref).map(|(g, _)| g)
 }
 
 /// The trials factor `p_global / p_local` of [`gross_vitells_p_global`].
 ///
+/// # Usage
+///
+/// Express the Gross-Vitells search bound as a multiple of the local p-value;
+/// use [`gross_vitells_p_global`] for the bound itself.
+/// `q` and `q_ref` are finite, nonnegative, dimensionless test-statistic levels;
+/// `n_ref` is the finite, nonnegative expected number of up-crossings at `q_ref`.
+/// The result is a dimensionless ratio, not an independent trial count.
+/// Use `f64` if the local tail is below the smallest positive normal `f32` value;
+/// a vanishing local tail cannot be used as a denominator.
+///
 /// # Errors
 ///
 /// As [`gross_vitells_p_global`]; also [`Error::NoValue`] when the local p-value is below the
 /// smallest positive normal value of the type, or the quotient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::lee::trials_factor;
+/// use ricemath_phys_stats::trials_factor;
 /// assert_eq!(trials_factor(4.0_f64, 0.0, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`gross_vitells_p_global`] returns the global bound;
+/// [`sidak_p_global`] combines a specified number of independent trials.
 pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     let (g, p_local) = global_and_local(q, n_ref, q_ref)?;
     if p_local < T::MIN_POSITIVE {
@@ -95,18 +125,32 @@ pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
 /// The global p-value of `trials` independent trials (Sidak):
 /// `1 - (1 - p_local)^trials`, computed as `-expm1(trials * ln(1 - p_local))`.
 ///
+/// # Usage
+///
+/// Combine a local p-value across independent trials; use
+/// [`gross_vitells_p_global`] for a search described by up-crossings instead.
+/// `p_local` is finite and in `[0, 1]`; `trials` is finite and at least one.
+/// Both inputs and the returned global p-value are dimensionless.
+/// Do not use this independence formula for correlated trials. Endpoint p-values
+/// zero and one are allowed; `trials` is a floating-point input.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"p_local"` not finite or not in `[0, 1]`; `"trials"` not finite
 /// or below 1.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::lee::sidak_p_global;
+/// use ricemath_phys_stats::sidak_p_global;
 /// let p = sidak_p_global(1e-12_f64, 100.0).unwrap();
 /// assert!(((p - 1e-10) / 1e-10).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`gross_vitells_p_global`] uses an up-crossing bound;
+/// [`trials_factor`] gives the ratio of that bound to its local p-value.
 pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error> {
     if !p_local.is_finite() || p_local < T::ZERO || p_local > T::ONE {
         return Err(invalid("p_local", "must be finite and in [0, 1]"));

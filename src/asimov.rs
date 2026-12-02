@@ -45,21 +45,35 @@ use crate::float::Float;
 ///
 /// `s` must be finite and at least 0. `b` must be finite and above 0.
 ///
+/// # Usage
+///
+/// Estimate median discovery sensitivity before observing data; use
+/// [`asimov_discovery_z_unc`] when the background has an uncertainty.
+/// `s` and `b` are expected event counts: finite `s >= 0` and finite `b > 0`.
+/// The result is a one-sided significance in Gaussian standard deviations.
+/// Do not supply an observed count as `s`, or use a zero background.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"s"` or `"b"` when that input is outside its domain.
 /// [`Error::NoValue`] when `s / b` overflows or the significance is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::asimov_discovery_z;
 /// assert_eq!(
-///     ricemath_phys_stats::asimov::asimov_discovery_z(0.0_f64, 1.0),
+///     asimov_discovery_z(0.0_f64, 1.0),
 ///     Ok(0.0)
 /// );
-/// let z = ricemath_phys_stats::asimov::asimov_discovery_z(1.0_f64, 1.0).unwrap();
+/// let z = asimov_discovery_z(1.0_f64, 1.0).unwrap();
 /// assert!((z - 0.878_970_262_432_001_3).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`asimov_discovery_z_unc`] includes background uncertainty;
+/// [`asimov_exclusion_z`] estimates exclusion sensitivity.
 pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;
@@ -80,20 +94,37 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
 ///
 /// `s` and `sigma_b` must be finite and at least 0. `b` must be finite and above 0.
 ///
+/// # Usage
+///
+/// Estimate median discovery sensitivity with an absolute background uncertainty;
+/// use [`asimov_discovery_z`] when the background is known exactly.
+/// `s`, `b`, and `sigma_b` are in event counts: finite `s >= 0`, `b > 0`,
+/// and `sigma_b >= 0`. The result is in Gaussian standard deviations.
+/// Supply the uncertainty itself, not its variance or a relative fraction.
+/// A zero uncertainty, including a squared uncertainty that underflows, uses
+/// [`asimov_discovery_z`] and gives the same bits.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"s"`, `"b"` or `"sigma_b"` when that input is outside
 /// its domain. [`Error::NoValue`] when `s / b` overflows or the significance is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let plain = ricemath_phys_stats::asimov::asimov_discovery_z(5.0_f64, 10.0).unwrap();
-/// let same = ricemath_phys_stats::asimov::asimov_discovery_z_unc(5.0_f64, 10.0, 0.0).unwrap();
+/// use ricemath_phys_stats::asimov_discovery_z;
+/// use ricemath_phys_stats::asimov_discovery_z_unc;
+/// let plain = asimov_discovery_z(5.0_f64, 10.0).unwrap();
+/// let same = asimov_discovery_z_unc(5.0_f64, 10.0, 0.0).unwrap();
 /// assert_eq!(same.to_bits(), plain.to_bits());
-/// let z = ricemath_phys_stats::asimov::asimov_discovery_z_unc(5.0_f64, 10.0, 1.0).unwrap();
+/// let z = asimov_discovery_z_unc(5.0_f64, 10.0, 1.0).unwrap();
 /// assert!((z - 1.392_856_005_462_570_7).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`asimov_discovery_z`] assumes a known background;
+/// [`asimov_exclusion_z`] estimates exclusion with a known background.
 pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;
@@ -124,21 +155,35 @@ pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Err
 ///
 /// `s` must be finite and at least 0. `b` must be finite and above 0.
 ///
+/// # Usage
+///
+/// Estimate median exclusion sensitivity under the background-only expectation;
+/// use [`asimov_discovery_z`] for median discovery sensitivity instead.
+/// `s` and `b` are expected event counts: finite `s >= 0` and finite `b > 0`.
+/// The result is a one-sided significance in Gaussian standard deviations.
+/// A zero signal gives zero significance; a zero background is invalid.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"s"` or `"b"` when that input is outside its domain.
 /// [`Error::NoValue`] when `s / b` overflows or the significance is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_phys_stats::asimov_exclusion_z;
 /// assert_eq!(
-///     ricemath_phys_stats::asimov::asimov_exclusion_z(0.0_f64, 1.0),
+///     asimov_exclusion_z(0.0_f64, 1.0),
 ///     Ok(0.0)
 /// );
-/// let z = ricemath_phys_stats::asimov::asimov_exclusion_z(0.5_f64, 1.0).unwrap();
+/// let z = asimov_exclusion_z(0.5_f64, 1.0).unwrap();
 /// assert!((z - 0.434_821_553_954_804_8).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`asimov_discovery_z`] estimates discovery sensitivity;
+/// [`crate::cls_expected_limits`] forecasts exclusion limits and bands.
 pub fn asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;
