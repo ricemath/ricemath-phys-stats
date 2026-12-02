@@ -12,75 +12,79 @@ use ricemath_phys_stats::{
     trials_factor, upper_limit, z_from_p,
 };
 
-fn reports<T: Float>() -> Result<[(&'static str, common::Report); 30], String> {
-    macro_rules! replay {
-        ($name:ident, $case:expr) => {
-            (
-                stringify!($name),
-                common::replay::<T, _>(stringify!($name), $case)?,
-            )
-        };
-    }
+use core::fmt::Write;
+
+macro_rules! replay {
+    ($typ:ty, $name:ident, $case:expr) => {
+        (
+            stringify!($name),
+            common::replay::<$typ, _>(stringify!($name), $case)?,
+        )
+    };
+}
+
+fn first_reports<T: Float>() -> Result<[(&'static str, common::Report); 15], String> {
     // Module declaration order, then the order of the functions in each module.
     Ok([
-        replay!(asimov_discovery_z, |c| Ok(vec![asimov_discovery_z(
+        replay!(T, asimov_discovery_z, |c| Ok(vec![asimov_discovery_z(
             c.arg(0),
             c.arg(1)
         )?])),
-        replay!(asimov_discovery_z_unc, |c| Ok(vec![
+        replay!(T, asimov_discovery_z_unc, |c| Ok(vec![
             asimov_discovery_z_unc(c.arg(0), c.arg(1), c.arg(2))?
         ])),
-        replay!(asimov_exclusion_z, |c| Ok(vec![asimov_exclusion_z(
+        replay!(T, asimov_exclusion_z, |c| Ok(vec![asimov_exclusion_z(
             c.arg(0),
             c.arg(1)
         )?])),
-        replay!(p_value_from_q, |c| Ok(p_value_from_q(c.arg(0))?.to_vec())),
-        replay!(p_value_q_tilde, |c| Ok(p_value_q_tilde(
+        replay!(
+            T,
+            p_value_from_q,
+            |c| Ok(p_value_from_q(c.arg(0))?.to_vec())
+        ),
+        replay!(T, p_value_q_tilde, |c| Ok(p_value_q_tilde(
             c.arg(0),
             c.arg(1)
         )?
         .to_vec())),
-        replay!(cls_from_q, |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?])),
-        replay!(expected_cls_limit, |c| Ok(vec![expected_cls_limit(
+        replay!(T, cls_from_q, |c| Ok(vec![cls_from_q(c.arg(0), c.arg(1))?])),
+        replay!(T, expected_cls_limit, |c| Ok(vec![expected_cls_limit(
             c.arg(0),
             c.arg(1),
             c.arg(2)
         )?])),
-        replay!(cls_values, |c| Ok(cls_values(
+        replay!(T, cls_values, |c| Ok(cls_values(
             c.count(0),
             c.arg(1),
             c.arg(2)
         )?
         .to_vec())),
-        replay!(cls_upper_limit, |c| Ok(vec![cls_upper_limit(
+        replay!(T, cls_upper_limit, |c| Ok(vec![cls_upper_limit(
             c.count(0),
             c.arg(1),
             c.arg(2)
         )?])),
-        replay!(cls_expected_limits, |c| Ok(cls_expected_limits(
+        replay!(T, cls_expected_limits, |c| Ok(cls_expected_limits(
             c.arg(0),
             c.arg(1)
         )?
         .to_vec())),
-        replay!(discovery_p_value, |c| Ok(discovery_p_value(
+        replay!(T, discovery_p_value, |c| Ok(discovery_p_value(
             c.count(0),
             c.arg(1)
         )?
         .to_vec())),
-        replay!(lr_discovery_z, |c| Ok(vec![lr_discovery_z(
+        replay!(T, lr_discovery_z, |c| Ok(vec![lr_discovery_z(
             c.count(0),
             c.arg(1)
         )?])),
-        replay!(discovery_count, |c| Ok(common::counts(&[discovery_count(
-            c.arg::<T>(0),
-            c.arg::<T>(1)
-        )?]))),
-        replay!(fc_acceptance, |c| Ok(common::counts(&fc_acceptance::<T>(
-            c.arg(0),
-            c.arg(1),
-            c.arg(2)
-        )?))),
-        replay!(fc_interval, |c| Ok(fc_interval(
+        replay!(T, discovery_count, |c| Ok(common::counts(&[
+            discovery_count(c.arg::<T>(0), c.arg::<T>(1))?
+        ]))),
+        replay!(T, fc_acceptance, |c| Ok(common::counts(
+            &fc_acceptance::<T>(c.arg(0), c.arg(1), c.arg(2))?
+        ))),
+        replay!(T, fc_interval, |c| Ok(fc_interval(
             c.count(0),
             c.arg(1),
             c.arg(2),
@@ -88,75 +92,87 @@ fn reports<T: Float>() -> Result<[(&'static str, common::Report); 30], String> {
             c.arg(4)
         )?
         .to_vec())),
-        replay!(gross_vitells_p_global, |c| Ok(vec![
+    ])
+}
+
+fn second_reports<T: Float>() -> Result<[(&'static str, common::Report); 15], String> {
+    Ok([
+        replay!(T, gross_vitells_p_global, |c| Ok(vec![
             gross_vitells_p_global(c.arg(0), c.arg(1), c.arg(2))?
         ])),
-        replay!(trials_factor, |c| Ok(vec![trials_factor(
+        replay!(T, trials_factor, |c| Ok(vec![trials_factor(
             c.arg(0),
             c.arg(1),
             c.arg(2)
         )?])),
-        replay!(sidak_p_global, |c| Ok(vec![sidak_p_global(
+        replay!(T, sidak_p_global, |c| Ok(vec![sidak_p_global(
             c.arg(0),
             c.arg(1)
         )?])),
-        replay!(upper_limit, |c| Ok(vec![upper_limit(
+        replay!(T, upper_limit, |c| Ok(vec![upper_limit(
             c.count(0),
             c.arg(1)
         )?])),
-        replay!(lower_limit, |c| Ok(vec![lower_limit(
+        replay!(T, lower_limit, |c| Ok(vec![lower_limit(
             c.count(0),
             c.arg(1)
         )?])),
-        replay!(central_interval, |c| Ok(central_interval(
+        replay!(T, central_interval, |c| Ok(central_interval(
             c.count(0),
             c.arg(1)
         )?
         .to_vec())),
-        replay!(normal_sf, |c| Ok(vec![normal_sf(c.arg(0))?])),
-        replay!(normal_cdf, |c| Ok(vec![normal_cdf(c.arg(0))?])),
-        replay!(z_from_p, |c| Ok(vec![z_from_p(c.arg(0))?])),
-        replay!(li_ma_z, |c| Ok(vec![li_ma_z(
+        replay!(T, normal_sf, |c| Ok(vec![normal_sf(c.arg(0))?])),
+        replay!(T, normal_cdf, |c| Ok(vec![normal_cdf(c.arg(0))?])),
+        replay!(T, z_from_p, |c| Ok(vec![z_from_p(c.arg(0))?])),
+        replay!(T, li_ma_z, |c| Ok(vec![li_ma_z(
             c.count(0),
             c.count(1),
             c.arg(2)
         )?])),
-        replay!(onoff_profile_b, |c| Ok(vec![onoff_profile_b(
+        replay!(T, onoff_profile_b, |c| Ok(vec![onoff_profile_b(
             c.count(0),
             c.count(1),
             c.arg(2),
             c.arg(3)
         )?])),
-        replay!(onoff_q, |c| Ok(vec![onoff_q(
+        replay!(T, onoff_q, |c| Ok(vec![onoff_q(
             c.count(0),
             c.count(1),
             c.arg(2),
             c.arg(3)
         )?])),
-        replay!(poisson_pmf, |c| Ok(vec![poisson_pmf(
+        replay!(T, poisson_pmf, |c| Ok(vec![poisson_pmf(
             c.count(0),
             c.arg(1)
         )?])),
-        replay!(poisson_cdf, |c| Ok(vec![poisson_cdf(
+        replay!(T, poisson_cdf, |c| Ok(vec![poisson_cdf(
             c.count(0),
             c.arg(1)
         )?])),
-        replay!(poisson_sf, |c| Ok(vec![poisson_sf(c.count(0), c.arg(1))?])),
+        replay!(T, poisson_sf, |c| Ok(vec![poisson_sf(
+            c.count(0),
+            c.arg(1)
+        )?])),
     ])
 }
 
 fn render_report() -> Result<String, String> {
     // Complete all replays before opening the output, so a failed row writes no report.
-    let f64_reports = reports::<f64>()?;
-    let f32_reports = reports::<f32>()?;
+    let f64_reports = first_reports::<f64>()?
+        .into_iter()
+        .chain(second_reports::<f64>()?);
+    let f32_reports = first_reports::<f32>()?
+        .into_iter()
+        .chain(second_reports::<f32>()?);
     let mut json = String::from("[\n");
     let mut separator = "";
-    for ((name, double), (_, single)) in f64_reports.into_iter().zip(f32_reports) {
+    for ((name, double), (_, single)) in f64_reports.zip(f32_reports) {
         for (typ, report) in [("f64", double), ("f32", single)] {
-            json.push_str(&format!(
+            write!(json,
                 "{separator}  {{\"name\":\"{name}\",\"type\":\"{typ}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
                 report.rows, report.error_rows, report.x_rows, report.worst
-            ));
+            ).map_err(|e| e.to_string())?;
             separator = ",\n";
         }
     }
