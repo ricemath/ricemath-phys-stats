@@ -33,9 +33,7 @@ Propagate `Error` with `?`, as above, or display it to identify the invalid argu
 `z_from_p` rejects zero, one and subnormal probabilities. Normal tails at infinite Z return zero or one.
 An underflowed tail can be zero without error; check the p-value domain before inverting it.
 
-## Accuracy on validated inputs
-
-[Validation report](../validation-report.json) worst error in units of `eps * scale`:
+## Accuracy on validated inputs ([report](../validation-report.json))
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -43,7 +41,7 @@ An underflowed tail can be zero without error; check the p-value domain before i
 | `normal_cdf` | 2.430e2 | 6.429e-1 |
 | `z_from_p` | 6.954e2 | 4.241e2 |
 
-`eps` is the type's machine epsilon; `scale` is the fixture scale. These are measured maxima on fixture rows, not bounds for all inputs. Each row has its own bound `k * eps * scale`; see [PLAN](../../PLAN.md).
+Table values are worst errors in `eps * scale` units. `eps` is the type's machine epsilon; `scale` is the fixture scale. These are measured maxima on fixture rows, not bounds for all inputs. Each row has its own bound `k * eps * scale`; see [PLAN](../../PLAN.md).
 
 ## Pitfalls when choosing a tail or float type
 
