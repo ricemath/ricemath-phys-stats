@@ -38,9 +38,7 @@ Counts here are dimensionless expectations and may be fractional. These function
 Use `?` to propagate `Error`, or display it to identify the first invalid argument.
 `NoValue` reports overflow of `s / b` or a nonfinite result. Report that failure and check input magnitudes before retrying, rather than treating it as zero sensitivity.
 
-## Accuracy on validated inputs
-
-[Validation report](../validation-report.json) worst error in units of `eps * scale`:
+## Accuracy on validated inputs ([report](../validation-report.json))
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -48,7 +46,7 @@ Use `?` to propagate `Error`, or display it to identify the first invalid argume
 | `asimov_discovery_z_unc` | 1.799e0 | 3.197e0 |
 | `asimov_exclusion_z` | 1.150e0 | 1.037e0 |
 
-`eps` is machine epsilon; `scale` is the fixture scale. These are fixture maxima, not bounds for all inputs. Each row uses `k * eps * scale`; [PLAN](../../PLAN.md) explains the routes.
+Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These are fixture maxima, not bounds for all inputs. Each row uses `k * eps * scale`; [PLAN](../../PLAN.md) explains the routes.
 
 ## Pitfalls with expected counts and uncertainty
 

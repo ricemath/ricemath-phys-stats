@@ -40,9 +40,7 @@ The probability uses the saddle-point form associated with Loader; [rustdoc](../
 Propagate errors with `?`, or display `Error` to identify the first invalid argument.
 Probabilities may underflow to zero without error. Limits can return `NoValue` if the root search encounters NaN or cannot find a finite upper bracket; report this rather than a numerical bound. See [limits rustdoc](../../src/limits.rs).
 
-## Accuracy on validated inputs
-
-[Validation report](../validation-report.json) worst error in units of `eps * scale`:
+## Accuracy on validated inputs ([report](../validation-report.json))
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -53,7 +51,7 @@ Probabilities may underflow to zero without error. Limits can return `NoValue` i
 | `lower_limit` | 1.218e0 | 3.012e0 |
 | `central_interval` | 1.548e0 | 1.529e0 |
 
-`eps` is machine epsilon; `scale` is the fixture scale. These fixture maxima are not universal bounds; each row uses `k * eps * scale` ([PLAN](../../PLAN.md)).
+Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These fixture maxima are not universal bounds; each row uses `k * eps * scale` ([PLAN](../../PLAN.md)).
 
 ## Pitfalls with tails, confidence levels and edge counts
 

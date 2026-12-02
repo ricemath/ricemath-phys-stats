@@ -39,9 +39,7 @@ Propagate `Error` with `?`, or display it to identify the first invalid argument
 `discovery_p_value` returns `NoValue` when its p-value is below the type's smallest positive normal value or rounds to one. Use `f64` for tails too small for `f32`; report unavailable results rather than assigning infinite Z.
 `lr_discovery_z` returns `NoValue` for a nonfinite excess ratio or result. `discovery_count` returns `NoValue` when its search would pass `MAX_COUNT`.
 
-## Accuracy on validated inputs
-
-[Validation report](../validation-report.json) worst error in units of `eps * scale`:
+## Accuracy on validated inputs ([report](../validation-report.json))
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -49,7 +47,7 @@ Propagate `Error` with `?`, or display it to identify the first invalid argument
 | `lr_discovery_z` | 9.997e-1 | 9.736e-1 |
 | `discovery_count` | 0.000e0 | 0.000e0 |
 
-`eps` is machine epsilon; `scale` is the fixture scale. These are fixture maxima, not universal bounds. Each row uses `k * eps * scale`; the count's fixture tolerance is zero ([spec](../../spec/counting.yaml), [PLAN](../../PLAN.md)).
+Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These are fixture maxima, not universal bounds. Each row uses `k * eps * scale`; the count's fixture tolerance is zero ([spec](../../spec/counting.yaml), [PLAN](../../PLAN.md)).
 
 ## Pitfalls with counts, tails and deficits
 
