@@ -16,7 +16,6 @@ let z = li_ma_z(n_on, n_off, alpha)?;
 let b = onoff_profile_b(n_on, n_off, tau, s)?;
 let q = onoff_q(n_on, n_off, tau, s)?;
 let q_zero = onoff_q(n_on, n_off, tau, 0.0)?;
-println!("Li-Ma Z={z} sigma; profiled background={b} events; q(s)={q}");
 assert!(z > 0.0 && b > 0.0 && q >= 0.0);
 assert!((z * z - q_zero).abs() <= 64.0 * f64::EPSILON * q_zero);
 Ok::<(), Error>(())
@@ -35,18 +34,11 @@ The model is `n_on ~ Pois(s + b)` and `n_off ~ Pois(tau * b)`. `onoff_profile_b`
 
 ## Handle errors
 
-Propagate `Error` with `?`, or display it to identify the first invalid argument.
 `NoValue` reports a nonfinite significance, profiled background or likelihood-ratio result, or a nonpositive fitted expectation for a positive count. Check input magnitudes and report unavailable results rather than substituting zero.
 
 ## Accuracy on validated inputs ([report](../validation-report.json))
 
-| Function | f64 | f32 |
-|---|---|---|
-| `li_ma_z` | 1.000e6 | 1.678e6 |
-| `onoff_profile_b` | 7.040e-1 | 1.093e0 |
-| `onoff_q` | 3.095e9 | 8.389e6 |
-
-Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. Near balance or the fitted signal, rounding gives large relative errors. These are fixture maxima, not universal bounds; each row uses `k * eps * scale` ([PLAN](../../PLAN.md)).
+The [validation report](../validation-report.json) gives worst errors for each function and float type in `eps * scale` units, not universal bounds. Each fixture uses its own `k * eps * scale` bound; see [PLAN](../../PLAN.md). Near balance or the fitted signal, rounding gives large relative errors.
 
 ## Pitfalls with exposure ratios and deficits
 
@@ -58,6 +50,4 @@ Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; 
 
 ## Related tasks and functions
 
-- [Observed-count significance](observed-count-significance.md) tests a count over known background.
-- [Asymptotic p-values](asymptotic-profile-likelihood-p-values.md) requires supplied statistics with the stated half-chi-square assumptions.
-- [Choose a function](index.md#which-function-do-i-need).
+[Observed-count significance](observed-count-significance.md); [Asymptotic p-values](asymptotic-profile-likelihood-p-values.md); [Choose a function](index.md#which-function-do-i-need).

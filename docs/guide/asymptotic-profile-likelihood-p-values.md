@@ -17,8 +17,6 @@ let sigma = 2.0; // Signal-estimator standard deviation in expected events.
 let minus_one = expected_cls_limit(sigma, 0.9, -1.0)?;
 let median = expected_cls_limit(sigma, 0.9, 0.0)?;
 let plus_one = expected_cls_limit(sigma, 0.9, 1.0)?;
-println!("p={p}, Z={z}; boundary p={p_tilde}, Z={z_tilde}; CLs={cls}");
-println!("Expected limits: {minus_one}, {median}, {plus_one} events");
 assert!(p_tilde < p && z_tilde > z);
 assert!(minus_one < median && median < plus_one);
 Ok::<(), Error>(())
@@ -38,19 +36,11 @@ Expected limits have the same units as `sigma`; use expected events when the sig
 
 ## Handle errors
 
-Propagate `Error` with `?`, or display it to identify the first invalid argument.
 `NoValue` reports a nonfinite boundary significance or limit, an unusable intermediate p-value, or a CLs denominator below the type's smallest positive normal value. P-value tails may underflow to zero without an error. Use `f64` when `f32` tails are too small.
 
 ## Accuracy on validated inputs ([report](../validation-report.json))
 
-| Function | f64 | f32 |
-|---|---|---|
-| `p_value_from_q` | 7.258e2 | 3.764e0 |
-| `p_value_q_tilde` | 2.202e2 | 3.525e1 |
-| `cls_from_q` | 5.478e0 | 3.890e0 |
-| `expected_cls_limit` | 1.039e1 | 1.384e1 |
-
-Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; `scale` is the fixture scale. These measure numerical evaluation on fixtures, not the validity of the large-sample approximation. Each row uses `k * eps * scale`; see [PLAN](../../PLAN.md).
+The [validation report](../validation-report.json) gives worst errors for each function and float type in `eps * scale` units, not universal bounds. Each fixture uses its own `k * eps * scale` bound; see [PLAN](../../PLAN.md). Numerical fixture errors do not measure the validity of the large-sample approximation.
 
 ## Pitfalls with boundaries and asymptotic assumptions
 
@@ -61,6 +51,4 @@ Table values are worst errors in `eps * scale` units. `eps` is machine epsilon; 
 
 ## Related tasks and functions
 
-- [Poisson CLs limits](cls-signal-limits-and-expected-bands.md) computes limits directly from a count.
-- [Asimov significance](asimov-discovery-and-exclusion-significance.md) forecasts sensitivity from expected event counts.
-- [Choose a function](index.md#which-function-do-i-need).
+[Poisson CLs limits](cls-signal-limits-and-expected-bands.md); [Asimov significance](asimov-discovery-and-exclusion-significance.md); [Choose a function](index.md#which-function-do-i-need).
