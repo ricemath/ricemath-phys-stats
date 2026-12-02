@@ -244,3 +244,41 @@ fn guide_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
     );
     Ok(())
 }
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io::Error> {
+    // Given README tasks, when followed through the index, then every guide and local link exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## Which function do I need?"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let (_, tasks) = readme.split_once("## What you can compute").unwrap_or_default();
+    let (tasks, _) = tasks.split_once("\n## ").unwrap_or_default();
+    assert!(!tasks.is_empty());
+    for (rest, _) in tasks.match_indices("](docs/guide/") {
+        let target = tasks.get(rest..).unwrap_or_default();
+        let (target, _) = target.split_once(')').unwrap_or_default();
+        let target = target.trim_start_matches("](docs/guide/");
+        assert!(index.contains(&format!("]({target})")), "index missing {target}");
+    }
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for path in pages {
+        let page = std::fs::read_to_string(&path)?;
+        for tail in page.split("](").skip(1) {
+            let (target, _) = tail.split_once(')').unwrap_or_default();
+            assert!(!target.is_empty(), "empty link in {}", path.display());
+            assert!(!target.contains("://"), "external link: {target}");
+            let (file, _) = target.split_once('#').unwrap_or((target, ""));
+            let parent = path.parent().unwrap_or(root);
+            assert!(parent.join(file).exists(), "{}: {target}", path.display());
+            assert!(parent.join(file).canonicalize()?.starts_with(root));
+        }
+    }
+    Ok(())
+}
