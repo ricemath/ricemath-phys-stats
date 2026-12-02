@@ -57,6 +57,14 @@ fn given_result_return_when_checked_then_errors_is_required() {
             .unwrap()
             .contains("missing # Errors")
     );
+    let array_source = format!("{SECTIONS}pub fn array(x: [u8; 4]) -> Result<(), Error> {{}}\n");
+    let array_output = check_source(&array_source);
+    assert_eq!(array_output.status.code(), Some(1));
+    assert!(
+        String::from_utf8(array_output.stdout)
+            .unwrap()
+            .contains("missing # Errors")
+    );
     let documented = source.replace(
         "#[must_use]",
         "/// # Errors\n/// Invalid input.\n#[must_use]",

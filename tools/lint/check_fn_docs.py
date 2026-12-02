@@ -90,13 +90,26 @@ def doc_sections(prefix: str) -> set[str]:
     return sections
 
 
+def signature_end(masked: str, start: int) -> int:
+    """Find the declaration terminator, allowing semicolons inside array types."""
+    depth = 0
+    for pos in range(start, len(masked)):
+        char = masked[pos]
+        if char in "([":
+            depth += 1
+        elif char in ")]":
+            depth -= 1
+        elif depth == 0 and char in ";{":
+            return pos
+    return len(masked)
+
+
 def check_source(text: str) -> list[str]:
     """Return declaration lines, names, and missing sections for one Rust source."""
     masked = mask_source(text)
     faults = []
     for match in FUNCTION.finditer(masked):
-        end = re.search(r"[;{]", masked[match.end() :])
-        signature = masked[match.end() : match.end() + end.start()] if end else ""
+        signature = masked[match.end() : signature_end(masked, match.end())]
         required = ["Usage", "Examples", "See also"]
         if re.search(r"->\s*(?:\w+\s*::\s*)*Result\s*<", signature):
             required.append("Errors")
