@@ -108,19 +108,34 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 /// `mu` and `b` are finite and at least 0, `mu + b` is at most [`MAX_MEAN`],
 /// and `cl` is finite and in `(0, 1)`.
 ///
+/// # Usage
+///
+/// Construct the accepted observed counts for a proposed signal mean;
+/// use [`fc_interval`] to invert this construction for an observation.
+/// `mu` and `b` are finite expected event counts, both nonnegative, with
+/// `mu + b <= 10^7`; `cl` is a finite fractional confidence level in `(0, 1)`.
+/// Returns inclusive integer count endpoints, not bounds on the signal mean.
+/// Near ranking ties, `f32` decisions can differ by one count; prefer `f64`
+/// when those endpoint decisions matter.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"mu"` when `mu` or `mu + b` is not a Poisson mean; `"b"` when
-/// `b` is not a Poisson mean; `"cl"` when `cl` is not in `(0, 1)`. The first input that
+/// `b` is not a Poisson mean; `"cl"` when `cl` is nonfinite or outside `(0, 1)`. The first input that
 /// fails is the name in the error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::fc_poisson::fc_acceptance;
+/// use ricemath_phys_stats::fc_acceptance;
 /// assert_eq!(fc_acceptance(0.0_f64, 0.0, 0.9), Ok([0, 0]));
 /// assert_eq!(fc_acceptance(4.0_f64, 0.0, 0.9).unwrap(), [1, 8]);
 /// ```
+///
+/// # See also
+///
+/// [`fc_interval`] inverts acceptance intervals on a signal grid;
+/// [`crate::central_interval`] gives a classical central interval without background.
 pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
     check_mean("mu", mu)?;
     check_mean("b", b)?;
@@ -139,23 +154,40 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 /// in `(0, 1)`. `step` is finite and above 0. `mu_max` is finite and at least 0, and
 /// `mu_max / step` is at most [`MAX_COUNT`].
 ///
+/// # Usage
+///
+/// Infer signal-mean bounds from an observed count using Feldman-Cousins ordering;
+/// use [`fc_acceptance`] for accepted counts at a single proposed mean.
+/// `n` is an observed count up to `10^6`; `b` is a finite expected background
+/// count in `[0, 10^7]`; `cl` is finite and in `(0, 1)`.
+/// `step > 0` and `mu_max >= 0` are finite expected signal counts, with
+/// `mu_max / step <= 10^6`; every scanned mean plus `b` must be at most `10^7`.
+/// Results are grid endpoints in expected counts: choose a fine enough step and
+/// extend `mu_max` past the interval. Near ties, `f32` can shift a grid endpoint.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"`, `"b"`, `"cl"`, `"step"` or `"mu_max"`, the first input
 /// that fails its rule. `"step"` also when `mu_max / step` is above `10^6`. A grid value
-/// that is not a valid signal mean reports `"mu"`.
+/// or its sum with `b` outside `[0, 10^7]` reports `"mu"`.
 /// [`Error::NoValue`] when no grid value holds `n`, or when the last grid value still holds
 /// `n` (the upper end is not below `mu_max`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::fc_poisson::fc_interval;
+/// use ricemath_phys_stats::fc_interval;
 /// let [lo, up] = fc_interval(0, 0.0_f64, 0.9, 0.01, 10.005).unwrap();
 /// assert_eq!(lo.to_bits(), 0);
 /// // 243 steps of 0.01; the absolute error stays within 16 machine epsilons times the value.
 /// assert!((up - 2.43).abs() <= 16.0 * f64::EPSILON * 2.43);
 /// ```
+///
+/// # See also
+///
+/// [`fc_acceptance`] gives accepted counts for a proposed mean;
+/// [`crate::central_interval`] gives a central interval without background;
+/// [`crate::cls_upper_limit`] gives a CLs upper signal bound.
 pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;
     check_mean("b", b)?;
