@@ -2,14 +2,11 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-
 require Test2::V0;
 Test2::V0->import;
 use autodie qw(open close);
 use FindBin qw($Bin);
-
 use Math::RiceMath::PhysStats ();
-
 # Given no Platypus or library, when the module loads, then exports remain available.
 my $load_only = <<'PERL';
 BEGIN {
@@ -25,7 +22,6 @@ PERL
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
     is( system( $^X, "-I$Bin/../lib", '-e', $load_only ), 0, 'module loads without FFI setup' );
 }
-
 # The function ids of the Rust replay follow the order of the C header.
 my @NAMES = qw(
     asimov_discovery_z asimov_discovery_z_unc asimov_exclusion_z
@@ -37,12 +33,10 @@ my @NAMES = qw(
 my @MODULE     = ( ('asimov') x 3, ('normal') x 3, ('asymptotic') x 4, ('lee') x 3, ('onoff') x 3 );
 my %KIND_CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue' );
 my $ERROR      = 'Math::RiceMath::PhysStats::Error';
-
 sub decode {
     my ($hex) = @_;
     return unpack 'd>', pack 'H*', $hex;
 }
-
 # Rows of one run of the Rust core, written by the gate: no value is typed here.
 sub read_rows {
     open my $fh, '<', $ENV{RICEMATH_PHYS_STATS_RESULTS};
@@ -71,18 +65,15 @@ sub read_rows {
     }
     return @rows;
 }
-
 sub call_row {
     my ($row) = @_;
     my $got = Math::RiceMath::PhysStats->can( $row->{name} )->( @{ $row->{args} } );
     return ref $got ? [ @{$got}{qw(p z)} ] : [$got];
 }
-
 sub hex_of {
     my ( $kind, @values ) = @_;
     return [ map { unpack 'H*', pack( $kind eq 'f32' ? 'f' : 'd', $_ ) } @values ];
 }
-
 # Given the module, when its POD is read, then every exported name has a heading.
 open my $pod_fh, '<', "$Bin/../lib/Math/RiceMath/PhysStats.pm";
 my @pod_lines = <$pod_fh>;
@@ -91,7 +82,6 @@ my %heading = map { $_ => 1 } map {/\w+/xmsg} grep {/\A=head2\s/xms} @pod_lines;
 is( scalar @Math::RiceMath::PhysStats::EXPORT_OK, 2 * @NAMES, 'two names for each function' );
 ok( $heading{s/_f32\z//xmsr}, "POD for $_" ) for @Math::RiceMath::PhysStats::EXPORT_OK;
 ok( scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
-
 # Given an absent library, when its path is asked, then the error names both places.
 {
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
@@ -99,15 +89,15 @@ ok( scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
     my $error = dies( sub { Math::RiceMath::PhysStats::FFI::library_path() } );
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );
     like( "$error", qr/absent-library.*target.release/xms, 'the message names both places' );
+    my $call_error = dies( sub { Math::RiceMath::PhysStats::normal_sf(0) } );
+    ok( ref $call_error && $call_error->isa("${ERROR}::LibraryNotFound"), 'first call checks path' );
 }
-
 if ( !$ENV{RICEMATH_PHYS_STATS_RESULTS} ) {
     diag('RICEMATH_PHYS_STATS_RESULTS is not set: the Rust bit tests are skipped');
 }
 else {
     my @rows = read_rows();
     my ( %seen, %module_seen );
-
     # Given two valid inputs of each function, when it runs, then it gives the Rust bits.
     for my $row ( grep { $_->{status} == 0 } @rows ) {
         next if $seen{ $row->{name} }++ >= 2;
@@ -117,7 +107,6 @@ else {
         );
     }
     is( scalar keys %seen, 2 * @NAMES, 'every function and its f32 twin was tested' );
-
     # Given one refused input for each module, when the function runs, then it throws the C detail.
     for my $row ( grep { $_->{status} != 0 && $_->{kind} eq 'f64' } @rows ) {
         next if $module_seen{ $MODULE[ $row->{id} ] }++;
@@ -134,7 +123,5 @@ else {
     }
     is( scalar keys %module_seen, 5, 'one error case for each module' );
 }
-
 done_testing();
-
 1;
