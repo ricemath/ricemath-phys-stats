@@ -89,37 +89,17 @@ Nothing is exported by default.
 
 =head1 FUNCTIONS
 
-=head2 asimov_discovery_z(s, b), asimov_discovery_z_f32
+Each name below has an C<_f32> twin; the arguments are in the brackets.
 
-=head2 asimov_discovery_z_unc(s, b, sigma_b), asimov_discovery_z_unc_f32
+=head2 asimov_discovery_z(s, b), asimov_discovery_z_unc(s, b, sigma_b), asimov_exclusion_z(s, b)
 
-=head2 asimov_exclusion_z(s, b), asimov_exclusion_z_f32
+=head2 normal_sf(z), normal_cdf(z), z_from_p(p)
 
-=head2 normal_sf(z), normal_sf_f32
+=head2 p_value_from_q(q), p_value_q_tilde(q, mu_over_sigma), cls_from_q(q, q_asimov), expected_cls_limit(sigma, cl, n_sigma)
 
-=head2 normal_cdf(z), normal_cdf_f32
+=head2 gross_vitells_p_global(q, n_ref, q_ref), trials_factor(q, n_ref, q_ref), sidak_p_global(p_local, trials)
 
-=head2 z_from_p(p), z_from_p_f32
-
-=head2 p_value_from_q(q), p_value_from_q_f32
-
-=head2 p_value_q_tilde(q, mu_over_sigma), p_value_q_tilde_f32
-
-=head2 cls_from_q(q, q_asimov), cls_from_q_f32
-
-=head2 expected_cls_limit(sigma, cl, n_sigma), expected_cls_limit_f32
-
-=head2 gross_vitells_p_global(q, n_ref, q_ref), gross_vitells_p_global_f32
-
-=head2 trials_factor(q, n_ref, q_ref), trials_factor_f32
-
-=head2 sidak_p_global(p_local, trials), sidak_p_global_f32
-
-=head2 li_ma_z(n_on, n_off, alpha), li_ma_z_f32
-
-=head2 onoff_profile_b(n_on, n_off, tau, s), onoff_profile_b_f32
-
-=head2 onoff_q(n_on, n_off, tau, s), onoff_q_f32
+=head2 li_ma_z(n_on, n_off, alpha), onoff_profile_b(n_on, n_off, tau, s), onoff_q(n_on, n_off, tau, s)
 
 =head1 ERRORS
 
