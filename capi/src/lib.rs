@@ -161,13 +161,31 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPhysstatsErrorDetail)
     }
     code
 }
+/// C argument mappings: `f64` is `double`; generic `T` also has an `_f32`
+/// twin using `float`. Integers retain their widths: `u64`/`uint64_t`,
+/// `i64`/`int64_t`, `usize`/`size_t`, and `u32`/`uint32_t`.
+/// Booleans use `int32_t` (0 or 1). Slices use a pointer and `size_t` length;
+/// an empty slice still requires a non-null pointer. Fixed arrays use a pointer
+/// to the whole array; `[T; 2]` outputs are `double (*out)[2]` or `float (*out)[2]`,
+/// ordered `[p, z]`. Result structs use `#[repr(C)]` mirrors with `From` conversions.
+/// Optional results use a value and `int32_t` flag. Vectors use a caller buffer,
+/// capacity and written count. Callbacks use a C function pointer and `void *ctx`.
+/// Enums without data use `int32_t` codes. Outputs precede the optional `detail`.
 macro_rules! abi {
     (real, $t:ty) => { $t };
     (output, $t:ty) => { *mut $t };
+    (count, $t:ty) => { u32 };
+    (pair_output, $t:ty) => { *mut [$t; 2] };
 }
 macro_rules! null {
     ($p:ident, real) => {
         false
+    };
+    ($p:ident, count) => {
+        false
+    };
+    ($p:ident, pair_output) => {
+        $p.is_null()
     };
     ($p:ident, output) => {
         $p.is_null()
@@ -234,6 +252,51 @@ pub extern "C" fn rm_physstats_version() -> *const c_char {
 export!("Median discovery significance in Gaussian standard deviations.", rm_physstats_asimov_discovery_z, rm_physstats_asimov_discovery_z_f32, (s: real, b: real, out: output), {
     ricemath_phys_stats::asimov_discovery_z(s, b).map(|value| (out, value))
 });
+export!("Median discovery significance with background uncertainty.", rm_physstats_asimov_discovery_z_unc, rm_physstats_asimov_discovery_z_unc_f32, (s: real, b: real, sigma_b: real, out: output), {
+    ricemath_phys_stats::asimov_discovery_z_unc(s, b, sigma_b).map(|value| (out, value))
+});
+export!("Median exclusion significance.", rm_physstats_asimov_exclusion_z, rm_physstats_asimov_exclusion_z_f32, (s: real, b: real, out: output), {
+    ricemath_phys_stats::asimov_exclusion_z(s, b).map(|value| (out, value))
+});
+export!("Standard normal upper tail.", rm_physstats_normal_sf, rm_physstats_normal_sf_f32, (z: real, out: output), {
+    ricemath_phys_stats::normal_sf(z).map(|value| (out, value))
+});
+export!("Standard normal distribution function.", rm_physstats_normal_cdf, rm_physstats_normal_cdf_f32, (z: real, out: output), {
+    ricemath_phys_stats::normal_cdf(z).map(|value| (out, value))
+});
+export!("One-sided Gaussian significance of a p-value.", rm_physstats_z_from_p, rm_physstats_z_from_p_f32, (p: real, out: output), {
+    ricemath_phys_stats::z_from_p(p).map(|value| (out, value))
+});
+export!("Half-chi-square p-value and significance; out points to [p, z].", rm_physstats_p_value_from_q, rm_physstats_p_value_from_q_f32, (q: real, out: pair_output), {
+    ricemath_phys_stats::p_value_from_q(q).map(|value| (out, value))
+});
+export!("Boundary-adjusted p-value and significance; out points to [p, z].", rm_physstats_p_value_q_tilde, rm_physstats_p_value_q_tilde_f32, (q: real, mu_over_sigma: real, out: pair_output), {
+    ricemath_phys_stats::p_value_q_tilde(q, mu_over_sigma).map(|value| (out, value))
+});
+export!("Asymptotic CLs ratio.", rm_physstats_cls_from_q, rm_physstats_cls_from_q_f32, (q: real, q_asimov: real, out: output), {
+    ricemath_phys_stats::cls_from_q(q, q_asimov).map(|value| (out, value))
+});
+export!("Expected asymptotic CLs upper limit.", rm_physstats_expected_cls_limit, rm_physstats_expected_cls_limit_f32, (sigma: real, cl: real, n_sigma: real, out: output), {
+    ricemath_phys_stats::expected_cls_limit(sigma, cl, n_sigma).map(|value| (out, value))
+});
+export!("Gross-Vitells global p-value bound.", rm_physstats_gross_vitells_p_global, rm_physstats_gross_vitells_p_global_f32, (q: real, n_ref: real, q_ref: real, out: output), {
+    ricemath_phys_stats::gross_vitells_p_global(q, n_ref, q_ref).map(|value| (out, value))
+});
+export!("Gross-Vitells trials factor.", rm_physstats_trials_factor, rm_physstats_trials_factor_f32, (q: real, n_ref: real, q_ref: real, out: output), {
+    ricemath_phys_stats::trials_factor(q, n_ref, q_ref).map(|value| (out, value))
+});
+export!("Sidak global p-value.", rm_physstats_sidak_p_global, rm_physstats_sidak_p_global_f32, (p_local: real, trials: real, out: output), {
+    ricemath_phys_stats::sidak_p_global(p_local, trials).map(|value| (out, value))
+});
+export!("Signed Li-Ma on/off significance.", rm_physstats_li_ma_z, rm_physstats_li_ma_z_f32, (n_on: count, n_off: count, alpha: real, out: output), {
+    ricemath_phys_stats::li_ma_z(n_on, n_off, alpha).map(|value| (out, value))
+});
+export!("Profiled background of the on/off model.", rm_physstats_onoff_profile_b, rm_physstats_onoff_profile_b_f32, (n_on: count, n_off: count, tau: real, s: real, out: output), {
+    ricemath_phys_stats::onoff_profile_b(n_on, n_off, tau, s).map(|value| (out, value))
+});
+export!("On/off profile likelihood-ratio statistic.", rm_physstats_onoff_q, rm_physstats_onoff_q_f32, (n_on: count, n_off: count, tau: real, s: real, out: output), {
+    ricemath_phys_stats::onoff_q(n_on, n_off, tau, s).map(|value| (out, value))
+});
 #[cfg(test)]
 mod tests {
     use super::{
@@ -299,6 +362,7 @@ mod tests {
                 let null_code = RM_PHYSSTATS_NULL_POINTER + 256 * position;
                 assert_eq!(invoke($($bad,)+ core::ptr::null_mut(), &raw mut detail), null_code);
                 expected.code = null_code;
+                expected.field = [0; 32];
                 text(&mut expected.field, "out");
                 // Reset the text arrays before writing a shorter explanation.
                 expected.reason = [0; 128];
