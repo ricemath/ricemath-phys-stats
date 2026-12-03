@@ -8,3 +8,4 @@ Fixed lint findings with a script shebang, a literal subprocess path under the r
 All 971 Python tests passed in 3.87 seconds. Made the example executable to match its shebang; ruff and format checks now precede the full gate.
 The gate passed fixture integrity, specs, Rust formatting/clippy, lint self-tests and C lint; it is continuing through JavaScript and the remaining checks.
 Workspace tests and all 15 Rust documentation-example tests passed; C fixture/thread replay and Rust doctests passed. The gate is now checking no_std mode.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN; its Python step passed all 971 tests in 4.19 seconds. All requested files are written; no git writes or publication were performed.
