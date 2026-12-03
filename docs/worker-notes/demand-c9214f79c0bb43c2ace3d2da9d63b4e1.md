@@ -7,3 +7,4 @@ Confirmed both example tests fail before documentation exists; implemented the e
 Fixed lint findings with a script shebang, a literal subprocess path under the repository cwd, and a named time limit. Running the complete Python test suite against the native replay stream.
 All 971 Python tests passed in 3.87 seconds. Made the example executable to match its shebang; ruff and format checks now precede the full gate.
 The gate passed fixture integrity, specs, Rust formatting/clippy, lint self-tests and C lint; it is continuing through JavaScript and the remaining checks.
+Workspace tests and all 15 Rust documentation-example tests passed; C fixture/thread replay and Rust doctests passed. The gate is now checking no_std mode.
