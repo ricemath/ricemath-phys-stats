@@ -34,7 +34,7 @@ def test_example_output() -> None:
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     require(expected == expected_output(c_document, "capi/examples/example.c"), "C block differs")
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,

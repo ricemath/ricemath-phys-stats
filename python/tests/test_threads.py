@@ -9,6 +9,8 @@ import ricemath_phys_stats as stats
 
 from .test_replay import FUNCTIONS, ReplayRow, load_rows, require
 
+MAX_SECONDS = 20
+
 
 def outcome(row: ReplayRow) -> tuple[object, ...]:
     """Capture exact value bits or the exception class, status and argument name."""
@@ -37,4 +39,4 @@ def test_threads_equal_serial_bits() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         concurrent = list(executor.map(outcome, rows * 4))
     require(concurrent == serial * 4, "Concurrent values or errors differ from serial calls")
-    require(monotonic() - started < 20, "Thread replay exceeded 20 seconds")
+    require(monotonic() - started < MAX_SECONDS, "Thread replay exceeded 20 seconds")
