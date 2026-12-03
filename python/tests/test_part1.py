@@ -2,6 +2,7 @@
 """Given the C build, verify the Python ABI against native Rust results."""
 
 import ast
+import ctypes as c
 import inspect
 import os
 import struct
@@ -37,15 +38,8 @@ def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
             int(v) if p.startswith("n_o") else v
             for p, v in zip(_native.FUNCTIONS[int(index)][1].split(), values, strict=True)
         ]
-        rows.append(
-            (
-                name + ("_f32" if precision == "f32" else ""),
-                values,
-                bits.split(","),
-                int(code),
-                field,
-            ),
-        )
+        public_name = name + ("_f32" if precision == "f32" else "")
+        rows.append((public_name, values, bits.split(","), int(code), field))
     return rows
 
 
@@ -65,7 +59,10 @@ def test_rust_bits(
         expect(error.status == code)
         expect(error.name == ("" if field == "-" else field))
         expect(error.position == ((code >> 8) - 1 if code >> 8 else None))
-        expect(error.reason)
+        native = getattr(_native.LIB, "rm_physstats_" + name)
+        output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
+        expect(native(*args, c.byref(output), c.byref(detail)) == code)
+        expect(error.reason == detail.reason.decode())
         expect(
             isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError),
         )
@@ -88,13 +85,7 @@ def test_stubs_and_version() -> None:
                 list(inspect.signature(getattr(stats, name)).parameters)
                 == [arg.arg for arg in declarations[name].args.args],
             )
-    version = next(
-        line
-        for line in (ROOT / "Cargo.toml").read_text().splitlines()
-        if line.startswith("version = ")
-    ).split('"')[1]
-
-    expect(stats.__version__ == version)
+    expect(f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library() -> None:
@@ -110,3 +101,4 @@ def test_missing_library() -> None:
     expect(result.returncode != 0)
     expect("LibraryNotFoundError" in result.stderr)
     expect("absent-library" in result.stderr)
+    expect("target/release" in result.stderr)
