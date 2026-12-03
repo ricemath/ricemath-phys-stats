@@ -1,4 +1,4 @@
-"""Return theoracle of the fixtures: the stated operations, route S and route X.
+"""The oracle of the fixtures: the stated operations, route S and route X.
 
 Route O and the float model: each function of the crate is written here once, generic over an
 arithmetic `Ar`: with `MP` (mpmath at 60 digits) it gives route O; with `F64` or `F32` (numpy
@@ -34,7 +34,11 @@ MAX_MEAN = 10_000_000
 
 
 class NoValueError(Exception):
-    """Return theinputs are valid, but the function has no value (Error::NoValue)."""
+    """The inputs are valid, but the function has no value (Error::NoValue)."""
+
+
+class NotIntervalError(AssertionError):
+    """Route S: the acceptance set is not an interval."""
 
 
 class InvalidInputError(Exception):
@@ -80,7 +84,7 @@ TYPE_TINY: dict[str, float] = {"tiny": float(np.finfo(np.float64).tiny),
 
 
 def tiny(ar: Ar) -> object:
-    """Return thesmallest positive normal value of the type (route O: of the type of the file)."""
+    """Return the smallest positive normal value of the type (route O: of the type of the file)."""
     return mpf(TYPE_TINY["tiny"]) if ar is MP else ar.tiny
 F64 = _np(np.float64)
 F32 = _np(np.float32)
@@ -90,12 +94,12 @@ F32 = _np(np.float32)
 
 
 def is_nan(v: object) -> bool:
-    """Return Truefor NaN (any arithmetic)."""
+    """Return True for NaN (any arithmetic)."""
     return mpmath.isnan(v if isinstance(v, mpf) else mpf(float(v)))
 
 
 def finite(v: object) -> bool:
-    """Return Truewhen the value is finite (any arithmetic)."""
+    """Return True when the value is finite (any arithmetic)."""
     return mpmath.isfinite(v if isinstance(v, mpf) else mpf(float(v)))
 
 
@@ -148,12 +152,12 @@ def n_sf(ar: Ar, z: object) -> object:
 
 
 def frac_1_sqrt_2(ar: Ar) -> object:
-    """Return theconstant 1/sqrt(2) of the type."""
+    """Return the constant 1/sqrt(2) of the type."""
     return mp.sqrt(2) / 2 if ar is MP else ar.c(1 / math.sqrt(2))
 
 
 def tau(ar: Ar) -> object:
-    """Return theconstant 2 pi of the type."""
+    """Return the constant 2 pi of the type."""
     return 2 * mp.pi if ar is MP else ar.c(2 * math.pi)
 
 
@@ -317,7 +321,7 @@ def poisson_sf(ar: Ar, n: int, mu: object) -> object:
 
 
 def root_decreasing(ar: Ar, f: Callable, lo: object, start: object) -> object:
-    """Return thebracketing solver of src/solve.rs."""
+    """Return the bracketing solver of src/solve.rs."""
     def value(x: object) -> object:
         v = f(x)
         if is_nan(v):
@@ -427,7 +431,7 @@ def asimov_discovery_z(ar: Ar, s: object, b: object) -> object:
 
 
 def asimov_discovery_z_unc(ar: Ar, s: object, b: object, sigma_b: object) -> object:
-    """Return theAsimov discovery significance with a background uncertainty sigma_b."""
+    """Return the Asimov discovery significance with a background uncertainty sigma_b."""
     check_nonneg("s", s)
     check_positive("b", b)
     check_nonneg("sigma_b", sigma_b)
@@ -489,7 +493,7 @@ def lr_discovery_z(ar: Ar, n: int, b: object) -> object:
 
 
 def discovery_count(ar: Ar, b: object, z: object) -> int:
-    """Return thesmallest n >= 1 with P(N >= n; b) <= Q(z)."""
+    """Return the smallest n >= 1 with P(N >= n; b) <= Q(z)."""
     check_positive("b", b)
     check_mean("b", b)
     check_positive("z", z)
@@ -546,7 +550,7 @@ def cls_upper_limit(ar: Ar, n: int, b: object, cl: object) -> object:
 
 
 def cls_quantile_counts(ar: Ar, b: object) -> list[int]:
-    """Return thecounts n_q of the expected limits, and nothing else."""
+    """Return the counts n_q of the expected limits, and nothing else."""
     out = []
     for zq in (-2, -1, 0, 1, 2):
         q = ar.c(0.5) if zq == 0 else normal_cdf(ar, ar.c(zq))
@@ -560,7 +564,7 @@ def cls_quantile_counts(ar: Ar, b: object) -> list[int]:
 
 
 def cls_expected_limits(ar: Ar, b: object, cl: object) -> list:
-    """Return theCLs limits at the counts n_q of the quantiles -2, -1, 0, 1, 2 sigma."""
+    """Return the CLs limits at the counts n_q of the quantiles -2, -1, 0, 1, 2 sigma."""
     check_positive("b", b)
     check_mean("b", b)
     check_level("cl", cl)
@@ -637,7 +641,7 @@ def li_ma_z(ar: Ar, n_on: int, n_off: int, alpha: object) -> object:
 
 
 def onoff_profile_b(ar: Ar, n_on: int, n_off: int, tau_: object, s: object) -> object:
-    """Return theconditional MLE of b for a given s (stable root of the quadratic)."""
+    """Return the conditional MLE of b for a given s (stable root of the quadratic)."""
     check_count("n_on", n_on)
     check_count("n_off", n_off)
     check_positive("tau", tau_)
@@ -731,7 +735,7 @@ def fc_ratio(n: int, m: mpf, b: mpf) -> mpf:
 
 
 def fc_accept(mu: mpf, b: mpf, cl: mpf) -> tuple[int, int, mpf]:
-    """Return theacceptance interval [n1, n2] of mu and the smallest relative decision margin."""
+    """Return the acceptance interval [n1, n2] of mu and the smallest relative decision margin."""
     m = mu + b
     if m <= 0:
         return 0, 0, mpf(1)
@@ -858,13 +862,13 @@ def s_sf(n: int, mu: mpf) -> mpf:
 
 
 def s_upper(n: int, alpha: mpf) -> mpf:
-    """Return theupper limit by the incomplete gamma form."""
+    """Return the upper limit by the incomplete gamma form."""
     x0 = n + 1 + 2 * mp.sqrt(n + 1)
     return bisect_inc(lambda m: s_cdf(n, m) - alpha, mpf(0), x0 * 4 + 50)
 
 
 def s_lower(n: int, alpha: mpf) -> mpf:
-    """Return thelower limit by the incomplete gamma form."""
+    """Return the lower limit by the incomplete gamma form."""
     if n == 0:
         return mpf(0)
     return bisect_inc(lambda m: alpha - s_sf(n, m), mpf(0), mpf(n) * 4 + 50)
@@ -901,7 +905,7 @@ def bisect_inc(f: Callable, lo: mpf, hi: mpf) -> mpf:
 
 
 def s_cls_limit(n: int, b: mpf, alpha: mpf) -> mpf:
-    """Return theBayesian upper limit with a flat prior on s >= 0 (equal to CLs for a count)."""
+    """Return the Bayesian upper limit with a flat prior on s >= 0 (equal to CLs for a count)."""
     def post(s_up: mpf) -> mpf:
         tail = mp.gammainc(n + 1, s_up + b, mp.inf, regularized=True)
         whole = mp.gammainc(n + 1, b, mp.inf, regularized=True)
@@ -959,7 +963,7 @@ def s_onoff_q(n_on: int, n_off: int, tau_: mpf, s: mpf) -> mpf:
 
 
 def s_asimov_unc(s: mpf, b: mpf, sigma: mpf) -> mpf:
-    """Return theAsimov discovery significance by maximizing the on/off likelihood numerically."""
+    """Return the Asimov discovery significance by maximizing the on/off likelihood numerically."""
     if sigma == 0:
         return mp.sqrt(2 * ((s + b) * mp.log(1 + s / b) - s))
     t = b / (sigma * sigma)
