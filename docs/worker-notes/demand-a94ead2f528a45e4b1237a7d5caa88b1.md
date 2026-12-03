@@ -3,3 +3,4 @@ Read the plan, provenance, C export forms and lint configuration before implemen
 Validate stale headers, unknown export kinds, symbol parity and C/C++ compilation.
 Keep changes within the three task paths plus this required session record; the launcher commits.
 Initial missing-generator check failed as expected; implemented parsing and generated 63 declarations. Refactoring parser functions to satisfy all configured Ruff rules before gate integration.
+Ruff passes. Stale-header parameter mutation fails with exact diagnostic; in-memory unknown-kind input exits 1 and names the item without changing protected Rust. Unknown types, malformed structs/exports, duplicate names, generic twins and usage errors also pass focused checks. Full gate has passed workspace tests, including all 63 C binding tests; no_std checks are running.
