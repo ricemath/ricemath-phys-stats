@@ -6,7 +6,8 @@ import inspect
 from collections.abc import Callable
 
 from ._errors import check
-from ._native import FUNCTIONS, LIB, ErrorDetail
+from ._native import FUNCTIONS as ABI_FUNCTIONS
+from ._native import LIB, ErrorDetail
 
 
 def factory(name: str, params: str) -> Callable[..., float | tuple[float, ...]]:
@@ -37,17 +38,14 @@ def factory(name: str, params: str) -> Callable[..., float | tuple[float, ...]]:
         check(native(*values, c.byref(output), c.byref(detail)), detail)
         return tuple(output) if isinstance(output, c.Array) else output.value
 
-    invoke.__name__, invoke.__doc__ = (
-        name,
-        f"Call {name} through the C ABI; raise PhysStatsError on failure.",
-    )
+    invoke.__name__ = name
+    invoke.__doc__ = f"Call {name} through the C ABI; raise PhysStatsError on failure."
     invoke.__signature__ = signature
     return invoke
 
 
 FUNCTIONS = {
     name + suffix: factory(name + suffix, params)
-    for name, params, _ in FUNCTIONS[:16]
+    for name, params, _ in ABI_FUNCTIONS[:16]
     for suffix in ("", "_f32")
 }
-

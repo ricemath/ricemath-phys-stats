@@ -74,14 +74,16 @@ def test_stubs_and_version() -> None:
     for name in stats.__all__:
         assert name in declarations
         function = getattr(stats, name)
-        assert function.__name__ == name and name in function.__doc__
+        assert function.__name__ == name
+        assert name in function.__doc__
         assert function.__signature__ == inspect.signature(function)
         assert list(inspect.signature(function).parameters) == [
             arg.arg for arg in declarations[name].args.args
         ]
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
-        assert native.argtypes == args and native.restype == result
+        assert native.argtypes == args
+        assert native.restype == result
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 

@@ -7,7 +7,40 @@ from ._errors import PhysStatsError as PhysStatsError
 from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-__all__: list[str] = ...
+__all__ = [
+    "asimov_discovery_z",
+    "asimov_discovery_z_f32",
+    "asimov_discovery_z_unc",
+    "asimov_discovery_z_unc_f32",
+    "asimov_exclusion_z",
+    "asimov_exclusion_z_f32",
+    "cls_from_q",
+    "cls_from_q_f32",
+    "expected_cls_limit",
+    "expected_cls_limit_f32",
+    "gross_vitells_p_global",
+    "gross_vitells_p_global_f32",
+    "li_ma_z",
+    "li_ma_z_f32",
+    "normal_cdf",
+    "normal_cdf_f32",
+    "normal_sf",
+    "normal_sf_f32",
+    "onoff_profile_b",
+    "onoff_profile_b_f32",
+    "onoff_q",
+    "onoff_q_f32",
+    "p_value_from_q",
+    "p_value_from_q_f32",
+    "p_value_q_tilde",
+    "p_value_q_tilde_f32",
+    "sidak_p_global",
+    "sidak_p_global_f32",
+    "trials_factor",
+    "trials_factor_f32",
+    "z_from_p",
+    "z_from_p_f32",
+]
 __version__: str
 
 def asimov_discovery_z(s: float, b: float) -> float: ...
