@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: unpublished C library with 60 numerical entry points, three utilities, tests and a checked [C API document and example](docs/c-api.md).
+
 ## 0.1.0 (not yet published)
 
 - Gaussian tails and significance: `normal_sf`, `normal_cdf`, `z_from_p`.
