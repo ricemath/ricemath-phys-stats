@@ -146,4 +146,27 @@ mod tests {
         // Two endpoints, the exact root, then 53 positive probes before adjacency.
         assert_eq!(calls, 56);
     }
+
+    /// Given no crossing, doubling reaches overflow in the exponent range of each type.
+    #[test]
+    fn no_upper_end_has_bounded_evaluations() {
+        fn check<T: Float>(expected_calls: u16) {
+            let mut calls = 0_u16;
+            let result = root_decreasing(
+                |_: T| {
+                    calls += 1;
+                    assert!(calls <= expected_calls, "bracketing must reach overflow");
+                    Ok(T::ONE)
+                },
+                T::ZERO,
+                T::ONE,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls, expected_calls);
+        }
+
+        // One lower probe plus powers of two through the largest finite exponent.
+        check::<f64>(1025);
+        check::<f32>(129);
+    }
 }
