@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp     qw(croak);
 use Exporter qw(import);
 use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
@@ -14,22 +14,14 @@ our $VERSION = '0.1.0';
 # One line for each public function: name, then the names of its arguments.
 # The counts n_on and n_off are uint32; any other argument is a real number.
 my @TABLE = (
-    [qw(asimov_discovery_z s b)],
-    [qw(asimov_discovery_z_unc s b sigma_b)],
-    [qw(asimov_exclusion_z s b)],
-    [qw(normal_sf z)],
-    [qw(normal_cdf z)],
-    [qw(z_from_p p)],
-    [qw(p_value_from_q q)],
-    [qw(p_value_q_tilde q mu_over_sigma)],
-    [qw(cls_from_q q q_asimov)],
-    [qw(expected_cls_limit sigma cl n_sigma)],
-    [qw(gross_vitells_p_global q n_ref q_ref)],
-    [qw(trials_factor q n_ref q_ref)],
-    [qw(sidak_p_global p_local trials)],
-    [qw(li_ma_z n_on n_off alpha)],
-    [qw(onoff_profile_b n_on n_off tau s)],
-    [qw(onoff_q n_on n_off tau s)],
+    [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
+    [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
+    [qw(normal_cdf z)],                         [qw(z_from_p p)],
+    [qw(p_value_from_q q)],                     [qw(p_value_q_tilde q mu_over_sigma)],
+    [qw(cls_from_q q q_asimov)],                [qw(expected_cls_limit sigma cl n_sigma)],
+    [qw(gross_vitells_p_global q n_ref q_ref)], [qw(trials_factor q n_ref q_ref)],
+    [qw(sidak_p_global p_local trials)],        [qw(li_ma_z n_on n_off alpha)],
+    [qw(onoff_profile_b n_on n_off tau s)],     [qw(onoff_q n_on n_off tau s)],
 );
 
 # These functions give two values, returned as the hash { p, z }.
