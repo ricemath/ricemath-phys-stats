@@ -207,7 +207,7 @@ mod tests {
                     $(let $p = direct!($kind, $value, T);)+
                     let expected = stats::$name($($p),+).unwrap();
                     let expected = output!($shape, expected);
-                    let args = [$(wire!($kind, $value)),+];
+                    let args = [$(f64::from($value)),+];
                     let mut out = vec![99.0];
                     call::<T>($id, &args, &mut out).unwrap();
                     assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
@@ -249,14 +249,6 @@ mod tests {
         };
         (count, $v:expr, $t:ty) => {
             $v
-        };
-    }
-    macro_rules! wire {
-        (real, $v:expr) => {
-            $v
-        };
-        (count, $v:expr) => {
-            f64::from($v)
         };
     }
     check_row!(0, asimov_discovery_z, real, (s: real = 1.1, b: real = 2.2));
