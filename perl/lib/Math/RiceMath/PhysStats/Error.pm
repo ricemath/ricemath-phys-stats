@@ -58,10 +58,9 @@ C<UnknownError> and C<LibraryNotFound>. The object stringifies to its message.
 
 =head1 METHODS
 
-C<new>, C<throw> (named fields), C<message>, and one accessor for each field:
-C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>,
-C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>. A number
-field is undef when the C detail did not set it.
+C<new>, C<throw> (named fields), C<message>, and accessors C<status>, C<kind>, C<kind_name>,
+C<field>, C<reason>, C<position>, C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>.
+Number fields are undef when the C detail did not set them.
 
 =head1 LICENSE
 
