@@ -5,3 +5,5 @@ Run a reversible field-order mutation and the project gate; record the count and
 
 Read header and C API unit-test contracts: 67 exports, one detail struct, array results. Generate C checks directly from fixture rows; mutate detail field order because no result struct exists.
 - 2026-12-03T10:41:26Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-f459c2df67c042f4afb1d0463fa53bf9.md.
+
+Wrote the macro-driven smoke test directly from fixture rows (60 numerical exports plus 3 fixed exports); focused compilation and value checks are next.
