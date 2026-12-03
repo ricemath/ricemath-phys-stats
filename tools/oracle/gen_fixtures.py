@@ -536,25 +536,25 @@ def header(g: Gen, date: str) -> list[str]:
     py = platform.python_version()
     eps = "2^-52" if g.typ == "f64" else "2^-23"
     return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {py}, mpmath "
-        f"{mpmath.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}",
-        f"# type: {g.typ}; eps = {eps}; route O at 60 digits (30 digits for the decisions of "
-        "fc_acceptance and fc_interval) from the inputs rounded to the type",
-        "# route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row "
-        "with o = 0 where the stated method gives a small value has scale 1 (absolute)",
-        "# scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); "
-        "for a decision with a margin below "
-        f"{float(MARGIN[g.typ]):.0e} (fc_acceptance, fc_interval) the bound is one count or "
-        "one grid step: scale 1 or step, k = 1.0625 / eps",
-        "# k: the smallest power of two >= 4 * (largest error of the float model of the stated "
-        "operations, in units of eps * scale), at least 16",
+        (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {py}, mpmath "
+         f"{mpmath.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}"),
+        (f"# type: {g.typ}; eps = {eps}; route O at 60 digits (30 digits for the decisions of "
+         "fc_acceptance and fc_interval) from the inputs rounded to the type"),
+        ("# route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row "
+         "with o = 0 where the stated method gives a small value has scale 1 (absolute)"),
+        ("# scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); "
+         "for a decision with a margin below "
+         f"{float(MARGIN[g.typ]):.0e} (fc_acceptance, fc_interval) the bound is one count or "
+         "one grid step: scale 1 or step, k = 1.0625 / eps"),
+        ("# k: the smallest power of two >= 4 * (largest error of the float model of the stated "
+         "operations, in units of eps * scale), at least 16"),
         f"# largest error of the float model per function (eps * scale): {worst}",
         f"# decisions with the one-step bound: {g.loose}",
-        "# cases left out for this type (a result below the smallest normal value or above the "
-        f"largest value of the type, or a near tie of a count): {dropped}",
-        "# route X: scipy.stats and numpy float64 of the textbook forms; check "
-        "|y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| "
-        f"(fc_interval: one step): {g.x_dropped} dropped",
+        ("# cases left out for this type (a result below the smallest normal value or above the "
+         f"largest value of the type, or a near tie of a count): {dropped}"),
+        ("# route X: scipy.stats and numpy float64 of the textbook forms; check "
+         "|y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| "
+         f"(fc_interval: one step): {g.x_dropped} dropped"),
         f"# route S: largest |o - s| / |o| = {float(g.s_max):.2e} (limit 1e-25)",
         "# error: InvalidInput:<name> (the first argument that fails its rule) or NoValue",
     ]
