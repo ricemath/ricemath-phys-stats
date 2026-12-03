@@ -13,3 +13,5 @@ Focused smoke passed: 1729 checks. Mutation: swapped expected/found in the only 
 GCC strict analyzer passed. Clang-tidy requested macro parentheses and byte-oriented output comparisons; cppcheck found an unused expected.code assignment. Addressed these without suppressions; rerunning linters, then full gate.
 
 Verified the exact smoke gate block with cc unavailable: prints SKIPPED: cc is not installed, exits 0, and ends GATE GREEN. Full gate is running.
+
+Clang-tidy and cppcheck now pass without suppressions. Smoke source is 354 lines; gate addition is 5 lines. Full gate has passed Rust clippy and fixture/spec checks and is running C lint with sanitizers.
