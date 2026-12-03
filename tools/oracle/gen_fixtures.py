@@ -264,9 +264,11 @@ class Gen:
         self.s_max = mpf(0)
         self.loose = 0
 
-    def add(self, fn: str, label: str, args_txt: str, err: str | None, o: list | None,
-            scale: list | None = None, k: list | None = None, x: list | None = None) -> None:
-        """Add the rows of one case."""
+    def add(self, head: tuple[str, str, str], err: str | None, o: list | None,
+            extra: tuple[list | None, list | None, list | None] = (None, None, None)) -> None:
+        """Add the rows of one case: head is (fn, label, args text), extra is (scale, k, x)."""
+        fn, label, args_txt = head
+        scale, k, x = extra
         if err is not None:
             self.rows.append([fn, label, args_txt, "0", err, "-", "-", "-", "-"])
             return
@@ -398,7 +400,7 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
         return
     err, o = guarded(lambda: call(fm.MP, fn, a))
     if err is not None:
-        g.add(fn, label, txt, err, None)
+        g.add((fn, label, txt), err, None)
         return
     tiny, big = float(np.finfo(g.np_t).tiny), float(np.finfo(g.np_t).max)
     if any(v != 0 and (abs(v) < tiny or abs(v) > big) for v in o):
@@ -412,16 +414,30 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
         msg = f"{g.typ} {fn} {label}: float model gives {merr}, route O a value"
         raise SystemExit(msg)
     models = float_models(g, fn, model_args, label, model)
+    check_s_route(g, (fn, label), a, o)
+    ks, scales = k_and_scales(g, fn, o, model, models)
+    xs = x_route(g, fn, a, o)
+    g.add((fn, label, txt), None, [float(v) for v in o], (scales, ks, xs))
+
+
+def check_s_route(g: Gen, head: tuple[str, str], a: list, o: list) -> None:
+    """Compare route O with route S and record the largest relative difference."""
+    fn, label = head
     s = s_route(fn, a, o)
-    if s is not None:
-        for ov, sv in zip(o, s, strict=True):
-            d = abs(ov - sv)
-            lim = S_LIMIT * abs(ov) if ov != 0 else mpf(10) ** -40
-            if d > lim:
-                msg = f"{g.typ} {fn} {label}: route O {ov} and route S {sv} differ"
-                raise SystemExit(msg)
-            if ov != 0:
-                g.s_max = max(g.s_max, d / abs(ov))
+    if s is None:
+        return
+    for ov, sv in zip(o, s, strict=True):
+        d = abs(ov - sv)
+        lim = S_LIMIT * abs(ov) if ov != 0 else mpf(10) ** -40
+        if d > lim:
+            msg = f"{g.typ} {fn} {label}: route O {ov} and route S {sv} differ"
+            raise SystemExit(msg)
+        if ov != 0:
+            g.s_max = max(g.s_max, d / abs(ov))
+
+
+def k_and_scales(g: Gen, fn: str, o: list, model: list, models: list) -> tuple[list, list]:
+    """Return the tolerance factors k and the scales of the values of one case."""
     ks, scales = [], []
     for i, ov in enumerate(o):
         candidate_values = [candidate[i] for candidate in models]
@@ -445,17 +461,22 @@ def gen_case(g: Gen, fn: str, pattern: str, case: tuple) -> None:
         g.worst[fn] = max(g.worst.get(fn, 0.0), base_e)
         ks.append(pow2_at_least(4 * e))
         scales.append(sc)
+    return ks, scales
+
+
+def x_route(g: Gen, fn: str, a: list, o: list) -> list | None:
+    """Return the route X values of one case, with None where X is dropped."""
     x = fm.x_values(fn, [float(v) for v in a])
-    xs = None
-    if x is not None:
-        xs = []
-        for ov, xv in zip(o, x, strict=True):
-            if math.isfinite(xv) and abs(xv - float(ov)) <= X_DROP * abs(float(ov)) + 1e-300:
-                xs.append(xv)
-            else:
-                xs.append(None)
-                g.x_dropped += 1
-    g.add(fn, label, txt, None, [float(v) for v in o], scales, ks, xs)
+    if x is None:
+        return None
+    xs = []
+    for ov, xv in zip(o, x, strict=True):
+        if math.isfinite(xv) and abs(xv - float(ov)) <= X_DROP * abs(float(ov)) + 1e-300:
+            xs.append(xv)
+        else:
+            xs.append(None)
+            g.x_dropped += 1
+    return xs
 
 
 def counts_margin_ok(b: mpf, typ: str) -> bool:
@@ -473,60 +494,81 @@ def counts_margin_ok(b: mpf, typ: str) -> bool:
 
 def gen_discrete(g: Gen, fn: str, a: list, txt: str, label: str) -> None:
     """Rows of the functions with counts or grid values as results."""
+    head = (fn, label, txt)
     if fn == "discovery_count":
-        err, o = guarded(lambda: [fm.discovery_count(fm.MP, a[0], a[1])])
-        if err is None:
-            p0 = fm.s_normal_sf(a[1])
-            n = o[0]
-            ms = [abs(fm.s_sf(m, a[0]) - p0) / p0 for m in (n - 1, n) if m >= 1]
-            if min(ms) < MARGIN[g.typ]:
-                g.drop(fn)
-                return
-            x = fm.x_values(fn, [float(v) for v in a])
-            xs = [x[0] if x and x[0] == n else None]
-            g.add(fn, label, txt, None, [float(n)], [0.0], [16.0], xs)
-        else:
-            g.add(fn, label, txt, err, None)
+        gen_discovery_count(g, head, a)
         return
     with mp.workdps(30):
         if fn == "fc_acceptance":
-            err, res = guarded(lambda: fm.fc_acceptance(a[0], a[1], a[2]))
-            if err is not None:
-                g.add(fn, label, txt, err, None)
-                return
-            (n1, n2), mg = res
-            s1, s2 = fm.fc_accept_sorted(a[0], a[1], a[2])
-            if (s1, s2) != (n1, n2):
-                raise SystemExit(f"{g.typ} {fn} {label}: route S {s1, s2} differs")
-            loose = not margin_ok(mg, g.typ)
-            g.loose += loose
-            sc = [1.0, 1.0] if loose else [0.0, 0.0]
-            kk = [1.0625 / g.eps] * 2 if loose else [16.0, 16.0]
-            g.add(fn, label, txt, None, [float(n1), float(n2)], sc, kk, None)
+            gen_fc_acceptance(g, head, a)
+        else:
+            gen_fc_interval(g, head, a)
+
+
+def gen_discovery_count(g: Gen, head: tuple[str, str, str], a: list) -> None:
+    """Rows of discovery_count."""
+    fn = head[0]
+    err, o = guarded(lambda: [fm.discovery_count(fm.MP, a[0], a[1])])
+    if err is None:
+        p0 = fm.s_normal_sf(a[1])
+        n = o[0]
+        ms = [abs(fm.s_sf(m, a[0]) - p0) / p0 for m in (n - 1, n) if m >= 1]
+        if min(ms) < MARGIN[g.typ]:
+            g.drop(fn)
             return
-        err, res = guarded(lambda: fm.fc_interval(a[0], a[1], a[2], a[3], a[4]))
-        if err is not None:
-            g.add(fn, label, txt, err, None)
-            return
-        (k_lo, k_hi), vals, mg = res
-        for k in (k_lo - 1, k_lo, k_hi, k_hi + 1):
-            if k < 0:
-                continue
-            s1, s2 = fm.fc_accept_sorted(k * a[3], a[1], a[2])
-            n1, n2, _ = fm.fc_accept(k * a[3], a[1], a[2])
-            if (s1, s2) != (n1, n2):
-                raise SystemExit(f"{g.typ} {fn} {label}: route S differs at grid {k}")
-        loose = not margin_ok(mg, g.typ)
-        g.loose += loose
-        step = float(a[3])
-        sc = [step, step] if loose else [abs(float(v)) for v in vals]
-        kk = [1.0625 / g.eps] * 2 if loose else [16.0, 16.0]
-        x = fm.x_fc_interval(a[0], float(a[1]), float(a[2]), step, float(a[4]))
-        xs = None
-        if x is not None:
-            xs = [xv if abs(xv - float(v)) <= 1.0625 * step else None
-                  for xv, v in zip(x, vals, strict=True)]
-        g.add(fn, label, txt, None, [float(v) for v in vals], sc, kk, xs)
+        x = fm.x_values(fn, [float(v) for v in a])
+        xs = [x[0] if x and x[0] == n else None]
+        g.add(head, None, [float(n)], ([0.0], [16.0], xs))
+    else:
+        g.add(head, err, None)
+
+
+def gen_fc_acceptance(g: Gen, head: tuple[str, str, str], a: list) -> None:
+    """Rows of fc_acceptance (inside the 30 digit context)."""
+    fn, label, _ = head
+    err, res = guarded(lambda: fm.fc_acceptance(a[0], a[1], a[2]))
+    if err is not None:
+        g.add(head, err, None)
+        return
+    (n1, n2), mg = res
+    s1, s2 = fm.fc_accept_sorted(a[0], a[1], a[2])
+    if (s1, s2) != (n1, n2):
+        msg = f"{g.typ} {fn} {label}: route S {s1, s2} differs"
+        raise SystemExit(msg)
+    loose = not margin_ok(mg, g.typ)
+    g.loose += loose
+    sc = [1.0, 1.0] if loose else [0.0, 0.0]
+    kk = [1.0625 / g.eps] * 2 if loose else [16.0, 16.0]
+    g.add(head, None, [float(n1), float(n2)], (sc, kk, None))
+
+
+def gen_fc_interval(g: Gen, head: tuple[str, str, str], a: list) -> None:
+    """Rows of fc_interval (inside the 30 digit context)."""
+    fn, label, _ = head
+    err, res = guarded(lambda: fm.fc_interval(a[0], a[1], a[2], a[3], a[4]))
+    if err is not None:
+        g.add(head, err, None)
+        return
+    (k_lo, k_hi), vals, mg = res
+    for k in (k_lo - 1, k_lo, k_hi, k_hi + 1):
+        if k < 0:
+            continue
+        s1, s2 = fm.fc_accept_sorted(k * a[3], a[1], a[2])
+        n1, n2, _ = fm.fc_accept(k * a[3], a[1], a[2])
+        if (s1, s2) != (n1, n2):
+            msg = f"{g.typ} {fn} {label}: route S differs at grid {k}"
+            raise SystemExit(msg)
+    loose = not margin_ok(mg, g.typ)
+    g.loose += loose
+    step = float(a[3])
+    sc = [step, step] if loose else [abs(float(v)) for v in vals]
+    kk = [1.0625 / g.eps] * 2 if loose else [16.0, 16.0]
+    x = fm.x_fc_interval(a[0], float(a[1]), float(a[2]), step, float(a[4]))
+    xs = None
+    if x is not None:
+        xs = [xv if abs(xv - float(v)) <= 1.0625 * step else None
+              for xv, v in zip(x, vals, strict=True)]
+    g.add(head, None, [float(v) for v in vals], (sc, kk, xs))
 
 
 def header(g: Gen, date: str) -> list[str]:
