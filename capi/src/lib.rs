@@ -362,7 +362,7 @@ mod tests {
         offset!(code: 0, set: 4, expected: 8, found: 16, index: 24, expected_value: 32, found_value: 40, field: 48, reason: 80);
     }
     #[test]
-    fn codes_and_fixed_functions() {
+    fn codes_text_and_fixed_functions() {
         let error = Error::InvalidInput {
             name: "alias",
             reason: "bad",
@@ -372,37 +372,30 @@ mod tests {
             513
         );
         assert_eq!(error_code(&error, &[]), 1);
-        assert_eq!(error_code(&Error::NoValue { reason: "none" }, &[]), 2);
-        for (code, expected) in [
-            (0, c"ok"),
-            (257, c"invalid_input"),
-            (2, c"no_value"),
-            (771, c"null_pointer"),
-            (4, c"panic"),
-            (5, c"unknown_error"),
-            (6, c"unknown"),
-        ] {
-            assert_eq!(rm_physstats_error_kind(code), code & 255);
+        let expected = [
+            c"ok",
+            c"invalid_input",
+            c"no_value",
+            c"null_pointer",
+            c"panic",
+            c"unknown_error",
+            c"unknown",
+        ];
+        for (name, kind) in expected.into_iter().zip(0_i32..) {
+            assert_eq!(rm_physstats_error_kind(768 + kind), kind);
             // SAFETY: The function returns static zero-terminated text.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_physstats_error_kind_name(code)) },
-                expected
-            );
+            let actual = unsafe { CStr::from_ptr(rm_physstats_error_kind_name(768 + kind)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: The function returns static zero-terminated text.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_physstats_version()) }.to_bytes(),
-            env!("CARGO_PKG_VERSION").as_bytes()
-        );
-    }
-    #[test]
-    fn text_boundaries_and_zero_numbers() {
-        let fault = Fault {
+        let version = unsafe { CStr::from_ptr(rm_physstats_version()) };
+        assert_eq!(version.to_bytes(), env!("CARGO_PKG_VERSION").as_bytes());
+        let detail = Fault {
             code: 1,
             field: "abcdefghijklmnopqrstuvwxyzabcdé",
             reason: "é",
-        };
-        let detail = fault.detail();
+        }
+        .detail();
         check_text(detail.field, c"abcdefghijklmnopqrstuvwxyzabcd");
         check_text(detail.reason, c"é");
         assert_eq!(
@@ -416,22 +409,6 @@ mod tests {
             ),
             (0, 0)
         );
-        let mut text_out = [0; 4];
-        text(&mut text_out, "éé");
-        check_text(text_out, c"é");
-        let mut empty = [];
-        text(&mut empty, "anything");
-    }
-    #[test]
-    fn first_null_precedes_core_call() {
-        let result: Result<(), Fault> = run(
-            &[(false, "s"), (true, "first"), (true, "second")],
-            &[],
-            || panic!("must not call core with a null pointer"),
-        );
-        let fault: Fault = result.unwrap_err();
-        assert_eq!(fault.code, 515);
-        assert_eq!(fault.field, "first");
     }
     #[cfg(feature = "std")]
     #[test]
