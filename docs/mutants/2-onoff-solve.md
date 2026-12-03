@@ -53,3 +53,7 @@ from the five original MISSED mutants counted above.
 An isolated cargo-mutants 27.1.0 run selecting `src/solve.rs:45:17` and
 `--lib solve::tests::no_upper_end_has_bounded_evaluations` tested both timeout
 mutations: **2 caught**, with a passing unmutated baseline.
+
+## Full sweep verification
+
+The repeated full cargo-mutants 27.1.0 sweep tested 255 mutants: 220 caught, 2 missed, 2 timed out, and 31 unviable. The MISSED entries are the two unreachable on/off fallback expressions listed above; the TIMEOUT entries are the two bracketing mutations reviewed above.
