@@ -698,10 +698,12 @@ def sidak_p_global(ar: Ar, p: object, trials: object) -> object:
     """-expm1(trials ln_1p(-p))."""
     check_finite("p_local", p)
     if p < 0 or p > 1:
-        raise InvalidInputError("p_local")
+        name = "p_local"
+        raise InvalidInputError(name)
     check_finite("trials", trials)
     if trials < 1:
-        raise InvalidInputError("trials")
+        name = "trials"
+        raise InvalidInputError(name)
     return -ar.expm1(trials * ar.log1p(-p))
 
 
@@ -798,7 +800,8 @@ def fc_interval(n: int, b: mpf, cl: mpf, step: mpf, mu_max: mpf) -> tuple[list, 
     check_positive("step", step)
     check_nonneg("mu_max", mu_max)
     if mu_max / step > MAX_COUNT:
-        raise InvalidInputError("step")
+        name = "step"
+        raise InvalidInputError(name)
     first = last = None
     k = 0
     margins = {}
