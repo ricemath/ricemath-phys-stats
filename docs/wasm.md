@@ -5,7 +5,7 @@
 |---|---|---|
 | 1 | Module ABI and 30 functions | Implemented |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate types check and fixture replay | Pending |
+| 3 | Gate types check and fixture replay | Implemented |
 | 4 | Wrapper guide and example | Pending |
 
 ## Module ABI
@@ -77,3 +77,31 @@ try {
   if (e instanceof PhysStatsError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module and copies it to `target/wasm/` when
+Node and `wasm32-unknown-unknown` are installed. Otherwise the step prints
+`SKIPPED:` with the missing prerequisite and the gate continues.
+
+`wasm/tests/check-types.mjs` compares JavaScript value exports with runtime exports
+and declarations in both directions. It compares `Functions`, plus `Precision.call`,
+with both precision objects and checks that the package is private with no dependencies.
+
+`wasm/examples/fixture_results.rs` includes the generated f64 and f32 fixtures and
+calls the native dispatcher for every row, including repeated result components.
+It rejects an unexpected success, core error or transport error. Its tab-separated
+stream has columns `R`, precision, function number, case with component index,
+argument bits, result bits, full status, and detail field (`-` when absent).
+Lists use commas; every number is encoded as 16 lowercase hexadecimal digits of
+its f64 slot, including widened f32 results. The last line is `END <count>`.
+This stream is also suitable for other language replays.
+
+`wasm/tests/replay.mjs` rejects module imports and calls every stream row through
+`load` and `call`, comparing result bits (including NaNs), full status and detail
+field. It checks the END count and coverage of every function in both precisions,
+prints at most 20 differences, and exits unsuccessfully on a mismatch. It also
+compares `asimovDiscoveryZ`, `pValueFromQ` and `clsExpectedLimits` with raw calls
+in each precision. Success prints `wasm replay: 1049 fixture rows with equal bits`
+(532 f64 rows and 517 f32 rows). These checks prove agreement with the native
+build; the core fixture tests separately check oracle accuracy.
