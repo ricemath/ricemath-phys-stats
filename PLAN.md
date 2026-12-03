@@ -128,6 +128,7 @@ fixture bound, and the operation order used. The owner then decides on a new gen
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all seven rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | `capi/`: C library for 30 numerical functions in f64/f32 (60 entry points), three utilities, tests and `docs/c-api.md` with a gate-checked example | release 0.1 core |
+| PYTHON-1 to -4 | `python/`: unpublished ctypes package, all f64/f32 calls, equal-bit fixture replay, thread checks and `docs/python.md` with a checked example | C library rows |
 | WASM-1 to -4 | `wasm/`: WebAssembly module, private JavaScript wrapper, types check, native-bit fixture replay and `docs/wasm.md` with a gate-checked Node example | C library rows |
 
 Each function row edits only its own module file and spec file and creates its own test file (disjoint
