@@ -2,6 +2,7 @@
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,25 +55,10 @@ def declaration(ty: str, name: str, types: dict[str, str]) -> str:
     return f"{types[ty]} {name}"
 
 
-def generate(source: str) -> str:
-    """Read every constant, C struct, ABI arm, export and fixed function."""
-    source = source.split("#[cfg(test)]", 1)[0]
-    lines = [PREAMBLE]
-    names: set[str] = set()
-
-    def emit(name: str, text: str) -> None:
-        if name in names:
-            message = f"duplicate name: {name}"
-            raise ValueError(message)
-        names.add(name)
-        lines.append(text)
-
-    for line in source.splitlines():
-        if line.startswith("pub const RM_PHYSSTATS_"):
-            item = require(r"pub const (RM_PHYSSTATS_\w+): (\w+) = (\d+);", line)
-            declaration(item[2], item[1], TYPES)
-            emit(item[1], f"#define {item[1]} {item[3]}")
+def structures(source: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
+    """Translate all repr(C) structs and register their C names."""
     types = dict(TYPES)
+    result = []
     structs = []
     for block in source.split("\n#[repr(C)]")[1:]:
         item = require(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*?)\n\}.*", block)
@@ -93,7 +79,12 @@ def generate(source: str) -> str:
             if not fields:
                 message = f"empty struct: {name}"
                 raise ValueError(message)
-            emit(name, f"typedef struct {name} {{ {' '.join(fields)} }} {name};")
+            result.append((name, f"typedef struct {name} {{ {' '.join(fields)} }} {name};"))
+    return result, types
+
+
+def abi_kinds(source: str, types: dict[str, str]) -> dict[str, str]:
+    """Read and validate every ABI arm."""
     abi = require(r".*?macro_rules! abi \{(.*?)\n\}.*", source)[1]
     kinds: dict[str, str] = {}
     for line in abi.splitlines():
@@ -104,6 +95,12 @@ def generate(source: str) -> str:
                 raise ValueError(message)
             declaration(arm[2].replace("$t", "f64"), arm[1], types)
             kinds[arm[1]] = arm[2]
+    return kinds
+
+
+def functions(source: str, types: dict[str, str]) -> Iterator[tuple[str, str]]:
+    """Yield a declaration for every export and fixed function."""
+    kinds = abi_kinds(source, types)
     for line in source.splitlines():
         if line.startswith("export!("):
             item = require(r'export!\("([^"\n]+)", (\w+), (\w+), \((.*?)\), \{', line)
@@ -116,15 +113,41 @@ def generate(source: str) -> str:
                         raise ValueError(message)
                     params.append(declaration(kinds[field[2]].replace("$t", real), field[1], types))
                 params.append("RmPhysstatsErrorDetail *detail")
-                emit(name, f"/* {item[1]} */\nint32_t {name}({', '.join(params)});")
+                yield name, f"/* {item[1]} */\nint32_t {name}({', '.join(params)});"
         elif re.match(r'pub (?:unsafe )?extern "C"', line):
             item = require(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+) \{', line)
             params = []
             for param in item[2].split(",") if item[2] else ():
                 field = require(r"(\w+): (.+)", param)
                 params.append(declaration(field[2], field[1], types))
-            emit(item[1], declaration(item[3], f"{item[1]}({', '.join(params) or 'void'})", types) + ";")
-    lines.extend(['#ifdef __cplusplus', '}', '#endif', '#endif', ''])
+            call = f"{item[1]}({', '.join(params) or 'void'})"
+            yield item[1], declaration(item[3], call, types) + ";"
+
+
+def generate(source: str) -> str:
+    """Read every constant, C struct, ABI arm, export and fixed function."""
+    source = source.split("#[cfg(test)]", 1)[0]
+    lines = [PREAMBLE]
+    names: set[str] = set()
+
+    def emit(name: str, text: str) -> None:
+        if name in names:
+            message = f"duplicate name: {name}"
+            raise ValueError(message)
+        names.add(name)
+        lines.append(text)
+
+    for line in source.splitlines():
+        if line.startswith("pub const RM_PHYSSTATS_"):
+            item = require(r"pub const (RM_PHYSSTATS_\w+): (\w+) = (\d+);", line)
+            declaration(item[2], item[1], TYPES)
+            emit(item[1], f"#define {item[1]} {item[3]}")
+    structs, types = structures(source)
+    for name, text in structs:
+        emit(name, text)
+    for name, text in functions(source, types):
+        emit(name, text)
+    lines.extend(["#ifdef __cplusplus", "}", "#endif", "#endif", ""])
     return "\n".join(lines)
 
 

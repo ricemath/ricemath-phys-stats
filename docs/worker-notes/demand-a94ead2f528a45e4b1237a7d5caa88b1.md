@@ -2,3 +2,4 @@ Implement the C header generator and append the required gate checks.
 Read the plan, provenance, C export forms and lint configuration before implementation.
 Validate stale headers, unknown export kinds, symbol parity and C/C++ compilation.
 Keep changes within the three task paths plus this required session record; the launcher commits.
+Initial missing-generator check failed as expected; implemented parsing and generated 63 declarations. Refactoring parser functions to satisfy all configured Ruff rules before gate integration.
