@@ -73,4 +73,27 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  nm -D --defined-only target/release/libricemath_phys_stats_capi.so | awk '$3 ~ /^rm_physstats_/ {print $3}' | sort > target/capi/exported.txt
+  sed -nE 's/^[^#]* (\*?)(rm_physstats_[a-zA-Z0-9_]+)\(.*/\2/p' capi/include/ricemath_physstats.h | sort > target/capi/declared.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_physstats.h"\n' > target/capi/header.c
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
+fi
+if have c++; then
+  c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
+fi
+
 printf '\nGATE GREEN\n'
