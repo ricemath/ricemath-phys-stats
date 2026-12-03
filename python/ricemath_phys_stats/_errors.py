@@ -13,7 +13,9 @@ class PhysStatsError(Exception):
         self.kind_name = LIB.rm_physstats_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+        for bit, field in enumerate(
+            ("expected", "found", "index", "expected_value", "found_value")
+        ):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
@@ -42,6 +44,11 @@ class UnknownError(PhysStatsError):
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the status-specific exception, or return on success."""
     if code:
-        classes = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError,
-                   4: PanicError, 5: UnknownError}
+        classes = {
+            1: InvalidInputError,
+            2: NoValueError,
+            3: NullPointerError,
+            4: PanicError,
+            5: UnknownError,
+        }
         raise classes.get(code & 255, UnknownError)(code, detail)
