@@ -114,7 +114,10 @@ mod tests {
             let result = root_decreasing(
                 |x: f64| {
                     calls += 1;
-                    assert!(calls <= 2, "an adjacent bracket needs only its two endpoints");
+                    assert!(
+                        calls <= 2,
+                        "an adjacent bracket needs only its two endpoints"
+                    );
                     Ok(if x <= lo { 1.0 } else { -1.0 })
                 },
                 lo,
@@ -143,5 +146,4 @@ mod tests {
         // Two endpoints, the exact root, then 53 positive probes before adjacency.
         assert_eq!(calls, 56);
     }
-
 }
