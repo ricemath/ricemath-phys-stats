@@ -1,4 +1,4 @@
-"""The oracle of the fixtures: the stated operations, route S and route X.
+"""Return theoracle of the fixtures: the stated operations, route S and route X.
 
 Route O and the float model: each function of the crate is written here once, generic over an
 arithmetic `Ar`: with `MP` (mpmath at 60 digits) it gives route O; with `F64` or `F32` (numpy
@@ -34,7 +34,7 @@ MAX_MEAN = 10_000_000
 
 
 class NoValueError(Exception):
-    """The inputs are valid, but the function has no value (Error::NoValue)."""
+    """Return theinputs are valid, but the function has no value (Error::NoValue)."""
 
 
 class InvalidInputError(Exception):
@@ -80,7 +80,7 @@ TYPE_TINY: dict[str, float] = {"tiny": float(np.finfo(np.float64).tiny),
 
 
 def tiny(ar: Ar) -> object:
-    """The smallest positive normal value of the type (route O: of the type of the file)."""
+    """Return thesmallest positive normal value of the type (route O: of the type of the file)."""
     return mpf(TYPE_TINY["tiny"]) if ar is MP else ar.tiny
 F64 = _np(np.float64)
 F32 = _np(np.float32)
@@ -90,12 +90,12 @@ F32 = _np(np.float32)
 
 
 def is_nan(v: object) -> bool:
-    """True for NaN (any arithmetic)."""
+    """Return Truefor NaN (any arithmetic)."""
     return mpmath.isnan(v if isinstance(v, mpf) else mpf(float(v)))
 
 
 def finite(v: object) -> bool:
-    """True when the value is finite (any arithmetic)."""
+    """Return Truewhen the value is finite (any arithmetic)."""
     return mpmath.isfinite(v if isinstance(v, mpf) else mpf(float(v)))
 
 
@@ -148,26 +148,28 @@ def n_sf(ar: Ar, z: object) -> object:
 
 
 def frac_1_sqrt_2(ar: Ar) -> object:
-    """The constant 1/sqrt(2) of the type."""
+    """Return theconstant 1/sqrt(2) of the type."""
     return mp.sqrt(2) / 2 if ar is MP else ar.c(1 / math.sqrt(2))
 
 
 def tau(ar: Ar) -> object:
-    """The constant 2 pi of the type."""
+    """Return theconstant 2 pi of the type."""
     return 2 * mp.pi if ar is MP else ar.c(2 * math.pi)
 
 
 def normal_sf(ar: Ar, z: object) -> object:
     """normal_sf."""
     if is_nan(z):
-        raise InvalidInputError("z")
+        name = "z"
+        raise InvalidInputError(name)
     return n_sf(ar, z)
 
 
 def normal_cdf(ar: Ar, z: object) -> object:
     """normal_cdf."""
     if is_nan(z):
-        raise InvalidInputError("z")
+        name = "z"
+        raise InvalidInputError(name)
     return ar.c(0.5) * ar.erfc(-z * frac_1_sqrt_2(ar))
 
 
@@ -175,7 +177,8 @@ def z_from_p(ar: Ar, p: object) -> object:
     """Newton steps on ln Q(z) - ln r from sqrt(-2 ln r)."""
     check_finite("p", p)
     if p < tiny(ar) or p >= 1:
-        raise InvalidInputError("p")
+        name = "p"
+        raise InvalidInputError(name)
     one = ar.c(1)
     if p > ar.c(0.5):
         r, neg = one - p, True
@@ -314,7 +317,7 @@ def poisson_sf(ar: Ar, n: int, mu: object) -> object:
 
 
 def root_decreasing(ar: Ar, f: Callable, lo: object, start: object) -> object:
-    """The bracketing solver of src/solve.rs."""
+    """Return thebracketing solver of src/solve.rs."""
     def value(x: object) -> object:
         v = f(x)
         if is_nan(v):
@@ -424,7 +427,7 @@ def asimov_discovery_z(ar: Ar, s: object, b: object) -> object:
 
 
 def asimov_discovery_z_unc(ar: Ar, s: object, b: object, sigma_b: object) -> object:
-    """The Asimov discovery significance with a background uncertainty sigma_b."""
+    """Return theAsimov discovery significance with a background uncertainty sigma_b."""
     check_nonneg("s", s)
     check_positive("b", b)
     check_nonneg("sigma_b", sigma_b)
@@ -463,7 +466,8 @@ def asimov_exclusion_z(ar: Ar, s: object, b: object) -> object:
 def discovery_p_value(ar: Ar, n: int, b: object) -> list:
     """[p, z] of n events over the background b."""
     if n < 1 or n > MAX_COUNT:
-        raise InvalidInputError("n")
+        name = "n"
+        raise InvalidInputError(name)
     check_positive("b", b)
     check_mean("b", b)
     p = sf(ar, n, b)
@@ -485,7 +489,7 @@ def lr_discovery_z(ar: Ar, n: int, b: object) -> object:
 
 
 def discovery_count(ar: Ar, b: object, z: object) -> int:
-    """The smallest n >= 1 with P(N >= n; b) <= Q(z)."""
+    """Return thesmallest n >= 1 with P(N >= n; b) <= Q(z)."""
     check_positive("b", b)
     check_mean("b", b)
     check_positive("z", z)
@@ -542,7 +546,7 @@ def cls_upper_limit(ar: Ar, n: int, b: object, cl: object) -> object:
 
 
 def cls_quantile_counts(ar: Ar, b: object) -> list[int]:
-    """The counts n_q of the expected limits, and nothing else."""
+    """Return thecounts n_q of the expected limits, and nothing else."""
     out = []
     for zq in (-2, -1, 0, 1, 2):
         q = ar.c(0.5) if zq == 0 else normal_cdf(ar, ar.c(zq))
@@ -556,7 +560,7 @@ def cls_quantile_counts(ar: Ar, b: object) -> list[int]:
 
 
 def cls_expected_limits(ar: Ar, b: object, cl: object) -> list:
-    """The CLs limits at the counts n_q of the quantiles -2, -1, 0, 1, 2 sigma."""
+    """Return theCLs limits at the counts n_q of the quantiles -2, -1, 0, 1, 2 sigma."""
     check_positive("b", b)
     check_mean("b", b)
     check_level("cl", cl)
@@ -633,7 +637,7 @@ def li_ma_z(ar: Ar, n_on: int, n_off: int, alpha: object) -> object:
 
 
 def onoff_profile_b(ar: Ar, n_on: int, n_off: int, tau_: object, s: object) -> object:
-    """The conditional MLE of b for a given s (stable root of the quadratic)."""
+    """Return theconditional MLE of b for a given s (stable root of the quadratic)."""
     check_count("n_on", n_on)
     check_count("n_off", n_off)
     check_positive("tau", tau_)
@@ -727,7 +731,7 @@ def fc_ratio(n: int, m: mpf, b: mpf) -> mpf:
 
 
 def fc_accept(mu: mpf, b: mpf, cl: mpf) -> tuple[int, int, mpf]:
-    """The acceptance interval [n1, n2] of mu and the smallest relative decision margin."""
+    """Return theacceptance interval [n1, n2] of mu and the smallest relative decision margin."""
     m = mu + b
     if m <= 0:
         return 0, 0, mpf(1)
@@ -768,7 +772,7 @@ def fc_accept_sorted(mu: mpf, b: mpf, cl: mpf) -> tuple[int, int]:
         if s >= cl:
             break
     if sorted(chosen) != list(range(min(chosen), max(chosen) + 1)):
-        raise AssertionError("route S: the acceptance set is not an interval")
+        raise NotIntervalError
     return min(chosen), max(chosen)
 
 
@@ -854,13 +858,13 @@ def s_sf(n: int, mu: mpf) -> mpf:
 
 
 def s_upper(n: int, alpha: mpf) -> mpf:
-    """The upper limit by the incomplete gamma form."""
+    """Return theupper limit by the incomplete gamma form."""
     x0 = n + 1 + 2 * mp.sqrt(n + 1)
     return bisect_inc(lambda m: s_cdf(n, m) - alpha, mpf(0), x0 * 4 + 50)
 
 
 def s_lower(n: int, alpha: mpf) -> mpf:
-    """The lower limit by the incomplete gamma form."""
+    """Return thelower limit by the incomplete gamma form."""
     if n == 0:
         return mpf(0)
     return bisect_inc(lambda m: alpha - s_sf(n, m), mpf(0), mpf(n) * 4 + 50)
@@ -897,7 +901,7 @@ def bisect_inc(f: Callable, lo: mpf, hi: mpf) -> mpf:
 
 
 def s_cls_limit(n: int, b: mpf, alpha: mpf) -> mpf:
-    """The Bayesian upper limit with a flat prior on s >= 0 (equal to CLs for a count)."""
+    """Return theBayesian upper limit with a flat prior on s >= 0 (equal to CLs for a count)."""
     def post(s_up: mpf) -> mpf:
         tail = mp.gammainc(n + 1, s_up + b, mp.inf, regularized=True)
         whole = mp.gammainc(n + 1, b, mp.inf, regularized=True)
@@ -955,7 +959,7 @@ def s_onoff_q(n_on: int, n_off: int, tau_: mpf, s: mpf) -> mpf:
 
 
 def s_asimov_unc(s: mpf, b: mpf, sigma: mpf) -> mpf:
-    """The Asimov discovery significance by maximizing the on/off likelihood numerically."""
+    """Return theAsimov discovery significance by maximizing the on/off likelihood numerically."""
     if sigma == 0:
         return mp.sqrt(2 * ((s + b) * mp.log(1 + s / b) - s))
     t = b / (sigma * sigma)
@@ -994,6 +998,19 @@ def s_q_tilde_p(q: mpf, mos: mpf) -> mpf:
 def x_values(fn: str, args: list) -> list | None:
     """Route X: scipy.stats and numpy float64 values of the textbook forms, or None."""
     a = [float(v) for v in args]
+    out = x_values_basic(fn, a)
+    if out is None:
+        try:
+            out = x_values_rows(fn, a)
+        except (ArithmeticError, ValueError):
+            out = None
+    if out is None:
+        return None
+    return [float(v) for v in out]
+
+
+def x_values_basic(fn: str, a: list) -> list | None:
+    """Route X of the distribution and classical limit functions, or None."""
     out: list | None = None
     if fn == "normal_sf":
         out = [stats.norm.sf(a[0])]
@@ -1016,14 +1033,7 @@ def x_values(fn: str, args: list) -> list | None:
         n, al = int(a[0]), (1 - a[1]) / 2
         out = [0.0 if n == 0 else stats.chi2.ppf(al, 2 * n) / 2,
                stats.chi2.ppf(1 - al, 2 * n + 2) / 2]
-    else:
-        try:
-            out = x_values_rows(fn, a)
-        except (ArithmeticError, ValueError):
-            out = None
-    if out is None:
-        return None
-    return [float(v) for v in out]
+    return out
 
 
 def x_values_rows(fn: str, a: list) -> list | None:
@@ -1045,6 +1055,11 @@ def x_values_rows(fn: str, a: list) -> list | None:
     if fn == "discovery_p_value":
         p = stats.poisson.sf(int(a[0]) - 1, a[1])
         return [p, stats.norm.isf(p)]
+    return x_values_lr(fn, a)
+
+
+def x_values_lr(fn: str, a: list) -> list | None:
+    """Route X of the likelihood ratio and CLs row functions."""
     if fn == "lr_discovery_z":
         n, b = int(a[0]), a[1]
         if n == 0:
@@ -1081,6 +1096,11 @@ def x_values_more(fn: str, a: list) -> list | None:
     if fn == "expected_cls_limit":
         sg, cl, nn = a
         return [sg * (stats.norm.ppf(1 - (1 - cl) * stats.norm.cdf(nn)) + nn)]
+    return x_values_tail(fn, a)
+
+
+def x_values_tail(fn: str, a: list) -> list | None:
+    """Route X of the last row functions."""
     if fn == "li_ma_z":
         return [float(s_li_ma(int(a[0]), int(a[1]), mpf(a[2])))]
     if fn == "gross_vitells_p_global":
