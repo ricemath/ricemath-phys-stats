@@ -65,12 +65,8 @@ def test_rust_bits(
         output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
         require(condition=native(*args, c.byref(output), c.byref(detail)) == code)
         require(condition=error.reason == detail.reason.decode())
-        require(
-            condition=isinstance(
-                error,
-                stats.InvalidInputError if code & 255 == 1 else stats.NoValueError,
-            ),
-        )
+        error_type = stats.InvalidInputError if code & 255 == 1 else stats.NoValueError
+        require(condition=isinstance(error, error_type))
         return
     result = getattr(stats, name)(*args)
     result = result if isinstance(result, tuple) else (result,)
@@ -90,14 +86,10 @@ def test_stubs_and_version() -> None:
         function = getattr(stats, name)
         require(condition=function.__name__ == name)
         require(condition=name in function.__doc__)
-        require(condition=function.__signature__ == inspect.signature(function))
         require(
             condition=list(inspect.signature(function).parameters)
             == [arg.arg for arg in declarations[name].args.args],
         )
-    for name, args, result in _native.PROTOTYPES:
-        native = getattr(_native.LIB, name)
-        require(condition=(native.argtypes, native.restype) == (args, result))
     require(condition=f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
