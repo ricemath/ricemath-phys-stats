@@ -65,7 +65,7 @@ fn fc_acceptance_checks_the_sum_of_mu_and_b() {
 #[test]
 fn fc_interval_ratio_at_the_limit_is_allowed() {
     // mu_max / step = 1e6 exactly: the step check passes; the sum check fails at k = 1.
-    let r = fc_interval(0, f64::from(MAX_MEAN),0.9_f64, 1.0, 1.0e6);
+    let r = fc_interval(0, f64::from(MAX_MEAN), 0.9_f64, 1.0, 1.0e6);
     assert!(is_invalid(&r, "mu"), "{r:?}");
     let r = fc_interval(0, 0.0_f64, 0.9_f64, 1.0, 1.0e6 + 1.0);
     assert!(is_invalid(&r, "step"), "{r:?}");
