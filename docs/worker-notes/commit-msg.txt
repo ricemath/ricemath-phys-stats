@@ -1,3 +1,0 @@
-PHYSSTAT-MUTANTS-1: boundary tests for counting, fc_poisson, poisson, normal, lee, cls
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
