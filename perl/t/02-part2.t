@@ -10,12 +10,7 @@ use Math::RiceMath::PhysStats ();
 
 # Given no Platypus or library, when the module loads, then exports remain available.
 my $load_only = <<'PERL';
-BEGIN {
-    unshift @INC, sub {
-        die "Platypus loaded eagerly\n" if $_[1] =~ m{\AFFI/Platypus}xms;
-        return;
-    };
-}
+BEGIN { unshift @INC, sub { die "eager FFI\n" if $_[1] =~ m{\AFFI/Platypus}; return; }; }
 require Math::RiceMath::PhysStats;
 exit !Math::RiceMath::PhysStats->can('normal_sf');
 PERL
@@ -24,7 +19,6 @@ PERL
     is( system( $^X, "-I$Bin/../lib", '-e', $load_only ), 0, 'module loads without FFI setup' );
 }
 
-# The function ids of the Rust replay follow the order of the C header.
 my @NAMES = qw(
     asimov_discovery_z asimov_discovery_z_unc asimov_exclusion_z
     normal_sf normal_cdf z_from_p
@@ -93,7 +87,6 @@ ok( scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
 # Given an absent library, when its path is asked, then the error names both places.
 {
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
-    require Math::RiceMath::PhysStats::FFI;
     my $error = dies( sub { Math::RiceMath::PhysStats::FFI::library_path() } );
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );
     like( "$error", qr/absent-library.*target.release/xms, 'the message names both places' );
