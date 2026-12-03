@@ -9,3 +9,5 @@ Read header and C API unit-test contracts: 67 exports, one detail struct, array 
 Wrote the macro-driven smoke test directly from fixture rows (60 numerical exports plus 3 fixed exports); focused compilation and value checks are next.
 
 Focused smoke passed: 1729 checks. Mutation: swapped expected/found in the only ABI struct (detail), regenerated header; smoke exited 1 and named both offset checks. Restored source/header byte for byte.
+
+GCC strict analyzer passed. Clang-tidy requested macro parentheses and byte-oriented output comparisons; cppcheck found an unused expected.code assignment. Addressed these without suppressions; rerunning linters, then full gate.
