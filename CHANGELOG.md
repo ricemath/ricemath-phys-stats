@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `wasm/`: unpublished WebAssembly module and private JavaScript wrapper with f64/f32 calls, fixture replay and a checked [guide and Node example](docs/wasm.md).
 - `capi/`: unpublished C library with 60 numerical entry points, three utilities, tests and a checked [C API document and example](docs/c-api.md).
 
 ## 0.1.0 (not yet published)
