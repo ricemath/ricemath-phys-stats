@@ -10,6 +10,22 @@ use FindBin qw($Bin);
 
 use Math::RiceMath::PhysStats ();
 
+# Given no Platypus or library, when the module loads, then exports remain available.
+my $load_only = <<'PERL';
+BEGIN {
+    unshift @INC, sub {
+        die "Platypus loaded eagerly\n" if $_[1] =~ m{\AFFI/Platypus}xms;
+        return;
+    };
+}
+require Math::RiceMath::PhysStats;
+exit !Math::RiceMath::PhysStats->can('normal_sf');
+PERL
+{
+    local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
+    is( system( $^X, "-I$Bin/../lib", '-e', $load_only ), 0, 'module loads without FFI setup' );
+}
+
 # The function ids of the Rust replay follow the order of the C header.
 my @NAMES = qw(
     asimov_discovery_z asimov_discovery_z_unc asimov_exclusion_z
