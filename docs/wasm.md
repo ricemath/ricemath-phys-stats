@@ -3,10 +3,68 @@
 ## Status
 | Part | Scope | Status |
 |---|---|---|
-| 1 | Module ABI and 30 functions | Implemented |
+| 1 | Module ABI and 30 functions | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate types check and fixture replay | Implemented |
-| 4 | Wrapper guide and example | Pending |
+| 3 | Gate types check and fixture replay | done |
+| 4 | Wrapper guide and example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm`.
+The target and the locked dependencies must already be installed for the offline build.
+
+## Use from Node
+
+Use Node 22 or later. From the repository root, run the checked example with:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm
+```
+
+In an ES module at the repository root, load the bytes and call the wrapper:
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, PhysStatsError } from './wasm/js/phys-stats.js';
+
+const m = await load(await readFile(
+  'target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm',
+));
+console.log(m.f64.normalSf(1.3), m.f64.pValueFromQ(4.1));
+try {
+  m.f64.poissonPmf(3, Number.NaN);
+} catch (error) {
+  if (!(error instanceof PhysStatsError)) throw error;
+  console.log(error.status, error.code, error.input, error.reason);
+}
+```
+
+Use `m.f32` for single precision. Named members return a number or the named
+result objects listed below; `call(name, args)` returns an array in ABI order.
+
+## Rules
+
+- Use one instance per thread. Calls share the instance's argument, result and
+  error storage; finish reading a result before the next call and do not reenter it.
+- The module import list is empty: no WASI, JavaScript functions or imported memory
+  are needed. The wrapper itself has no imports and performs no network requests.
+- `f32` calls round floating inputs to f32 in the module, compute in f32, then
+  widen results to JavaScript numbers. Counts must be exact nonnegative integers.
+- The ABI accepts at most 16,777,216 argument values; exceeding this value limit
+  returns `bad_call` (status 100). Each function also checks its argument count
+  and the core's input ranges, including counts at most 1,000,000 and Poisson
+  means at most 10,000,000. See the [function guide](guide/index.md) for ranges.
+- A core or transport failure throws `PhysStatsError` with `status`, `code`,
+  `input` and `reason`. A panic is a `WebAssembly.RuntimeError`.
+- The JavaScript package is private (`private: true`) and is not published.
+  Use the files from this checkout with the locally built module.
 
 ## Module ABI
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm`. The artifact is `target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm`. It needs no imports and exports its linear `memory`. No wasm-bindgen is used.
@@ -65,18 +123,6 @@ Each precision object has `call(name, args)`, which returns the raw result list 
 | `fcAcceptance` | `fc_acceptance` | `{ n_min, n_max }` |
 | `fcInterval`, `centralInterval` | `fc_interval`, `central_interval` | `{ mu_min, mu_max }` |
 
-```js
-import { readFile } from 'node:fs/promises';
-import { load, PhysStatsError } from './phys-stats.js';
-
-const m = await load(await readFile('ricemath_phys_stats_wasm.wasm'));
-console.log(m.f64.normalSf(1.3), m.f64.pValueFromQ(4.1));
-try {
-  m.f64.poissonPmf(3, Number.NaN);
-} catch (e) {
-  if (e instanceof PhysStatsError) console.log(e.status, e.code, e.input);
-}
-```
 
 ## Tests and proof of equal bits
 
@@ -105,3 +151,23 @@ compares `asimovDiscoveryZ`, `pValueFromQ` and `clsExpectedLimits` with raw call
 in each precision. Success prints `wasm replay: 1049 fixture rows with equal bits`
 (532 f64 rows and 517 f32 rows). These checks prove agreement with the native
 build; the core fixture tests separately check oracle accuracy.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) reads the module path from its
+first command-line argument. It prints five members from different numerical
+modules, including a structured result and an f32 result, then a deliberate
+zero-background error. Every numerical result comes from the module.
+
+The gate runs this script and compares its output with the block below. It skips
+this check when Node or the WebAssembly target is missing.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+normalSf(3) = 0.001349898031630093
+asimovDiscoveryZ(10, 100) = 0.9839916447569407
+poissonPmf(10, 3.2) = 0.0012647200634353668
+discoveryPValue(10, 3.2) = {"p":0.0017618878681846266,"z":2.9179174945057804}
+sidakPGlobal f32(0.01, 5) = 0.04900994896888733
+error: status=513 code=invalid_input input=b reason=must be above 0
+```
