@@ -1,0 +1,47 @@
+use 5.020;
+use strict;
+use warnings;
+
+use Test2::V0;
+use autodie qw(chdir close open);
+use ExtUtils::Manifest qw(maniread);
+use File::Find qw(find);
+use FindBin qw($Bin);
+
+chdir "$Bin/..";
+
+# Given the dist, when its manifest is checked, then both file sets agree.
+my $manifest = maniread('MANIFEST');
+my @files;
+find(
+    {
+        wanted => sub {
+            return if !-f $File::Find::name;
+            ( my $name = $File::Find::name ) =~ s{\A[.]/}{};
+            push @files, $name;
+        },
+        no_chdir => 1,
+    },
+    '.',
+);
+is( [ sort @files ], [ sort keys %{$manifest} ], 'MANIFEST lists every distribution file' );
+for my $name ( sort keys %{$manifest} ) {
+    ok( -f $name, "manifest entry exists: $name" );
+}
+
+# Given Cargo metadata, when the module loads, then its version agrees.
+require Math::RiceMath::PhysStats;
+pass('module loads');
+open my $cargo, '<', '../Cargo.toml';
+my $version;
+while ( my $line = <$cargo> ) {
+    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+        $version = $1;
+        last;
+    }
+}
+close $cargo;
+ok( defined $version, 'Cargo version found' );
+is( $Math::RiceMath::PhysStats::VERSION, $version, 'version matches Cargo.toml' );
+
+done_testing;
