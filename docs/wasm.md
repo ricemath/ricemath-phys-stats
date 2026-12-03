@@ -1,0 +1,50 @@
+# WebAssembly module and JavaScript wrapper
+
+## Status
+| Part | Scope | Status |
+|---|---|---|
+| 1 | Module ABI and 30 functions | Implemented |
+| 2 | JavaScript wrapper | Pending |
+| 3 | Gate types check and fixture replay | Pending |
+| 4 | Wrapper guide and example | Pending |
+
+## Module ABI
+Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm`. The artifact is `target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm`. It needs no imports and exports its linear `memory`. No wasm-bindgen is used.
+All names below have the prefix `rm_physstats_wasm_`. Exports: `args(count: u32) -> u32`, `call(function: u32) -> i32`, `call_f32(function: u32) -> i32`, `result_ptr() -> u32`, `result_len() -> u32`, `error_ptr() -> u32`, `function_count() -> u32`, `function_name(function: u32) -> u32`, `status_name(status: i32) -> u32`, `version() -> u32`. Addresses are byte offsets; lengths count f64 elements. Names and version are static zero-terminated UTF-8; an unknown function name returns address zero.
+Call order: call `args(count)`, check its address for zero, then write arguments through a `Float64Array`. Call `call(number)` or `call_f32(number)`, check status, then read `result_len()` f64 values at `result_ptr()`. The f32 call rounds float arguments to f32 and widens results to f64; integer arguments remain exact. Recreate JavaScript views after any export that may grow memory. Copy results before another call or allocation. Empty lists must not be dereferenced. State belongs to the current thread/module instance; calls must not overlap.
+Status is 0 on success, the [C API code](c-api.md#return-codes-and-error-details) on core failure, or `RM_PHYSSTATS_WASM_BAD_CALL = 100` (`bad_call`) for an unknown number, wrong count, malformed integer, or more than 16777216 arguments. Count arguments must be finite integral uint32 values; core domain checks still apply. Every failed call empties results. `args` zeros its buffer and clears results and details; oversized allocation requests return zero and set status 100 in details.
+`error_ptr()` addresses the C `RmPhysstatsErrorDetail` record, 208 bytes, aligned to 8. Little-endian offsets: `code` i32 at 0; `set` u32 at 4; `expected`, `found`, `index` u64 at 8, 16, 24; `expected_value`, `found_value` f64 at 32, 40; `field` UTF-8 char[32] at 48; `reason` UTF-8 char[128] at 80. Fields and masks follow the C API. Success zeros every field; failure replaces the whole record. Details remain valid until the next call or `args`. `status_name` uses the C low-byte kind, with 100 named `bad_call`.
+Function numbers follow the C export declaration order. All arguments and results below occupy f64 slots, including counts. Array results keep core order; the current functions have no slice arguments or result structs. The ABI has no length prefixes for these fixed argument lists.
+
+| Number | Function | Arguments | Results |
+|---|---|---|---|
+| 0 | `asimov_discovery_z` | s, b | value |
+| 1 | `asimov_discovery_z_unc` | s, b, sigma_b | value |
+| 2 | `asimov_exclusion_z` | s, b | value |
+| 3 | `normal_sf` | z | value |
+| 4 | `normal_cdf` | z | value |
+| 5 | `z_from_p` | p | value |
+| 6 | `p_value_from_q` | q | p, z |
+| 7 | `p_value_q_tilde` | q, mu_over_sigma | p, z |
+| 8 | `cls_from_q` | q, q_asimov | value |
+| 9 | `expected_cls_limit` | sigma, cl, n_sigma | value |
+| 10 | `gross_vitells_p_global` | q, n_ref, q_ref | value |
+| 11 | `trials_factor` | q, n_ref, q_ref | value |
+| 12 | `sidak_p_global` | p_local, trials | value |
+| 13 | `li_ma_z` | n_on, n_off, alpha | value |
+| 14 | `onoff_profile_b` | n_on, n_off, tau, s | value |
+| 15 | `onoff_q` | n_on, n_off, tau, s | value |
+| 16 | `poisson_pmf` | n, mu | value |
+| 17 | `poisson_cdf` | n, mu | value |
+| 18 | `poisson_sf` | n, mu | value |
+| 19 | `cls_values` | n, s, b | cls_sb, cls_b, cls |
+| 20 | `cls_upper_limit` | n, b, cl | value |
+| 21 | `cls_expected_limits` | b, cl | minus_2, minus_1, median, plus_1, plus_2 |
+| 22 | `discovery_p_value` | n, b | p, z |
+| 23 | `lr_discovery_z` | n, b | value |
+| 24 | `discovery_count` | b, z | n |
+| 25 | `fc_acceptance` | mu, b, cl | n_min, n_max |
+| 26 | `fc_interval` | n, b, cl, step, mu_max | mu_min, mu_max |
+| 27 | `upper_limit` | n, cl | value |
+| 28 | `lower_limit` | n, cl | value |
+| 29 | `central_interval` | n, cl | mu_min, mu_max |

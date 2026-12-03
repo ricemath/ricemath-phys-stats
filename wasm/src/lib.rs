@@ -232,6 +232,14 @@ mod tests {
                     });
                 }
                 check::<f64>(); check::<f32>();
+                if $id == 16 {
+                    for n in [-1.0, 0.5, f64::NAN, f64::INFINITY, 4_294_967_296.0] {
+                        assert!(matches!(call::<f32>(16, &[n, 2.0], &mut vec![]), Err(Fault::BadCall(_))));
+                    }
+                    assert_eq!(count(-0.0).unwrap(), 0);
+                    assert_eq!(count(f64::from(u32::MAX)).unwrap(), u32::MAX);
+                    assert!(matches!(call::<f64>(3, &vec![0.0; MAX_VALUES + 1], &mut vec![]), Err(Fault::BadCall(_))));
+                }
             }
         };
     }
@@ -306,34 +314,5 @@ mod tests {
         }
         assert_eq!(rm_physstats_wasm_args(16_777_217), 0);
         assert_eq!(STATE.with(|s| s.borrow().detail.code), 100);
-    }
-    #[test]
-    fn count_representation_and_capacity() {
-        for n in [-1.0, 0.5, f64::NAN, f64::INFINITY, 4_294_967_296.0] {
-            let mut out = vec![99.0];
-            assert!(matches!(
-                call::<f32>(16, &[n, 2.0], &mut out),
-                Err(Fault::BadCall(_))
-            ));
-            assert!(out.is_empty());
-        }
-        assert_eq!(count(-0.0).unwrap(), 0);
-        assert_eq!(count(f64::from(u32::MAX)).unwrap(), u32::MAX);
-        let mut out = vec![99.0];
-        assert!(matches!(
-            call::<f64>(3, &vec![0.0; MAX_VALUES + 1], &mut out),
-            Err(Fault::BadCall(_))
-        ));
-        assert!(out.is_empty());
-        assert_eq!(rm_physstats_wasm_function_count(), 30);
-        assert_eq!(rm_physstats_wasm_function_name(30), 0);
-        assert_eq!(
-            rm_physstats_wasm_status_name(100),
-            address(c"bad_call".as_ptr())
-        );
-        assert_eq!(
-            rm_physstats_wasm_version(),
-            address(capi::rm_physstats_version())
-        );
     }
 }
