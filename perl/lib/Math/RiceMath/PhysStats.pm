@@ -16,10 +16,28 @@ my @TABLE = (
     [qw(gross_vitells_p_global q n_ref q_ref)], [qw(trials_factor q n_ref q_ref)],
     [qw(sidak_p_global p_local trials)],        [qw(li_ma_z n_on n_off alpha)],
     [qw(onoff_profile_b n_on n_off tau s)],     [qw(onoff_q n_on n_off tau s)],
+    [qw(poisson_pmf n mu)],                     [qw(poisson_cdf n mu)],
+    [qw(poisson_sf n mu)],                      [qw(cls_values n s b)],
+    [qw(cls_upper_limit n b cl)],               [qw(cls_expected_limits b cl)],
+    [qw(discovery_p_value n b)],                [qw(lr_discovery_z n b)],
+    [qw(discovery_count b z)],                  [qw(fc_acceptance mu b cl)],
+    [qw(fc_interval n b cl step mu_max)],       [qw(upper_limit n cl)],
+    [qw(lower_limit n cl)],                     [qw(central_interval n cl)],
 );
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
-my %COUNT = map { $_ => 1 } qw(n_on n_off);
+my %COUNT = map { $_ => 1 } qw(n n_on n_off);
+
+# Functions that fill a list of values, and those whose outputs are counts.
+my %SHAPE = (
+    cls_values          => 3,
+    cls_expected_limits => 5,
+    discovery_p_value   => 2,
+    fc_acceptance       => 2,
+    fc_interval         => 2,
+    central_interval    => 2,
+);
+my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
 
@@ -28,7 +46,9 @@ sub _make {
     my $type = $suffix ? 'float' : 'double';
     my $pair = $PAIR{$name};
     my @in   = map { $COUNT{$_} ? 'uint32' : $type } @args;
-    my $out  = $pair ? "$type\[2]" : "$type*";
+    my $kind = $UINT{$name} ? 'uint32' : $type;
+    my $size = $SHAPE{$name};
+    my $out  = $pair ? "$type\[2]" : $size ? "$kind\[$size]" : "$kind*";
     my $call;
     my $want = scalar @args;
     return sub {
@@ -36,8 +56,8 @@ sub _make {
         $call ||= ffi()
             ->function( "rm_physstats_$name$suffix" => [ @in, $out, $DETAIL ] => 'sint32' );
         my $detail = Math::RiceMath::PhysStats::FFI->new;
-        my $value  = $pair ? [ 0, 0 ] : 0;
-        check( $call->call( @_, $pair ? $value : \$value, $detail ), $detail );
+        my $value  = $pair ? [ 0, 0 ] : $size ? [ (0) x $size ] : 0;
+        check( $call->call( @_, ref $value ? $value : \$value, $detail ), $detail );
         return $pair ? { p => $value->[0], z => $value->[1] } : $value;
     };
 }
@@ -69,7 +89,9 @@ Math::RiceMath::PhysStats - Counting statistics for physics through the RiceMath
 
 Calls the RiceMath C library with FFI::Platypus; C<_f32> twins use single precision.
 Functions return numbers, except C<p_value_from_q> and C<p_value_q_tilde>, which
-return hash references with keys C<p> and C<z>. Nothing is exported by default.
+return hash references with keys C<p> and C<z>, and C<cls_values>, C<cls_expected_limits>,
+C<discovery_p_value>, C<fc_acceptance>, C<fc_interval> and C<central_interval>, which
+return array references. Nothing is exported by default.
 
 =head1 FUNCTIONS
 
@@ -94,6 +116,26 @@ Return the global probability bound, trials factor, or Sidak global probability.
 =head2 li_ma_z(n_on, n_off, alpha), onoff_profile_b(n_on, n_off, tau, s), onoff_q(n_on, n_off, tau, s)
 
 Return signed Li-Ma significance, profiled background, or the likelihood-ratio statistic.
+
+=head2 poisson_pmf(n, mu), poisson_cdf(n, mu), poisson_sf(n, mu)
+
+Return the Poisson probability mass, distribution function, or upper tail above n.
+
+=head2 cls_values(n, s, b), cls_upper_limit(n, b, cl), cls_expected_limits(b, cl)
+
+Return three CLs values, the CLs upper limit on the signal, or five expected limits.
+
+=head2 discovery_p_value(n, b), lr_discovery_z(n, b), discovery_count(b, z)
+
+Return the counting p-value and significance, the likelihood-ratio significance, or the smallest count.
+
+=head2 fc_acceptance(mu, b, cl), fc_interval(n, b, cl, step, mu_max)
+
+Return the Feldman-Cousins acceptance counts or the Feldman-Cousins interval.
+
+=head2 upper_limit(n, cl), lower_limit(n, cl), central_interval(n, cl)
+
+Return the classical Poisson upper limit, lower limit, or central interval.
 
 =head1 ERRORS
 
