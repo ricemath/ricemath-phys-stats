@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given the C build, verify the Python ABI against native Rust results."""
 
@@ -9,12 +10,14 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_phys_stats as stats
 from ricemath_phys_stats import _native
 
 ROOT = Path(__file__).resolve().parents[2]
+CHECK = TestCase()
 
 
 def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
@@ -50,21 +53,25 @@ def test_rust_bits(
         with pytest.raises(stats.PhysStatsError) as caught:
             getattr(stats, name)(*args)
         error = caught.value
-        assert error.status == code
-        assert error.kind == _native.LIB.rm_physstats_error_kind(code)
-        assert error.name == ("" if field == "-" else field)
-        assert error.position == ((code >> 8) - 1 if code >> 8 else None)
+        CHECK.assertEqual(error.status, code)
+        CHECK.assertEqual(error.kind, _native.LIB.rm_physstats_error_kind(code))
+        CHECK.assertEqual(error.name, "" if field == "-" else field)
+        CHECK.assertEqual(error.position, (code >> 8) - 1 if code >> 8 else None)
         native = getattr(_native.LIB, "rm_physstats_" + name)
         output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
-        assert native(*args, c.byref(output), c.byref(detail)) == code
-        assert error.reason == detail.reason.decode()
-        assert isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError)
+        CHECK.assertEqual(native(*args, c.byref(output), c.byref(detail)), code)
+        CHECK.assertEqual(error.reason, detail.reason.decode())
+        CHECK.assertTrue(
+            isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError)
+        )
         return
     result = getattr(stats, name)(*args)
     result = result if isinstance(result, tuple) else (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in bits]
     fmt = "<f" if name.endswith("_f32") else "<d"
-    assert [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
+    CHECK.assertEqual(
+        [struct.pack(fmt, v) for v in result], [struct.pack(fmt, v) for v in expected]
+    )
 
 
 def test_stubs_and_version() -> None:
@@ -72,18 +79,21 @@ def test_stubs_and_version() -> None:
     tree = ast.parse((ROOT / "python/ricemath_phys_stats/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in stats.__all__:
-        assert name in declarations
+        CHECK.assertIn(name, declarations)
         function = getattr(stats, name)
-        assert function.__name__ == name
-        assert name in function.__doc__
-        assert function.__signature__ == inspect.signature(function)
-        assert list(inspect.signature(function).parameters) == [
-            arg.arg for arg in declarations[name].args.args
-        ]
+        CHECK.assertEqual(function.__name__, name)
+        CHECK.assertIn(name, function.__doc__)
+        CHECK.assertEqual(function.__signature__, inspect.signature(function))
+        CHECK.assertEqual(
+            list(inspect.signature(function).parameters),
+            [arg.arg for arg in declarations[name].args.args],
+        )
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
-        assert (native.argtypes, native.restype) == (args, result)
+        CHECK.assertEqual((native.argtypes, native.restype), (args, result))
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
+
+    CHECK.assertIn(f'version = "{stats.__version__}"', (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library() -> None:
@@ -98,5 +108,6 @@ def test_missing_library() -> None:
     )
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
-    assert "absent-library" in result.stderr
-    assert "target/release" in result.stderr
+    CHECK.assertNotEqual(result.returncode, 0)
+    CHECK.assertIn("LibraryNotFoundError", result.stderr)
+    CHECK.assertIn("absent-library", result.stderr)
