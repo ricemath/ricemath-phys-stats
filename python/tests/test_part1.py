@@ -17,12 +17,6 @@ from ricemath_phys_stats import _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def expect(condition: object) -> None:
-    """Report an assertion through pytest without lint exceptions."""
-    if not condition:
-        pytest.fail("binding contract failed")
-
-
 def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
     """Read hex bit patterns emitted by one run of the Rust core, never Python."""
     rows = []
@@ -56,23 +50,21 @@ def test_rust_bits(
         with pytest.raises(stats.PhysStatsError) as caught:
             getattr(stats, name)(*args)
         error = caught.value
-        expect(error.status == code)
-        expect(error.kind == _native.LIB.rm_physstats_error_kind(code))
-        expect(error.name == ("" if field == "-" else field))
-        expect(error.position == ((code >> 8) - 1 if code >> 8 else None))
+        assert error.status == code
+        assert error.kind == _native.LIB.rm_physstats_error_kind(code)
+        assert error.name == ("" if field == "-" else field)
+        assert error.position == ((code >> 8) - 1 if code >> 8 else None)
         native = getattr(_native.LIB, "rm_physstats_" + name)
         output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
-        expect(native(*args, c.byref(output), c.byref(detail)) == code)
-        expect(error.reason == detail.reason.decode())
-        expect(
-            isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError),
-        )
+        assert native(*args, c.byref(output), c.byref(detail)) == code
+        assert error.reason == detail.reason.decode()
+        assert isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError)
         return
     result = getattr(stats, name)(*args)
     result = result if isinstance(result, tuple) else (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in bits]
     fmt = "<f" if name.endswith("_f32") else "<d"
-    expect([struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected])
+    assert [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
 
 
 def test_stubs_and_version() -> None:
@@ -80,18 +72,17 @@ def test_stubs_and_version() -> None:
     tree = ast.parse((ROOT / "python/ricemath_phys_stats/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in stats.__all__:
-        expect(name in declarations)
+        assert name in declarations
         function = getattr(stats, name)
-        expect(function.__name__ == name and name in function.__doc__)
-        expect(function.__signature__ == inspect.signature(function))
-        expect(
-            list(inspect.signature(function).parameters)
-            == [arg.arg for arg in declarations[name].args.args],
-        )
+        assert function.__name__ == name and name in function.__doc__
+        assert function.__signature__ == inspect.signature(function)
+        assert list(inspect.signature(function).parameters) == [
+            arg.arg for arg in declarations[name].args.args
+        ]
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
-        expect(native.argtypes == args and native.restype == result)
-    expect(f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text())
+        assert native.argtypes == args and native.restype == result
+    assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
 def test_missing_library() -> None:
@@ -104,7 +95,7 @@ def test_missing_library() -> None:
         text=True,
         check=False,
     )
-    expect(result.returncode != 0)
-    expect("LibraryNotFoundError" in result.stderr)
-    expect("absent-library" in result.stderr)
-    expect("target/release" in result.stderr)
+    assert result.returncode != 0
+    assert "LibraryNotFoundError" in result.stderr
+    assert "absent-library" in result.stderr
+    assert "target/release" in result.stderr
