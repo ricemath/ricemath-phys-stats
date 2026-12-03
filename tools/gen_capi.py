@@ -57,7 +57,7 @@ def declaration(ty: str, name: str, types: dict[str, str]) -> str:
 
 def structures(source: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
     """Translate all repr(C) structs and register their C names."""
-    types = dict(TYPES)
+    types = TYPES.copy()
     result = []
     structs = []
     for block in source.split("\n#[repr(C)]")[1:]:
@@ -74,7 +74,7 @@ def structures(source: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
                 if not line.strip() or line.strip().startswith("///"):
                     continue
                 field = require(r"pub (\w+): (.+),", line)
-                fields.append(declaration(field[2], field[1], {**types, "T": real}) + ";")
+                fields.append(declaration(field[2], field[1], types | {"T": real}) + ";")
             name = item[1] + suffix
             if not fields:
                 message = f"empty struct: {name}"
