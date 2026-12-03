@@ -85,12 +85,11 @@ Math::RiceMath::PhysStats::FFI - Internal FFI::Platypus plumbing of Math::RiceMa
 
 =head1 DESCRIPTION
 
-Internal. C<library_path> gives C<RICEMATH_PHYS_STATS_LIB>, else
-C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS) under the
-repository root, and throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>
-naming both places. C<ffi> gives the shared FFI::Platypus object. C<check>
-throws the error class of a non-zero status. The package is also the record
-class of the C error detail.
+C<library_path> uses C<RICEMATH_PHYS_STATS_LIB>, else the repository's
+C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS).
+Missing libraries throw C<Math::RiceMath::PhysStats::Error::LibraryNotFound> naming both places.
+C<ffi> gives the shared FFI::Platypus object; C<check> throws for non-zero status.
+This package is also the C error detail record class.
 
 =head1 LICENSE
 

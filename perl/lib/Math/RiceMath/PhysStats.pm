@@ -11,8 +11,6 @@ use Math::RiceMath::PhysStats::FFI qw(ffi check);
 
 our $VERSION = '0.1.0';
 
-# One line for each public function: name, then the names of its arguments.
-# The counts n_on and n_off are uint32; any other argument is a real number.
 my @TABLE = (
     [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
     [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
@@ -24,10 +22,8 @@ my @TABLE = (
     [qw(onoff_profile_b n_on n_off tau s)],     [qw(onoff_q n_on n_off tau s)],
 );
 
-# These functions give two values, returned as the hash { p, z }.
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
-# Counts are the only integer arguments of this table.
 my %COUNT = map { $_ => 1 } qw(n_on n_off);
 
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
@@ -85,13 +81,23 @@ Each name below has an C<_f32> twin; the arguments are in the brackets.
 
 =head2 asimov_discovery_z(s, b), asimov_discovery_z_unc(s, b, sigma_b), asimov_exclusion_z(s, b)
 
+Return median discovery or exclusion significance, with optional background uncertainty.
+
 =head2 normal_sf(z), normal_cdf(z), z_from_p(p)
+
+Return the normal upper tail, cumulative probability, or one-sided significance.
 
 =head2 p_value_from_q(q), p_value_q_tilde(q, mu_over_sigma), cls_from_q(q, q_asimov), expected_cls_limit(sigma, cl, n_sigma)
 
+Return asymptotic probabilities and significances, a CLs ratio, or an expected limit.
+
 =head2 gross_vitells_p_global(q, n_ref, q_ref), trials_factor(q, n_ref, q_ref), sidak_p_global(p_local, trials)
 
+Return the global probability bound, trials factor, or Sidak global probability.
+
 =head2 li_ma_z(n_on, n_off, alpha), onoff_profile_b(n_on, n_off, tau, s), onoff_q(n_on, n_off, tau, s)
+
+Return signed Li-Ma significance, profiled background, or the likelihood-ratio statistic.
 
 =head1 ERRORS
 
