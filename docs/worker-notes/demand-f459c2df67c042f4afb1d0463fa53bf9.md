@@ -7,3 +7,5 @@ Read header and C API unit-test contracts: 67 exports, one detail struct, array 
 - 2026-12-03T10:41:26Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-f459c2df67c042f4afb1d0463fa53bf9.md.
 
 Wrote the macro-driven smoke test directly from fixture rows (60 numerical exports plus 3 fixed exports); focused compilation and value checks are next.
+
+Focused smoke passed: 1729 checks. Mutation: swapped expected/found in the only ABI struct (detail), regenerated header; smoke exited 1 and named both offset checks. Restored source/header byte for byte.
