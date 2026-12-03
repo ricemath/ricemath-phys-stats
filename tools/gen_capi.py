@@ -157,15 +157,15 @@ def main() -> int:
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         return 2
     try:
-        header = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
+        header = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")).encode("utf-8")
         path = ROOT / HEADER
         if sys.argv[1:]:
-            if not path.exists() or path.read_text(encoding="utf-8") != header:
+            if not path.exists() or path.read_bytes() != header:
                 print(f"not current: {HEADER}", file=sys.stderr)
                 return 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(header, encoding="utf-8")
+            path.write_bytes(header)
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
