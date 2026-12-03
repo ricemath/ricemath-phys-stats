@@ -4,7 +4,7 @@
 | Part | Scope | Status |
 |---|---|---|
 | 1 | Module ABI and 30 functions | Implemented |
-| 2 | JavaScript wrapper | Pending |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate types check and fixture replay | Pending |
 | 4 | Wrapper guide and example | Pending |
 
