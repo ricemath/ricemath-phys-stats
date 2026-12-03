@@ -144,6 +144,12 @@ The unpublished WebAssembly module and private JavaScript wrapper expose all 30 
 in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
 loading, error handling and a Node example whose output the gate checks.
 
+## Python
+
+The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
+the C library in f64 and f32. No wheel is published. See [docs/python.md](docs/python.md)
+for setup, the API, thread behavior and a checked example.
+
 ## Citations and licence
 
 The [specs](spec/) record the following citations. Every listed paper or report has `read: none`
