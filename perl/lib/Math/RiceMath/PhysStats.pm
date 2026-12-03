@@ -2,14 +2,11 @@ package Math::RiceMath::PhysStats;
 use 5.020;
 use strict;
 use warnings;
-
 use Carp     qw(croak);
 use Exporter qw(import);
 use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
-
 our $VERSION = '0.1.0';
-
 my @TABLE = (
     [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
     [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
@@ -20,7 +17,6 @@ my @TABLE = (
     [qw(sidak_p_global p_local trials)],        [qw(li_ma_z n_on n_off alpha)],
     [qw(onoff_profile_b n_on n_off tau s)],     [qw(onoff_q n_on n_off tau s)],
 );
-
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
 my %COUNT = map { $_ => 1 } qw(n_on n_off);
