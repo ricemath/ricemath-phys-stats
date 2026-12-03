@@ -49,6 +49,12 @@ def rows() -> list[tuple[str, list[float], list[str], int, str]]:
     return found
 
 
+def params(name: str) -> list[str]:
+    """Return the Rust parameter names of a table row."""
+    base = name.removesuffix("_f32")
+    return next(p for n, p, _ in _native.FUNCTIONS if n == base).split()
+
+
 ROWS = rows()
 
 
@@ -82,7 +88,8 @@ def test_error_case_per_module(names: tuple[str, ...]) -> None:
         require(condition=error.position == ((code >> 8) - 1 if code >> 8 else None))
         native = getattr(_native.LIB, "rm_physstats_" + name)
         output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
-        require(condition=native(*args, c.byref(output), c.byref(detail)) == code)
+        raw = [int(v) if p == "n" else v for p, v in zip(params(name), args, strict=True)]
+        require(condition=native(*raw, c.byref(output), c.byref(detail)) == code)
         require(condition=error.reason == detail.reason.decode())
         expected = stats.InvalidInputError if code & 255 == 1 else stats.NoValueError
         require(condition=isinstance(error, expected))
@@ -91,4 +98,5 @@ def test_error_case_per_module(names: tuple[str, ...]) -> None:
 def test_every_function_has_a_twin() -> None:
     """Given the row, then each function and its f32 twin is exported."""
     for name in NAMES:
-        require(condition=name in stats.__all__ and name + "_f32" in stats.__all__)
+        require(condition=name in stats.PART_TWO and name + "_f32" in stats.PART_TWO)
+        require(condition=callable(getattr(stats, name)))
