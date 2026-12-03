@@ -67,8 +67,9 @@ def test_rust_bits(
         require(condition=error.reason == detail.reason.decode())
         require(
             condition=isinstance(
-                error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError
-            )
+                error,
+                stats.InvalidInputError if code & 255 == 1 else stats.NoValueError,
+            ),
         )
         return
     result = getattr(stats, name)(*args)
@@ -76,7 +77,7 @@ def test_rust_bits(
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in bits]
     fmt = "<f" if name.endswith("_f32") else "<d"
     require(
-        condition=[struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
+        condition=[struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected],
     )
 
 
@@ -92,7 +93,7 @@ def test_stubs_and_version() -> None:
         require(condition=function.__signature__ == inspect.signature(function))
         require(
             condition=list(inspect.signature(function).parameters)
-            == [arg.arg for arg in declarations[name].args.args]
+            == [arg.arg for arg in declarations[name].args.args],
         )
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
