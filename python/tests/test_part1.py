@@ -57,6 +57,7 @@ def test_rust_bits(
             getattr(stats, name)(*args)
         error = caught.value
         expect(error.status == code)
+        expect(error.kind == _native.LIB.rm_physstats_error_kind(code))
         expect(error.name == ("" if field == "-" else field))
         expect(error.position == ((code >> 8) - 1 if code >> 8 else None))
         native = getattr(_native.LIB, "rm_physstats_" + name)
@@ -77,20 +78,25 @@ def test_rust_bits(
 def test_stubs_and_version() -> None:
     """Given public exports, then stubs match signatures and Cargo version."""
     tree = ast.parse((ROOT / "python/ricemath_phys_stats/__init__.pyi").read_text())
-    declarations = {node.name: node for node in tree.body if hasattr(node, "name")}
+    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in stats.__all__:
         expect(name in declarations)
-        if isinstance(declarations[name], ast.FunctionDef):
-            expect(
-                list(inspect.signature(getattr(stats, name)).parameters)
-                == [arg.arg for arg in declarations[name].args.args],
-            )
+        function = getattr(stats, name)
+        expect(function.__name__ == name and name in function.__doc__)
+        expect(function.__signature__ == inspect.signature(function))
+        expect(
+            list(inspect.signature(function).parameters)
+            == [arg.arg for arg in declarations[name].args.args],
+        )
+    for name, args, result in _native.PROTOTYPES:
+        native = getattr(_native.LIB, name)
+        expect(native.argtypes == args and native.restype == result)
     expect(f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library() -> None:
     """Given an explicit absent library, then import reports both lookup places."""
-    env = dict(os.environ, RICEMATH_PHYS_STATS_LIB=str(ROOT / "target/absent-library"))
+    env = os.environ | {"RICEMATH_PHYS_STATS_LIB": str(ROOT / "target/absent-library")}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_phys_stats"],
         env=env,
