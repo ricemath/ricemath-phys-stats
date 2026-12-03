@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Physics counting statistics through the checkout's C library (Python 3.10+)."""
 
 from ._errors import InvalidInputError as InvalidInputError

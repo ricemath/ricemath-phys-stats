@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """C ABI declarations in export order; no numerical implementation."""
 
 import ctypes as c
