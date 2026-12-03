@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given the C build, verify the part-two functions against native Rust results."""
 
@@ -53,24 +52,24 @@ def rows() -> list[tuple[str, list[float], list[str], int, str]]:
 ROWS = rows()
 
 
-@pytest.mark.parametrize(("name", "args", "bits", "code", "field"), [r for r in ROWS if not r[3]])
-def test_value_bits(name: str, args: list[float], bits: list[str], code: int, field: str) -> None:
+@pytest.mark.parametrize(("name", "args", "bits", "code", "_f"), [r for r in ROWS if not r[3]])
+def test_value_bits(name: str, args: list[float], bits: list[str], code: int, _f: str) -> None:
     """Given valid inputs, when Python calls C, then the result has the Rust core bits."""
     require(condition=code == 0)
     result = getattr(stats, name)(*args)
     result = result if isinstance(result, tuple) else (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in bits]
     fmt = "<f" if name.endswith("_f32") else "<d"
-    if name.startswith("discovery_count") or name.startswith("fc_acceptance"):
+    if name.startswith(("discovery_count", "fc_acceptance")):
         require(condition=[float(v) for v in result] == expected)
         return
     require(
-        condition=[struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
+        condition=[struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected],
     )
 
 
-@pytest.mark.parametrize(("module", "names"), list(MODULES.items()))
-def test_error_case_per_module(module: str, names: tuple[str, ...]) -> None:
+@pytest.mark.parametrize("names", list(MODULES.values()))
+def test_error_case_per_module(names: tuple[str, ...]) -> None:
     """Given an error input of a module, then the C status, name and position are raised."""
     cases = [r for r in ROWS if r[3] and r[0].removesuffix("_f32") in names]
     require(condition=bool(cases))

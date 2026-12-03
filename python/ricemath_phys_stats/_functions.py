@@ -8,7 +8,7 @@ from collections.abc import Callable
 from ._errors import check
 from ._native import FUNCTIONS, LIB, ErrorDetail
 
-
+PAIR = 2
 COUNTS = {"n", "n_on", "n_off"}
 
 
@@ -33,13 +33,13 @@ def factory(
 
     def invoke(*args: float, **kwargs: float) -> float | tuple[float, ...]:
         bound = signature.bind(*args, **kwargs)
-        for param, value in bound.arguments.items():
-            if param in COUNTS:
-                if isinstance(value, float) and value.is_integer():
-                    bound.arguments[param] = value = int(value)
-                if not isinstance(value, int) or not 0 <= value < 2**32:
-                    message = f"{param} must be a uint32 integer"
-                    raise ValueError(message)
+        for param in COUNTS & bound.arguments.keys():
+            value = bound.arguments[param]
+            if isinstance(value, float) and value.is_integer():
+                value = bound.arguments[param] = int(value)
+            if not isinstance(value, int) or not 0 <= value < 2**32:
+                message = f"{param} must be a uint32 integer"
+                raise ValueError(message)
         values = list(bound.arguments.values())
         output, detail = native.argtypes[-2]._type_(), ErrorDetail()
         check(native(*values, c.byref(output), c.byref(detail)), detail)
@@ -53,7 +53,7 @@ def factory(
 
 def result_type(width: int) -> object:
     """Return the Python result annotation for a table row."""
-    if width == 2:
+    if width == PAIR:
         return tuple[float, float]
     if width == 1:
         return float
