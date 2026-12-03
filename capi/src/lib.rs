@@ -188,7 +188,6 @@ macro_rules! names {
 macro_rules! export {
     ($doc:literal, $f64:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:block) => {
         #[doc = $doc]
-        ///
         /// # Safety
         /// Non-null pointers must be aligned and writable for their types. Output and detail
         /// storage must not overlap. The optional last argument `detail` may be null.
@@ -201,7 +200,6 @@ macro_rules! export {
             unsafe { finish(result, detail) }
         }
         #[doc = $doc]
-        ///
         /// # Safety
         /// Non-null pointers must be aligned and writable for their types. Output and detail
         /// storage must not overlap. The optional last argument `detail` may be null.
