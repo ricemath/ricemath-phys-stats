@@ -39,3 +39,12 @@ limit does not protect the preceding bracketing loop. No production code was
 changed. Neither timeout establishes a defect in the original doubling step:
 for a positive finite upper probe, repeated doubling eventually reaches a
 nonfinite value if the callback never crosses zero.
+
+`src/solve.rs::tests::no_upper_end_has_bounded_evaluations` checks that the
+unchanged doubling step returns `Error::NoValue` after exactly 1025 callback
+evaluations for `f64` and 129 for `f32`, starting at zero with an upper probe
+of one and a callback that stays positive. These counts follow from the finite
+binary exponent ranges, including the initial lower probe. The callback asserts
+the bound on every call, so either timeout mutation fails promptly instead of
+leaving this test in an unbounded loop. These two additional catches are separate
+from the five original MISSED mutants counted above.
