@@ -80,7 +80,7 @@ ok( scalar grep( { /\A=head1\sERRORS/xms } @pod_lines ), 'POD has ERRORS' );
 {
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
     require Math::RiceMath::PhysStats::FFI;
-    my $error = dies { Math::RiceMath::PhysStats::FFI::library_path() };
+    my $error = dies( sub { Math::RiceMath::PhysStats::FFI::library_path() } );
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );
     like( "$error", qr/absent-library.*target.release/xms, 'the message names both places' );
 }
@@ -103,7 +103,7 @@ else {
     # Given one refused input for each module, when the function runs, then it throws the C detail.
     for my $row ( grep { $_->{status} != 0 && $_->{kind} eq 'f64' } @rows ) {
         next if $module_seen{ $MODULE[ $row->{id} ] }++;
-        my $error = dies { call_row($row) };
+        my $error = dies( sub { call_row($row) } );
         my $class = "${ERROR}::" . $KIND_CLASS{ $row->{status} & 255 };
         my $slot  = $row->{status} >> 8;
         ok( ref $error && $error->isa($class), "$row->{name} throws $class" );
