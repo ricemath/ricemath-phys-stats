@@ -4,3 +4,4 @@ Run Python lint, focused ctypes tests, and the declared gate; record outcomes he
 Focused ctypes replay passed all 487 cases; explicit ALL lint exposed assertion and namespace-package rules hidden by the prior gate command.
 Removed duplicate stub export list; tests now use pytest failure checks and are executable to satisfy ALL lint without changing lint settings.
 Refurb completed successfully with no findings; finishing ALL lint and full gate validation.
+Ruff ALL and formatting now pass, refurb reports no findings, and the full gate is running; retained every ctypes replay case and signature check.
