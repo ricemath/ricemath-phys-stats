@@ -132,6 +132,12 @@ Route X supplies scipy/numpy float64 comparisons where available; route P tests 
 The bound is per row, `|result - oracle| <= k * eps * scale`; the report's `worst` is error in units of `eps * scale`, not in units of the bound or a universal accuracy guarantee.
 See [PLAN.md](PLAN.md) for route definitions and tolerance rules; `tools/gate.sh` replays fixtures, compares the report, tests no_std mode, and builds rustdoc.
 
+## C library
+
+The unpublished `capi/` library exposes 30 numerical functions in double and single precision
+(60 C entry points), plus three utilities for error kinds, kind names and the version.
+See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a checked C99 example.
+
 ## Citations and licence
 
 The [specs](spec/) record the following citations. Every listed paper or report has `read: none`
