@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/phys-stats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./phys-stats.js",
+  "types": "./phys-stats.d.ts",
+  "exports": {
+    ".": {
+      "types": "./phys-stats.d.ts",
+      "default": "./phys-stats.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
