@@ -1,12 +1,15 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
-use Test2::V0;
-use autodie qw(chdir close open);
+require Test2::V0;
+Test2::V0->import;
+use autodie            qw(chdir close open);
 use ExtUtils::Manifest qw(maniread);
-use File::Find qw(find);
-use FindBin qw($Bin);
+use File::Find         qw(find);
+use FindBin            qw($Bin);
 
 chdir "$Bin/..";
 
@@ -14,10 +17,9 @@ chdir "$Bin/..";
 my $manifest = maniread('MANIFEST');
 my @files;
 find(
-    {
-        wanted => sub {
+    {   wanted => sub {
             return if !-f $File::Find::name;
-            ( my $name = $File::Find::name ) =~ s{\A[.]/}{};
+            ( my $name = $File::Find::name ) =~ s{\A[.]/}{}xms;
             push @files, $name;
         },
         no_chdir => 1,
@@ -44,4 +46,6 @@ close $cargo;
 ok( defined $version, 'Cargo version found' );
 is( $Math::RiceMath::PhysStats::VERSION, $version, 'version matches Cargo.toml' );
 
-done_testing;
+done_testing();
+
+1;
