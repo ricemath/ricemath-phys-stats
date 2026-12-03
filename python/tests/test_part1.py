@@ -10,14 +10,18 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
 
 import pytest
 import ricemath_phys_stats as stats
 from ricemath_phys_stats import _native
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECK = TestCase()
+
+
+def require(*, condition: bool) -> None:
+    """Fail a contract check through pytest without removable assert statements."""
+    if not condition:
+        pytest.fail("Python binding contract mismatch")
 
 
 def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
@@ -53,24 +57,26 @@ def test_rust_bits(
         with pytest.raises(stats.PhysStatsError) as caught:
             getattr(stats, name)(*args)
         error = caught.value
-        CHECK.assertEqual(error.status, code)
-        CHECK.assertEqual(error.kind, _native.LIB.rm_physstats_error_kind(code))
-        CHECK.assertEqual(error.name, "" if field == "-" else field)
-        CHECK.assertEqual(error.position, (code >> 8) - 1 if code >> 8 else None)
+        require(condition=error.status == code)
+        require(condition=error.kind == _native.LIB.rm_physstats_error_kind(code))
+        require(condition=error.name == ("" if field == "-" else field))
+        require(condition=error.position == ((code >> 8) - 1 if code >> 8 else None))
         native = getattr(_native.LIB, "rm_physstats_" + name)
         output, detail = native.argtypes[-2]._type_(), _native.ErrorDetail()
-        CHECK.assertEqual(native(*args, c.byref(output), c.byref(detail)), code)
-        CHECK.assertEqual(error.reason, detail.reason.decode())
-        CHECK.assertTrue(
-            isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError)
+        require(condition=native(*args, c.byref(output), c.byref(detail)) == code)
+        require(condition=error.reason == detail.reason.decode())
+        require(
+            condition=isinstance(
+                error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError
+            )
         )
         return
     result = getattr(stats, name)(*args)
     result = result if isinstance(result, tuple) else (result,)
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in bits]
     fmt = "<f" if name.endswith("_f32") else "<d"
-    CHECK.assertEqual(
-        [struct.pack(fmt, v) for v in result], [struct.pack(fmt, v) for v in expected]
+    require(
+        condition=[struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in expected]
     )
 
 
@@ -79,21 +85,19 @@ def test_stubs_and_version() -> None:
     tree = ast.parse((ROOT / "python/ricemath_phys_stats/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in stats.__all__:
-        CHECK.assertIn(name, declarations)
+        require(condition=name in declarations)
         function = getattr(stats, name)
-        CHECK.assertEqual(function.__name__, name)
-        CHECK.assertIn(name, function.__doc__)
-        CHECK.assertEqual(function.__signature__, inspect.signature(function))
-        CHECK.assertEqual(
-            list(inspect.signature(function).parameters),
-            [arg.arg for arg in declarations[name].args.args],
+        require(condition=function.__name__ == name)
+        require(condition=name in function.__doc__)
+        require(condition=function.__signature__ == inspect.signature(function))
+        require(
+            condition=list(inspect.signature(function).parameters)
+            == [arg.arg for arg in declarations[name].args.args]
         )
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
-        CHECK.assertEqual((native.argtypes, native.restype), (args, result))
-    assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
-
-    CHECK.assertIn(f'version = "{stats.__version__}"', (ROOT / "Cargo.toml").read_text())
+        require(condition=(native.argtypes, native.restype) == (args, result))
+    require(condition=f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library() -> None:
@@ -106,8 +110,7 @@ def test_missing_library() -> None:
         text=True,
         check=False,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    CHECK.assertNotEqual(result.returncode, 0)
-    CHECK.assertIn("LibraryNotFoundError", result.stderr)
-    CHECK.assertIn("absent-library", result.stderr)
+    require(condition=result.returncode != 0)
+    require(condition="LibraryNotFoundError" in result.stderr)
+    require(condition="absent-library" in result.stderr)
+    require(condition="target/release" in result.stderr)
