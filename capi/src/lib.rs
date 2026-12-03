@@ -110,23 +110,22 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 /// Describe a core error; each parameter lists its core argument names.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    let (code, field, reason) = match e {
-        Error::InvalidInput { name, reason } => {
-            let position = params
-                .iter()
-                .zip(1_i32..)
-                .find(|(names, _)| names.contains(name));
-            (
-                RM_PHYSSTATS_INVALID_INPUT + position.map_or(0, |(_, p)| 256 * p),
-                *name,
-                *reason,
-            )
-        }
+    let (kind, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (RM_PHYSSTATS_INVALID_INPUT, *name, *reason),
         Error::NoValue { reason } => (RM_PHYSSTATS_NO_VALUE, "", *reason),
         _ => (RM_PHYSSTATS_UNKNOWN_ERROR, "", "unknown error"),
     };
+    let position = if kind == RM_PHYSSTATS_INVALID_INPUT {
+        params
+            .iter()
+            .zip(1_i32..)
+            .find(|(names, _)| names.contains(&field))
+            .map_or(0, |(_, p)| p)
+    } else {
+        0
+    };
     Fault {
-        code,
+        code: kind + 256 * position,
         field,
         reason,
     }
@@ -396,17 +395,10 @@ mod tests {
         .detail();
         check_text(detail.field, c"abcdefghijklmnopqrstuvwxyzabcd");
         check_text(detail.reason, c"é");
-        assert_eq!(
-            (detail.set, detail.expected, detail.found, detail.index),
-            (0, 0, 0, 0)
-        );
-        assert_eq!(
-            (
-                detail.expected_value.to_bits(),
-                detail.found_value.to_bits()
-            ),
-            (0, 0)
-        );
+        assert_eq!(detail.set, 0);
+        assert_eq!([detail.expected, detail.found, detail.index], [0; 3]);
+        assert_eq!(detail.expected_value.to_bits(), 0);
+        assert_eq!(detail.found_value.to_bits(), 0);
     }
     #[cfg(feature = "std")]
     #[test]
