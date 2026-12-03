@@ -66,8 +66,8 @@ sub check {
         status    => $status,
         kind      => $kind,
         kind_name => $name,
-        field     => $detail->field,
-        reason    => $detail->reason,
+        field     => $detail->field =~ s/\0.*\z//xmsr,
+        reason    => $detail->reason =~ s/\0.*\z//xmsr,
         position  => $slot ? $slot - 1 : undef,
         %extra,
     );
