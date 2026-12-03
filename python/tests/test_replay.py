@@ -97,7 +97,9 @@ def decode_line(line: str) -> ReplayRow:
 def load_rows() -> tuple[list[ReplayRow], int]:
     """Require the gate's native stream and its single final END count."""
     path = os.environ.get("RICEMATH_PHYS_STATS_RESULTS")
-    require(path, "RICEMATH_PHYS_STATS_RESULTS must name the native fixture_results.tsv")
+    if not path:
+        message = "RICEMATH_PHYS_STATS_RESULTS must name the native fixture_results.tsv"
+        raise AssertionError(message)
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     require(lines and re.fullmatch(r"END [0-9]+", lines[-1]), "Missing final END count")
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
