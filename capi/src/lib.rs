@@ -176,6 +176,10 @@ macro_rules! abi {
     (output, $t:ty) => { *mut $t };
     (count, $t:ty) => { u32 };
     (pair_output, $t:ty) => { *mut [$t; 2] };
+    (triple_output, $t:ty) => { *mut [$t; 3] };
+    (quint_output, $t:ty) => { *mut [$t; 5] };
+    (count_output, $t:ty) => { *mut u32 };
+    (count_pair_output, $t:ty) => { *mut [u32; 2] };
 }
 macro_rules! null {
     ($p:ident, real) => {
@@ -188,6 +192,18 @@ macro_rules! null {
         $p.is_null()
     };
     ($p:ident, output) => {
+        $p.is_null()
+    };
+    ($p:ident, triple_output) => {
+        $p.is_null()
+    };
+    ($p:ident, quint_output) => {
+        $p.is_null()
+    };
+    ($p:ident, count_output) => {
+        $p.is_null()
+    };
+    ($p:ident, count_pair_output) => {
         $p.is_null()
     };
 }
@@ -297,6 +313,48 @@ export!("Profiled background of the on/off model.", rm_physstats_onoff_profile_b
 export!("On/off profile likelihood-ratio statistic.", rm_physstats_onoff_q, rm_physstats_onoff_q_f32, (n_on: count, n_off: count, tau: real, s: real, out: output), {
     ricemath_phys_stats::onoff_q(n_on, n_off, tau, s).map(|value| (out, value))
 });
+export!("Poisson probability mass.", rm_physstats_poisson_pmf, rm_physstats_poisson_pmf_f32, (n: count, mu: real, out: output), {
+    ricemath_phys_stats::poisson_pmf(n,mu).map(|value| (out, value))
+});
+export!("Poisson distribution function.", rm_physstats_poisson_cdf, rm_physstats_poisson_cdf_f32, (n: count, mu: real, out: output), {
+    ricemath_phys_stats::poisson_cdf(n,mu).map(|value| (out, value))
+});
+export!("Poisson upper tail above n.", rm_physstats_poisson_sf, rm_physstats_poisson_sf_f32, (n: count, mu: real, out: output), {
+    ricemath_phys_stats::poisson_sf(n,mu).map(|value| (out, value))
+});
+export!("CLs values; out points to three values.", rm_physstats_cls_values, rm_physstats_cls_values_f32, (n: count, s: real, b: real, out: triple_output), {
+    ricemath_phys_stats::cls_values(n,s,b).map(|value| (out, value))
+});
+export!("CLs upper limit on the signal.", rm_physstats_cls_upper_limit, rm_physstats_cls_upper_limit_f32, (n: count, b: real, cl: real, out: output), {
+    ricemath_phys_stats::cls_upper_limit(n,b,cl).map(|value| (out, value))
+});
+export!("Expected CLs limits; out points to five values.", rm_physstats_cls_expected_limits, rm_physstats_cls_expected_limits_f32, (b: real, cl: real, out: quint_output), {
+    ricemath_phys_stats::cls_expected_limits(b,cl).map(|value| (out, value))
+});
+export!("Counting discovery p-value and significance; out points to [p, z].", rm_physstats_discovery_p_value, rm_physstats_discovery_p_value_f32, (n: count, b: real, out: pair_output), {
+    ricemath_phys_stats::discovery_p_value(n,b).map(|value| (out, value))
+});
+export!("Likelihood-ratio discovery significance.", rm_physstats_lr_discovery_z, rm_physstats_lr_discovery_z_f32, (n: count, b: real, out: output), {
+    ricemath_phys_stats::lr_discovery_z(n,b).map(|value| (out, value))
+});
+export!("Smallest count that reaches the significance; out is a u32.", rm_physstats_discovery_count, rm_physstats_discovery_count_f32, (b: real, z: real, out: count_output), {
+    ricemath_phys_stats::discovery_count(b,z).map(|value| (out, value))
+});
+export!("Feldman-Cousins acceptance region; out points to two counts.", rm_physstats_fc_acceptance, rm_physstats_fc_acceptance_f32, (mu: real, b: real, cl: real, out: count_pair_output), {
+    ricemath_phys_stats::fc_acceptance(mu,b,cl).map(|value| (out, value))
+});
+export!("Feldman-Cousins interval; out points to two values.", rm_physstats_fc_interval, rm_physstats_fc_interval_f32, (n: count, b: real, cl: real, step: real, mu_max: real, out: pair_output), {
+    ricemath_phys_stats::fc_interval(n,b,cl,step,mu_max).map(|value| (out, value))
+});
+export!("Classical Poisson upper limit.", rm_physstats_upper_limit, rm_physstats_upper_limit_f32, (n: count, cl: real, out: output), {
+    ricemath_phys_stats::upper_limit(n,cl).map(|value| (out, value))
+});
+export!("Classical Poisson lower limit.", rm_physstats_lower_limit, rm_physstats_lower_limit_f32, (n: count, cl: real, out: output), {
+    ricemath_phys_stats::lower_limit(n,cl).map(|value| (out, value))
+});
+export!("Central Poisson interval; out points to two values.", rm_physstats_central_interval, rm_physstats_central_interval_f32, (n: count, cl: real, out: pair_output), {
+    ricemath_phys_stats::central_interval(n,cl).map(|value| (out, value))
+});
 #[cfg(test)]
 mod tests {
     use super::{
@@ -317,6 +375,20 @@ mod tests {
         (pair, $value:expr) => {
             [$value; 2]
         };
+        (count, $value:expr) => {{
+            let _ = $value;
+            7_u32
+        }};
+        (cpair, $value:expr) => {{
+            let _ = $value;
+            [7_u32; 2]
+        }};
+        (triple, $value:expr) => {
+            [$value; 3]
+        };
+        (quint, $value:expr) => {
+            [$value; 5]
+        };
     }
     macro_rules! output_bits {
         (real, $value:expr) => {
@@ -324,6 +396,18 @@ mod tests {
         };
         (pair, $value:expr) => {
             $value.map(|value| value.to_bits())
+        };
+        (triple, $value:expr) => {
+            $value.map(|value| value.to_bits())
+        };
+        (quint, $value:expr) => {
+            $value.map(|value| value.to_bits())
+        };
+        (count, $value:expr) => {
+            $value
+        };
+        (cpair, $value:expr) => {
+            $value
         };
     }
     macro_rules! row_test {
@@ -410,6 +494,34 @@ mod tests {
     row_test!(li_ma_z_f32, f32, "_f32", li_ma_z, rm_physstats_li_ma_z_f32, real, (n_on: u32, n_off: u32, alpha: f32), (1_000_001,1,1.0), 257, "n_on", "must be at most 1e6");
     row_test!(onoff_profile_b_f32, f32, "_f32", onoff_profile_b, rm_physstats_onoff_profile_b_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1_000_001,1.0,1.0), 513, "n_off", "must be at most 1e6");
     row_test!(onoff_q_f32, f32, "_f32", onoff_q, rm_physstats_onoff_q_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1,0.0,1.0), 769, "tau", "must be above 0");
+    row_test!(poisson_pmf_new_f64, f64, "", poisson_pmf, rm_physstats_poisson_pmf, real, (n: u32, mu: f64), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(poisson_cdf_new_f64, f64, "", poisson_cdf, rm_physstats_poisson_cdf, real, (n: u32, mu: f64), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(poisson_sf_new_f64, f64, "", poisson_sf, rm_physstats_poisson_sf, real, (n: u32, mu: f64), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(cls_values_new_f64, f64, "", cls_values, rm_physstats_cls_values, triple, (n: u32, s: f64, b: f64), (1,-1.0,1.0), 513, "s", "must be at least 0");
+    row_test!(cls_upper_limit_new_f64, f64, "", cls_upper_limit, rm_physstats_cls_upper_limit, real, (n: u32, b: f64, cl: f64), (1,1.0,2.0), 769, "cl", "must be above 0 and below 1");
+    row_test!(cls_expected_limits_new_f64, f64, "", cls_expected_limits, rm_physstats_cls_expected_limits, quint, (b: f64, cl: f64), (1.0,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(discovery_p_value_new_f64, f64, "", discovery_p_value, rm_physstats_discovery_p_value, pair, (n: u32, b: f64), (1,0.0), 513, "b", "must be above 0");
+    row_test!(lr_discovery_z_new_f64, f64, "", lr_discovery_z, rm_physstats_lr_discovery_z, real, (n: u32, b: f64), (1,0.0), 513, "b", "must be above 0");
+    row_test!(discovery_count_new_f64, f64, "", discovery_count, rm_physstats_discovery_count, count, (b: f64, z: f64), (0.0,1.0), 257, "b", "must be above 0");
+    row_test!(fc_acceptance_new_f64, f64, "", fc_acceptance, rm_physstats_fc_acceptance, cpair, (mu: f64, b: f64, cl: f64), (-1.0,1.0,0.9), 257, "mu", "must be at least 0");
+    row_test!(fc_interval_new_f64, f64, "", fc_interval, rm_physstats_fc_interval, pair, (n: u32, b: f64, cl: f64, step: f64, mu_max: f64), (1,-1.0,0.9,0.1,5.0), 513, "b", "must be at least 0");
+    row_test!(upper_limit_new_f64, f64, "", upper_limit, rm_physstats_upper_limit, real, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(lower_limit_new_f64, f64, "", lower_limit, rm_physstats_lower_limit, real, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(central_interval_new_f64, f64, "", central_interval, rm_physstats_central_interval, pair, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(poisson_pmf_new_f32, f32, "_f32", poisson_pmf, rm_physstats_poisson_pmf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(poisson_cdf_new_f32, f32, "_f32", poisson_cdf, rm_physstats_poisson_cdf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(poisson_sf_new_f32, f32, "_f32", poisson_sf, rm_physstats_poisson_sf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
+    row_test!(cls_values_new_f32, f32, "_f32", cls_values, rm_physstats_cls_values_f32, triple, (n: u32, s: f32, b: f32), (1,-1.0,1.0), 513, "s", "must be at least 0");
+    row_test!(cls_upper_limit_new_f32, f32, "_f32", cls_upper_limit, rm_physstats_cls_upper_limit_f32, real, (n: u32, b: f32, cl: f32), (1,1.0,2.0), 769, "cl", "must be above 0 and below 1");
+    row_test!(cls_expected_limits_new_f32, f32, "_f32", cls_expected_limits, rm_physstats_cls_expected_limits_f32, quint, (b: f32, cl: f32), (1.0,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(discovery_p_value_new_f32, f32, "_f32", discovery_p_value, rm_physstats_discovery_p_value_f32, pair, (n: u32, b: f32), (1,0.0), 513, "b", "must be above 0");
+    row_test!(lr_discovery_z_new_f32, f32, "_f32", lr_discovery_z, rm_physstats_lr_discovery_z_f32, real, (n: u32, b: f32), (1,0.0), 513, "b", "must be above 0");
+    row_test!(discovery_count_new_f32, f32, "_f32", discovery_count, rm_physstats_discovery_count_f32, count, (b: f32, z: f32), (0.0,1.0), 257, "b", "must be above 0");
+    row_test!(fc_acceptance_new_f32, f32, "_f32", fc_acceptance, rm_physstats_fc_acceptance_f32, cpair, (mu: f32, b: f32, cl: f32), (-1.0,1.0,0.9), 257, "mu", "must be at least 0");
+    row_test!(fc_interval_new_f32, f32, "_f32", fc_interval, rm_physstats_fc_interval_f32, pair, (n: u32, b: f32, cl: f32, step: f32, mu_max: f32), (1,-1.0,0.9,0.1,5.0), 513, "b", "must be at least 0");
+    row_test!(upper_limit_new_f32, f32, "_f32", upper_limit, rm_physstats_upper_limit_f32, real, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(lower_limit_new_f32, f32, "_f32", lower_limit, rm_physstats_lower_limit_f32, real, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(central_interval_new_f32, f32, "_f32", central_interval, rm_physstats_central_interval_f32, pair, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
     macro_rules! boundary_test {
         ($test:ident, $ty:ty, $export:ident, $suffix:literal) => {
             #[test]
