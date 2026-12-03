@@ -23,15 +23,19 @@ static void detail_check(const RmPhysstatsErrorDetail *detail, int32_t code,
                          const char *field, const char *reason, const char *name)
 {
     RmPhysstatsErrorDetail expected = {0};
-    expected.code = code;
     (void)snprintf(expected.field, sizeof expected.field, "%s", field);
     (void)snprintf(expected.reason, sizeof expected.reason, "%s", reason);
-    check(detail->code == code, name);
+    check(detail->code == (code), name);
     check(detail->set == 0U, name);
     check(detail->expected == 0U && detail->found == 0U && detail->index == 0U, name);
     check(detail->expected_value == 0.0 && detail->found_value == 0.0, name);
     check(memcmp(detail->field, expected.field, sizeof expected.field) == 0, name);
     check(memcmp(detail->reason, expected.reason, sizeof expected.reason) == 0, name);
+}
+
+static int unchanged(const void *out, const unsigned char *saved, size_t size)
+{
+    return memcmp(out, saved, size) == 0;
 }
 
 #define UNPACK(...) __VA_ARGS__
@@ -46,30 +50,31 @@ static void detail_check(const RmPhysstatsErrorDetail *detail, int32_t code,
 static void test_##name##suffix(void) \
 { \
     O out[n]; \
-    O saved[n]; \
+    unsigned char saved[sizeof out]; \
     const double expected[n] = {UNPACK values}; \
     const double tolerance[n] = {UNPACK bounds}; \
     RmPhysstatsErrorDetail detail; \
     size_t i; \
-    for (i = 0; i < n; ++i) { out[i] = 17; } \
+    for (i = 0; i < (n); ++i) { out[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
     check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(out), &detail) == 0, #name #suffix " success"); \
     detail_check(&detail, 0, "", "", #name #suffix " cleared detail"); \
-    for (i = 0; i < n; ++i) { \
+    for (i = 0; i < (n); ++i) { \
         check(fabs((double)out[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
     } \
     check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(out), NULL) == 0, #name #suffix " null detail success"); \
-    for (i = 0; i < n; ++i) { out[i] = 17; saved[i] = out[i]; } \
+    for (i = 0; i < (n); ++i) { out[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), &detail) == code, #name #suffix " full error code"); \
+    (void)memcpy(saved, out, sizeof out); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), &detail) == (code), #name #suffix " full error code"); \
     detail_check(&detail, code, field, reason, #name #suffix " error detail"); \
-    check(memcmp(out, saved, sizeof out) == 0, #name #suffix " error preserves output"); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), NULL) == code, #name #suffix " null detail error"); \
-    check(memcmp(out, saved, sizeof out) == 0, #name #suffix " null detail preserves output"); \
-    check(SYMBOL(name, suffix)(UNPACK bad, NULL, &detail) == 3 + 256 * position, #name #suffix " null out code"); \
-    detail_check(&detail, 3 + 256 * position, "out", "the pointer is null", #name #suffix " null out detail"); \
-    check(memcmp(out, saved, sizeof out) == 0, #name #suffix " null out no write"); \
-    check(SYMBOL(name, suffix)(UNPACK args, NULL, NULL) == 3 + 256 * position, #name #suffix " both null"); \
+    check(unchanged(out, saved, sizeof out), #name #suffix " error preserves output"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), NULL) == (code), #name #suffix " null detail error"); \
+    check(unchanged(out, saved, sizeof out), #name #suffix " null detail preserves output"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, NULL, &detail) == 3 + 256 * (position), #name #suffix " null out code"); \
+    detail_check(&detail, 3 + 256 * (position), "out", "the pointer is null", #name #suffix " null out detail"); \
+    check(unchanged(out, saved, sizeof out), #name #suffix " null out no write"); \
+    check(SYMBOL(name, suffix)(UNPACK args, NULL, NULL) == 3 + 256 * (position), #name #suffix " both null"); \
 }
 
 /* cases.tsv: asimov_discovery_z, 0.0_1.0 */ CASE(double, double, , asimov_discovery_z, real, 1,
