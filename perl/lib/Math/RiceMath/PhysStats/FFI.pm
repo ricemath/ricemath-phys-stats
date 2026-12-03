@@ -8,6 +8,7 @@ use File::Spec;
 use Math::RiceMath::PhysStats::Error;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(ffi library_path check);
+
 # This package is also the record class of the C error detail, initialized on use.
 sub _layout {
     FFI::Platypus::Record::record_layout_1(
@@ -28,6 +29,7 @@ my %CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Pan
 my %NUMBER
     = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value', 16 => 'found_value' );
 my $FFI;
+
 sub library_path {
     my $root   = File::Spec->catdir( dirname(__FILE__), ('..') x 5 );
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
@@ -41,6 +43,7 @@ sub library_path {
         "${ERROR}::LibraryNotFound"
         ->throw( reason => "library not found: RICEMATH_PHYS_STATS_LIB=$given; default $default" );
 }
+
 sub ffi {
     return $FFI if $FFI;
     my $path = library_path();
@@ -50,6 +53,7 @@ sub ffi {
     _layout();
     return $FFI = FFI::Platypus->new( api => 2, lib => $path );
 }
+
 sub check {
     my ( $status, $detail ) = @_;
     return 1 if $status == 0;
