@@ -19,4 +19,5 @@ Clang-tidy and cppcheck now pass without suppressions. Smoke source is 354 lines
 Final focused compile/run passed 1729 checks in 0.014 seconds. The missing-cc smoke branch passed; waiting for the complete gate before handoff.
 
 Full gate passed C analyzer, ASan/UBSan, clang-tidy, cppcheck, Python and shell lint; workspace Rust tests are passing. No C API correction was needed.
+COMPLETE: nice -n 10 tools/gate.sh exited 0 and ended with 1729 checks and GATE GREEN. Workspace/no_std tests, docs, embedded build, and C lint/sanitizers passed. Commit message evidence: 1729 checks; swapping expected/found in the sole ABI struct (detail; no result structs exist) failed both offset checks, then source/header were restored byte for byte.
 - 2026-12-03T10:46:19Z launcher: no commit for 63 s; 416 s elapsed. Files changed so far: capi/tests/smoke.c, docs/worker-notes/demand-f459c2df67c042f4afb1d0463fa53bf9.md, tools/gate.sh.
