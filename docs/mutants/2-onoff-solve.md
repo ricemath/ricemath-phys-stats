@@ -57,3 +57,6 @@ mutations: **2 caught**, with a passing unmutated baseline.
 ## Full sweep verification
 
 The repeated full cargo-mutants 27.1.0 sweep tested 255 mutants: 220 caught, 2 missed, 2 timed out, and 31 unviable. The MISSED entries are the two unreachable on/off fallback expressions listed above; the TIMEOUT entries are the two bracketing mutations reviewed above.
+
+The final `tools/gate.sh` run exited successfully with `GATE GREEN`, including
+workspace tests, no_std tests, lint checks and the microcontroller build.
