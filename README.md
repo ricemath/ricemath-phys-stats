@@ -138,6 +138,12 @@ The unpublished `capi/` library exposes 30 numerical functions in double and sin
 (60 C entry points), plus three utilities for error kinds, kind names and the version.
 See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a checked C99 example.
 
+## JavaScript and WebAssembly
+
+The unpublished WebAssembly module and private JavaScript wrapper expose all 30 numerical functions
+in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
+loading, error handling and a Node example whose output the gate checks.
+
 ## Citations and licence
 
 The [specs](spec/) record the following citations. Every listed paper or report has `read: none`
