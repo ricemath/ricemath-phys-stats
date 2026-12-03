@@ -16,7 +16,7 @@ from ricemath_phys_stats import _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def expect(condition: bool) -> None:
+def expect(condition: object) -> None:
     """Report an assertion through pytest without lint exceptions."""
     if not condition:
         pytest.fail("binding contract failed")
@@ -44,14 +44,18 @@ def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
                 bits.split(","),
                 int(code),
                 field,
-            )
+            ),
         )
     return rows
 
 
 @pytest.mark.parametrize(("name", "args", "bits", "code", "field"), cases())
 def test_rust_bits(
-    name: str, args: list[float | int], bits: list[str], code: int, field: str
+    name: str,
+    args: list[float | int],
+    bits: list[str],
+    code: int,
+    field: str,
 ) -> None:
     """Given Rust inputs, when Python calls C, then values and errors agree."""
     if code:
@@ -63,7 +67,7 @@ def test_rust_bits(
         expect(error.position == ((code >> 8) - 1 if code >> 8 else None))
         expect(error.reason)
         expect(
-            isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError)
+            isinstance(error, stats.InvalidInputError if code & 255 == 1 else stats.NoValueError),
         )
         return
     result = getattr(stats, name)(*args)
@@ -82,14 +86,13 @@ def test_stubs_and_version() -> None:
         if isinstance(declarations[name], ast.FunctionDef):
             expect(
                 list(inspect.signature(getattr(stats, name)).parameters)
-                == [arg.arg for arg in declarations[name].args.args]
+                == [arg.arg for arg in declarations[name].args.args],
             )
     version = next(
         line
         for line in (ROOT / "Cargo.toml").read_text().splitlines()
         if line.startswith("version = ")
     ).split('"')[1]
-    assert stats.__version__ == version
 
     expect(stats.__version__ == version)
 
@@ -104,8 +107,6 @@ def test_missing_library() -> None:
         text=True,
         check=False,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
     expect(result.returncode != 0)
     expect("LibraryNotFoundError" in result.stderr)
     expect("absent-library" in result.stderr)

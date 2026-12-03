@@ -75,7 +75,7 @@ for _name, _params, _width in FUNCTIONS:
                 [c.c_uint32 if p in {"n", "n_on", "n_off"} else _real for p in _params.split()]
                 + [c.POINTER(_out), c.POINTER(ErrorDetail)],
                 c.c_int32,
-            )
+            ),
         )
 
 
