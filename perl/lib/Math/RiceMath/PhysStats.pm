@@ -67,10 +67,9 @@ Math::RiceMath::PhysStats - Counting statistics for physics through the RiceMath
 
 =head1 DESCRIPTION
 
-Calls the RiceMath C library with FFI::Platypus. Each function has an C<_f32>
-twin in single precision. A function returns a number; C<p_value_from_q> and
-C<p_value_q_tilde> return a hash reference with the keys C<p> and C<z>.
-Nothing is exported by default.
+Calls the RiceMath C library with FFI::Platypus; C<_f32> twins use single precision.
+Functions return numbers, except C<p_value_from_q> and C<p_value_q_tilde>, which
+return hash references with keys C<p> and C<z>. Nothing is exported by default.
 
 =head1 FUNCTIONS
 

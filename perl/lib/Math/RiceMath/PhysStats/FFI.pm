@@ -9,21 +9,6 @@ use Math::RiceMath::PhysStats::Error;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(ffi library_path check);
 
-# This package is also the record class of the C error detail, initialized on use.
-sub _layout {
-    FFI::Platypus::Record::record_layout_1(
-        sint32        => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
-    );
-    return;
-}
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
 my %CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
 my %NUMBER
@@ -50,7 +35,17 @@ sub ffi {
     require FFI::Platypus;
     FFI::Platypus->VERSION('2.00');
     require FFI::Platypus::Record;
-    _layout();
+    FFI::Platypus::Record::record_layout_1(
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
+    );
     return $FFI = FFI::Platypus->new( api => 2, lib => $path );
 }
 
@@ -91,7 +86,6 @@ C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS).
 Missing libraries throw C<Math::RiceMath::PhysStats::Error::LibraryNotFound> naming both places.
 C<ffi> gives the shared FFI::Platypus object; C<check> throws for non-zero status.
 This package is also the C error detail record class.
-Platypus, the record layout and the shared library load on the first numerical call.
 
 =head1 LICENSE
 
