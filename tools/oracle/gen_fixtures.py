@@ -573,7 +573,7 @@ def gen_fc_interval(g: Gen, head: tuple[str, str, str], a: list) -> None:
 
 
 def header(g: Gen, date: str) -> list[str]:
-    """The comment lines of a fixture file."""
+    """Return the comment lines of a fixture file."""
     worst = ", ".join(f"{k} {v:.2f}" for k, v in sorted(g.worst.items()))
     dropped = ", ".join(f"{k} {v}" for k, v in sorted(g.dropped.items())) or "none"
     py = platform.python_version()
@@ -604,7 +604,7 @@ def header(g: Gen, date: str) -> list[str]:
 
 
 def sha(path: pathlib.Path) -> str:
-    """The sha256 of a file."""
+    """Return the sha256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
