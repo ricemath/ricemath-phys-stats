@@ -235,17 +235,16 @@ export!("Median discovery significance in Gaussian standard deviations.", rm_phy
 });
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{
+        rm_physstats_asimov_discovery_z as export_f64,
+        rm_physstats_asimov_discovery_z_f32 as export_f32, *,
+    };
     use core::ffi::CStr;
     fn check_text<const N: usize>(actual: [c_char; N], expected: &CStr) {
         let bytes = actual.map(|ch| u8::from_ne_bytes(ch.to_ne_bytes()));
         assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap(), expected);
-        assert!(
-            bytes
-                .iter()
-                .skip(expected.to_bytes().len())
-                .all(|byte| *byte == 0)
-        );
+        let padding = bytes.iter().skip(expected.to_bytes().len());
+        assert!(padding.copied().all(|byte| byte == 0));
     }
     macro_rules! boundary_test {
         ($test:ident, $ty:ty, $export:ident, $fixtures:literal) => {
@@ -273,17 +272,13 @@ mod tests {
                 assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(detail, RmPhysstatsErrorDetail::zero());
+                let huge = <$ty>::MAX;
+                let tiny = <$ty>::MIN_POSITIVE;
                 for (s, b, code, field, reason) in [
                     (-1.0, 1.0, 257, c"s", c"must be at least 0"),
                     (1.0, 0.0, 513, c"b", c"must be above 0"),
                     (<$ty>::NAN, 1.0, 257, c"s", c"must be finite"),
-                    (
-                        <$ty>::MAX,
-                        <$ty>::MIN_POSITIVE,
-                        2,
-                        c"",
-                        c"s / b is not finite",
-                    ),
+                    (huge, tiny, 2, c"", c"s / b is not finite"),
                 ] {
                     out = sentinel;
                     assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), code);
@@ -295,30 +290,26 @@ mod tests {
                     assert_eq!(invoke(s, b, &raw mut out, core::ptr::null_mut()), code);
                     assert_eq!(out.to_bits(), sentinel.to_bits());
                 }
-                assert_eq!(
-                    invoke(-1.0, 0.0, core::ptr::null_mut(), &raw mut detail),
-                    771
-                );
+                let null_out = core::ptr::null_mut();
+                let null_detail = core::ptr::null_mut();
+                assert_eq!(invoke(-1.0, 0.0, null_out, &raw mut detail), 771);
                 assert_eq!(detail.code, 771);
                 check_text(detail.field, c"out");
                 check_text(detail.reason, c"the pointer is null");
-                assert_eq!(
-                    invoke(1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()),
-                    771
-                );
+                assert_eq!(invoke(1.0, 1.0, null_out, null_detail), 771);
             }
         };
     }
     boundary_test!(
         boundary_f64,
         f64,
-        rm_physstats_asimov_discovery_z,
+        export_f64,
         "../../tests/fixtures/cases.tsv"
     );
     boundary_test!(
         boundary_f32,
         f32,
-        rm_physstats_asimov_discovery_z_f32,
+        export_f32,
         "../../tests/fixtures/cases_f32.tsv"
     );
     #[test]
