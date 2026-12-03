@@ -1,3 +1,0 @@
-PHYSSTAT-PYTHON-2: bind the 14 poisson, cls, counting, fc_poisson and limits functions
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
