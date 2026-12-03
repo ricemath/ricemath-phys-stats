@@ -11,6 +11,7 @@ from unittest.mock import patch
 import ricemath_phys_stats as stats
 
 # In native function-number order; integer positions are independent of the binding table.
+RECORD_COLUMNS = 8
 FUNCTIONS = {
     "asimov_discovery_z": (stats.asimov_discovery_z, ()),
     "asimov_discovery_z_unc": (stats.asimov_discovery_z_unc, ()),
@@ -57,42 +58,48 @@ class ReplayRow(NamedTuple):
     field: str
 
 
+def require(condition: object, message: str) -> None:
+    """Raise a persistent contract failure without relying on removable assertions."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def decode_numbers(text: str) -> tuple[float, ...]:
     """Decode native f64 bits, including widened f32 values and integer results."""
     if text == "-":
         return ()
     words = text.split(",")
-    assert all(re.fullmatch(r"[0-9a-f]{16}", word) for word in words), text
+    require(all(re.fullmatch(r"[0-9a-f]{16}", word) for word in words), text)
     return tuple(struct.unpack(">d", bytes.fromhex(word))[0] for word in words)
 
 
 def decode_line(line: str) -> ReplayRow:
     """Decode an R line and convert only the specified uint32 argument positions."""
     columns = line.split("\t")
-    assert len(columns) == 8, f"R column count: {line}"
+    require(len(columns) == RECORD_COLUMNS, f"R column count: {line}")
     tag, precision, index, label, args_text, bits, status, field = columns
-    assert tag == "R", f"Unexpected record: {line}"
-    assert precision in {"f64", "f32"}, f"Unknown precision: {precision}"
-    assert re.fullmatch(r"0|[1-9][0-9]*", index), f"Invalid function ID: {index}"
-    assert int(index) < len(FUNCTIONS), f"Unknown function ID: {index}"
+    require(tag == "R", f"Unexpected record: {line}")
+    require(precision in {"f64", "f32"}, f"Unknown precision: {precision}")
+    require(re.fullmatch(r"0|[1-9][0-9]*", index), f"Invalid function ID: {index}")
+    require(int(index) < len(FUNCTIONS), f"Unknown function ID: {index}")
     name = tuple(FUNCTIONS)[int(index)]
     _, integer_positions = FUNCTIONS[name]
     values = decode_numbers(args_text)
     for position in integer_positions:
         value = values[position]
-        assert value.is_integer() and 0 <= value < 2**32, f"Invalid uint32: {value}"
+        require(value.is_integer() and 0 <= value < 2**32, f"Invalid uint32: {value}")
     args = tuple(int(v) if i in integer_positions else v for i, v in enumerate(values))
     decode_numbers(bits)
-    assert re.fullmatch(r"0|[1-9][0-9]*", status), f"Invalid status: {status}"
+    require(re.fullmatch(r"0|[1-9][0-9]*", status), f"Invalid status: {status}")
     return ReplayRow(precision, name, label, args, bits, int(status), field)
 
 
 def load_rows() -> tuple[list[ReplayRow], int]:
     """Require the gate's native stream and its single final END count."""
     path = os.environ.get("RICEMATH_PHYS_STATS_RESULTS")
-    assert path, "RICEMATH_PHYS_STATS_RESULTS must name the native fixture_results.tsv"
+    require(path, "RICEMATH_PHYS_STATS_RESULTS must name the native fixture_results.tsv")
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    assert lines and re.fullmatch(r"END [0-9]+", lines[-1]), "Missing final END count"
+    require(lines and re.fullmatch(r"END [0-9]+", lines[-1]), "Missing final END count")
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
 
 
@@ -119,21 +126,22 @@ def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then all status, field and result bits agree."""
     rows, _ = load_rows()
     differences = [difference for row in rows if (difference := compare_call(row)) is not None]
-    assert not differences, f"{len(differences)} replay differences (first ten):\n" + "\n".join(
-        differences[:10]
+    require(
+        not differences,
+        f"{len(differences)} replay differences (first ten):\n" + "\n".join(differences[:10]),
     )
 
 
 def test_every_function_covered() -> None:
     """Given the stream, then both precisions cover the table and R count equals END."""
     rows, end_count = load_rows()
-    assert len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}"
+    require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     for precision in ("f64", "f32"):
         seen = {row.function for row in rows if row.precision == precision}
-        assert seen == set(FUNCTIONS), f"{precision}: missing functions {set(FUNCTIONS) - seen}"
+        require(seen == set(FUNCTIONS), f"{precision}: missing functions {set(FUNCTIONS) - seen}")
         for name, (function, _) in FUNCTIONS.items():
-            assert function is getattr(stats, name), name
-            assert callable(getattr(stats, name + "_f32")), name
+            require(function is getattr(stats, name), name)
+            require(callable(getattr(stats, name + "_f32")), name)
 
 
 def test_results_environment_required() -> None:
@@ -143,7 +151,7 @@ def test_results_environment_required() -> None:
         try:
             load_rows()
         except AssertionError as error:
-            assert "RICEMATH_PHYS_STATS_RESULTS" in str(error)
+            require("RICEMATH_PHYS_STATS_RESULTS" in str(error), str(error))
         else:
             message = "Missing RICEMATH_PHYS_STATS_RESULTS did not fail"
             raise AssertionError(message)
