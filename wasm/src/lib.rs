@@ -296,12 +296,8 @@ mod tests {
             .lines()
             .filter(|l| l.starts_with("export!("))
             .map(|l| {
-                l.split(", rm_physstats_")
-                    .nth(1)
-                    .unwrap()
-                    .split(',')
-                    .next()
-                    .unwrap()
+                let (_, rest) = l.split_once(", rm_physstats_").unwrap();
+                rest.split(',').next().unwrap()
             })
             .collect();
         assert_eq!(FUNCTION_NAMES.len(), names.len());

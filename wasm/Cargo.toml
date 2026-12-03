@@ -13,7 +13,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 ricemath-phys-stats = { path = "..", default-features = false }
-
 ricemath-phys-stats-capi = { path = "../capi" }
 
 [lints]
