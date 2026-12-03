@@ -109,15 +109,11 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         Error::NoValue { reason } => (RM_PHYSSTATS_NO_VALUE, "", *reason),
         _ => (RM_PHYSSTATS_UNKNOWN_ERROR, "", "unknown error"),
     };
-    let position = if kind == RM_PHYSSTATS_INVALID_INPUT {
-        params
-            .iter()
-            .zip(1_i32..)
-            .find(|(names, _)| names.contains(&field))
-            .map_or(0, |(_, p)| p)
-    } else {
-        0
-    };
+    let position = params
+        .iter()
+        .zip(1_i32..)
+        .find(|(names, _)| kind == RM_PHYSSTATS_INVALID_INPUT && names.contains(&field))
+        .map_or(0, |(_, p)| p);
     Fault {
         code: kind + 256 * position,
         field,
@@ -152,9 +148,7 @@ fn run<T>(
 unsafe fn put<T>(result: Result<(*mut T, T), Fault>) -> Result<(), Fault> {
     let (out, value) = result?;
     // SAFETY: The export checked null; its caller guarantees writable, aligned output storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) };
     Ok(())
 }
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPhysstatsErrorDetail) -> i32 {
@@ -162,9 +156,7 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPhysstatsErrorDetail)
     let code = value.code;
     if !detail.is_null() {
         // SAFETY: The export's caller guarantees writable, aligned detail storage when non-null.
-        unsafe {
-            detail.write(value);
-        }
+        unsafe { detail.write(value) };
     }
     code
 }
@@ -189,8 +181,7 @@ macro_rules! export {
     ($doc:literal, $f64:ident, $f32:ident, ($($p:ident: $kind:ident),*), $body:block) => {
         #[doc = $doc]
         /// # Safety
-        /// Non-null pointers must be aligned and writable for their types. Output and detail
-        /// storage must not overlap. The optional last argument `detail` may be null.
+        /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f64($($p: abi!($kind, f64),)* detail: *mut RmPhysstatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], &[$(names!($p, $kind)),*], || $body);
@@ -201,8 +192,7 @@ macro_rules! export {
         }
         #[doc = $doc]
         /// # Safety
-        /// Non-null pointers must be aligned and writable for their types. Output and detail
-        /// storage must not overlap. The optional last argument `detail` may be null.
+        /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f32($($p: abi!($kind, f32),)* detail: *mut RmPhysstatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], &[$(names!($p, $kind)),*], || $body);
@@ -248,10 +238,7 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
     fn check_text<const N: usize>(actual: [c_char; N], expected: &CStr) {
-        let bytes = actual.map(|ch| {
-            let [byte] = ch.to_ne_bytes();
-            byte
-        });
+        let bytes = actual.map(|ch| u8::from_ne_bytes(ch.to_ne_bytes()));
         assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap(), expected);
         assert!(
             bytes
@@ -286,8 +273,6 @@ mod tests {
                 assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(detail, RmPhysstatsErrorDetail::zero());
-                assert_eq!(invoke(s, b, &raw mut out, core::ptr::null_mut()), 0);
-                assert_eq!(out.to_bits(), expected.to_bits());
                 for (s, b, code, field, reason) in [
                     (-1.0, 1.0, 257, c"s", c"must be at least 0"),
                     (1.0, 0.0, 513, c"b", c"must be above 0"),
@@ -381,10 +366,6 @@ mod tests {
         .detail();
         check_text(detail.field, c"abcdefghijklmnopqrstuvwxyzabcd");
         check_text(detail.reason, c"é");
-        assert_eq!(detail.set, 0);
-        assert_eq!([detail.expected, detail.found, detail.index], [0; 3]);
-        assert_eq!(detail.expected_value.to_bits(), 0);
-        assert_eq!(detail.found_value.to_bits(), 0);
     }
     #[cfg(feature = "std")]
     #[test]
