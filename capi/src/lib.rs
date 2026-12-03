@@ -247,14 +247,14 @@ mod tests {
         assert!(padding.copied().all(|byte| byte == 0));
     }
     macro_rules! boundary_test {
-        ($test:ident, $ty:ty, $export:ident, $fixtures:literal) => {
+        ($test:ident, $ty:ty, $export:ident, $suffix:literal) => {
             #[test]
             fn $test() {
                 let invoke = |s, b, out, detail| {
                     // SAFETY: Tests supply live writable objects or null pointers, with no overlap.
                     unsafe { $export(s, b, out, detail) }
                 };
-                let row = include_str!($fixtures)
+                let row = include_str!(concat!("../../tests/fixtures/cases", $suffix, ".tsv"))
                     .lines()
                     .filter(|line| {
                         line.starts_with("asimov_discovery_z\t")
@@ -300,18 +300,8 @@ mod tests {
             }
         };
     }
-    boundary_test!(
-        boundary_f64,
-        f64,
-        export_f64,
-        "../../tests/fixtures/cases.tsv"
-    );
-    boundary_test!(
-        boundary_f32,
-        f32,
-        export_f32,
-        "../../tests/fixtures/cases_f32.tsv"
-    );
+    boundary_test!(boundary_f64, f64, export_f64, "");
+    boundary_test!(boundary_f32, f32, export_f32, "_f32");
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmPhysstatsErrorDetail>(), 208);
@@ -326,10 +316,8 @@ mod tests {
             name: "alias",
             reason: "bad",
         };
-        assert_eq!(
-            error_code(&error, &[&["x"], &["y", "alias"], &["alias"]]),
-            513
-        );
+        let params: &[&[&str]] = &[&["x"], &["y", "alias"], &["alias"]];
+        assert_eq!(error_code(&error, params), 513);
         assert_eq!(error_code(&error, &[]), 1);
         let expected = [
             c"ok",
