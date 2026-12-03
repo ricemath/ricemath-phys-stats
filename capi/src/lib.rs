@@ -150,7 +150,7 @@ fn run<T>(
     }
     #[cfg(feature = "std")]
     let result =
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
             code: RM_PHYSSTATS_PANIC,
             field: "",
             reason: "the library had an internal error",
@@ -264,10 +264,27 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
+    fn check_text<const N: usize>(actual: [c_char; N], expected: &CStr) {
+        let bytes = actual.map(|ch| {
+            let [byte] = ch.to_ne_bytes();
+            byte
+        });
+        assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap(), expected);
+        assert!(
+            bytes
+                .iter()
+                .skip(expected.to_bytes().len())
+                .all(|byte| *byte == 0)
+        );
+    }
     macro_rules! boundary_test {
         ($test:ident, $ty:ty, $export:ident, $fixtures:literal) => {
             #[test]
             fn $test() {
+                let invoke = |s, b, out, detail| {
+                    // SAFETY: Tests supply live writable objects or null pointers, with no overlap.
+                    unsafe { $export(s, b, out, detail) }
+                };
                 let row = include_str!($fixtures)
                     .lines()
                     .find(|line| {
@@ -275,17 +292,18 @@ mod tests {
                             && line.split('\t').nth(4) == Some("-")
                     })
                     .unwrap();
-                let args = row.split('\t').nth(2).unwrap();
-                let mut args = args.split(',');
+                let mut args = row.split('\t').nth(2).unwrap().split(',');
                 let s: $ty = args.next().unwrap().trim().parse().unwrap();
                 let b: $ty = args.next().unwrap().trim().parse().unwrap();
                 let expected = ricemath_phys_stats::asimov_discovery_z(s, b).unwrap();
-                let mut out: $ty = -17.0;
+                let sentinel: $ty = -17.0;
+                let mut out = sentinel;
                 let mut detail = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
-                // SAFETY: Both pointers refer to live, aligned, writable objects.
-                assert_eq!(unsafe { $export(s, b, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(detail, RmPhysstatsErrorDetail::zero());
+                assert_eq!(invoke(s, b, &raw mut out, core::ptr::null_mut()), 0);
+                assert_eq!(out.to_bits(), expected.to_bits());
                 for (s, b, code, field, reason) in [
                     (-1.0, 1.0, 257, c"s", c"must be at least 0"),
                     (1.0, 0.0, 513, c"b", c"must be above 0"),
@@ -298,48 +316,25 @@ mod tests {
                         c"s / b is not finite",
                     ),
                 ] {
-                    out = -17.0;
-                    // SAFETY: Both pointers refer to live, aligned, writable objects.
-                    assert_eq!(
-                        unsafe { $export(s, b, &raw mut out, &raw mut detail) },
-                        code
-                    );
-                    assert_eq!(out.to_bits(), {
-                        let sentinel: $ty = -17.0;
-                        sentinel.to_bits()
-                    });
+                    out = sentinel;
+                    assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), code);
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
                     assert_eq!(detail.code, code);
                     assert_eq!(detail.set, 0);
-                    // SAFETY: The detail arrays contain zero-terminated text.
-                    assert_eq!(unsafe { CStr::from_ptr(detail.field.as_ptr()) }, field);
-                    // SAFETY: The detail arrays contain zero-terminated text.
-                    assert_eq!(unsafe { CStr::from_ptr(detail.reason.as_ptr()) }, reason);
-                    // SAFETY: The output is valid; a null detail is allowed.
-                    assert_eq!(
-                        unsafe { $export(s, b, &raw mut out, core::ptr::null_mut()) },
-                        code
-                    );
-                    assert_eq!(out.to_bits(), {
-                        let sentinel: $ty = -17.0;
-                        sentinel.to_bits()
-                    });
+                    check_text(detail.field, field);
+                    check_text(detail.reason, reason);
+                    assert_eq!(invoke(s, b, &raw mut out, core::ptr::null_mut()), code);
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
                 }
-                // SAFETY: Null output is checked before use; detail is valid.
                 assert_eq!(
-                    unsafe { $export(-1.0, 0.0, core::ptr::null_mut(), &raw mut detail) },
+                    invoke(-1.0, 0.0, core::ptr::null_mut(), &raw mut detail),
                     771
                 );
                 assert_eq!(detail.code, 771);
-                // SAFETY: The detail arrays contain zero-terminated text.
-                assert_eq!(unsafe { CStr::from_ptr(detail.field.as_ptr()) }, c"out");
-                // SAFETY: The detail arrays contain zero-terminated text.
+                check_text(detail.field, c"out");
+                check_text(detail.reason, c"the pointer is null");
                 assert_eq!(
-                    unsafe { CStr::from_ptr(detail.reason.as_ptr()) },
-                    c"the pointer is null"
-                );
-                // SAFETY: Null output is checked; a null detail is allowed.
-                assert_eq!(
-                    unsafe { $export(1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()) },
+                    invoke(1.0, 1.0, core::ptr::null_mut(), core::ptr::null_mut()),
                     771
                 );
             }
@@ -360,10 +355,93 @@ mod tests {
 
     #[test]
     fn detail_layout() {
-        assert_eq!(core::mem::size_of::<RmPhysstatsErrorDetail>(), 208);
+        assert_eq!(size_of::<RmPhysstatsErrorDetail>(), 208);
         macro_rules! offset {
             ($($field:ident: $offset:literal),*) => { $(assert_eq!(core::mem::offset_of!(RmPhysstatsErrorDetail, $field), $offset);)* };
         }
         offset!(code: 0, set: 4, expected: 8, found: 16, index: 24, expected_value: 32, found_value: 40, field: 48, reason: 80);
+    }
+    #[test]
+    fn codes_and_fixed_functions() {
+        let error = Error::InvalidInput {
+            name: "alias",
+            reason: "bad",
+        };
+        assert_eq!(
+            error_code(&error, &[&["x"], &["y", "alias"], &["alias"]]),
+            513
+        );
+        assert_eq!(error_code(&error, &[]), 1);
+        assert_eq!(error_code(&Error::NoValue { reason: "none" }, &[]), 2);
+        for (code, expected) in [
+            (0, c"ok"),
+            (257, c"invalid_input"),
+            (2, c"no_value"),
+            (771, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (6, c"unknown"),
+        ] {
+            assert_eq!(rm_physstats_error_kind(code), code & 255);
+            // SAFETY: The function returns static zero-terminated text.
+            assert_eq!(
+                unsafe { CStr::from_ptr(rm_physstats_error_kind_name(code)) },
+                expected
+            );
+        }
+        // SAFETY: The function returns static zero-terminated text.
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_physstats_version()) }.to_bytes(),
+            env!("CARGO_PKG_VERSION").as_bytes()
+        );
+    }
+    #[test]
+    fn text_boundaries_and_zero_numbers() {
+        let fault = Fault {
+            code: 1,
+            field: "abcdefghijklmnopqrstuvwxyzabcdé",
+            reason: "é",
+        };
+        let detail = fault.detail();
+        check_text(detail.field, c"abcdefghijklmnopqrstuvwxyzabcd");
+        check_text(detail.reason, c"é");
+        assert_eq!(
+            (detail.set, detail.expected, detail.found, detail.index),
+            (0, 0, 0, 0)
+        );
+        assert_eq!(
+            (
+                detail.expected_value.to_bits(),
+                detail.found_value.to_bits()
+            ),
+            (0, 0)
+        );
+        let mut text_out = [0; 4];
+        text(&mut text_out, "éé");
+        check_text(text_out, c"é");
+        let mut empty = [];
+        text(&mut empty, "anything");
+    }
+    #[test]
+    fn first_null_precedes_core_call() {
+        let result: Result<(), Fault> = run(
+            &[(false, "s"), (true, "first"), (true, "second")],
+            &[],
+            || panic!("must not call core with a null pointer"),
+        );
+        let fault: Fault = result.unwrap_err();
+        assert_eq!(fault.code, 515);
+        assert_eq!(fault.field, "first");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_becomes_fault_without_output() {
+        let result: Result<(*mut f64, f64), Fault> = run(&[], &[], || panic!("injected panic"));
+        let mut detail = RmPhysstatsErrorDetail::zero();
+        // SAFETY: An error contains no output pointer to write.
+        let result = unsafe { put(result) };
+        // SAFETY: Detail is live, aligned, writable storage.
+        assert_eq!(unsafe { finish(result, &raw mut detail) }, 4);
+        check_text(detail.reason, c"the library had an internal error");
     }
 }
