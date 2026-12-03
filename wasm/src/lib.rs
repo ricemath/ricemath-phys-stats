@@ -161,67 +161,41 @@ fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr() & 0xffff_ffff).unwrap_or(0)
 }
 macro_rules! export {
-    ($name:ident ($($p:ident: $ty:ty),*) -> $result:ty, $doc:literal, $body:expr) => {
+    ($($name:ident ($($p:ident: $ty:ty),*) -> $result:ty, $doc:literal, $body:expr;)+) => {$ (
         #[doc = $doc]
         #[must_use]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($p: $ty),*) -> $result { $body }
-    };
+    )+};
 }
-export!(
-    rm_physstats_wasm_args(count: u32) -> u32,
-    "Resize and zero the f64 argument list; return its address, or zero on failure.",
-    {
+export! {
+    rm_physstats_wasm_args(count: u32) -> u32, "Zero and resize arguments; return their address, or zero on failure.", {
         STATE.with(|s| {
             let mut s = s.borrow_mut();
-            s.result.clear();
-            s.args.clear();
+            s.result.clear(); s.args.clear();
             if u64::from(count) > 16_777_216 {
-                s.detail = failure(Fault::BadCall("argument list too long"));
-                return 0;
+                s.detail = failure(Fault::BadCall("argument list too long")); return 0;
             }
             s.detail = zero_detail();
             s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
             address(s.args.as_ptr())
         })
-    }
-);
-export!(
-    rm_physstats_wasm_call(function: u32) -> i32,
-    "Call in f64 precision.",
-    run::<f64>(function)
-);
-export!(
-    rm_physstats_wasm_call_f32(function: u32) -> i32,
-    "Round float arguments to f32, call, and widen results to f64.",
-    run::<f32>(function)
-);
-export!(rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr())));
-export!(rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0)));
-export!(rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail)));
-export!(rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 30);
-export!(
-    rm_physstats_wasm_function_name(function: u32) -> u32,
-    "Address of a static C function name, or zero for an unknown number.",
-    {
-        usize::try_from(function)
-            .ok()
-            .and_then(|i| FUNCTION_NAMES.get(i))
-            .map_or(0, |n| address(n.as_ptr()))
-    }
-);
-export!(
-    rm_physstats_wasm_status_name(status: i32) -> u32,
-    "Address of a static C status name.",
-    {
-        if status == RM_PHYSSTATS_WASM_BAD_CALL {
-            address(c"bad_call".as_ptr())
-        } else {
-            address(capi::rm_physstats_error_kind_name(status))
-        }
-    }
-);
-export!(rm_physstats_wasm_version() -> u32, "Address of the static C library version.", address(capi::rm_physstats_version()));
+    };
+    rm_physstats_wasm_call(function: u32) -> i32, "Call in f64 precision.", run::<f64>(function);
+    rm_physstats_wasm_call_f32(function: u32) -> i32, "Round float arguments to f32; widen results to f64.", run::<f32>(function);
+    rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr()));
+    rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0));
+    rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail));
+    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 30;
+    rm_physstats_wasm_function_name(function: u32) -> u32, "Static C name address, or zero for an unknown number.", {
+        usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
+    };
+    rm_physstats_wasm_status_name(status: i32) -> u32, "Static C status name address.", {
+        if status == RM_PHYSSTATS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) }
+        else { address(capi::rm_physstats_error_kind_name(status)) }
+    };
+    rm_physstats_wasm_version() -> u32, "Static C library version address.", address(capi::rm_physstats_version());
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,7 +212,7 @@ mod tests {
                     call::<T>($id, &args, &mut out).unwrap();
                     assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
                     STATE.with(|s| s.borrow_mut().args = args.to_vec());
-                    assert_eq!(run::<T>($id), 0);
+                    assert_eq!(if T::MANTISSA_DIGITS == 24 { rm_physstats_wasm_call_f32($id) } else { rm_physstats_wasm_call($id) }, 0);
                     STATE.with(|s| assert_eq!(s.borrow().detail, zero_detail()));
                     for bad in [&args[..args.len()-1], &[0.0; 6][..]] {
                         STATE.with(|s| s.borrow_mut().args = bad.to_vec());
@@ -332,5 +306,34 @@ mod tests {
         }
         assert_eq!(rm_physstats_wasm_args(16_777_217), 0);
         assert_eq!(STATE.with(|s| s.borrow().detail.code), 100);
+    }
+    #[test]
+    fn count_representation_and_capacity() {
+        for n in [-1.0, 0.5, f64::NAN, f64::INFINITY, 4_294_967_296.0] {
+            let mut out = vec![99.0];
+            assert!(matches!(
+                call::<f32>(16, &[n, 2.0], &mut out),
+                Err(Fault::BadCall(_))
+            ));
+            assert!(out.is_empty());
+        }
+        assert_eq!(count(-0.0).unwrap(), 0);
+        assert_eq!(count(f64::from(u32::MAX)).unwrap(), u32::MAX);
+        let mut out = vec![99.0];
+        assert!(matches!(
+            call::<f64>(3, &vec![0.0; MAX_VALUES + 1], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(out.is_empty());
+        assert_eq!(rm_physstats_wasm_function_count(), 30);
+        assert_eq!(rm_physstats_wasm_function_name(30), 0);
+        assert_eq!(
+            rm_physstats_wasm_status_name(100),
+            address(c"bad_call".as_ptr())
+        );
+        assert_eq!(
+            rm_physstats_wasm_version(),
+            address(capi::rm_physstats_version())
+        );
     }
 }
