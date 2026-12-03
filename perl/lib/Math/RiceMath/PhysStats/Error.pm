@@ -1,5 +1,4 @@
 package Math::RiceMath::PhysStats::Error;
-
 use 5.020;
 use strict;
 use warnings;
