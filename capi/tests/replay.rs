@@ -75,9 +75,9 @@ fn check<O: Out>(
 ) -> Result<Obs, String> {
     let mut out = O::sentinel();
     let mut detail = capi::fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
-    let code = call(&raw mut out, &raw mut detail);
+    let rc = call(&raw mut out, &raw mut detail);
     let got = Obs {
-        code,
+        code: rc,
         bits: out.bits(),
         field: field_text(&detail.field),
     };
