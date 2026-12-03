@@ -77,7 +77,7 @@ ok( scalar @Math::RiceMath::PhysStats::EXPORT_OK == 2 * @NAMES, 'two names for e
 for my $name (@Math::RiceMath::PhysStats::EXPORT_OK) {
     ok( $heading{$name}, "POD for $name" );
 }
-ok( $heading{ERRORS} || scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
+ok( scalar grep( { /\A=head1\sERRORS/xms } @pod_lines ), 'POD has ERRORS' );
 
 # Given an absent library, when its path is asked, then the error names both places.
 {
@@ -85,7 +85,7 @@ ok( $heading{ERRORS} || scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD 
     require Math::RiceMath::PhysStats::FFI;
     my $error = dies { Math::RiceMath::PhysStats::FFI::library_path() };
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );
-    like( "$error", qr/absent-library/xms,   'the message names the given path' );
+    like( "$error", qr/absent-library/xms, 'the message names the given path' );
     like( "$error", qr/target.release/xms, 'the message names the default path' );
 }
 
@@ -114,10 +114,10 @@ else {
         my $class = "${ERROR}::" . $KIND_CLASS{ $row->{status} & 255 };
         my $slot  = $row->{status} >> 8;
         ok( ref $error && $error->isa($class), "$row->{name} throws $class" );
-        is( $error->status,    $row->{status},        'status of the detail' );
-        is( $error->kind,      $row->{status} & 255,  'kind of the detail' );
-        is( $error->field,     $row->{field},         'field of the detail' );
-        is( $error->position,  $slot ? $slot - 1 : undef, 'position of the detail' );
+        is( $error->status, $row->{status}, 'status of the detail' );
+        is( $error->kind, $row->{status} & 255, 'kind of the detail' );
+        is( $error->field, $row->{field}, 'field of the detail' );
+        is( $error->position, $slot ? $slot - 1 : undef, 'position of the detail' );
         ok( length $error->kind_name && length $error->reason, 'names and reason are set' );
         is( "$error", $error->message, 'the object stringifies to its message' );
     }
