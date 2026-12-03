@@ -391,7 +391,7 @@ mod tests {
     row_test!(expected_cls_limit_f64, f64, "", expected_cls_limit, rm_physstats_expected_cls_limit, real, (sigma: f64, cl: f64, n_sigma: f64), (0.0,0.95,0.0), 257, "sigma", "must be above 0");
     row_test!(gross_vitells_p_global_f64, f64, "", gross_vitells_p_global, rm_physstats_gross_vitells_p_global, real, (q: f64, n_ref: f64, q_ref: f64), (1.0,-1.0,1.0), 513, "n_ref", "must be at least 0");
     row_test!(trials_factor_f64, f64, "", trials_factor, rm_physstats_trials_factor, real, (q: f64, n_ref: f64, q_ref: f64), (1.0,1.0,-1.0), 769, "q_ref", "must be at least 0");
-    row_test!(sidak_p_global_f64, f64, "", sidak_p_global, rm_physstats_sidak_p_global, real, (p_local: f64, trials: f64), (-1.0,1.0), 257, "p_local", "must be in [0, 1]");
+    row_test!(sidak_p_global_f64, f64, "", sidak_p_global, rm_physstats_sidak_p_global, real, (p_local: f64, trials: f64), (-1.0,1.0), 257, "p_local", "must be finite and in [0, 1]");
     row_test!(li_ma_z_f64, f64, "", li_ma_z, rm_physstats_li_ma_z, real, (n_on: u32, n_off: u32, alpha: f64), (1_000_001,1,1.0), 257, "n_on", "must be at most 1e6");
     row_test!(onoff_profile_b_f64, f64, "", onoff_profile_b, rm_physstats_onoff_profile_b, real, (n_on: u32, n_off: u32, tau: f64, s: f64), (1,1_000_001,1.0,1.0), 513, "n_off", "must be at most 1e6");
     row_test!(onoff_q_f64, f64, "", onoff_q, rm_physstats_onoff_q, real, (n_on: u32, n_off: u32, tau: f64, s: f64), (1,1,0.0,1.0), 769, "tau", "must be above 0");
@@ -406,7 +406,7 @@ mod tests {
     row_test!(expected_cls_limit_f32, f32, "_f32", expected_cls_limit, rm_physstats_expected_cls_limit_f32, real, (sigma: f32, cl: f32, n_sigma: f32), (0.0,0.95,0.0), 257, "sigma", "must be above 0");
     row_test!(gross_vitells_p_global_f32, f32, "_f32", gross_vitells_p_global, rm_physstats_gross_vitells_p_global_f32, real, (q: f32, n_ref: f32, q_ref: f32), (1.0,-1.0,1.0), 513, "n_ref", "must be at least 0");
     row_test!(trials_factor_f32, f32, "_f32", trials_factor, rm_physstats_trials_factor_f32, real, (q: f32, n_ref: f32, q_ref: f32), (1.0,1.0,-1.0), 769, "q_ref", "must be at least 0");
-    row_test!(sidak_p_global_f32, f32, "_f32", sidak_p_global, rm_physstats_sidak_p_global_f32, real, (p_local: f32, trials: f32), (-1.0,1.0), 257, "p_local", "must be in [0, 1]");
+    row_test!(sidak_p_global_f32, f32, "_f32", sidak_p_global, rm_physstats_sidak_p_global_f32, real, (p_local: f32, trials: f32), (-1.0,1.0), 257, "p_local", "must be finite and in [0, 1]");
     row_test!(li_ma_z_f32, f32, "_f32", li_ma_z, rm_physstats_li_ma_z_f32, real, (n_on: u32, n_off: u32, alpha: f32), (1_000_001,1,1.0), 257, "n_on", "must be at most 1e6");
     row_test!(onoff_profile_b_f32, f32, "_f32", onoff_profile_b, rm_physstats_onoff_profile_b_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1_000_001,1.0,1.0), 513, "n_off", "must be at most 1e6");
     row_test!(onoff_q_f32, f32, "_f32", onoff_q, rm_physstats_onoff_q_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1,0.0,1.0), 769, "tau", "must be above 0");
