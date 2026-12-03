@@ -47,7 +47,7 @@
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
 4. A row adds at most 800 lines outside `tests/` and `tests/fixtures/` and at most 3 new files. No
-   `unsafe`, no `todo!()`, no `unimplemented!()`, no allocation in `src/`.
+   `unsafe`, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -118,3 +118,12 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1 (do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument is caller-owned error detail storage; null is allowed.
+The fixed kind, kind-name and version functions take no detail argument.
+`Fault` describes an error without stored state or allocation; `finish` writes its details.
+Write successful outputs first, then the whole detail struct once, then return the code.
+On failure, leave outputs unchanged; on success, zero every detail field.
+Fill only number fields carried by the core error and set their corresponding bits.
+Text names the core field (or null pointer argument); truncate UTF-8 at character boundaries.
