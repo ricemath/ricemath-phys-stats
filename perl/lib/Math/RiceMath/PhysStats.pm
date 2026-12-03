@@ -33,10 +33,12 @@ sub _make {
     my $pair = $PAIR{$name};
     my @in   = map { $COUNT{$_} ? 'uint32' : $type } @args;
     my $out  = $pair ? "$type\[2]" : "$type*";
-    my $call = ffi()->function( "rm_physstats_$name$suffix" => [ @in, $out, $DETAIL ] => 'sint32' );
+    my $call;
     my $want = scalar @args;
     return sub {
         croak "$name$suffix needs $want arguments" if @_ != $want;
+        $call ||= ffi()
+            ->function( "rm_physstats_$name$suffix" => [ @in, $out, $DETAIL ] => 'sint32' );
         my $detail = Math::RiceMath::PhysStats::FFI->new;
         my $value  = $pair ? [ 0, 0 ] : 0;
         check( $call->call( @_, $pair ? $value : \$value, $detail ), $detail );
