@@ -53,4 +53,5 @@ def test_document_api_and_sections() -> None:
     table = set(re.findall(r"^\| `([a-z][a-z0-9_]*)` \|", document, flags=re.MULTILINE))
     names = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
     require(names <= table, f"Missing numerical API entries: {names - table}")
-    require(set(stats.__all__) <= table, f"Missing __all__ entries: {set(stats.__all__) - table}")
+    public_names = set(vars(stats)["__all__"])
+    require(public_names <= table, f"Missing __all__ entries: {public_names - table}")
