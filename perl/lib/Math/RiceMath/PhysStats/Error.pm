@@ -50,80 +50,22 @@ __END__
 
 Math::RiceMath::PhysStats::Error - Exceptions of Math::RiceMath::PhysStats
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::PhysStats qw(normal_sf);
-    my $value = eval { normal_sf('x') };
-    if ( ref $@ && $@->isa('Math::RiceMath::PhysStats::Error::InvalidInput') ) {
-        print $@->field, "\n";
-    }
-
 =head1 DESCRIPTION
 
-Every call of the C library that returns a non-zero status throws an object of
-this class or of one of its subclasses. The object stringifies to its message.
-
-=head1 SUBCLASSES
-
-C<Math::RiceMath::PhysStats::Error::InvalidInput>, C<NoValue>, C<NullPointer>,
-C<Panic> and C<UnknownError> (one for each kind of the C library), and
-C<LibraryNotFound> (the library file is missing).
+A call of the C library that returns a non-zero status throws an object of this
+class or of a subclass: C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>,
+C<UnknownError> and C<LibraryNotFound>. The object stringifies to its message.
 
 =head1 METHODS
 
-=head2 new
-
-Make an error object from named fields.
-
-=head2 throw
-
-Make an error object from named fields and die with it.
-
-=head2 message
-
-The text of the object: kind name, field and reason.
-
-=head2 status
-
-The raw status code of the C call.
-
-=head2 kind
-
-The kind number (the low byte of the status).
-
-=head2 kind_name
-
-The name of the kind from the C library.
-
-=head2 field
-
-The name of the argument that caused the error, or an empty text.
-
-=head2 reason
-
-The reason text of the C detail.
-
-=head2 position
-
-The zero-based position of the argument, or undef.
-
-=head2 expected
-
-=head2 found
-
-=head2 index
-
-=head2 expected_value
-
-=head2 found_value
-
-The number fields of the C detail. Each one is undef when the C library did
-not set it.
+C<new> and C<throw> take named fields. C<message> gives kind name, field and
+reason. The accessors are C<status>, C<kind>, C<kind_name>, C<field>,
+C<reason>, C<position> and the number fields C<expected>, C<found>, C<index>,
+C<expected_value> and C<found_value>; a number field is undef when the C
+detail did not set it.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-Licensed under MIT OR Apache-2.0.
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

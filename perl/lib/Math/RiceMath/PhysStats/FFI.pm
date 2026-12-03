@@ -92,37 +92,17 @@ __END__
 
 Math::RiceMath::PhysStats::FFI - Internal FFI::Platypus plumbing of Math::RiceMath::PhysStats
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::PhysStats::FFI qw(ffi);
-
 =head1 DESCRIPTION
 
-Internal. This package finds the C library, holds the FFI::Platypus object and
-is the record class of the C error detail structure.
-
-=head1 FUNCTIONS
-
-=head2 library_path
-
-Return the path of the C library. It is the value of C<RICEMATH_PHYS_STATS_LIB>,
-or else C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS)
-under the repository root. It throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>
-and names both places when the file is missing.
-
-=head2 ffi
-
-Return the shared FFI::Platypus object, with the library loaded.
-
-=head2 check
-
-Take a status code and a detail record. Return true for zero; otherwise throw
-the error class of the kind.
+Internal. C<library_path> gives C<RICEMATH_PHYS_STATS_LIB>, else
+C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS) under the
+repository root, and throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>
+naming both places. C<ffi> gives the shared FFI::Platypus object. C<check>
+throws the error class of a non-zero status. The package is also the record
+class of the C error detail.
 
 =head1 LICENSE
 
-Copyright Kevin J. Rice.
-
-Licensed under MIT OR Apache-2.0.
+Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut
