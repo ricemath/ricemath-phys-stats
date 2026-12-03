@@ -164,4 +164,10 @@ this check when Node or the WebAssembly target is missing.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+normalSf(3) = 0.001349898031630093
+asimovDiscoveryZ(10, 100) = 0.9839916447569407
+poissonPmf(10, 3.2) = 0.0012647200634353668
+discoveryPValue(10, 3.2) = {"p":0.0017618878681846266,"z":2.9179174945057804}
+sidakPGlobal f32(0.01, 5) = 0.04900994896888733
+error: status=513 code=invalid_input input=b reason=must be above 0
 ```
