@@ -110,30 +110,28 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 /// Describe a core error; each parameter lists its core argument names.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    match e {
+    let (code, field, reason) = match e {
         Error::InvalidInput { name, reason } => {
             let position = params
                 .iter()
                 .zip(1_i32..)
                 .find(|(names, _)| names.contains(name));
-            Fault {
-                code: RM_PHYSSTATS_INVALID_INPUT + position.map_or(0, |(_, p)| 256 * p),
-                field: name,
-                reason,
-            }
+            (
+                RM_PHYSSTATS_INVALID_INPUT + position.map_or(0, |(_, p)| 256 * p),
+                *name,
+                *reason,
+            )
         }
-        Error::NoValue { reason } => Fault {
-            code: RM_PHYSSTATS_NO_VALUE,
-            field: "",
-            reason,
-        },
-        _ => Fault {
-            code: RM_PHYSSTATS_UNKNOWN_ERROR,
-            field: "",
-            reason: "unknown error",
-        },
+        Error::NoValue { reason } => (RM_PHYSSTATS_NO_VALUE, "", *reason),
+        _ => (RM_PHYSSTATS_UNKNOWN_ERROR, "", "unknown error"),
+    };
+    Fault {
+        code,
+        field,
+        reason,
     }
 }
+
 fn run<T>(
     nulls: &[(bool, &'static str)],
     params: &[&[&str]],
@@ -185,15 +183,15 @@ macro_rules! abi {
 }
 macro_rules! null {
     ($p:ident, real) => {
-        (false, stringify!($p))
+        false
     };
     ($p:ident, output) => {
-        ($p.is_null(), stringify!($p))
+        $p.is_null()
     };
 }
 macro_rules! names {
     ($p:ident, $kind:ident) => {
-        &[stringify!($p)]
+        core::slice::from_ref(&stringify!($p))
     };
 }
 macro_rules! export {
@@ -205,7 +203,7 @@ macro_rules! export {
         /// storage must not overlap. The optional last argument `detail` may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f64($($p: abi!($kind, f64),)* detail: *mut RmPhysstatsErrorDetail) -> i32 {
-            let result = run(&[$(null!($p, $kind)),*], &[$(names!($p, $kind)),*], || $body);
+            let result = run(&[$((null!($p, $kind), stringify!($p))),*], &[$(names!($p, $kind)),*], || $body);
             // SAFETY: Required pointers were checked; the caller guarantees valid output storage.
             let result = unsafe { put(result) };
             // SAFETY: The caller guarantees valid detail storage or a null pointer.
@@ -218,7 +216,7 @@ macro_rules! export {
         /// storage must not overlap. The optional last argument `detail` may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f32($($p: abi!($kind, f32),)* detail: *mut RmPhysstatsErrorDetail) -> i32 {
-            let result = run(&[$(null!($p, $kind)),*], &[$(names!($p, $kind)),*], || $body);
+            let result = run(&[$((null!($p, $kind), stringify!($p))),*], &[$(names!($p, $kind)),*], || $body);
             // SAFETY: Required pointers were checked; the caller guarantees valid output storage.
             let result = unsafe { put(result) };
             // SAFETY: The caller guarantees valid detail storage or a null pointer.
