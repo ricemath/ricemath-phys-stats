@@ -1,3 +1,4 @@
+# Copyright 2026 Kevin J. Rice
 """Generate the part-one Python functions from the ABI table."""
 
 import ctypes as c

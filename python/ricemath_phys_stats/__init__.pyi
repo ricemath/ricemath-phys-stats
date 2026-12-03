@@ -1,5 +1,4 @@
-"""Typed part-one public API."""
-
+# Copyright 2026 Kevin J. Rice
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
 from ._errors import NullPointerError as NullPointerError
@@ -9,7 +8,6 @@ from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
 
 def asimov_discovery_z(s: float, b: float) -> float: ...
 def asimov_discovery_z_f32(s: float, b: float) -> float: ...
