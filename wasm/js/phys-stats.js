@@ -90,10 +90,8 @@ function makePrecision(ex, names, callName) {
   const fail = (status) => {
     // Views are made after every export call: the memory can grow.
     const detail = ex.rm_physstats_wasm_error_ptr();
-    const bytes = new Uint8Array(memory.buffer, detail, 208);
     const field = cString(memory, detail + 48, 32);
     const reason = cString(memory, detail + 80, 128);
-    void bytes;
     const code = cString(memory, ex.rm_physstats_wasm_status_name(status));
     return new PhysStatsError(status, code, field, reason);
   };
@@ -109,7 +107,10 @@ function makePrecision(ex, names, callName) {
       throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', `unknown function name: ${String(name)}`);
     }
     const address = ex.rm_physstats_wasm_args(args.length);
-    if (address === 0 && args.length > 0) throw fail(ex.rm_physstats_wasm_call(0xffffffff));
+    if (address === 0 && args.length > 0) {
+      const detail = ex.rm_physstats_wasm_error_ptr();
+      throw fail(new DataView(memory.buffer).getInt32(detail, true));
+    }
     if (args.length > 0) new Float64Array(memory.buffer, address, args.length).set(Array.from(args));
     const status = ex[callName](number);
     if (status !== 0) throw fail(status);
@@ -125,8 +126,8 @@ function makePrecision(ex, names, callName) {
   };
   for (const [member, fn, argNames, fields] of TABLE) {
     precision[member] = (...values) => {
-      const out = raw(fn, values.slice(0, argNames.length).concat(
-        Array.from({ length: Math.max(0, argNames.length - values.length) }, () => NaN)));
+      // A wrong argument count is judged by the module (status 100).
+      const out = raw(fn, values);
       if (fields === null) return out[0];
       return Object.freeze(Object.fromEntries(fields.map((f, i) => [f, out[i]])));
     };
