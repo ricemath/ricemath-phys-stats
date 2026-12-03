@@ -48,3 +48,32 @@ Function numbers follow the C export declaration order. All arguments and result
 | 27 | `upper_limit` | n, cl | value |
 | 28 | `lower_limit` | n, cl | value |
 | 29 | `central_interval` | n, cl | mu_min, mu_max |
+
+## JavaScript wrapper
+`wasm/js/phys-stats.js` is an ES module for Node 22 and browsers. It has no import and no network use, and it computes nothing: every number comes from the module. Types are in `wasm/js/phys-stats.d.ts`; `wasm/js/package.json` names the package `@ricemath/phys-stats` (private).
+
+Exports: `STATUS` (frozen: `OK: 0`, `BAD_CALL: 100`), `PhysStatsError`, and `load(source)`. `PhysStatsError` has `status` (full call status), `code` (status kind name), `input` (the detail field) and `reason`. `load` takes an `ArrayBuffer`, a typed array or a `WebAssembly.Module` and returns `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is the index of its name in `functionNames`.
+
+Each precision object has `call(name, args)`, which returns the raw result list and throws status 100 for an unknown name without a call, and one camelCase member per function from one table. A function with one result returns a number. A function with a list result returns a frozen object with these fields:
+
+| Member | Function | Result |
+|---|---|---|
+| all other members, for example `normalSf` | the snake_case name of the same function | number |
+| `pValueFromQ`, `pValueQTilde`, `discoveryPValue` | `p_value_from_q`, `p_value_q_tilde`, `discovery_p_value` | `{ p, z }` |
+| `clsValues` | `cls_values` | `{ cls_sb, cls_b, cls }` |
+| `clsExpectedLimits` | `cls_expected_limits` | `{ minus_2, minus_1, median, plus_1, plus_2 }` |
+| `fcAcceptance` | `fc_acceptance` | `{ n_min, n_max }` |
+| `fcInterval`, `centralInterval` | `fc_interval`, `central_interval` | `{ mu_min, mu_max }` |
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, PhysStatsError } from './phys-stats.js';
+
+const m = await load(await readFile('ricemath_phys_stats_wasm.wasm'));
+console.log(m.f64.normalSf(1.3), m.f64.pValueFromQ(4.1));
+try {
+  m.f64.poissonPmf(3, Number.NaN);
+} catch (e) {
+  if (e instanceof PhysStatsError) console.log(e.status, e.code, e.input);
+}
+```
