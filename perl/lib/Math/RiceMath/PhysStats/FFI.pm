@@ -85,7 +85,6 @@ C<library_path> uses C<RICEMATH_PHYS_STATS_LIB>, else the repository's
 C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS).
 Missing libraries throw C<Math::RiceMath::PhysStats::Error::LibraryNotFound> naming both places.
 C<ffi> gives the shared FFI::Platypus object; C<check> throws for non-zero status.
-This package is also the C error detail record class.
 
 =head1 LICENSE
 
