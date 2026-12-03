@@ -4,3 +4,4 @@ Add failing package tests first, then implement and run focused checks and the f
 ABI confirmed: 60 numerical exports and three utilities; array outputs, no result structs or enum outputs. Initial package tests fail as expected before implementation.
 Generated 32 wrappers and all C prototypes; focused replay started. Ruff INP001 requires an unlisted test-package initializer, so scope clarification is required.
 Focused replay passed: 487 tests in 2.10 s. All-rules lint now reports only INP001; the required extra initializer is outside the packet scope. Running the full gate to verify the remaining project checks.
+Replayed 487 cases successfully; strengthened error checks to compare the exact per-call C reason. Only INP001 remains after formatting; full gate is checking the existing C and Rust paths.

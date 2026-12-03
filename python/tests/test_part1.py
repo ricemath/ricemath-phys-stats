@@ -30,9 +30,9 @@ def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
         if not line.startswith("R\t"):
             continue
         _, precision, index, _, args, bits, code, field = line.split("\t")
-        name = _native.FUNCTIONS[int(index)][0]
         if int(index) >= len(stats.__all__) // 2:
             continue
+        name = _native.FUNCTIONS[int(index)][0]
         values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
         values = [
             int(v) if p.startswith("n_o") else v
