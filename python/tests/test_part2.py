@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import ricemath_phys_stats as stats
 from ricemath_phys_stats import _native
+from ricemath_phys_stats._functions import WRAPPERS
 
 MODULES = {
     "poisson": ("poisson_pmf", "poisson_cdf", "poisson_sf"),
@@ -98,5 +99,5 @@ def test_error_case_per_module(names: tuple[str, ...]) -> None:
 def test_every_function_has_a_twin() -> None:
     """Given the row, then each function and its f32 twin is exported."""
     for name in NAMES:
-        require(condition=name in stats.PART_TWO and name + "_f32" in stats.PART_TWO)
+        require(condition=name in WRAPPERS and name + "_f32" in WRAPPERS)
         require(condition=callable(getattr(stats, name)))
