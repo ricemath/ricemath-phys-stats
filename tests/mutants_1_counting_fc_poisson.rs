@@ -1,4 +1,4 @@
-//! Boundary tests for counting, fc_poisson, poisson, normal, lee and cls.
+//! Boundary tests for `counting`, `fc_poisson`, `poisson`, `normal`, `lee` and `cls`.
 //! Each test checks an observable result at a limit; reference values come from relations
 //! between public functions or from exact mathematics.
 
@@ -29,12 +29,15 @@ fn discovery_p_value_count_limits() {
     assert!(is_invalid(&discovery_p_value(0, 1.0_f64), "n"));
     assert!(discovery_p_value(1, 0.5_f64).is_ok());
     assert!(!is_invalid(&discovery_p_value(MAX_COUNT, 1.0e6_f64), "n"));
-    assert!(is_invalid(&discovery_p_value(MAX_COUNT + 1, 1.0e6_f64), "n"));
+    assert!(is_invalid(
+        &discovery_p_value(MAX_COUNT + 1, 1.0e6_f64),
+        "n"
+    ));
 }
 
 #[test]
 fn discovery_count_past_limit_is_no_value() {
-    let r = discovery_count(MAX_MEAN as f64, 3.0_f64);
+    let r = discovery_count(f64::from(MAX_MEAN), 3.0_f64);
     assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");
     assert_eq!(discovery_count(1.0_f64, 5.0), Ok(10));
 }
@@ -53,7 +56,7 @@ fn fc_acceptance_stops_when_the_sum_equals_cl() {
 
 #[test]
 fn fc_acceptance_checks_the_sum_of_mu_and_b() {
-    let r = fc_acceptance(MAX_MEAN as f64, 1.0_f64, 0.9);
+    let r = fc_acceptance(f64::from(MAX_MEAN), 1.0_f64, 0.9);
     assert!(is_invalid(&r, "mu"), "{r:?}");
     let r = fc_acceptance(5.0e6_f64, 5.0e6 + 1.0, 0.9);
     assert!(is_invalid(&r, "mu"), "{r:?}");
@@ -62,7 +65,7 @@ fn fc_acceptance_checks_the_sum_of_mu_and_b() {
 #[test]
 fn fc_interval_ratio_at_the_limit_is_allowed() {
     // mu_max / step = 1e6 exactly: the step check passes; the sum check fails at k = 1.
-    let r = fc_interval(0, MAX_MEAN as f64, 0.9_f64, 1.0, 1.0e6);
+    let r = fc_interval(0, f64::from(MAX_MEAN),0.9_f64, 1.0, 1.0e6);
     assert!(is_invalid(&r, "mu"), "{r:?}");
     let r = fc_interval(0, 0.0_f64, 0.9_f64, 1.0, 1.0e6 + 1.0);
     assert!(is_invalid(&r, "step"), "{r:?}");
@@ -97,11 +100,11 @@ fn trials_factor_subnormal_local_tail_is_no_value() {
 
 #[test]
 fn cls_expected_limits_median_count_at_an_exact_quantile() {
-    let b = std::f64::consts::LN_2;
-    // exp(-ln 2) is the 0.5 quantile exactly when this holds.
-    if poisson_cdf(0, b).unwrap() == 0.5 {
+    let b = core::f64::consts::LN_2;
+    // exp(-ln 2) is the 0.5 quantile exactly when these bits are equal.
+    if poisson_cdf(0, b).unwrap().to_bits() == 0.5_f64.to_bits() {
         let l = cls_expected_limits(b, 0.9).unwrap();
         // the median count is 0, so the limit solves exp(-s) = 0.1 (n = 0): s = ln 10.
-        assert!((l[2] - std::f64::consts::LN_10).abs() < 1e-12, "{l:?}");
+        assert!((l[2] - core::f64::consts::LN_10).abs() < 1e-12, "{l:?}");
     }
 }
