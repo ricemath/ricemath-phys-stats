@@ -114,8 +114,9 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         .zip(1_i32..)
         .find(|(names, _)| kind == RM_PHYSSTATS_INVALID_INPUT && names.contains(&field))
         .map_or(0, |(_, p)| p);
+    let code = kind + 256 * position;
     Fault {
-        code: kind + 256 * position,
+        code,
         field,
         reason,
     }
@@ -272,6 +273,8 @@ mod tests {
                 assert_eq!(invoke(s, b, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(detail, RmPhysstatsErrorDetail::zero());
+                assert_eq!(invoke(s, b, &raw mut out, core::ptr::null_mut()), 0);
+                assert_eq!(out.to_bits(), expected.to_bits());
                 let huge = <$ty>::MAX;
                 let tiny = <$ty>::MIN_POSITIVE;
                 for (s, b, code, field, reason) in [
@@ -345,6 +348,10 @@ mod tests {
         .detail();
         check_text(detail.field, c"abcdefghijklmnopqrstuvwxyzabcd");
         check_text(detail.reason, c"é");
+        assert_eq!(detail.set, 0);
+        assert_eq!([detail.expected, detail.found, detail.index], [0; 3]);
+        assert_eq!(detail.expected_value.to_bits(), 0);
+        assert_eq!(detail.found_value.to_bits(), 0);
     }
     #[cfg(feature = "std")]
     #[test]
