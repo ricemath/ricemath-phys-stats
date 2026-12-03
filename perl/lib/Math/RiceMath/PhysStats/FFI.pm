@@ -16,7 +16,7 @@ our @EXPORT_OK = qw(ffi library_path check);
 
 # This package is also the record class of the C error detail.
 record_layout_1(
-    int32         => 'code',
+    sint32        => 'code',
     uint32        => 'set',
     uint64        => 'expected',
     uint64        => 'found',
