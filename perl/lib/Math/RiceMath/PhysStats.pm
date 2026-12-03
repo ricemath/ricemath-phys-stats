@@ -80,17 +80,10 @@ __END__
 
 Math::RiceMath::PhysStats - Counting statistics for physics through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::PhysStats qw(asimov_discovery_z p_value_from_q);
-    my $z      = asimov_discovery_z( 10, 4 );
-    my $result = p_value_from_q(9);    # { p => ..., z => ... }
-
 =head1 DESCRIPTION
 
-This distribution calls the RiceMath physics statistics C library with
-FFI::Platypus. Each function has a twin with the suffix C<_f32> in single
-precision. A function returns a number; C<p_value_from_q> and
+Calls the RiceMath C library with FFI::Platypus. Each function has an C<_f32>
+twin in single precision. A function returns a number; C<p_value_from_q> and
 C<p_value_q_tilde> return a hash reference with the keys C<p> and C<z>.
 Nothing is exported by default.
 
@@ -130,11 +123,9 @@ Nothing is exported by default.
 
 =head1 ERRORS
 
-A refused call throws a subclass of L<Math::RiceMath::PhysStats::Error>
-(C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>) with
-the fields C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position>
-and the number fields of the C detail. A wrong argument count dies with a
-message. A missing library throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>.
+A refused call throws a subclass of L<Math::RiceMath::PhysStats::Error> with
+the fields of the C detail. A wrong argument count dies with a message. A
+missing library throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>.
 
 =head1 LICENSE
 

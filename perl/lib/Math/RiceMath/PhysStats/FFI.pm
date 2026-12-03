@@ -28,19 +28,8 @@ record_layout_1(
 );
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
-my %CLASS = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NullPointer',
-    4 => 'Panic',
-);
-my %NUMBER = (
-    1  => 'expected',
-    2  => 'found',
-    4  => 'index',
-    8  => 'expected_value',
-    16 => 'found_value',
-);
+my %CLASS  = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
+my %NUMBER = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value', 16 => 'found_value' );
 my $FFI;
 
 sub library_path {
