@@ -12,7 +12,7 @@ use Math::RiceMath::PhysStats::FFI qw(ffi check);
 our $VERSION = '0.1.0';
 
 # One line for each public function: name, then the names of its arguments.
-# A name that starts with n_ is a count (uint32); any other is a real number.
+# The counts n_on and n_off are uint32; any other argument is a real number.
 my @TABLE = (
     [qw(asimov_discovery_z s b)],
     [qw(asimov_discovery_z_unc s b sigma_b)],
