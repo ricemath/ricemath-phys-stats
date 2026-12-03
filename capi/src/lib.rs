@@ -1,9 +1,7 @@
 //! Stateless C bindings for physics counting statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_phys_stats::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_PHYSSTATS_OK: i32 = 0;
 /// A core `Error::InvalidInput`.
@@ -34,7 +31,6 @@ pub const RM_PHYSSTATS_DETAIL_INDEX: u32 = 4;
 pub const RM_PHYSSTATS_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found floating value is present.
 pub const RM_PHYSSTATS_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned details; unset number fields and unused text bytes are zero.
 #[repr(C)]
 #[derive(Debug, PartialEq)]
@@ -73,7 +69,6 @@ impl RmPhysstatsErrorDetail {
         }
     }
 }
-
 /// A stateless description of a failed call.
 #[derive(Debug)]
 pub struct Fault {
@@ -101,7 +96,6 @@ fn text<const N: usize>(out: &mut [c_char; N], value: &str) {
         *slot = c_char::from_ne_bytes([byte]);
     }
 }
-
 /// Encode a core error with the first matching C parameter position.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
@@ -130,7 +124,6 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         reason,
     }
 }
-
 fn run<T>(
     nulls: &[(bool, &'static str)],
     params: &[&[&str]],
@@ -175,7 +168,6 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPhysstatsErrorDetail)
     }
     code
 }
-
 macro_rules! abi {
     (real, $t:ty) => { $t };
     (output, $t:ty) => { *mut $t };
@@ -223,7 +215,6 @@ macro_rules! export {
         }
     };
 }
-
 /// Extract the low-byte error kind from a return code.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -251,16 +242,13 @@ static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 pub extern "C" fn rm_physstats_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Median discovery significance in Gaussian standard deviations.", rm_physstats_asimov_discovery_z, rm_physstats_asimov_discovery_z_f32, (s: real, b: real, out: output), {
     ricemath_phys_stats::asimov_discovery_z(s, b).map(|value| (out, value))
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
-
     fn check_text<const N: usize>(actual: [c_char; N], expected: &CStr) {
         let bytes = actual.map(|ch| {
             let [byte] = ch.to_ne_bytes();
@@ -349,7 +337,6 @@ mod tests {
         rm_physstats_asimov_discovery_z_f32,
         "../../tests/fixtures/cases_f32.tsv"
     );
-
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmPhysstatsErrorDetail>(), 208);
