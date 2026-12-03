@@ -118,4 +118,18 @@ if have cc; then
   diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! have node; then
+  : # have prints the skip reason.
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm target/wasm/
+  node wasm/tests/check-types.mjs
+  cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs
+fi
+
 printf '\nGATE GREEN\n'
