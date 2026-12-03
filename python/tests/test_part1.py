@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_phys_stats as stats
 from ricemath_phys_stats import _native
 
@@ -27,16 +26,26 @@ def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
         if int(index) >= 16:
             continue
         values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in args.split(",")]
-        values = [int(v) if p.startswith("n_o") else v for p, v in
-                  zip(_native.FUNCTIONS[int(index)][1].split(), values, strict=True)]
-        rows.append((name + ("_f32" if precision == "f32" else ""), values,
-                     bits.split(","), int(code), field))
+        values = [
+            int(v) if p.startswith("n_o") else v
+            for p, v in zip(_native.FUNCTIONS[int(index)][1].split(), values, strict=True)
+        ]
+        rows.append(
+            (
+                name + ("_f32" if precision == "f32" else ""),
+                values,
+                bits.split(","),
+                int(code),
+                field,
+            )
+        )
     return rows
 
 
 @pytest.mark.parametrize(("name", "args", "bits", "code", "field"), cases())
-def test_rust_bits(name: str, args: list[float | int], bits: list[str],
-                   code: int, field: str) -> None:
+def test_rust_bits(
+    name: str, args: list[float | int], bits: list[str], code: int, field: str
+) -> None:
     """Given Rust inputs, when Python calls C, then values and errors agree."""
     if code:
         with pytest.raises(stats.PhysStatsError) as caught:
@@ -65,16 +74,24 @@ def test_stubs_and_version() -> None:
             assert list(inspect.signature(getattr(stats, name)).parameters) == [
                 arg.arg for arg in declarations[name].args.args
             ]
-    version = next(line for line in (ROOT / "Cargo.toml").read_text().splitlines()
-                   if line.startswith("version = ")).split('"')[1]
+    version = next(
+        line
+        for line in (ROOT / "Cargo.toml").read_text().splitlines()
+        if line.startswith("version = ")
+    ).split('"')[1]
     assert stats.__version__ == version
 
 
 def test_missing_library() -> None:
     """Given an explicit absent library, then import reports both lookup places."""
     env = dict(os.environ, RICEMATH_PHYS_STATS_LIB=str(ROOT / "target/absent-library"))
-    result = subprocess.run([sys.executable, "-c", "import ricemath_phys_stats"],
-                            env=env, capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_phys_stats"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
     assert "absent-library" in result.stderr
