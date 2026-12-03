@@ -51,9 +51,9 @@ def factory(
     return invoke
 
 
-def result_type(name: str, width: int) -> object:
+def result_type(width: int) -> object:
     """Return the Python result annotation for a table row."""
-    if name.startswith("p_value_") or width == 2:  # noqa-free: plain comparison
+    if width == 2:
         return tuple[float, float]
     if width == 1:
         return float
@@ -61,7 +61,7 @@ def result_type(name: str, width: int) -> object:
 
 
 WRAPPERS = {
-    name + suffix: factory(name + suffix, params, result_type(name, width))
+    name + suffix: factory(name + suffix, params, result_type(width))
     for name, params, width in FUNCTIONS
     for suffix in ("", "_f32")
 }
