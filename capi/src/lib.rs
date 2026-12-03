@@ -161,13 +161,31 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmPhysstatsErrorDetail)
     }
     code
 }
+/// C argument mappings: `f64` is `double`; generic `T` also has an `_f32`
+/// twin using `float`. Integers retain their widths: `u64`/`uint64_t`,
+/// `i64`/`int64_t`, `usize`/`size_t`, and `u32`/`uint32_t`.
+/// Booleans use `int32_t` (0 or 1). Slices use a pointer and `size_t` length;
+/// an empty slice still requires a non-null pointer. Fixed arrays use a pointer
+/// to the whole array; `[T; 2]` outputs are `double (*out)[2]` or `float (*out)[2]`,
+/// ordered `[p, z]`. Result structs use `#[repr(C)]` mirrors with `From` conversions.
+/// Optional results use a value and `int32_t` flag. Vectors use a caller buffer,
+/// capacity and written count. Callbacks use a C function pointer and `void *ctx`.
+/// Enums without data use `int32_t` codes. Outputs precede the optional `detail`.
 macro_rules! abi {
     (real, $t:ty) => { $t };
     (output, $t:ty) => { *mut $t };
+    (count, $t:ty) => { u32 };
+    (pair_output, $t:ty) => { *mut [$t; 2] };
 }
 macro_rules! null {
     ($p:ident, real) => {
         false
+    };
+    ($p:ident, count) => {
+        false
+    };
+    ($p:ident, pair_output) => {
+        $p.is_null()
     };
     ($p:ident, output) => {
         $p.is_null()
@@ -234,6 +252,51 @@ pub extern "C" fn rm_physstats_version() -> *const c_char {
 export!("Median discovery significance in Gaussian standard deviations.", rm_physstats_asimov_discovery_z, rm_physstats_asimov_discovery_z_f32, (s: real, b: real, out: output), {
     ricemath_phys_stats::asimov_discovery_z(s, b).map(|value| (out, value))
 });
+export!("Median discovery significance with background uncertainty.", rm_physstats_asimov_discovery_z_unc, rm_physstats_asimov_discovery_z_unc_f32, (s: real, b: real, sigma_b: real, out: output), {
+    ricemath_phys_stats::asimov_discovery_z_unc(s, b, sigma_b).map(|value| (out, value))
+});
+export!("Median exclusion significance.", rm_physstats_asimov_exclusion_z, rm_physstats_asimov_exclusion_z_f32, (s: real, b: real, out: output), {
+    ricemath_phys_stats::asimov_exclusion_z(s, b).map(|value| (out, value))
+});
+export!("Standard normal upper tail.", rm_physstats_normal_sf, rm_physstats_normal_sf_f32, (z: real, out: output), {
+    ricemath_phys_stats::normal_sf(z).map(|value| (out, value))
+});
+export!("Standard normal distribution function.", rm_physstats_normal_cdf, rm_physstats_normal_cdf_f32, (z: real, out: output), {
+    ricemath_phys_stats::normal_cdf(z).map(|value| (out, value))
+});
+export!("One-sided Gaussian significance of a p-value.", rm_physstats_z_from_p, rm_physstats_z_from_p_f32, (p: real, out: output), {
+    ricemath_phys_stats::z_from_p(p).map(|value| (out, value))
+});
+export!("Half-chi-square p-value and significance; out points to [p, z].", rm_physstats_p_value_from_q, rm_physstats_p_value_from_q_f32, (q: real, out: pair_output), {
+    ricemath_phys_stats::p_value_from_q(q).map(|value| (out, value))
+});
+export!("Boundary-adjusted p-value and significance; out points to [p, z].", rm_physstats_p_value_q_tilde, rm_physstats_p_value_q_tilde_f32, (q: real, mu_over_sigma: real, out: pair_output), {
+    ricemath_phys_stats::p_value_q_tilde(q, mu_over_sigma).map(|value| (out, value))
+});
+export!("Asymptotic CLs ratio.", rm_physstats_cls_from_q, rm_physstats_cls_from_q_f32, (q: real, q_asimov: real, out: output), {
+    ricemath_phys_stats::cls_from_q(q, q_asimov).map(|value| (out, value))
+});
+export!("Expected asymptotic CLs upper limit.", rm_physstats_expected_cls_limit, rm_physstats_expected_cls_limit_f32, (sigma: real, cl: real, n_sigma: real, out: output), {
+    ricemath_phys_stats::expected_cls_limit(sigma, cl, n_sigma).map(|value| (out, value))
+});
+export!("Gross-Vitells global p-value bound.", rm_physstats_gross_vitells_p_global, rm_physstats_gross_vitells_p_global_f32, (q: real, n_ref: real, q_ref: real, out: output), {
+    ricemath_phys_stats::gross_vitells_p_global(q, n_ref, q_ref).map(|value| (out, value))
+});
+export!("Gross-Vitells trials factor.", rm_physstats_trials_factor, rm_physstats_trials_factor_f32, (q: real, n_ref: real, q_ref: real, out: output), {
+    ricemath_phys_stats::trials_factor(q, n_ref, q_ref).map(|value| (out, value))
+});
+export!("Sidak global p-value.", rm_physstats_sidak_p_global, rm_physstats_sidak_p_global_f32, (p_local: real, trials: real, out: output), {
+    ricemath_phys_stats::sidak_p_global(p_local, trials).map(|value| (out, value))
+});
+export!("Signed Li-Ma on/off significance.", rm_physstats_li_ma_z, rm_physstats_li_ma_z_f32, (n_on: count, n_off: count, alpha: real, out: output), {
+    ricemath_phys_stats::li_ma_z(n_on, n_off, alpha).map(|value| (out, value))
+});
+export!("Profiled background of the on/off model.", rm_physstats_onoff_profile_b, rm_physstats_onoff_profile_b_f32, (n_on: count, n_off: count, tau: real, s: real, out: output), {
+    ricemath_phys_stats::onoff_profile_b(n_on, n_off, tau, s).map(|value| (out, value))
+});
+export!("On/off profile likelihood-ratio statistic.", rm_physstats_onoff_q, rm_physstats_onoff_q_f32, (n_on: count, n_off: count, tau: real, s: real, out: output), {
+    ricemath_phys_stats::onoff_q(n_on, n_off, tau, s).map(|value| (out, value))
+});
 #[cfg(test)]
 mod tests {
     use super::{
@@ -247,6 +310,106 @@ mod tests {
         let padding = bytes.iter().skip(expected.to_bytes().len());
         assert!(padding.copied().all(|byte| byte == 0));
     }
+    macro_rules! output_value {
+        (real, $value:expr) => {
+            $value
+        };
+        (pair, $value:expr) => {
+            [$value; 2]
+        };
+    }
+    macro_rules! output_bits {
+        (real, $value:expr) => {
+            $value.to_bits()
+        };
+        (pair, $value:expr) => {
+            $value.map(|value| value.to_bits())
+        };
+    }
+    macro_rules! row_test {
+        ($test:ident, $ty:ty, $suffix:literal, $core:ident, $export:ident,
+         $shape:ident, ($($arg:ident: $arg_ty:ty),+),
+         ($($bad:expr),+), $code:expr, $field:literal, $reason:literal) => {
+            #[test]
+            fn $test() {
+                let invoke = |$($arg,)+ out, detail| {
+                    // SAFETY: Tests pass live, separate storage or null pointers checked by the export.
+                    unsafe { $export($($arg,)+ out, detail) }
+                };
+                let mut detail = fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
+                let sentinel: $ty = -17.0;
+                let mut out = output_value!($shape, sentinel);
+                let rows = include_str!(concat!("../../tests/fixtures/cases", $suffix, ".tsv"));
+                let mut valid = 0;
+                for row in rows.lines().filter(|line| {
+                    let mut fields = line.split('\t');
+                    fields.next() == Some(stringify!($core)) && fields.nth(3) == Some("-")
+                }) {
+                    let mut args = row.split('\t').nth(2).unwrap().split(',');
+                    $(let $arg: $arg_ty = args.next().unwrap().trim().parse().unwrap();)+
+                    let expected = ricemath_phys_stats::$core($($arg),+).unwrap();
+                    assert_eq!(invoke($($arg,)+ &raw mut out, &raw mut detail), 0);
+                    assert_eq!(output_bits!($shape, out), output_bits!($shape, expected));
+                    assert_eq!(detail, RmPhysstatsErrorDetail::zero());
+                    assert_eq!(invoke($($arg,)+ &raw mut out, core::ptr::null_mut()), 0);
+                    assert_eq!(output_bits!($shape, out), output_bits!($shape, expected));
+                    valid += 1;
+                }
+                assert!(valid > 0);
+                out = output_value!($shape, sentinel);
+                assert_eq!(invoke($($bad,)+ &raw mut out, &raw mut detail), $code);
+                let mut expected = RmPhysstatsErrorDetail::zero();
+                expected.code = $code;
+                text(&mut expected.field, $field);
+                text(&mut expected.reason, $reason);
+                assert_eq!(detail, expected);
+                assert_eq!(output_bits!($shape, out), output_bits!($shape, output_value!($shape, sentinel)));
+                assert_eq!(invoke($($bad,)+ &raw mut out, core::ptr::null_mut()), $code);
+                assert_eq!(output_bits!($shape, out), output_bits!($shape, output_value!($shape, sentinel)));
+                let position = i32::try_from([$(stringify!($arg)),+].len() + 1).unwrap();
+                let null_code = RM_PHYSSTATS_NULL_POINTER + 256 * position;
+                assert_eq!(invoke($($bad,)+ core::ptr::null_mut(), &raw mut detail), null_code);
+                expected.code = null_code;
+                expected.field = [0; 32];
+                text(&mut expected.field, "out");
+                // Reset the text arrays before writing a shorter explanation.
+                expected.reason = [0; 128];
+                text(&mut expected.reason, "the pointer is null");
+                assert_eq!(detail, expected);
+                assert_eq!(invoke($($bad,)+ core::ptr::null_mut(), core::ptr::null_mut()), null_code);
+            }
+        };
+    }
+    row_test!(asimov_discovery_z_unc_f64, f64, "", asimov_discovery_z_unc, rm_physstats_asimov_discovery_z_unc, real, (s: f64, b: f64, sigma_b: f64), (1.0,1.0,-1.0), 769, "sigma_b", "must be at least 0");
+    row_test!(asimov_exclusion_z_f64, f64, "", asimov_exclusion_z, rm_physstats_asimov_exclusion_z, real, (s: f64, b: f64), (1.0,0.0), 513, "b", "must be above 0");
+    row_test!(normal_sf_f64, f64, "", normal_sf, rm_physstats_normal_sf, real, (z: f64), (<f64>::NAN), 257, "z", "must not be NaN");
+    row_test!(normal_cdf_f64, f64, "", normal_cdf, rm_physstats_normal_cdf, real, (z: f64), (<f64>::NAN), 257, "z", "must not be NaN");
+    row_test!(z_from_p_f64, f64, "", z_from_p, rm_physstats_z_from_p, real, (p: f64), (0.0), 257, "p", "must be above 0");
+    row_test!(p_value_from_q_f64, f64, "", p_value_from_q, rm_physstats_p_value_from_q, pair, (q: f64), (-1.0), 257, "q", "must be at least 0");
+    row_test!(p_value_q_tilde_f64, f64, "", p_value_q_tilde, rm_physstats_p_value_q_tilde, pair, (q: f64, mu_over_sigma: f64), (1.0,0.0), 513, "mu_over_sigma", "must be above 0");
+    row_test!(cls_from_q_f64, f64, "", cls_from_q, rm_physstats_cls_from_q, real, (q: f64, q_asimov: f64), (1.0,-1.0), 513, "q_asimov", "must be at least 0");
+    row_test!(expected_cls_limit_f64, f64, "", expected_cls_limit, rm_physstats_expected_cls_limit, real, (sigma: f64, cl: f64, n_sigma: f64), (0.0,0.95,0.0), 257, "sigma", "must be above 0");
+    row_test!(gross_vitells_p_global_f64, f64, "", gross_vitells_p_global, rm_physstats_gross_vitells_p_global, real, (q: f64, n_ref: f64, q_ref: f64), (1.0,-1.0,1.0), 513, "n_ref", "must be at least 0");
+    row_test!(trials_factor_f64, f64, "", trials_factor, rm_physstats_trials_factor, real, (q: f64, n_ref: f64, q_ref: f64), (1.0,1.0,-1.0), 769, "q_ref", "must be at least 0");
+    row_test!(sidak_p_global_f64, f64, "", sidak_p_global, rm_physstats_sidak_p_global, real, (p_local: f64, trials: f64), (-1.0,1.0), 257, "p_local", "must be finite and in [0, 1]");
+    row_test!(li_ma_z_f64, f64, "", li_ma_z, rm_physstats_li_ma_z, real, (n_on: u32, n_off: u32, alpha: f64), (1_000_001,1,1.0), 257, "n_on", "must be at most 1e6");
+    row_test!(onoff_profile_b_f64, f64, "", onoff_profile_b, rm_physstats_onoff_profile_b, real, (n_on: u32, n_off: u32, tau: f64, s: f64), (1,1_000_001,1.0,1.0), 513, "n_off", "must be at most 1e6");
+    row_test!(onoff_q_f64, f64, "", onoff_q, rm_physstats_onoff_q, real, (n_on: u32, n_off: u32, tau: f64, s: f64), (1,1,0.0,1.0), 769, "tau", "must be above 0");
+    row_test!(asimov_discovery_z_unc_f32, f32, "_f32", asimov_discovery_z_unc, rm_physstats_asimov_discovery_z_unc_f32, real, (s: f32, b: f32, sigma_b: f32), (1.0,1.0,-1.0), 769, "sigma_b", "must be at least 0");
+    row_test!(asimov_exclusion_z_f32, f32, "_f32", asimov_exclusion_z, rm_physstats_asimov_exclusion_z_f32, real, (s: f32, b: f32), (1.0,0.0), 513, "b", "must be above 0");
+    row_test!(normal_sf_f32, f32, "_f32", normal_sf, rm_physstats_normal_sf_f32, real, (z: f32), (<f32>::NAN), 257, "z", "must not be NaN");
+    row_test!(normal_cdf_f32, f32, "_f32", normal_cdf, rm_physstats_normal_cdf_f32, real, (z: f32), (<f32>::NAN), 257, "z", "must not be NaN");
+    row_test!(z_from_p_f32, f32, "_f32", z_from_p, rm_physstats_z_from_p_f32, real, (p: f32), (0.0), 257, "p", "must be above 0");
+    row_test!(p_value_from_q_f32, f32, "_f32", p_value_from_q, rm_physstats_p_value_from_q_f32, pair, (q: f32), (-1.0), 257, "q", "must be at least 0");
+    row_test!(p_value_q_tilde_f32, f32, "_f32", p_value_q_tilde, rm_physstats_p_value_q_tilde_f32, pair, (q: f32, mu_over_sigma: f32), (1.0,0.0), 513, "mu_over_sigma", "must be above 0");
+    row_test!(cls_from_q_f32, f32, "_f32", cls_from_q, rm_physstats_cls_from_q_f32, real, (q: f32, q_asimov: f32), (1.0,-1.0), 513, "q_asimov", "must be at least 0");
+    row_test!(expected_cls_limit_f32, f32, "_f32", expected_cls_limit, rm_physstats_expected_cls_limit_f32, real, (sigma: f32, cl: f32, n_sigma: f32), (0.0,0.95,0.0), 257, "sigma", "must be above 0");
+    row_test!(gross_vitells_p_global_f32, f32, "_f32", gross_vitells_p_global, rm_physstats_gross_vitells_p_global_f32, real, (q: f32, n_ref: f32, q_ref: f32), (1.0,-1.0,1.0), 513, "n_ref", "must be at least 0");
+    row_test!(trials_factor_f32, f32, "_f32", trials_factor, rm_physstats_trials_factor_f32, real, (q: f32, n_ref: f32, q_ref: f32), (1.0,1.0,-1.0), 769, "q_ref", "must be at least 0");
+    row_test!(sidak_p_global_f32, f32, "_f32", sidak_p_global, rm_physstats_sidak_p_global_f32, real, (p_local: f32, trials: f32), (-1.0,1.0), 257, "p_local", "must be finite and in [0, 1]");
+    row_test!(li_ma_z_f32, f32, "_f32", li_ma_z, rm_physstats_li_ma_z_f32, real, (n_on: u32, n_off: u32, alpha: f32), (1_000_001,1,1.0), 257, "n_on", "must be at most 1e6");
+    row_test!(onoff_profile_b_f32, f32, "_f32", onoff_profile_b, rm_physstats_onoff_profile_b_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1_000_001,1.0,1.0), 513, "n_off", "must be at most 1e6");
+    row_test!(onoff_q_f32, f32, "_f32", onoff_q, rm_physstats_onoff_q_f32, real, (n_on: u32, n_off: u32, tau: f32, s: f32), (1,1,0.0,1.0), 769, "tau", "must be above 0");
     macro_rules! boundary_test {
         ($test:ident, $ty:ty, $export:ident, $suffix:literal) => {
             #[test]
