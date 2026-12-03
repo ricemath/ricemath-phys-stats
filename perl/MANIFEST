@@ -3,4 +3,7 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/PhysStats.pm
+lib/Math/RiceMath/PhysStats/Error.pm
+lib/Math/RiceMath/PhysStats/FFI.pm
 t/00-dist.t
+t/02-part2.t
