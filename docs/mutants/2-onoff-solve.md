@@ -49,3 +49,7 @@ the bound on every call, so either timeout mutation fails promptly when this
 test runs alone. Other existing tests can still enter the mutated loop, so a
 whole-suite mutation run can still report TIMEOUT. These two checks are separate
 from the five original MISSED mutants counted above.
+
+An isolated cargo-mutants 27.1.0 run selecting `src/solve.rs:45:17` and
+`--lib solve::tests::no_upper_end_has_bounded_evaluations` tested both timeout
+mutations: **2 caught**, with a passing unmutated baseline.
