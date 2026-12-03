@@ -19,7 +19,7 @@ my @NAMES = qw(
     gross_vitells_p_global trials_factor sidak_p_global
     li_ma_z onoff_profile_b onoff_q
 );
-my @MODULE = ( ('asimov') x 3, ('normal') x 3, ('asymptotic') x 4, ('lee') x 3, ('onoff') x 3 );
+my @MODULE     = ( ('asimov') x 3, ('normal') x 3, ('asymptotic') x 4, ('lee') x 3, ('onoff') x 3 );
 my %KIND_CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue' );
 my $ERROR      = 'Math::RiceMath::PhysStats::Error';
 
@@ -34,7 +34,7 @@ sub read_rows {
     my @lines = <$fh>;
     close $fh;
     my @rows;
-    for my $line ( grep { /\AR\t/xms } @lines ) {
+    for my $line ( grep {/\AR\t/xms} @lines ) {
         chomp $line;
         my ( undef, $kind, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
         next if $id >= @NAMES;
@@ -42,7 +42,8 @@ sub read_rows {
         my $ints = $NAMES[$id] =~ /\A (?: li_ma_z | onoff_ ) /xms ? 2 : 0;
         $args[$_] = int $args[$_] for 0 .. $ints - 1;
         my @values = $bits eq q{-} ? () : map { decode($_) } split /,/xms, $bits;
-        push @rows, {
+        push @rows,
+            {
             name   => $NAMES[$id] . ( $kind eq 'f32' ? '_f32' : q{} ),
             id     => $id,
             kind   => $kind,
@@ -51,7 +52,7 @@ sub read_rows {
             values => \@values,
             status => $status,
             field  => $field eq q{-} ? q{} : $field,
-        };
+            };
     }
     return @rows;
 }
@@ -71,10 +72,10 @@ sub hex_of {
 open my $pod_fh, '<', "$Bin/../lib/Math/RiceMath/PhysStats.pm";
 my @pod_lines = <$pod_fh>;
 close $pod_fh;
-my %heading = map { $_ => 1 } map { /\w+/xmsg } grep { /\A=head2\s/xms } @pod_lines;
+my %heading = map { $_ => 1 } map {/\w+/xmsg} grep {/\A=head2\s/xms} @pod_lines;
 is( scalar @Math::RiceMath::PhysStats::EXPORT_OK, 2 * @NAMES, 'two names for each function' );
-ok( $heading{ s/_f32\z//xmsr }, "POD for $_" ) for @Math::RiceMath::PhysStats::EXPORT_OK;
-ok( scalar grep( { /\A=head1\sERRORS/xms } @pod_lines ), 'POD has ERRORS' );
+ok( $heading{s/_f32\z//xmsr}, "POD for $_" ) for @Math::RiceMath::PhysStats::EXPORT_OK;
+ok( scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
 
 # Given an absent library, when its path is asked, then the error names both places.
 {
@@ -96,7 +97,9 @@ else {
     for my $row ( grep { $_->{status} == 0 } @rows ) {
         next if $seen{ $row->{name} }++ >= 2;
         is( hex_of( $row->{kind}, @{ call_row($row) } ),
-            hex_of( $row->{kind}, @{ $row->{values} } ), "$row->{name} $row->{label} gives the Rust bits" );
+            hex_of( $row->{kind}, @{ $row->{values} } ),
+            "$row->{name} $row->{label} gives the Rust bits"
+        );
     }
     is( scalar keys %seen, 2 * @NAMES, 'every function and its f32 twin was tested' );
 
@@ -107,9 +110,9 @@ else {
         my $class = "${ERROR}::" . $KIND_CLASS{ $row->{status} & 255 };
         my $slot  = $row->{status} >> 8;
         ok( ref $error && $error->isa($class), "$row->{name} throws $class" );
-        is( $error->status, $row->{status}, 'status of the detail' );
-        is( $error->kind, $row->{status} & 255, 'kind of the detail' );
-        is( $error->field, $row->{field}, 'field of the detail' );
+        is( $error->status,   $row->{status},            'status of the detail' );
+        is( $error->kind,     $row->{status} & 255,      'kind of the detail' );
+        is( $error->field,    $row->{field},             'field of the detail' );
         is( $error->position, $slot ? $slot - 1 : undef, 'position of the detail' );
         ok( length $error->kind_name && length $error->reason, 'names and reason are set' );
         is( "$error", $error->message, 'the object stringifies to its message' );

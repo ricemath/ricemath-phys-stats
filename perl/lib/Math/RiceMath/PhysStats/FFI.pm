@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 
-use Exporter qw(import);
+use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -28,21 +28,23 @@ record_layout_1(
 );
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
-my %CLASS  = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
-my %NUMBER = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value', 16 => 'found_value' );
+my %CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
+my %NUMBER
+    = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value', 16 => 'found_value' );
 my $FFI;
 
 sub library_path {
-    my $root    = File::Spec->catdir( dirname(__FILE__), ('..') x 5 );
-    my $suffix  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_phys_stats_capi.$suffix" );
+    my $root   = File::Spec->catdir( dirname(__FILE__), ('..') x 5 );
+    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $default
+        = File::Spec->catfile( $root, 'target', 'release', "libricemath_phys_stats_capi.$suffix" );
     my $env  = $ENV{RICEMATH_PHYS_STATS_LIB};
     my $path = defined $env && length $env ? $env : $default;
     return $path if -f $path;
     my $given = defined $env ? $env : '(unset)';
-    return "${ERROR}::LibraryNotFound"->throw(
-        reason => "library not found: RICEMATH_PHYS_STATS_LIB=$given; default $default" );
+    return
+        "${ERROR}::LibraryNotFound"
+        ->throw( reason => "library not found: RICEMATH_PHYS_STATS_LIB=$given; default $default" );
 }
 
 sub ffi {
@@ -66,7 +68,7 @@ sub check {
         status    => $status,
         kind      => $kind,
         kind_name => $name,
-        field     => $detail->field =~ s/\0.*\z//xmsr,
+        field     => $detail->field  =~ s/\0.*\z//xmsr,
         reason    => $detail->reason =~ s/\0.*\z//xmsr,
         position  => $slot ? $slot - 1 : undef,
         %extra,
