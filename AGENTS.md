@@ -122,9 +122,8 @@ or the lint tables.
 ## C library error details
 The last argument is caller-owned error detail storage; null is allowed.
 The fixed kind, kind-name and version functions take no detail argument.
-`Fault` describes an error without stored state; `finish` writes its details.
+`Fault` describes an error without stored state or allocation; `finish` writes its details.
 Write successful outputs first, then the whole detail struct once, then return the code.
 On failure, leave outputs unchanged; on success, zero every detail field.
 Fill only number fields carried by the core error and set their corresponding bits.
 Text names the core field (or null pointer argument); truncate UTF-8 at character boundaries.
-No thread-local error, stored error state, or allocation is used.

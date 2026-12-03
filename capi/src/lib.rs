@@ -270,10 +270,11 @@ mod tests {
                 };
                 let row = include_str!($fixtures)
                     .lines()
-                    .find(|line| {
+                    .filter(|line| {
                         line.starts_with("asimov_discovery_z\t")
                             && line.split('\t').nth(4) == Some("-")
                     })
+                    .nth(1)
                     .unwrap();
                 let mut args = row.split('\t').nth(2).unwrap().split(',');
                 let s: $ty = args.next().unwrap().trim().parse().unwrap();
