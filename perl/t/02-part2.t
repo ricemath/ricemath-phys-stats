@@ -42,7 +42,7 @@ sub read_rows {
         my $ints = $NAMES[$id] =~ /\A (?: li_ma_z | onoff_ ) /xms ? 2 : 0;
         $args[$_] = int $args[$_] for 0 .. $ints - 1;
         my @values = $bits eq q{-} ? () : map { decode($_) } split /,/xms, $bits;
-        my %row    = (
+        push @rows, {
             name   => $NAMES[$id] . ( $kind eq 'f32' ? '_f32' : q{} ),
             id     => $id,
             kind   => $kind,
@@ -51,8 +51,7 @@ sub read_rows {
             values => \@values,
             status => $status,
             field  => $field eq q{-} ? q{} : $field,
-        );
-        push @rows, \%row;
+        };
     }
     return @rows;
 }
@@ -73,10 +72,8 @@ open my $pod_fh, '<', "$Bin/../lib/Math/RiceMath/PhysStats.pm";
 my @pod_lines = <$pod_fh>;
 close $pod_fh;
 my %heading = map { $_ => 1 } map { /\w+/xmsg } grep { /\A=head2\s/xms } @pod_lines;
-ok( scalar @Math::RiceMath::PhysStats::EXPORT_OK == 2 * @NAMES, 'two names for each function' );
-for my $name (@Math::RiceMath::PhysStats::EXPORT_OK) {
-    ok( $heading{$name}, "POD for $name" );
-}
+is( scalar @Math::RiceMath::PhysStats::EXPORT_OK, 2 * @NAMES, 'two names for each function' );
+ok( $heading{$_}, "POD for $_" ) for @Math::RiceMath::PhysStats::EXPORT_OK;
 ok( scalar grep( { /\A=head1\sERRORS/xms } @pod_lines ), 'POD has ERRORS' );
 
 # Given an absent library, when its path is asked, then the error names both places.
@@ -85,8 +82,7 @@ ok( scalar grep( { /\A=head1\sERRORS/xms } @pod_lines ), 'POD has ERRORS' );
     require Math::RiceMath::PhysStats::FFI;
     my $error = dies { Math::RiceMath::PhysStats::FFI::library_path() };
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );
-    like( "$error", qr/absent-library/xms, 'the message names the given path' );
-    like( "$error", qr/target.release/xms, 'the message names the default path' );
+    like( "$error", qr/absent-library.*target.release/xms, 'the message names both places' );
 }
 
 if ( !$ENV{RICEMATH_PHYS_STATS_RESULTS} ) {
@@ -99,11 +95,8 @@ else {
     # Given two valid inputs of each function, when it runs, then it gives the Rust bits.
     for my $row ( grep { $_->{status} == 0 } @rows ) {
         next if $seen{ $row->{name} }++ >= 2;
-        is(
-            hex_of( $row->{kind}, @{ call_row($row) } ),
-            hex_of( $row->{kind}, @{ $row->{values} } ),
-            "$row->{name} $row->{label} gives the Rust bits"
-        );
+        is( hex_of( $row->{kind}, @{ call_row($row) } ),
+            hex_of( $row->{kind}, @{ $row->{values} } ), "$row->{name} $row->{label} gives the Rust bits" );
     }
     is( scalar keys %seen, 2 * @NAMES, 'every function and its f32 twin was tested' );
 
