@@ -180,18 +180,18 @@ DISCRETE = {"discovery_count", "fc_acceptance", "fc_interval"}
 
 
 def rnd(v: float, typ: str) -> float:
-    """The value rounded to the type, as a Python float (inf when it overflows)."""
+    """Return the value rounded to the type, as a Python float (inf when it overflows)."""
     with np.errstate(over="ignore"):
         return TYPES[typ][2](v)
 
 
 def text(v: float) -> str:
-    """A float as text that round-trips."""
+    """Return a float as text that round-trips."""
     return repr(float(v))
 
 
 def call(ar: object, fn: str, args: list) -> list:
-    """The result vector of one function in one arithmetic."""
+    """Return the result vector of one function in one arithmetic."""
     f: Callable[..., Any] = getattr(fm, fn)
     with np.errstate(all="ignore"):
         out = f(ar, *args)
@@ -209,7 +209,7 @@ def guarded(fn: Callable[[], Any]) -> tuple[str | None, Any]:
 
 
 def pow2_at_least(v: float) -> float:
-    """The smallest power of two >= v, at least 16."""
+    """Return the smallest power of two >= v, at least 16."""
     k = 16.0
     while k < v:
         k *= 2.0
@@ -226,7 +226,8 @@ def asymptotic_models(g: Gen, fn: str, model_args: list, label: str) -> list:
         perturbed = dataclasses.replace(g.ar, erfc=erfc)
         perr, pmodel = guarded(lambda ar=perturbed: call(ar, fn, model_args))
         if perr is not None:
-            raise SystemExit(f"{g.typ} {fn} {label}: perturbed float model gives {perr}")
+            msg = f"{g.typ} {fn} {label}: perturbed float model gives {perr}"
+            raise SystemExit(msg)
         models.append(pmodel)
     return models
 
@@ -302,7 +303,7 @@ def typed_args(pattern: str, case: tuple, typ: str) -> tuple[list, list, str]:
 
 
 def label_of(fn: str, case: tuple) -> str:
-    """A readable unique label: the inputs joined by _."""
+    """Return a readable unique label: the inputs joined by _."""
     del fn
     return "_".join(str(v) for v in case).replace(" ", "")
 
@@ -359,7 +360,7 @@ def s_sigma(sigma: mpf) -> mpf:
 
 
 def s_lr(n: int, b: mpf) -> mpf:
-    """The likelihood-ratio significance in its log form."""
+    """Return the likelihood-ratio significance in its log form."""
     if n == 0:
         return -mp.sqrt(2 * b)
     q = 2 * (n * mp.log(n / b) - n + b)
@@ -368,7 +369,7 @@ def s_lr(n: int, b: mpf) -> mpf:
 
 
 def s_expected(sigma: mpf, cl: mpf, nn: mpf) -> mpf:
-    """The expected CLs limit by findroot of the asymptotic CLs at mu_hat = N sigma."""
+    """Return the expected CLs limit by findroot of the asymptotic CLs at mu_hat = N sigma."""
     alpha = 1 - cl
 
     def f(mu: mpf) -> mpf:
@@ -387,7 +388,7 @@ def s_sidak(p: mpf, t: mpf) -> mpf:
 
 
 def margin_ok(m: mpf, typ: str) -> bool:
-    """True when a decision margin is safe for the type."""
+    """Return True when a decision margin is safe for the type."""
     return m >= MARGIN[typ]
 
 
@@ -480,7 +481,7 @@ def x_route(g: Gen, fn: str, a: list, o: list) -> list | None:
 
 
 def counts_margin_ok(b: mpf, typ: str) -> bool:
-    """The quantile counts of cls_expected_limits are not near a tie."""
+    """Return True when the quantile counts of cls_expected_limits are not near a tie."""
     for zq in (-2, -1, 0, 1, 2):
         q = mpf(1) / 2 if zq == 0 else 1 - fm.s_normal_sf(mpf(zq))
         n = 0
