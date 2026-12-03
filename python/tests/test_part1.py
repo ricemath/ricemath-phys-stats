@@ -32,8 +32,8 @@ def cases() -> list[tuple[str, list[float | int], list[str], int, str]]:
             int(v) if p.startswith("n_o") else v
             for p, v in zip(_native.FUNCTIONS[int(index)][1].split(), values, strict=True)
         ]
-        public_name = name + ("_f32" if precision == "f32" else "")
-        rows.append((public_name, values, bits.split(","), int(code), field))
+        name += "_f32" if precision == "f32" else ""
+        rows.append((name, values, bits.split(","), int(code), field))
     return rows
 
 
@@ -82,8 +82,7 @@ def test_stubs_and_version() -> None:
         ]
     for name, args, result in _native.PROTOTYPES:
         native = getattr(_native.LIB, name)
-        assert native.argtypes == args
-        assert native.restype == result
+        assert (native.argtypes, native.restype) == (args, result)
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 

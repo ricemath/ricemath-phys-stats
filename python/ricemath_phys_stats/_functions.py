@@ -6,8 +6,7 @@ import inspect
 from collections.abc import Callable
 
 from ._errors import check
-from ._native import FUNCTIONS as ABI_FUNCTIONS
-from ._native import LIB, ErrorDetail
+from ._native import FUNCTIONS, LIB, ErrorDetail
 
 
 def factory(name: str, params: str) -> Callable[..., float | tuple[float, ...]]:
@@ -44,8 +43,8 @@ def factory(name: str, params: str) -> Callable[..., float | tuple[float, ...]]:
     return invoke
 
 
-FUNCTIONS = {
+WRAPPERS = {
     name + suffix: factory(name + suffix, params)
-    for name, params, _ in ABI_FUNCTIONS[:16]
+    for name, params, _ in FUNCTIONS[:16]
     for suffix in ("", "_f32")
 }

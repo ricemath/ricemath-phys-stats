@@ -7,9 +7,9 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PhysStatsError as PhysStatsError
 from ._errors import UnknownError as UnknownError
-from ._functions import FUNCTIONS
+from ._functions import WRAPPERS
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-globals().update(FUNCTIONS, __all__=list(FUNCTIONS))
+globals().update(WRAPPERS, __all__=list(WRAPPERS))
 __version__ = LIB.rm_physstats_version().decode()
