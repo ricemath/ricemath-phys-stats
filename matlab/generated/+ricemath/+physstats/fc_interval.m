@@ -2,8 +2,11 @@ function result = fc_interval(n, b, cl, step, mu_max)
 % Feldman-Cousins interval; out points to two values.
 % Usage: result = ricemath.physstats.fc_interval(n, b, cl, step, mu_max)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
-% Counts and means: events; z and sigma: Gaussian standard deviations.
-% Probabilities, ratios and confidence levels are dimensionless.
+% n: events.
+% b: events.
+% cl: dimensionless (Gaussian standard deviations for z and n_sigma).
+% step: events.
+% mu_max: events.
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
 % Errors: ricemath:physstats:<C kind name>, with C detail text.

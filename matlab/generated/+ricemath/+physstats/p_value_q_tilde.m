@@ -2,8 +2,8 @@ function result = p_value_q_tilde(q, mu_over_sigma)
 % Boundary-adjusted p-value and significance; out points to [p, z].
 % Usage: result = ricemath.physstats.p_value_q_tilde(q, mu_over_sigma)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
-% Counts and means: events; z and sigma: Gaussian standard deviations.
-% Probabilities, ratios and confidence levels are dimensionless.
+% q: dimensionless (Gaussian standard deviations for z and n_sigma).
+% mu_over_sigma: dimensionless (Gaussian standard deviations for z and n_sigma).
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
 % Errors: ricemath:physstats:<C kind name>, with C detail text.

@@ -2,8 +2,9 @@ function result = cls_values(n, s, b)
 % CLs values; out points to three values.
 % Usage: result = ricemath.physstats.cls_values(n, s, b)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
-% Counts and means: events; z and sigma: Gaussian standard deviations.
-% Probabilities, ratios and confidence levels are dimensionless.
+% n: events.
+% s: events.
+% b: events.
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
 % Errors: ricemath:physstats:<C kind name>, with C detail text.
