@@ -82,10 +82,18 @@ for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
     failsBeforeBuild({ missingComponent: component }, `required Rust component ${name} is missing`);
   });
 }
-test('unpinned workflow action fails', () => {
-  failsBeforeBuild({ workflow: 'steps:\n  - uses: actions/checkout@v4\n' },
-    'workflow action must be pinned by full commit hash');
-});
+for (const [name, action] of [
+  ['tag only', 'actions/checkout@v4'],
+  ['short hash', `actions/checkout@${'a'.repeat(39)} # v4`],
+  ['long hash', `actions/checkout@${'a'.repeat(41)} # v4`],
+  ['nonhex hash', `actions/checkout@${'z'.repeat(40)} # v4`],
+  ['missing tag comment', `actions/checkout@${'a'.repeat(40)}`],
+]) {
+  test(`unpinned workflow action fails: ${name}`, () => {
+    failsBeforeBuild({ workflow: `steps:\n  - uses: ${action}` },
+      'workflow action must be pinned by full commit hash');
+  });
+}
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
   ['pinned workflow action', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`],
