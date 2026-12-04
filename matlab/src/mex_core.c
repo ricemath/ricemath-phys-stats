@@ -39,7 +39,7 @@ static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]
         }
     }
 }
-static void write_value(mxArray *out, mwSize index, double value)
+static void write_value(mxArray *out, size_t index, double value)
 {
     if (mxIsSingle(out)) {
         float *data = mxGetData(out);
@@ -61,7 +61,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
         outputs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[2]),
             mxGetDimensions(prhs[2]), type, mxREAL);
     }
-    for (mwSize i = 0; i < mxGetNumberOfElements(prhs[2]); ++i) {
+    for (size_t i = 0; i < mxGetNumberOfElements(prhs[2]); ++i) {
         double args[5] = {0};
         double values[5] = {0};
         RmPhysstatsErrorDetail detail = {0};
@@ -83,7 +83,9 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
         for (int j = 0; j < binding->outputs; ++j) { write_value(outputs[j], i, values[j]); }
     }
     if (binding->outputs == 1) { return outputs[0]; }
-    mxArray *result = mxCreateStructMatrix(1, 1, binding->outputs, binding->fields);
+    const char *fields[5] = {NULL};
+    for (int j = 0; j < binding->outputs; ++j) { fields[j] = binding->fields[j]; }
+    mxArray *result = mxCreateStructMatrix(1, 1, binding->outputs, fields);
     for (int j = 0; j < binding->outputs; ++j) {
         mxSetFieldByNumber(result, 0, j, outputs[j]);
     }
