@@ -61,7 +61,8 @@ def generate() -> dict[str, str]:
                 "% Probabilities, ratios and confidence levels are dimensionless.",
                 "% Outputs: C output order; named fields for multiple values.",
                 "% A single input selects float32; count outputs remain uint32.",
-                "% Errors: ricemath:physstats:<C kind name>, with C detail text.", COPYRIGHT.rstrip(),
+                "% Errors: ricemath:physstats:<C kind name>, with C detail text.",
+                COPYRIGHT.rstrip(),
                 f"    result = ricemath_physstats_call('{name}', {inputs});", "end", ""]
         files[f"+ricemath/+physstats/{name}.m"] = "\n".join(docs)
     files["+ricemath/+physstats/version.m"] = (
@@ -94,8 +95,9 @@ def main() -> int:
         if args.check:
             if actual != expected or name in stale:
                 failed = True
-                print("".join(difflib.unified_diff(actual.splitlines(True),
-                      expected.splitlines(True), fromfile=str(path), tofile=f"generated/{name}")))
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                      expected.splitlines(keepends=True), fromfile=str(path),
+                      tofile=f"generated/{name}")))
                 print(f"Generated file differs: {name}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
