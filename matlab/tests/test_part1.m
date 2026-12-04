@@ -38,9 +38,7 @@ function check_native(rows, names, name, precision)
         if numel(cols) ~= 8 || ~strcmp(cols{2}, precision) || ~strcmp(cols{7}, '0')
             continue
         end
-        % Rust's numbered table is alphabetical, independent of header order.
-        ordered = sort(names);
-        if ~strcmp(ordered{str2double(cols{3}) + 1}, name)
+        if ~strcmp(names{str2double(cols{3}) + 1}, name)
             continue
         end
         args = num2cell(hex2num(strsplit(cols{5}, ',')'));
