@@ -24,6 +24,13 @@ function test_part1()
         caught = strcmp(fault.identifier, 'ricemath:physstats:invalid_input');
     end
     assert(caught);
+    caught = false;
+    try
+        ricemath.physstats.asimov_discovery_z(ones(2, 3), ones(4, 1));
+    catch fault
+        caught = strcmp(fault.identifier, 'ricemath:physstats:invalid_input');
+    end
+    assert(caught);
     % Expected bits come from one Rust fixture_results run supplied by the gate.
     rows = strsplit(strtrim(fileread(getenv('RICEMATH_PHYS_STATS_RESULTS'))), '\n');
     chosen = {'normal_sf', 'asimov_discovery_z', 'poisson_pmf'};
