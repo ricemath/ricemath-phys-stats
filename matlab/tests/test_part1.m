@@ -13,6 +13,10 @@ function test_part1()
     assert(ricemath.physstats.version(), version{1});
     assert(size(ricemath.physstats.asimov_discovery_z([1; 2], [3, 4, 5])), [2, 3]);
     assert(size(ricemath.physstats.normal_sf(zeros(0, 3))), [0, 3]);
+    pair = ricemath.physstats.p_value_from_q(single([0, 1]));
+    assert(size(pair.p), [1, 2]);
+    assert(isa(pair.z, 'single'));
+    assert(isa(ricemath.physstats.discovery_count(1, single(2)), 'uint32'));
     caught = false;
     try
         ricemath.physstats.poisson_pmf(-1, 2);
