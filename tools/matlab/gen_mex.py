@@ -54,11 +54,15 @@ def generate() -> dict[str, str]:
         bodies.append(body)
         entries.append(entry)
         inputs = ", ".join(p.split()[-1] for p in params)
+        units = [f"% {p.split()[-1]}: " + (
+            "events." if p.split()[-1] in {"n", "n_on", "n_off", "s", "b", "mu",
+                                           "mu_max", "step", "sigma", "sigma_b"}
+            else "dimensionless (Gaussian standard deviations for z and n_sigma).")
+                 for p in params]
         docs = [f"function result = {name}({inputs})", f"% {help_text}",
                 f"% Usage: result = ricemath.physstats.{name}({inputs})",
                 "% Inputs: real numeric arrays; singleton dimensions broadcast.",
-                "% Counts and means: events; z and sigma: Gaussian standard deviations.",
-                "% Probabilities, ratios and confidence levels are dimensionless.",
+                *units,
                 "% Outputs: C output order; named fields for multiple values.",
                 "% A single input selects float32; count outputs remain uint32.",
                 "% Errors: ricemath:physstats:<C kind name>, with C detail text.",

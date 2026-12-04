@@ -220,6 +220,8 @@ fi
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
+printf "MATLAB generation: %s seconds\n" "$((SECONDS - MATLAB_START))"
+MATLAB_LINT_START=$SECONDS
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 while IFS= read -r -d '' f; do
   perl -ne '
@@ -232,6 +234,8 @@ done < <(find matlab -name '*.m' -print0)
 if have mh_style; then mh_style matlab/; fi
 if have mh_lint; then mh_lint matlab/; fi
 if have mh_metric; then mh_metric --ci matlab/; fi
+printf "MATLAB miss_hit: %s seconds\n" "$((SECONDS - MATLAB_LINT_START))"
+MATLAB_C_START=$SECONDS
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
@@ -241,6 +245,8 @@ if have mkoctfile; then
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_SYS"; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC --include="$MATLAB_SYS/mex.h" matlab/src/mex_core.c; fi
 fi
+printf "MATLAB C lint: %s seconds\n" "$((SECONDS - MATLAB_C_START))"
+MATLAB_TEST_START=$SECONDS
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if have octave && have mkoctfile; then
   cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
@@ -249,6 +255,7 @@ if have octave && have mkoctfile; then
   cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_PHYS_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
+printf "MATLAB build/tests: %s seconds\n" "$((SECONDS - MATLAB_TEST_START))"
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - MATLAB_START))"
 
 printf '\nGATE GREEN\n'
