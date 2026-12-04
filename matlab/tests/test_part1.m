@@ -6,7 +6,7 @@ function test_part1()
     assert(status, 0);
     assert(sort(strsplit(strtrim(listed), '\n')), sort(names(:)'));
     for item = names(:)'
-        assert(exist(['ricemath.physstats.', item{1}], 'file'), 2);
+        assert(~isempty(which(['ricemath.physstats.', item{1}])));
     end
     cargo = fileread('Cargo.toml');
     version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
