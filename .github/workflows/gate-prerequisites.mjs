@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'nm', 'node', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'ruff',
+  'rustup', 'tsc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+
+function runGate(options = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'tools'));
+  copyFileSync(new URL('../../tools/gate.sh', import.meta.url), join(root, 'tools/gate.sh'));
+  // These stubs stop at the first real check; no build or recursive test runs.
+  for (const tool of tools) {
+    if (tool === options.missingTool) continue;
+    let body = 'exit 0';
+    if (tool === 'cargo') body = `
+if [[ "$2" == --version ]]; then
+  [[ "$1" != '${options.missingComponent ?? ''}' ]]
+  exit $?
+fi
+echo 'unexpected cargo invocation' >&2
+exit 73`;
+    if (tool === 'rustup') body = options.rustupFails ? 'exit 9'
+      : `printf '%s\\n' ${targets.filter(target => target !== options.missingTarget).join(' ')}`;
+    if (tool === 'perl') body = `[[ "$1" != '-M${options.missingModule ?? ''}' ]]`;
+    if (tool === 'python3') body = options.missingPytest ? 'exit 9'
+      : '[[ "$1" == -c ]] && exit 0\nexit 74';
+    writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  // The gate uses dirname before checking prerequisites.
+  writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n');
+  chmodSync(join(bin, 'dirname'), 0o755);
+  if (options.workflow !== undefined) {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/ci.yml'), options.workflow);
+  }
+  return spawnSync('/bin/bash', ['tools/gate.sh'], {
+    cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+function failsBeforeBuild(options, message) {
+  const result = runGate(options);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before cargo`, () => {
+    failsBeforeBuild({ missingTool: tool }, `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`missing target ${target} fails before cargo`, () => {
+    failsBeforeBuild({ missingTarget: target },
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('rustup failure is explicit', () => {
+  failsBeforeBuild({ rustupFails: true }, 'cannot list installed Rust targets');
+});
+for (const module of ['FFI::Platypus', 'Test2::V0']) {
+  test(`missing Perl module ${module} fails`, () => {
+    failsBeforeBuild({ missingModule: module }, `required Perl module ${module} is missing`);
+  });
+}
+test('missing pytest fails', () => {
+  failsBeforeBuild({ missingPytest: true }, 'required Python module pytest is missing');
+});
+for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+  test(`missing ${name} fails`, () => {
+    failsBeforeBuild({ missingComponent: component }, `required Rust component ${name} is missing`);
+  });
+}
+test('unpinned workflow action fails', () => {
+  failsBeforeBuild({ workflow: 'steps:\n  - uses: actions/checkout@v4\n' },
+    'workflow action must be pinned by full commit hash');
+});
+for (const [name, workflow] of [
+  ['no workflow folder', undefined],
+  ['pinned workflow action', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`],
+  ['pinned action subpath', `steps:\n  - uses: owner/repo/path@${'B'.repeat(40)} # v1\n`],
+]) {
+  test(`${name} reaches the first repository check`, () => {
+    const result = runGate({ workflow });
+    assert.equal(result.status, 74, result.stdout + result.stderr);
+    assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
+    assert.match(result.stdout, /fixtures match/);
+    assert.doesNotMatch(result.stdout + result.stderr, /ERROR|SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+}
