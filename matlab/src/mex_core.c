@@ -15,7 +15,6 @@ typedef struct {
     int32_t (*call)(const double *, double *, bool, RmPhysstatsErrorDetail *);
 } Binding;
 #include "ricemath_physstats_mex_table.h"
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 static void invalid(const char *text)
 {
     mexErrMsgIdAndTxt("ricemath:physstats:invalid_input", "%s", text);
@@ -39,7 +38,7 @@ static void check_inputs(const Binding *binding, int nrhs, const mxArray *prhs[]
         }
     }
 }
-static void write_value(mxArray *out, size_t index, double value)
+static void write_value(const mxArray *out, size_t index, double value)
 {
     if (mxIsSingle(out)) {
         float *data = mxGetData(out);
@@ -54,8 +53,8 @@ static void write_value(mxArray *out, size_t index, double value)
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
 {
     const bool single = mxIsLogicalScalarTrue(prhs[1]);
-    const mxClassID type = binding->count_output ? mxUINT32_CLASS :
-        (single ? mxSINGLE_CLASS : mxDOUBLE_CLASS);
+    mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    if (binding->count_output) { type = mxUINT32_CLASS; }
     mxArray *outputs[5] = {NULL};
     for (int j = 0; j < binding->outputs; ++j) {
         outputs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[2]),
