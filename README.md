@@ -132,6 +132,24 @@ Route X supplies scipy/numpy float64 comparisons where available; route P tests 
 The bound is per row, `|result - oracle| <= k * eps * scale`; the report's `worst` is error in units of `eps * scale`, not in units of the bound or a universal accuracy guarantee.
 See [PLAN.md](PLAN.md) for route definitions and tolerance rules; `tools/gate.sh` replays fixtures, compares the report, tests no_std mode, and builds rustdoc.
 
+## C library
+
+The unpublished `capi/` library exposes 30 numerical functions in double and single precision
+(60 C entry points), plus three utilities for error kinds, kind names and the version.
+See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a checked C99 example.
+
+## JavaScript and WebAssembly
+
+The unpublished WebAssembly module and private JavaScript wrapper expose all 30 numerical functions
+in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
+loading, error handling and a Node example whose output the gate checks.
+
+## Python
+
+The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
+the C library in f64 and f32. No wheel is published. See [docs/python.md](docs/python.md)
+for setup, the API, thread behavior and a checked example.
+
 ## Citations and licence
 
 The [specs](spec/) record the following citations. Every listed paper or report has `read: none`

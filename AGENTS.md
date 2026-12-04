@@ -46,8 +46,8 @@
    not call the module of another function row.
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/` and `tests/fixtures/` and at most 3 new files. No
-   `unsafe`, no `todo!()`, no `unimplemented!()`, no allocation in `src/`.
+4. A row adds at most 800 lines outside `tests/` and `tests/fixtures/` and at most 3 new files. No
+   `unsafe`, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C and WebAssembly boundaries, each time with a `// SAFETY:` comment; the core crate keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
@@ -104,6 +104,7 @@ or the lint tables.
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
+8. The Perl dist `perl/` (Math::RiceMath::PhysStats) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 
 ## 7. Where things are
 
@@ -119,3 +120,12 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1 (do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument is caller-owned error detail storage; null is allowed.
+The fixed kind, kind-name and version functions take no detail argument.
+`Fault` describes an error without stored state or allocation; `finish` writes its details.
+Write successful outputs first, then the whole detail struct once, then return the code.
+On failure, leave outputs unchanged; on success, zero every detail field.
+Fill only number fields carried by the core error and set their corresponding bits.
+Text names the core field (or null pointer argument); truncate UTF-8 at character boundaries.

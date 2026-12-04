@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-phys-stats-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "WebAssembly bindings for physics counting statistics. Not published."
+
+[lib]
+name = "ricemath_phys_stats_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-phys-stats = { path = "..", default-features = false }
+ricemath-phys-stats-capi = { path = "../capi" }
+
+[lints]
+workspace = true
