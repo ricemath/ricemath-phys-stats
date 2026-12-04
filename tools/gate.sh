@@ -42,7 +42,11 @@ elif have gcc; then
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
 step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do have node && node --check "$f"; done
+JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
+if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+elif have node; then
+  for f in $JS_FILES; do node --check "$f"; done
+fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
@@ -112,6 +116,150 @@ if have_go "cross builds"; then
     (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  nm -D --defined-only target/release/libricemath_phys_stats_capi.so | awk '$3 ~ /^rm_physstats_/ {print $3}' | sort > target/capi/exported.txt
+  sed -nE 's/^[^#]* (\*?)(rm_physstats_[a-zA-Z0-9_]+)\(.*/\2/p' capi/include/ricemath_physstats.h | sort > target/capi/declared.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+printf '#include "ricemath_physstats.h"\n' > target/capi/header.c
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
+fi
+if have c++; then
+  c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
+fi
+
+step "C library: C99 smoke test"
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+fi
+
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/example-static
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_phys_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+  target/capi/example-static > target/capi/example-static.txt
+  target/capi/example-shared > target/capi/example-shared.txt
+  awk '
+    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/c-api.md > target/capi/example-expected.txt
+  test -s target/capi/example-expected.txt
+  diff -u target/capi/example-expected.txt target/capi/example-static.txt
+  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+fi
+
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! have node; then
+  : # have prints the skip reason.
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm target/wasm/
+  node wasm/tests/check-types.mjs
+  cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs
+fi
+
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if ! have node; then
+  : # have prints the skip reason.
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+else
+  node wasm/js/example.mjs target/wasm/ricemath_phys_stats_wasm.wasm > target/wasm/example.txt
+  awk '
+    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/wasm.md > target/wasm/example-expected.txt
+  test -s target/wasm/example-expected.txt
+  diff -u target/wasm/example-expected.txt target/wasm/example.txt
+fi
+
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' 2>/dev/null; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed"
+fi
+
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+      exit 1
+    fi
+    if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then
+      printf '%s\n' "$pod_output"
+      exit 1
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Check exception syntax even when perlcritic is unavailable.
+while IFS= read -r -d '' f; do
+  perl -ne '
+    if (/\#\#\s*no\s+critic\b/xms
+        && !/\#\#\sno\scritic\s\([A-Za-z]\w*(?:::\w+)+(?:,\s*[A-Za-z]\w*(?:::\w+)+)*\)\s--\s\S/xms) {
+      print STDERR "$ARGV:$.: lint exception needs a named policy and a reason\n";
+      exit 1;
+    }
+  ' "$f"
+done < <(find perl -type f -print0)
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
 printf '\nGATE GREEN\n'

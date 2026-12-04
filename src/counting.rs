@@ -238,3 +238,17 @@ fn h<T: Float>(x: T) -> T {
         (T::ONE + x) * x.ln_1p() - x
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::g;
+
+    /// The series of `g` agrees with `ln(1 + x) - x` inside `|x| <= 0.5`.
+    #[test]
+    fn g_series_matches_ln_1p() {
+        for x in [-0.5_f64, -0.4, -0.1, 0.05, 0.3, 0.5] {
+            let want = libm::log1p(x) - x;
+            assert!(((g(x) - want) / want).abs() < 1e-13, "x={x}");
+        }
+    }
+}
