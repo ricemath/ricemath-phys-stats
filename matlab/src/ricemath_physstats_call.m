@@ -9,7 +9,11 @@ function result = ricemath_physstats_call(name, varargin)
             error('ricemath:physstats:invalid_input', 'Inputs must be full real numeric arrays');
         end
         use_single = use_single || isa(value, 'single');
-        shape = bsxfun(@plus, shape, zeros(size(value)));
+        try
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        catch
+            error('ricemath:physstats:invalid_input', 'Input shapes cannot broadcast');
+        end
     end
     for index = 1:numel(varargin)
         varargin{index} = bsxfun(@plus, double(varargin{index}), shape);
