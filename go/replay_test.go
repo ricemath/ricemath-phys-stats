@@ -68,11 +68,7 @@ func cases[T Float]() (string, []replayCase, error) {
 		}
 		c := replayCase{fields: fields, index: index}
 		for i, dst := range []*float64{&c.oracle, &c.scale, &c.k, &c.x} {
-			field := fields[5+i]
-			if field == "-" {
-				field = "NaN"
-			}
-			*dst, err = strconv.ParseFloat(field, 64)
+			*dst, _, err = fixture.Float(fields[5+i])
 			if err != nil {
 				return name, nil, fmt.Errorf("%s: %w", name, err)
 			}
@@ -129,15 +125,15 @@ func replay[T Float](function string, f func(replayCase) ([]T, error)) (replayRe
 	var failures []string
 	var values []T
 	var callErr error
-	last, haveLast := "", false
+	var last *replayCase
 	for _, c := range all {
 		if c.fields[0] != function {
 			continue
 		}
 		report.rows++
-		if !haveLast || last != c.fields[1] {
+		if last == nil || last.fields[1] != c.fields[1] {
 			values, callErr = f(c)
-			last, haveLast = c.fields[1], true
+			last = &c
 		}
 		failure := ""
 		switch {
