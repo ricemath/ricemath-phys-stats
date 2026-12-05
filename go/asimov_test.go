@@ -12,6 +12,16 @@ func TestReplayAsimov(t *testing.T) {
 
 func replayAsimov[T Float](t *testing.T) {
 	t.Helper()
+	for _, v := range []T{floor(T(-0.5)) + 1, exp(T(0)) - 1, expM1(T(0)), ln(T(1)), erfc(T(0)) - 1, lnGamma(T(1)), fmin(T(1), T(2)) - 1} {
+		if v != 0 {
+			t.Errorf("float helper: %g", v)
+		}
+	}
+	for _, err := range []error{checkFinite("v", T(0)), checkMean("v", T(0)), checkCount("v", 0), checkLevel("v", T(0.5))} {
+		if err != nil {
+			t.Error(err)
+		}
+	}
 	for _, tc := range []struct {
 		name         string
 		rows, errors int
@@ -22,12 +32,9 @@ func replayAsimov[T Float](t *testing.T) {
 		{"asimov_exclusion_z", 15, 3, replay2(AsimovExclusionZ[T])},
 	} {
 		report, err := replay[T](tc.name, tc.f)
-		if err != nil {
-			t.Errorf("%s", err)
-		}
 		t.Logf("%s %T: %+v", tc.name, T(0), report)
-		if report.rows != tc.rows || report.errorRows != tc.errors {
-			t.Errorf("%s counts: %+v", tc.name, report)
+		if err != nil || report.rows != tc.rows || report.errorRows != tc.errors {
+			t.Errorf("failed rows: %s counts=%+v err=%v", tc.name, report, err)
 		}
 	}
 }
