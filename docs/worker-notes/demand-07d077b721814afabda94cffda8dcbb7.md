@@ -7,3 +7,4 @@ Wine cannot create its server directory in the sandbox; writable environment ove
 Static linking and C lint pass. Added a PE-import regression check and started the complete project gate; Wine execution remains sandbox-blocked.
 The import regression fails on an XLL built with the original linker command and passes with static GCC support. Full-gate prerequisite tests and Rust lint checks pass so far.
 Full-gate Rust tests pass with std and no_std, including fixture replay and doctests; documentation and remaining binding checks are running.
+The gate is still running Go checks. No further source changes are needed; the original dynamic-runtime build fails the new regression and the corrected build passes.
