@@ -6,21 +6,12 @@ import (
 	"testing"
 )
 
-func fcProbability(low, high uint32, mean float64) float64 {
+func fcProbability(t *testing.T, low, high uint32, mean float64) float64 {
 	sum := 0.0
 	for k := low; k <= high; k++ {
-		sum += checkedPmf(k, mean)
+		sum += checked[float64](t)(PoissonPmf(k, mean))
 	}
 	return sum
-}
-
-func checkedPmf(n uint32, mu float64) float64 {
-	v, _ := PoissonPmf(n, mu)
-	return v
-}
-
-func fcTestRank(n uint32, mean, b float64) float64 {
-	return checkedPmf(n, mean) / checkedPmf(n, math.Max(float64(n), b))
 }
 
 // Given several means, when acceptance grows, then it covers cl minimally and holds a mode candidate.
@@ -29,13 +20,16 @@ func TestFcAcceptanceHoldsTheLevelAndTheMode(t *testing.T) {
 		for _, b := range []float64{0, 3} {
 			v := checked[[2]uint32](t)(FcAcceptance(mu, b, 0.9))
 			low, high, mean := v[0], v[1], mu+b
-			covered := fcProbability(low, high, mean)
+			covered := fcProbability(t, low, high, mean)
 			shorter := 0.0
 			if low < high {
-				if fcTestRank(low, mean, b) >= fcTestRank(high, mean, b) {
-					shorter = fcProbability(low, high-1, mean)
+				rank := func(n uint32) float64 {
+					return checked[float64](t)(PoissonPmf(n, mean)) / checked[float64](t)(PoissonPmf(n, math.Max(float64(n), b)))
+				}
+				if rank(low) >= rank(high) {
+					shorter = fcProbability(t, low, high-1, mean)
 				} else {
-					shorter = fcProbability(low+1, high, mean)
+					shorter = fcProbability(t, low+1, high, mean)
 				}
 			}
 			mode := uint32(math.Floor(mean))
@@ -70,25 +64,15 @@ func TestFcIntervalUpperEndRisesWithN(t *testing.T) {
 
 // Given invalid acceptance inputs, when checked, then errors.As exposes the Rust input name and precedence.
 func TestFcAcceptanceInputRules(t *testing.T) {
-	for _, tc := range []struct {
-		mu, b, cl float64
-		name      string
-	}{
-		{-1, -1, 0, "mu"},
-		{math.NaN(), 0, 0.9, "mu"},
-		{math.Inf(1), 0, 0.9, "mu"},
-		{1e7 + 1, 0, 0.9, "mu"},
-		{0, -1, 0, "b"},
-		{0, math.NaN(), 0.9, "b"},
-		{0, 1e7 + 1, 0.9, "b"},
-		{6e6, 6e6, 0, "mu"},
-		{0, 0, 0, "cl"},
-		{0, 0, 1, "cl"},
-		{0, 0, math.NaN(), "cl"},
+	for name, inputs := range map[string][][3]float64{
+		"mu": {{-1, -1, 0}, {math.NaN(), 0, 0.9}, {math.Inf(1), 0, 0.9}, {1e7 + 1, 0, 0.9}, {6e6, 6e6, 0}},
+		"b":  {{0, -1, 0}, {0, math.NaN(), 0.9}, {0, 1e7 + 1, 0.9}},
+		"cl": {{0, 0, 0}, {0, 0, 1}, {0, 0, math.NaN()}},
 	} {
-		_, e := FcAcceptance(tc.mu, tc.b, tc.cl)
-		var input *InvalidInputError
-		requireCondition(t, errors.As(e, &input) && input.Name == tc.name, "%+v: %v", tc, e)
+		for _, v := range inputs {
+			_, e := FcAcceptance(v[0], v[1], v[2])
+			requireCondition(t, errorMatches("InvalidInput:"+name, e), "%v: %v", v, e)
+		}
 	}
 	v := checked[[2]uint32](t)(FcAcceptance(0.0, 0.0, 0.9))
 	requireCondition(t, v == [2]uint32{}, "zero mean: %v", v)
