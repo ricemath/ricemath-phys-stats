@@ -8,3 +8,5 @@ Static linking and C lint pass. Added a PE-import regression check and started t
 The import regression fails on an XLL built with the original linker command and passes with static GCC support. Full-gate prerequisite tests and Rust lint checks pass so far.
 Full-gate Rust tests pass with std and no_std, including fixture replay and doctests; documentation and remaining binding checks are running.
 The gate is still running Go checks. No further source changes are needed; the original dynamic-runtime build fails the new regression and the corrected build passes.
+Go race tests and benchmarks passed; waiting for the remaining gate phases. Loader diagnostics now capture the error immediately after LoadLibraryW.
+Final: the full gate passed preceding tests, XLL cross-build, PE-import regression and XLL C lint; Wine stopped because /run/user/1000/wine is read-only. GATE GREEN was not reached. The factory must rerun the Wine UDF harness.
