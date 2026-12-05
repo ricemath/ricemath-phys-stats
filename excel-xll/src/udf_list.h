@@ -40,17 +40,17 @@
 #define OUTN_U2 2
 #define OUTN_A3 3
 #define OUTN_A5 5
-#define OUT_SHAPE(type, count, fn, ...) \
+#define OUT_SHAPE(type, count, ptr, fn, ...) \
     type v[count] = {0}; \
-    int32_t code = rm_physstats_##fn(__VA_ARGS__, &v, NULL); \
+    int32_t code = rm_physstats_##fn(__VA_ARGS__, ptr, NULL); \
     for (size_t k = 0; code == RM_PHYSSTATS_OK && k < (count); ++k) { res[k] = (double)v[k]; } \
     return code;
-#define OUT_S(fn, ...) OUT_SHAPE(double, 1, fn, __VA_ARGS__)
-#define OUT_U(fn, ...) OUT_SHAPE(uint32_t, 1, fn, __VA_ARGS__)
-#define OUT_A2(fn, ...) OUT_SHAPE(double, 2, fn, __VA_ARGS__)
-#define OUT_U2(fn, ...) OUT_SHAPE(uint32_t, 2, fn, __VA_ARGS__)
-#define OUT_A3(fn, ...) OUT_SHAPE(double, 3, fn, __VA_ARGS__)
-#define OUT_A5(fn, ...) OUT_SHAPE(double, 5, fn, __VA_ARGS__)
+#define OUT_S(fn, ...) OUT_SHAPE(double, 1, v, fn, __VA_ARGS__)
+#define OUT_U(fn, ...) OUT_SHAPE(uint32_t, 1, v, fn, __VA_ARGS__)
+#define OUT_A2(fn, ...) OUT_SHAPE(double, 2, &v, fn, __VA_ARGS__)
+#define OUT_U2(fn, ...) OUT_SHAPE(uint32_t, 2, &v, fn, __VA_ARGS__)
+#define OUT_A3(fn, ...) OUT_SHAPE(double, 3, &v, fn, __VA_ARGS__)
+#define OUT_A5(fn, ...) OUT_SHAPE(double, 5, &v, fn, __VA_ARGS__)
 #define TYPE_1 "QB$"
 #define TYPE_2 "QBB$"
 #define TYPE_3 "QBBB$"

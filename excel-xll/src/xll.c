@@ -8,35 +8,44 @@
 
 static XllCallback callback;
 static _Thread_local XLOPER12 output;
-static XLOPER12 *finish(int32_t code, double value) {
-    output = (XLOPER12){.xltype = xltypeNum, .val.num = value};
+static _Thread_local XLOPER12 cells[5];
+/* One value is a number; more values are a one-row array without xlbitDLLFree. */
+static XLOPER12 *finish(int32_t code, const double *values, int32_t count) {
     if (code != RM_PHYSSTATS_OK) {
         int32_t kind = rm_physstats_error_kind(code);
-        output.xltype = xltypeErr;
+        output = (XLOPER12){.xltype = xltypeErr};
         output.val.err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
+    } else if (count == 1) {
+        output = (XLOPER12){.xltype = xltypeNum, .val.num = values[0]};
+    } else {
+        for (int32_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = values[i]}; }
+        output = (XLOPER12){.xltype = xltypeMulti, .val.array = {.lparray = cells, .rows = 1, .columns = count}};
     }
     return &output;
 }
-#define DEFINE_D1(fn) \
-    __declspec(dllexport) XLOPER12 *xll_##fn(double a); \
-    XLOPER12 *xll_##fn(double a) { double value = 0; int32_t code = rm_physstats_##fn(a, &value, NULL); return finish(code, value); }
-#define DEFINE_D2(fn) \
-    __declspec(dllexport) XLOPER12 *xll_##fn(double a, double b); \
-    XLOPER12 *xll_##fn(double a, double b) { double value = 0; int32_t code = rm_physstats_##fn(a, b, &value, NULL); return finish(code, value); }
-#define DEFINE_D3(fn) \
-    __declspec(dllexport) XLOPER12 *xll_##fn(double a, double b, double c); \
-    XLOPER12 *xll_##fn(double a, double b, double c) { double value = 0; int32_t code = rm_physstats_##fn(a, b, c, &value, NULL); return finish(code, value); }
-#define UDF(fn, id, shape, help) DEFINE_##shape(fn)
+#define PARAMS(n) CAT(PARAMS_, n)
+#define PARAMS_1 double a
+#define PARAMS_2 double a, double b
+#define PARAMS_3 double a, double b, double c
+#define PARAMS_4 double a, double b, double c, double d
+#define PARAMS_5 double a, double b, double c, double d, double e
+#define INITS(n) CAT(INITS_, n)
+#define INITS_1 a
+#define INITS_2 a, b
+#define INITS_3 a, b, c
+#define INITS_4 a, b, c, d
+#define INITS_5 a, b, c, d, e
+#define DEFINE(fn, n, out) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(PARAMS(n)); \
+    XLOPER12 *xll_##fn(PARAMS(n)) { \
+        const double in[] = {INITS(n)}; double res[5] = {0}; \
+        int32_t code = ref_##fn(in, res); return finish(code, res, CAT(OUTN_, out)); }
+#define UDF(fn, id, args, out, help) UDF_REF(fn, args, out) DEFINE(fn, CAT(N_, args), out)
 #include "udf_list.h"
 #undef UDF
-#define TYPE_D1 "QB$"
-#define TYPE_D2 "QBB$"
-#define TYPE_D3 "QBBB$"
-#define ARGS_D1 "z"
-#define ARGS_D2 "s,b"
-#define ARGS_D3 "s,b,sigma_b"
 static const char *const registration[][9] = {
-#define UDF(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "PHYSSTATS." #id, ARGS_##shape, NULL, "ricemath physstats", "", "", help},
+#define UDF(fn, id, args, out, help) \
+    {"xll_" #fn, CAT(TYPE_, CAT(N_, args)), "PHYSSTATS." #id, CAT(ARGS_, CAT(N_, args)), NULL, "ricemath physstats", "", "", help},
 #include "udf_list.h"
 #undef UDF
 };
