@@ -106,12 +106,42 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
+// Round the binary significand to nearest, with ties to even. The caller supplies
+// a shift in 29..=53, so the discarded part and its halfway point fit in u64.
+fn round_significand(significand: u64, shift: u64) -> u64 {
+    let retained = significand >> shift;
+    let discarded = significand & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    retained + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0))
+}
+
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        // Keep the sign and high payload bits, quieting signaling NaNs as a cast does.
+        0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 }
+    } else if exponent > 1150 {
+        0x7f80_0000
+    } else if exponent < 873 {
+        // Smaller than half the least f32 subnormal (including every f64 subnormal).
+        0
+    } else {
+        let significand = (1_u64 << 52) | fraction;
+        if exponent < 897 {
+            // Subnormals have a fixed 2^-149 unit; rounding can reach MIN_POSITIVE.
+            round_significand(significand, 926 - exponent)
+        } else {
+            // Include the leading bit in the sum so a rounding carry advances the
+            // exponent, including from MAX to infinity at the overflow midpoint.
+            ((exponent - 897) << 23) + round_significand(significand, 29)
+        }
+    };
+    // Only the low 32 bits are populated. Extract them without a narrowing cast.
+    let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
+    f32::from_bits(u32::from_be_bytes([a, b, c, d]))
 }
 
 macro_rules! impl_float {
