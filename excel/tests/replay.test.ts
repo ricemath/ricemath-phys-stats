@@ -15,7 +15,10 @@ function camel(name: string): string {
 await test("every f64 result line replays through its custom function", async (): Promise<void> => {
   const wasmPath = process.env.RICEMATH_PHYS_STATS_WASM;
   const resultsPath = process.env.RICEMATH_PHYS_STATS_RESULTS;
-  assert.ok(resultsPath !== undefined && resultsPath !== "", "RICEMATH_PHYS_STATS_RESULTS is not set");
+  assert.ok(
+    resultsPath !== undefined && resultsPath !== "",
+    "RICEMATH_PHYS_STATS_RESULTS is not set",
+  );
   assert.ok(wasmPath !== undefined && wasmPath !== "", "RICEMATH_PHYS_STATS_WASM is not set");
   const wasm = await load(await readFile(wasmPath));
   setEngine(wasm);
@@ -26,8 +29,9 @@ await test("every f64 result line replays through its custom function", async ()
   assert.deepEqual(missing, [], `wrapper members without a custom function: ${missing.join(", ")}`);
 
   const rows = await readResults(resultsPath);
-  const fixture = await readFixture(new URL("../../tests/fixtures/cases.tsv", import.meta.url).pathname);
-  const f32 = await readFixture(new URL("../../tests/fixtures/cases_f32.tsv", import.meta.url).pathname);
+  const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;
+  const fixture = await readFixture(`${dir}cases.tsv`);
+  const f32 = await readFixture(`${dir}cases_f32.tsv`);
   assert.equal(fixture.length, 532, "cases.tsv rows");
   assert.equal(f32.length, 517, "cases_f32.tsv rows");
   assert.equal(rows.length, fixture.length, "f64 R lines against cases.tsv rows");
