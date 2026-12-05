@@ -15,10 +15,8 @@ const shape = (type) => ({
 });
 function metadata() {
   const functions = [];
-  for (const file of fs
-    .readdirSync(join(root, "excel/src"))
-    .filter((f) => f.endsWith(".ts"))
-    .sort()) {
+  const files = fs.readdirSync(join(root, "excel/src"));
+  for (const file of files.filter((f) => f.endsWith(".ts")).sort()) {
     const source = read(`excel/src/${file}`);
     const before = functions.length;
     for (const match of source.matchAll(
@@ -45,13 +43,7 @@ function metadata() {
         });
       fail(parameters.length === params.length, "parameter count differs");
       fail(!functions.some((fn) => fn.id === id), "duplicate id");
-      functions.push({
-        id,
-        name: id,
-        description,
-        parameters,
-        result: shape(match[4]),
-      });
+      functions.push({ id, name: id, description, parameters, result: shape(match[4]) });
     }
     const tags = (source.match(/@customfunction\b/g) ?? []).length;
     require(tags === functions.length - before, `${file}: unsupported customfunction declaration`);
@@ -67,10 +59,7 @@ function functionsJson(check) {
     const line = expected.findIndex((value, index) => value !== actual[index]);
     if (line >= 0 || actual.length !== expected.length) {
       const n = line < 0 ? expected.length : line;
-      const id = expected
-        .slice(0, n + 1)
-        .reverse()
-        .find((line) => line.includes('"id":'));
+      const id = expected.slice(0, n + 1).findLast((line) => line.includes('"id":'));
       throw new Error(`${path}:${n + 1}: first differing line (${id})`);
     }
   } else {

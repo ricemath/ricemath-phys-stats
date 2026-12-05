@@ -40,10 +40,8 @@ for (const [name, before, after] of [
 ] as const) {
   await test(`Given ${name}, when metadata checked, then function is named`, (): void => {
     sandbox((root) => {
-      writeFileSync(
-        join(root, "excel/src/functions.ts"),
-        read("src/functions.ts").replace(before, after),
-      );
+      const path = "src/functions.ts";
+      writeFileSync(join(root, "excel", path), read(path).replace(before, after));
       const result = run(root, "functions-json", "--check");
       assert.equal(result.status, 1);
       assert.match(String(result.stderr), /ASIMOV_DISCOVERY_Z/);
@@ -62,21 +60,15 @@ await test("Given manifest, when checked, then version and resources pass", (): 
 for (const [name, before, after] of [
   ["namespace", "PHYSSTATS", "OTHER"],
   ["resource", "excel/src/register.js", "excel/src/missing.js"],
-  [
-    "URL",
-    "https://localhost:3000/excel/src/register.js",
-    "http://localhost:3000/excel/src/register.js",
-  ],
+  ["URL", "https://localhost:3000", "http://localhost:3000"],
   ["GUID", "d8994089-859c-48d8-ae92-269aec9d564e", "invalid"],
   ["XML", "</Hosts>", "</Wrong>"],
   ["version", "0.1.0.0", "0.2.0.0"],
 ] as const) {
   await test(`Given wrong ${name}, when manifest checked, then rejected`, (): void => {
     sandbox((root) => {
-      writeFileSync(
-        join(root, "excel/manifest.xml"),
-        read("manifest.xml").replaceAll(before, after),
-      );
+      const changed = read("manifest.xml").replaceAll(before, after);
+      writeFileSync(join(root, "excel/manifest.xml"), changed);
       assert.equal(run(root, "check-manifest").status, 1);
     });
   });
