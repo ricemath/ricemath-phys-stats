@@ -1,0 +1,760 @@
+{
+  "functions": [
+    {
+      "id": "ASIMOV_DISCOVERY_Z",
+      "name": "ASIMOV_DISCOVERY_Z",
+      "description": "Median discovery significance of a signal over a known background.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASIMOV_DISCOVERY_Z_UNC",
+      "name": "ASIMOV_DISCOVERY_Z_UNC",
+      "description": "Median discovery significance with an uncertain background.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigmaB",
+          "description": "Absolute background uncertainty in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ASIMOV_EXCLUSION_Z",
+      "name": "ASIMOV_EXCLUSION_Z",
+      "description": "Median exclusion significance of a signal over a known background.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SF",
+      "name": "NORMAL_SF",
+      "description": "Upper-tail probability of the standard normal distribution.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Significance in standard deviations, any real value, not NaN.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_CDF",
+      "name": "NORMAL_CDF",
+      "description": "Lower-tail probability of the standard normal distribution.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Significance in standard deviations, any real value, not NaN.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Z_FROM_P",
+      "name": "Z_FROM_P",
+      "description": "Significance of an upper-tail probability of the standard normal distribution.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Upper-tail probability, dimensionless, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "P_VALUE_FROM_Q",
+      "name": "P_VALUE_FROM_Q",
+      "description": "Asymptotic p-value and significance of a discovery test statistic.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "P_VALUE_Q_TILDE",
+      "name": "P_VALUE_Q_TILDE",
+      "description": "Asymptotic p-value and significance of the bounded test statistic.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muOverSigma",
+          "description": "Signal strength over its standard deviation, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_FROM_Q",
+      "name": "CLS_FROM_Q",
+      "description": "Asymptotic CLs value from a test statistic and its Asimov value.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qAsimov",
+          "description": "Asimov test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPECTED_CLS_LIMIT",
+      "name": "EXPECTED_CLS_LIMIT",
+      "description": "Expected asymptotic upper limit on the signal strength.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the signal strength, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nSigma",
+          "description": "Band position in standard deviations, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROSS_VITELLS_P_GLOBAL",
+      "name": "GROSS_VITELLS_P_GLOBAL",
+      "description": "Global p-value from a local test statistic and a reference upcrossing count.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Local test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nRef",
+          "description": "Mean upcrossings at the reference level, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRef",
+          "description": "Reference level of the test statistic, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRIALS_FACTOR",
+      "name": "TRIALS_FACTOR",
+      "description": "Trials factor from a local test statistic and a reference upcrossing count.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Local test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nRef",
+          "description": "Mean upcrossings at the reference level, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRef",
+          "description": "Reference level of the test statistic, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIDAK_P_GLOBAL",
+      "name": "SIDAK_P_GLOBAL",
+      "description": "Global p-value for independent trials by the Sidak correction.",
+      "parameters": [
+        {
+          "name": "pLocal",
+          "description": "Local probability, above 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "trials",
+          "description": "Number of independent trials, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LI_MA_Z",
+      "name": "LI_MA_Z",
+      "description": "Li and Ma significance of an on-off counting measurement.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Exposure ratio on over off, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ONOFF_PROFILE_B",
+      "name": "ONOFF_PROFILE_B",
+      "description": "Background that maximises the on-off likelihood for a given signal.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Off over on exposure ratio, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ONOFF_Q",
+      "name": "ONOFF_Q",
+      "description": "Profile likelihood ratio statistic of an on-off measurement.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Off over on exposure ratio, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON_PMF",
+      "name": "POISSON_PMF",
+      "description": "Probability of exactly n events for a Poisson mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON_CDF",
+      "name": "POISSON_CDF",
+      "description": "Probability of at most n events for a Poisson mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON_SF",
+      "name": "POISSON_SF",
+      "description": "Probability of more than n events for a Poisson mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLS_VALUES",
+      "name": "CLS_VALUES",
+      "description": "CLs, CLs+b and CLb of a counting experiment.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_UPPER_LIMIT",
+      "name": "CLS_UPPER_LIMIT",
+      "description": "CLs upper limit on the signal events of a counting experiment.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLS_EXPECTED_LIMITS",
+      "name": "CLS_EXPECTED_LIMITS",
+      "description": "Expected CLs upper limits and their one and two sigma bands.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISCOVERY_P_VALUE",
+      "name": "DISCOVERY_P_VALUE",
+      "description": "P-value and significance of an observed count over a background.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LR_DISCOVERY_Z",
+      "name": "LR_DISCOVERY_Z",
+      "description": "Likelihood ratio significance of an observed count over a background.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISCOVERY_COUNT",
+      "name": "DISCOVERY_COUNT",
+      "description": "Smallest count that reaches a significance over a background.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Required significance in standard deviations, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FC_ACCEPTANCE",
+      "name": "FC_ACCEPTANCE",
+      "description": "Feldman-Cousins acceptance range of counts for a signal mean.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Signal mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FC_INTERVAL",
+      "name": "FC_INTERVAL",
+      "description": "Feldman-Cousins confidence interval on the signal mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "step",
+          "description": "Grid step of the signal mean in events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muMax",
+          "description": "Largest signal mean of the grid in events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UPPER_LIMIT",
+      "name": "UPPER_LIMIT",
+      "description": "Classical Poisson upper limit on the mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOWER_LIMIT",
+      "name": "LOWER_LIMIT",
+      "description": "Classical Poisson lower limit on the mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CENTRAL_INTERVAL",
+      "name": "CENTRAL_INTERVAL",
+      "description": "Central Poisson confidence interval on the mean.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
