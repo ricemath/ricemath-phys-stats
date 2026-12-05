@@ -21,3 +21,4 @@ Baseline mutation sweep continues through Poisson; Wine remains blocked by the s
 Baseline mutation sweep continues through Poisson; Wine remains blocked by the sandbox even with a writable XDG_RUNTIME_DIR.
 Baseline finished: 483 mutants, 17 missed, 383 caught, 69 unviable, 14 timeouts; started the complete post-change sweep with the same six modules and two workers.
 - 2026-12-05T06:04:03Z launcher: no commit for 60 s; 999 s elapsed. Files changed so far: docs/mutants/3-counting-asymptotic.md, docs/worker-notes/demand-2899ced6fc064620a41a2a0ca5dbf1dc.md, src/cls.rs, src/counting.rs, src/onoff.rs, src/poisson.rs, tests/mutants_3_counting_asymptotic.rs.
+Post-change mutation sweep continues; all new tests pass on unmutated code, and the Wine sandbox failure remains the only gate blocker.
