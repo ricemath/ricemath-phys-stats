@@ -403,7 +403,8 @@ if xll_ready; then
   NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
   NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
   XLL_LIB="target/$XLL_TARGET/release/libricemath_phys_stats_capi.a"
-  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_physstats.xll
+  # Thread-local UDF results need GCC support; keep it inside the XLL.
+  $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_physstats.xll
   $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 printf 'XLL cross build: %s seconds\n' "$((SECONDS - XLL_PHASE))"
