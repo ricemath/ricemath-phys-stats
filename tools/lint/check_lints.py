@@ -277,18 +277,14 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     if not files:
         return len(listed)
     tops = {f.split("/", 1)[0] for f in files}
-    cmd = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json"]
     if tops == {"tools", "tests"}:
-        cmd = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-               "tools", "tests"]
+        targets = ["tools", "tests"]
     elif tops == {"tools"}:
-        cmd = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-               "tools"]
+        targets = ["tools"]
     else:
-        cmd = ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-               "tests"]
+        targets = ["tests"]
     run = subprocess.run(
-        cmd,
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *targets],
         cwd=root,
         capture_output=True,
         text=True,
