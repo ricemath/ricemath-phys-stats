@@ -2,10 +2,9 @@ package physstats
 
 import "math"
 
-// Abs and floor are exact, and sqrt is correctly rounded (also after float32
-// conversion), matching libm bits. The transcendental wrappers use Go math
-// algorithms rather than libm; float32 calls are evaluated in float64 and rounded
-// back. Agreement with Rust is checked within the unchanged fixture tolerances.
+// Abs/floor are exact; sqrt is correctly rounded, including float32 conversion.
+// Other wrappers use Go math algorithms, not libm, rounding float64 to T;
+// Rust agreement is checked within unchanged fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
