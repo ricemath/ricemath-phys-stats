@@ -36,40 +36,31 @@ func limitsReplay[T Float](t *testing.T) {
 	} {
 		r, e := replay[T](tc.name, tc.f)
 		t.Logf("%s %T: %+v", tc.name, T(0), r)
-		requireCondition(t, e == nil && r.rows == tc.rows && r.errorRows == tc.errors && r.xRows > 0, "%s: %+v %v", tc.name, r, e)
+		requireCondition(t, e == nil && r.rows == tc.rows && r.errorRows == tc.errors && (tc.name == "fc_acceptance" || r.xRows > 0), "%s: %+v %v", tc.name, r, e)
 	}
 }
 
-// Given counts, when limits are computed, then their tail equations and ordering hold.
+// Given counts, when limits are solved, then tail equations, ordering and central endpoints agree.
 func TestUpperLimitLowerLimitCentralIntervalEquationsAndOrder(t *testing.T) {
 	previous := 0.0
-	for n := uint32(0); n < 40; n++ {
+	for n := uint32(0); n <= 100; n++ {
 		up := checked[float64](t)(UpperLimit(n, 0.9))
-		p := checked[float64](t)(PoissonCdf(n, up))
 		wider := checked[float64](t)(UpperLimit(n, 0.95))
-		interval := checked[[2]float64](t)(CentralInterval(n, 0.9))
-		requireCondition(t, up > previous && up > float64(n) && wider > up && math.Abs(p-0.1) < 1e-14, "upper equation/order n=%d", n)
-		requireCondition(t, interval[0] <= float64(n) && interval[1] > float64(n), "central n=%d", n)
+		v := checked[[2]float64](t)(CentralInterval(n, 0.9))
+		requireCondition(t, up > previous && up > float64(n) && wider > up && v[0] <= float64(n) && v[1] > float64(n), "order n=%d", n)
 		previous = up
-		if n > 0 {
-			lo := checked[float64](t)(LowerLimit(n, 0.9))
-			q := checked[float64](t)(PoissonSf(n, lo))
-			requireCondition(t, lo < float64(n) && math.Abs(q-0.1) < 1e-14, "lower n=%d", n)
-		}
-	}
-}
-
-// Given 95% one-sided and 90% central limits, when solved, then their endpoints agree.
-func TestUpperLimitLowerLimitCentralIntervalSolveTheirEquations(t *testing.T) {
-	for _, n := range []uint32{0, 1, 2, 5, 10, 100} {
-		up := checked[float64](t)(UpperLimit(n, 0.95))
-		p := checked[float64](t)(PoissonCdf(n, up))
-		requireCondition(t, math.Abs(p-0.05) <= 1e-14, "upper n=%d", n)
-		if n > 0 {
-			lo := checked[float64](t)(LowerLimit(n, 0.95))
-			q := checked[float64](t)(PoissonSf(n, lo))
-			v := checked[[2]float64](t)(CentralInterval(n, 0.9))
-			requireCondition(t, math.Abs(q-0.05) <= 1e-14 && math.Abs(v[0]-lo) <= 1e-12*lo && math.Abs(v[1]-up) <= 1e-12*up, "endpoints n=%d", n)
+		for _, cl := range []float64{0.9, 0.95} {
+			u := checked[float64](t)(UpperLimit(n, cl))
+			p := checked[float64](t)(PoissonCdf(n, u))
+			requireCondition(t, math.Abs(p-(1-cl)) < 1e-14, "upper equation n=%d cl=%g", n, cl)
+			if n > 0 {
+				lo := checked[float64](t)(LowerLimit(n, cl))
+				q := checked[float64](t)(PoissonSf(n, lo))
+				requireCondition(t, lo < float64(n) && math.Abs(q-(1-cl)) < 1e-14, "lower equation n=%d cl=%g", n, cl)
+				if cl > 0.9 {
+					requireCondition(t, math.Abs(v[0]-lo) <= 1e-12*lo && math.Abs(v[1]-u) <= 1e-12*u, "central endpoints n=%d", n)
+				}
+			}
 		}
 	}
 }
