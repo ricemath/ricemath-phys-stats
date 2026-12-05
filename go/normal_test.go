@@ -7,21 +7,11 @@ import (
 )
 
 func TestNormalSfNormalCdfZFromPPValueFromQPValueQTildeClsFromQExpectedClsLimitReplay(t *testing.T) {
-	normalAsymptoticSuite[float64](t, math.MaxFloat64)
-	normalAsymptoticSuite[float32](t, math.MaxFloat32)
+	replayNormalAsymptotic[float64](t, math.MaxFloat64)
+	replayNormalAsymptotic[float32](t, math.MaxFloat32)
 }
 
-func normalAsymptoticSuite[T Float](t *testing.T, maxValue T) {
- t.Helper()
- replayNormalAsymptotic[T](t)
- asymptoticProperties[T](t)
- qTildeBoundary[T](t)
- clsAndBandOrder[T](t)
- normalInputRules(t, normalMin[T]())
- asymptoticInputRules(t, maxValue, normalMin[T]())
-}
-
-func replayNormalAsymptotic[T Float](t *testing.T) {
+func replayNormalAsymptotic[T Float](t *testing.T, maxValue T) {
 	t.Helper()
 	for _, tc := range []struct {
 		name                           string
@@ -48,13 +38,15 @@ func replayNormalAsymptotic[T Float](t *testing.T) {
 		if is32[T]() {
 			rows, errs = tc.rows32, tc.errors32
 		}
-		if err != nil || report.rows != rows || report.errorRows != errs {
-			t.Errorf("%s: counts=%+v err=%v", tc.name, report, err)
-		}
+		requireCondition(t, !(err != nil || report.rows != rows || report.errorRows != errs), "%s: counts=%+v err=%v", tc.name, report, err)
 		if tc.name == "z_from_p" && report.xRows <= 10 {
 			t.Error("missing route X coverage")
 		}
 	}
+	asymptoticProperties[T](t)
+	qTildeBoundary[T](t)
+	normalInputRules(t, normalMin[T]())
+	asymptoticInputRules(t, maxValue, normalMin[T]())
 }
 
 func replayUnary[T Float](f func(T) (T, error)) func(replayCase) ([]T, error) {
@@ -75,39 +67,27 @@ func checked[V any](t *testing.T) func(V, error) V {
 
 func sameFloat[T Float](t *testing.T, a, b T) {
 	t.Helper()
-	if math.Float64bits(float64(a)) != math.Float64bits(float64(b)) {
-		t.Errorf("bits differ: %g != %g", a, b)
-	}
+	requireCondition(t, !(math.Float64bits(float64(a)) != math.Float64bits(float64(b))), "bits differ: %g != %g", a, b)
 }
 
-func TestNormalSfNormalCdfSymmetry(t *testing.T) {
+func TestNormalSfNormalCdfZFromPSymmetryRoundTripAndReflection(t *testing.T) {
 	for _, z := range []float64{0, 0.1, 0.5, 1, 1.96, 3, 6} {
 		a, b := checked[float64](t)(NormalSf(z)), checked[float64](t)(NormalSf(-z))
-		if math.Abs(a+b-1) > 2*0x1p-52 {
-			t.Errorf("symmetry at %g", z)
-		}
+		requireCondition(t, !(math.Abs(a+b-1) > 2*0x1p-52), "symmetry at %g", z)
 		sameFloat(t, checked[float64](t)(NormalCdf(z)), b)
 	}
-}
 
-func TestZFromPRoundTripAndReflection(t *testing.T) {
 	for _, z := range []float64{-1.5, -0.25, 0, 0.25, 1, 1.5, 2.5, 5, 6, 8, 20, 30, 37} {
 		p := checked[float64](t)(NormalSf(z))
 		sameFloat(t, p, checked[float64](t)(NormalCdf(-z)))
 		back := checked[float64](t)(ZFromP(p))
-		if math.Abs(back-z) > 1e-14*math.Abs(z) {
-			t.Errorf("round trip %g: %g", z, back)
-		}
+		requireCondition(t, !(math.Abs(back-z) > 1e-14*math.Abs(z)), "round trip %g: %g", z, back)
 	}
 	for _, p := range []float64{0.6, 0.75, 0.9, 0.999} {
 		sameFloat(t, checked[float64](t)(ZFromP(p)), -checked[float64](t)(ZFromP(1-p)))
 	}
 	if z := checked[float32](t)(ZFromP(float32(1e-30))); math.Abs(float64(z)-11.464024) >= 1e-4 {
 		t.Errorf("float32 tail: %g", z)
-	}
-	if back := checked[float64](t)(ZFromP(p)); math.Abs(back-z) > 1e-13*math.Abs(z) {
-			t.Errorf("round trip %g: %g", z, back)
-		}
 	}
 	if back := checked[float32](t)(ZFromP(checked[float32](t)(NormalSf(float32(3))))); abs(back-3) > 3e-5 {
 		t.Errorf("float32 round trip: %g", back)
@@ -119,9 +99,7 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 	for k := 0; k <= 75; k++ {
 		z := float64(k) * 0.5
 		p := checked[float64](t)(NormalSf(z))
-		if p >= last || p <= 0 {
-			t.Errorf("nondecreasing tail at %g: %g", z, p)
-		}
+		requireCondition(t, !(p >= last || p <= 0), "nondecreasing tail at %g: %g", z, p)
 		last = p
 	}
 }
@@ -129,9 +107,7 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 func requireInput(t *testing.T, err error, name, reason string) {
 	t.Helper()
 	var input *InvalidInputError
-	if !errors.As(err, &input) || input.Name != name || input.Reason != reason {
-		t.Errorf("expected InvalidInput %s (%s), got %v", name, reason, err)
-	}
+	requireCondition(t, !(!errors.As(err, &input) || input.Name != name || input.Reason != reason), "expected InvalidInput %s (%s), got %v", name, reason, err)
 }
 
 func normalInputRules[T Float](t *testing.T, minNormal T) {
@@ -158,8 +134,13 @@ func normalInputRules[T Float](t *testing.T, minNormal T) {
 		requireInput(t, err, "p", reason)
 	}
 	p := checked[T](t)(NormalSf(checked[T](t)(ZFromP(minNormal))))
-	if abs(p/minNormal-1) > 4096*epsilon[T]() {
-		t.Errorf("minimum normal round trip: %g", p)
-	}
+	requireCondition(t, !(abs(p/minNormal-1) > 4096*epsilon[T]()), "minimum normal round trip: %g", p)
 	sameFloat(t, checked[T](t)(ZFromP(T(0.5))), T(0))
+}
+
+func requireCondition(t *testing.T, ok bool, format string, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Errorf(format, args...)
+	}
 }

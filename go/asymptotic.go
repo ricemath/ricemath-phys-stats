@@ -1,8 +1,7 @@
 package physstats
 
-// PValueFromQ returns [p,z] with z=sqrt(q) and p=Q(z) for a half-chi-square
-// statistic. q and p are dimensionless; z is in standard deviations.
-// InvalidInputError names q if it is nonfinite or negative; tails may underflow to 0.
+// PValueFromQ returns [Q(sqrt(q)),sqrt(q)]; q and p are dimensionless, z is in standard deviations.
+// InvalidInputError names q if nonfinite or negative. Tails may underflow to 0.
 func PValueFromQ[T Float](q T) ([2]T, error) {
 	if err := checkNonneg("q", q); err != nil {
 		return [2]T{}, err
@@ -11,11 +10,9 @@ func PValueFromQ[T Float](q T) ([2]T, error) {
 	return [2]T{normalSf(z), z}, nil
 }
 
-// PValueQTilde returns [Q(z),z] for the boundary-adjusted statistic, with
-// z=sqrt(q) when q<=m*m and z=(q+m*m)/(2*m) otherwise, m=muOverSigma.
-// Inputs and p are dimensionless; z is in standard deviations.
-// InvalidInputError checks finite q>=0 then finite mu_over_sigma>0 in order;
-// NoValueError reports a nonfinite significance. Tails may underflow to 0.
+// PValueQTilde returns [Q(z),z], z=sqrt(q) for q<=m*m, else (q+m*m)/(2*m), m=muOverSigma.
+// Inputs and p are dimensionless; z is in standard deviations. InvalidInputError checks
+// finite q>=0 then finite mu_over_sigma>0; NoValueError reports nonfinite z.
 func PValueQTilde[T Float](q, muOverSigma T) ([2]T, error) {
 	if err := checkNonneg("q", q); err != nil {
 		return [2]T{}, err
@@ -36,10 +33,9 @@ func PValueQTilde[T Float](q, muOverSigma T) ([2]T, error) {
 	return [2]T{normalSf(z), z}, nil
 }
 
-// ClsFromQ returns Q(sqrt(q))/Phi(sqrt(qAsimov)-sqrt(q)), a dimensionless
-// asymptotic CLs ratio. InvalidInputError checks finite nonnegative q then
-// q_asimov in order. NoValueError reports a denominator below the smallest
-// normal value of T or a nonfinite ratio.
+// ClsFromQ returns Q(sqrt(q))/Phi(sqrt(qAsimov)-sqrt(q)), a dimensionless CLs ratio.
+// InvalidInputError checks finite nonnegative q then q_asimov. NoValueError reports
+// a denominator below the smallest normal value of T or a nonfinite ratio.
 func ClsFromQ[T Float](q, qAsimov T) (T, error) {
 	if err := checkNonneg("q", q); err != nil {
 		return 0, err
@@ -49,21 +45,16 @@ func ClsFromQ[T Float](q, qAsimov T) (T, error) {
 	}
 	a := sqrt(q)
 	numerator := normalSf(a)
-	denominator, err := NormalCdf(sqrt(qAsimov) - a)
-	if err != nil {
-		return 0, err
-	}
+	denominator := normalSf(a - sqrt(qAsimov))
 	if denominator < normalMin[T]() {
 		return 0, &NoValueError{Reason: "the CLs denominator is below the smallest normal value"}
 	}
 	return finiteOr(numerator/denominator, "the CLs ratio is not finite")
 }
 
-// ExpectedClsLimit returns sigma*(Phi^-1(1-(1-cl)*Phi(nSigma))+nSigma),
-// an expected CLs upper limit with the units of sigma. cl is a dimensionless
-// confidence level; nSigma is a Gaussian band in standard deviations.
-// InvalidInputError checks finite sigma>0, finite cl in (0,1), then finite
-// n_sigma in order. NoValueError reports a p-value outside the normal range
+// ExpectedClsLimit returns sigma*(Phi^-1(1-(1-cl)*Phi(nSigma))+nSigma), in sigma units.
+// cl is dimensionless; nSigma is in standard deviations. InvalidInputError checks finite
+// sigma>0, cl in (0,1), then n_sigma; NoValueError reports p outside the normal range
 // or a nonfinite limit.
 func ExpectedClsLimit[T Float](sigma, cl, nSigma T) (T, error) {
 	if err := checkPositive("sigma", sigma); err != nil {
@@ -76,10 +67,7 @@ func ExpectedClsLimit[T Float](sigma, cl, nSigma T) (T, error) {
 		return 0, err
 	}
 	alpha := 1 - cl
-	cdf, err := NormalCdf(nSigma)
-	if err != nil {
-		return 0, err
-	}
+	cdf := normalSf(-nSigma)
 	p := alpha * cdf
 	if p < normalMin[T]() || p >= 1 {
 		return 0, &NoValueError{Reason: "the expected-limit p-value is outside the normal range"}

@@ -14,10 +14,23 @@ func asymptoticProperties[T Float](t *testing.T) {
 	last := T(1)
 	for _, q := range []T{0, 1, 4, 9, 25, 64} {
 		v = checked[[2]T](t)(PValueFromQ(q))
-		if v[0] >= last {
-			t.Errorf("nondecreasing at q=%g", q)
-		}
+		requireCondition(t, !(v[0] >= last), "nondecreasing at q=%g", q)
 		last = v[0]
+	}
+	last = T(2)
+	for _, qa := range []T{0, 1, 4, 9, 25} {
+		cls := checked[T](t)(ClsFromQ(T(4), qa))
+		requireCondition(t, !(cls <= 0 || cls > 1 || cls >= last), "CLs at qa=%g: %g", qa, cls)
+		last = cls
+	}
+	median := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), T(0)))
+	requireCondition(t, !(abs(median-checked[T](t)(ZFromP(T(0.025)))) > 4*epsilon[T]()), "median: %g", median)
+	last = T(0)
+	for _, n := range []T{-2, -1, 0, 1, 2} {
+		limit := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), n))
+		requireCondition(t, !(limit <= last), "band order at %g: %g", n, limit)
+		sameFloat(t, checked[T](t)(ExpectedClsLimit(T(2), T(0.95), n)), 2*limit)
+		last = limit
 	}
 }
 
@@ -35,38 +48,11 @@ func qTildeBoundary[T Float](t *testing.T) {
 		at := checked[[2]T](t)(PValueQTilde(r, m))
 		above := checked[[2]T](t)(PValueQTilde(r*(1+epsilon[T]()), m))
 		for i := range at {
-			if abs(at[i]-above[i]) > 4*epsilon[T]() {
-				t.Errorf("discontinuous boundary: %g", m)
-			}
+			requireCondition(t, !(abs(at[i]-above[i]) > 4*epsilon[T]()), "discontinuous boundary: %g", m)
 		}
 		v := checked[[2]T](t)(PValueQTilde(2*r, m))
 		sameFloat(t, v[1], (3*r)/(2*m))
 		sameFloat(t, v[0], checked[T](t)(NormalSf(v[1])))
-	}
-}
-
-func clsAndBandOrder[T Float](t *testing.T) {
-	t.Helper()
-	last := T(2)
-	for _, qa := range []T{0, 1, 4, 9, 25} {
-		cls := checked[T](t)(ClsFromQ(T(4), qa))
-		if cls <= 0 || cls > 1 || cls >= last {
-			t.Errorf("CLs at qa=%g: %g", qa, cls)
-		}
-		last = cls
-	}
-	median := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), T(0)))
-	if abs(median-checked[T](t)(ZFromP(T(0.025)))) > 4*epsilon[T]() {
-		t.Errorf("median: %g", median)
-	}
-	last = T(0)
-	for _, n := range []T{-2, -1, 0, 1, 2} {
-		limit := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), n))
-		if limit <= last {
-			t.Errorf("band order at %g: %g", n, limit)
-		}
-		sameFloat(t, checked[T](t)(ExpectedClsLimit(T(2), T(0.95), n)), 2*limit)
-		last = limit
 	}
 }
 
