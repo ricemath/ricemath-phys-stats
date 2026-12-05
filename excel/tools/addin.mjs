@@ -24,6 +24,7 @@ function metadata() {
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`excel/src/${file}`);
+    const before = functions.length;
     for (const match of source.matchAll(
       /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g,
     )) {
@@ -61,9 +62,8 @@ function metadata() {
         result: { type: "number", dimensionality: match[4].endsWith("[][]") ? "matrix" : "scalar" },
       });
     }
-    require((source.match(/@customfunction\b/g) ?? []).length ===
-      functions.filter((fn) => source.includes(`@customfunction ${fn.id}\n`))
-        .length, `${file}: unsupported customfunction declaration`);
+    const tags = (source.match(/@customfunction\b/g) ?? []).length;
+    require(tags === functions.length - before, `${file}: unsupported customfunction declaration`);
   }
   return functions;
 }
@@ -145,7 +145,7 @@ function checkManifest() {
     for (const [key, value] of Object.entries(e.attrs)) {
       if (key === "resid")
         require(elements.some((r) => r.attrs.id === value), `missing resource ${value}`);
-      if ((key === "DefaultValue" || key === "Override") && value.startsWith("https:")) {
+      if (key === "DefaultValue" && (e.name === "bt:Url" || e.name === "SourceLocation")) {
         const url = new URL(value);
         require(url.origin === "https://localhost:3000" &&
           !url.search &&

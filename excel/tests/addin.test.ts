@@ -90,3 +90,31 @@ await test("Given metadata, when runtime registers, then every id maps to its ex
   );
   for (const pair of pairs) assert.ok((pair[2] ?? "") in functions);
 });
+
+await test("Given build inputs, when built, then runtime layout and module are copied", (): void => {
+  sandbox((root) => {
+    cpSync(new URL("../../wasm/js", import.meta.url), join(root, "wasm/js"), { recursive: true });
+    const out = join(root, "dist");
+    const result = run(root, "build", out);
+    assert.equal(result.status, 0, String(result.stderr));
+    assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+    for (const path of [
+      "src/engine.js",
+      "src/functions.js",
+      "src/register.js",
+      "src/functions.html",
+      "generated/functions.json",
+      "manifest.xml",
+    ]) {
+      assert.ok(readFileSync(join(out, "excel", path)).length > 0);
+    }
+    assert.equal(
+      readFileSync(join(out, "wasm/js/phys-stats.js"), "utf8"),
+      readFileSync(new URL("../../wasm/js/phys-stats.js", import.meta.url), "utf8"),
+    );
+    assert.match(
+      readFileSync(join(out, "excel/src/register.js"), "utf8"),
+      /from "\.\.\/\.\.\/wasm\/js\/phys-stats\.js"/,
+    );
+  });
+});
