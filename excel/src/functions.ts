@@ -322,7 +322,13 @@ export function fcAcceptance(mu: number, b: number, cl: number): number[][] {
  * @param muMax Largest signal mean of the grid in events, finite and above 0.
  * @returns One row: mu_min, mu_max (events).
  */
-export function fcInterval(n: number, b: number, cl: number, step: number, muMax: number): number[][] {
+export function fcInterval(
+  n: number,
+  b: number,
+  cl: number,
+  step: number,
+  muMax: number,
+): number[][] {
   return call(() => {
     const v = engine().f64.fcInterval(n, b, cl, step, muMax);
     return [[v.mu_min, v.mu_max]];
