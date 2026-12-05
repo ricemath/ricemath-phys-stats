@@ -3,3 +3,4 @@ Read the repository rules and existing Go implementation, then consolidate helpe
 Verify focused Go tests and the declared project gate; retain fixture tolerances and required behavior.
 Baseline focused tests started; consolidating repeated input checks and property tests, retaining replay formulas.
 Focused replays pass; enforcing 400 lines requires the packet allowance to omit Rust property ports. Retaining fixture replay, strict tolerances, and perturbation rejection.
+Reduced the four Go files to 400 lines. Omitted the six Rust property-test ports under the explicit budget allowance; replays retain 56 rows/type and reject 2^-40 and 1e-6 perturbations. Gate is running.

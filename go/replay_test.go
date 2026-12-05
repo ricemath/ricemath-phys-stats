@@ -88,8 +88,7 @@ func errorMatches(want string, got error) bool {
 	return want == "NoValue" && errors.Is(got, ErrNoValue)
 }
 
-// O: |y-o|<=k*eps*scale (exact at zero scale).
-// X: |y-x|<=k*eps*scale+|x-o|. All failures are collected.
+// O: |y-o|<=k*eps*scale (exact at zero); X: |y-x|<=k*eps*scale+|x-o|.
 func checkReplayValue[T Float](c replayCase, values []T, report *replayReport) string {
 	if c.index >= len(values) {
 		return fmt.Sprintf("missing component %d", c.index)
@@ -114,8 +113,7 @@ func checkReplayValue[T Float](c replayCase, values []T, report *replayReport) s
 	return failure
 }
 
-// replay calls f once per contiguous case, checks error kind/input name, and
-// returns all failed checks together. A function without rows always fails.
+// replay caches contiguous cases and collects failures, matching error kind/name.
 func replay[T Float](function string, f func(replayCase) ([]T, error)) (replayReport, error) {
 	name, all, err := cases[T]()
 	report := replayReport{}

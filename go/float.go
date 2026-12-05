@@ -3,8 +3,7 @@ package physstats
 import "math"
 
 // Abs/floor are exact; sqrt is correctly rounded, including float32 conversion.
-// Other wrappers use Go math algorithms, not libm, rounding float64 to T;
-// Rust agreement is checked within unchanged fixture tolerances.
+// Other wrappers round Go math float64 algorithms to T; fixtures check libm agreement.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
@@ -30,8 +29,7 @@ func lnGamma[T Float](x T) T {
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 
-// These comparisons deliberately return the second operand for unordered inputs
-// and ties, including signed zeros, as the Rust Float methods do.
+// Like Rust Float, unordered comparisons and ties return the second operand.
 func fmin[T Float](x, y T) T {
 	if x < y {
 		return x
@@ -46,7 +44,6 @@ func fmax[T Float](x, y T) T {
 	return y
 }
 
-// checkDomain preserves the finite check before the domain reason.
 func checkDomain[T Float](name string, v T, invalid bool, reason string) error {
 	if !isFinite(v) {
 		return &InvalidInputError{Name: name, Reason: "must be finite"}
