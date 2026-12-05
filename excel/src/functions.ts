@@ -64,8 +64,7 @@ export const zFromP = (p: number): number => call(() => engine().f64.zFromP(p));
  * @param q Test statistic, dimensionless, finite and at least 0.
  * @returns One row: p (probability), z (standard deviations).
  */
-export const pValueFromQ = (q: number): number[][] =>
-  call(() => row(engine().f64.pValueFromQ(q)));
+export const pValueFromQ = (q: number): number[][] => call(() => row(engine().f64.pValueFromQ(q)));
 
 /**
  * Asymptotic p-value and significance of the bounded test statistic.
