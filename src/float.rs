@@ -310,7 +310,7 @@ mod tests {
                 } else {
                     f64::from(f32::from_bits(lower_bits + 1))
                 };
-                let midpoint = (lower + upper) * 0.5;
+                let midpoint = lower.midpoint(upper);
                 let tie_bits = lower_bits + (lower_bits & 1);
                 for (value, expected) in [
                     (lower, lower_bits),
