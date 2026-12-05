@@ -1,5 +1,8 @@
 import { call, engine } from "./engine.ts";
 
+/** Struct as a one-row array, in field order. */
+const row = (v: object): number[][] => [Object.values(v).map(Number)];
+
 /**
  * Median discovery significance of a signal over a known background.
  * @customfunction ASIMOV_DISCOVERY_Z
@@ -61,10 +64,8 @@ export const zFromP = (p: number): number => call(() => engine().f64.zFromP(p));
  * @param q Test statistic, dimensionless, finite and at least 0.
  * @returns One row: p (probability), z (standard deviations).
  */
-export function pValueFromQ(q: number): number[][] {
-  const v = call(() => engine().f64.pValueFromQ(q));
-  return [[v.p, v.z]];
-}
+export const pValueFromQ = (q: number): number[][] =>
+  call(() => row(engine().f64.pValueFromQ(q)));
 
 /**
  * Asymptotic p-value and significance of the bounded test statistic.
@@ -73,10 +74,8 @@ export function pValueFromQ(q: number): number[][] {
  * @param muOverSigma Signal strength over its standard deviation, dimensionless, finite.
  * @returns One row: p (probability), z (standard deviations).
  */
-export function pValueQTilde(q: number, muOverSigma: number): number[][] {
-  const v = call(() => engine().f64.pValueQTilde(q, muOverSigma));
-  return [[v.p, v.z]];
-}
+export const pValueQTilde = (q: number, muOverSigma: number): number[][] =>
+  call(() => row(engine().f64.pValueQTilde(q, muOverSigma)));
 
 /**
  * Asymptotic CLs value from a test statistic and its Asimov value.
@@ -204,10 +203,8 @@ export const poissonSf = (n: number, mu: number): number =>
  * @param b Expected background events, finite and at least 0.
  * @returns One row: cls_sb, cls_b, cls (probabilities).
  */
-export function clsValues(n: number, s: number, b: number): number[][] {
-  const v = call(() => engine().f64.clsValues(n, s, b));
-  return [[v.cls_sb, v.cls_b, v.cls]];
-}
+export const clsValues = (n: number, s: number, b: number): number[][] =>
+  call(() => row(engine().f64.clsValues(n, s, b)));
 
 /**
  * CLs upper limit on the signal events of a counting experiment.
@@ -227,10 +224,8 @@ export const clsUpperLimit = (n: number, b: number, cl: number): number =>
  * @param cl Confidence level, above 0 and below 1.
  * @returns One row: minus_2, minus_1, median, plus_1, plus_2 (events).
  */
-export function clsExpectedLimits(b: number, cl: number): number[][] {
-  const v = call(() => engine().f64.clsExpectedLimits(b, cl));
-  return [[v.minus_2, v.minus_1, v.median, v.plus_1, v.plus_2]];
-}
+export const clsExpectedLimits = (b: number, cl: number): number[][] =>
+  call(() => row(engine().f64.clsExpectedLimits(b, cl)));
 
 /**
  * P-value and significance of an observed count over a background.
@@ -239,10 +234,8 @@ export function clsExpectedLimits(b: number, cl: number): number[][] {
  * @param b Expected background events, finite and above 0.
  * @returns One row: p (probability), z (standard deviations).
  */
-export function discoveryPValue(n: number, b: number): number[][] {
-  const v = call(() => engine().f64.discoveryPValue(n, b));
-  return [[v.p, v.z]];
-}
+export const discoveryPValue = (n: number, b: number): number[][] =>
+  call(() => row(engine().f64.discoveryPValue(n, b)));
 
 /**
  * Likelihood ratio significance of an observed count over a background.
@@ -272,10 +265,8 @@ export const discoveryCount = (b: number, z: number): number =>
  * @param cl Confidence level, above 0 and below 1.
  * @returns One row: n_min, n_max (counts).
  */
-export function fcAcceptance(mu: number, b: number, cl: number): number[][] {
-  const v = call(() => engine().f64.fcAcceptance(mu, b, cl));
-  return [[v.n_min, v.n_max]];
-}
+export const fcAcceptance = (mu: number, b: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fcAcceptance(mu, b, cl)));
 
 /**
  * Feldman-Cousins confidence interval on the signal mean.
@@ -287,16 +278,14 @@ export function fcAcceptance(mu: number, b: number, cl: number): number[][] {
  * @param muMax Largest signal mean of the grid in events, finite and above 0.
  * @returns One row: mu_min, mu_max (events).
  */
-export function fcInterval(
+export const fcInterval = (
   n: number,
   b: number,
   cl: number,
   step: number,
   muMax: number,
-): number[][] {
-  const v = call(() => engine().f64.fcInterval(n, b, cl, step, muMax));
-  return [[v.mu_min, v.mu_max]];
-}
+): number[][] =>
+  call(() => row(engine().f64.fcInterval(n, b, cl, step, muMax)));
 
 /**
  * Classical Poisson upper limit on the mean.
@@ -325,7 +314,5 @@ export const lowerLimit = (n: number, cl: number): number =>
  * @param cl Confidence level, above 0 and below 1.
  * @returns One row: mu_min, mu_max (events).
  */
-export function centralInterval(n: number, cl: number): number[][] {
-  const v = call(() => engine().f64.centralInterval(n, cl));
-  return [[v.mu_min, v.mu_max]];
-}
+export const centralInterval = (n: number, cl: number): number[][] =>
+  call(() => row(engine().f64.centralInterval(n, cl)));
