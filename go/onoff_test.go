@@ -126,8 +126,11 @@ func onoffInputRules[T Float](t *testing.T, maxValue T) {
 			tau, s  T
 			name    string
 		}{
-			{1_000_001, 1_000_001, 0, -1, "n_on"}, {0, 1_000_001, 0, -1, "n_off"},
-			{0, 0, 0, -1, "tau"}, {0, 0, T(math.NaN()), -1, "tau"}, {0, 0, 1, -1, "s"},
+			{1_000_001, 1_000_001, 0, -1, "n_on"},
+			{0, 1_000_001, 0, -1, "n_off"},
+			{0, 0, 0, -1, "tau"},
+			{0, 0, T(math.NaN()), -1, "tau"},
+			{0, 0, 1, -1, "s"},
 			{0, 0, 1, T(math.Inf(1)), "s"},
 		} {
 			_, err := f(tc.on, tc.off, tc.tau, tc.s)
@@ -143,8 +146,11 @@ func onoffInputRules[T Float](t *testing.T, maxValue T) {
 		alpha   T
 		name    string
 	}{
-		{1_000_001, 1_000_001, 0, "n_on"}, {0, 1_000_001, 0, "n_off"},
-		{0, 0, 0, "alpha"}, {0, 0, T(math.NaN()), "alpha"}, {0, 0, T(math.Inf(1)), "alpha"},
+		{1_000_001, 1_000_001, 0, "n_on"},
+		{0, 1_000_001, 0, "n_off"},
+		{0, 0, 0, "alpha"},
+		{0, 0, T(math.NaN()), "alpha"},
+		{0, 0, T(math.Inf(1)), "alpha"},
 	} {
 		_, err := LiMaZ(tc.on, tc.off, tc.alpha)
 		var input *InvalidInputError

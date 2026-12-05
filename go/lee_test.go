@@ -100,8 +100,13 @@ func leeInputRules[T Float](t *testing.T, maxValue T) {
 		p, n T
 		name string
 	}{
-		{-1, 0, "p_local"}, {2, 0, "p_local"}, {nan, 0, "p_local"}, {inf, 0, "p_local"},
-		{0.5, 0, "trials"}, {0.5, nan, "trials"}, {0.5, inf, "trials"},
+		{-1, 0, "p_local"},
+		{2, 0, "p_local"},
+		{nan, 0, "p_local"},
+		{inf, 0, "p_local"},
+		{0.5, 0, "trials"},
+		{0.5, nan, "trials"},
+		{0.5, inf, "trials"},
 	} {
 		_, err := SidakPGlobal(tc.p, tc.n)
 		var input *InvalidInputError
