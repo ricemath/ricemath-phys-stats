@@ -103,7 +103,7 @@ for (const [name, workflow] of [
     const result = runGate({ workflow });
     assert.equal(result.status, 74, result.stdout + result.stderr);
     assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
-    assert.match(result.stdout, /fixtures match/);
+    assert.match(result.stdout, /release files: CITATION.cff and .zenodo.json/);
     assert.doesNotMatch(result.stdout + result.stderr, /ERROR|SKIPPED|GATE GREEN|unexpected cargo invocation/);
   });
 }
