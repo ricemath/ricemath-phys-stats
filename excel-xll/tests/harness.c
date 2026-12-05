@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
+#include <errno.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,7 +87,19 @@ static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name);
     check(address != NULL, name); return address;
 }
-#include "replay.c"
+#include "replay.h"
+static void test_replay_decimal(void) {
+    long value = -1;
+    check(parse_decimal("0", INT_MAX, &value) && value == 0, "decimal zero");
+    check(parse_decimal("2147483647", INT_MAX, &value) && value == INT_MAX, "decimal INT_MAX");
+    const char *invalid[] = {"", "x", "1x", "-1", "+1", " 1", "1 ", "2147483648", "999999999999999999999999999999"};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        value = -1;
+        check(parse_decimal(invalid[i], INT_MAX, &value) == 0 && value == -1, "invalid decimal preserves output");
+    }
+    check(parse_decimal("30", 29, &value) == 0, "decimal exceeds field maximum");
+}
+
 static void check_invalid(FARPROC address, size_t row, const double *sample, size_t position, double value) {
     double bad[5] = {0};
     memcpy(bad, sample, sizeof(bad));
@@ -143,6 +157,7 @@ static void check_lifecycle(HMODULE module) {
     if (close_addin != NULL) { check(close_addin() == 1, "xlAutoClose"); }
 }
 int main(int argc, char **argv) {
+    test_replay_decimal();
     check(rm_physstats_version() != NULL, "C library version");
     if (argc < 4) { return 2; }
     char header[4096];
