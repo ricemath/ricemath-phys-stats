@@ -99,4 +99,74 @@ mod tests {
             Err(Error::InvalidInput { name: "x", .. })
         ));
     }
+
+    /// Given adjacent ends, bisection returns the upper end without evaluating either again.
+    #[test]
+    fn adjacent_bracket_has_no_extra_evaluations() {
+        for (lo, hi) in [
+            (1.0_f64, f64::from_bits(1.0_f64.to_bits() + 1)),
+            (
+                f64::from_bits(1.0_f64.to_bits() + 1),
+                f64::from_bits(1.0_f64.to_bits() + 2),
+            ),
+        ] {
+            let mut calls = 0;
+            let result = root_decreasing(
+                |x: f64| {
+                    calls += 1;
+                    assert!(
+                        calls <= 2,
+                        "an adjacent bracket needs only its two endpoints"
+                    );
+                    Ok(if x <= lo { 1.0 } else { -1.0 })
+                },
+                lo,
+                hi,
+            )
+            .unwrap();
+            assert_eq!(result.to_bits(), hi.to_bits());
+            assert_eq!(calls, 2);
+        }
+    }
+
+    /// Given an exactly representable zero, it remains the upper bracket endpoint.
+    #[test]
+    fn exact_zero_is_the_smallest_nonpositive_probe() {
+        let mut calls = 0;
+        let result = root_decreasing(
+            |x: f64| {
+                calls += 1;
+                Ok(1.0 - x)
+            },
+            0.0,
+            2.0,
+        )
+        .unwrap();
+        assert_eq!(result.to_bits(), 1.0_f64.to_bits());
+        // Two endpoints, the exact root, then 53 positive probes before adjacency.
+        assert_eq!(calls, 56);
+    }
+
+    /// Given no crossing, doubling reaches overflow in the exponent range of each type.
+    #[test]
+    fn no_upper_end_has_bounded_evaluations() {
+        fn check<T: Float>(expected_calls: u16) {
+            let mut calls = 0_u16;
+            let result = root_decreasing(
+                |_: T| {
+                    calls += 1;
+                    assert!(calls <= expected_calls, "bracketing must reach overflow");
+                    Ok(T::ONE)
+                },
+                T::ZERO,
+                T::ONE,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls, expected_calls);
+        }
+
+        // One lower probe plus powers of two through the largest finite exponent.
+        check::<f64>(1025);
+        check::<f32>(129);
+    }
 }

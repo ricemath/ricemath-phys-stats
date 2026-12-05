@@ -35,20 +35,33 @@ use crate::float::Float;
 
 /// The Poisson probability `P(N = n) = mu^n exp(-mu) / n!` of `n` events for the mean `mu`.
 ///
+/// # Usage
+///
+/// Use for the probability of exactly `n` events; use [`poisson_cdf`] or
+/// [`poisson_sf`] for a cumulative probability.
+/// `n` is a dimensionless event count in `0..=1_000_000`; `mu` is a finite expected
+/// count in `0..=10_000_000`, not a rate per unit time.
+/// At `mu = 0`, only `n = 0` has nonzero probability.
+/// Results below the type's smallest value become 0; use `f64` for smaller probabilities.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"mu"` not finite,
 /// below 0 or above [`MAX_MEAN`](crate::MAX_MEAN). A probability below the smallest value of
 /// the type is 0 (no error).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::poisson::poisson_pmf;
+/// use ricemath_phys_stats::poisson_pmf;
 /// assert_eq!(poisson_pmf(0, 0.0_f64), Ok(1.0));
 /// let p = poisson_pmf(3, 2.0_f64).unwrap(); // 8 exp(-2) / 6
 /// assert!((p - 0.180_447_044_315_483_6).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`poisson_cdf`] sums through `n`; [`poisson_sf`] sums from `n` upward.
 pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;
@@ -57,17 +70,31 @@ pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 
 /// The Poisson distribution function `P(N <= n)` for the mean `mu`.
 ///
+/// # Usage
+///
+/// Use for the probability of at most `n` events; use [`poisson_sf`] directly
+/// for a small upper-tail probability, or [`poisson_pmf`] for exactly `n`.
+/// `n` is a dimensionless event count in `0..=1_000_000`; `mu` is a finite expected
+/// count in `0..=10_000_000`, not a rate per unit time.
+/// The endpoint `n` is included; at `mu = 0` the result is 1.
+/// Results below the type's smallest value become 0; use `f64` for smaller probabilities.
+///
 /// # Errors
 ///
-/// As [`poisson_pmf`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"mu"` not finite,
+/// below 0 or above [`MAX_MEAN`](crate::MAX_MEAN). Underflow gives 0, not an error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::poisson::poisson_cdf;
+/// use ricemath_phys_stats::poisson_cdf;
 /// let p = poisson_cdf(2, 3.0_f64).unwrap(); // 8.5 exp(-3)
 /// assert!((p - 0.423_190_081_126_843_5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`poisson_pmf`] gives exactly `n`; [`poisson_sf`] gives at least `n`.
 pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;
@@ -77,18 +104,33 @@ pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 /// The Poisson survival function `P(N >= n)` for the mean `mu` (note: `>=`, so it is the
 /// p-value of an observed count `n`).
 ///
+/// # Usage
+///
+/// Use for the probability of at least the observed `n` events; use
+/// [`poisson_cdf`] for at most `n`, or [`poisson_pmf`] for exactly `n`.
+/// `n` is a dimensionless event count in `0..=1_000_000`; `mu` is a finite expected
+/// count in `0..=10_000_000`, not a rate per unit time.
+/// This tail includes `n`: it is not `1 - poisson_cdf(n, mu)`.
+/// At `n = 0` the result is 1; at `mu = 0` and positive `n` it is 0.
+/// Results below the type's smallest value become 0; use `f64` for smaller probabilities.
+///
 /// # Errors
 ///
-/// As [`poisson_pmf`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"mu"` not finite,
+/// below 0 or above [`MAX_MEAN`](crate::MAX_MEAN). Underflow gives 0, not an error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::poisson::poisson_sf;
+/// use ricemath_phys_stats::poisson_sf;
 /// assert_eq!(poisson_sf(0, 5.0_f32), Ok(1.0));
 /// let p = poisson_sf(1, 1e-9_f64).unwrap(); // 1 - exp(-1e-9)
 /// assert!((p - 9.999_999_995e-10).abs() < 1e-23);
 /// ```
+///
+/// # See also
+///
+/// [`poisson_pmf`] gives exactly `n`; [`poisson_cdf`] gives at most `n`.
 pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;

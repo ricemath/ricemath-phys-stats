@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'nm', 'node', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'ruff',
+  'rustup', 'tsc'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+
+function runGate(options = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'tools'));
+  copyFileSync(new URL('../../tools/gate.sh', import.meta.url), join(root, 'tools/gate.sh'));
+  // These stubs stop at the first real check; no build or recursive test runs.
+  for (const tool of tools) {
+    if (tool === options.missingTool) continue;
+    let body = 'exit 0';
+    if (tool === 'cargo') body = `
+if [[ "$2" == --version ]]; then
+  [[ "$1" != '${options.missingComponent ?? ''}' ]]
+  exit $?
+fi
+echo 'unexpected cargo invocation' >&2
+exit 73`;
+    if (tool === 'rustup') body = options.rustupFails ? 'exit 9'
+      : `printf '%s\\n' ${targets.filter(target => target !== options.missingTarget).join(' ')}`;
+    if (tool === 'perl') body = `[[ "$1" != '-M${options.missingModule ?? ''}' ]]`;
+    if (tool === 'python3') body = options.missingPytest ? 'exit 9'
+      : '[[ "$1" == -c ]] && exit 0\nexit 74';
+    writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  // The gate uses dirname before checking prerequisites.
+  writeFileSync(join(bin, 'dirname'), '#!/bin/bash\nprintf "%s\\n" "${1%/*}"\n');
+  chmodSync(join(bin, 'dirname'), 0o755);
+  if (options.workflow !== undefined) {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/ci.yml'), options.workflow);
+  }
+  return spawnSync('/bin/bash', ['tools/gate.sh'], {
+    cwd: root, env: { HOME: root, PATH: bin }, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+function failsBeforeBuild(options, message) {
+  const result = runGate(options);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before cargo`, () => {
+    failsBeforeBuild({ missingTool: tool }, `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`missing target ${target} fails before cargo`, () => {
+    failsBeforeBuild({ missingTarget: target },
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('rustup failure is explicit', () => {
+  failsBeforeBuild({ rustupFails: true }, 'cannot list installed Rust targets');
+});
+for (const module of ['FFI::Platypus', 'Test2::V0']) {
+  test(`missing Perl module ${module} fails`, () => {
+    failsBeforeBuild({ missingModule: module }, `required Perl module ${module} is missing`);
+  });
+}
+test('missing pytest fails', () => {
+  failsBeforeBuild({ missingPytest: true }, 'required Python module pytest is missing');
+});
+for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+  test(`missing ${name} fails`, () => {
+    failsBeforeBuild({ missingComponent: component }, `required Rust component ${name} is missing`);
+  });
+}
+for (const [name, action] of [
+  ['tag only', 'actions/checkout@v4'],
+  ['short hash', `actions/checkout@${'a'.repeat(39)} # v4`],
+  ['long hash', `actions/checkout@${'a'.repeat(41)} # v4`],
+  ['nonhex hash', `actions/checkout@${'z'.repeat(40)} # v4`],
+  ['missing tag comment', `actions/checkout@${'a'.repeat(40)}`],
+]) {
+  test(`unpinned workflow action fails: ${name}`, () => {
+    failsBeforeBuild({ workflow: `steps:\n  - uses: ${action}` },
+      'workflow action must be pinned by full commit hash');
+  });
+}
+for (const [name, workflow] of [
+  ['no workflow folder', undefined],
+  ['pinned workflow action', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`],
+  ['pinned action subpath', `steps:\n  - uses: owner/repo/path@${'B'.repeat(40)} # v1\n`],
+]) {
+  test(`${name} reaches the first repository check`, () => {
+    const result = runGate({ workflow });
+    assert.equal(result.status, 74, result.stdout + result.stderr);
+    assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
+    assert.match(result.stdout, /release files: CITATION.cff and .zenodo.json/);
+    assert.doesNotMatch(result.stdout + result.stderr, /ERROR|SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+}
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
+
+function checkReleaseFiles(citation, zenodo) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-files-'));
+  writeFileSync(join(root, 'CITATION.cff'), citation);
+  writeFileSync(join(root, '.zenodo.json'), zenodo);
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  assert.ok(gate.includes(releaseStep), 'gate must check release metadata');
+  const check = gate.split(releaseStep)[1].split('\nstep "')[0];
+  return spawnSync('/bin/bash', ['-euc', check], {
+    cwd: root, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+function zenodoText() {
+  return readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8');
+}
+
+test('real release files pass the gate step', () => {
+  const result = checkReleaseFiles(citation, zenodoText());
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`filled citation ${field} fails the gate step`, () => {
+    const result = checkReleaseFiles(`${citation}\n${field}: "filled"\n`, zenodoText());
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /CITATION.cff/);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid']) {
+  test(`filled Zenodo ${field} fails the gate step`, () => {
+    const zenodo = JSON.parse(zenodoText());
+    if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+    else zenodo[field] = 'filled';
+    const result = checkReleaseFiles(citation, JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /zenodo/);
+  });
+}
+
+for (const [name, editCitation, editZenodo] of [
+  ['mismatched title', text => text, data => { data.title = 'different'; }],
+  ['incorrect license', text => text, data => { data.license = 'MIT'; }],
+  ['missing DOI', text => text, data => { delete data.doi; }],
+  ['second creator ORCID', text => text,
+    data => { data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' }); }],
+  ['nested citation ORCID', text => `${text}\n  - orcid: "filled"\n`, data => {}],
+  ['null citation DOI', text => `${text}\ndoi:\n`, data => {}],
+  ['incorrect CFF version', text => text.replace('1.2.0', '1.1.0'), data => {}],
+]) {
+  test(`invalid release metadata fails: ${name}`, () => {
+    const zenodo = JSON.parse(zenodoText());
+    editZenodo(zenodo);
+    const result = checkReleaseFiles(editCitation(citation), JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
+}
+
+test('explicit empty citation owner fields pass', () => {
+  const result = checkReleaseFiles(
+    `${citation}\ndoi: ""\ndate-released: ""\n  orcid: ""\n`, zenodoText());
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('malformed Zenodo JSON fails', () => {
+  const result = checkReleaseFiles(citation, '{');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: release files/);
+});
+
+test('CI runs the gate on push and pull request with pinned actions', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24.04$/m);
+  const uses = workflow.split('\n').filter(line => /\buses:/.test(line));
+  assert.equal(uses.length, 2);
+  for (const line of uses) assert.match(line, /@[a-f0-9]{40} # v[0-9.]+$/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+});

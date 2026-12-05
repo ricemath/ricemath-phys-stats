@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: asymptotic
 module: asymptotic
-status: planned
+status: implemented
 row: ASYMPTOTIC-PROFILE-LIKELIHOOD
 functions: [p_value_from_q, p_value_q_tilde, cls_from_q, expected_cls_limit]
 signatures: |

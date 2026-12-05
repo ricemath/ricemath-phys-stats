@@ -1,0 +1,27 @@
+description = "Rust statistics for Poisson counting experiments in physics: Gaussian and Asimov significances, Garwood and CLs limits, Feldman-Cousins intervals, Li-Ma on/off profile likelihood, asymptotic p-values and Gross-Vitells or Sidak look-elsewhere corrections. Supports f32, f64 and no_std without allocation."
+topics = [
+  "rust", "statistics", "physics", "particle-physics", "poisson", "counting-experiments",
+  "gaussian", "p-value", "significance", "asimov", "confidence-intervals", "garwood",
+  "cls", "feldman-cousins", "li-ma", "profile-likelihood", "gross-vitells", "sidak",
+  "look-elsewhere-effect", "no-std",
+]
+search_phrases = [
+  "rust Poisson counting statistics",
+  "Poisson probability mass function rust",
+  "Poisson inclusive survival function",
+  "Gaussian p value to sigma rust",
+  "Garwood Poisson confidence interval",
+  "Poisson upper limit zero events",
+  "Asimov discovery significance background uncertainty",
+  "Asimov exclusion significance rust",
+  "observed count discovery p value",
+  "CLs upper limit known background",
+  "expected CLs limit bands",
+  "Feldman Cousins Poisson interval rust",
+  "asymptotic profile likelihood p value",
+  "Li Ma on off significance",
+  "on off profiled background likelihood",
+  "Gross Vitells look elsewhere effect",
+  "Sidak independent trials correction",
+  "no_std statistics f32 f64",
+]

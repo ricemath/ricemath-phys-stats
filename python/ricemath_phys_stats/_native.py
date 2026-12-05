@@ -1,0 +1,101 @@
+# Copyright 2026 Kevin J. Rice
+"""C ABI declarations in export order; no numerical implementation."""
+
+import ctypes as c
+import os
+import sys
+from pathlib import Path
+
+
+class LibraryNotFoundError(OSError):
+    """The configured or checkout C library could not be loaded."""
+
+
+class ErrorDetail(c.Structure):
+    """Caller-owned RmPhysstatsErrorDetail, including native alignment."""
+
+    _fields_ = [
+        ("code", c.c_int32),
+        ("set", c.c_uint32),
+        ("expected", c.c_uint64),
+        ("found", c.c_uint64),
+        ("index", c.c_uint64),
+        ("expected_value", c.c_double),
+        ("found_value", c.c_double),
+        ("field", c.c_char * 32),
+        ("reason", c.c_char * 128),
+    ]
+
+
+# Name, Rust parameter names, output width (negative denotes uint32).
+FUNCTIONS = (
+    ("asimov_discovery_z", "s b", 1),
+    ("asimov_discovery_z_unc", "s b sigma_b", 1),
+    ("asimov_exclusion_z", "s b", 1),
+    ("normal_sf", "z", 1),
+    ("normal_cdf", "z", 1),
+    ("z_from_p", "p", 1),
+    ("p_value_from_q", "q", 2),
+    ("p_value_q_tilde", "q mu_over_sigma", 2),
+    ("cls_from_q", "q q_asimov", 1),
+    ("expected_cls_limit", "sigma cl n_sigma", 1),
+    ("gross_vitells_p_global", "q n_ref q_ref", 1),
+    ("trials_factor", "q n_ref q_ref", 1),
+    ("sidak_p_global", "p_local trials", 1),
+    ("li_ma_z", "n_on n_off alpha", 1),
+    ("onoff_profile_b", "n_on n_off tau s", 1),
+    ("onoff_q", "n_on n_off tau s", 1),
+    ("poisson_pmf", "n mu", 1),
+    ("poisson_cdf", "n mu", 1),
+    ("poisson_sf", "n mu", 1),
+    ("cls_values", "n s b", 3),
+    ("cls_upper_limit", "n b cl", 1),
+    ("cls_expected_limits", "b cl", 5),
+    ("discovery_p_value", "n b", 2),
+    ("lr_discovery_z", "n b", 1),
+    ("discovery_count", "b z", -1),
+    ("fc_acceptance", "mu b cl", -2),
+    ("fc_interval", "n b cl step mu_max", 2),
+    ("upper_limit", "n cl", 1),
+    ("lower_limit", "n cl", 1),
+    ("central_interval", "n cl", 2),
+)
+PROTOTYPES = [
+    ("rm_physstats_error_kind", [c.c_int32], c.c_int32),
+    ("rm_physstats_error_kind_name", [c.c_int32], c.c_char_p),
+    ("rm_physstats_version", [], c.c_char_p),
+]
+for _name, _params, _width in FUNCTIONS:
+    for _suffix, _real in (("", c.c_double), ("_f32", c.c_float)):
+        _scalar = c.c_uint32 if _width < 0 else _real
+        _out = _scalar if abs(_width) == 1 else _scalar * abs(_width)
+        PROTOTYPES.append(
+            (
+                "rm_physstats_" + _name + _suffix,
+                [c.c_uint32 if p in {"n", "n_on", "n_off"} else _real for p in _params.split()]
+                + [c.POINTER(_out), c.POINTER(ErrorDetail)],
+                c.c_int32,
+            ),
+        )
+
+
+def load() -> c.CDLL:
+    """Load the explicit path, otherwise the platform's checkout release library."""
+    filename = {
+        "darwin": "libricemath_phys_stats_capi.dylib",
+        "win32": "ricemath_phys_stats_capi.dll",
+    }.get(sys.platform, "libricemath_phys_stats_capi.so")
+    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    explicit = os.environ.get("RICEMATH_PHYS_STATS_LIB")
+    try:
+        library = c.CDLL(str(Path(explicit).resolve()) if explicit else str(default))
+    except OSError as error:
+        message = f"Cannot load RICEMATH_PHYS_STATS_LIB={explicit!r}; checkout default: {default}"
+        raise LibraryNotFoundError(message) from error
+    for name, args, result in PROTOTYPES:
+        function = getattr(library, name)
+        function.argtypes, function.restype = args, result
+    return library
+
+
+LIB = load()

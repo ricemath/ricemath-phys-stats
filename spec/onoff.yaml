@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: onoff
 module: onoff
-status: planned
+status: implemented
 row: ON-OFF-PROFILE-LIKELIHOOD
 functions: [li_ma_z, onoff_profile_b, onoff_q]
 signatures: |
