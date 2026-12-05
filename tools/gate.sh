@@ -299,4 +299,35 @@ fi
 printf "MATLAB build/tests: %s seconds\n" "$((SECONDS - MATLAB_TEST_START))"
 printf 'MATLAB steps: %s seconds\n' "$((SECONDS - MATLAB_START))"
 
+EXCEL_START=$SECONDS
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+xhave() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && xhave node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+step "Excel: tsc --strict --noEmit"
+if xhave tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node is not installed"; fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+EXCEL_TS=$(find excel \( -name '*.ts' -o -name '*.mjs' \) | sort)
+for f in $EXCEL_TS; do
+  perl -ne 'if (/eslint-disable/ && !/eslint-disable-next-line [@\w\/-]+ -- \S/) { die "$ARGV:$.: eslint-disable needs a rule and a reason\n"; }' "$f"
+done
+if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] && xhave eslint; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint with typescript-eslint is not installed"; fi
+if xhave prettier; then prettier --config excel/package.json --check excel; fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && xhave node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+step "Excel: custom functions under Node over the wasm module"
+if xhave node && [ -f target/wasm/ricemath_phys_stats_wasm.wasm ]; then
+  RICEMATH_PHYS_STATS_WASM="$PWD/target/wasm/ricemath_phys_stats_wasm.wasm" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+else echo "SKIPPED: node or the wasm target is missing"; fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && xhave tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_START))"
+
 printf '\nGATE GREEN\n'
