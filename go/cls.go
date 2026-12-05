@@ -6,16 +6,7 @@ package physstats
 // in [0,1e7], then s+b<=1e7 (named s), in that order. Means are in events.
 // NoValueError reports a background CDF below the smallest positive normal value.
 func ClsValues[T Float](n uint32, s, b T) ([3]T, error) {
-	if err := checkCount("n", n); err != nil {
-		return [3]T{}, err
-	}
-	if err := checkNonneg("s", s); err != nil {
-		return [3]T{}, err
-	}
-	if err := checkMean("b", b); err != nil {
-		return [3]T{}, err
-	}
-	if err := checkMean("s", s+b); err != nil {
+	if err := firstError(checkCount("n", n), checkNonneg("s", s), checkMean("b", b), checkMean("s", s+b)); err != nil {
 		return [3]T{}, err
 	}
 	clsb := clsCdf(n, s+b)
@@ -30,13 +21,7 @@ func ClsValues[T Float](n uint32, s, b T) ([3]T, error) {
 // InvalidInputError checks n<=1e6, finite b in [0,1e7], then finite cl in (0,1).
 // NoValueError reports background CDF underflow, a NaN root probe, or no finite bracket.
 func ClsUpperLimit[T Float](n uint32, b, cl T) (T, error) {
-	if err := checkCount("n", n); err != nil {
-		return 0, err
-	}
-	if err := checkMean("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkLevel("cl", cl); err != nil {
+	if err := firstError(checkCount("n", n), checkMean("b", b), checkLevel("cl", cl)); err != nil {
 		return 0, err
 	}
 	return clsUpperAt(n, b, 1-cl)
@@ -48,13 +33,7 @@ func ClsUpperLimit[T Float](n uint32, b, cl T) (T, error) {
 // InvalidInputError checks finite b>0, b<=1e7, then finite cl in (0,1).
 // NoValueError reports a quantile count above 1e6 or a failed limit root search.
 func ClsExpectedLimits[T Float](b, cl T) ([5]T, error) {
-	if err := checkPositive("b", b); err != nil {
-		return [5]T{}, err
-	}
-	if err := checkMean("b", b); err != nil {
-		return [5]T{}, err
-	}
-	if err := checkLevel("cl", cl); err != nil {
+	if err := firstError(checkPositive("b", b), checkMean("b", b), checkLevel("cl", cl)); err != nil {
 		return [5]T{}, err
 	}
 	alpha := 1 - cl
@@ -104,4 +83,14 @@ func clsUpperAt[T Float](n uint32, b, alpha T) (T, error) {
 		return 0, err
 	}
 	return rootDecreasing(func(s T) (T, error) { return clsCdf(n, s+b)/clb - alpha, nil }, T(0), T(n)+1)
+}
+
+// firstError preserves validation precedence for the pure input checks.
+func firstError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
