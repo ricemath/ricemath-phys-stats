@@ -10,7 +10,18 @@ import (
 
 func readDocsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	var data []byte
+	var err error
+	switch path {
+	case "../docs/go.md":
+		data, err = os.ReadFile("../docs/go.md")
+	case "example_test.go":
+		data, err = os.ReadFile("example_test.go")
+	case "limits_test.go":
+		data, err = os.ReadFile("limits_test.go")
+	default:
+		t.Fatalf("unsupported document check path: %s", path)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
