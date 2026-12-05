@@ -1,4 +1,4 @@
-import { call, engine } from './engine.ts';
+import { call, engine } from "./engine.ts";
 
 /**
  * Median discovery significance of a signal over a known background.

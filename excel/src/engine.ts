@@ -1,8 +1,8 @@
-import { PhysStatsError } from '../../wasm/js/phys-stats.js';
-import type { PhysStats } from '../../wasm/js/phys-stats.js';
+import { PhysStatsError } from "../../wasm/js/phys-stats.js";
+import type { PhysStats } from "../../wasm/js/phys-stats.js";
 
 /** Excel error codes used by the custom functions. */
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
 
@@ -17,7 +17,7 @@ export function setEngine(value: PhysStats): void {
 /** Return the loaded wasm wrapper; throw before `setEngine`. */
 export function engine(): PhysStats {
   if (current === undefined) {
-    throw new Error('engine is not set: call setEngine first');
+    throw new Error("engine is not set: call setEngine first");
   }
   return current;
 }
@@ -33,10 +33,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (error instanceof PhysStatsError) {
-      if (error.code === 'invalid_input' || error.code === 'no_value') {
-        throw makeError('#NUM!', `${error.input}: ${error.reason}`);
+      if (error.code === "invalid_input" || error.code === "no_value") {
+        throw makeError("#NUM!", `${error.input}: ${error.reason}`);
       }
-      throw makeError('#VALUE!', error.message);
+      throw makeError("#VALUE!", error.message);
     }
     throw error;
   }
