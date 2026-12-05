@@ -8,3 +8,4 @@ Focused boundary tests pass; found a discovery_count premature NoValue when doub
 All six integration tests and four added private-helper tests pass in under one second total; started the full gate while the baseline mutation run continues.
 Documented all 17 supplied missed mutants and all 14 timeout sites; rational enclosure test kills the bd0 boundary mutant without a typed reference value.
 Gate has passed Rust lint, standard and no_std test stages so far; six equivalent cases have code-based explanations and the timeout audit identifies eleven mutations without a guaranteed stop.
+Initial mutation sweep has completed 179 cases; baseline misses match the supplied list so far. Full gate remains running through language bindings.
