@@ -1,9 +1,9 @@
 [package]
 name = "ricemath-phys-stats"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Statistics for counting experiments in physics, for f32 and f64: Poisson probabilities with stable forms, Gaussian tails and significances, Asimov significances, classical and CLs upper limits, Feldman-Cousins intervals, on/off profile likelihoods, asymptotic profile-likelihood p-values and the look-elsewhere effect; no allocation, no_std, bit-identical on every platform through libm."
+description = "Poisson counting statistics for physics: Gaussian and Asimov significance, CLs limits, Feldman-Cousins intervals, Li-Ma on/off and look-elsewhere corrections; f32/f64, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["statistics", "poisson", "feldman-cousins", "significance", "no-std"]
@@ -28,6 +28,7 @@ libm = "0.2"
 workspace = true
 
 [workspace]
+members = ["capi", "wasm"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

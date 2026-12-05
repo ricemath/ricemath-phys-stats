@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: cls
 module: cls
-status: planned
+status: implemented
 row: CLS-METHOD
 functions: [cls_values, cls_upper_limit, cls_expected_limits]
 signatures: |

@@ -20,18 +20,34 @@ use crate::solve::root_decreasing;
 /// The classical upper limit `mu_up` at confidence level `cl` for the mean of a Poisson
 /// count, when `n` events are observed: `P(N <= n; mu_up) = 1 - cl`.
 ///
+/// # Usage
+///
+/// Set a one-sided classical upper bound on a Poisson mean with no background;
+/// use [`central_interval`] for a two-sided interval or
+/// [`crate::cls_upper_limit`] for a CLs signal bound with known background.
+/// `n` is an observed event count in `[0, 10^6]`; `cl` is a finite fractional
+/// confidence level in `(0, 1)`. The result is an expected event count.
+/// Do not subtract a background count from `n`; supply `cl`, not `1 - cl`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not in
-/// `(0, 1)`.
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::limits::upper_limit;
+/// use ricemath_phys_stats::upper_limit;
 /// let up = upper_limit(0, 0.9_f64).unwrap(); // ln 10
 /// assert!((up - 2.302_585_092_994_046).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`lower_limit`] gives a one-sided lower bound;
+/// [`central_interval`] splits the excluded probability equally between tails;
+/// [`crate::cls_upper_limit`] includes a known background using CLs.
 pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;
@@ -41,18 +57,34 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 /// The classical lower limit `mu_lo` at confidence level `cl` for the mean of a Poisson
 /// count, when `n` events are observed: `P(N >= n; mu_lo) = 1 - cl`, and 0 for `n = 0`.
 ///
+/// # Usage
+///
+/// Set a one-sided classical lower bound on a Poisson mean with no background;
+/// use [`central_interval`] for a two-sided interval instead.
+/// `n` is an observed event count in `[0, 10^6]`; `cl` is a finite fractional
+/// confidence level in `(0, 1)`. The result is an expected event count.
+/// Zero observed events give a zero lower bound. Do not subtract a background
+/// from `n` or use a percentage for `cl`.
+///
 /// # Errors
 ///
-/// As [`upper_limit`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::limits::lower_limit;
+/// use ricemath_phys_stats::lower_limit;
 /// assert_eq!(lower_limit(0, 0.9_f64), Ok(0.0));
 /// let lo = lower_limit(1, 0.9_f64).unwrap(); // -ln 0.9
 /// assert!((lo - 0.105_360_515_657_826_28).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`upper_limit`] gives a one-sided upper bound;
+/// [`central_interval`] gives both central endpoints.
 pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;
@@ -62,18 +94,35 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 /// The central confidence interval `[mu_lo, mu_up]` at confidence level `cl` for the mean of
 /// a Poisson count (Garwood): `(1 - cl) / 2` on each side.
 ///
+/// # Usage
+///
+/// Report a central two-sided Poisson-mean interval with no background;
+/// use [`upper_limit`] or [`lower_limit`] for a one-sided bound instead.
+/// `n` is an observed event count in `[0, 10^6]`; `cl` is a finite fractional
+/// confidence level in `(0, 1)`. Returns `[lower, upper]` in expected event counts.
+/// The excluded probability is split equally between the tails; using `cl` for
+/// each separate one-sided bound does not give this central interval.
+/// Use [`crate::fc_interval`] for Feldman-Cousins signal bounds with background.
+///
 /// # Errors
 ///
-/// As [`upper_limit`].
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT); `"cl"` not finite
+/// or outside `(0, 1)`. [`Error::NoValue`] if the root search encounters a NaN
+/// probability or cannot find a finite upper bracket.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_phys_stats::limits::central_interval;
+/// use ricemath_phys_stats::central_interval;
 /// let [lo, up] = central_interval(0, 0.9_f64).unwrap(); // [0, ln 20]
 /// assert_eq!(lo, 0.0);
 /// assert!((up - 2.995_732_273_553_991).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`upper_limit`] and [`lower_limit`] give one-sided bounds;
+/// [`crate::fc_interval`] gives Feldman-Cousins bounds with known background.
 pub fn central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: counting
 module: counting
-status: planned
+status: implemented
 row: COUNTING-SIGNIFICANCE
 functions: [discovery_p_value, lr_discovery_z, discovery_count]
 signatures: |

@@ -1,11 +1,9 @@
 # PLAN: ricemath-phys-stats
 
-Status 2026-12-01: repository seeded (shared API, `normal`, `poisson` and `limits` with tests, the private
-solver, oracle and fixtures of every planned function, stubs and specs, gate, lint standard v1). The rows
-below are drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `PHYSSTAT-`). Nothing is published. Plan source: the owner's
-`ricemathplan` directory (domains/stat-statistics-mc.md row STAT-4; 08-owner-decisions.md;
-14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
+Status 2026-12-02: all rows of release 0.1 are done; release 0.1.0 is ready for the owner.
+Nothing is published; the owner performs the first publish using `docs/release-checklist-0.1.md`.
+Plan source: the owner's `ricemathplan` directory (domains/stat-statistics-mc.md row STAT-4;
+08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Why this crate (the note of STAT-4: "HEP-heavy; complements pyhf; strong demand")
 
@@ -129,6 +127,9 @@ fixture bound, and the operation order used. The owner then decides on a new gen
 | LOOK-ELSEWHERE | `lee`: 3 functions | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all seven rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | `capi/`: C library for 30 numerical functions in f64/f32 (60 entry points), three utilities, tests and `docs/c-api.md` with a gate-checked example | release 0.1 core |
+| PYTHON-1 to -4 | `python/`: unpublished ctypes package, all f64/f32 calls, equal-bit fixture replay, thread checks and `docs/python.md` with a checked example | C library rows |
+| WASM-1 to -4 | `wasm/`: WebAssembly module, private JavaScript wrapper, types check, native-bit fixture replay and `docs/wasm.md` with a gate-checked Node example | C library rows |
 
 Each function row edits only its own module file and spec file and creates its own test file (disjoint
 files), so the seven function rows run in parallel without conflicts. A row may call the seed modules
