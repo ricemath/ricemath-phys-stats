@@ -3,3 +3,4 @@ I will add tests for observable boundary behavior and document equivalent mutant
 I will keep production code unchanged and validate with focused tests and the project gate.
 Started the available mutation tool with two workers to obey the repository CPU limit; inspecting exact boundaries and unreachable helper branches.
 Added exploratory boundary tests; checking representability at MIN_POSITIVE and exact Poisson/normal tail ties before keeping stable regressions.
+Found an exact tail tie at n=1 and b=0.1, and subnormal CLs ratios that expose the equality mutation; added direct private-helper sign tests.
