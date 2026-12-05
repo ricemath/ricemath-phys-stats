@@ -71,10 +71,8 @@ export function zFromP(p: number): number {
  * @returns One row: p (probability), z (standard deviations).
  */
 export function pValueFromQ(q: number): number[][] {
-  return call(() => {
-    const v = engine().f64.pValueFromQ(q);
-    return [[v.p, v.z]];
-  });
+  const v = call(() => engine().f64.pValueFromQ(q));
+  return [[v.p, v.z]];
 }
 
 /**
@@ -85,10 +83,8 @@ export function pValueFromQ(q: number): number[][] {
  * @returns One row: p (probability), z (standard deviations).
  */
 export function pValueQTilde(q: number, muOverSigma: number): number[][] {
-  return call(() => {
-    const v = engine().f64.pValueQTilde(q, muOverSigma);
-    return [[v.p, v.z]];
-  });
+  const v = call(() => engine().f64.pValueQTilde(q, muOverSigma));
+  return [[v.p, v.z]];
 }
 
 /**
@@ -229,10 +225,8 @@ export function poissonSf(n: number, mu: number): number {
  * @returns One row: cls_sb, cls_b, cls (probabilities).
  */
 export function clsValues(n: number, s: number, b: number): number[][] {
-  return call(() => {
-    const v = engine().f64.clsValues(n, s, b);
-    return [[v.cls_sb, v.cls_b, v.cls]];
-  });
+  const v = call(() => engine().f64.clsValues(n, s, b));
+  return [[v.cls_sb, v.cls_b, v.cls]];
 }
 
 /**
@@ -255,10 +249,8 @@ export function clsUpperLimit(n: number, b: number, cl: number): number {
  * @returns One row: minus_2, minus_1, median, plus_1, plus_2 (events).
  */
 export function clsExpectedLimits(b: number, cl: number): number[][] {
-  return call(() => {
-    const v = engine().f64.clsExpectedLimits(b, cl);
-    return [[v.minus_2, v.minus_1, v.median, v.plus_1, v.plus_2]];
-  });
+  const v = call(() => engine().f64.clsExpectedLimits(b, cl));
+  return [[v.minus_2, v.minus_1, v.median, v.plus_1, v.plus_2]];
 }
 
 /**
@@ -269,10 +261,8 @@ export function clsExpectedLimits(b: number, cl: number): number[][] {
  * @returns One row: p (probability), z (standard deviations).
  */
 export function discoveryPValue(n: number, b: number): number[][] {
-  return call(() => {
-    const v = engine().f64.discoveryPValue(n, b);
-    return [[v.p, v.z]];
-  });
+  const v = call(() => engine().f64.discoveryPValue(n, b));
+  return [[v.p, v.z]];
 }
 
 /**
@@ -306,10 +296,8 @@ export function discoveryCount(b: number, z: number): number {
  * @returns One row: n_min, n_max (counts).
  */
 export function fcAcceptance(mu: number, b: number, cl: number): number[][] {
-  return call(() => {
-    const v = engine().f64.fcAcceptance(mu, b, cl);
-    return [[v.n_min, v.n_max]];
-  });
+  const v = call(() => engine().f64.fcAcceptance(mu, b, cl));
+  return [[v.n_min, v.n_max]];
 }
 
 /**
@@ -329,10 +317,8 @@ export function fcInterval(
   step: number,
   muMax: number,
 ): number[][] {
-  return call(() => {
-    const v = engine().f64.fcInterval(n, b, cl, step, muMax);
-    return [[v.mu_min, v.mu_max]];
-  });
+  const v = call(() => engine().f64.fcInterval(n, b, cl, step, muMax));
+  return [[v.mu_min, v.mu_max]];
 }
 
 /**
@@ -365,8 +351,6 @@ export function lowerLimit(n: number, cl: number): number {
  * @returns One row: mu_min, mu_max (events).
  */
 export function centralInterval(n: number, cl: number): number[][] {
-  return call(() => {
-    const v = engine().f64.centralInterval(n, cl);
-    return [[v.mu_min, v.mu_max]];
-  });
+  const v = call(() => engine().f64.centralInterval(n, cl));
+  return [[v.mu_min, v.mu_max]];
 }
