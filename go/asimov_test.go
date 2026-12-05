@@ -1,6 +1,7 @@
 package physstats
 
 import (
+	"errors"
 	"math"
 	"strings"
 	"testing"
@@ -174,8 +175,8 @@ func testFloatHelpers[T Float](t *testing.T) {
 		{checkCount("v", 1_000_001), "must be at most 1e6"},
 		{checkLevel("v", T(1)), "must be above 0 and below 1"},
 	} {
-		input, ok := tc.got.(*InvalidInputError)
-		if !ok || input.Name != "v" || input.Reason != tc.reason {
+		var input *InvalidInputError
+		if !errors.As(tc.got, &input) || input.Name != "v" || input.Reason != tc.reason {
 			t.Errorf("check: %v want %q", tc.got, tc.reason)
 		}
 	}

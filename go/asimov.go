@@ -98,7 +98,7 @@ func asimovH[T Float](x T) T {
 		return 1
 	}
 	if abs(x) <= 0.5 {
-		return T(x*x) + (1+x)*asimovG(x)
+		return T(x*x) + T((1+x)*asimovG(x))
 	}
 	return T((1+x)*ln1p(x)) - x
 }
