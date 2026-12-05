@@ -6,26 +6,33 @@ import (
 	"testing"
 )
 
-func TestNormalSfNormalCdfZFromPReplay(t *testing.T) {
-	replayNormal[float64](t)
-	replayNormal[float32](t)
+func TestNormalSfNormalCdfZFromPPValueFromQPValueQTildeClsFromQExpectedClsLimitReplay(t *testing.T) {
+	replayNormalAsymptotic[float64](t)
+	replayNormalAsymptotic[float32](t)
 }
 
-func replayNormal[T Float](t *testing.T) {
+func replayNormalAsymptotic[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
 		name                           string
-		f                              func(T) (T, error)
+		f                              func(replayCase) ([]T, error)
 		rows, errors, rows32, errors32 int
 	}{
-		{"normal_sf", NormalSf[T], 20, 1, 16, 1},
-		{"normal_cdf", NormalCdf[T], 13, 1, 11, 1},
-		{"z_from_p", ZFromP[T], 23, 7, 23, 10},
+		{"normal_sf", replayUnary(NormalSf[T]), 20, 1, 16, 1},
+		{"normal_cdf", replayUnary(NormalCdf[T]), 13, 1, 11, 1},
+		{"z_from_p", replayUnary(ZFromP[T]), 23, 7, 23, 10},
+		{"p_value_from_q", func(c replayCase) ([]T, error) {
+			v, err := PValueFromQ(arg[T](c, 0))
+			return v[:], err
+		}, 23, 3, 21, 3},
+		{"p_value_q_tilde", func(c replayCase) ([]T, error) {
+			v, err := PValueQTilde(arg[T](c, 0), arg[T](c, 1))
+			return v[:], err
+		}, 23, 3, 19, 3},
+		{"cls_from_q", replay2(ClsFromQ[T]), 12, 3, 12, 3},
+		{"expected_cls_limit", replay3(ExpectedClsLimit[T]), 12, 3, 12, 3},
 	} {
-		report, err := replay[T](tc.name, func(c replayCase) ([]T, error) {
-			v, callErr := tc.f(arg[T](c, 0))
-			return []T{v}, callErr
-		})
+		report, err := replay[T](tc.name, tc.f)
 		t.Logf("%s %T: %+v", tc.name, T(0), report)
 		rows, errs := tc.rows, tc.errors
 		if is32[T]() {
@@ -40,24 +47,30 @@ func replayNormal[T Float](t *testing.T) {
 	}
 }
 
-func mustValue[T Float](t *testing.T, v T, err error) T {
+func replayUnary[T Float](f func(T) (T, error)) func(replayCase) ([]T, error) {
+	return func(c replayCase) ([]T, error) { v, err := f(arg[T](c, 0)); return []T{v}, err }
+}
+
+// checked binds the test so multi-result numerical calls share one error check.
+func checked[V any](t *testing.T) func(V, error) V {
 	t.Helper()
-	if err != nil {
-		t.Fatal(err)
+	return func(v V, err error) V {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
 	}
-	return v
 }
 
 func normalTail[T Float](t *testing.T, z T) T {
 	t.Helper()
-	v, err := NormalSf(z)
-	return mustValue(t, v, err)
+	return checked[T](t)(NormalSf(z))
 }
 
 func normalQuantile[T Float](t *testing.T, p T) T {
 	t.Helper()
-	v, err := ZFromP(p)
-	return mustValue(t, v, err)
+	return checked[T](t)(ZFromP(p))
 }
 
 func sameFloat[T Float](t *testing.T, a, b T) {
@@ -73,8 +86,7 @@ func TestNormalSfNormalCdfSymmetry(t *testing.T) {
 		if math.Abs(a+b-1) > 2*0x1p-52 {
 			t.Errorf("symmetry at %g", z)
 		}
-		v, err := NormalCdf(z)
-		sameFloat(t, mustValue(t, v, err), b)
+		sameFloat(t, checked[float64](t)(NormalCdf(z)), b)
 	}
 }
 
@@ -108,8 +120,7 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 func TestNormalSfNormalCdfZFromPSymmetryAndRoundTrip(t *testing.T) {
 	for _, z := range []float64{-1.5, -0.25, 0, 0.25, 1.5, 6, 30} {
 		p := normalTail(t, z)
-		c, err := NormalCdf(-z)
-		sameFloat(t, p, mustValue(t, c, err))
+		sameFloat(t, p, checked[float64](t)(NormalCdf(-z)))
 		if back := normalQuantile(t, p); math.Abs(back-z) > 1e-13*math.Abs(z) {
 			t.Errorf("round trip %g: %g", z, back)
 		}
@@ -142,8 +153,7 @@ func normalInputRules[T Float](t *testing.T, minNormal T) {
 		{T(math.Inf(1)), 0, 1}, {T(math.Inf(-1)), 1, 0},
 	} {
 		sameFloat(t, normalTail(t, tc.z), tc.sf)
-		v, err := NormalCdf(tc.z)
-		sameFloat(t, mustValue(t, v, err), tc.cdf)
+		sameFloat(t, checked[T](t)(NormalCdf(tc.z)), tc.cdf)
 	}
 	for _, p := range []T{0, -0.5, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), minNormal / 2, 1} {
 		_, err := ZFromP(p)
