@@ -13,7 +13,11 @@ function cell(formula: string, evaluate: () => number | number[][]): void {
     const text =
       typeof value === "number"
         ? value.toPrecision(12)
-        : value.map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(" | ")).join("; ");
+        : value
+            .map((row: number[]): string =>
+              row.map((n: number): string => n.toPrecision(12)).join(" | "),
+            )
+            .join("; ");
     console.log(`${formula} = ${text}`);
   } catch (error) {
     if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!/.test(error.message)) throw error;
