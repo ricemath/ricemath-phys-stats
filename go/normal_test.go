@@ -38,7 +38,7 @@ func replayNormalAsymptotic[T Float](t *testing.T, maxValue T) {
 		if is32[T]() {
 			rows, errs = tc.rows32, tc.errors32
 		}
-		requireCondition(t, !(err != nil || report.rows != rows || report.errorRows != errs), "%s: counts=%+v err=%v", tc.name, report, err)
+		requireCondition(t, err == nil && report.rows == rows && report.errorRows == errs, "%s: counts=%+v err=%v", tc.name, report, err)
 		if tc.name == "z_from_p" && report.xRows <= 10 {
 			t.Error("missing route X coverage")
 		}
@@ -67,13 +67,13 @@ func checked[V any](t *testing.T) func(V, error) V {
 
 func sameFloat[T Float](t *testing.T, a, b T) {
 	t.Helper()
-	requireCondition(t, !(math.Float64bits(float64(a)) != math.Float64bits(float64(b))), "bits differ: %g != %g", a, b)
+	requireCondition(t, math.Float64bits(float64(a)) == math.Float64bits(float64(b)), "bits differ: %g != %g", a, b)
 }
 
 func TestNormalSfNormalCdfZFromPSymmetryRoundTripAndReflection(t *testing.T) {
 	for _, z := range []float64{0, 0.1, 0.5, 1, 1.96, 3, 6} {
 		a, b := checked[float64](t)(NormalSf(z)), checked[float64](t)(NormalSf(-z))
-		requireCondition(t, !(math.Abs(a+b-1) > 2*0x1p-52), "symmetry at %g", z)
+		requireCondition(t, math.Abs(a+b-1) <= 2*0x1p-52, "symmetry at %g", z)
 		sameFloat(t, checked[float64](t)(NormalCdf(z)), b)
 	}
 
@@ -99,7 +99,7 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 	for k := 0; k <= 75; k++ {
 		z := float64(k) * 0.5
 		p := checked[float64](t)(NormalSf(z))
-		requireCondition(t, !(p >= last || p <= 0), "nondecreasing tail at %g: %g", z, p)
+		requireCondition(t, p < last && p > 0, "nondecreasing tail at %g: %g", z, p)
 		last = p
 	}
 }
@@ -107,7 +107,7 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 func requireInput(t *testing.T, err error, name, reason string) {
 	t.Helper()
 	var input *InvalidInputError
-	requireCondition(t, !(!errors.As(err, &input) || input.Name != name || input.Reason != reason), "expected InvalidInput %s (%s), got %v", name, reason, err)
+	requireCondition(t, errors.As(err, &input) && input.Name == name && input.Reason == reason, "expected InvalidInput %s (%s), got %v", name, reason, err)
 }
 
 func normalInputRules[T Float](t *testing.T, minNormal T) {
@@ -134,7 +134,7 @@ func normalInputRules[T Float](t *testing.T, minNormal T) {
 		requireInput(t, err, "p", reason)
 	}
 	p := checked[T](t)(NormalSf(checked[T](t)(ZFromP(minNormal))))
-	requireCondition(t, !(abs(p/minNormal-1) > 4096*epsilon[T]()), "minimum normal round trip: %g", p)
+	requireCondition(t, abs(p/minNormal-1) <= 4096*epsilon[T](), "minimum normal round trip: %g", p)
 	sameFloat(t, checked[T](t)(ZFromP(T(0.5))), T(0))
 }
 
