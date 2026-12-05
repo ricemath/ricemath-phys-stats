@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 /** One `R` line of the native results file. */
-export type ResultRow = {
+export interface ResultRow {
   type: string;
   id: number;
   label: string;
@@ -9,7 +9,7 @@ export type ResultRow = {
   values: number[];
   status: number;
   field: string;
-};
+}
 
 const view = new DataView(new ArrayBuffer(8));
 
