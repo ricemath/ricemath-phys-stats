@@ -22,7 +22,11 @@ function compareOutput(document: string, actual: string): void {
   const lines = expected.text.split("\n");
   const output = actual.split("\n");
   for (let index = 0; index < Math.max(lines.length, output.length); index += 1) {
-    assert.equal(output[index], lines[index], `docs/excel.md line ${String(expected.line + index)}`);
+    assert.equal(
+      output[index],
+      lines[index],
+      `docs/excel.md line ${String(expected.line + index)}`,
+    );
   }
 }
 
@@ -42,11 +46,13 @@ await test("Given the example, when run, then its output equals the document", (
 await test("Given one changed output line, when compared, then its line is named", (): void => {
   const document = readFileSync(documentPath, "utf8");
   const expected = outputBlock(document);
-  const changed = document.replace(expected.text, `changed\n${expected.text.split("\n").slice(1).join("\n")}`);
-  assert.throws(
-    (): void => compareOutput(changed, expected.text),
-    { message: new RegExp(`docs/excel\\.md line ${String(expected.line)}`) },
+  const changed = document.replace(
+    expected.text,
+    `changed\n${expected.text.split("\n").slice(1).join("\n")}`,
   );
+  assert.throws((): void => compareOutput(changed, expected.text), {
+    message: new RegExp(`docs/excel\\.md line ${String(expected.line)}`),
+  });
   assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md line/);
 });
 
@@ -61,7 +67,15 @@ await test("Given the guide, when checked, then source and all function ids are 
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`\`PHYSSTATS.${id}\``), `missing function ${id}`);
   }
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
   assert.match(document, /owner steps/i);
