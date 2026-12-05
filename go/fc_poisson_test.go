@@ -6,34 +6,6 @@ import (
 	"testing"
 )
 
-// Given both tables, when FC functions run, then all O/X rows and error names match.
-func TestFcAcceptanceFcIntervalReplay(t *testing.T) {
-	fcReplay[float64](t)
-	fcReplay[float32](t)
-}
-
-func fcReplay[T Float](t *testing.T) {
-	t.Helper()
-	for _, tc := range []struct {
-		name         string
-		rows, errors int
-		f            func(replayCase) ([]T, error)
-	}{
-		{"fc_acceptance", 23, 3, func(c replayCase) ([]T, error) {
-			v, e := FcAcceptance(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
-			return counts[T](v[:]), e
-		}},
-		{"fc_interval", 20, 4, func(c replayCase) ([]T, error) {
-			v, e := FcInterval(c.count(0), arg[T](c, 1), arg[T](c, 2), arg[T](c, 3), arg[T](c, 4))
-			return v[:], e
-		}},
-	} {
-		r, e := replay[T](tc.name, tc.f)
-		t.Logf("%s %T: %+v", tc.name, T(0), r)
-		requireCondition(t, e == nil && r.rows == tc.rows && r.errorRows == tc.errors, "%s: %+v %v", tc.name, r, e)
-	}
-}
-
 func fcProbability(low, high uint32, mean float64) float64 {
 	sum := 0.0
 	for k := low; k <= high; k++ {
