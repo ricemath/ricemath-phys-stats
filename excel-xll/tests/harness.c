@@ -3,6 +3,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 #define TYPE_D1 "QB$"
 #define TYPE_D2 "QBB$"
@@ -65,31 +68,35 @@ static void check_result(XLOPER12 *result, double expected, int invalid) {
         check(result->xltype == xltypeErr && result->val.err == xlerrNum, "invalid input #NUM!");
     } else {
         check(result->xltype == xltypeNum, "numeric result");
-        check(memcmp(&result->val.num, &expected, sizeof(expected)) == 0, "C result bits");
+        uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+        memcpy(&actual_bits, &result->val.num, sizeof(actual_bits));
+        memcpy(&expected_bits, &expected, sizeof(expected_bits));
+        check(actual_bits == expected_bits, "C result bits");
     }
 }
 #define TEST_D1(fn) do { \
     XLOPER12 *(*call)(double) = NULL; FARPROC address = symbol(module, "xll_" #fn); \
-    memcpy(&call, &address, sizeof(call)); \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_physstats_##fn(1, &expected, NULL) == 0, "C valid"); \
         check_result(call(1), expected, 0); check_result(call(NAN), 0, 1); } \
 } while (0)
 #define TEST_D2(fn) do { \
     XLOPER12 *(*call)(double, double) = NULL; FARPROC address = symbol(module, "xll_" #fn); \
-    memcpy(&call, &address, sizeof(call)); \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_physstats_##fn(5, 10, &expected, NULL) == 0, "C valid"); \
         check_result(call(5, 10), expected, 0); check_result(call(-1, 10), 0, 1); } \
 } while (0)
 #define TEST_D3(fn) do { \
     XLOPER12 *(*call)(double, double, double) = NULL; FARPROC address = symbol(module, "xll_" #fn); \
-    memcpy(&call, &address, sizeof(call)); \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_physstats_##fn(5, 10, 2, &expected, NULL) == 0, "C valid"); \
         check_result(call(5, 10, 2), expected, 0); check_result(call(5, 10, -1), 0, 1); } \
 } while (0)
 int main(int argc, char **argv) {
+    check(rm_physstats_version() != NULL, "C library version");
     if (argc < 2) { return 2; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
@@ -98,7 +105,7 @@ int main(int argc, char **argv) {
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL;
     FARPROC open_address = symbol(module, "xlAutoOpen");
-    memcpy(&open_addin, &open_address, sizeof(open_addin));
+    memcpy((void *)&open_addin, (const void *)&open_address, sizeof(open_addin));
     if (open_addin != NULL) {
         reject_registration = 1; check(open_addin() == 0, "failed registration rejects open");
         reject_registration = 0; check(open_addin() == 1, "xlAutoOpen");

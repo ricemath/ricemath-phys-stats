@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 output;
@@ -55,7 +58,7 @@ static int register_row(XLOPER12 *module, const char *const *row) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
