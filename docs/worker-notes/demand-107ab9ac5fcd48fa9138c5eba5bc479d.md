@@ -12,3 +12,4 @@ C, JavaScript, Python, and shell lint checks passed; the gate is running workspa
 Workspace test compilation is still active with no new failure; waiting for the declared gate rather than launching duplicate tests.
 All workspace unit, integration, fixture-replay, and documentation tests passed; the validation report is unchanged. The gate is now building the no_std tests.
 The complete no_std test suite and its fixture replays passed. Documentation and cross-target checks are next in the gate.
+Documentation and thumbv7em no_std builds passed. Gate continues through Go and binding checks; its pre-existing optional Go-tool helper reports unavailable commands without stopping the gate.
