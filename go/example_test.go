@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	physstats "github.com/ricemath/ricemath-phys-stats-rust/go"
 )
 
 func ExampleAsimovDiscoveryZ() {
