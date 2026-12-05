@@ -1,5 +1,7 @@
 #ifndef RICEMATH_XLL_TEST_REPLAY_H
 #define RICEMATH_XLL_TEST_REPLAY_H
+#include <errno.h>
+#include <limits.h>
 /* Replay of the results file through the UDFs. Included by harness.c; uses its rows table.
  * Line format: R, type, function number, label, argument bits, result bits, status, field. */
 union entry {

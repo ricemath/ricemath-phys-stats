@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
-#include <errno.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
