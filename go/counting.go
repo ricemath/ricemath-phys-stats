@@ -8,13 +8,7 @@ func DiscoveryPValue[T Float](n uint32, b T) ([2]T, error) {
 	if n < 1 {
 		return [2]T{}, &InvalidInputError{Name: "n", Reason: "must be at least 1"}
 	}
-	if err := checkCount("n", n); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkPositive("b", b); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkMean("b", b); err != nil {
+	if err := firstError(checkCount("n", n), checkPositive("b", b), checkMean("b", b)); err != nil {
 		return [2]T{}, err
 	}
 	p := countingSf(n, b)
@@ -33,30 +27,21 @@ func DiscoveryPValue[T Float](n uint32, b T) ([2]T, error) {
 // InvalidInputError checks n<=1e6, then finite background b in (0,1e7] events.
 // NoValueError reports a nonfinite excess ratio or significance.
 func LrDiscoveryZ[T Float](n uint32, b T) (T, error) {
-	if err := checkCount("n", n); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkMean("b", b); err != nil {
+	if err := firstError(checkCount("n", n), checkPositive("b", b), checkMean("b", b)); err != nil {
 		return 0, err
 	}
 	if n == 0 {
 		return -sqrt(2 * b), nil
 	}
-	x := (T(n) - b) / b
-	if !isFinite(x) {
-		return 0, &NoValueError{Reason: "the excess ratio is not finite"}
+	x, err := finiteOr((T(n)-b)/b, "the excess ratio is not finite")
+	if err != nil {
+		return 0, err
 	}
 	z := sqrt(2 * (b * asimovH(x)))
-	if !isFinite(z) {
-		return 0, &NoValueError{Reason: "the likelihood-ratio significance is not finite"}
-	}
 	if x < 0 {
-		return -z, nil
+		z = -z
 	}
-	return z, nil
+	return finiteOr(z, "the likelihood-ratio significance is not finite")
 }
 
 // DiscoveryCount returns the smallest event count n>=1 with P(N>=n;b)<=Q(z).
@@ -64,13 +49,7 @@ func LrDiscoveryZ[T Float](n uint32, b T) (T, error) {
 // significance z>0 in Gaussian standard deviations, in that order.
 // NoValueError reports a doubling probe above the count bound 1e6.
 func DiscoveryCount[T Float](b, z T) (uint32, error) {
-	if err := checkPositive("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkMean("b", b); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("z", z); err != nil {
+	if err := firstError(checkPositive("b", b), checkMean("b", b), checkPositive("z", z)); err != nil {
 		return 0, err
 	}
 	p0 := normalSf(z)

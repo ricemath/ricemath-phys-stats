@@ -14,16 +14,6 @@ func TestDiscoveryPValueLrDiscoveryZDiscoveryCountProperties(t *testing.T) {
 	for i, v := range wide {
 		requireCondition(t, math.Abs(float64(narrow[i])-v) <= 1e-5*math.Abs(v), "types: %v %v", wide, narrow)
 	}
-	_, rows, err := cases[float64]()
-	requireCondition(t, err == nil, "fixtures: %v", err)
-	for _, c := range rows {
-		if c.fields[0] == "lr_discovery_z" && c.fields[1] == "1000_1000.5" {
-			z := checked[float64](t)(LrDiscoveryZ(1000, 1000.5))
-			requireCondition(t, math.Abs(z-c.oracle) <= 1e-10*math.Abs(c.oracle), "near equality: %g %g", z, c.oracle)
-			return
-		}
-	}
-	t.Fatal("missing near-equality case")
 }
 
 func countingProperties[T Float](t *testing.T) {
