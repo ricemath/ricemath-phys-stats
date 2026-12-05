@@ -1,13 +1,11 @@
 package physstats
 
 // AsimovDiscoveryZ returns sqrt(2*b*((1+s/b)*ln(1+s/b)-s/b)) in Gaussian
-// standard deviations for finite expected counts s>=0, b>0. InvalidInputError
-// names the first invalid input; NoValueError reports nonfinite computations.
-func AsimovDiscoveryZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, false) }
+// standard deviations. InvalidInputError requires finite counts s>=0 then b>0; NoValueError reports nonfinite computations.
+func AsimovDiscoveryZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, asimovH[T]) }
 
 // AsimovDiscoveryZUnc returns sqrt(2*((s+b)*ln(1+A)-C*ln(1+B))) in Gaussian
-// standard deviations; D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D,
-// B=sigmaB*sigmaB*s/(b*(b+sigmaB*sigmaB)), C=b*b/(sigmaB*sigmaB).
+// standard deviations; D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D, B=sigmaB*sigmaB*s/(b*(b+sigmaB*sigmaB)), C=b*b/(sigmaB*sigmaB).
 // InvalidInputError checks finite s>=0, b>0, sigma_b>=0 in order; NoValueError reports nonfinite results.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	if err := checkNonneg("s", s); err != nil {
@@ -31,8 +29,7 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	cc := (b * b) / s2
 	var q2 T
 	if s <= 0.5*b {
-		hh := s * b
-		lead := (hh * hh) / (d * c)
+		lead := ((s * b) * (s * b)) / (d * c)
 		q2 = (lead + T(sb*asimovG(a))) - T(cc*asimovG(bb))
 	} else {
 		q2 = T(sb*ln1p(a)) - T(cc*ln1p(bb))
@@ -41,11 +38,12 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 }
 
 // AsimovExclusionZ returns sqrt(-2*b*(ln(1+s/b)-s/b)) in Gaussian standard
-// deviations for expected counts s>=0, b>0. InvalidInputError names the first
-// invalid input; NoValueError reports overflow or a nonfinite result.
-func AsimovExclusionZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, true) }
+// deviations. InvalidInputError requires finite counts s>=0 then b>0; NoValueError reports nonfinite computations.
+func AsimovExclusionZ[T Float](s, b T) (T, error) {
+	return asimovKnown(s, b, func(x T) T { return -asimovG(x) })
+}
 
-func asimovKnown[T Float](s, b T, exclusion bool) (T, error) {
+func asimovKnown[T Float](s, b T, kernel func(T) T) (T, error) {
 	if err := checkNonneg("s", s); err != nil {
 		return 0, err
 	}
@@ -56,19 +54,14 @@ func asimovKnown[T Float](s, b T, exclusion bool) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if exclusion {
-		return finiteOr(sqrt(-(2 * (b * asimovG(x)))), "the significance is not finite")
-	}
-	return finiteOr(sqrt(2*(b*asimovH(x))), "the significance is not finite")
+	return finiteOr(sqrt(2*(b*kernel(x))), "the significance is not finite")
 }
 
 func asimovG[T Float](x T) T {
 	if abs(x) > 0.5 {
 		return ln1p(x) - x
 	}
-	q := -x
-	pw := q * q
-	sum := -(pw / 2)
+	q, pw, sum := -x, x*x, -(x * x / 2)
 	for k := uint16(3); k <= 200; k++ {
 		pw *= q
 		term := pw / T(k)
