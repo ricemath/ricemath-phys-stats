@@ -10,3 +10,4 @@ Both precision replays and helper edge cases pass with the race detector. Lint f
 Review confirmed the four Go files total 651 lines; all Rust property-test ports fit. Explicit conversions preserve product rounding before additions/subtractions. Future function shapes use the general replay callback; scalar adapters cover the two shapes ported here.
 Final Go lint passes without exceptions; the full gate has passed fixture integrity, Rust formatting/clippy, and lint checks and is continuing through language validations.
 The full gate passed Rust workspace/no_std tests, docs and microcontroller build, then staticcheck failed writing its default read-only cache. Redirecting XDG_CACHE_HOME to /tmp and rerunning the unchanged gate.
+Cache redirection allows the gate to continue. Reviewed failure reporting: worst-error accumulation ignores NaN like Rust f64::max while still collecting the failed value check; fixture bounds remain unchanged.
