@@ -9,7 +9,6 @@ import {
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 const require = (ok, message) => {
@@ -17,7 +16,6 @@ const require = (ok, message) => {
 };
 const assets = ["excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"];
 const scripts = ["excel/src/engine.js", "excel/src/functions.js", "excel/src/register.js"];
-
 function metadata() {
   const functions = [];
   for (const file of readdirSync(join(root, "excel/src"))

@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-
 const excel = new URL("../", import.meta.url);
 const read = (name: string): string => readFileSync(new URL(name, excel), "utf8");
 function sandbox(check: (root: string) => void): void {
@@ -22,7 +21,6 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 5000,
   });
 }
-
 await test("Given generated metadata, when checked, then all 30 functions match", (): void => {
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
@@ -34,7 +32,6 @@ await test("Given generated metadata, when checked, then all 30 functions match"
     for (const fn of metadata.functions) assert.doesNotMatch(fn.description, /[{}*]/);
   });
 });
-
 for (const [name, before, after] of [
   ["changed parameter", "Expected signal events", "Changed signal events"],
   ["missing parameter text", "@param s Expected signal events, finite and at least 0.", "@param s"],
@@ -56,7 +53,6 @@ for (const [name, before, after] of [
     });
   });
 }
-
 await test("Given manifest, when checked, then version and resources pass", (): void => {
   sandbox((root) => {
     assert.equal(run(root, "check-manifest").status, 0);
@@ -69,6 +65,12 @@ for (const [name, before, after] of [
     'id="Functions.Namespace" DefaultValue="OTHER"',
   ],
   ["resource", "excel/src/register.js", "excel/src/missing.js"],
+  [
+    "URL",
+    "https://localhost:3000/excel/src/register.js",
+    "http://localhost:3000/excel/src/register.js",
+  ],
+  ["GUID", "d8994089-859c-48d8-ae92-269aec9d564e", "invalid"],
   ["XML", "</Hosts>", "</Wrong>"],
   ["version", "0.1.0.0", "0.2.0.0"],
 ] as const) {
@@ -79,7 +81,6 @@ for (const [name, before, after] of [
     });
   });
 }
-
 await test("Given metadata, when runtime registers, then every id maps to its export", async (): Promise<void> => {
   const functions = await import("../src/functions.ts");
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
@@ -90,8 +91,7 @@ await test("Given metadata, when runtime registers, then every id maps to its ex
   );
   for (const pair of pairs) assert.ok((pair[2] ?? "") in functions);
 });
-
-await test("Given build inputs, when built, then runtime layout and module are copied", (): void => {
+await test("Given build inputs, when built, then runtime files preserve layout", (): void => {
   sandbox((root) => {
     cpSync(new URL("../../wasm/js", import.meta.url), join(root, "wasm/js"), { recursive: true });
     const out = join(root, "dist");
@@ -112,9 +112,17 @@ await test("Given build inputs, when built, then runtime layout and module are c
       readFileSync(join(out, "wasm/js/phys-stats.js"), "utf8"),
       readFileSync(new URL("../../wasm/js/phys-stats.js", import.meta.url), "utf8"),
     );
-    assert.match(
-      readFileSync(join(out, "excel/src/register.js"), "utf8"),
-      /from "\.\.\/\.\.\/wasm\/js\/phys-stats\.js"/,
+    const script = readFileSync(join(out, "excel/src/register.js"), "utf8");
+    assert.match(script, /from "\.\.\/\.\.\/wasm\/js\/phys-stats\.js"/);
+    mkdirSync(join(root, "target/wasm"), { recursive: true });
+    const module = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]);
+    writeFileSync(join(root, "target/wasm/ricemath_phys_stats_wasm.wasm"), module);
+    assert.equal(run(root, "build", out).status, 0);
+    assert.deepEqual(
+      readFileSync(join(out, "excel/src/ricemath_phys_stats_wasm.wasm")),
+      Buffer.from(module),
     );
+    rmSync(join(root, "excel/src/functions.html"));
+    assert.equal(run(root, "build", out).status, 1);
   });
 });
