@@ -144,6 +144,8 @@ The unpublished WebAssembly module and private JavaScript wrapper expose all 30 
 in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
 loading, error handling and a Node example whose output the gate checks.
 
+- [Excel add-in](docs/excel.md)
+
 ## Python
 
 The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
