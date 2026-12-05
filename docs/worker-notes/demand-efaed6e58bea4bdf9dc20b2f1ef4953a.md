@@ -6,3 +6,4 @@ Harness written first; initial compilation fails on missing xll_abi.h as expecte
 Implemented ABI assertions, scalar UDF X-macros, registration, TLS results and error mapping. Harness includes failed-registration cleanup and exact-bit checks; adding all gate steps next.
 All four gate steps are now present; focused Windows build is running. Two attempts to source a shell excerpt failed in the wrapper before any checks; using a Python-selected exact gate excerpt resolves that wrapper issue.
 Strict cross-build found and fixed aggregate initialization, harness variable shadowing, and msvcrt format portability. Re-running cross-build and static analysis before the Wine tests.
+Cross-build now passes. Clang-tidy required direct includes and explicit pointer-copy casts; bit comparison now copies double representations into uint64_t values. Full gate is running alongside the focused XLL checks.
