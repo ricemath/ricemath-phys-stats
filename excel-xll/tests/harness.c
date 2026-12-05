@@ -91,7 +91,9 @@ static void check_result(XLOPER12 *result, double expected, int invalid) {
 } while (0)
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
     check(module != NULL, "load XLL");
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL;

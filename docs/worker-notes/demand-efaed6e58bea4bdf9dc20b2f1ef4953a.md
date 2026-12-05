@@ -3,3 +3,4 @@ Read repository rules and existing C interfaces before writing the harness first
 Add only the authorized XLL gate steps and AGENTS quality item; preserve existing steps.
 Run focused cross-build/harness checks and the project gate, recording tool availability and timings.
 Harness written first; initial compilation fails on missing xll_abi.h as expected. All XLL tools and Rust target are installed. Network is prohibited, so public Excel reference text cannot be read in this session; no SDK source was read.
+Implemented ABI assertions, scalar UDF X-macros, registration, TLS results and error mapping. Harness includes failed-registration cleanup and exact-bit checks; adding all gate steps next.
