@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -105,5 +105,50 @@ for (const [name, workflow] of [
     assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
     assert.match(result.stdout, /fixtures match/);
     assert.doesNotMatch(result.stdout + result.stderr, /ERROR|SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+}
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
+
+function checkReleaseFiles(citation, zenodo) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-files-'));
+  writeFileSync(join(root, 'CITATION.cff'), citation);
+  writeFileSync(join(root, '.zenodo.json'), zenodo);
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  assert.ok(gate.includes(releaseStep), 'gate must check release metadata');
+  const check = gate.split(releaseStep)[1].split('\nstep "')[0];
+  return spawnSync('/bin/bash', ['-euc', check], {
+    cwd: root, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+function zenodoText() {
+  return readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8');
+}
+
+test('real release files pass the gate step', () => {
+  const result = checkReleaseFiles(citation, zenodoText());
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`filled citation ${field} fails the gate step`, () => {
+    const result = checkReleaseFiles(`${citation}\n${field}: "filled"\n`, zenodoText());
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /CITATION.cff/);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid']) {
+  test(`filled Zenodo ${field} fails the gate step`, () => {
+    const zenodo = JSON.parse(zenodoText());
+    if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+    else zenodo[field] = 'filled';
+    const result = checkReleaseFiles(citation, JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /zenodo/);
   });
 }
