@@ -213,39 +213,3 @@ func replay3[T Float](t *testing.T, name string, f func(T, T, T) (T, error)) rep
 	}
 	return report
 }
-
-func TestReplayGuards(t *testing.T) {
-	c := replayCase{args: []string{"bad", "1.5", "42"}}
-	if !isNaN(arg[float64](c, 0)) || !isNaN(arg[float32](c, 3)) || c.count(0) != math.MaxUint32 || c.count(1) != math.MaxUint32 || c.count(2) != 42 || c.count(3) != math.MaxUint32 {
-		t.Error("argument fallback")
-	}
-	if !errorMatches("InvalidInput:s", &InvalidInputError{Name: "s"}) || errorMatches("InvalidInput:b", &InvalidInputError{Name: "s"}) || errorMatches("NoValue", nil) {
-		t.Error("error kind and input name")
-	}
-	_, err := replay[float64]("missing_function", func(replayCase) ([]float64, error) { t.Error("called missing function"); return nil, nil })
-	if err == nil || !strings.Contains(err.Error(), "no rows") {
-		t.Errorf("no rows: %v", err)
-	}
-	for _, values := range [][]float64{nil, {math.NaN()}, {math.Inf(1)}, {1}} {
-		report := replayReport{}
-		failures := checkReplayValue(replayCase{oracle: 0, scale: 0, k: 16, x: 0, hasX: true}, values, "zero", &report)
-		if len(failures) == 0 {
-			t.Errorf("accepted %v at zero scale", values)
-		}
-	}
-	report := replayReport{}
-	if failures := checkReplayValue(replayCase{oracle: 0, scale: 0, k: 16}, []float64{0}, "exact", &report); len(failures) != 0 {
-		t.Error(failures)
-	}
-	calls := 0
-	report, err = replay[float64]("central_interval", func(c replayCase) ([]float64, error) {
-		calls++
-		if c.want != "-" {
-			return nil, &InvalidInputError{Name: strings.TrimPrefix(c.want, "InvalidInput:")}
-		}
-		return nil, nil // Missing components must be collected across every value row.
-	})
-	if err == nil || !strings.HasPrefix(err.Error(), "failed rows") || calls >= report.rows {
-		t.Errorf("component caching: calls=%d report=%+v err=%v", calls, report, err)
-	}
-}

@@ -6,10 +6,7 @@ package physstats
 // and nonnegative, then b finite and positive. NoValueError reports an overflowing
 // s/b or a nonfinite significance.
 func AsimovDiscoveryZ[T Float](s, b T) (T, error) {
-	if err := checkNonneg("s", s); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := checkAsimov(s, b); err != nil {
 		return 0, err
 	}
 	x, err := finiteOr(s/b, "s / b is not finite")
@@ -27,10 +24,7 @@ func AsimovDiscoveryZ[T Float](s, b T) (T, error) {
 // naming the last input "sigma_b". Zero or underflowed squared uncertainty gives
 // AsimovDiscoveryZ bit for bit. NoValueError reports a nonfinite result or s/b.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
-	if err := checkNonneg("s", s); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := checkAsimov(s, b); err != nil {
 		return 0, err
 	}
 	if err := checkNonneg("sigma_b", sigmaB); err != nil {
@@ -62,10 +56,7 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 // checks finite s>=0, then finite b>0. NoValueError reports an overflowing s/b
 // or a nonfinite significance.
 func AsimovExclusionZ[T Float](s, b T) (T, error) {
-	if err := checkNonneg("s", s); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("b", b); err != nil {
+	if err := checkAsimov(s, b); err != nil {
 		return 0, err
 	}
 	x, err := finiteOr(s/b, "s / b is not finite")
@@ -108,4 +99,11 @@ func finiteOr[T Float](v T, reason string) (T, error) {
 		return 0, &NoValueError{Reason: reason}
 	}
 	return v, nil
+}
+
+func checkAsimov[T Float](s, b T) error {
+	if err := checkNonneg("s", s); err != nil {
+		return err
+	}
+	return checkPositive("b", b)
 }

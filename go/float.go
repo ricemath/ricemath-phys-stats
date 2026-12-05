@@ -47,56 +47,44 @@ func fmax[T Float](x, y T) T {
 	return y
 }
 
-func checkFinite[T Float](name string, v T) error {
+// checkDomain preserves the finite check before the domain reason.
+func checkDomain[T Float](name string, v T, invalid bool, reason string) error {
 	if !isFinite(v) {
 		return &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
+	return checkBound(name, invalid, reason)
+}
+
+func checkBound(name string, invalid bool, reason string) error {
+	if invalid {
+		return &InvalidInputError{Name: name, Reason: reason}
+	}
 	return nil
+}
+
+func checkFinite[T Float](name string, v T) error {
+	return checkDomain(name, v, false, "")
 }
 
 func checkNonneg[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	if v < 0 {
-		return &InvalidInputError{Name: name, Reason: "must be at least 0"}
-	}
-	return nil
+	return checkDomain(name, v, v < 0, "must be at least 0")
 }
 
 func checkPositive[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	if v <= 0 {
-		return &InvalidInputError{Name: name, Reason: "must be above 0"}
-	}
-	return nil
+	return checkDomain(name, v, v <= 0, "must be above 0")
 }
 
 func checkMean[T Float](name string, v T) error {
 	if err := checkNonneg(name, v); err != nil {
 		return err
 	}
-	if v > T(10_000_000) {
-		return &InvalidInputError{Name: name, Reason: "must be at most 1e7"}
-	}
-	return nil
+	return checkBound(name, v > T(10_000_000), "must be at most 1e7")
 }
 
 func checkCount(name string, n uint32) error {
-	if n > 1_000_000 {
-		return &InvalidInputError{Name: name, Reason: "must be at most 1e6"}
-	}
-	return nil
+	return checkBound(name, n > 1_000_000, "must be at most 1e6")
 }
 
 func checkLevel[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	if v <= 0 || v >= 1 {
-		return &InvalidInputError{Name: name, Reason: "must be above 0 and below 1"}
-	}
-	return nil
+	return checkDomain(name, v, v <= 0 || v >= 1, "must be above 0 and below 1")
 }
