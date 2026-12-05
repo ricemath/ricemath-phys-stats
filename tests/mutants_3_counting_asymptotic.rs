@@ -49,3 +49,15 @@ fn discovery_accepts_the_smallest_normal_tail() {
     assert_eq!(actual.to_bits(), p.to_bits());
     assert_eq!(z.to_bits(), z_from_p(p).unwrap().to_bits());
 }
+
+#[test]
+fn discovery_reports_the_doubling_bound_failure() {
+    // At the mean the upper tail is above 1/2; doubling 524288 passes MAX_COUNT.
+    // This records the current status, even though a larger valid count exists.
+    assert!(poisson_sf(524_288, 524_288.0_f64).unwrap() > 0.5);
+    assert!(poisson_sf(600_000, 524_288.0_f64).unwrap() < 0.5);
+    assert!(matches!(
+        discovery_count(524_288.0_f64, f64::MIN_POSITIVE),
+        Err(Error::NoValue { .. })
+    ));
+}
