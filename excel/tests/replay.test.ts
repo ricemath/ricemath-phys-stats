@@ -26,7 +26,7 @@ await test("every f64 result line replays through its custom function", async ()
 
   const members = Object.keys(wasm.f64).filter((m) => m !== "call");
   const missing = members.filter((m) => typeof bound[m] !== "function");
-  assert.deepEqual(missing, [], `wrapper members without a custom function: ${missing.join(", ")}`);
+  assert.deepEqual(missing, [], `no custom function for: ${missing.join(", ")}`);
 
   const rows = await readResults(resultsPath);
   const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;
@@ -49,11 +49,11 @@ await test("every f64 result line replays through its custom function", async ()
     replayed.add(name);
     const where = `${name} ${row.label}`;
     if (row.status !== 0) {
-      const code = (row.status & 255) === 1 || (row.status & 255) === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...row.args), new RegExp(code.replace("!", "\\!")), where);
-      if (row.field !== "-" && code === "#NUM!") {
-        assert.throws(() => fn(...row.args), (e: Error) => e.message.includes(row.field), where);
-      }
+      const kind = row.status & 255;
+      const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+      const field = row.field === "-" || code !== "#NUM!" ? "" : row.field;
+      const check = (e: Error): boolean => e.message.startsWith(code) && e.message.includes(field);
+      assert.throws(() => fn(...row.args), check, where);
       continue;
     }
     const result = fn(...row.args);
