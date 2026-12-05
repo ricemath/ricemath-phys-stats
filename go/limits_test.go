@@ -1,7 +1,6 @@
 package physstats
 
 import (
-	"errors"
 	"math"
 	"os"
 	"regexp"
@@ -90,22 +89,16 @@ func TestUpperLimitLowerLimitCentralIntervalInputRules(t *testing.T) {
 		func(n uint32, c float32) error { _, e := LowerLimit(n, c); return e },
 		func(n uint32, c float32) error { _, e := CentralInterval(n, c); return e },
 	} {
-		for _, tc := range []struct {
-			n    uint32
-			cl   float32
-			name string
-		}{
-			{1_000_001, 0.9, "n"},
-			{1_000_001, float32(math.NaN()), "n"},
-			{3, 0, "cl"},
-			{3, 1, "cl"},
-			{3, float32(math.NaN()), "cl"},
-			{3, float32(math.Inf(1)), "cl"},
-		} {
-			var input *InvalidInputError
-			e := f(tc.n, tc.cl)
-			requireCondition(t, errors.As(e, &input) && input.Name == tc.name, "input: %v", e)
+		for _, n := range []uint32{3, 1_000_001} {
+			for _, cl := range []float32{0, 1, float32(math.NaN()), float32(math.Inf(1))} {
+				name := "cl"
+				if n > 1_000_000 {
+					name = "n"
+				}
+				requireCondition(t, errorMatches("InvalidInput:"+name, f(n, cl)), "n=%d cl=%g", n, cl)
+			}
 		}
+		requireCondition(t, errorMatches("InvalidInput:n", f(1_000_001, 0.9)), "invalid count")
 	}
 }
 

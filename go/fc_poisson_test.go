@@ -80,24 +80,20 @@ func TestFcAcceptanceInputRules(t *testing.T) {
 
 // Given invalid grids or counts, when inverted, then validation precedes scanning and names the input.
 func TestFcIntervalInputRules(t *testing.T) {
-	for _, tc := range []struct {
-		n                uint32
-		b, cl, step, max float64
-		name             string
-	}{
-		{1_000_001, -1, 0, 0, -1, "n"},
-		{0, -1, 0, 0, -1, "b"},
-		{0, 0, 0, 0, -1, "cl"},
-		{0, 0, 0.9, 0, -1, "step"},
-		{0, 0, 0.9, math.NaN(), 0, "step"},
-		{0, 0, 0.9, 1, -1, "mu_max"},
-		{0, 0, 0.9, 1, math.Inf(1), "mu_max"},
-		{0, 0, 0.9, 1e-7, 1, "step"},
-		{0, 1e7, 0.9, 1e7 + 1, 1e7 + 1, "mu"},
+	for name, inputs := range map[string][][4]float64{
+		"n": {{-1, 0, 0, -1}}, "b": {{-1, 0, 0, -1}}, "cl": {{0, 0, 0, -1}},
+		"step":   {{0, 0.9, 0, -1}, {0, 0.9, math.NaN(), 0}, {0, 0.9, 1e-7, 1}},
+		"mu_max": {{0, 0.9, 1, -1}, {0, 0.9, 1, math.Inf(1)}},
+		"mu":     {{1e7, 0.9, 1e7 + 1, 1e7 + 1}},
 	} {
-		_, e := FcInterval(tc.n, tc.b, tc.cl, tc.step, tc.max)
-		var input *InvalidInputError
-		requireCondition(t, errors.As(e, &input) && input.Name == tc.name, "%+v: %v", tc, e)
+		for _, v := range inputs {
+			n := uint32(0)
+			if name == "n" {
+				n = 1_000_001
+			}
+			_, e := FcInterval(n, v[0], v[1], v[2], v[3])
+			requireCondition(t, errorMatches("InvalidInput:"+name, e), "%v: %v", v, e)
+		}
 	}
 	_, e := FcInterval(100, 0.0, 0.9, 1.0, 0.0)
 	requireCondition(t, errors.Is(e, ErrNoValue), "no accepted point: %v", e)
