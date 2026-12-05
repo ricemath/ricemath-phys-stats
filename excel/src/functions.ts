@@ -283,8 +283,7 @@ export const fcInterval = (
   cl: number,
   step: number,
   muMax: number,
-): number[][] =>
-  call(() => row(engine().f64.fcInterval(n, b, cl, step, muMax)));
+): number[][] => call(() => row(engine().f64.fcInterval(n, b, cl, step, muMax)));
 
 /**
  * Classical Poisson upper limit on the mean.
