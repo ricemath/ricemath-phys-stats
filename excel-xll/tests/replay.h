@@ -1,3 +1,5 @@
+#ifndef RICEMATH_XLL_TEST_REPLAY_H
+#define RICEMATH_XLL_TEST_REPLAY_H
 /* Replay of the results file through the UDFs. Included by harness.c; uses its rows table.
  * Line format: R, type, function number, label, argument bits, result bits, status, field. */
 union entry {
@@ -61,15 +63,29 @@ static void note(struct replay_stats *stats, const char *label, const char *what
     ++stats->differences;
     if (stats->differences <= 10) { (void)fprintf(stderr, "REPLAY DIFFERENCE %s: %s\n", label, what); }
 }
+/* Decimal fields must be nonnegative, complete and within the destination range. */
+static int parse_decimal(const char *text, long maximum, long *out) {
+    if (*text == '\0' || strspn(text, "0123456789") != strlen(text)) { return 0; }
+    errno = 0;
+    char *end = NULL;
+    long value = strtol(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0' || value < 0 || value > maximum) { return 0; }
+    *out = value;
+    return 1;
+}
 static void replay_line(HMODULE module, char *const *f, struct replay_stats *stats) {
     if (strcmp(f[1], "f64") != 0) { ++stats->skipped; return; }
-    unsigned long id = strtoul(f[2], NULL, 10);
-    if (id >= sizeof(rows) / sizeof(rows[0])) { ++stats->unregistered; return; }
+    long id = 0;
+    long parsed_status = 0;
+    if (parse_decimal(f[2], LONG_MAX, &id) == 0 || parse_decimal(f[6], INT_MAX, &parsed_status) == 0) {
+        note(stats, f[3], "invalid function number or status"); return;
+    }
+    if ((size_t)id >= sizeof(rows) / sizeof(rows[0])) { ++stats->unregistered; return; }
     FARPROC address = GetProcAddress(module, rows[id].proc);
     double args[5] = {0}; double expected[5] = {0};
     int arg_count = parse_bits(f[4], args);
     int count = parse_bits(f[5], expected);
-    int status = atoi(f[6]);
+    int status = (int)parsed_status;
     if (address == NULL || arg_count != (int)rows[id].nargs || count < 0 || (status == 0 && count == 0)) {
         note(stats, f[3], "unusable line or missing UDF"); return;
     }
@@ -84,7 +100,10 @@ static int replay(HMODULE module, const char *path) {
     char line[4096]; long declared = -1; unsigned lines = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
-        if (strncmp(line, "END ", 4) == 0) { declared = atol(line + 4); continue; }
+        if (strncmp(line, "END ", 4) == 0) {
+            if (parse_decimal(line + 4, LONG_MAX, &declared) == 0) { note(&stats, "END line", "invalid count"); }
+            continue;
+        }
         char *f[8] = {line};
         size_t found = 1;
         for (char *tab = strchr(line, '\t'); tab != NULL && found < 8; tab = strchr(tab, '\t')) { *tab = '\0'; f[found++] = ++tab; }
@@ -98,3 +117,4 @@ static int replay(HMODULE module, const char *path) {
         stats.replayed, stats.skipped, stats.unregistered, stats.differences);
     return stats.differences == 0 && stats.replayed > 0 ? 0 : 1;
 }
+#endif
