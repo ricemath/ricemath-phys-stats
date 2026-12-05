@@ -49,7 +49,7 @@ func LrDiscoveryZ[T Float](n uint32, b T) (T, error) {
 	if !isFinite(x) {
 		return 0, &NoValueError{Reason: "the excess ratio is not finite"}
 	}
-	z := sqrt(2 * (b * countingH(x)))
+	z := sqrt(2 * (b * asimovH(x)))
 	if !isFinite(z) {
 		return 0, &NoValueError{Reason: "the likelihood-ratio significance is not finite"}
 	}
@@ -106,31 +106,3 @@ func countingSf[T Float](n uint32, b T) T {
 	return 1 - poissonLower(n-1, b)
 }
 
-// countingG is ln(1+x)-x, evaluated as a series near zero.
-func countingG[T Float](x T) T {
-	if abs(x) <= 0.5 {
-		q := -x
-		pw := q * q
-		sum := -(pw / 2)
-		for k := uint16(3); k <= 200; k++ {
-			pw *= q
-			term := pw / T(k)
-			sum -= term
-			if abs(term) <= abs(sum)*epsilon[T]() {
-				break
-			}
-		}
-		return sum
-	}
-	return ln1p(x) - x
-}
-
-func countingH[T Float](x T) T {
-	if x <= -1 {
-		return 1
-	}
-	if abs(x) <= 0.5 {
-		return T(x*x) + T((1+x)*countingG(x))
-	}
-	return T((1+x)*ln1p(x)) - x
-}
