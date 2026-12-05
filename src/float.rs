@@ -297,6 +297,67 @@ mod tests {
     }
 
     #[test]
+    fn conversion_rounding_boundaries() {
+        // Given adjacent f32 values, conversion below/at/above their exact f64
+        // midpoint must round to nearest, resolving midpoint ties to even.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(lower_bits));
+                let upper = if lower_bits == f32::MAX.to_bits() {
+                    // The next value in the unbounded f32 format is 2^128.
+                    f64::from_bits(1151_u64 << 52)
+                } else {
+                    f64::from(f32::from_bits(lower_bits + 1))
+                };
+                let midpoint = (lower + upper) * 0.5;
+                let tie_bits = lower_bits + (lower_bits & 1);
+                for (value, expected) in [
+                    (lower, lower_bits),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, tie_bits),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    for (input, sign) in [(value, 0), (-value, 0x8000_0000)] {
+                        assert_eq!(
+                            <f32 as Float>::from_f64(input).to_bits(),
+                            expected | sign,
+                            "input bits: {:016x}",
+                            input.to_bits()
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn conversion_extremes_and_nan_payloads() {
+        // Given values beyond the f32 range, preserve signed zeros/infinities;
+        // NaNs retain the high payload bits and become quiet.
+        for sign in [0, 1_u64 << 63] {
+            for value in [0.0_f64, f64::from_bits(1), f64::MIN_POSITIVE] {
+                let input = f64::from_bits(value.to_bits() | sign);
+                let output = <f32 as Float>::from_f64(input);
+                assert_eq!(f64::from(output).to_bits(), sign);
+            }
+            for value in [f64::MAX, f64::INFINITY] {
+                let input = f64::from_bits(value.to_bits() | sign);
+                let output = <f32 as Float>::from_f64(input);
+                assert_eq!(f64::from(output).to_bits(), f64::INFINITY.to_bits() | sign);
+            }
+            for payload in [1, 1_u64 << 29, 1_u64 << 51, (1_u64 << 52) - 1] {
+                let input = f64::from_bits(sign | f64::INFINITY.to_bits() | payload);
+                let output = <f32 as Float>::from_f64(input);
+                // Widening is exact and places the f32 payload back at bit 29.
+                let expected =
+                    sign | f64::INFINITY.to_bits() | (1_u64 << 51) | ((payload >> 29) << 29);
+                assert_eq!(f64::from(output).to_bits(), expected);
+            }
+        }
+    }
+
+    #[test]
     fn constants_and_flags() {
         assert!(Float::is_nan(f64::NAN));
         assert!(Float::is_nan(<f32 as Float>::NAN));
