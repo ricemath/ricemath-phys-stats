@@ -96,8 +96,8 @@ func checkReplayValue[T Float](c replayCase, values []T, report *replayReport) s
 	y := float64(values[c.index])
 	unit := float64(epsilon[T]()) * c.scale
 	bound, delta := c.k*unit, math.Abs(y-c.oracle)
-	if unit > 0 {
-		report.worst = math.Max(report.worst, delta/unit)
+	if unit > 0 && delta/unit > report.worst {
+		report.worst = delta / unit
 	}
 	failure := ""
 	if math.IsNaN(delta) || delta > bound {
