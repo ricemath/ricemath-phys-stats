@@ -11,7 +11,10 @@ func AsimovDiscoveryZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, fal
 // Finite counts s>=0, b>0 and absolute uncertainty sigmaB>=0 are checked in order
 // (InvalidInputError: s, b, sigma_b); NoValueError reports nonfinite computations.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
-	if err := checkAsimov(s, b); err != nil {
+	if err := checkNonneg("s", s); err != nil {
+		return 0, err
+	}
+	if err := checkPositive("b", b); err != nil {
 		return 0, err
 	}
 	if err := checkNonneg("sigma_b", sigmaB); err != nil {
@@ -44,7 +47,10 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 func AsimovExclusionZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, true) }
 
 func asimovKnown[T Float](s, b T, exclusion bool) (T, error) {
-	if err := checkAsimov(s, b); err != nil {
+	if err := checkNonneg("s", s); err != nil {
+		return 0, err
+	}
+	if err := checkPositive("b", b); err != nil {
 		return 0, err
 	}
 	x, err := finiteOr(s/b, "s / b is not finite")
@@ -90,11 +96,4 @@ func finiteOr[T Float](v T, reason string) (T, error) {
 		return 0, &NoValueError{Reason: reason}
 	}
 	return v, nil
-}
-
-func checkAsimov[T Float](s, b T) error {
-	if err := checkNonneg("s", s); err != nil {
-		return err
-	}
-	return checkPositive("b", b)
 }
