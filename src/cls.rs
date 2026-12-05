@@ -205,3 +205,14 @@ fn upper_at<T: Float>(n: u32, b: T, alpha: T) -> Result<T, Error> {
         T::from_u32(n) + T::ONE,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn background_cdf_accepts_the_smallest_normal() {
+        let b = f32::from_bits(1_136_782_010);
+        let p = crate::poisson::cdf(162, b);
+        assert_eq!(p.to_bits(), f32::MIN_POSITIVE.to_bits());
+        assert_eq!(super::background_cdf(162, b).unwrap().to_bits(), p.to_bits());
+    }
+}
