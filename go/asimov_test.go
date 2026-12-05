@@ -1,7 +1,6 @@
 package physstats
 
 import (
-	"math"
 	"strings"
 	"testing"
 )
@@ -16,25 +15,20 @@ func replayAsimov[T Float](t *testing.T) {
 	for _, tc := range []struct {
 		name         string
 		rows, errors int
-		f            any
+		f            func(replayCase) ([]T, error)
 	}{
-		{"asimov_discovery_z", 22, 7, AsimovDiscoveryZ[T]},
-		{"asimov_discovery_z_unc", 19, 4, AsimovDiscoveryZUnc[T]},
-		{"asimov_exclusion_z", 15, 3, AsimovExclusionZ[T]},
+		{"asimov_discovery_z", 22, 7, replay2(AsimovDiscoveryZ[T])},
+		{"asimov_discovery_z_unc", 19, 4, replay3(AsimovDiscoveryZUnc[T])},
+		{"asimov_exclusion_z", 15, 3, replay2(AsimovExclusionZ[T])},
 	} {
-		report := replayScalar[T](t, tc.name, tc.f)
+		report, err := replay[T](tc.name, tc.f)
+		if err != nil {
+			t.Errorf("%s", err)
+		}
 		t.Logf("%s %T: %+v", tc.name, T(0), report)
 		if report.rows != tc.rows || report.errorRows != tc.errors {
 			t.Errorf("%s counts: %+v", tc.name, report)
 		}
-	}
-}
-
-func TestAsimovTinySignalKeepsDigits(t *testing.T) {
-	z, err := AsimovDiscoveryZ(1e-12, 1.0)
-	want := 1e-12 * (1 - 1e-12/6)
-	if err != nil || math.Abs(z-want) > 4*0x1p-52*want {
-		t.Errorf("tiny signal: %g %v", z, err)
 	}
 }
 

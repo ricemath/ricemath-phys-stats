@@ -1,8 +1,8 @@
 package physstats
 
 // AsimovDiscoveryZ returns sqrt(2*b*((1+s/b)*ln(1+s/b)-s/b)) in Gaussian
-// standard deviations for expected counts s>=0, b>0. InvalidInputError names
-// the first invalid input; NoValueError reports overflow or a nonfinite result.
+// standard deviations for finite expected counts s>=0, b>0. InvalidInputError
+// names the first invalid input; NoValueError reports nonfinite computations.
 func AsimovDiscoveryZ[T Float](s, b T) (T, error) {
 	return asimovKnown(s, b, false)
 }
@@ -10,9 +10,8 @@ func AsimovDiscoveryZ[T Float](s, b T) (T, error) {
 // AsimovDiscoveryZUnc returns sqrt(2*((s+b)*ln(1+A)-C*ln(1+B))) in Gaussian
 // standard deviations, D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D,
 // B=sigmaB*sigmaB*s/(b*(b+sigmaB*sigmaB)), C=b*b/(sigmaB*sigmaB).
-// Inputs are expected counts s>=0, b>0 and absolute uncertainty sigmaB>=0.
-// InvalidInputError names the first invalid input (s, b, sigma_b), all finite;
-// NoValueError reports nonfinite results. A zero square gives AsimovDiscoveryZ bits.
+// Finite counts s>=0, b>0 and absolute uncertainty sigmaB>=0 are checked in order
+// (InvalidInputError: s, b, sigma_b); NoValueError reports nonfinite computations.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	if err := checkAsimov(s, b); err != nil {
 		return 0, err

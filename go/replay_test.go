@@ -6,7 +6,6 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-phys-stats-rust/go/internal/fixture"
 )
@@ -71,13 +70,13 @@ func cases[T Float]() (string, []replayCase, error) {
 		}
 		c := replayCase{fields: fields, index: index}
 		for i, dst := range []*float64{&c.oracle, &c.scale, &c.k, &c.x} {
-			v, present, numberErr := fixture.Float(fields[5+i])
-			if numberErr != nil {
-				return name, nil, fmt.Errorf("%s: %w", name, numberErr)
+			field := fields[5+i]
+			if field == "-" {
+				field = "NaN"
 			}
-			*dst = v
-			if !present {
-				*dst = math.NaN()
+			*dst, err = strconv.ParseFloat(field, 64)
+			if err != nil {
+				return name, nil, fmt.Errorf("%s: %w", name, err)
 			}
 		}
 		_ = arg[T](c, 0)
@@ -167,23 +166,16 @@ func replay[T Float](function string, f func(replayCase) ([]T, error)) (replayRe
 	return report, nil
 }
 
-func replayScalar[T Float](t *testing.T, name string, f any) replayReport {
-	t.Helper()
-	report, err := replay[T](name, func(c replayCase) ([]T, error) {
-		var v T
-		var callErr error
-		switch fn := f.(type) {
-		case func(T, T) (T, error):
-			v, callErr = fn(arg[T](c, 0), arg[T](c, 1))
-		case func(T, T, T) (T, error):
-			v, callErr = fn(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
-		default:
-			t.Fatal("unsupported argument shape")
-		}
-		return []T{v}, callErr
-	})
-	if err != nil {
-		t.Errorf("%s", err)
+func replay2[T Float](f func(T, T) (T, error)) func(replayCase) ([]T, error) {
+	return func(c replayCase) ([]T, error) {
+		v, err := f(arg[T](c, 0), arg[T](c, 1))
+		return []T{v}, err
 	}
-	return report
+}
+
+func replay3[T Float](f func(T, T, T) (T, error)) func(replayCase) ([]T, error) {
+	return func(c replayCase) ([]T, error) {
+		v, err := f(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
+		return []T{v}, err
+	}
 }
