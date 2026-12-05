@@ -130,9 +130,13 @@ func countingErrors[T Float](t *testing.T) {
 		b    T
 		want string
 	}{
-		{0, nan, "InvalidInput:n"}, {1_000_001, nan, "InvalidInput:n"},
-		{1, 0, "InvalidInput:b"}, {1, nan, "InvalidInput:b"}, {1, 1e7 + 1, "InvalidInput:b"},
-		{1, 1000, "NoValue"}, {1000, 1, "NoValue"},
+		{0, nan, "InvalidInput:n"},
+		{1_000_001, nan, "InvalidInput:n"},
+		{1, 0, "InvalidInput:b"},
+		{1, nan, "InvalidInput:b"},
+		{1, 1e7 + 1, "InvalidInput:b"},
+		{1, 1000, "NoValue"},
+		{1000, 1, "NoValue"},
 	} {
 		_, err := DiscoveryPValue(tc.n, tc.b)
 		requireCondition(t, errorMatches(tc.want, err), "p: %s %v", tc.want, err)
@@ -142,8 +146,10 @@ func countingErrors[T Float](t *testing.T) {
 		b    T
 		want string
 	}{
-		{1_000_001, nan, "InvalidInput:n"}, {0, 0, "InvalidInput:b"},
-		{0, 1e7 + 1, "InvalidInput:b"}, {1, T(math.SmallestNonzeroFloat64), "NoValue"},
+		{1_000_001, nan, "InvalidInput:n"},
+		{0, 0, "InvalidInput:b"},
+		{0, 1e7 + 1, "InvalidInput:b"},
+		{1, T(math.SmallestNonzeroFloat64), "NoValue"},
 	} {
 		if is32[T]() && tc.b <= 0 && tc.n == 1 {
 			tc.want = "InvalidInput:b"
@@ -155,8 +161,11 @@ func countingErrors[T Float](t *testing.T) {
 		b, z T
 		want string
 	}{
-		{0, nan, "InvalidInput:b"}, {1e7 + 1, nan, "InvalidInput:b"},
-		{1, 0, "InvalidInput:z"}, {1, nan, "InvalidInput:z"}, {1e7, 5, "NoValue"},
+		{0, nan, "InvalidInput:b"},
+		{1e7 + 1, nan, "InvalidInput:b"},
+		{1, 0, "InvalidInput:z"},
+		{1, nan, "InvalidInput:z"},
+		{1e7, 5, "NoValue"},
 	} {
 		_, err := DiscoveryCount(tc.b, tc.z)
 		requireCondition(t, errorMatches(tc.want, err), "count: %s %v", tc.want, err)
