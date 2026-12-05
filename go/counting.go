@@ -1,0 +1,82 @@
+package physstats
+
+// DiscoveryPValue returns [p,Z], where p=P(N>=n;b) and Z=Phi^-1(1-p).
+// Units: probability and Gaussian standard deviations; b is an event mean.
+// InvalidInputError checks n in [1,1e6], then finite b in (0,1e7]; NoValueError reports p below normalMin or p>=1.
+func DiscoveryPValue[T Float](n uint32, b T) ([2]T, error) {
+	if n < 1 {
+		return [2]T{}, &InvalidInputError{Name: "n", Reason: "must be at least 1"}
+	}
+	if err := firstError(checkCount("n", n), checkPositive("b", b), checkMean("b", b)); err != nil {
+		return [2]T{}, err
+	}
+	p := countingSf(n, b)
+	if p < normalMin[T]() || p >= 1 {
+		return [2]T{}, &NoValueError{Reason: "the p-value is below the smallest normal value or not below 1"}
+	}
+	z, err := ZFromP(p)
+	if err != nil {
+		return [2]T{}, err
+	}
+	return [2]T{p, z}, nil
+}
+
+// LrDiscoveryZ returns sign(n-b)*sqrt(2*(n*ln(n/b)-n+b)), in Gaussian
+// standard deviations; n=0 gives -sqrt(2*b). The stable series preserves small excesses.
+// InvalidInputError checks n<=1e6, then finite background b in (0,1e7] events.
+// NoValueError reports a nonfinite excess ratio or significance.
+func LrDiscoveryZ[T Float](n uint32, b T) (T, error) {
+	if err := firstError(checkCount("n", n), checkPositive("b", b), checkMean("b", b)); err != nil {
+		return 0, err
+	}
+	if n == 0 {
+		return -sqrt(2 * b), nil
+	}
+	x, err := finiteOr((T(n)-b)/b, "the excess ratio is not finite")
+	if err != nil {
+		return 0, err
+	}
+	z := sqrt(2 * (b * asimovH(x)))
+	if x < 0 {
+		z = -z
+	}
+	return finiteOr(z, "the likelihood-ratio significance is not finite")
+}
+
+// DiscoveryCount returns the smallest event count n>=1 with P(N>=n;b)<=Q(z).
+// InvalidInputError checks finite background b>0, b<=1e7 events, then finite
+// significance z>0 in Gaussian standard deviations, in that order.
+// NoValueError reports a doubling probe above the count bound 1e6.
+func DiscoveryCount[T Float](b, z T) (uint32, error) {
+	if err := firstError(checkPositive("b", b), checkMean("b", b), checkPositive("z", z)); err != nil {
+		return 0, err
+	}
+	p0 := normalSf(z)
+	lo, hi := uint32(0), uint32(1)
+	for countingSf(hi, b) > p0 {
+		lo = hi
+		hi *= 2
+		if hi > 1_000_000 {
+			return 0, &NoValueError{Reason: "the discovery count passes 1e6"}
+		}
+	}
+	for hi-lo > 1 {
+		mid := lo + (hi-lo)/2
+		if countingSf(mid, b) <= p0 {
+			hi = mid
+		} else {
+			lo = mid
+		}
+	}
+	return hi, nil
+}
+
+func countingSf[T Float](n uint32, b T) T {
+	if n == 0 {
+		return 1
+	}
+	if T(n) > b {
+		return poissonUpper(n, b)
+	}
+	return 1 - poissonLower(n-1, b)
+}
