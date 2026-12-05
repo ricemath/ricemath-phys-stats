@@ -1,8 +1,7 @@
 import { readFile } from "node:fs/promises";
 
-/** One `R` line of the native results file. */
+/** One `f64` `R` line of the native results file. */
 export interface ResultRow {
-  type: string;
   id: number;
   label: string;
   args: number[];
@@ -19,20 +18,20 @@ export function hexBits(x: number): string {
   return view.getBigUint64(0, false).toString(16).padStart(16, "0");
 }
 
-function numbers(text: string): number[] {
-  if (text === "-") {
-    return [];
-  }
-  return text.split(",").map((hex): number => {
-    if (!/^[0-9a-f]{16}$/.test(hex)) {
-      throw new Error(`bad bits field: ${hex}`);
-    }
-    view.setBigUint64(0, BigInt(`0x${hex}`), false);
-    return view.getFloat64(0, false);
-  });
+/** A `-` field is none; any other field is comma-separated 16-digit hex bits. */
+function numbers(text = "-"): number[] {
+  return text === "-"
+    ? []
+    : text.split(",").map((hex): number => {
+        if (!/^[0-9a-f]{16}$/.test(hex)) {
+          throw new Error(`bad bits field: ${hex}`);
+        }
+        view.setBigUint64(0, BigInt(`0x${hex}`), false);
+        return view.getFloat64(0, false);
+      });
 }
 
-/** Read the `f64` `R` lines of the results file; check the `END` count. */
+/** Read the `f64` `R` lines of the results file; check the `END` line. */
 export async function readResults(path: string): Promise<ResultRow[]> {
   const lines = (await readFile(path, "utf8")).trimEnd().split("\n");
   const end = lines.pop() ?? "";
@@ -41,20 +40,13 @@ export async function readResults(path: string): Promise<ResultRow[]> {
   }
   const rows: ResultRow[] = [];
   for (const line of lines) {
-    const [tag, type, id, label, args, values, status, field, ...rest] = line.split("\t");
+    const [tag, type, id, label = "", args, values, status, field, ...rest] = line.split("\t");
     if (tag !== "R" || rest.length > 0 || field === undefined) {
       throw new Error(`bad R line: ${line}`);
     }
     if (type === "f64") {
-      rows.push({
-        type,
-        id: Number(id),
-        label: label ?? "",
-        args: numbers(args ?? "-"),
-        values: numbers(values ?? "-"),
-        status: Number(status),
-        field,
-      });
+      const row = { id: Number(id), label, args: numbers(args), values: numbers(values) };
+      rows.push({ ...row, status: Number(status), field });
     }
   }
   return rows;
