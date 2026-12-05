@@ -277,19 +277,25 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     if not files:
         return len(listed)
     tops = {f.split("/", 1)[0] for f in files}
+    # env uses the same PATH lookup as the availability check, with fixed arguments and no shell.
     if tops == {"tools", "tests"}:
-        targets = ["tools", "tests"]
+        run = subprocess.run(
+            ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+             "--output-format", "json", "tools", "tests"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
     elif tops == {"tools"}:
-        targets = ["tools"]
+        run = subprocess.run(
+            ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+             "--output-format", "json", "tools"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
     else:
-        targets = ["tests"]
-    run = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *targets],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+        run = subprocess.run(
+            ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+             "--output-format", "json", "tests"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
     try:
         found = {
             (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"])
