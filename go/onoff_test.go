@@ -10,6 +10,8 @@ import (
 func TestLiMaZOnoffProfileBOnoffQReplay(t *testing.T) {
 	onoffReplay[float64](t)
 	onoffReplay[float32](t)
+	onoffInputRules[float64](t, math.MaxFloat64)
+	onoffInputRules[float32](t, math.MaxFloat32)
 }
 
 func onoffReplay[T Float](t *testing.T) {
@@ -29,15 +31,22 @@ func onoffReplayCase[T Float](f func(uint32, uint32, T, T) (T, error)) func(repl
 	}
 }
 
-// Given paired counts, when s=0, then Li-Ma equals the signed root of q.
-func TestLiMaZEqualsSignedRootOfOnoffQ(t *testing.T) {
+// Given paired counts, when s=0, then Li-Ma equals the signed root of q and follows the excess.
+func TestLiMaZEqualsSignedRootOfOnoffQAndSignFollowsExcess(t *testing.T) {
 	for _, tc := range []struct {
 		on, off uint32
 		alpha   float64
 	}{
 		{15, 40, 0.25}, {100, 200, 0.4}, {50, 10, 1}, {3, 100, 0.1},
+		{0, 10, 0.2}, {10, 0, 0.2}, {10, 20, 0.5}, {0, 0, 0.5},
 	} {
 		z := checked[float64](t)(LiMaZ(tc.on, tc.off, tc.alpha))
+		excess := float64(tc.on) - tc.alpha*float64(tc.off)
+		if excess == 0 {
+			sameFloat(t, z, 0)
+		} else {
+			requireCondition(t, z*excess > 0, "%+v: z=%g", tc, z)
+		}
 		q := checked[float64](t)(OnoffQ(tc.on, tc.off, 1/tc.alpha, 0))
 		root := math.Sqrt(q)
 		if float64(tc.on)-tc.alpha*float64(tc.off) < 0 {
@@ -50,8 +59,7 @@ func TestLiMaZEqualsSignedRootOfOnoffQ(t *testing.T) {
 
 // Given the best nonnegative signal, when q is evaluated, then it vanishes.
 func TestOnoffQAtBestSignalIsZero(t *testing.T) {
-	s := 40.0 - 100.0/4
-	q := checked[float64](t)(OnoffQ(40, 100, 4.0, s))
+	q := checked[float64](t)(OnoffQ(40, 100, 4.0, 40.0-100.0/4))
 	requireCondition(t, q <= 1e-12, "best signal q=%g", q)
 }
 
@@ -72,37 +80,10 @@ func TestOnoffProfileBSolvesTheScore(t *testing.T) {
 	}
 }
 
-// Given excess, deficit or balance, when Li-Ma runs, then its sign follows the excess.
-func TestLiMaZSignFollowsExcess(t *testing.T) {
-	for _, tc := range []struct {
-		on, off uint32
-		alpha   float64
-	}{
-		{15, 40, 0.25}, {0, 10, 0.2}, {10, 0, 0.2}, {10, 20, 0.5}, {3, 100, 0.1}, {50, 10, 1}, {0, 0, 0.5},
-	} {
-		z := checked[float64](t)(LiMaZ(tc.on, tc.off, tc.alpha))
-		excess := float64(tc.on) - tc.alpha*float64(tc.off)
-		switch {
-		case excess > 0:
-			requireCondition(t, z > 0, "%+v: z=%g", tc, z)
-		case excess < 0:
-			requireCondition(t, z < 0, "%+v: z=%g", tc, z)
-		default:
-			sameFloat(t, z, 0)
-		}
-	}
-}
-
 // Given a large signal, when profiled, then the stable quadratic root stays positive.
 func TestOnoffProfileBLargeSignalIsFinite(t *testing.T) {
 	b := checked[float64](t)(OnoffProfileB(100, 1000, 10.0, 1e8))
 	requireCondition(t, isFinite(b) && b > 0, "profile=%g", b)
-}
-
-// Given invalid counts and parameters, when checked, then validation follows argument order.
-func TestLiMaZOnoffProfileBOnoffQInputRules(t *testing.T) {
-	onoffInputRules[float64](t, math.MaxFloat64)
-	onoffInputRules[float32](t, math.MaxFloat32)
 }
 
 func onoffInputRules[T Float](t *testing.T, maxValue T) {

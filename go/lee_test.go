@@ -10,6 +10,8 @@ import (
 func TestGrossVitellsPGlobalTrialsFactorSidakPGlobalReplay(t *testing.T) {
 	leeReplay[float64](t, 10)
 	leeReplay[float32](t, 9)
+	leeInputRules[float64](t, math.MaxFloat64)
+	leeInputRules[float32](t, math.MaxFloat32)
 }
 
 func leeReplay[T Float](t *testing.T, globalRows int) {
@@ -65,12 +67,6 @@ func TestSidakPGlobalRisesWithTrials(t *testing.T) {
 		requireCondition(t, v > last, "trials=%g: %g <= %g", n, v, last)
 		last = v
 	}
-}
-
-// Given invalid inputs, when checked, then errors.As identifies Rust's first argument.
-func TestGrossVitellsPGlobalTrialsFactorSidakPGlobalInputRules(t *testing.T) {
-	leeInputRules[float64](t, math.MaxFloat64)
-	leeInputRules[float32](t, math.MaxFloat32)
 }
 
 func leeInputRules[T Float](t *testing.T, maxValue T) {
