@@ -25,7 +25,7 @@ func LiMaZ[T Float](nOn, nOff uint32, alpha T) (T, error) {
 	oneAlpha := 1 + alpha
 	eOn, eOff := (alpha*nn)/oneAlpha, nn/oneAlpha
 	relOn, relOff := d/(alpha*nn), -d/nn
-	term := T(eOn*onoffH(relOn)) + T(eOff*onoffH(relOff))
+	term := T(eOn*asimovH(relOn)) + T(eOff*asimovH(relOff))
 	z, err := finiteOr(sqrt(2*term), "the result is not finite")
 	if err != nil {
 		return 0, err
@@ -88,34 +88,6 @@ func OnoffQ[T Float](nOn, nOff uint32, tau, s T) (T, error) {
 	return finiteOr(2*(onTerm+offTerm), "the result is not finite")
 }
 
-func onoffG[T Float](x T) T {
-	if abs(x) <= 0.5 {
-		q := -x
-		pw := q * q
-		sum := -(pw / 2)
-		for k := uint16(3); k <= 200; k++ {
-			pw *= q
-			term := pw / T(k)
-			sum -= term
-			if abs(term) <= abs(sum)*epsilon[T]() {
-				break
-			}
-		}
-		return sum
-	}
-	return ln1p(x) - x
-}
-
-func onoffH[T Float](x T) T {
-	if x <= -1 {
-		return 1
-	}
-	if abs(x) <= 0.5 {
-		return T(x*x) + T((1+x)*onoffG(x))
-	}
-	return T((1+x)*ln1p(x)) - x
-}
-
 func onoffTerm[T Float](n uint32, e T) (T, error) {
 	if n == 0 {
 		return e, nil
@@ -123,5 +95,5 @@ func onoffTerm[T Float](n uint32, e T) (T, error) {
 	if e <= 0 {
 		return 0, &NoValueError{Reason: "the expected count is not positive"}
 	}
-	return e * onoffH((T(n)-e)/e), nil
+	return e * asimovH((T(n)-e)/e), nil
 }
