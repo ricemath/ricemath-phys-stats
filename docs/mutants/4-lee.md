@@ -29,3 +29,10 @@ These tests record why the mutant remains uncaught; they are boundary
 properties rather than a claim to kill an equivalent mutant. The expected
 factor one follows from the exact ratio of a positive local p-value to itself;
 no fixture value was added or changed. Production code is unchanged.
+
+## Mutation sweep
+
+The repeated cargo-mutants 27.1.0 sweep of `src/lee.rs` tested 36 mutants:
+30 caught, 1 missed, 5 unviable, and no timeouts. The sole MISSED entry was
+`src/lee.rs:115:16`, replacing `<` with `<=` in `trials_factor`, as documented
+above. The mutation command exits 2 because that equivalent mutant survives.
