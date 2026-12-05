@@ -2,3 +2,4 @@ Implement the four-function Windows XLL, its own ABI declarations, and registrat
 Read repository rules and existing C interfaces before writing the harness first.
 Add only the authorized XLL gate steps and AGENTS quality item; preserve existing steps.
 Run focused cross-build/harness checks and the project gate, recording tool availability and timings.
+Harness written first; initial compilation fails on missing xll_abi.h as expected. All XLL tools and Rust target are installed. Network is prohibited, so public Excel reference text cannot be read in this session; no SDK source was read.
