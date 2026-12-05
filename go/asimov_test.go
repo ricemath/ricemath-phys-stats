@@ -16,13 +16,13 @@ func replayAsimov[T Float](t *testing.T) {
 	for _, tc := range []struct {
 		name         string
 		rows, errors int
-		run          func(*testing.T, string) replayReport
+		f            any
 	}{
-		{"asimov_discovery_z", 22, 7, func(t *testing.T, name string) replayReport { return replay2(t, name, AsimovDiscoveryZ[T]) }},
-		{"asimov_discovery_z_unc", 19, 4, func(t *testing.T, name string) replayReport { return replay3(t, name, AsimovDiscoveryZUnc[T]) }},
-		{"asimov_exclusion_z", 15, 3, func(t *testing.T, name string) replayReport { return replay2(t, name, AsimovExclusionZ[T]) }},
+		{"asimov_discovery_z", 22, 7, AsimovDiscoveryZ[T]},
+		{"asimov_discovery_z_unc", 19, 4, AsimovDiscoveryZUnc[T]},
+		{"asimov_exclusion_z", 15, 3, AsimovExclusionZ[T]},
 	} {
-		report := tc.run(t, tc.name)
+		report := replayScalar[T](t, tc.name, tc.f)
 		t.Logf("%s %T: %+v", tc.name, T(0), report)
 		if report.rows != tc.rows || report.errorRows != tc.errors {
 			t.Errorf("%s counts: %+v", tc.name, report)
