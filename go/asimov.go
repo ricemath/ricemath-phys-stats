@@ -8,8 +8,7 @@ func AsimovDiscoveryZ[T Float](s, b T) (T, error) { return asimovKnown(s, b, fal
 // AsimovDiscoveryZUnc returns sqrt(2*((s+b)*ln(1+A)-C*ln(1+B))) in Gaussian
 // standard deviations; D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D,
 // B=sigmaB*sigmaB*s/(b*(b+sigmaB*sigmaB)), C=b*b/(sigmaB*sigmaB).
-// Finite counts s>=0, b>0 and absolute uncertainty sigmaB>=0 are checked in order
-// (InvalidInputError: s, b, sigma_b); NoValueError reports nonfinite computations.
+// InvalidInputError checks finite s>=0, b>0, sigma_b>=0 in order; NoValueError reports nonfinite results.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	if err := checkNonneg("s", s); err != nil {
 		return 0, err
