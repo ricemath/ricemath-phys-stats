@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import * as functions from "../src/functions.ts";
 const excel = new URL("../", import.meta.url);
 const read = (name: string): string => readFileSync(new URL(name, excel), "utf8");
 function sandbox(check: (root: string) => void): void {
@@ -59,11 +60,7 @@ await test("Given manifest, when checked, then version and resources pass", (): 
   });
 });
 for (const [name, before, after] of [
-  [
-    "namespace",
-    'id="Functions.Namespace" DefaultValue="PHYSSTATS"',
-    'id="Functions.Namespace" DefaultValue="OTHER"',
-  ],
+  ["namespace", "PHYSSTATS", "OTHER"],
   ["resource", "excel/src/register.js", "excel/src/missing.js"],
   [
     "URL",
@@ -76,13 +73,15 @@ for (const [name, before, after] of [
 ] as const) {
   await test(`Given wrong ${name}, when manifest checked, then rejected`, (): void => {
     sandbox((root) => {
-      writeFileSync(join(root, "excel/manifest.xml"), read("manifest.xml").replace(before, after));
+      writeFileSync(
+        join(root, "excel/manifest.xml"),
+        read("manifest.xml").replaceAll(before, after),
+      );
       assert.equal(run(root, "check-manifest").status, 1);
     });
   });
 }
-await test("Given metadata, when runtime registers, then every id maps to its export", async (): Promise<void> => {
-  const functions = await import("../src/functions.ts");
+await test("Given metadata, when runtime registers, then every id maps to its export", (): void => {
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
   const pairs = [...read("src/register.ts").matchAll(/^  (\w+): functions\.(\w+),$/gm)];
   assert.deepEqual(
