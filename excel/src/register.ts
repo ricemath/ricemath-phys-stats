@@ -53,7 +53,11 @@ async function initialize(): Promise<void> {
     setEngine(await load(await response.arrayBuffer()));
     const codes = CustomFunctions.ErrorCode;
     setErrorFactory((code, message): Error => {
-      const mapped = { "#NUM!": codes.invalidNumber, "#N/A": codes.notAvailable, "#VALUE!": codes.invalidValue };
+      const mapped = {
+        "#NUM!": codes.invalidNumber,
+        "#N/A": codes.notAvailable,
+        "#VALUE!": codes.invalidValue,
+      };
       return new CustomFunctions.Error(mapped[code], message);
     });
     for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
