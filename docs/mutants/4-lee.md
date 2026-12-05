@@ -1,0 +1,31 @@
+Previously uncaught: 1; killed by this row: 0; equivalent: 1.
+
+## Equivalent mutant
+
+| Location | Mutation | Code fact establishing equivalence |
+| --- | --- | --- |
+| `src/lee.rs:115`, `trials_factor` | `p_local < T::MIN_POSITIVE` to `p_local <= T::MIN_POSITIVE` | `Float` is sealed to `f32` and `f64`, and in both types the decreasing local tail `sf(sqrt(q))` skips `MIN_POSITIVE` between adjacent representable nonnegative `q` values, so the equality case that distinguishes the comparisons is unreachable. |
+
+## Boundary evidence
+
+Given the two adjacent representable statistics at the local-tail underflow
+boundary, when the trials factor is evaluated with no up-crossings, then the
+normal-tail statistic returns exactly one and the subnormal-tail statistic
+returns `Error::NoValue` with reason `local p-value underflows`.
+This is checked in `tests/mutants_4_lee.rs` by
+`trials_factor_skips_exact_min_positive_f32` and
+`trials_factor_skips_exact_min_positive_f64`.
+
+Each test bisects the ordered nonnegative finite floating-point bit patterns
+until the two statistics are adjacent, then asserts strict inequalities on
+both sides of `MIN_POSITIVE` using the public normal-tail function and the
+crate's `Float::sqrt` operation. Monotonicity of the local tail excludes all
+statistics outside that adjacent pair; neither endpoint gives equality.
+The other arguments do not affect the local tail, and invalid inputs fail
+before the comparison. No custom float implementation can supply equality
+because the trait is sealed.
+
+These tests record why the mutant remains uncaught; they are boundary
+properties rather than a claim to kill an equivalent mutant. The expected
+factor one follows from the exact ratio of a positive local p-value to itself;
+no fixture value was added or changed. Production code is unchanged.
