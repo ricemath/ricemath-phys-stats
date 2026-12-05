@@ -21,3 +21,5 @@ Gate reached the XLL Wine harness after all prior checks passed, then Wine faile
 The gate rerun with a writable XDG runtime directory has passed lint checks again and is progressing through cached tests; code and test inputs remain unchanged.
 The rerun passed all Rust/no_std, C, wasm equal-bit, Python, and Perl tests again; Excel and XLL are the remaining gate stages.
 All 20 Excel tests passed on the rerun. XLL cross-build passed again; waiting for XLL lint and the Wine harness with the runtime override.
+Wine still targets read-only /run despite XDG_RUNTIME_DIR; all preceding checks passed twice. Testing a task-local TMPDIR for the existing XLL harness before declaring the environment blocker.
+Final: implementation and tests complete; lint baseline reduced from one to zero, public API and fixtures unchanged, and 2,097,152 original-cast comparisons passed. Gate cannot reach GATE GREEN here: only the final XLL Wine harness is blocked by read-only /run, including with task-local XDG_RUNTIME_DIR and TMPDIR overrides. No gate or out-of-scope file was changed.
