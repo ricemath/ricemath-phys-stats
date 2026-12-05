@@ -120,11 +120,16 @@ function makePrecision(ex, names, callName) {
   };
   /** @type {Record<string, any>} */
   const precision = {
+    /**
+     * @param {string} name
+     * @param {ArrayLike<number>} args
+     */
     call(name, args) {
       return raw(name, args);
     },
   };
-  for (const [member, fn, argNames, fields] of TABLE) {
+  for (const [member, fn, , fields] of TABLE) {
+    /** @param {...number} values */
     precision[member] = (...values) => {
       // A wrong argument count is judged by the module (status 100).
       const out = raw(fn, values);
@@ -145,7 +150,7 @@ export async function load(source) {
   if (source instanceof WebAssembly.Module) {
     instance = await WebAssembly.instantiate(source, {});
   } else {
-    instance = (await WebAssembly.instantiate(source, {})).instance;
+    instance = (await WebAssembly.instantiate(/** @type {BufferSource} */ (source), {})).instance;
   }
   const ex = /** @type {Record<string, any>} */ (instance.exports);
   const memory = ex.memory;
