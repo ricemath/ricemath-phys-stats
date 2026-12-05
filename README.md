@@ -25,6 +25,8 @@ Last cycle close: none recorded.
 
 Rust statistics for engineers and scientists analysing Poisson counting experiments: unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals, and Li-Ma on/off significance.
 
+A pure Go port of every function is in `go/` (package `physstats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## What you can compute
 
 - [Convert Gaussian p-values and one-sided significances](docs/guide/gaussian-p-values-and-significances.md).
