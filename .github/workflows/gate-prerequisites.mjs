@@ -152,3 +152,50 @@ for (const field of ['doi', 'publication_date', 'orcid']) {
     assert.match(result.stderr, /zenodo/);
   });
 }
+
+for (const [name, editCitation, editZenodo] of [
+  ['mismatched title', text => text, data => { data.title = 'different'; }],
+  ['incorrect license', text => text, data => { data.license = 'MIT'; }],
+  ['missing DOI', text => text, data => { delete data.doi; }],
+  ['second creator ORCID', text => text,
+    data => { data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' }); }],
+  ['nested citation ORCID', text => `${text}\n  - orcid: "filled"\n`, data => {}],
+  ['null citation DOI', text => `${text}\ndoi:\n`, data => {}],
+  ['incorrect CFF version', text => text.replace('1.2.0', '1.1.0'), data => {}],
+]) {
+  test(`invalid release metadata fails: ${name}`, () => {
+    const zenodo = JSON.parse(zenodoText());
+    editZenodo(zenodo);
+    const result = checkReleaseFiles(editCitation(citation), JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
+}
+
+test('explicit empty citation owner fields pass', () => {
+  const result = checkReleaseFiles(
+    `${citation}\ndoi: ""\ndate-released: ""\n  orcid: ""\n`, zenodoText());
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('malformed Zenodo JSON fails', () => {
+  const result = checkReleaseFiles(citation, '{');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: release files/);
+});
+
+test('CI runs the gate on push and pull request with pinned actions', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24.04$/m);
+  const uses = workflow.split('\n').filter(line => /\buses:/.test(line));
+  assert.equal(uses.length, 2);
+  for (const line of uses) assert.match(line, /@[a-f0-9]{40} # v[0-9.]+$/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+});

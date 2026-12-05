@@ -85,7 +85,7 @@ try:
     fields = re.findall(r'^\s*(?:-\s+)?(orcid|doi|date-released):[ \t]*(.*)$',
                         citation, re.MULTILINE)
     for key, value in fields:
-        require(value.strip() in ("", '""'), f"CITATION.cff {key} must stay blank")
+        require(value.strip() == '""', f"CITATION.cff {key} must stay blank")
     zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
     require(isinstance(zenodo, dict), ".zenodo.json must contain an object")
     require(zenodo.get("title") == title, ".zenodo.json title must match CITATION.cff")
