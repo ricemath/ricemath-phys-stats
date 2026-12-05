@@ -8,6 +8,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <winnt.h>
 
 #define TYPE_D1 "QB$"
@@ -98,6 +99,21 @@ static void check_result(XLOPER12 *result, double expected, int invalid) {
         check(rm_physstats_##fn(5, 10, 2, &expected, NULL) == 0, "C valid"); \
         check_result(call(5, 10, 2), expected, 0); check_result(call(5, 10, -1), 0, 1); } \
 } while (0)
+static void check_lifecycle(HMODULE module) {
+    int (WINAPI *close_addin)(void) = NULL;
+    XLOPER12 *(WINAPI *info)(XLOPER12 *) = NULL;
+    FARPROC close_address = symbol(module, "xlAutoClose");
+    FARPROC info_address = symbol(module, "xlAddInManagerInfo12");
+    memcpy((void *)&close_addin, (const void *)&close_address, sizeof(close_addin));
+    memcpy((void *)&info, (const void *)&info_address, sizeof(info));
+    if (info != NULL) {
+        XLOPER12 action = {.xltype = xltypeInt, .val.w = 1};
+        check(text_is(info(&action), "ricemath physstats"), "add-in manager name");
+        XLOPER12 *result = info(NULL);
+        check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "manager invalid action");
+    }
+    if (close_addin != NULL) { check(close_addin() == 1, "xlAutoClose"); }
+}
 int main(int argc, char **argv) {
     check(rm_physstats_version() != NULL, "C library version");
     if (argc < 2) { return 2; }
@@ -118,6 +134,7 @@ int main(int argc, char **argv) {
 #define UDF(fn, id, shape, help) TEST_##shape(fn);
 #include "udf_list.h"
 #undef UDF
+    check_lifecycle(module);
     check(FreeLibrary(module) != 0, "unload XLL");
     (void)printf("XLL: %u registrations, valid bits and invalid inputs; %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
