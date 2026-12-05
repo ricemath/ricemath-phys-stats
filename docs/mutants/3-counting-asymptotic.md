@@ -68,3 +68,13 @@ All eleven previously missed, distinguishable mutants are now `CaughtMutant`;
 the six remaining misses are exactly the six equivalent entries above.
 The former timeout at `poisson.rs:226` (`<=` to `>`) is also now caught.
 Both sweeps used the tool's automatic 20-second test timeout.
+
+Validation: all six new integration tests and four private-helper tests pass in
+both standard and no_std host test runs; the focused tests report 0.00 seconds.
+The pre-task comparison confirms unchanged production code in all six modules.
+The full gate was run twice, including once after the final mutation sweep;
+both runs passed the stages before the XLL Wine harness, then exited 1 because
+Wine cannot create `/run/user/1000/wine/server-2d-6a99fd6` on the sandbox's
+read-only filesystem. Writable XDG_RUNTIME_DIR and TMPDIR settings did not
+resolve that environment restriction. Consequently GATE GREEN was not reached;
+the XLL Wine harness remains unexecuted.

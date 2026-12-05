@@ -39,4 +39,5 @@ Final mutation verification continues; remaining reported misses match the equiv
 Final mutation verification continues; remaining reported misses match the equivalence table.
 Final mutation verification continues; remaining reported misses match the equivalence table.
 Post-change sweep complete: 483 mutants, 6 equivalent misses, 395 caught, 69 unviable, 13 timeouts; all eleven targeted observable misses are confirmed CaughtMutant, and the final gate rerun has started.
-Confirmed post-sweep accounting: eleven former misses caught and the former lower-tail timeout also caught; final gate has passed Rust and binding checks again and is proceeding through XLL.
+Confirmed post-sweep accounting: eleven former misses caught and the former lower-tail timeout also caught; final gate passed the preceding stages and failed again at the XLL Wine harness due to the read-only server directory.
+Finished: all requested tests and audits are written; 11 targeted mutants killed, 6 equivalents documented, 14 timeout sites audited; only the environment-blocked XLL Wine gate stage remains unexecuted.
