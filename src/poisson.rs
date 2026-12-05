@@ -252,6 +252,26 @@ mod tests {
     use super::{poisson_cdf, poisson_pmf, poisson_sf};
     use crate::{Error, Float};
 
+    #[test]
+    fn bd0_at_the_series_boundary_has_the_correct_rounded_bits() {
+        // Independent rational enclosure: ln(11/9) = 2 sum 1/((2j+1)10^(2j+1)).
+        // Each integer division loses less than one unit of 2^-100, and the tail
+        // after sixteen terms is less than one such unit.
+        let scale = 1_u128 << 100;
+        let mut log_lower = 0_u128;
+        for j in 0..16_u32 {
+            let odd = 2 * j + 1;
+            log_lower += (2 * scale) / (u128::from(odd) * 10_u128.pow(odd));
+        }
+        let lower = 290 * scale - 1305 * (log_lower + 17);
+        let upper = 290 * scale - 1305 * log_lower;
+        // The value is in [16, 32), whose binary64 spacing is 2^-48.
+        let round = |v: u128| u64::try_from((v + (1_u128 << 51)) >> 52).unwrap();
+        assert_eq!(round(lower), round(upper));
+        let bits = (1027_u64 << 52) + round(lower) - (1_u64 << 52);
+        assert_eq!(super::bd0(1305.0_f64, 1595.0).to_bits(), bits);
+    }
+
     fn close<T: Float>(a: T, b: f64, rel: f64) -> bool {
         Float::abs(a.to_f64() - b) <= rel * Float::abs(b)
     }
