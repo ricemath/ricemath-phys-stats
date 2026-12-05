@@ -14,22 +14,16 @@ func TestGrossVitellsPGlobalTrialsFactorSidakPGlobalReplay(t *testing.T) {
 
 func leeReplay[T Float](t *testing.T, globalRows int) {
 	t.Helper()
-	for _, tc := range []struct {
-		name         string
-		call         func(replayCase) ([]T, error)
-		rows, errors int
-	}{
-		{"gross_vitells_p_global", replay3(GrossVitellsPGlobal[T]), globalRows, 2},
-		{"trials_factor", replay3(TrialsFactor[T]), 8, 2},
-		{"sidak_p_global", replay2(SidakPGlobal[T]), 13, 4},
-	} {
-		report, err := replay(tc.name, tc.call)
-		t.Logf("%s f32=%t: %+v", tc.name, is32[T](), report)
-		if err != nil {
-			t.Fatal(err)
-		}
-		requireCondition(t, report.rows == tc.rows && report.errorRows == tc.errors, "%s counts: %+v", tc.name, report)
-	}
+	replayRow(t, "gross_vitells_p_global", replay3(GrossVitellsPGlobal[T]), globalRows, 2)
+	replayRow(t, "trials_factor", replay3(TrialsFactor[T]), 8, 2)
+	replayRow(t, "sidak_p_global", replay2(SidakPGlobal[T]), 13, 4)
+}
+
+func replayRow[T Float](t *testing.T, name string, call func(replayCase) ([]T, error), rows, errors int) {
+	t.Helper()
+	report, err := replay(name, call)
+	t.Logf("%s f32=%t: %+v", name, is32[T](), report)
+	requireCondition(t, err == nil && report.rows == rows && report.errorRows == errors, "%s counts: %+v err=%v", name, report, err)
 }
 
 // Given nonnegative up-crossings, when evaluated, then the bound contains the local tail.
@@ -100,13 +94,8 @@ func leeInputRules[T Float](t *testing.T, maxValue T) {
 		p, n T
 		name string
 	}{
-		{-1, 0, "p_local"},
-		{2, 0, "p_local"},
-		{nan, 0, "p_local"},
-		{inf, 0, "p_local"},
-		{0.5, 0, "trials"},
-		{0.5, nan, "trials"},
-		{0.5, inf, "trials"},
+		{-1, 0, "p_local"}, {2, 0, "p_local"}, {nan, 0, "p_local"}, {inf, 0, "p_local"},
+		{0.5, 0, "trials"}, {0.5, nan, "trials"}, {0.5, inf, "trials"},
 	} {
 		_, err := SidakPGlobal(tc.p, tc.n)
 		var input *InvalidInputError

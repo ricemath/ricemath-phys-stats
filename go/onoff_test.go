@@ -14,25 +14,12 @@ func TestLiMaZOnoffProfileBOnoffQReplay(t *testing.T) {
 
 func onoffReplay[T Float](t *testing.T) {
 	t.Helper()
-	for _, tc := range []struct {
-		name         string
-		call         func(replayCase) ([]T, error)
-		rows, errors int
-	}{
-		{"li_ma_z", func(c replayCase) ([]T, error) {
-			v, err := LiMaZ(c.count(0), c.count(1), arg[T](c, 2))
-			return []T{v}, err
-		}, 15, 2},
-		{"onoff_profile_b", onoffReplayCase(OnoffProfileB[T]), 11, 2},
-		{"onoff_q", onoffReplayCase(OnoffQ[T]), 10, 1},
-	} {
-		report, err := replay(tc.name, tc.call)
-		t.Logf("%s f32=%t: %+v", tc.name, is32[T](), report)
-		if err != nil {
-			t.Fatal(err)
-		}
-		requireCondition(t, report.rows == tc.rows && report.errorRows == tc.errors, "%s counts: %+v", tc.name, report)
-	}
+	replayRow(t, "li_ma_z", func(c replayCase) ([]T, error) {
+		v, err := LiMaZ(c.count(0), c.count(1), arg[T](c, 2))
+		return []T{v}, err
+	}, 15, 2)
+	replayRow(t, "onoff_profile_b", onoffReplayCase(OnoffProfileB[T]), 11, 2)
+	replayRow(t, "onoff_q", onoffReplayCase(OnoffQ[T]), 10, 1)
 }
 
 func onoffReplayCase[T Float](f func(uint32, uint32, T, T) (T, error)) func(replayCase) ([]T, error) {
@@ -120,43 +107,36 @@ func TestLiMaZOnoffProfileBOnoffQInputRules(t *testing.T) {
 
 func onoffInputRules[T Float](t *testing.T, maxValue T) {
 	t.Helper()
-	for _, f := range []func(uint32, uint32, T, T) (T, error){OnoffProfileB[T], OnoffQ[T]} {
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, fn := range []struct {
+		f    func(uint32, uint32, T, T) (T, error)
+		name string
+	}{
+		{OnoffProfileB[T], "tau"}, {OnoffQ[T], "tau"},
+		{func(on, off uint32, alpha, _ T) (T, error) { return LiMaZ(on, off, alpha) }, "alpha"},
+	} {
 		for _, tc := range []struct {
 			on, off uint32
-			tau, s  T
+			p, s    T
 			name    string
 		}{
-			{1_000_001, 1_000_001, 0, -1, "n_on"},
-			{0, 1_000_001, 0, -1, "n_off"},
-			{0, 0, 0, -1, "tau"},
-			{0, 0, T(math.NaN()), -1, "tau"},
-			{0, 0, 1, -1, "s"},
-			{0, 0, 1, T(math.Inf(1)), "s"},
+			{1_000_001, 1_000_001, 0, -1, "n_on"}, {0, 1_000_001, 0, -1, "n_off"},
+			{0, 0, 0, -1, fn.name}, {0, 0, nan, -1, fn.name}, {0, 0, inf, -1, fn.name},
+			{0, 0, 1, -1, "s"}, {0, 0, 1, inf, "s"},
 		} {
-			_, err := f(tc.on, tc.off, tc.tau, tc.s)
+			if fn.name == "alpha" && tc.name == "s" {
+				continue
+			}
+			_, err := fn.f(tc.on, tc.off, tc.p, tc.s)
 			var input *InvalidInputError
 			requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s got %v", tc.name, err)
 		}
-		_, err := f(1, 1, T(1), maxValue)
+		p, signal := T(1), maxValue
+		if fn.name == "alpha" {
+			p = maxValue
+		}
+		_, err := fn.f(1, 1, p, signal)
 		var noValue *NoValueError
 		requireCondition(t, errors.As(err, &noValue), "expected NoValue got %v", err)
 	}
-	for _, tc := range []struct {
-		on, off uint32
-		alpha   T
-		name    string
-	}{
-		{1_000_001, 1_000_001, 0, "n_on"},
-		{0, 1_000_001, 0, "n_off"},
-		{0, 0, 0, "alpha"},
-		{0, 0, T(math.NaN()), "alpha"},
-		{0, 0, T(math.Inf(1)), "alpha"},
-	} {
-		_, err := LiMaZ(tc.on, tc.off, tc.alpha)
-		var input *InvalidInputError
-		requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s got %v", tc.name, err)
-	}
-	_, err := LiMaZ(1, 1, maxValue)
-	var noValue *NoValueError
-	requireCondition(t, errors.As(err, &noValue), "expected NoValue got %v", err)
 }
