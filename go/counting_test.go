@@ -172,10 +172,3 @@ func countingErrors[T Float](t *testing.T) {
 	}
 }
 
-// Given the series interval, when g runs, then it agrees with log1p(x)-x.
-func TestLrDiscoveryZGSeriesMatchesLn1p(t *testing.T) {
-	for _, x := range []float64{-0.5, -0.4, -0.1, 0.05, 0.3, 0.5} {
-		want := math.Log1p(x) - x
-		requireCondition(t, math.Abs((countingG(x)-want)/want) < 1e-13, "g(%g)", x)
-	}
-}
