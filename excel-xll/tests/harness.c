@@ -1,9 +1,9 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
