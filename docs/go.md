@@ -169,7 +169,7 @@ go vet ./...
 gofumpt -l .
 goimports -l .
 staticcheck ./...
-golangci-lint run ./...  # uses go/.golangci.yml from the repository root
+golangci-lint run ./...  # uses .golangci.yml in this directory
 CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -193,7 +193,7 @@ tests check their `Output` comments. The two marked bodies below are checked
 against this document by `TestDocsGoHoldsTheExample`; the function table is
 checked by `TestDocsGoNamesEveryFunction`.
 
-With the import above, the first body computes the median discovery significance
+With the imports `fmt` and `physstats`, the first body computes the median discovery significance
 for zero expected signal events and one expected background event:
 
 ```go
