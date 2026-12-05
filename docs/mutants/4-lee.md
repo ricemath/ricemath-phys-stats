@@ -36,3 +36,17 @@ The repeated cargo-mutants 27.1.0 sweep of `src/lee.rs` tested 36 mutants:
 30 caught, 1 missed, 5 unviable, and no timeouts. The sole MISSED entry was
 `src/lee.rs:115:16`, replacing `<` with `<=` in `trials_factor`, as documented
 above. The mutation command exits 2 because that equivalent mutant survives.
+
+## Validation
+
+Both new tests pass in 0.00 seconds, including in the gate's workspace and
+no_std runs. Formatting, clippy, lint standard v1, fixture integrity, and the
+microcontroller build pass. No `src/` lines changed.
+
+The full gate was run twice and reached the XLL Wine harness both times,
+where the environment rejected Wine's attempt to create its server directory
+under read-only `/run/user/1000`. Setting `XDG_RUNTIME_DIR` to a writable
+`target/` directory and a direct harness attempt with the variable removed
+did not resolve it. Consequently the gate could not reach `GATE GREEN`;
+the remaining validation is the XLL Wine harness and the subsequent gate steps
+in an environment with a writable Wine runtime directory.
