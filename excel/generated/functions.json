@@ -3,7 +3,7 @@
     {
       "id": "ASIMOV_DISCOVERY_Z",
       "name": "ASIMOV_DISCOVERY_Z",
-      "description": "Struct as a one-row array, in field order. */ const row = (v: object): number[][] => [Object.values(v).map(Number)];  /** Median discovery significance of a signal over a known background.",
+      "description": "Median discovery significance of a signal over a known background.",
       "parameters": [
         {
           "name": "s",

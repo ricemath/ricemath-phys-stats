@@ -27,8 +27,11 @@ await test("Given generated metadata, when checked, then all 30 functions match"
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
     assert.equal(result.status, 0, String(result.stderr));
-    const metadata = JSON.parse(read("generated/functions.json")) as { functions: unknown[] };
+    const metadata = JSON.parse(read("generated/functions.json")) as {
+      functions: { description: string }[];
+    };
     assert.equal(metadata.functions.length, 30);
+    for (const fn of metadata.functions) assert.doesNotMatch(fn.description, /[{}*]/);
   });
 });
 
@@ -55,7 +58,9 @@ for (const [name, before, after] of [
 }
 
 await test("Given manifest, when checked, then version and resources pass", (): void => {
-  sandbox((root) => assert.equal(run(root, "check-manifest").status, 0));
+  sandbox((root) => {
+    assert.equal(run(root, "check-manifest").status, 0);
+  });
 });
 for (const [name, before, after] of [
   [

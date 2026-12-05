@@ -25,7 +25,7 @@ function metadata() {
     .sort()) {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(
-      /\/\*\*([\s\S]*?)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g,
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g,
     )) {
       const lines = match[1].split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
       const tag = lines.find((line) => line.startsWith("@customfunction"));
@@ -33,13 +33,8 @@ function metadata() {
       const id = tag.slice(15).trim();
       const fail = (ok, text) => require(ok, `${id || match[2]}: ${text}`);
       fail(/^[A-Z][A-Z0-9_]*$/.test(id), "invalid id");
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       fail(description, "missing description");
       const params = lines.filter((line) => line.startsWith("@param"));
       const parameters = match[3]
@@ -82,12 +77,10 @@ function functionsJson(check) {
     const line = expected.findIndex((value, index) => value !== actual[index]);
     if (line >= 0 || actual.length !== expected.length) {
       const n = line < 0 ? expected.length : line;
-      const id =
-        expected
-          .slice(0, n + 1)
-          .join("\n")
-          .match(/"id": "([^"\n]+)"/g)
-          ?.at(-1) ?? "metadata";
+      const id = expected
+        .slice(0, n + 1)
+        .reverse()
+        .find((line) => line.includes('"id":'));
       throw new Error(`${path}:${n + 1}: first differing line (${id})`);
     }
   } else {
@@ -171,20 +164,9 @@ function build(out) {
   functionsJson(true);
   checkManifest();
   const dest = resolve(out);
-  execFileSync(
-    "tsc",
-    [
-      "-p",
-      join(root, "excel/tsconfig.json"),
-      "--noEmit",
-      "false",
-      "--rootDir",
-      root,
-      "--outDir",
-      dest,
-    ],
-    { stdio: "inherit" },
-  );
+  const config = join(root, "excel/tsconfig.json");
+  const args = ["-p", config, "--noEmit", "false", "--rootDir", root, "--outDir", dest];
+  execFileSync("tsc", args, { stdio: "inherit" });
   for (const path of [...assets, "wasm/js/phys-stats.js"]) {
     mkdirSync(dirname(join(dest, path)), { recursive: true });
     copyFileSync(join(root, path), join(dest, path));

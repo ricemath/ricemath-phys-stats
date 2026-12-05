@@ -49,7 +49,7 @@ Office.onReady((): void => {
 async function initialize(): Promise<void> {
   try {
     const response = await fetch(new URL("./ricemath_phys_stats_wasm.wasm", import.meta.url));
-    if (!response.ok) throw new Error(`wasm fetch failed: ${response.status}`);
+    if (!response.ok) throw new Error(`wasm fetch failed: ${String(response.status)}`);
     setEngine(await load(await response.arrayBuffer()));
     const codes = CustomFunctions.ErrorCode;
     setErrorFactory((code, message): Error => {
