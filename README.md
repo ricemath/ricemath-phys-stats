@@ -3,24 +3,22 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 01:43:13 UTC
+Updated: 2026-12-05 07:47:12 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 1
-Commits to the 500 close: 499
+Commits main..dev-002: 13
+Commits to the 500 close: 487
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 50 | 8 | 2 | 3 |
+| 62 | 3 | 3 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PHYSSTAT-EXCEL-4-EXCEL-DOCUMENT-EXAMPLE-AND-README`
-- `PHYSSTAT-GO-4-LEE-AND-ONOFF`
-- `PHYSSTAT-XLL-2-UDFS-NORMAL-ASYMPTOTIC-LEE-ONOFF-AND-REPLAY`
+- None.
 
-Last cycle close: none recorded.
+Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
 <!-- factory-progress:end -->
 
 Rust statistics for engineers and scientists analysing Poisson counting experiments: unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals, and Li-Ma on/off significance.
