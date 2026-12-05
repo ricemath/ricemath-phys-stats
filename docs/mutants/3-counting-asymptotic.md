@@ -56,3 +56,15 @@ Mutation verification uses cargo-mutants 27.1.0 with two workers to honor the
 repository's CPU limit. The initial sweep and the post-test sweep cover the six
 requested source files. The Newton equality mutant changes work performed but
 not any observable result: the public API exposes no evaluation count.
+
+Completed sweep results (483 mutants in each run):
+
+| Run | Missed | Caught | Unviable | Timeout |
+|---|---:|---:|---:|---:|
+| Before | 17 | 383 | 69 | 14 |
+| After | 6 | 395 | 69 | 13 |
+
+All eleven previously missed, distinguishable mutants are now `CaughtMutant`;
+the six remaining misses are exactly the six equivalent entries above.
+The former timeout at `poisson.rs:226` (`<=` to `>`) is also now caught.
+Both sweeps used the tool's automatic 20-second test timeout.
