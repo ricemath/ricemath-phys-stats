@@ -6,3 +6,4 @@ Confirmed S603 fails before changes; Go has no listed suppression or baseline en
 The initial explicit command still triggers S603 because its arguments are dynamic, and S607 also appears. Checking a behavior-preserving subprocess form before running the full gate.
 Focused Ruff, checker, and self-test pass with literal commands through /usr/bin/env (already used by the gate); PATH lookup and target order are preserved. Go lint reports zero issues, so that already-fixed site is skipped. Starting the full gate.
 Full gate has passed prerequisite regressions, fixture checks, formatting, workspace Clippy, and lint checker/self-test; C lint/build is running. No numerical source, fixture, or API file changed.
+Additional in-memory regression checks passed for tools-only, tests-only, both targets, no Python files, and missing Ruff; no persistent test or fixture data added. Workspace tests and validation-report comparison pass; gate continues through no_std and bindings.
