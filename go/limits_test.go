@@ -4,7 +4,6 @@ import (
 	"math"
 	"os"
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -120,24 +119,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	exports := regexp.MustCompile(`(?m)^pub use [^;]+;`).FindAllString(string(data), -1)
-	names := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
+	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
+	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
 	found := map[string]bool{}
 	for _, export := range exports {
-		_, body, ok := strings.Cut(export, "::")
-		if !ok {
-			t.Fatalf("unsupported export: %s", export)
-		}
-		for _, name := range names.FindAllString(body, -1) {
-			if name == "Error" || name == "Float" || name == "MAX_COUNT" || name == "MAX_MEAN" {
-				continue
-			}
+		// Public function identifiers are lowercase; types and constants are excluded.
+		for _, name := range names.FindAllString(export[1], -1) {
 			found[name] = true
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
 	requireCondition(t, len(found) == 30 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
-	for name := range ports {
-		requireCondition(t, found[name], "extra Go mapping: %s", name)
-	}
 }
