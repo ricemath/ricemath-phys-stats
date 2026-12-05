@@ -6,3 +6,4 @@ PE import inspection found libgcc_s_seh-1.dll only in the XLL; the gate supplies
 Wine cannot create its server directory in the sandbox; writable environment overrides and an isolated mount attempt failed. Cross-build and lint remain available.
 Static linking and C lint pass. Added a PE-import regression check and started the complete project gate; Wine execution remains sandbox-blocked.
 The import regression fails on an XLL built with the original linker command and passes with static GCC support. Full-gate prerequisite tests and Rust lint checks pass so far.
+Full-gate Rust tests pass with std and no_std, including fixture replay and doctests; documentation and remaining binding checks are running.
