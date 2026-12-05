@@ -50,10 +50,17 @@ await test("Given one changed output line, when compared, then its line is named
     expected.text,
     `changed\n${expected.text.split("\n").slice(1).join("\n")}`,
   );
-  assert.throws((): void => compareOutput(changed, expected.text), {
-    message: new RegExp(`docs/excel\\.md line ${String(expected.line)}`),
-  });
-  assert.throws((): void => compareOutput(document, ""), /docs\/excel\.md line/);
+  assert.throws(
+    (): void => {
+      compareOutput(changed, expected.text);
+    },
+    {
+      message: new RegExp(`docs/excel\\.md line ${String(expected.line)}`),
+    },
+  );
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /docs\/excel\.md line/);
 });
 
 await test("Given the guide, when checked, then source and all function ids are present", (): void => {
