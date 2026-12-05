@@ -243,6 +243,13 @@ fn h<T: Float>(x: T) -> T {
 mod tests {
     use super::g;
 
+    #[test]
+    fn g_outside_the_series_is_negative() {
+        // ln(1 + x) < x for x > 0; both wrong operators give a positive value.
+        assert!(g(1.0_f64) < 0.0);
+        assert!(g(1.0_f32) < 0.0);
+    }
+
     /// The series of `g` agrees with `ln(1 + x) - x` inside `|x| <= 0.5`.
     #[test]
     fn g_series_matches_ln_1p() {
