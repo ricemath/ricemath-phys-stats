@@ -15,3 +15,4 @@ Mutation baseline continues; focused tests remain green and no production change
 Mutation baseline continues; focused tests remain green and no production changes are needed for this tests-only row.
 Mutation baseline continues; focused tests remain green and no production changes are needed for this tests-only row.
 Mutation baseline continues; focused tests remain green and no production changes are needed for this tests-only row.
+Full gate passed through XLL lint, then Wine failed creating its server directory under read-only /run/user/1000; investigating a task-local runtime directory for a clean gate rerun.
