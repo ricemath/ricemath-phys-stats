@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// Given both tables, when classical limits run, then all reference rows and errors match.
-func TestUpperLimitLowerLimitCentralIntervalReplay(t *testing.T) {
+// Given both tables, when FC and classical limits run, then all reference rows and errors match.
+func TestFcAcceptanceFcIntervalUpperLimitLowerLimitCentralIntervalReplay(t *testing.T) {
 	limitsReplay[float64](t)
 	limitsReplay[float32](t)
 }
@@ -22,6 +22,14 @@ func limitsReplay[T Float](t *testing.T) {
 		rows, errors int
 		f            func(replayCase) ([]T, error)
 	}{
+		{"fc_acceptance", 23, 3, func(c replayCase) ([]T, error) {
+			v, e := FcAcceptance(arg[T](c, 0), arg[T](c, 1), arg[T](c, 2))
+			return counts[T](v[:]), e
+		}},
+		{"fc_interval", 20, 4, func(c replayCase) ([]T, error) {
+			v, e := FcInterval(c.count(0), arg[T](c, 1), arg[T](c, 2), arg[T](c, 3), arg[T](c, 4))
+			return v[:], e
+		}},
 		{"upper_limit", 17, 5, func(c replayCase) ([]T, error) { v, e := UpperLimit(c.count(0), arg[T](c, 1)); return []T{v}, e }},
 		{"lower_limit", 14, 3, func(c replayCase) ([]T, error) { v, e := LowerLimit(c.count(0), arg[T](c, 1)); return []T{v}, e }},
 		{"central_interval", 16, 2, func(c replayCase) ([]T, error) { v, e := CentralInterval(c.count(0), arg[T](c, 1)); return v[:], e }},

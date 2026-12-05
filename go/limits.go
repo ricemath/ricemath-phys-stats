@@ -48,19 +48,5 @@ func limitLowerAt[T Float](n uint32, alpha T) (T, error) {
 	if n == 0 {
 		return 0, nil
 	}
-	return rootDecreasing(func(mu T) (T, error) { return alpha - limitSf(n, mu), nil }, T(0), T(n))
-}
-
-// Root probes use the internal tails: their means need not obey public input bounds.
-func limitSf[T Float](n uint32, mu T) T {
-	if n == 0 {
-		return 1
-	}
-	if mu <= 0 {
-		return 0
-	}
-	if T(n) > mu {
-		return poissonUpper(n, mu)
-	}
-	return 1 - poissonLower(n-1, mu)
+	return rootDecreasing(func(mu T) (T, error) { return alpha - countingSf(n, mu), nil }, T(0), T(n))
 }
