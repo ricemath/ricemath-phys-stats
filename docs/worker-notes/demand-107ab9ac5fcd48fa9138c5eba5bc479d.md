@@ -19,3 +19,4 @@ Go cross builds and C header/export/example checks passed, including 1,729 C smo
 WebAssembly replay passed 1,049 rows with equal native bits; Python passed 971 tests and Perl passed 152 tests. The gate is finishing Excel validation.
 Gate reached the XLL Wine harness after all prior checks passed, then Wine failed to create a server directory on read-only /run. Retrying with XDG_RUNTIME_DIR inside target/; no source or gate-script change.
 The gate rerun with a writable XDG runtime directory has passed lint checks again and is progressing through cached tests; code and test inputs remain unchanged.
+The rerun passed all Rust/no_std, C, wasm equal-bit, Python, and Perl tests again; Excel and XLL are the remaining gate stages.
