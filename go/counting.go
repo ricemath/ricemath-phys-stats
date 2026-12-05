@@ -1,9 +1,8 @@
 package physstats
 
 // DiscoveryPValue returns [p,Z], where p=P(N>=n;b) and Z=Phi^-1(1-p).
-// The probability is dimensionless; Z is in Gaussian standard deviations.
-// InvalidInputError checks n in [1,1e6], then finite background b in (0,1e7]
-// events. NoValueError reports p below the smallest normal value or p>=1.
+// Units: probability and Gaussian standard deviations; b is an event mean.
+// InvalidInputError checks n in [1,1e6], then finite b in (0,1e7]; NoValueError reports p below normalMin or p>=1.
 func DiscoveryPValue[T Float](n uint32, b T) ([2]T, error) {
 	if n < 1 {
 		return [2]T{}, &InvalidInputError{Name: "n", Reason: "must be at least 1"}
@@ -75,9 +74,6 @@ func DiscoveryCount[T Float](b, z T) (uint32, error) {
 func countingSf[T Float](n uint32, b T) T {
 	if n == 0 {
 		return 1
-	}
-	if b <= 0 {
-		return 0
 	}
 	if T(n) > b {
 		return poissonUpper(n, b)
