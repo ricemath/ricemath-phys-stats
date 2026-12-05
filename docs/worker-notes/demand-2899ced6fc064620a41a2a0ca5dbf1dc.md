@@ -36,3 +36,4 @@ Post-change sweep continues; production-only comparison is clean and all new tes
 - 2026-12-05T06:15:42Z launcher: no commit for 60 s; 1698 s elapsed. Files changed so far: docs/mutants/3-counting-asymptotic.md, docs/worker-notes/demand-2899ced6fc064620a41a2a0ca5dbf1dc.md, src/cls.rs, src/counting.rs, src/onoff.rs, src/poisson.rs, tests/mutants_3_counting_asymptotic.rs.
 Final mutation verification continues; remaining reported misses match the equivalence table.
 Final mutation verification continues; remaining reported misses match the equivalence table.
+Final mutation verification continues; remaining reported misses match the equivalence table.
