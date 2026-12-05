@@ -65,7 +65,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name);
     check(address != NULL, name); return address;
 }
-static void check_result(XLOPER12 *result, double expected, int invalid) {
+static void check_result(const XLOPER12 *result, double expected, int invalid) {
     check(result != NULL, "non-null result");
     if (result == NULL) { return; }
     if (invalid != 0) {
@@ -101,7 +101,7 @@ static void check_result(XLOPER12 *result, double expected, int invalid) {
 } while (0)
 static void check_lifecycle(HMODULE module) {
     int (WINAPI *close_addin)(void) = NULL;
-    XLOPER12 *(WINAPI *info)(XLOPER12 *) = NULL;
+    XLOPER12 *(WINAPI *info)(const XLOPER12 *) = NULL;
     FARPROC close_address = symbol(module, "xlAutoClose");
     FARPROC info_address = symbol(module, "xlAddInManagerInfo12");
     memcpy((void *)&close_addin, (const void *)&close_address, sizeof(close_addin));
@@ -109,7 +109,7 @@ static void check_lifecycle(HMODULE module) {
     if (info != NULL) {
         XLOPER12 action = {.xltype = xltypeInt, .val.w = 1};
         check(text_is(info(&action), "ricemath physstats"), "add-in manager name");
-        XLOPER12 *result = info(NULL);
+        const XLOPER12 *result = info(NULL);
         check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "manager invalid action");
     }
     if (close_addin != NULL) { check(close_addin() == 1, "xlAutoClose"); }
