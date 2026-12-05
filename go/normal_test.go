@@ -7,8 +7,18 @@ import (
 )
 
 func TestNormalSfNormalCdfZFromPPValueFromQPValueQTildeClsFromQExpectedClsLimitReplay(t *testing.T) {
-	replayNormalAsymptotic[float64](t)
-	replayNormalAsymptotic[float32](t)
+	normalAsymptoticSuite[float64](t, math.MaxFloat64)
+	normalAsymptoticSuite[float32](t, math.MaxFloat32)
+}
+
+func normalAsymptoticSuite[T Float](t *testing.T, maxValue T) {
+ t.Helper()
+ replayNormalAsymptotic[T](t)
+ asymptoticProperties[T](t)
+ qTildeBoundary[T](t)
+ clsAndBandOrder[T](t)
+ normalInputRules(t, normalMin[T]())
+ asymptoticInputRules(t, maxValue, normalMin[T]())
 }
 
 func replayNormalAsymptotic[T Float](t *testing.T) {
@@ -63,16 +73,6 @@ func checked[V any](t *testing.T) func(V, error) V {
 	}
 }
 
-func normalTail[T Float](t *testing.T, z T) T {
-	t.Helper()
-	return checked[T](t)(NormalSf(z))
-}
-
-func normalQuantile[T Float](t *testing.T, p T) T {
-	t.Helper()
-	return checked[T](t)(ZFromP(p))
-}
-
 func sameFloat[T Float](t *testing.T, a, b T) {
 	t.Helper()
 	if math.Float64bits(float64(a)) != math.Float64bits(float64(b)) {
@@ -82,7 +82,7 @@ func sameFloat[T Float](t *testing.T, a, b T) {
 
 func TestNormalSfNormalCdfSymmetry(t *testing.T) {
 	for _, z := range []float64{0, 0.1, 0.5, 1, 1.96, 3, 6} {
-		a, b := normalTail(t, z), normalTail(t, -z)
+		a, b := checked[float64](t)(NormalSf(z)), checked[float64](t)(NormalSf(-z))
 		if math.Abs(a+b-1) > 2*0x1p-52 {
 			t.Errorf("symmetry at %g", z)
 		}
@@ -91,17 +91,26 @@ func TestNormalSfNormalCdfSymmetry(t *testing.T) {
 }
 
 func TestZFromPRoundTripAndReflection(t *testing.T) {
-	for _, z := range []float64{0.25, 1, 2.5, 5, 8, 20, 37} {
-		back := normalQuantile(t, normalTail(t, z))
-		if math.Abs(back-z) > 1e-14*z {
+	for _, z := range []float64{-1.5, -0.25, 0, 0.25, 1, 1.5, 2.5, 5, 6, 8, 20, 30, 37} {
+		p := checked[float64](t)(NormalSf(z))
+		sameFloat(t, p, checked[float64](t)(NormalCdf(-z)))
+		back := checked[float64](t)(ZFromP(p))
+		if math.Abs(back-z) > 1e-14*math.Abs(z) {
 			t.Errorf("round trip %g: %g", z, back)
 		}
 	}
 	for _, p := range []float64{0.6, 0.75, 0.9, 0.999} {
-		sameFloat(t, normalQuantile(t, p), -normalQuantile(t, 1-p))
+		sameFloat(t, checked[float64](t)(ZFromP(p)), -checked[float64](t)(ZFromP(1-p)))
 	}
-	if z := normalQuantile(t, float32(1e-30)); math.Abs(float64(z)-11.464024) >= 1e-4 {
+	if z := checked[float32](t)(ZFromP(float32(1e-30))); math.Abs(float64(z)-11.464024) >= 1e-4 {
 		t.Errorf("float32 tail: %g", z)
+	}
+	if back := checked[float64](t)(ZFromP(p)); math.Abs(back-z) > 1e-13*math.Abs(z) {
+			t.Errorf("round trip %g: %g", z, back)
+		}
+	}
+	if back := checked[float32](t)(ZFromP(checked[float32](t)(NormalSf(float32(3))))); abs(back-3) > 3e-5 {
+		t.Errorf("float32 round trip: %g", back)
 	}
 }
 
@@ -109,24 +118,11 @@ func TestNormalSfMonotoneTail(t *testing.T) {
 	last := 1.0
 	for k := 0; k <= 75; k++ {
 		z := float64(k) * 0.5
-		p := normalTail(t, z)
+		p := checked[float64](t)(NormalSf(z))
 		if p >= last || p <= 0 {
 			t.Errorf("nondecreasing tail at %g: %g", z, p)
 		}
 		last = p
-	}
-}
-
-func TestNormalSfNormalCdfZFromPSymmetryAndRoundTrip(t *testing.T) {
-	for _, z := range []float64{-1.5, -0.25, 0, 0.25, 1.5, 6, 30} {
-		p := normalTail(t, z)
-		sameFloat(t, p, checked[float64](t)(NormalCdf(-z)))
-		if back := normalQuantile(t, p); math.Abs(back-z) > 1e-13*math.Abs(z) {
-			t.Errorf("round trip %g: %g", z, back)
-		}
-	}
-	if back := normalQuantile(t, normalTail(t, float32(3))); abs(back-3) > 3e-5 {
-		t.Errorf("float32 round trip: %g", back)
 	}
 }
 
@@ -138,11 +134,6 @@ func requireInput(t *testing.T, err error, name, reason string) {
 	}
 }
 
-func TestNormalSfNormalCdfZFromPInputRules(t *testing.T) {
-	normalInputRules[float64](t, 0x1p-1022)
-	normalInputRules[float32](t, 0x1p-126)
-}
-
 func normalInputRules[T Float](t *testing.T, minNormal T) {
 	t.Helper()
 	for _, f := range []func(T) (T, error){NormalSf[T], NormalCdf[T]} {
@@ -152,7 +143,7 @@ func normalInputRules[T Float](t *testing.T, minNormal T) {
 	for _, tc := range []struct{ z, sf, cdf T }{
 		{T(math.Inf(1)), 0, 1}, {T(math.Inf(-1)), 1, 0},
 	} {
-		sameFloat(t, normalTail(t, tc.z), tc.sf)
+		sameFloat(t, checked[T](t)(NormalSf(tc.z)), tc.sf)
 		sameFloat(t, checked[T](t)(NormalCdf(tc.z)), tc.cdf)
 	}
 	for _, p := range []T{0, -0.5, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), minNormal / 2, 1} {
@@ -166,9 +157,9 @@ func normalInputRules[T Float](t *testing.T, minNormal T) {
 		}
 		requireInput(t, err, "p", reason)
 	}
-	p := normalTail(t, normalQuantile(t, minNormal))
+	p := checked[T](t)(NormalSf(checked[T](t)(ZFromP(minNormal))))
 	if abs(p/minNormal-1) > 4096*epsilon[T]() {
 		t.Errorf("minimum normal round trip: %g", p)
 	}
-	sameFloat(t, normalQuantile(t, T(0.5)), T(0))
+	sameFloat(t, checked[T](t)(ZFromP(T(0.5))), T(0))
 }

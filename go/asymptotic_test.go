@@ -6,16 +6,11 @@ import (
 	"testing"
 )
 
-func TestPValueFromQHalfChiSquareAndMonotoneTail(t *testing.T) {
-	halfChiSquare[float64](t)
-	halfChiSquare[float32](t)
-}
-
-func halfChiSquare[T Float](t *testing.T) {
+func asymptoticProperties[T Float](t *testing.T) {
 	t.Helper()
 	v := checked[[2]T](t)(PValueFromQ(T(25)))
 	sameFloat(t, v[1], T(5))
-	sameFloat(t, v[0], normalTail(t, T(5)))
+	sameFloat(t, v[0], checked[T](t)(NormalSf(T(5))))
 	last := T(1)
 	for _, q := range []T{0, 1, 4, 9, 25, 64} {
 		v = checked[[2]T](t)(PValueFromQ(q))
@@ -24,11 +19,6 @@ func halfChiSquare[T Float](t *testing.T) {
 		}
 		last = v[0]
 	}
-}
-
-func TestPValueQTildeBoundaryAndUpperBranch(t *testing.T) {
-	qTildeBoundary[float64](t)
-	qTildeBoundary[float32](t)
 }
 
 func qTildeBoundary[T Float](t *testing.T) {
@@ -51,16 +41,11 @@ func qTildeBoundary[T Float](t *testing.T) {
 		}
 		v := checked[[2]T](t)(PValueQTilde(2*r, m))
 		sameFloat(t, v[1], (3*r)/(2*m))
-		sameFloat(t, v[0], normalTail(t, v[1]))
+		sameFloat(t, v[0], checked[T](t)(NormalSf(v[1])))
 	}
 }
 
-func TestClsFromQBoundedAndDecreasesWithAsimovQ(t *testing.T) {
-	clsOrder[float64](t)
-	clsOrder[float32](t)
-}
-
-func clsOrder[T Float](t *testing.T) {
+func clsAndBandOrder[T Float](t *testing.T) {
 	t.Helper()
 	last := T(2)
 	for _, qa := range []T{0, 1, 4, 9, 25} {
@@ -70,20 +55,11 @@ func clsOrder[T Float](t *testing.T) {
 		}
 		last = cls
 	}
-}
-
-func TestExpectedClsLimitMedianAndExpectedBandOrder(t *testing.T) {
-	expectedBands[float64](t)
-	expectedBands[float32](t)
-}
-
-func expectedBands[T Float](t *testing.T) {
-	t.Helper()
 	median := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), T(0)))
-	if abs(median-normalQuantile(t, T(0.025))) > 4*epsilon[T]() {
+	if abs(median-checked[T](t)(ZFromP(T(0.025)))) > 4*epsilon[T]() {
 		t.Errorf("median: %g", median)
 	}
-	last := T(0)
+	last = T(0)
 	for _, n := range []T{-2, -1, 0, 1, 2} {
 		limit := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), n))
 		if limit <= last {
@@ -92,11 +68,6 @@ func expectedBands[T Float](t *testing.T) {
 		sameFloat(t, checked[T](t)(ExpectedClsLimit(T(2), T(0.95), n)), 2*limit)
 		last = limit
 	}
-}
-
-func TestPValueFromQPValueQTildeClsFromQExpectedClsLimitInputOrder(t *testing.T) {
-	asymptoticInputRules[float64](t, math.MaxFloat64, 0x1p-1022)
-	asymptoticInputRules[float32](t, math.MaxFloat32, 0x1p-126)
 }
 
 func asymptoticInputRules[T Float](t *testing.T, maxValue, minNormal T) {
