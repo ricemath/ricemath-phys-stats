@@ -8,17 +8,56 @@ import (
 
 // Given both fixture tables, when replayed, then all O/X values and error names match.
 func TestGrossVitellsPGlobalTrialsFactorSidakPGlobalReplay(t *testing.T) {
-	leeReplay[float64](t, 10)
-	leeReplay[float32](t, 9)
-	leeInputRules[float64](t, math.MaxFloat64)
-	leeInputRules[float32](t, math.MaxFloat32)
+	leeReplay[float64](t, 10, math.MaxFloat64)
+	leeReplay[float32](t, 9, math.MaxFloat32)
 }
 
-func leeReplay[T Float](t *testing.T, globalRows int) {
+func leeReplay[T Float](t *testing.T, globalRows int, maxValue T) {
 	t.Helper()
 	replayRow(t, "gross_vitells_p_global", replay3(GrossVitellsPGlobal[T]), globalRows, 2)
 	replayRow(t, "trials_factor", replay3(TrialsFactor[T]), 8, 2)
 	replayRow(t, "sidak_p_global", replay2(SidakPGlobal[T]), 13, 4)
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, f := range []func(T, T, T) (T, error){GrossVitellsPGlobal[T], TrialsFactor[T]} {
+		for _, v := range []T{-1, nan, inf, -inf} {
+			for _, tc := range []struct {
+				q, n, ref T
+				name      string
+			}{
+				{v, -1, -1, "q"}, {0, v, -1, "n_ref"}, {0, 0, v, "q_ref"},
+			} {
+				_, err := f(tc.q, tc.n, tc.ref)
+				var input *InvalidInputError
+				requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s, got %v", tc.name, err)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		p, n T
+		name string
+	}{
+		{-1, 0, "p_local"},
+		{2, 0, "p_local"},
+		{nan, 0, "p_local"},
+		{inf, 0, "p_local"},
+		{0.5, 0, "trials"},
+		{0.5, nan, "trials"},
+		{0.5, inf, "trials"},
+	} {
+		_, err := SidakPGlobal(tc.p, tc.n)
+		var input *InvalidInputError
+		requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s, got %v", tc.name, err)
+	}
+	for _, call := range []func() (T, error){
+		func() (T, error) { return GrossVitellsPGlobal(T(0), T(0), maxValue) },
+		func() (T, error) { return TrialsFactor(T(0), T(1), maxValue) },
+		func() (T, error) { return TrialsFactor(maxValue, T(0), T(0)) },
+		func() (T, error) { return TrialsFactor(T(4), maxValue, T(4)) },
+	} {
+		_, err := call()
+		var noValue *NoValueError
+		requireCondition(t, errors.As(err, &noValue), "expected NoValue, got %v", err)
+	}
 }
 
 func replayRow[T Float](t *testing.T, name string, call func(replayCase) ([]T, error), rows, errors int) {
@@ -66,45 +105,5 @@ func TestSidakPGlobalRisesWithTrials(t *testing.T) {
 		v := checked[float64](t)(SidakPGlobal(0.01, n))
 		requireCondition(t, v > last, "trials=%g: %g <= %g", n, v, last)
 		last = v
-	}
-}
-
-func leeInputRules[T Float](t *testing.T, maxValue T) {
-	t.Helper()
-	nan, inf := T(math.NaN()), T(math.Inf(1))
-	for _, f := range []func(T, T, T) (T, error){GrossVitellsPGlobal[T], TrialsFactor[T]} {
-		for _, v := range []T{-1, nan, inf, -inf} {
-			for _, tc := range []struct {
-				q, n, ref T
-				name      string
-			}{
-				{v, -1, -1, "q"}, {0, v, -1, "n_ref"}, {0, 0, v, "q_ref"},
-			} {
-				_, err := f(tc.q, tc.n, tc.ref)
-				var input *InvalidInputError
-				requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s, got %v", tc.name, err)
-			}
-		}
-	}
-	for _, tc := range []struct {
-		p, n T
-		name string
-	}{
-		{-1, 0, "p_local"}, {2, 0, "p_local"}, {nan, 0, "p_local"}, {inf, 0, "p_local"},
-		{0.5, 0, "trials"}, {0.5, nan, "trials"}, {0.5, inf, "trials"},
-	} {
-		_, err := SidakPGlobal(tc.p, tc.n)
-		var input *InvalidInputError
-		requireCondition(t, errors.As(err, &input) && input.Name == tc.name, "expected %s, got %v", tc.name, err)
-	}
-	for _, call := range []func() (T, error){
-		func() (T, error) { return GrossVitellsPGlobal(T(0), T(0), maxValue) },
-		func() (T, error) { return TrialsFactor(T(0), T(1), maxValue) },
-		func() (T, error) { return TrialsFactor(maxValue, T(0), T(0)) },
-		func() (T, error) { return TrialsFactor(T(4), maxValue, T(4)) },
-	} {
-		_, err := call()
-		var noValue *NoValueError
-		requireCondition(t, errors.As(err, &noValue), "expected NoValue, got %v", err)
 	}
 }
