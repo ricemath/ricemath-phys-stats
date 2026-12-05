@@ -1,5 +1,28 @@
 # ricemath-phys-stats
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-05 01:43:13 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 50 | 8 | 2 | 3 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `PHYSSTAT-EXCEL-4-EXCEL-DOCUMENT-EXAMPLE-AND-README`
+- `PHYSSTAT-GO-4-LEE-AND-ONOFF`
+- `PHYSSTAT-XLL-2-UDFS-NORMAL-ASYMPTOTIC-LEE-ONOFF-AND-REPLAY`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Rust statistics for engineers and scientists analysing Poisson counting experiments: unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals, and Li-Ma on/off significance.
 
 ## What you can compute
