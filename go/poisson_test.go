@@ -14,8 +14,8 @@ func TestPoissonPmfPoissonCdfPoissonSfReplayF64AndF32(t *testing.T) {
 func poissonReplay[T Float](t *testing.T, pmfRows int) {
 	t.Helper()
 	for _, tc := range []struct {
-		name string
-		f func(uint32, T) (T, error)
+		name         string
+		f            func(uint32, T) (T, error)
 		rows, errors int
 	}{
 		{"poisson_pmf", PoissonPmf[T], pmfRows, 5},
@@ -96,21 +96,24 @@ func TestPoissonPmfPoissonCdfPoissonSfEdgesAndInputs(t *testing.T) {
 func poissonInputs[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
-		f func(uint32, T) (T, error)
-		n uint32
+		f        func(uint32, T) (T, error)
+		n        uint32
 		mu, want T
 	}{
-		{PoissonPmf[T], 0, 0, 1}, {PoissonPmf[T], 3, 0, 0},
-		{PoissonCdf[T], 0, 0, 1}, {PoissonSf[T], 2, 0, 0},
-		{PoissonSf[T], 0, 3, 1}, {PoissonSf[T], 0, 0, 1},
+		{PoissonPmf[T], 0, 0, 1},
+		{PoissonPmf[T], 3, 0, 0},
+		{PoissonCdf[T], 0, 0, 1},
+		{PoissonSf[T], 2, 0, 0},
+		{PoissonSf[T], 0, 3, 1},
+		{PoissonSf[T], 0, 0, 1},
 		{PoissonPmf[T], 0, T(math.Copysign(0, -1)), 1},
 	} {
 		sameFloat(t, checked[T](t)(tc.f(tc.n, tc.mu)), tc.want)
 	}
 	for _, f := range []func(uint32, T) (T, error){PoissonPmf[T], PoissonCdf[T], PoissonSf[T]} {
 		for _, tc := range []struct {
-			n uint32
-			mu T
+			n            uint32
+			mu           T
 			name, reason string
 		}{
 			{1_000_001, T(math.NaN()), "n", "must be at most 1e6"},
