@@ -5,3 +5,4 @@ Run focused cross-build/harness checks and the project gate, recording tool avai
 Harness written first; initial compilation fails on missing xll_abi.h as expected. All XLL tools and Rust target are installed. Network is prohibited, so public Excel reference text cannot be read in this session; no SDK source was read.
 Implemented ABI assertions, scalar UDF X-macros, registration, TLS results and error mapping. Harness includes failed-registration cleanup and exact-bit checks; adding all gate steps next.
 All four gate steps are now present; focused Windows build is running. Two attempts to source a shell excerpt failed in the wrapper before any checks; using a Python-selected exact gate excerpt resolves that wrapper issue.
+Strict cross-build found and fixed aggregate initialization, harness variable shadowing, and msvcrt format portability. Re-running cross-build and static analysis before the Wine tests.
