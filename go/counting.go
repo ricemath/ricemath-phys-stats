@@ -105,4 +105,3 @@ func countingSf[T Float](n uint32, b T) T {
 	}
 	return 1 - poissonLower(n-1, b)
 }
-
