@@ -38,3 +38,4 @@ Final mutation verification continues; remaining reported misses match the equiv
 Final mutation verification continues; remaining reported misses match the equivalence table.
 Final mutation verification continues; remaining reported misses match the equivalence table.
 Final mutation verification continues; remaining reported misses match the equivalence table.
+Post-change sweep complete: 483 mutants, 6 equivalent misses, 395 caught, 69 unviable, 13 timeouts; all eleven targeted observable misses are confirmed CaughtMutant, and the final gate rerun has started.
