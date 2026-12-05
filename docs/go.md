@@ -1,0 +1,181 @@
+# Go package physstats
+
+## Status
+
+| Part | Content | Status |
+|---|---|---|
+| 1 | Module, Float, errors, fixture reader and Asimov significances | done |
+| 2 | Normal tails and asymptotic profile likelihood | done |
+| 3 | Poisson probabilities | done |
+| 4 | Look-elsewhere and on/off statistics | done |
+| 5 | Observed-count significance | done |
+| 6 | CLs values and limits | done |
+| 7 | Feldman-Cousins and classical Poisson limits | done |
+| 8 | User document, checked examples and README link | done |
+
+## Use
+
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-phys-stats-rust/go`; the package name is
+`physstats`. The package uses the standard library only: no third-party module, cgo or Rust library is needed.
+
+Nothing is published. Clone the repository, then add a local `replace` line to your application's `go.mod`, adjusting
+the relative path to the clone:
+
+```go
+require github.com/ricemath/ricemath-phys-stats-rust/go v0.0.0
+
+replace github.com/ricemath/ricemath-phys-stats-rust/go => ../ricemath-phys-stats-rust/go
+```
+
+## API
+
+Functions return `(value, error)`; check errors before using values. `Float` is `~float32 | ~float64`.
+Select precision with `NormalSf(float32(3))` or `NormalSf[float64](3)`; named float types also work.
+Counts use `uint32`, up to 1,000,000; checked Poisson means allow up to 10,000,000 expected events.
+See [Go comments](../go/) and [Rust specs](../spec/) for domains and validation order.
+Quantities are dimensionless event numbers or ratios; Z uses Gaussian standard deviations and one-sided
+`p = 1 - Phi(Z)`. Confidence levels are in `(0, 1)`. Arrays retain Rust component order.
+
+| Rust function | Go function | Value and units |
+|---|---|---|
+| `normal_sf` | `NormalSf` | Upper-tail probability Q(z) |
+| `normal_cdf` | `NormalCdf` | Lower-tail probability Phi(z) |
+| `z_from_p` | `ZFromP` | One-sided Z, standard deviations |
+| `poisson_pmf` | `PoissonPmf` | Probability P(N = n) |
+| `poisson_cdf` | `PoissonCdf` | Probability P(N <= n) |
+| `poisson_sf` | `PoissonSf` | Probability P(N >= n), including n |
+| `upper_limit` | `UpperLimit` | Upper Poisson mean, expected events |
+| `lower_limit` | `LowerLimit` | Lower Poisson mean, expected events |
+| `central_interval` | `CentralInterval` | [lower, upper] means, expected events |
+| `asimov_discovery_z` | `AsimovDiscoveryZ` | Median discovery Z, standard deviations |
+| `asimov_discovery_z_unc` | `AsimovDiscoveryZUnc` | Median discovery Z with absolute background uncertainty sigma_b, standard deviations |
+| `asimov_exclusion_z` | `AsimovExclusionZ` | Median exclusion Z, standard deviations |
+| `discovery_p_value` | `DiscoveryPValue` | [p, Z], probability and standard deviations |
+| `lr_discovery_z` | `LrDiscoveryZ` | Signed likelihood-ratio Z, standard deviations |
+| `discovery_count` | `DiscoveryCount` | Smallest discovery count, uint32 events |
+| `cls_values` | `ClsValues` | [CLs+b, CLb, CLs], dimensionless |
+| `cls_upper_limit` | `ClsUpperLimit` | Signal upper limit, expected events |
+| `cls_expected_limits` | `ClsExpectedLimits` | Five signal limits for -2, -1, 0, +1, +2 sigma background quantiles, expected events |
+| `fc_acceptance` | `FcAcceptance` | Inclusive [low, high] counts, uint32 events |
+| `fc_interval` | `FcInterval` | First and last accepted signal means on the caller's grid, expected events |
+| `p_value_from_q` | `PValueFromQ` | [p, Z], probability and standard deviations |
+| `p_value_q_tilde` | `PValueQTilde` | Boundary-adjusted [p, Z], probability and standard deviations |
+| `cls_from_q` | `ClsFromQ` | Asymptotic CLs, dimensionless |
+| `expected_cls_limit` | `ExpectedClsLimit` | Expected upper limit, sigma units |
+| `li_ma_z` | `LiMaZ` | Signed on/off Z, standard deviations |
+| `onoff_profile_b` | `OnoffProfileB` | Profiled on-region background, expected events |
+| `onoff_q` | `OnoffQ` | Profile likelihood statistic q(s), dimensionless |
+| `gross_vitells_p_global` | `GrossVitellsPGlobal` | Global p-value bound, dimensionless; not clipped to one |
+| `trials_factor` | `TrialsFactor` | Global/local tail ratio, dimensionless |
+| `sidak_p_global` | `SidakPGlobal` | Global probability for independent trials |
+
+| Rust type or error variant | Go name | Representation |
+|---|---|---|
+| `Float` | `Float` | Generic floating-point constraint |
+| `f32`, `f64` | `float32`, `float64` | Numerical arguments and results |
+| `u32` | `uint32` | Counts and count endpoints |
+| `[T; 2]`, `[T; 3]`, `[T; 5]` | `[2]T`, `[3]T`, `[5]T` | Fixed-size output arrays |
+| `Result<V, Error>` | `(V, error)` | Value and error return pair |
+| `Error` | `error` | Standard Go error interface |
+| `Error::InvalidInput { name, reason }` | `InvalidInputError`, `ErrInvalidInput` | Pointer error with Name and Reason fields; sentinel for errors.Is |
+| `Error::NoValue { reason }` | `NoValueError`, `ErrNoValue` | Pointer error with Reason field; sentinel for errors.Is |
+
+`Version` is the corresponding Rust crate version. Rust's `MAX_COUNT` and `MAX_MEAN` have no exported Go constants; the
+same limits are checked internally.
+
+## Errors
+
+Classify the two sentinels with `errors.Is(err, physstats.ErrInvalidInput)` or
+`errors.Is(err, physstats.ErrNoValue)`, including errors wrapped with `fmt.Errorf("context: %w", err)`.
+Use `errors.As` with `*physstats.InvalidInputError` for `Name` and `Reason`, or `*physstats.NoValueError` for `Reason`.
+Invalid input names the first invalid argument; no value means valid inputs yield no usable result or exceed search bounds.
+Go error texts match the Rust `Display` templates:
+
+```text
+invalid input {name}: {reason}
+no value: {reason}
+```
+
+The checked error example below shows the first error row of `cases.tsv`: `normal_sf` with NaN returns `InvalidInput:z`.
+
+## Results and bits
+
+Go functions take the Rust code's steps, but Go's `math` transcendental algorithms differ from Rust's `libm`.
+Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits:
+Go results are not bit-identical to Rust.
+The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
+Route O checks `|result - oracle| <= k * eps * scale`, with `eps = 2^-52` (`float64`) or `2^-23` (`float32`).
+Zero scale requires exact agreement; decision rows may use one-count or one-grid-step bounds.
+Route X adds the fixture's X-to-O difference. These checks do not guarantee accuracy for every input.
+Products feeding a sum use `T(x*y) + z` to force rounding, preventing FMA fusion on every architecture.
+Subtraction follows the same explicit-rounding rule.
+
+## Tests
+
+Tests replay [cases.tsv](../tests/fixtures/cases.tsv) and [cases_f32.tsv](../tests/fixtures/cases_f32.tsv)
+for all 30 functions, including errors and available route X values. Property tests check identities and edge cases.
+The gate does not regenerate these oracle fixtures. From the repository root, run examples and document checks:
+
+```sh
+cd go
+go test -race -run 'Example|Docs' -v ./...
+```
+
+Run the full project gate from the repository root with `nice -n 10 tools/gate.sh`. Its Go steps run the following
+commands; installed formatters and analyzers must pass, and `.golangci.yml` is the configuration used from `go/`:
+
+```sh
+cd go
+go build ./...
+go vet ./...
+gofumpt -l .
+goimports -l .
+staticcheck ./...
+golangci-lint run ./...  # uses .golangci.yml in this directory
+CGO_ENABLED=1 go test -race -count=1 ./...
+CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...
+done
+CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+```
+
+Cross builds cover ARM64 Linux/macOS, AMD64 Windows, JavaScript/WebAssembly, and big-endian Linux s390x without cgo.
+Without a C compiler the gate runs tests without the race detector; see [tools/gate.sh](../tools/gate.sh) for tool handling.
+
+## Example
+
+The five [examples](../go/example_test.go) use each function's first good fixture row and the first error row.
+`fmt.Printf` prints 10 significant digits; Go tests check `Output` comments. `TestDocsGoHoldsTheExample`
+checks both marked bodies and their combined output; `TestDocsGoNamesEveryFunction` checks the API table.
+With imports `fmt` and `physstats`, compute median discovery Z for zero signal and one background event:
+
+```go
+z, err := physstats.AsimovDiscoveryZ(0.0, 1.0)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("Z = %.10g\n", z)
+```
+
+For error handling, import `errors`, `fmt`, `math` and `physstats`:
+
+```go
+_, err := physstats.NormalSf(math.NaN())
+fmt.Printf("invalid input: %t\n", errors.Is(err, physstats.ErrInvalidInput))
+var invalid *physstats.InvalidInputError
+if errors.As(err, &invalid) {
+	fmt.Printf("argument: %s; reason: %s\n", invalid.Name, invalid.Reason)
+}
+fmt.Printf("error: %v\n", err)
+```
+
+<!-- expected output of go/example_test.go -->
+
+```text
+Z = 0
+invalid input: true
+argument: z; reason: must not be NaN
+error: invalid input z: must not be NaN
+```
