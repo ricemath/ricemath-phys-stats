@@ -36,14 +36,20 @@ for (const [name, before, after] of [
   ["changed parameter", "Expected signal events", "Changed signal events"],
   ["missing parameter text", "@param s Expected signal events, finite and at least 0.", "@param s"],
   ["missing description", "Median discovery significance of a signal over a known background.", ""],
-]) {
+] as const) {
   await test(`Given ${name}, when metadata checked, then function is named`, (): void => {
     sandbox((root) => {
-      writeFileSync(join(root, "excel/src/functions.ts"), read("src/functions.ts").replace(before!, after!));
+      writeFileSync(
+        join(root, "excel/src/functions.ts"),
+        read("src/functions.ts").replace(before, after),
+      );
       const result = run(root, "functions-json", "--check");
       assert.equal(result.status, 1);
       assert.match(String(result.stderr), /ASIMOV_DISCOVERY_Z/);
-      assert.equal(readFileSync(join(root, "excel/generated/functions.json"), "utf8"), read("generated/functions.json"));
+      assert.equal(
+        readFileSync(join(root, "excel/generated/functions.json"), "utf8"),
+        read("generated/functions.json"),
+      );
     });
   });
 }
@@ -52,14 +58,18 @@ await test("Given manifest, when checked, then version and resources pass", (): 
   sandbox((root) => assert.equal(run(root, "check-manifest").status, 0));
 });
 for (const [name, before, after] of [
-  ["namespace", "PHYSSTATS", "OTHER"],
+  [
+    "namespace",
+    'id="Functions.Namespace" DefaultValue="PHYSSTATS"',
+    'id="Functions.Namespace" DefaultValue="OTHER"',
+  ],
   ["resource", "excel/src/register.js", "excel/src/missing.js"],
   ["XML", "</Hosts>", "</Wrong>"],
   ["version", "0.1.0.0", "0.2.0.0"],
-]) {
+] as const) {
   await test(`Given wrong ${name}, when manifest checked, then rejected`, (): void => {
     sandbox((root) => {
-      writeFileSync(join(root, "excel/manifest.xml"), read("manifest.xml").replace(before!, after!));
+      writeFileSync(join(root, "excel/manifest.xml"), read("manifest.xml").replace(before, after));
       assert.equal(run(root, "check-manifest").status, 1);
     });
   });
@@ -69,6 +79,9 @@ await test("Given metadata, when runtime registers, then every id maps to its ex
   const functions = await import("../src/functions.ts");
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
   const pairs = [...read("src/register.ts").matchAll(/^  (\w+): functions\.(\w+),$/gm)];
-  assert.deepEqual(pairs.map((pair) => pair[1]).sort(), metadata.functions.map((fn) => fn.id).sort());
-  for (const pair of pairs) assert.ok(pair[2]! in functions);
+  assert.deepEqual(
+    pairs.map((pair) => pair[1]).sort(),
+    metadata.functions.map((fn) => fn.id).sort(),
+  );
+  for (const pair of pairs) assert.ok((pair[2] ?? "") in functions);
 });

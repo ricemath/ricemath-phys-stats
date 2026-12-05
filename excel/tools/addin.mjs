@@ -1,39 +1,74 @@
-import { readFileSync, readdirSync, mkdirSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+  existsSync,
+} from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (path) => readFileSync(join(root, path), "utf8");
-const require = (ok, message) => { if (!ok) throw new Error(message); };
+const require = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
 const assets = ["excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"];
 const scripts = ["excel/src/engine.js", "excel/src/functions.js", "excel/src/register.js"];
 
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(root, "excel/src")).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(join(root, "excel/src"))
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const source = read(`excel/src/${file}`);
-    for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g)) {
+    for (const match of source.matchAll(
+      /\/\*\*([\s\S]*?)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g,
+    )) {
       const lines = match[1].split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
       const tag = lines.find((line) => line.startsWith("@customfunction"));
       if (!tag) continue;
       const id = tag.slice(15).trim();
       const fail = (ok, text) => require(ok, `${id || match[2]}: ${text}`);
       fail(/^[A-Z][A-Z0-9_]*$/.test(id), "invalid id");
-      const description = lines.slice(0, lines.findIndex((line) => line.startsWith("@"))).join(" ").trim();
+      const description = lines
+        .slice(
+          0,
+          lines.findIndex((line) => line.startsWith("@")),
+        )
+        .join(" ")
+        .trim();
       fail(description, "missing description");
       const params = lines.filter((line) => line.startsWith("@param"));
-      const parameters = match[3].split(",").filter((part) => part.trim()).map((part, index) => {
-        const [, name, type] = /^\s*(\w+):\s*(number(?:\[\])*)\s*$/.exec(part) ?? [];
-        const [, documented, text] = /^@param (\w+)\s+(.+)$/.exec(params[index] ?? "") ?? [];
-        fail(name && documented === name && text, `missing @param text for ${name ?? part}`);
-        return { name, description: text, type: "number", dimensionality: type.endsWith("[][]") ? "matrix" : "scalar" };
-      });
+      const parameters = match[3]
+        .split(",")
+        .filter((part) => part.trim())
+        .map((part, index) => {
+          const [, name, type] = /^\s*(\w+):\s*(number(?:\[\])*)\s*$/.exec(part) ?? [];
+          const [, documented, text] = /^@param (\w+)\s+(.+)$/.exec(params[index] ?? "") ?? [];
+          fail(name && documented === name && text, `missing @param text for ${name ?? part}`);
+          return {
+            name,
+            description: text,
+            type: "number",
+            dimensionality: type.endsWith("[][]") ? "matrix" : "scalar",
+          };
+        });
       fail(parameters.length === params.length, "parameter count differs");
       fail(!functions.some((fn) => fn.id === id), "duplicate id");
-      functions.push({ id, name: id, description, parameters, result: { type: "number", dimensionality: match[4].endsWith("[][]") ? "matrix" : "scalar" } });
+      functions.push({
+        id,
+        name: id,
+        description,
+        parameters,
+        result: { type: "number", dimensionality: match[4].endsWith("[][]") ? "matrix" : "scalar" },
+      });
     }
-    require((source.match(/@customfunction\b/g) ?? []).length === functions.filter((fn) => source.includes(`@customfunction ${fn.id}\n`)).length, `${file}: unsupported customfunction declaration`);
+    require((source.match(/@customfunction\b/g) ?? []).length ===
+      functions.filter((fn) => source.includes(`@customfunction ${fn.id}\n`))
+        .length, `${file}: unsupported customfunction declaration`);
   }
   return functions;
 }
@@ -47,7 +82,12 @@ function functionsJson(check) {
     const line = expected.findIndex((value, index) => value !== actual[index]);
     if (line >= 0 || actual.length !== expected.length) {
       const n = line < 0 ? expected.length : line;
-      const id = expected.slice(0, n + 1).join("\n").match(/"id": "([^"\n]+)"/g)?.at(-1) ?? "metadata";
+      const id =
+        expected
+          .slice(0, n + 1)
+          .join("\n")
+          .match(/"id": "([^"\n]+)"/g)
+          ?.at(-1) ?? "metadata";
       throw new Error(`${path}:${n + 1}: first differing line (${id})`);
     }
   } else {
@@ -57,7 +97,8 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset without dependencies, DTDs, or external entities.
 function xml(text) {
-  const stack = [], elements = [];
+  const stack = [],
+    elements = [];
   let roots = 0;
   const tokens = text.match(/<!--[\s\S]*?-->|<\?xml [^?]*\?>|<[^>]*>|[^<]+/g) ?? [];
   require(tokens.join("") === text, "malformed XML");
@@ -81,7 +122,8 @@ function xml(text) {
       attrs[key] = value.slice(1, -1);
       return "";
     });
-    require(!remaining.trim() && !/&(?!amp;|lt;|gt;|quot;|apos;)/.test(rest), "invalid XML attribute");
+    require(!remaining.trim() &&
+      !/&(?!amp;|lt;|gt;|quot;|apos;)/.test(rest), "invalid XML attribute");
     if (!stack.length) roots++;
     const element = { name, attrs, text: "" };
     elements.push(element);
@@ -93,30 +135,56 @@ function xml(text) {
 function checkManifest() {
   const elements = xml(read("excel/manifest.xml"));
   const value = (name) => elements.find((e) => e.name === name)?.text;
-  require(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value("Id") ?? ""), "manifest Id must be a GUID");
-  require(value("Version") === JSON.parse(read("excel/package.json")).version + ".0", "manifest Version differs");
-  require(elements.some((e) => e.name === "bt:String" && e.attrs.id === "Functions.Namespace" && e.attrs.DefaultValue === "PHYSSTATS"), "manifest namespace must be PHYSSTATS");
+  require(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(
+    value("Id") ?? "",
+  ), "manifest Id must be a GUID");
+  require(value("Version") ===
+    JSON.parse(read("excel/package.json")).version + ".0", "manifest Version differs");
+  require(elements.some(
+    (e) =>
+      e.name === "bt:String" &&
+      e.attrs.id === "Functions.Namespace" &&
+      e.attrs.DefaultValue === "PHYSSTATS",
+  ), "manifest namespace must be PHYSSTATS");
   const resources = elements.filter((e) => e.name === "bt:Url");
   const written = [...assets, ...scripts];
   for (const e of elements) {
     for (const [key, value] of Object.entries(e.attrs)) {
-      if (key === "resid") require(elements.some((r) => r.attrs.id === value), `missing resource ${value}`);
+      if (key === "resid")
+        require(elements.some((r) => r.attrs.id === value), `missing resource ${value}`);
       if ((key === "DefaultValue" || key === "Override") && value.startsWith("https:")) {
         const url = new URL(value);
-        require(url.origin === "https://localhost:3000" && !url.search && !url.hash && written.includes(url.pathname.slice(1)), `missing build resource ${value}`);
+        require(url.origin === "https://localhost:3000" &&
+          !url.search &&
+          !url.hash &&
+          written.includes(url.pathname.slice(1)), `missing build resource ${value}`);
       }
     }
   }
   require(resources.length >= 3, "missing manifest resources");
   for (const path of assets) require(existsSync(join(root, path)), `missing manifest file ${path}`);
-  for (const path of scripts) require(existsSync(join(root, path.replace(/\.js$/, ".ts"))), `missing source ${path}`);
+  for (const path of scripts)
+    require(existsSync(join(root, path.replace(/\.js$/, ".ts"))), `missing source ${path}`);
 }
 function build(out) {
   require(out, "build requires an output directory");
   functionsJson(true);
   checkManifest();
   const dest = resolve(out);
-  execFileSync("tsc", ["-p", join(root, "excel/tsconfig.json"), "--noEmit", "false", "--rootDir", root, "--outDir", dest], { stdio: "inherit" });
+  execFileSync(
+    "tsc",
+    [
+      "-p",
+      join(root, "excel/tsconfig.json"),
+      "--noEmit",
+      "false",
+      "--rootDir",
+      root,
+      "--outDir",
+      dest,
+    ],
+    { stdio: "inherit" },
+  );
   for (const path of [...assets, "wasm/js/phys-stats.js"]) {
     mkdirSync(dirname(join(dest, path)), { recursive: true });
     copyFileSync(join(root, path), join(dest, path));
