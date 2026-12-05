@@ -2,8 +2,6 @@
 
 ## Status
 
-The pure Go port covers every public numerical function of the Rust crate. It is not published.
-
 | Part | Content | Status |
 |---|---|---|
 | 1 | Module, Float, errors, fixture reader and Asimov significances | done |
@@ -29,24 +27,14 @@ require github.com/ricemath/ricemath-phys-stats-rust/go v0.0.0
 replace github.com/ricemath/ricemath-phys-stats-rust/go => ../ricemath-phys-stats-rust/go
 ```
 
-Import it with:
-
-```go
-import "github.com/ricemath/ricemath-phys-stats-rust/go"
-```
-
 ## API
 
-Every numerical function returns `(value, error)`; check the error before using the value. The type set `Float` is
-`~float32 | ~float64`, supporting `float32`, `float64` and named types with either underlying type. Select precision
-with a typed argument, for example `NormalSf(float32(3))`, or an explicit type argument, for example
-`NormalSf[float64](3)`.
-
-Counts use `uint32` and are limited to 1,000,000; Poisson mean inputs checked as means are limited to 10,000,000
-expected events. Function domains and input validation order are in the [Go doc comments](../go/) and [Rust
-specs](../spec/). All quantities are dimensionless event numbers or ratios. A significance `Z` is in Gaussian standard
-deviations, with one-sided `p = 1 - Phi(Z)`. Confidence levels are in `(0, 1)`. `ExpectedClsLimit` returns the same
-units as its `sigma` argument. Array output components retain the Rust order.
+Functions return `(value, error)`; check errors before using values. `Float` is `~float32 | ~float64`.
+Select precision with `NormalSf(float32(3))` or `NormalSf[float64](3)`; named float types also work.
+Counts use `uint32`, up to 1,000,000; checked Poisson means allow up to 10,000,000 expected events.
+See [Go comments](../go/) and [Rust specs](../spec/) for domains and validation order.
+Quantities are dimensionless event numbers or ratios; Z uses Gaussian standard deviations and one-sided
+`p = 1 - Phi(Z)`. Confidence levels are in `(0, 1)`. Arrays retain Rust component order.
 
 | Rust function | Go function | Value and units |
 |---|---|---|
@@ -97,15 +85,11 @@ same limits are checked internally.
 
 ## Errors
 
-`ErrInvalidInput` and `ErrNoValue` are the two sentinels. Use `errors.Is(err, physstats.ErrInvalidInput)` or
-`errors.Is(err, physstats.ErrNoValue)` to classify an error, including one wrapped with `fmt.Errorf("context: %w",
-err)`.
-
-Use `errors.As` with a `*physstats.InvalidInputError` to read its `Name` and `Reason` fields, or a
-`*physstats.NoValueError` to read its `Reason`. Invalid input identifies the first argument outside its domain. No value
-means valid inputs cannot yield a usable result or a search passes its bounds.
-
-The concrete Go error texts match the Rust `Display` templates:
+Classify the two sentinels with `errors.Is(err, physstats.ErrInvalidInput)` or
+`errors.Is(err, physstats.ErrNoValue)`, including errors wrapped with `fmt.Errorf("context: %w", err)`.
+Use `errors.As` with `*physstats.InvalidInputError` for `Name` and `Reason`, or `*physstats.NoValueError` for `Reason`.
+Invalid input names the first invalid argument; no value means valid inputs yield no usable result or exceed search bounds.
+Go error texts match the Rust `Display` templates:
 
 ```text
 invalid input {name}: {reason}
@@ -116,26 +100,21 @@ The checked error example below shows the first error row of `cases.tsv`: `norma
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go's `math` transcendental functions use different algorithms from
-Rust's `libm`, and Go computes the `float32` transcendental operations in `float64` before rounding to `float32`. A Go
-result can therefore differ from a Rust result in the last bits; results are not bit-identical to Rust.
-
-The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests. For route O
-these are `|result - oracle| <= k * eps * scale`, with `eps = 2^-52` for `float64` and `eps = 2^-23` for `float32`. A
-zero scale requires exact agreement. Decision rows may instead use the fixture's one-count or one-grid-step bound. Route
-X uses the same bound plus the fixture's difference between X and O. These are per-row checks, not an accuracy guarantee
-for all possible inputs.
-
-Products that feed a sum are written `T(x*y) + z` to force rounding to `T`, so no architecture fuses the product and sum
-into an FMA. Subtraction follows the same explicit-rounding rule.
+Go functions take the Rust code's steps, but Go's `math` transcendental algorithms differ from Rust's `libm`.
+Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits:
+Go results are not bit-identical to Rust.
+The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
+Route O checks `|result - oracle| <= k * eps * scale`, with `eps = 2^-52` (`float64`) or `2^-23` (`float32`).
+Zero scale requires exact agreement; decision rows may use one-count or one-grid-step bounds.
+Route X adds the fixture's X-to-O difference. These checks do not guarantee accuracy for every input.
+Products feeding a sum use `T(x*y) + z` to force rounding, preventing FMA fusion on every architecture.
+Subtraction follows the same explicit-rounding rule.
 
 ## Tests
 
-The Go tests replay [cases.tsv](../tests/fixtures/cases.tsv) and [cases_f32.tsv](../tests/fixtures/cases_f32.tsv) for
-all 30 functions, including expected errors and available independent route X values. Property tests check identities
-and edge cases. The fixtures come from the repository oracle; they are not regenerated by the gate.
-
-From the repository root, run the focused examples and document checks:
+Tests replay [cases.tsv](../tests/fixtures/cases.tsv) and [cases_f32.tsv](../tests/fixtures/cases_f32.tsv)
+for all 30 functions, including errors and available route X values. Property tests check identities and edge cases.
+The gate does not regenerate these oracle fixtures. From the repository root, run examples and document checks:
 
 ```sh
 cd go
@@ -161,19 +140,15 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The cross builds cover ARM64 Linux and macOS, AMD64 Windows, JavaScript with WebAssembly, and big-endian Linux s390x.
-They build the package without cgo. The race detector needs a C compiler; when it is absent the gate runs the Go tests
-without the race detector. See [tools/gate.sh](../tools/gate.sh) for the complete checks and tool availability handling.
+Cross builds cover ARM64 Linux/macOS, AMD64 Windows, JavaScript/WebAssembly, and big-endian Linux s390x without cgo.
+Without a C compiler the gate runs tests without the race detector; see [tools/gate.sh](../tools/gate.sh) for tool handling.
 
 ## Example
 
-The five examples in [go/example_test.go](../go/example_test.go) use the first good fixture row for each function and
-the first error row for error handling. They print values to 10 significant digits with `fmt.Printf`; Go's example tests
-check their `Output` comments. The two marked bodies below are checked against this document by
-`TestDocsGoHoldsTheExample`; the function table is checked by `TestDocsGoNamesEveryFunction`.
-
-With the imports `fmt` and `physstats`, the first body computes the median discovery significance for zero expected
-signal events and one expected background event:
+The five [examples](../go/example_test.go) use each function's first good fixture row and the first error row.
+`fmt.Printf` prints 10 significant digits; Go tests check `Output` comments. `TestDocsGoHoldsTheExample`
+checks both marked bodies and their combined output; `TestDocsGoNamesEveryFunction` checks the API table.
+With imports `fmt` and `physstats`, compute median discovery Z for zero signal and one background event:
 
 ```go
 z, err := physstats.AsimovDiscoveryZ(0.0, 1.0)
@@ -195,8 +170,6 @@ if errors.As(err, &invalid) {
 }
 fmt.Printf("error: %v\n", err)
 ```
-
-The two bodies print the following output, in order:
 
 <!-- expected output of go/example_test.go -->
 
