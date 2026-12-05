@@ -50,9 +50,9 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	if s <= 0.5*b {
 		hh := s * b
 		lead := (hh * hh) / (d * c)
-		q2 = (lead + T(sb*asimovG(a))) - cc*asimovG(bb)
+		q2 = (lead + T(sb*asimovG(a))) - T(cc*asimovG(bb))
 	} else {
-		q2 = T(sb*ln1p(a)) - cc*ln1p(bb)
+		q2 = T(sb*ln1p(a)) - T(cc*ln1p(bb))
 	}
 	return finiteOr(sqrt(2*fmax(q2, 0)), "the significance is not finite")
 }
