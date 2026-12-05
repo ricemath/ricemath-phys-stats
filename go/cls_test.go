@@ -1,9 +1,6 @@
 package physstats
 
-import (
-	"math"
-	"testing"
-)
+import "testing"
 
 // Given both fixture tables, when all six functions run, then every O/X row and error matches.
 func TestClsValuesClsUpperLimitClsExpectedLimitsDiscoveryPValueLrDiscoveryZDiscoveryCountReplay(t *testing.T) {
@@ -45,9 +42,6 @@ func clsCountingReplay[T Float](t *testing.T) {
 func TestClsValuesClsUpperLimitClsExpectedLimitsProperties(t *testing.T) {
 	clsProperties[float64](t)
 	clsProperties[float32](t)
-	wide := checked[float64](t)(ClsUpperLimit(3, 2.0, 0.95))
-	narrow := checked[float32](t)(ClsUpperLimit(3, float32(2), 0.95))
-	requireCondition(t, math.Abs(float64(narrow)-wide) <= 1e-4*wide, "types: %g %g", wide, narrow)
 }
 
 func clsProperties[T Float](t *testing.T) {

@@ -5,13 +5,10 @@ package physstats
 func rootDecreasing[T Float](f func(T) (T, error), lo, start T) (T, error) {
 	value := func(x T) (T, error) {
 		v, err := f(x)
-		if err != nil {
-			return 0, err
-		}
-		if isNaN(v) {
+		if err == nil && isNaN(v) {
 			return 0, &NoValueError{Reason: "the function of the root search is NaN"}
 		}
-		return v, nil
+		return v, err
 	}
 	flo, err := value(lo)
 	if err != nil {

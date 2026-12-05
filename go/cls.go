@@ -1,9 +1,7 @@
 package physstats
 
-// ClsValues returns [CLs+b, CLb, CLs], where CLs+b=P(N<=n;s+b),
-// CLb=P(N<=n;b), and CLs=CLs+b/CLb, all dimensionless.
-// InvalidInputError checks count n<=1e6, finite signal s>=0, background b
-// in [0,1e7], then s+b<=1e7 (named s), in that order. Means are in events.
+// ClsValues returns dimensionless [P(N<=n;s+b), P(N<=n;b), CLs+b/CLb]; means are event counts.
+// InvalidInputError checks n<=1e6, finite s>=0, b in [0,1e7], then s+b<=1e7 (named s).
 // NoValueError reports a background CDF below the smallest positive normal value.
 func ClsValues[T Float](n uint32, s, b T) ([3]T, error) {
 	if err := firstError(checkCount("n", n), checkNonneg("s", s), checkMean("b", b), checkMean("s", s+b)); err != nil {
@@ -27,11 +25,9 @@ func ClsUpperLimit[T Float](n uint32, b, cl T) (T, error) {
 	return clsUpperAt(n, b, 1-cl)
 }
 
-// ClsExpectedLimits returns signal limits in events at background Poisson
-// quantile counts for Phi(-2), Phi(-1), 0.5, Phi(1), Phi(2), in that order.
-// Each count is the smallest n with P(N<=n;b)>=q; each limit solves CLs=1-cl.
-// InvalidInputError checks finite b>0, b<=1e7, then finite cl in (0,1).
-// NoValueError reports a quantile count above 1e6 or a failed limit root search.
+// ClsExpectedLimits returns event limits solving CLs=1-cl at the smallest Poisson counts
+// with P(N<=n;b)>=Phi(z), for z=-2,-1,0,1,2. InvalidInputError checks finite b in (0,1e7],
+// then finite cl in (0,1). NoValueError reports a count above 1e6 or a failed root search.
 func ClsExpectedLimits[T Float](b, cl T) ([5]T, error) {
 	if err := firstError(checkPositive("b", b), checkMean("b", b), checkLevel("cl", cl)); err != nil {
 		return [5]T{}, err
