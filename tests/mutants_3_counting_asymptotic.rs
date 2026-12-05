@@ -13,7 +13,10 @@ fn cls_rejects_a_nonzero_subnormal_denominator() {
         assert!(matches!(cls_from_q(q, 0.0), Err(Error::NoValue { .. })));
     }
     assert!(normal_sf(14.0_f32).unwrap() > 0.0);
-    assert!(matches!(cls_from_q(196.0_f32, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        cls_from_q(196.0_f32, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -60,4 +63,32 @@ fn discovery_reports_the_doubling_bound_failure() {
         discovery_count(524_288.0_f64, f64::MIN_POSITIVE),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn normal_tail_jumps_over_the_smallest_normal_value() {
+    // CLs denominators use this same tail at a representable argument. The two
+    // adjacent inputs straddle MIN_POSITIVE, so changing < to <= adds no case.
+    let (mut lo, mut hi) = (0_u64, 64.0_f64.to_bits());
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2;
+        if normal_sf(f64::from_bits(mid)).unwrap() > f64::MIN_POSITIVE {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    assert!(normal_sf(f64::from_bits(lo)).unwrap() > f64::MIN_POSITIVE);
+    assert!(normal_sf(f64::from_bits(hi)).unwrap() < f64::MIN_POSITIVE);
+    let (mut lo, mut hi) = (0_u32, 64.0_f32.to_bits());
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2;
+        if normal_sf(f32::from_bits(mid)).unwrap() > f32::MIN_POSITIVE {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    assert!(normal_sf(f32::from_bits(lo)).unwrap() > f32::MIN_POSITIVE);
+    assert!(normal_sf(f32::from_bits(hi)).unwrap() < f32::MIN_POSITIVE);
 }

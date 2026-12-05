@@ -5,3 +5,4 @@ Started the available mutation tool with two workers to obey the repository CPU 
 Added exploratory boundary tests; checking representability at MIN_POSITIVE and exact Poisson/normal tail ties before keeping stable regressions.
 Found an exact tail tie at n=1 and b=0.1, and subnormal CLs ratios that expose the equality mutation; added direct private-helper sign tests.
 Focused boundary tests pass; found a discovery_count premature NoValue when doubling crosses MAX_COUNT despite a valid count below it. Production code remains unchanged.
+All six integration tests and four added private-helper tests pass in under one second total; started the full gate while the baseline mutation run continues.
