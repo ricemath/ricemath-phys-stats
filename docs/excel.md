@@ -30,9 +30,9 @@ counts, not measured rates. Ranges below include both endpoints when shown as
 | `PHYSSTATS.P_VALUE_Q_TILDE` | q ≥ 0, muOverSigma > 0 (dimensionless) | `p_value_q_tilde` |
 | `PHYSSTATS.CLS_FROM_Q` | q ≥ 0, qAsimov ≥ 0 (dimensionless) | `cls_from_q` |
 | `PHYSSTATS.EXPECTED_CLS_LIMIT` | sigma > 0 (signal-strength units), cl in (0, 1), nSigma finite (standard deviations) | `expected_cls_limit` |
-| `PHYSSTATS.GROSS_VITELLS_P_GLOBAL` | q ≥ 0, nRef ≥ 0 (mean upcrossings), qRef > 0 (dimensionless levels) | `gross_vitells_p_global` |
-| `PHYSSTATS.TRIALS_FACTOR` | q ≥ 0, nRef ≥ 0 (mean upcrossings), qRef > 0 (dimensionless levels) | `trials_factor` |
-| `PHYSSTATS.SIDAK_P_GLOBAL` | pLocal in (0, 1], trials ≥ 1 (dimensionless; trials may be noninteger) | `sidak_p_global` |
+| `PHYSSTATS.GROSS_VITELLS_P_GLOBAL` | q ≥ 0, nRef ≥ 0 (mean upcrossings), qRef ≥ 0 (dimensionless levels) | `gross_vitells_p_global` |
+| `PHYSSTATS.TRIALS_FACTOR` | q ≥ 0, nRef ≥ 0 (mean upcrossings), qRef ≥ 0 (dimensionless levels) | `trials_factor` |
+| `PHYSSTATS.SIDAK_P_GLOBAL` | pLocal in [0, 1], trials ≥ 1 (dimensionless; trials may be noninteger) | `sidak_p_global` |
 | `PHYSSTATS.LI_MA_Z` | nOn, nOff (event counts); alpha > 0 (on/off exposure ratio) | `li_ma_z` |
 | `PHYSSTATS.ONOFF_PROFILE_B` | nOn, nOff (event counts); tau > 0 (off/on exposure ratio); s ≥ 0 (events) | `onoff_profile_b` |
 | `PHYSSTATS.ONOFF_Q` | nOn, nOff (event counts); tau > 0 (off/on exposure ratio); s ≥ 0 (events) | `onoff_q` |
@@ -41,10 +41,10 @@ counts, not measured rates. Ranges below include both endpoints when shown as
 | `PHYSSTATS.POISSON_SF` | n (event count), mu in [0, 10,000,000] (events) | `poisson_sf` |
 | `PHYSSTATS.CLS_VALUES` | n (event count); s, b ≥ 0, s + b ≤ 10,000,000 (events) | `cls_values` |
 | `PHYSSTATS.CLS_UPPER_LIMIT` | n (event count), b in [0, 10,000,000] (events), cl in (0, 1) | `cls_upper_limit` |
-| `PHYSSTATS.CLS_EXPECTED_LIMITS` | b in [0, 10,000,000] (events), cl in (0, 1) | `cls_expected_limits` |
-| `PHYSSTATS.DISCOVERY_P_VALUE` | n (event count), b in (0, 10,000,000] (events) | `discovery_p_value` |
+| `PHYSSTATS.CLS_EXPECTED_LIMITS` | b in (0, 10,000,000] (events), cl in (0, 1) | `cls_expected_limits` |
+| `PHYSSTATS.DISCOVERY_P_VALUE` | n in [1, 1,000,000] (event count), b in (0, 10,000,000] (events) | `discovery_p_value` |
 | `PHYSSTATS.LR_DISCOVERY_Z` | n (event count), b in (0, 10,000,000] (events) | `lr_discovery_z` |
-| `PHYSSTATS.DISCOVERY_COUNT` | b in (0, 10,000,000] (events), z finite (standard deviations) | `discovery_count` |
+| `PHYSSTATS.DISCOVERY_COUNT` | b in (0, 10,000,000] (events), z > 0 (standard deviations) | `discovery_count` |
 | `PHYSSTATS.FC_ACCEPTANCE` | mu, b ≥ 0, mu + b ≤ 10,000,000 (events); cl in (0, 1) | `fc_acceptance` |
 | `PHYSSTATS.FC_INTERVAL` | n (event count), b in [0, 10,000,000], cl in (0, 1), step > 0, muMax ≥ 0 (means and step in events); muMax / step ≤ 1,000,000 | `fc_interval` |
 | `PHYSSTATS.UPPER_LIMIT` | n (event count), cl in (0, 1) | `upper_limit` |
