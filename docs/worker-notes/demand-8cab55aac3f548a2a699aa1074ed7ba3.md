@@ -7,3 +7,4 @@ Reduced the four Go files to 400 lines. Omitted the six Rust property-test ports
 Focused race tests passed for 56 rows/type and both perturbations. Gate reached Go analysis but default staticcheck cache is read-only; rerunning with temporary writable caches.
 Staticcheck found unused future-row helpers after test consolidation; restored compact identity checks and refined shared Asimov evaluation to keep the 400-line cap.
 Go lint reports zero issues; focused race tests pass after consolidation. Four Go files total exactly 400 lines; full gate is running with writable analysis caches.
+Full gate has passed C lint and Rust workspace tests; waiting for the remaining language checks. No changes outside the four Go files and required worker notes.
