@@ -1,28 +1,18 @@
 package physstats
 
-// AsimovDiscoveryZ returns the median discovery significance sqrt(2*b*h(s/b)),
-// h(x)=(1+x)*ln(1+x)-x, in Gaussian standard deviations. Inputs are expected
-// event counts. InvalidInputError names the first invalid input: s must be finite
-// and nonnegative, then b finite and positive. NoValueError reports an overflowing
-// s/b or a nonfinite significance.
+// AsimovDiscoveryZ returns sqrt(2*b*((1+s/b)*ln(1+s/b)-s/b)) in Gaussian
+// standard deviations for expected counts s>=0, b>0. InvalidInputError names
+// the first invalid input; NoValueError reports overflow or a nonfinite result.
 func AsimovDiscoveryZ[T Float](s, b T) (T, error) {
-	if err := checkAsimov(s, b); err != nil {
-		return 0, err
-	}
-	x, err := finiteOr(s/b, "s / b is not finite")
-	if err != nil {
-		return 0, err
-	}
-	return finiteOr(sqrt(2*(b*asimovH(x))), "the significance is not finite")
+	return asimovKnown(s, b, false)
 }
 
 // AsimovDiscoveryZUnc returns sqrt(2*((s+b)*ln(1+A)-C*ln(1+B))) in Gaussian
-// standard deviations, with D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D,
+// standard deviations, D=b*b+(s+b)*sigmaB*sigmaB, A=s*b/D,
 // B=sigmaB*sigmaB*s/(b*(b+sigmaB*sigmaB)), C=b*b/(sigmaB*sigmaB).
-// Inputs are event counts; sigmaB is the absolute background uncertainty.
-// InvalidInputError checks s>=0, b>0, sigmaB>=0 in that order, all finite,
-// naming the last input "sigma_b". Zero or underflowed squared uncertainty gives
-// AsimovDiscoveryZ bit for bit. NoValueError reports a nonfinite result or s/b.
+// Inputs are expected counts s>=0, b>0 and absolute uncertainty sigmaB>=0.
+// InvalidInputError names the first invalid input (s, b, sigma_b), all finite;
+// NoValueError reports nonfinite results. A zero square gives AsimovDiscoveryZ bits.
 func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	if err := checkAsimov(s, b); err != nil {
 		return 0, err
@@ -51,11 +41,14 @@ func AsimovDiscoveryZUnc[T Float](s, b, sigmaB T) (T, error) {
 	return finiteOr(sqrt(2*fmax(q2, 0)), "the significance is not finite")
 }
 
-// AsimovExclusionZ returns sqrt(-2*b*g(s/b)), g(x)=ln(1+x)-x, in Gaussian
-// standard deviations. Inputs are expected event counts. InvalidInputError
-// checks finite s>=0, then finite b>0. NoValueError reports an overflowing s/b
-// or a nonfinite significance.
+// AsimovExclusionZ returns sqrt(-2*b*(ln(1+s/b)-s/b)) in Gaussian standard
+// deviations for expected counts s>=0, b>0. InvalidInputError names the first
+// invalid input; NoValueError reports overflow or a nonfinite result.
 func AsimovExclusionZ[T Float](s, b T) (T, error) {
+	return asimovKnown(s, b, true)
+}
+
+func asimovKnown[T Float](s, b T, exclusion bool) (T, error) {
 	if err := checkAsimov(s, b); err != nil {
 		return 0, err
 	}
@@ -63,7 +56,10 @@ func AsimovExclusionZ[T Float](s, b T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return finiteOr(sqrt(-(2 * (b * asimovG(x)))), "the significance is not finite")
+	if exclusion {
+		return finiteOr(sqrt(-(2 * (b * asimovG(x)))), "the significance is not finite")
+	}
+	return finiteOr(sqrt(2*(b*asimovH(x))), "the significance is not finite")
 }
 
 func asimovG[T Float](x T) T {
