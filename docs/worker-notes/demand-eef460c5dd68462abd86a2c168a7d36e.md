@@ -10,3 +10,4 @@ Additional in-memory regression checks passed for tools-only, tests-only, both t
 Gate passed both Rust modes, documentation, and microcontroller build, and reached Go race tests. Its existing optional Go lint checks use an undefined have function; the independent golangci-lint run already passed with zero findings.
 Go race tests and benchmark smoke checks passed. Gate is compiling Go targets before continuing C, WebAssembly, Python, Perl, MATLAB, and Excel validation.
 Go cross builds remain in progress with no reported failure; waiting for the declared gate rather than changing unrelated checks.
+Gate passed C smoke (1729 checks), WebAssembly equal-bit replay (1049 rows), Python package tests (971), and Perl tests (152). Existing undefined have helper also skips optional MATLAB checks; Excel checks are next.
