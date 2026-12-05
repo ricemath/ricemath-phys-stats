@@ -61,9 +61,7 @@ func checkBound(name string, invalid bool, reason string) error {
 	return nil
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return checkDomain(name, v, false, "")
-}
+func checkFinite[T Float](name string, v T) error { return checkDomain(name, v, false, "") }
 
 func checkNonneg[T Float](name string, v T) error {
 	return checkDomain(name, v, v < 0, "must be at least 0")
