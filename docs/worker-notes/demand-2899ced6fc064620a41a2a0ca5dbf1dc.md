@@ -2,3 +2,4 @@ I will inspect the listed mutation sites and existing test helpers.
 I will add tests for observable boundary behavior and document equivalent mutants.
 I will keep production code unchanged and validate with focused tests and the project gate.
 Started the available mutation tool with two workers to obey the repository CPU limit; inspecting exact boundaries and unreachable helper branches.
+Added exploratory boundary tests; checking representability at MIN_POSITIVE and exact Poisson/normal tail ties before keeping stable regressions.
