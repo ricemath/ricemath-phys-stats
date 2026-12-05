@@ -17,3 +17,5 @@ Mutation baseline continues; focused tests remain green and no production change
 Mutation baseline continues; focused tests remain green and no production changes are needed for this tests-only row.
 Full gate passed through XLL lint, then Wine failed creating its server directory under read-only /run/user/1000; investigating a task-local runtime directory for a clean gate rerun.
 - 2026-12-05T06:02:02Z launcher: no commit for 60 s; 878 s elapsed. Files changed so far: docs/mutants/3-counting-asymptotic.md, docs/worker-notes/demand-2899ced6fc064620a41a2a0ca5dbf1dc.md, src/cls.rs, src/counting.rs, src/onoff.rs, src/poisson.rs, tests/mutants_3_counting_asymptotic.rs.
+Baseline mutation sweep continues through Poisson; Wine remains blocked by the sandbox even with a writable XDG_RUNTIME_DIR.
+Baseline mutation sweep continues through Poisson; Wine remains blocked by the sandbox even with a writable XDG_RUNTIME_DIR.
