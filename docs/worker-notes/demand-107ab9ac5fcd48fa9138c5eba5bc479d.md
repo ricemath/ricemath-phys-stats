@@ -15,3 +15,4 @@ The complete no_std test suite and its fixture replays passed. Documentation and
 Documentation and thumbv7em no_std builds passed. Gate continues through Go and binding checks; its pre-existing optional Go-tool helper reports unavailable commands without stopping the gate.
 - 2026-12-05T19:12:36Z launcher: no commit for 60 s; 586 s elapsed. Files changed so far: docs/worker-notes/demand-107ab9ac5fcd48fa9138c5eba5bc479d.md, src/float.rs, tools/lint/baseline.txt.
 Go race tests and the one-run benchmark step passed; the gate is performing its cross-platform Go builds before the C and wasm checks.
+Go cross builds and C header/export/example checks passed, including 1,729 C smoke checks. WebAssembly compilation and native-bit replay are running.
