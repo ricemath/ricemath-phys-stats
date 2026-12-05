@@ -17,6 +17,7 @@ func ExampleAsimovDiscoveryZ() {
 	}
 	fmt.Printf("Z = %.10g\n", z)
 	// docs:end
+
 	// Output:
 	// Z = 0
 }
@@ -64,6 +65,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: z; reason: must not be NaN
