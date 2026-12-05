@@ -38,7 +38,7 @@ static const char *const registration[][9] = {
 };
 static int register_row(XLOPER12 *module, const char *const *row) {
     XCHAR strings[9][256] = {{0}};
-    XLOPER12 values[9] = {{0}};
+    XLOPER12 values[9] = {0};
     XLOPER12 *args[10] = {module};
     for (size_t i = 0; i < 9; ++i) {
         args[i + 1] = &values[i];

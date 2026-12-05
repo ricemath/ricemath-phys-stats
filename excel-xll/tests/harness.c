@@ -97,8 +97,8 @@ int main(int argc, char **argv) {
     check(module != NULL, "load XLL");
     if (module == NULL) { return 1; }
     int (WINAPI *open_addin)(void) = NULL;
-    FARPROC address = symbol(module, "xlAutoOpen");
-    memcpy(&open_addin, &address, sizeof(open_addin));
+    FARPROC open_address = symbol(module, "xlAutoOpen");
+    memcpy(&open_addin, &open_address, sizeof(open_addin));
     if (open_addin != NULL) {
         reject_registration = 1; check(open_addin() == 0, "failed registration rejects open");
         reject_registration = 0; check(open_addin() == 1, "xlAutoOpen");
@@ -109,6 +109,6 @@ int main(int argc, char **argv) {
 #include "udf_list.h"
 #undef UDF
     check(FreeLibrary(module) != 0, "unload XLL");
-    (void)printf("XLL: %zu registrations, valid bits and invalid inputs; %d failures\n", sizeof(rows) / sizeof(rows[0]), failures);
+    (void)printf("XLL: %u registrations, valid bits and invalid inputs; %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
 }
