@@ -124,3 +124,64 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		}
 	}
 }
+
+func TestAsimovFloatHelpers(t *testing.T) {
+	testFloatHelpers[float32](t)
+	testFloatHelpers[float64](t)
+}
+
+func testFloatHelpers[T Float](t *testing.T) {
+	t.Helper()
+	for _, tc := range []struct {
+		name      string
+		got, want T
+	}{
+		{"abs", abs(T(-2)), 2},
+		{"floor", floor(T(-0.5)), -1},
+		{"sqrt", sqrt(T(9)), 3},
+		{"exp", exp(T(0)), 1},
+		{"expm1", expM1(T(0)), 0},
+		{"log", ln(T(1)), 0},
+		{"log1p", ln1p(T(0)), 0},
+		{"erfc", erfc(T(0)), 1},
+		{"lgamma", lnGamma(T(1)), 0},
+		{"min", fmin(T(1), T(2)), 1},
+		{"max", fmax(T(1), T(2)), 2},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s: %g != %g", tc.name, tc.got, tc.want)
+		}
+	}
+	if (is32[T]() && epsilon[T]() != T(0x1p-23)) || (!is32[T]() && epsilon[T]() != T(0x1p-52)) {
+		t.Error("epsilon")
+	}
+	nan := fromF64[T](math.NaN())
+	if fmin(nan, T(2)) != 2 || fmax(nan, T(2)) != 2 || !isNaN(fmin(T(2), nan)) || !isNaN(fmax(T(2), nan)) {
+		t.Error("NaN operand order")
+	}
+	negativeZero := fromF64[T](math.Copysign(0, -1))
+	if !math.Signbit(float64(fmin(T(0), negativeZero))) || !math.Signbit(float64(fmax(T(0), negativeZero))) {
+		t.Error("signed zero tie")
+	}
+	for _, tc := range []struct {
+		got    error
+		reason string
+	}{
+		{checkFinite("v", nan), "must be finite"},
+		{checkNonneg("v", T(-1)), "must be at least 0"},
+		{checkPositive("v", T(0)), "must be above 0"},
+		{checkMean("v", T(10_000_001)), "must be at most 1e7"},
+		{checkCount("v", 1_000_001), "must be at most 1e6"},
+		{checkLevel("v", T(1)), "must be above 0 and below 1"},
+	} {
+		input, ok := tc.got.(*InvalidInputError)
+		if !ok || input.Name != "v" || input.Reason != tc.reason {
+			t.Errorf("check: %v want %q", tc.got, tc.reason)
+		}
+	}
+	for _, err := range []error{checkFinite("v", T(-1)), checkNonneg("v", T(0)), checkPositive("v", T(1)), checkMean("v", T(1e7)), checkCount("v", 1_000_000), checkLevel("v", T(0.5))} {
+		if err != nil {
+			t.Error(err)
+		}
+	}
+}

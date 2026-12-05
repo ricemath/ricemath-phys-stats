@@ -4,3 +4,5 @@ Preserve fixture tolerances and verify deliberate replay corruption is detected.
 Run focused Go tests and the declared project gate; leave commits to the launcher.
 Read the Rust operation order and replay bounds; wrote all Asimov property tests and replay contracts first. Initial Go test fails on missing row implementations and replay helpers as expected.
 Implemented float/check helpers, stable Asimov expressions, and replay with unchanged O/X bounds and aggregate failure reporting. Running both precision replays and all property tests, including deliberate 2^-40 and 1e-6 perturbations.
+Added direct coverage for float wrappers and check reasons, NaN/signed-zero semantics, absent rows, missing components, zero-scale/NaN rejection, and multi-component case caching.
+Actual AsimovDiscoveryZ result multiplied by 1+2^-40: TestReplayAsimov failed with failed rows as required; restored the original implementation immediately. Permanent guards also reject 1e-6 perturbations.
