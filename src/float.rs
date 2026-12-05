@@ -106,12 +106,42 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
+// Round the binary significand to nearest, with ties to even. The caller supplies
+// a shift in 29..=53, so the discarded part and its halfway point fit in u64.
+fn round_significand(significand: u64, shift: u64) -> u64 {
+    let retained = significand >> shift;
+    let discarded = significand & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    retained + u64::from(discarded > halfway || (discarded == halfway && retained & 1 != 0))
+}
+
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = (bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = if exponent == 0x7ff {
+        // Keep the sign and high payload bits, quieting signaling NaNs as a cast does.
+        0x7f80_0000 | (fraction >> 29) | if fraction == 0 { 0 } else { 0x0040_0000 }
+    } else if exponent > 1150 {
+        0x7f80_0000
+    } else if exponent < 873 {
+        // Smaller than half the least f32 subnormal (including every f64 subnormal).
+        0
+    } else {
+        let significand = (1_u64 << 52) | fraction;
+        if exponent < 897 {
+            // Subnormals have a fixed 2^-149 unit; rounding can reach MIN_POSITIVE.
+            round_significand(significand, 926 - exponent)
+        } else {
+            // Include the leading bit in the sum so a rounding carry advances the
+            // exponent, including from MAX to infinity at the overflow midpoint.
+            ((exponent - 897) << 23) + round_significand(significand, 29)
+        }
+    };
+    // Only the low 32 bits are populated. Extract them without a narrowing cast.
+    let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
+    f32::from_bits(u32::from_be_bytes([a, b, c, d]))
 }
 
 macro_rules! impl_float {
@@ -264,6 +294,67 @@ mod tests {
         assert_eq!(<f32 as Float>::from_f64(0.1).to_bits(), 0.1_f32.to_bits());
         assert_eq!(<f64 as Float>::from_f64(0.1).to_bits(), 0.1_f64.to_bits());
         assert_eq!(Float::to_f64(0.5_f32).to_bits(), 0.5_f64.to_bits());
+    }
+
+    #[test]
+    fn conversion_rounding_boundaries() {
+        // Given adjacent f32 values, conversion below/at/above their exact f64
+        // midpoint must round to nearest, resolving midpoint ties to even.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(lower_bits));
+                let upper = if lower_bits == f32::MAX.to_bits() {
+                    // The next value in the unbounded f32 format is 2^128.
+                    f64::from_bits(1151_u64 << 52)
+                } else {
+                    f64::from(f32::from_bits(lower_bits + 1))
+                };
+                let midpoint = lower.midpoint(upper);
+                let tie_bits = lower_bits + (lower_bits & 1);
+                for (value, expected) in [
+                    (lower, lower_bits),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, tie_bits),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    for (input, sign) in [(value, 0), (-value, 0x8000_0000)] {
+                        assert_eq!(
+                            <f32 as Float>::from_f64(input).to_bits(),
+                            expected | sign,
+                            "input bits: {:016x}",
+                            input.to_bits()
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn conversion_extremes_and_nan_payloads() {
+        // Given values beyond the f32 range, preserve signed zeros/infinities;
+        // NaNs retain the high payload bits and become quiet.
+        for sign in [0, 1_u64 << 63] {
+            for value in [0.0_f64, f64::from_bits(1), f64::MIN_POSITIVE] {
+                let input = f64::from_bits(value.to_bits() | sign);
+                let output = <f32 as Float>::from_f64(input);
+                assert_eq!(f64::from(output).to_bits(), sign);
+            }
+            for value in [f64::MAX, f64::INFINITY] {
+                let input = f64::from_bits(value.to_bits() | sign);
+                let output = <f32 as Float>::from_f64(input);
+                assert_eq!(f64::from(output).to_bits(), f64::INFINITY.to_bits() | sign);
+            }
+            for payload in [1, 1_u64 << 29, 1_u64 << 51, (1_u64 << 52) - 1] {
+                let input = f64::from_bits(sign | f64::INFINITY.to_bits() | payload);
+                let output = <f32 as Float>::from_f64(input);
+                // Widening is exact and places the f32 payload back at bit 29.
+                let expected =
+                    sign | f64::INFINITY.to_bits() | (1_u64 << 51) | ((payload >> 29) << 29);
+                assert_eq!(f64::from(output).to_bits(), expected);
+            }
+        }
     }
 
     #[test]
