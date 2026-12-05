@@ -9,3 +9,4 @@ Full gate has passed prerequisite regressions, fixture checks, formatting, works
 Additional in-memory regression checks passed for tools-only, tests-only, both targets, no Python files, and missing Ruff; no persistent test or fixture data added. Workspace tests and validation-report comparison pass; gate continues through no_std and bindings.
 Gate passed both Rust modes, documentation, and microcontroller build, and reached Go race tests. Its existing optional Go lint checks use an undefined have function; the independent golangci-lint run already passed with zero findings.
 Go race tests and benchmark smoke checks passed. Gate is compiling Go targets before continuing C, WebAssembly, Python, Perl, MATLAB, and Excel validation.
+Go cross builds remain in progress with no reported failure; waiting for the declared gate rather than changing unrelated checks.
