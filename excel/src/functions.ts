@@ -7,9 +7,8 @@ import { call, engine } from "./engine.ts";
  * @param b Expected background events, finite and above 0.
  * @returns Significance in Gaussian standard deviations.
  */
-export function asimovDiscoveryZ(s: number, b: number): number {
-  return call(() => engine().f64.asimovDiscoveryZ(s, b));
-}
+export const asimovDiscoveryZ = (s: number, b: number): number =>
+  call(() => engine().f64.asimovDiscoveryZ(s, b));
 
 /**
  * Median discovery significance with an uncertain background.
@@ -19,9 +18,8 @@ export function asimovDiscoveryZ(s: number, b: number): number {
  * @param sigmaB Absolute background uncertainty in events, finite and at least 0.
  * @returns Significance in Gaussian standard deviations.
  */
-export function asimovDiscoveryZUnc(s: number, b: number, sigmaB: number): number {
-  return call(() => engine().f64.asimovDiscoveryZUnc(s, b, sigmaB));
-}
+export const asimovDiscoveryZUnc = (s: number, b: number, sigmaB: number): number =>
+  call(() => engine().f64.asimovDiscoveryZUnc(s, b, sigmaB));
 
 /**
  * Median exclusion significance of a signal over a known background.
@@ -30,9 +28,8 @@ export function asimovDiscoveryZUnc(s: number, b: number, sigmaB: number): numbe
  * @param b Expected background events, finite and above 0.
  * @returns Significance in Gaussian standard deviations.
  */
-export function asimovExclusionZ(s: number, b: number): number {
-  return call(() => engine().f64.asimovExclusionZ(s, b));
-}
+export const asimovExclusionZ = (s: number, b: number): number =>
+  call(() => engine().f64.asimovExclusionZ(s, b));
 
 /**
  * Upper-tail probability of the standard normal distribution.
@@ -40,9 +37,7 @@ export function asimovExclusionZ(s: number, b: number): number {
  * @param z Significance in standard deviations, any real value, not NaN.
  * @returns Probability, dimensionless, from 0 to 1.
  */
-export function normalSf(z: number): number {
-  return call(() => engine().f64.normalSf(z));
-}
+export const normalSf = (z: number): number => call(() => engine().f64.normalSf(z));
 
 /**
  * Lower-tail probability of the standard normal distribution.
@@ -50,9 +45,7 @@ export function normalSf(z: number): number {
  * @param z Significance in standard deviations, any real value, not NaN.
  * @returns Probability, dimensionless, from 0 to 1.
  */
-export function normalCdf(z: number): number {
-  return call(() => engine().f64.normalCdf(z));
-}
+export const normalCdf = (z: number): number => call(() => engine().f64.normalCdf(z));
 
 /**
  * Significance of an upper-tail probability of the standard normal distribution.
@@ -60,9 +53,7 @@ export function normalCdf(z: number): number {
  * @param p Upper-tail probability, dimensionless, above 0 and below 1.
  * @returns Significance in Gaussian standard deviations.
  */
-export function zFromP(p: number): number {
-  return call(() => engine().f64.zFromP(p));
-}
+export const zFromP = (p: number): number => call(() => engine().f64.zFromP(p));
 
 /**
  * Asymptotic p-value and significance of a discovery test statistic.
@@ -94,9 +85,8 @@ export function pValueQTilde(q: number, muOverSigma: number): number[][] {
  * @param qAsimov Asimov test statistic, dimensionless, finite and at least 0.
  * @returns CLs, dimensionless, from 0 to 1.
  */
-export function clsFromQ(q: number, qAsimov: number): number {
-  return call(() => engine().f64.clsFromQ(q, qAsimov));
-}
+export const clsFromQ = (q: number, qAsimov: number): number =>
+  call(() => engine().f64.clsFromQ(q, qAsimov));
 
 /**
  * Expected asymptotic upper limit on the signal strength.
@@ -106,9 +96,8 @@ export function clsFromQ(q: number, qAsimov: number): number {
  * @param nSigma Band position in standard deviations, finite.
  * @returns Upper limit on the signal strength, same unit as sigma.
  */
-export function expectedClsLimit(sigma: number, cl: number, nSigma: number): number {
-  return call(() => engine().f64.expectedClsLimit(sigma, cl, nSigma));
-}
+export const expectedClsLimit = (sigma: number, cl: number, nSigma: number): number =>
+  call(() => engine().f64.expectedClsLimit(sigma, cl, nSigma));
 
 /**
  * Global p-value from a local test statistic and a reference upcrossing count.
@@ -118,9 +107,8 @@ export function expectedClsLimit(sigma: number, cl: number, nSigma: number): num
  * @param qRef Reference level of the test statistic, finite and above 0.
  * @returns Global probability, dimensionless, from 0 to 1.
  */
-export function grossVitellsPGlobal(q: number, nRef: number, qRef: number): number {
-  return call(() => engine().f64.grossVitellsPGlobal(q, nRef, qRef));
-}
+export const grossVitellsPGlobal = (q: number, nRef: number, qRef: number): number =>
+  call(() => engine().f64.grossVitellsPGlobal(q, nRef, qRef));
 
 /**
  * Trials factor from a local test statistic and a reference upcrossing count.
@@ -130,9 +118,8 @@ export function grossVitellsPGlobal(q: number, nRef: number, qRef: number): numb
  * @param qRef Reference level of the test statistic, finite and above 0.
  * @returns Trials factor, dimensionless, at least 1.
  */
-export function trialsFactor(q: number, nRef: number, qRef: number): number {
-  return call(() => engine().f64.trialsFactor(q, nRef, qRef));
-}
+export const trialsFactor = (q: number, nRef: number, qRef: number): number =>
+  call(() => engine().f64.trialsFactor(q, nRef, qRef));
 
 /**
  * Global p-value for independent trials by the Sidak correction.
@@ -141,9 +128,8 @@ export function trialsFactor(q: number, nRef: number, qRef: number): number {
  * @param trials Number of independent trials, finite and at least 1.
  * @returns Global probability, dimensionless, from 0 to 1.
  */
-export function sidakPGlobal(pLocal: number, trials: number): number {
-  return call(() => engine().f64.sidakPGlobal(pLocal, trials));
-}
+export const sidakPGlobal = (pLocal: number, trials: number): number =>
+  call(() => engine().f64.sidakPGlobal(pLocal, trials));
 
 /**
  * Li and Ma significance of an on-off counting measurement.
@@ -153,9 +139,8 @@ export function sidakPGlobal(pLocal: number, trials: number): number {
  * @param alpha Exposure ratio on over off, finite and above 0.
  * @returns Significance in Gaussian standard deviations.
  */
-export function liMaZ(nOn: number, nOff: number, alpha: number): number {
-  return call(() => engine().f64.liMaZ(nOn, nOff, alpha));
-}
+export const liMaZ = (nOn: number, nOff: number, alpha: number): number =>
+  call(() => engine().f64.liMaZ(nOn, nOff, alpha));
 
 /**
  * Background that maximises the on-off likelihood for a given signal.
@@ -166,9 +151,8 @@ export function liMaZ(nOn: number, nOff: number, alpha: number): number {
  * @param s Signal events, finite and at least 0.
  * @returns Background, in events.
  */
-export function onoffProfileB(nOn: number, nOff: number, tau: number, s: number): number {
-  return call(() => engine().f64.onoffProfileB(nOn, nOff, tau, s));
-}
+export const onoffProfileB = (nOn: number, nOff: number, tau: number, s: number): number =>
+  call(() => engine().f64.onoffProfileB(nOn, nOff, tau, s));
 
 /**
  * Profile likelihood ratio statistic of an on-off measurement.
@@ -179,9 +163,8 @@ export function onoffProfileB(nOn: number, nOff: number, tau: number, s: number)
  * @param s Signal events, finite and at least 0.
  * @returns Test statistic, dimensionless.
  */
-export function onoffQ(nOn: number, nOff: number, tau: number, s: number): number {
-  return call(() => engine().f64.onoffQ(nOn, nOff, tau, s));
-}
+export const onoffQ = (nOn: number, nOff: number, tau: number, s: number): number =>
+  call(() => engine().f64.onoffQ(nOn, nOff, tau, s));
 
 /**
  * Probability of exactly n events for a Poisson mean.
@@ -190,9 +173,8 @@ export function onoffQ(nOn: number, nOff: number, tau: number, s: number): numbe
  * @param mu Poisson mean in events, finite and at least 0.
  * @returns Probability, dimensionless, from 0 to 1.
  */
-export function poissonPmf(n: number, mu: number): number {
-  return call(() => engine().f64.poissonPmf(n, mu));
-}
+export const poissonPmf = (n: number, mu: number): number =>
+  call(() => engine().f64.poissonPmf(n, mu));
 
 /**
  * Probability of at most n events for a Poisson mean.
@@ -201,9 +183,8 @@ export function poissonPmf(n: number, mu: number): number {
  * @param mu Poisson mean in events, finite and at least 0.
  * @returns Probability, dimensionless, from 0 to 1.
  */
-export function poissonCdf(n: number, mu: number): number {
-  return call(() => engine().f64.poissonCdf(n, mu));
-}
+export const poissonCdf = (n: number, mu: number): number =>
+  call(() => engine().f64.poissonCdf(n, mu));
 
 /**
  * Probability of more than n events for a Poisson mean.
@@ -212,9 +193,8 @@ export function poissonCdf(n: number, mu: number): number {
  * @param mu Poisson mean in events, finite and at least 0.
  * @returns Probability, dimensionless, from 0 to 1.
  */
-export function poissonSf(n: number, mu: number): number {
-  return call(() => engine().f64.poissonSf(n, mu));
-}
+export const poissonSf = (n: number, mu: number): number =>
+  call(() => engine().f64.poissonSf(n, mu));
 
 /**
  * CLs, CLs+b and CLb of a counting experiment.
@@ -237,9 +217,8 @@ export function clsValues(n: number, s: number, b: number): number[][] {
  * @param cl Confidence level, above 0 and below 1.
  * @returns Upper limit on the signal, in events.
  */
-export function clsUpperLimit(n: number, b: number, cl: number): number {
-  return call(() => engine().f64.clsUpperLimit(n, b, cl));
-}
+export const clsUpperLimit = (n: number, b: number, cl: number): number =>
+  call(() => engine().f64.clsUpperLimit(n, b, cl));
 
 /**
  * Expected CLs upper limits and their one and two sigma bands.
@@ -272,9 +251,8 @@ export function discoveryPValue(n: number, b: number): number[][] {
  * @param b Expected background events, finite and above 0.
  * @returns Significance in Gaussian standard deviations.
  */
-export function lrDiscoveryZ(n: number, b: number): number {
-  return call(() => engine().f64.lrDiscoveryZ(n, b));
-}
+export const lrDiscoveryZ = (n: number, b: number): number =>
+  call(() => engine().f64.lrDiscoveryZ(n, b));
 
 /**
  * Smallest count that reaches a significance over a background.
@@ -283,9 +261,8 @@ export function lrDiscoveryZ(n: number, b: number): number {
  * @param z Required significance in standard deviations, finite.
  * @returns Count of events.
  */
-export function discoveryCount(b: number, z: number): number {
-  return call(() => engine().f64.discoveryCount(b, z));
-}
+export const discoveryCount = (b: number, z: number): number =>
+  call(() => engine().f64.discoveryCount(b, z));
 
 /**
  * Feldman-Cousins acceptance range of counts for a signal mean.
@@ -328,9 +305,8 @@ export function fcInterval(
  * @param cl Confidence level, above 0 and below 1.
  * @returns Upper limit on the mean, in events.
  */
-export function upperLimit(n: number, cl: number): number {
-  return call(() => engine().f64.upperLimit(n, cl));
-}
+export const upperLimit = (n: number, cl: number): number =>
+  call(() => engine().f64.upperLimit(n, cl));
 
 /**
  * Classical Poisson lower limit on the mean.
@@ -339,9 +315,8 @@ export function upperLimit(n: number, cl: number): number {
  * @param cl Confidence level, above 0 and below 1.
  * @returns Lower limit on the mean, in events.
  */
-export function lowerLimit(n: number, cl: number): number {
-  return call(() => engine().f64.lowerLimit(n, cl));
-}
+export const lowerLimit = (n: number, cl: number): number =>
+  call(() => engine().f64.lowerLimit(n, cl));
 
 /**
  * Central Poisson confidence interval on the mean.

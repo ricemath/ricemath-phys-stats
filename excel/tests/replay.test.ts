@@ -15,11 +15,8 @@ function camel(name: string): string {
 await test("every f64 result line replays through its custom function", async (): Promise<void> => {
   const wasmPath = process.env.RICEMATH_PHYS_STATS_WASM;
   const resultsPath = process.env.RICEMATH_PHYS_STATS_RESULTS;
-  assert.ok(
-    resultsPath !== undefined && resultsPath !== "",
-    "RICEMATH_PHYS_STATS_RESULTS is not set",
-  );
-  assert.ok(wasmPath !== undefined && wasmPath !== "", "RICEMATH_PHYS_STATS_WASM is not set");
+  assert.ok(resultsPath, "RICEMATH_PHYS_STATS_RESULTS is not set");
+  assert.ok(wasmPath, "RICEMATH_PHYS_STATS_WASM is not set");
   const wasm = await load(await readFile(wasmPath));
   setEngine(wasm);
   const bound = functions as unknown as Record<string, Bound | undefined>;
@@ -31,9 +28,8 @@ await test("every f64 result line replays through its custom function", async ()
   const rows = await readResults(resultsPath);
   const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;
   const fixture = await readFixture(`${dir}cases.tsv`);
-  const f32 = await readFixture(`${dir}cases_f32.tsv`);
   assert.equal(fixture.length, 532, "cases.tsv rows");
-  assert.equal(f32.length, 517, "cases_f32.tsv rows");
+  assert.equal((await readFixture(`${dir}cases_f32.tsv`)).length, 517, "cases_f32.tsv rows");
   assert.equal(rows.length, fixture.length, "f64 R lines against cases.tsv rows");
 
   const replayed = new Set<string>();
@@ -49,8 +45,7 @@ await test("every f64 result line replays through its custom function", async ()
     replayed.add(name);
     const where = `${name} ${row.label}`;
     if (row.status !== 0) {
-      const kind = row.status & 255;
-      const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+      const code = [1, 2].includes(row.status & 255) ? "#NUM!" : "#VALUE!";
       const field = row.field === "-" || code !== "#NUM!" ? "" : row.field;
       const check = (e: Error): boolean => e.message.startsWith(code) && e.message.includes(field);
       assert.throws(() => fn(...row.args), check, where);
