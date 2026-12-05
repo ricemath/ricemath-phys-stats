@@ -170,3 +170,4 @@ called for reference values, source not read. Their locators identify routes O/S
 [PROVENANCE.md](PROVENANCE.md) records source use; [NOTICE](NOTICE) records third-party material.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit cc6ec0c1cda13bb0b8c6a6bd17337f064f9250a7.
