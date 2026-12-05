@@ -121,9 +121,10 @@ int main(int argc, char **argv) {
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
+    DWORD load_error = GetLastError();
     check(module != NULL, "load XLL");
     if (module == NULL) {
-        (void)fprintf(stderr, "LoadLibraryW failed for %s (Windows error %lu)\n", argv[1], GetLastError());
+        (void)fprintf(stderr, "LoadLibraryW failed for %s (Windows error %lu)\n", argv[1], load_error);
         return 1;
     }
     int (WINAPI *open_addin)(void) = NULL;
