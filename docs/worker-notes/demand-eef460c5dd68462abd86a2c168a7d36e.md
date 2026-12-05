@@ -11,3 +11,4 @@ Gate passed both Rust modes, documentation, and microcontroller build, and reach
 Go race tests and benchmark smoke checks passed. Gate is compiling Go targets before continuing C, WebAssembly, Python, Perl, MATLAB, and Excel validation.
 Go cross builds remain in progress with no reported failure; waiting for the declared gate rather than changing unrelated checks.
 Gate passed C smoke (1729 checks), WebAssembly equal-bit replay (1049 rows), Python package tests (971), and Perl tests (152). Existing undefined have helper also skips optional MATLAB checks; Excel checks are next.
+First full gate stopped at the Wine harness: /run/user/1000/wine is read-only in this sandbox. Retrying with XDG_RUNTIME_DIR set to a private directory under target/xll; no gate/source change needed.
