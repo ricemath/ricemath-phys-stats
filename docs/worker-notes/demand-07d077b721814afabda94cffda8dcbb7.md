@@ -4,3 +4,5 @@ I will preserve the ABI and repository guardrails, then run the declared project
 The harness hides the Windows loader error; I added the error code and am reproducing with the exact XLL gate steps.
 PE import inspection found libgcc_s_seh-1.dll only in the XLL; the gate supplies no such DLL. I changed its link to static GCC support and retained loader diagnostics.
 Wine cannot create its server directory in the sandbox; writable environment overrides and an isolated mount attempt failed. Cross-build and lint remain available.
+Static linking and C lint pass. Added a PE-import regression check and started the complete project gate; Wine execution remains sandbox-blocked.
+The import regression fails on an XLL built with the original linker command and passes with static GCC support. Full-gate prerequisite tests and Rust lint checks pass so far.
