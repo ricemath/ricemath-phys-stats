@@ -5,7 +5,10 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <winnt.h>
 
 #define TYPE_D1 "QB$"
 #define TYPE_D2 "QBB$"
