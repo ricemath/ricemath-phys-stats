@@ -10,7 +10,6 @@ import (
 	"github.com/ricemath/ricemath-phys-stats-rust/go/internal/fixture"
 )
 
-// worst is measured in eps*scale units; each row's bound is k.
 type replayReport struct {
 	rows, errorRows, xRows int
 	worst                  float64
@@ -21,7 +20,6 @@ type replayCase struct {
 	oracle, scale, k, x float64
 }
 
-// Missing or malformed arguments give NaN (float) or MaxUint32 (count).
 func arg[T Float](c replayCase, i int) T {
 	args := strings.Split(c.fields[2], ",")
 	if i >= 0 && i < len(args) {
