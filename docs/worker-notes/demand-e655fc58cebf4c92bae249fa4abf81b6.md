@@ -16,3 +16,5 @@ Retry completed default and no_std tests successfully again and reached document
 Retry passed documentation, microcontroller build, and Go race tests; Go cross-builds are running on the checkout filesystem. No new source or lint changes.
 TMPDIR workaround succeeded: Go cross-builds passed, as did C checks, wasm replay (1049 rows), and 971 Python tests. The gate reached Perl lint and formatting validation.
 The gate passed Perl syntax/POD, perlcritic, stable perltidy output and all 357 Perl tests. A Perl global-destruction warning remains nonfatal. Excel checks are running; the retained formatting finding is resolved.
+Excel validation passed, including all 20 Node tests and the add-in build. XLL static and cross builds passed; XLL lint and harness validation remain in progress.
+Retry reached the XLL Wine harness after passing lint, then stopped because wineserver could not create its socket directory under read-only /run/user/1000. All code and Perl checks passed; assess a runtime-directory environment workaround without editing the gate.
