@@ -5,3 +5,4 @@ Only the conflict resolution and this required work record will be changed.
 Resolved the single README conflict by retaining both the Excel XLL and MATLAB/Octave entries; link checks passed and the project gate is running.
 - 2026-12-06T18:57:51Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-5b00df4a20ca4b1c813784da87b0c0ff.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The gate passed prerequisite regressions, fixture/spec checks, formatting, Clippy and lint checks, and default-feature Rust tests; no_std validation is in progress.
+Default and no_std Rust suites, README example/link checks, rustdoc and microcontroller build passed; binding checks continue, with existing optional Go lint helper messages.
