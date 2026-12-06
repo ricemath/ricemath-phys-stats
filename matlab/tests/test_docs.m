@@ -1,8 +1,10 @@
-function test_docs()
+function test_docs(document)
     % Given the guide, the executable example and every public name stay in sync.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    document = fileread(fullfile(root, 'docs', 'matlab.md'));
+    if nargin == 0
+        document = fileread(fullfile(root, 'docs', 'matlab.md'));
+    end
     script = fullfile(root, 'matlab', 'examples', 'example.m');
     block = regexp(document, '```matlab\n([\s\S]*?)```', 'tokens');
     assert(~isempty(block), 'Missing MATLAB example block');
@@ -40,6 +42,9 @@ end
 %! test_docs();
 
 %!test
-%! compare_lines(sprintf('first\nsecond\n'), sprintf('first\nsecond\n'));
-%! fail('compare_lines(sprintf(''first\nchanged\n''), sprintf(''first\nsecond\n''))', ...
-%!      'Example output line 2');
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
+%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! marker = '<!-- expected output of matlab/examples/example.m -->';
+%! document = regexprep(document, [marker, '\s*```text\n[^\n]*'], ...
+%!                      [marker, sprintf('\n```text\nchanged output')]);
+%! fail('test_docs(document)', 'Example output line 1');
