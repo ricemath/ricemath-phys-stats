@@ -10,3 +10,5 @@ Verified README against the starting merge: exactly one added Perl line. Distrib
 Rust workspace tests and doctests pass, and the generated validation report matches. The gate is compiling and testing no_std mode next; no implementation changes have been needed after the focused checks.
 The no_std suite, rustdoc, and microcontroller build pass. Gate is in Go race tests; existing optional-tool probes print 'have: command not found' but the gate continues. Awaiting binding tests and final result without changing protected gate code.
 Go race tests and benchmark pass; cross-platform Go builds are running. The new Perl files remain formatted and the checked documentation output is restored after the mutation test.
+Full gate is still running Go cross builds; no new failure or source change. Next stages validate C, WebAssembly, Python, Perl, MATLAB, and Excel bindings.
+Gate passed Go cross builds, C smoke/example, WebAssembly replay/example, and 971 Python tests, but failed during Perl syntax checks with a script-path error. All Perl paths exist; reproducing the exact file enumeration before choosing a scoped remedy.
