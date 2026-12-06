@@ -59,15 +59,19 @@ def generate() -> dict[str, str]:
                                            "mu_max", "step", "sigma", "sigma_b"}
             else "dimensionless (Gaussian standard deviations for z and n_sigma).")
                  for p in params]
-        docs = [f"function result = {name}({inputs})", f"% {help_text}",
+        docs = [f"function [result, err] = {name}({inputs})", f"% {help_text}",
                 f"% Usage: result = ricemath.physstats.{name}({inputs})",
                 "% Inputs: real numeric arrays; singleton dimensions broadcast.",
                 *units,
                 "% Outputs: C output order; named fields for multiple values.",
                 "% A single input selects float32; count outputs remain uint32.",
-                "% Errors: ricemath:physstats:<C kind name>, with C detail text.",
+                "% Errors: one output throws; [result, err] returns C error details.",
                 COPYRIGHT.rstrip(),
-                f"    result = ricemath_physstats_call('{name}', {inputs});", "end", ""]
+                "    if nargout > 1",
+                f"        [result, err] = ricemath_physstats_call('{name}', {inputs});",
+                "    else",
+                f"        result = ricemath_physstats_call('{name}', {inputs});",
+                "    end", "end", ""]
         files[f"+ricemath/+physstats/{name}.m"] = "\n".join(docs)
     files["+ricemath/+physstats/version.m"] = (
         "function result = version()\n% C library version.\n" + COPYRIGHT
