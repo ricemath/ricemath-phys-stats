@@ -147,23 +147,21 @@ fn d3_range_ends() {
 
 /// D3.7: the largest float is never a panic or a NaN.
 #[test]
-fn d3_7_max_floats() {
-    for r in [
+    for v in [
         normal_sf(f64::MAX),
         asimov_discovery_z(f64::MAX, 1.0),
         asimov_discovery_z(1.0, f64::MAX),
-    ] {
-        if let Ok(v) = r {
-            assert!(!v.is_nan());
-        }
+    ]
+    .into_iter()
+    .flatten()
+    {
+        assert!(!v.is_nan());
     }
-    for r in [
-        asimov_discovery_z(f32::MAX, 1.0),
-        upper_limit(3, f32::MAX).map(|v| v),
-    ] {
-        if let Ok(v) = r {
-            assert!(!v.is_nan());
-        }
+    for v in [asimov_discovery_z(f32::MAX, 1.0), upper_limit(3, f32::MAX)]
+        .into_iter()
+        .flatten()
+    {
+        assert!(!v.is_nan());
     }
 }
 
@@ -242,8 +240,8 @@ fn d4_asimov_limits() {
 /// D4.11 and D4.12: CLs and the expected limits.
 #[test]
 fn d4_cls() {
-    let [cls_sb, cls_b, cls] = cls_values(3, 2.0_f64, 1.5).unwrap();
-    assert!(cls >= cls_sb && cls <= 1.0 && cls_b > 0.0 && cls_b <= 1.0);
+    let [sb_tail, b_tail, cls] = cls_values(3, 2.0_f64, 1.5).unwrap();
+    assert!(cls >= sb_tail && cls <= 1.0 && b_tail > 0.0 && b_tail <= 1.0);
     let l = cls_expected_limits(3.0_f64, 0.95).unwrap();
     assert!(l.windows(2).all(|w| w[0] <= w[1]));
 }
