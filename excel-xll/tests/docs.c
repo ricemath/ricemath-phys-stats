@@ -37,7 +37,7 @@ static unsigned compare_example(FILE *file, char expected[DOC_EXAMPLES][DOC_LINE
         ++number;
         line[strcspn(line, "\r\n")] = '\0';
         if (state == 0) {
-            if (strcmp(line, docs_marker) == 0) { state = 1; }
+            state = strcmp(line, docs_marker) == 0;
             continue;
         }
         const char *wanted = state == 1 ? "```text" : matched < DOC_EXAMPLES ? expected[matched] : "```";
@@ -72,10 +72,10 @@ static void test_docs_comparison(void) {
         check(file != NULL && diagnostic != NULL, "document comparison temporary streams");
         if (file != NULL && diagnostic != NULL) {
             (void)fprintf(file, "%s\n%s", docs_marker, cases[i].body);
-            rewind(file);
+            check(fseek(file, 0, SEEK_SET) == 0, "document seek");
             check(compare_example(file, expected, diagnostic) == cases[i].difference, "first differing example line");
             if (cases[i].difference == 4 && i == 1) {
-                char message[DOC_LINE]; rewind(diagnostic);
+                char message[DOC_LINE]; check(fseek(diagnostic, 0, SEEK_SET) == 0, "diagnostic seek");
                 check(fgets(message, sizeof(message), diagnostic) != NULL &&
                     strstr(message, ":4: expected [two], found [changed]") != NULL, "diagnostic names differing line and text");
             }
@@ -109,7 +109,7 @@ static void check_docs(HMODULE module) {
         if (listed[i] != 1) { (void)fprintf(stderr, "Document must list %s exactly once in its function table\n", rows[i].name); }
         check(listed[i] == 1, "document registered Excel id");
     }
-    rewind(file);
+    check(fseek(file, 0, SEEK_SET) == 0, "document seek");
     check(compare_example(file, expected, stderr) == 0, "document example matches exported UDFs");
     (void)fclose(file);
 }
