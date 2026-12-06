@@ -62,10 +62,12 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v` (`f32`: the rounding of `v` to `f32`).
+    /// NaNs keep their sign and high payload bits and become quiet when narrowed.
     fn from_f64(v: f64) -> Self;
     /// The value nearest to the count `n` (exact for `n <= 2^24` in `f32`, always in `f64`).
     fn from_u32(n: u32) -> Self;
-    /// The value as `f64` (exact).
+    /// The value as `f64` (exact for numbers).
+    /// Widened NaNs keep their sign and payload and become quiet.
     fn to_f64(self) -> f64;
     /// The absolute value (libm).
     #[must_use]
@@ -142,6 +144,19 @@ fn f64_to_f32(v: f64) -> f32 {
     // Only the low 32 bits are populated. Extract them without a narrowing cast.
     let [_, _, _, _, a, b, c, d] = (sign | magnitude).to_be_bytes();
     f32::from_bits(u32::from_be_bytes([a, b, c, d]))
+}
+
+fn f32_to_f64(v: f32) -> f64 {
+    if v.is_nan() {
+        // Native widening may canonicalize NaNs. Place the sign and payload
+        // explicitly so every target matches the quiet, payload-preserving form.
+        let bits = u64::from(v.to_bits());
+        let sign = (bits & 0x8000_0000) << 32;
+        let fraction = (bits & 0x007f_ffff) << 29;
+        f64::from_bits(sign | 0x7ff8_0000_0000_0000 | fraction)
+    } else {
+        f64::from(v)
+    }
 }
 
 macro_rules! impl_float {
@@ -234,7 +249,7 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     f64_to_f32,
-    f64::from,
+    f32_to_f64,
     libm::fabsf,
     libm::floorf,
     libm::sqrtf,
@@ -349,10 +364,9 @@ mod tests {
             for payload in [1, 1_u64 << 29, 1_u64 << 51, (1_u64 << 52) - 1] {
                 let input = f64::from_bits(sign | f64::INFINITY.to_bits() | payload);
                 let output = <f32 as Float>::from_f64(input);
-                // Widening is exact and places the f32 payload back at bit 29.
-                let expected =
-                    sign | f64::INFINITY.to_bits() | (1_u64 << 51) | ((payload >> 29) << 29);
-                assert_eq!(f64::from(output).to_bits(), expected);
+                // Inspect the f32 bits directly: native widening can discard NaN payloads.
+                let expected = (sign >> 32) | 0x7fc0_0000 | (payload >> 29);
+                assert_eq!(u64::from(output.to_bits()), expected);
             }
         }
     }
