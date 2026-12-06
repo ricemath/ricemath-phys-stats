@@ -12,3 +12,4 @@ Go race tests and benchmarks passed; the gate is performing Go cross-builds befo
 The full gate stopped during Go cross-builds: the compiler could not write _pkg_.a because the device had no space. The Perl focused tests and lint checks passed. Check available workspace storage without deleting artifacts or changing protected files.
 Storage diagnosis: /tmp is a full tmpfs; the checkout filesystem has ample space. Retry the unchanged gate with TMPDIR in target/gate-tmp so compiler temporary files use the checkout filesystem.
 The retry passed prerequisites, fixtures, specs, rustfmt, clippy and lint standard checks again. Also checked perltidy stability for the retained Perl modules and POD validity; no additional edits were needed.
+Retry completed default and no_std tests successfully again and reached documentation. The TMPDIR workaround remains active for subsequent Go cross-builds.
