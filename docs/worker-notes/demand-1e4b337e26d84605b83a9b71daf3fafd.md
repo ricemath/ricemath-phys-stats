@@ -5,3 +5,4 @@ Run focused Perl tests and tools/gate.sh; record replay counts and prove timing 
 The initial replay test failed because Replay.pm did not exist; added the independent dispatch and strict native-stream parser. MANIFEST needs two entries to ship both named new files.
 Focused validation is running against freshly generated Rust results and the release C library. Corrected three Perl lint findings without exceptions; next run the full gate.
 Fixed the END parser's literal space under extended-regex mode. All 1,049 rows now replay exactly; full Perl prove passed (365 tests, 1.73 seconds), and the unset-variable invocation failed with the required variable name. Starting tools/gate.sh.
+Verbose replay confirms 532 f64 plus 517 f32 rows and zero differences, with all 60 public entry points covered. Full gate has passed fixture integrity, specs, formatting, Rust clippy, and lint-standard checks; C checks are running.
