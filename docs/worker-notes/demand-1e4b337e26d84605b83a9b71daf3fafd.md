@@ -11,3 +11,4 @@ Gate completed C, JavaScript, Python, and shell lint checks and is building/runn
 Rust unit, integration, C ABI, wasm-native, and documentation tests passed in the gate, as did the validation-report comparison. Gate is continuing through no_std and cross-target checks before the binding suites.
 Gate no_std host tests, documentation build, and microcontroller build passed. The Go and language-binding stages are next; implementation remains unchanged after the passing focused replay.
 Go race tests passed. The existing gate printed command-not-found messages for its optional Go have checks but continued; no out-of-scope gate edit was made. Waiting for the remaining binding stages.
+Go tests and benchmark-once stage completed successfully; cross builds for the configured targets are running. Replay changes remain limited to the named Perl files plus this required worker note.
