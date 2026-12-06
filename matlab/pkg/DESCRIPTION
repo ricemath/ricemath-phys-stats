@@ -1,0 +1,11 @@
+Name: ricemath-physstats
+Version: 0.1.0
+Date: 2026-12-06
+Title: Statistics for Poisson Counting Experiments
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB-compatible namespace functions for counting experiments,
+ Gaussian tails, confidence limits and significances through the RiceMath C ABI.
+Categories: Statistics
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
