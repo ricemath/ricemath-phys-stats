@@ -110,7 +110,7 @@ sub load_rows {
     close $fh;
     chomp @lines;
     my $end = pop @lines;
-    my ($count) = defined $end ? $end =~ /\AEND ([0-9]+)\z/xms : ();
+    my ($count) = defined $end ? $end =~ /\AEND[ ]([0-9]+)\z/xms : ();
     croak 'Missing final END count' if !defined $count;
     return ( [ map { decode_line($_) } @lines ], $count );
 }
