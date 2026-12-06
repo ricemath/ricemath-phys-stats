@@ -7,7 +7,6 @@ CRITERIA:
 1. Given a Python with mpmath, numpy and scipy, when `python3 tools/sverif/fresh_points.py` runs, then tests/sverif/generated/fresh_points.tsv has the generator line and at least 3 rows for each of the 30 functions, none equal to a fixture row after rounding.
 2. Given that file, when `cargo test --offline --test sverif` runs, then fresh_points_f64 checks every row and passes.
 3. Given the f32 type, when the fresh rows are replayed, then each value is within the route tolerance of tests/common/mod.rs.
-
 KEY_TAIL: SVERIF-FIX-2-EDGE-TESTS
 TITLE: Physstats SVERIF fix 2: edge, error and property tests for all 30 functions
 SIZE: m
@@ -18,7 +17,6 @@ CRITERIA:
 2. Given each range_note of spec/*.yaml, when called at the end and just past it, then the end is accepted and the next value gives InvalidInput.
 3. Given the five causes of D3.9, when one call is made for each, then each gives NoValue.
 4. Given the monotony statements D4.4 to D4.16, when the property run executes, then each holds.
-
 KEY_TAIL: SVERIF-FIX-3-BINDING-TESTS
 TITLE: Physstats SVERIF fix 3: error variants and cross-binding checks of the bindings
 SIZE: m
