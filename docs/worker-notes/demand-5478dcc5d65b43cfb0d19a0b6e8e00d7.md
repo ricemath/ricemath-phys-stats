@@ -12,3 +12,4 @@ The no_std suite, rustdoc, and microcontroller build pass. Gate is in Go race te
 Go race tests and benchmark pass; cross-platform Go builds are running. The new Perl files remain formatted and the checked documentation output is restored after the mutation test.
 Full gate is still running Go cross builds; no new failure or source change. Next stages validate C, WebAssembly, Python, Perl, MATLAB, and Excel bindings.
 Gate passed Go cross builds, C smoke/example, WebAssembly replay/example, and 971 Python tests, but failed during Perl syntax checks with a script-path error. All Perl paths exist; reproducing the exact file enumeration before choosing a scoped remedy.
+Found the cause: the launcher's find shim inserts a truncation notice into NUL-separated filenames. /usr/bin/find returns intact paths. Rerunning the unchanged gate with standard system utilities on PATH, keeping required tool locations.
