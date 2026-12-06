@@ -6,3 +6,4 @@ Read the core Display and C detail contract; wrote error tests first and am chec
 Generated two-output wrappers, added C detail conversion and core Display messages; replay now checks every native row and missing-environment failure.
 Focused tests pass all 1049 rows. Added an optional native error-detail stream to verify reason, mask and every populated numeric field without changing existing replay consumers.
 All focused tests pass including native error-detail replay; the first gate run stopped in the unrelated Go race build with disk quota exceeded. Investigating storage constraints before retrying.
+C lint found gateway complexity above its limit; extracted failure cleanup and error conversion into a small helper without exceptions. Retrying the gate with checkout-local temporary/cache directories.
