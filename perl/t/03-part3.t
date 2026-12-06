@@ -15,8 +15,8 @@ my @NAMES = qw(
     fc_acceptance fc_interval
     upper_limit lower_limit central_interval
 );
-my $FIRST      = 16;                                                  # function number of the first name
-my @MODULE     = ( ('poisson') x 3, ('cls') x 3, ('counting') x 3, ('fc_poisson') x 2, ('limits') x 3 );
+my $FIRST  = 16;    # function number of the first name
+my @MODULE = ( ('poisson') x 3, ('cls') x 3, ('counting') x 3, ('fc_poisson') x 2, ('limits') x 3 );
 my %KIND_CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue' );
 my $ERROR      = 'Math::RiceMath::PhysStats::Error';
 my %NO_COUNT   = map { $_ => 1 } qw(cls_expected_limits discovery_count fc_acceptance);
@@ -73,7 +73,7 @@ close $pod_fh;
 my %heading = map { $_ => 1 } map {/\w+/xmsg} grep {/\A=head2\s/xms} @pod_lines;
 ok( $heading{s/_f32\z//xmsr}, "POD for $_" ) for @Math::RiceMath::PhysStats::EXPORT_OK;
 for my $name (@NAMES) {
-    ok( Math::RiceMath::PhysStats->can($name),          "$name exists" );
+    ok( Math::RiceMath::PhysStats->can($name),         "$name exists" );
     ok( Math::RiceMath::PhysStats->can("${name}_f32"), "${name}_f32 exists" );
 }
 
