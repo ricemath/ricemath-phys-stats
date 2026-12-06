@@ -1,11 +1,15 @@
-function result = p_value_from_q(q)
+function [result, err] = p_value_from_q(q)
 % Half-chi-square p-value and significance; out points to [p, z].
 % Usage: result = ricemath.physstats.p_value_from_q(q)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
 % q: dimensionless (Gaussian standard deviations for z and n_sigma).
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
-% Errors: ricemath:physstats:<C kind name>, with C detail text.
+% Errors: one output throws; [result, err] returns C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_physstats_call('p_value_from_q', q);
+    if nargout > 1
+        [result, err] = ricemath_physstats_call('p_value_from_q', q);
+    else
+        result = ricemath_physstats_call('p_value_from_q', q);
+    end
 end
