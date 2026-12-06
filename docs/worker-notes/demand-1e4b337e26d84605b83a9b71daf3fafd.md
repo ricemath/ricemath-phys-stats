@@ -13,3 +13,4 @@ Gate no_std host tests, documentation build, and microcontroller build passed. T
 Go race tests passed. The existing gate printed command-not-found messages for its optional Go have checks but continued; no out-of-scope gate edit was made. Waiting for the remaining binding stages.
 Go tests and benchmark-once stage completed successfully; cross builds for the configured targets are running. Replay changes remain limited to the named Perl files plus this required worker note.
 Gate C smoke (1,729 checks), wasm replay (1,049 rows), and Python tests (971) passed. Perl syntax, POD, and perlcritic passed for both new files; gate formatting and prove stages are running next.
+Gate Perl formatting and all 365 tests passed: prove reported 1 wallclock second (1.51 CPU seconds). Excel checks passed; XLL checks are running. The Perl runtime emitted a cleanup warning also seen in existing tests, without test failures.
