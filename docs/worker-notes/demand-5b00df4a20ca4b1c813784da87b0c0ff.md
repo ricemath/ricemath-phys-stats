@@ -8,3 +8,4 @@ The gate passed prerequisite regressions, fixture/spec checks, formatting, Clipp
 Default and no_std Rust suites, README example/link checks, rustdoc and microcontroller build passed; binding checks continue, with existing optional Go lint helper messages.
 - 2026-12-06T18:59:53Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-5b00df4a20ca4b1c813784da87b0c0ff.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 Go tests and race detection passed; the gate is completing cross-platform Go builds before remaining bindings.
+Gate reached Perl after Rust, Go, C, WebAssembly and 971 Python tests passed; Perl syntax checking failed opening a test path. Investigating the exact path without changing files outside scope.
