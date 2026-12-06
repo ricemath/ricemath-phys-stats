@@ -8,3 +8,4 @@ Focused tests pass (91 assertions), and all new Perl passes perlcritic and perlt
 The full gate is running: prerequisite checks, fixtures, specs, rustfmt, clippy, and lint standard v1 have passed. New Perl code totals 118 lines, below the 400-line limit; README has one added Perl bullet.
 Verified README against the starting merge: exactly one added Perl line. Distribution checks leave no generated file in perl/; git diff --check is clean. Full gate has passed C/JavaScript/Python/shell lint and is running the Rust suite.
 Rust workspace tests and doctests pass, and the generated validation report matches. The gate is compiling and testing no_std mode next; no implementation changes have been needed after the focused checks.
+The no_std suite, rustdoc, and microcontroller build pass. Gate is in Go race tests; existing optional-tool probes print 'have: command not found' but the gate continues. Awaiting binding tests and final result without changing protected gate code.
