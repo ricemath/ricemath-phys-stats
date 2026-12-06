@@ -35,7 +35,6 @@ pkg('load', 'ricemath-physstats');
 ricemath.physstats.normal_sf(3)
 ```
 
-Run the example with `run(fullfile(root, 'matlab', 'examples', 'example.m'))`.
 `build_pkg(out_dir, mex_file)` returns `ricemath-physstats-0.1.0.tar.gz` as an absolute path. It rejects checkout destinations and removes its temporary staging folder.
 The archive contains `matlab/src`, generated `+ricemath`, the prebuilt MEX, `DESCRIPTION`, both licences, `COPYING`, and `INDEX` from `gen_mex.py --list` plus `version`.
 Installation uses the prebuilt MEX with its statically linked library. Run `pkg load` each session; remove with `pkg('unload', 'ricemath-physstats')`, then `pkg('uninstall', '-local', 'ricemath-physstats')`.
@@ -61,7 +60,6 @@ The gate has no MATLAB licence. MATLAB compilation, execution and `checkcode` on
 Use full namespace calls. Inputs are full, real numeric arrays with singleton broadcasting. Any `single` input (including counts) selects C `_f32` and single floating results; otherwise floating inputs/results are double.
 Counts must fit `uint32`; the core maximum is 1,000,000. Count results remain `uint32`. One-value results are arrays; multiple values form scalar structs with broadcast-shaped fields.
 Counts and means are event numbers; probabilities, confidence levels, likelihood ratios and exposure/trial factors are dimensionless. Significances are Gaussian standard deviations; `sigma` sets expected-limit units.
-The table gives argument and result order; “value” denotes the result array. Expected-limit fields are the five normal bands; interval endpoints and acceptance counts are inclusive as specified in [the specs](../spec/).
 
 | C exports (double / single) | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
@@ -115,8 +113,6 @@ Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks `pytho
 Lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 ## Example
-
-The [script](../matlab/examples/example.m) calls five modules and returns a deliberate zero-background error. Floating output uses `%.12g`.
 
 ```matlab
 % Typical counting-experiment calls and a returned error.
