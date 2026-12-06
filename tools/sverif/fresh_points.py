@@ -75,11 +75,14 @@ def main() -> None:
     opt = ap.parse_args()
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
-    setattr(mpmath.mp, "dps", 60)
+    mpmath.mp.dps = 60
+    if mpmath.mp.dps != 60:
+        sys.exit("SKIPPED: mpmath precision not settable")
     seen = fixture_inputs()
     up = scipy.__version__
     stamp = dt.datetime.now(tz=dt.UTC).date()
-    head = f"# generator: tools/sverif/fresh_points.py {stamp} mpmath {mpmath.__version__} upstream {up}"
+    head = f"# generator: tools/sverif/fresh_points.py {stamp} "
+    head += f"mpmath {mpmath.__version__} upstream {up}"
     lines = [head, "function\targs\toracle\tupstream"]
     for fn, (pattern, cases) in FRESH.items():
         for case in cases:
