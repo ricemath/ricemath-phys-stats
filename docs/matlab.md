@@ -91,7 +91,16 @@ The table gives argument and result order; “value” denotes the result array.
 | `rm_physstats_poisson_sf` / `rm_physstats_poisson_sf_f32` | `ricemath.physstats.poisson_sf(n, mu)` | `n, mu` | value |
 | `rm_physstats_cls_values` / `rm_physstats_cls_values_f32` | `ricemath.physstats.cls_values(n, s, b)` | `n, s, b` | `cl_sb`, `cl_b`, `cls` |
 | `rm_physstats_cls_upper_limit` / `rm_physstats_cls_upper_limit_f32` | `ricemath.physstats.cls_upper_limit(n, b, cl)` | `n, b, cl` | value |
-| `rm_physstats_cls_expected_limits` / `rm_physstats_cls_expected_limits_f32` | `ricemath.physstats.cls_expected_limits(b, cl)` | `b, cl` |
+| `rm_physstats_cls_expected_limits` / `rm_physstats_cls_expected_limits_f32` | `ricemath.physstats.cls_expected_limits(b, cl)` | `b, cl` | `minus_2`, `minus_1`, `median`, `plus_1`, `plus_2` |
+| `rm_physstats_discovery_p_value` / `rm_physstats_discovery_p_value_f32` | `ricemath.physstats.discovery_p_value(n, b)` | `n, b` | `p`, `z` |
+| `rm_physstats_lr_discovery_z` / `rm_physstats_lr_discovery_z_f32` | `ricemath.physstats.lr_discovery_z(n, b)` | `n, b` | value |
+| `rm_physstats_discovery_count` / `rm_physstats_discovery_count_f32` | `ricemath.physstats.discovery_count(b, z)` | `b, z` | `uint32` value |
+| `rm_physstats_fc_acceptance` / `rm_physstats_fc_acceptance_f32` | `ricemath.physstats.fc_acceptance(mu, b, cl)` | `mu, b, cl` | `n_low`, `n_high` (`uint32`) |
+| `rm_physstats_fc_interval` / `rm_physstats_fc_interval_f32` | `ricemath.physstats.fc_interval(n, b, cl, step, mu_max)` | `n, b, cl, step, mu_max` | `lower`, `upper` |
+| `rm_physstats_upper_limit` / `rm_physstats_upper_limit_f32` | `ricemath.physstats.upper_limit(n, cl)` | `n, cl` | value |
+| `rm_physstats_lower_limit` / `rm_physstats_lower_limit_f32` | `ricemath.physstats.lower_limit(n, cl)` | `n, cl` | value |
+| `rm_physstats_central_interval` / `rm_physstats_central_interval_f32` | `ricemath.physstats.central_interval(n, cl)` | `n, cl` | `lower`, `upper` |
+| `rm_physstats_version` | `ricemath.physstats.version()` | none | version character vector |
 
 For numerical functions, `result = ricemath.physstats.normal_sf(3)` throws on native errors. `[result, err] = ricemath.physstats.normal_sf(3)` returns `err = []` on success, or `result = []` and an error struct on failure.
 An element failure rejects the whole array. Wrapper shape/type errors still throw with two outputs. `version()` has one output; C error-kind utilities have no separate public MATLAB functions.
@@ -106,16 +115,6 @@ The gateway preserves core f64/f32 bits, including signed zero, and `uint32` cou
 ## Lint and tests
 
 Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks `python3 -I tools/matlab/gen_mex.py --check`, MISS_HIT (`mh_style matlab/`, `mh_lint matlab/`, `mh_metric --ci matlab/`), and gateway gcc, clang-tidy and cppcheck checks when available.
-After compilation, repeat the Octave tests with:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet \
-  -p ricemath-phys-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_PHYS_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" \
-  octave --no-gui --no-window-system --norc --quiet --eval \
-  "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
 `run_tests.m` runs every `test_*.m`: fixture replay checks native Rust bits, statuses and error details in both precisions; `test_docs.m` checks source, output (reporting changed lines) and API names.
 `test_pkg.m` builds, installs and loads in a child process with temporary prefixes/registries, checks double and single calls, then uninstalls and removes temporary folders. New tests finish within one minute.
 Lint exceptions require `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
