@@ -95,7 +95,11 @@ static mxArray *failed_call(int32_t code, const RmPhysstatsErrorDetail *detail,
     if (rm_physstats_error_kind(code) == RM_PHYSSTATS_INVALID_INPUT) {
         mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", detail->field, detail->reason);
     }
-    mexErrMsgIdAndTxt(identifier, "no value: %s", detail->reason);
+    if (rm_physstats_error_kind(code) == RM_PHYSSTATS_NO_VALUE) {
+        mexErrMsgIdAndTxt(identifier, "no value: %s", detail->reason);
+    }
+    mexErrMsgIdAndTxt(identifier, "%s: %s: %s", rm_physstats_error_kind_name(code),
+        detail->field, detail->reason);
     return NULL;
 }
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray **error_out)
