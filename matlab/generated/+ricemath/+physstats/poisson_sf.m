@@ -1,4 +1,4 @@
-function result = poisson_sf(n, mu)
+function [result, err] = poisson_sf(n, mu)
 % Poisson upper tail above n.
 % Usage: result = ricemath.physstats.poisson_sf(n, mu)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
@@ -6,7 +6,11 @@ function result = poisson_sf(n, mu)
 % mu: events.
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
-% Errors: ricemath:physstats:<C kind name>, with C detail text.
+% Errors: one output throws; [result, err] returns C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_physstats_call('poisson_sf', n, mu);
+    if nargout > 1
+        [result, err] = ricemath_physstats_call('poisson_sf', n, mu);
+    else
+        result = ricemath_physstats_call('poisson_sf', n, mu);
+    end
 end

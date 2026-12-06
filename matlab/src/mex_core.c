@@ -50,7 +50,37 @@ static void write_value(const mxArray *out, size_t index, double value)
         mxGetPr(out)[index] = value;
     }
 }
-static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
+static mxArray *error_detail(int32_t code, const RmPhysstatsErrorDetail *detail)
+{
+    const char *fields[] = {"status", "kind_name", "message", "code", "set", "field", "reason"};
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double reals[] = {detail->expected_value, detail->found_value};
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_physstats_error_kind_name(code)));
+    mxSetField(result, 0, "message", mxCreateString(""));
+    mxSetField(result, 0, "code", mxCreateDoubleScalar((double)detail->code));
+    mxArray *mask = mxCreateNumericMatrix(1, 1, mxUINT32_CLASS, mxREAL);
+    *(uint32_t *)mxGetData(mask) = detail->set;
+    mxSetField(result, 0, "set", mask);
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    for (unsigned int j = 0; j < 5; ++j) {
+        if ((detail->set & (1U << j)) == 0U) { continue; }
+        mxArray *value;
+        if (j < 3) {
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *(uint64_t *)mxGetData(value) = integers[j];
+        } else {
+            value = mxCreateDoubleScalar(reals[j - 3]);
+        }
+        const int field = mxAddField(result, numbers[j]);
+        mxSetFieldByNumber(result, 0, field, value);
+    }
+    return result;
+}
+static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray **error_out)
 {
     const bool single = mxIsLogicalScalarTrue(prhs[1]);
     mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
@@ -74,10 +104,19 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
         }
         const int32_t code = binding->call(args, values, single, &detail);
         if (code != 0) {
+            for (int j = 0; j < binding->outputs; ++j) { mxDestroyArray(outputs[j]); }
+            if (error_out != NULL) {
+                mxDestroyArray(*error_out);
+                *error_out = error_detail(code, &detail);
+                return mxCreateDoubleMatrix(0, 0, mxREAL);
+            }
             char identifier[96];
             (void)snprintf(identifier, sizeof(identifier), "ricemath:physstats:%s",
                 rm_physstats_error_kind_name(code));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            if (rm_physstats_error_kind(code) == RM_PHYSSTATS_INVALID_INPUT) {
+                mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", detail.field, detail.reason);
+            }
+            mexErrMsgIdAndTxt(identifier, "no value: %s", detail.reason);
         }
         for (int j = 0; j < binding->outputs; ++j) { write_value(outputs[j], i, values[j]); }
     }
@@ -93,7 +132,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[])
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected function name"); }
     const mwSize length = sizeof(bindings) / sizeof(bindings[0]);
     if (strcmp(name, "version") == 0 && nrhs == 1) {
@@ -110,7 +149,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     for (mwSize j = 0; j < length; ++j) {
         if (strcmp(name, bindings[j].name) == 0) {
             check_inputs(&bindings[j], nrhs, prhs);
-            plhs[0] = evaluate(&bindings[j], prhs);
+            if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+            plhs[0] = evaluate(&bindings[j], prhs, nlhs > 1 ? &plhs[1] : NULL);
             return;
         }
     }
