@@ -11,3 +11,4 @@ MATLAB style, lint, metric, GCC, clang-tidy and cppcheck checks now pass. The ch
 Focused Octave suite: 1049 replay rows, zero differences, 6.585 seconds. The gate references an undefined have helper; final run exports the ordinary command-availability helper so MATLAB and other available checks actually run, without editing tools/gate.sh.
 The prior gate reached the final XLL harness, where Wine could not create its server directory under read-only /run/user/1000. Preparing checkout-local XDG_RUNTIME_DIR for the next gate invocation; no source change is needed.
 Final gate now uses checkout-local TMPDIR, GOCACHE, XDG_CACHE_HOME and XDG_RUNTIME_DIR to avoid sandbox write restrictions; all implementation and focused checks are complete.
+Final gate passed Go, Rust, Python, wasm and Perl checks and reached MATLAB; MATLAB generation, miss_hit and gateway lint are passing.
