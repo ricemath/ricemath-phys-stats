@@ -2,3 +2,4 @@ Implement the Perl documentation row within its six named files.
 Read the plan and binding API, then add a checked example and documentation tests.
 Run the new tests before completing the implementation, verify distribution isolation, and run the project gate.
 Keep fixture data and protected implementation files unchanged; leave commits to the launcher.
+New documentation test fails on the absent guide; distribution test now checks the new manifest entries before packaging. Added a five-call example and deliberate typed error; next build its checked guide and run lint.
