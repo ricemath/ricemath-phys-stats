@@ -12,3 +12,4 @@ Rust unit, integration, C ABI, wasm-native, and documentation tests passed in th
 Gate no_std host tests, documentation build, and microcontroller build passed. The Go and language-binding stages are next; implementation remains unchanged after the passing focused replay.
 Go race tests passed. The existing gate printed command-not-found messages for its optional Go have checks but continued; no out-of-scope gate edit was made. Waiting for the remaining binding stages.
 Go tests and benchmark-once stage completed successfully; cross builds for the configured targets are running. Replay changes remain limited to the named Perl files plus this required worker note.
+Gate C smoke (1,729 checks), wasm replay (1,049 rows), and Python tests (971) passed. Perl syntax, POD, and perlcritic passed for both new files; gate formatting and prove stages are running next.
