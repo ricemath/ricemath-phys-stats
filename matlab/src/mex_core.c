@@ -80,6 +80,24 @@ static mxArray *error_detail(int32_t code, const RmPhysstatsErrorDetail *detail)
     }
     return result;
 }
+static mxArray *failed_call(int32_t code, const RmPhysstatsErrorDetail *detail,
+    mxArray **error_out, mxArray **outputs, int length)
+{
+    for (int j = 0; j < length; ++j) { mxDestroyArray(outputs[j]); }
+    if (error_out != NULL) {
+        mxDestroyArray(*error_out);
+        *error_out = error_detail(code, detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    char identifier[96];
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:physstats:%s",
+        rm_physstats_error_kind_name(code));
+    if (rm_physstats_error_kind(code) == RM_PHYSSTATS_INVALID_INPUT) {
+        mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", detail->field, detail->reason);
+    }
+    mexErrMsgIdAndTxt(identifier, "no value: %s", detail->reason);
+    return NULL;
+}
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray **error_out)
 {
     const bool single = mxIsLogicalScalarTrue(prhs[1]);
@@ -104,19 +122,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray 
         }
         const int32_t code = binding->call(args, values, single, &detail);
         if (code != 0) {
-            for (int j = 0; j < binding->outputs; ++j) { mxDestroyArray(outputs[j]); }
-            if (error_out != NULL) {
-                mxDestroyArray(*error_out);
-                *error_out = error_detail(code, &detail);
-                return mxCreateDoubleMatrix(0, 0, mxREAL);
-            }
-            char identifier[96];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:physstats:%s",
-                rm_physstats_error_kind_name(code));
-            if (rm_physstats_error_kind(code) == RM_PHYSSTATS_INVALID_INPUT) {
-                mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", detail.field, detail.reason);
-            }
-            mexErrMsgIdAndTxt(identifier, "no value: %s", detail.reason);
+            return failed_call(code, &detail, error_out, outputs, binding->outputs);
         }
         for (int j = 0; j < binding->outputs; ++j) { write_value(outputs[j], i, values[j]); }
     }

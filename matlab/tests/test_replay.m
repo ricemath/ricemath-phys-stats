@@ -71,6 +71,8 @@ function failed = replay_row(cols, name, details)
                 strcmp(details(:, 4), cols{4});
         assert(sum(match), 1);
         reference = details(match, :);
+        assert(fault.status, str2double(reference{5}));
+        assert(field, reference{6});
         assert(fault.reason, reference{7});
         assert(fault.set, uint32(str2double(reference{8})));
         check_numbers(fault, reference(9:13));
