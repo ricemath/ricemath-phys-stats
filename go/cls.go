@@ -1,0 +1,92 @@
+package physstats
+
+// ClsValues returns dimensionless [P(N<=n;s+b), P(N<=n;b), CLs+b/CLb]; means are event counts.
+// InvalidInputError checks n<=1e6, finite s>=0, b in [0,1e7], then s+b<=1e7 (named s).
+// NoValueError reports a background CDF below the smallest positive normal value.
+func ClsValues[T Float](n uint32, s, b T) ([3]T, error) {
+	if err := firstError(checkCount("n", n), checkNonneg("s", s), checkMean("b", b), checkMean("s", s+b)); err != nil {
+		return [3]T{}, err
+	}
+	clsb := clsCdf(n, s+b)
+	clb, err := clsBackgroundCdf(n, b)
+	if err != nil {
+		return [3]T{}, err
+	}
+	return [3]T{clsb, clb, clsb / clb}, nil
+}
+
+// ClsUpperLimit solves P(N<=n;s+b)/P(N<=n;b)=1-cl for signal s, in events.
+// InvalidInputError checks n<=1e6, finite b in [0,1e7], then finite cl in (0,1).
+// NoValueError reports background CDF underflow, a NaN root probe, or no finite bracket.
+func ClsUpperLimit[T Float](n uint32, b, cl T) (T, error) {
+	if err := firstError(checkCount("n", n), checkMean("b", b), checkLevel("cl", cl)); err != nil {
+		return 0, err
+	}
+	return clsUpperAt(n, b, 1-cl)
+}
+
+// ClsExpectedLimits returns event limits solving CLs=1-cl at the smallest Poisson counts
+// with P(N<=n;b)>=Phi(z), for z=-2,-1,0,1,2. InvalidInputError checks finite b in (0,1e7],
+// then finite cl in (0,1). NoValueError reports a count above 1e6 or a failed root search.
+func ClsExpectedLimits[T Float](b, cl T) ([5]T, error) {
+	if err := firstError(checkPositive("b", b), checkMean("b", b), checkLevel("cl", cl)); err != nil {
+		return [5]T{}, err
+	}
+	alpha := 1 - cl
+	// Phi(z)=Q(-z); these finite constants need no public input checks.
+	quantiles := [5]T{normalSf(T(2)), normalSf(T(1)), 0.5, normalSf(T(-1)), normalSf(T(-2))}
+	var limits [5]T
+	for i, q := range quantiles {
+		n := uint32(0)
+		for clsCdf(n, b) < q {
+			if n >= 1_000_000 {
+				return [5]T{}, &NoValueError{Reason: "the background quantile count exceeds MAX_COUNT"}
+			}
+			n++
+		}
+		limit, err := clsUpperAt(n, b, alpha)
+		if err != nil {
+			return [5]T{}, err
+		}
+		limits[i] = limit
+	}
+	return limits, nil
+}
+
+// clsCdf evaluates the seed Poisson tails without public mean bounds: root
+// probes may exceed the input domain while searching for a finite upper bracket.
+func clsCdf[T Float](n uint32, mu T) T {
+	if mu <= 0 {
+		return 1
+	}
+	if T(n) < mu {
+		return poissonLower(n, mu)
+	}
+	return 1 - poissonUpper(n+1, mu)
+}
+
+func clsBackgroundCdf[T Float](n uint32, b T) (T, error) {
+	clb := clsCdf(n, b)
+	if clb < normalMin[T]() {
+		return 0, &NoValueError{Reason: "the background CDF is below the smallest positive normal value"}
+	}
+	return clb, nil
+}
+
+func clsUpperAt[T Float](n uint32, b, alpha T) (T, error) {
+	clb, err := clsBackgroundCdf(n, b)
+	if err != nil {
+		return 0, err
+	}
+	return rootDecreasing(func(s T) (T, error) { return clsCdf(n, s+b)/clb - alpha, nil }, T(0), T(n)+1)
+}
+
+// firstError preserves validation precedence for the pure input checks.
+func firstError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

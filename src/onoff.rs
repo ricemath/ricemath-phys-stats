@@ -254,3 +254,13 @@ fn finite<T: Float>(v: T) -> Result<T, Error> {
         Err(no_value("the result is not finite"))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn g_outside_the_series_is_negative() {
+        // ln(1 + x) < x for x > 0; both wrong operators give a positive value.
+        assert!(super::g(1.0_f64) < 0.0);
+        assert!(super::g(1.0_f32) < 0.0);
+    }
+}

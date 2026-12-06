@@ -1,6 +1,29 @@
 # ricemath-phys-stats
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-06 12:04:29 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 19
+Commits to the 500 close: 481
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 68 | 3 | 3 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
+<!-- factory-progress:end -->
+
 Rust statistics for engineers and scientists analysing Poisson counting experiments: unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals, and Li-Ma on/off significance.
+
+A pure Go port of every function is in `go/` (package `physstats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## What you can compute
 
@@ -144,6 +167,8 @@ The unpublished WebAssembly module and private JavaScript wrapper expose all 30 
 in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
 loading, error handling and a Node example whose output the gate checks.
 
+- [Excel add-in](docs/excel.md)
+
 ## Python
 
 The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
@@ -170,3 +195,4 @@ called for reference values, source not read. Their locators identify routes O/S
 [PROVENANCE.md](PROVENANCE.md) records source use; [NOTICE](NOTICE) records third-party material.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-002 starts from main commit cc6ec0c1cda13bb0b8c6a6bd17337f064f9250a7.

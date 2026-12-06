@@ -1,0 +1,189 @@
+#include <stddef.h>
+#include "xll_abi.h"
+#include "ricemath_physstats.h"
+#include <limits.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <winnt.h>
+
+#define UDF(fn, id, args, out, help) UDF_REF(fn, args, out)
+#include "udf_list.h"
+#undef UDF
+typedef int32_t (*reference_fn)(const double *, double *);
+static const struct {
+    const char *proc; const char *type; const char *name;
+    size_t nargs; unsigned counts; int outputs; reference_fn reference; const char *c_name;
+} rows[] = {
+#define UDF(fn, id, args, out, help) \
+    {"xll_" #fn, CAT(TYPE_, CAT(N_, args)), "PHYSSTATS." #id, CAT(N_, args), CAT(M_, args), CAT(OUTN_, out), ref_##fn, #fn},
+#include "udf_list.h"
+#undef UDF
+};
+/* One valid input per UDF, by C name. */
+static const struct { const char *name; double a[5]; } samples[] = {
+    {"asimov_discovery_z", {5, 10}}, {"asimov_discovery_z_unc", {5, 10, 2}}, {"asimov_exclusion_z", {5, 10}},
+    {"normal_sf", {1}}, {"normal_cdf", {1}}, {"z_from_p", {0.05}},
+    {"p_value_from_q", {4}}, {"p_value_q_tilde", {4, 1}}, {"cls_from_q", {2, 9}},
+    {"expected_cls_limit", {1, 0.95, 0}}, {"gross_vitells_p_global", {9, 2, 1}}, {"trials_factor", {9, 2, 1}},
+    {"sidak_p_global", {0.01, 10}}, {"li_ma_z", {10, 5, 0.5}}, {"onoff_profile_b", {10, 5, 2, 3}},
+    {"onoff_q", {10, 5, 2, 3}}, {"poisson_pmf", {3, 2.5}}, {"poisson_cdf", {3, 2.5}}, {"poisson_sf", {3, 2.5}},
+    {"cls_values", {5, 3, 4}}, {"cls_upper_limit", {5, 3, 0.95}}, {"cls_expected_limits", {3, 0.95}},
+    {"discovery_p_value", {10, 3}}, {"lr_discovery_z", {10, 3}}, {"discovery_count", {3, 3}},
+    {"fc_acceptance", {2, 3, 0.9}}, {"fc_interval", {5, 2, 0.9, 0.05, 20}},
+    {"upper_limit", {3, 0.9}}, {"lower_limit", {3, 0.9}}, {"central_interval", {3, 0.9}},
+};
+static unsigned seen[sizeof(rows) / sizeof(rows[0])];
+static int failures;
+static int free_calls;
+static int reject_registration;
+static void check(int ok, const char *message) {
+    if (ok == 0) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
+}
+static int text_is(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL ||
+        (size_t)value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) {
+        if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (function == xlGetName) {
+        result->xltype = xltypeStr; result->val.str = name; return xlretSuccess;
+    }
+    if (function == xlFree) { ++free_calls; return xlretSuccess; }
+    if (function == xlCoerce && count >= 1 && args != NULL && args[0] != NULL) {
+        *result = *args[0]; return xlretSuccess;
+    }
+    if (function != xlfRegister || count != 10 || args == NULL) { return 1; }
+    if (reject_registration != 0) { return 1; }
+    int found = 0;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        if (text_is(args[1], rows[i].proc) != 0) {
+            ++seen[i]; found = 1;
+            check(text_is(args[0], "test.xll"), "module name");
+            check(text_is(args[2], rows[i].type), "thread safe type text");
+            check(text_is(args[3], rows[i].name), "Excel name");
+            check(text_is(args[6], "ricemath physstats"), "category");
+            check(args[9] != NULL && args[9]->xltype == xltypeStr, "function help");
+        }
+    }
+    check(found, "known registration");
+    result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
+}
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC address = GetProcAddress(module, name);
+    check(address != NULL, name); return address;
+}
+#include "replay.h"
+static void test_replay_decimal(void) {
+    long value = -1;
+    check(parse_decimal("0", INT_MAX, &value) && value == 0, "decimal zero");
+    check(parse_decimal("2147483647", INT_MAX, &value) && value == INT_MAX, "decimal INT_MAX");
+    const char *invalid[] = {"", "x", "1x", "-1", "+1", " 1", "1 ", "2147483648", "999999999999999999999999999999"};
+    for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        value = -1;
+        check(parse_decimal(invalid[i], INT_MAX, &value) == 0 && value == -1, "invalid decimal preserves output");
+    }
+    check(parse_decimal("30", 29, &value) == 0, "decimal exceeds field maximum");
+}
+
+static void check_invalid(FARPROC address, size_t row, const double *sample, size_t position, double value) {
+    double bad[5] = {0};
+    memcpy(bad, sample, sizeof(bad));
+    bad[position] = value;
+    check(result_matches(invoke(address, rows[row].nargs, bad), RM_PHYSSTATS_INVALID_INPUT, bad, 1), "invalid input #NUM!");
+}
+static void test_row(HMODULE module, size_t row) {
+    FARPROC address = symbol(module, rows[row].proc);
+    const double *sample = NULL;
+    for (size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); ++i) {
+        if (strcmp(samples[i].name, rows[row].c_name) == 0) { sample = samples[i].a; }
+    }
+    check(sample != NULL, "valid input for the UDF");
+    if (address == NULL || sample == NULL) { return; }
+    double expected[5] = {0};
+    check(rows[row].reference(sample, expected) == 0, "C valid");
+    check(result_matches(invoke(address, rows[row].nargs, sample), 0, expected, rows[row].outputs), "C result bits");
+    check_invalid(address, row, sample, 0, NAN);
+    for (size_t k = 0; k < rows[row].nargs; ++k) {
+        if (((rows[row].counts >> k) & 1U) != 0U) { check_invalid(address, row, sample, k, 1.5); check_invalid(address, row, sample, k, -1); }
+    }
+}
+/* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
+static void check_exports(const char *path) {
+    FILE *file = fopen(path, "r");
+    check(file != NULL, "C header readable");
+    if (file == NULL) { return; }
+    char line[1024]; const char prefix[] = "int32_t rm_physstats_";
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, prefix, sizeof(prefix) - 1) != 0) { continue; }
+        char *name = line + sizeof(prefix) - 1;
+        name[strcspn(name, "(")] = '\0';
+        size_t length = strlen(name);
+        if (strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
+        int found = 0;
+        for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }
+        if (found == 0) { (void)fprintf(stderr, "C export without a UDF row: %s\n", name); }
+        check(found, "C export has a UDF row");
+    }
+    (void)fclose(file);
+}
+static void check_lifecycle(HMODULE module) {
+    int (WINAPI *close_addin)(void) = NULL;
+    XLOPER12 *(WINAPI *info)(const XLOPER12 *) = NULL;
+    FARPROC close_address = symbol(module, "xlAutoClose");
+    FARPROC info_address = symbol(module, "xlAddInManagerInfo12");
+    memcpy((void *)&close_addin, (const void *)&close_address, sizeof(close_addin));
+    memcpy((void *)&info, (const void *)&info_address, sizeof(info));
+    if (info != NULL) {
+        XLOPER12 action = {.xltype = xltypeInt, .val.w = 1};
+        check(text_is(info(&action), "ricemath physstats"), "add-in manager name");
+        const XLOPER12 *result = info(NULL);
+        check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrValue, "manager invalid action");
+    }
+    if (close_addin != NULL) { check(close_addin() == 1, "xlAutoClose"); }
+}
+int main(int argc, char **argv) {
+    test_replay_decimal();
+    check(rm_physstats_version() != NULL, "C library version");
+    if (argc < 4) { return 2; }
+    char header[4096];
+    if (snprintf(header, sizeof(header), "%s/../../capi/include/ricemath_physstats.h", argv[3]) >= (int)sizeof(header)) { return 2; }
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
+    DWORD load_error = GetLastError();
+    check(module != NULL, "load XLL");
+    if (module == NULL) {
+        (void)fprintf(stderr, "LoadLibraryW failed for %s (Windows error %lu)\n", argv[1], load_error);
+        return 1;
+    }
+    int (WINAPI *open_addin)(void) = NULL;
+    FARPROC open_address = symbol(module, "xlAutoOpen");
+    memcpy((void *)&open_addin, (const void *)&open_address, sizeof(open_addin));
+    if (open_addin != NULL) {
+        reject_registration = 1; check(open_addin() == 0, "failed registration rejects open");
+        reject_registration = 0; check(open_addin() == 1, "xlAutoOpen");
+    }
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(seen[i] == 1, "registered once"); }
+    check(free_calls == 2, "free module name on success and failure");
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { test_row(module, i); }
+    check_exports(header);
+    failures += replay(module, argv[2]);
+    check_lifecycle(module);
+    check(FreeLibrary(module) != 0, "unload XLL");
+    (void)printf("XLL: %u registrations, valid bits and invalid inputs; %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
+    return failures == 0 ? 0 : 1;
+}
