@@ -14,3 +14,4 @@ Go race tests passed. The existing gate printed command-not-found messages for i
 Go tests and benchmark-once stage completed successfully; cross builds for the configured targets are running. Replay changes remain limited to the named Perl files plus this required worker note.
 Gate C smoke (1,729 checks), wasm replay (1,049 rows), and Python tests (971) passed. Perl syntax, POD, and perlcritic passed for both new files; gate formatting and prove stages are running next.
 Gate Perl formatting and all 365 tests passed: prove reported 1 wallclock second (1.51 CPU seconds). Excel checks passed; XLL checks are running. The Perl runtime emitted a cleanup warning also seen in existing tests, without test failures.
+Full gate stopped at XLL Wine harness: wineserver cannot create its server directory under read-only /run/user/1000. All Perl checks passed. Retry with XDG_RUNTIME_DIR pointing to writable target/wine-runtime; no gate or source change.
