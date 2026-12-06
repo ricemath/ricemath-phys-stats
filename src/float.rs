@@ -378,9 +378,8 @@ mod tests {
         for sign in [0, 0x8000_0000_u32] {
             for payload in [1, 0x0040_0000, 0x0040_0001, 0x007f_ffff] {
                 let input = core::hint::black_box(f32::from_bits(sign | 0x7f80_0000 | payload));
-                let expected = (u64::from(sign) << 32)
-                    | 0x7ff8_0000_0000_0000
-                    | (u64::from(payload) << 29);
+                let expected =
+                    (u64::from(sign) << 32) | 0x7ff8_0000_0000_0000 | (u64::from(payload) << 29);
                 assert_eq!(Float::to_f64(input).to_bits(), expected);
             }
         }
