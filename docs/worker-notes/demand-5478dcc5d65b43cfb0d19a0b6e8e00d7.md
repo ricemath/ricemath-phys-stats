@@ -3,3 +3,4 @@ Read the plan and binding API, then add a checked example and documentation test
 Run the new tests before completing the implementation, verify distribution isolation, and run the project gate.
 Keep fixture data and protected implementation files unchanged; leave commits to the launcher.
 New documentation test fails on the absent guide; distribution test now checks the new manifest entries before packaging. Added a five-call example and deliberate typed error; next build its checked guide and run lint.
+Confirmed the distribution test fails on all three missing manifest entries before adding them. Wrote the guide and complete 60-export table; the initial example run needs the native library, now building offline.
