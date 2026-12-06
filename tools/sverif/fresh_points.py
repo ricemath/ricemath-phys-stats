@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF-2 (a fixture generator like tools/oracle/).
 
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
@@ -8,10 +7,11 @@ rounding to f64 and to f32), and writes tests/sverif/generated/fresh_points.tsv:
 point with the oracle value (17 significant digits) and the upstream value or `-`.
 A missing package is reported as `SKIPPED: <what>` and no file is written.
 """
+
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import pathlib
 import sys
 
@@ -19,10 +19,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 try:
-    import mpmath
-    import numpy as np
-    import gen_fixtures as gf
     import formulas as fm
+    import gen_fixtures as gf
+    import mpmath
+    import scipy
 except ImportError as exc:  # no network may be available: report and stop
     print(f"SKIPPED: oracle packages missing ({exc}); no fresh points written")
     sys.exit(0)
@@ -59,7 +59,7 @@ FRESH = {
 
 
 def fixture_inputs() -> set:
-    """Inputs of tests/fixtures/ as (function, rounded text of the args) for both types."""
+    """Return the inputs of tests/fixtures/ as (function, text of the args)."""
     seen = set()
     for name in ("cases.tsv", "cases_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
@@ -70,6 +70,7 @@ def fixture_inputs() -> set:
 
 
 def main() -> None:
+    """Write the file of fresh points."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
@@ -78,15 +79,15 @@ def main() -> None:
         sys.path.insert(0, opt.upstream_src)
     mpmath.mp.dps = 60
     seen = fixture_inputs()
-    up = "none"
-    try:
-        import scipy
-        up = scipy.__version__
-    except ImportError:
-        pass
-    lines = [f"# generator: tools/sverif/fresh_points.py {datetime.date.today()} "
-             f"mpmath {mpmath.__version__} upstream {up}",
-             "function\targs\toracle\tupstream"]
+    up = scipy.__version__
+    stamp = dt.datetime.now(tz=dt.UTC).date()
+    lines = [
+        (
+            f"# generator: tools/sverif/fresh_points.py {stamp} "
+            f"mpmath {mpmath.__version__} upstream {up}"
+        ),
+        "function\targs\toracle\tupstream",
+    ]
     for fn, (pattern, cases) in FRESH.items():
         for case in cases:
             keys = []
@@ -98,7 +99,11 @@ def main() -> None:
             a, _, txt = gf.typed_args(pattern, case, "f64")
             try:
                 o = gf.call(fm.MP, fn, a)
-            except Exception as exc:  # an error case: record the type name
+            except (
+                fm.InvalidInputError,
+                ArithmeticError,
+                ValueError,
+            ) as exc:  # an error case: record the type name
                 lines.append(f"{fn}\t{txt}\t{type(exc).__name__}\t-")
                 continue
             val = ",".join(mpmath.nstr(v, 17) for v in o)
