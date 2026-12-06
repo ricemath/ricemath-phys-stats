@@ -1,0 +1,27 @@
+# Proposed spec (draft, not checked by tools/check_specs.py); form of the spec/ files.
+name: fc_gauss_boundary
+module: fc_gauss
+status: proposed
+row: FC-GAUSS-BOUNDARY
+functions: [fc_interval_gauss]
+signatures: |
+  pub fn fc_interval_gauss<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2], Error>
+summary: "the Feldman-Cousins interval of a Gaussian mean known to be >= 0, from a measurement x"
+fixture: "not yet made; the generator row adds it to cases.tsv through tools/oracle"
+formula: "acceptance region by the likelihood-ratio ordering of the paper; the interval ends are roots, to be written from the paper once read"
+range_note: "x finite; sigma finite > 0; cl in (0, 1)"
+citations:
+  - source: "Feldman, G. J. and Cousins, R. D. (1998), Unified approach to the classical statistical analysis of small signals; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, scipy.optimize.brentq) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the ordering and the roots; bound k * eps * scale; the error rows"
+    test: tests/fc_gauss.rs
+  - route: P
+    what: "the interval is never empty; the lower end is 0 for small x; for large x it matches the central interval x -/+ z sigma"
+    test: tests/fc_gauss.rs
+types: [f32, f64]
