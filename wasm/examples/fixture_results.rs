@@ -15,7 +15,12 @@ fn bits(values: &[f64]) -> String {
         .join(",")
 }
 
-fn replay<T: Float>(text: &str, kind: &str, out: &mut impl Write) -> Result<usize, String> {
+fn replay<T: Float>(
+    text: &str,
+    kind: &str,
+    details: bool,
+    out: &mut impl Write,
+) -> Result<usize, String> {
     let mut count = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let columns: Vec<_> = line.split('\t').collect();
@@ -50,6 +55,28 @@ fn replay<T: Float>(text: &str, kind: &str, out: &mut impl Write) -> Result<usiz
                         "{kind} {function} {label}: expected {error}, got {fault:?}"
                     ));
                 }
+                if details {
+                    let reason_bytes = detail.reason.map(|c| u8::from_ne_bytes(c.to_ne_bytes()));
+                    let reason = CStr::from_bytes_until_nul(&reason_bytes)
+                        .map_err(|e| e.to_string())?
+                        .to_str()
+                        .map_err(|e| e.to_string())?;
+                    writeln!(
+                        out,
+                        "D\t{kind}\t{id}\t{label}:{index}\t{}\t{}\t{reason}\t{}\t{:016x}\t{:016x}\t{:016x}\t{:016x}\t{:016x}",
+                        detail.code,
+                        if field.is_empty() { "-" } else { field },
+                        detail.set,
+                        detail.expected,
+                        detail.found,
+                        detail.index,
+                        detail.expected_value.to_bits(),
+                        detail.found_value.to_bits()
+                    )
+                    .map_err(|e| e.to_string())?;
+                    count += 1;
+                    continue;
+                }
                 (
                     detail.code,
                     if field.is_empty() { "-" } else { field }.into(),
@@ -61,6 +88,9 @@ fn replay<T: Float>(text: &str, kind: &str, out: &mut impl Write) -> Result<usiz
                 ));
             }
         };
+        if details {
+            continue;
+        }
         writeln!(
             out,
             "R\t{kind}\t{id}\t{label}:{index}\t{}\t{}\t{status}\t{field}",
@@ -74,15 +104,21 @@ fn replay<T: Float>(text: &str, kind: &str, out: &mut impl Write) -> Result<usiz
 }
 
 fn run() -> Result<(), String> {
+    // The default eight-column stream remains shared by existing binding replays.
+    let details = std::env::args()
+        .nth(1)
+        .is_some_and(|arg| arg == "--details");
     let mut out = io::BufWriter::new(io::stdout().lock());
     let f64_rows = replay::<f64>(
         include_str!("../../tests/fixtures/cases.tsv"),
         "f64",
+        details,
         &mut out,
     )?;
     let f32_rows = replay::<f32>(
         include_str!("../../tests/fixtures/cases_f32.tsv"),
         "f32",
+        details,
         &mut out,
     )?;
     writeln!(out, "END {}", f64_rows + f32_rows).map_err(|e| e.to_string())?;

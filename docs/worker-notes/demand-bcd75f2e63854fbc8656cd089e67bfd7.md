@@ -4,3 +4,4 @@ Use the authorized generator, generated wrappers, gateway and fixture producer c
 Run focused Octave tests and the project gate; record replay count and timing here.
 Read the core Display and C detail contract; wrote error tests first and am checking their expected failure.
 Generated two-output wrappers, added C detail conversion and core Display messages; replay now checks every native row and missing-environment failure.
+Focused tests pass all 1049 rows. Added an optional native error-detail stream to verify reason, mask and every populated numeric field without changing existing replay consumers.
