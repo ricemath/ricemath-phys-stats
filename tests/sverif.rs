@@ -147,6 +147,7 @@ fn d3_range_ends() {
 
 /// D3.7: the largest float is never a panic or a NaN.
 #[test]
+fn d3_7_max_floats() {
     for v in [
         normal_sf(f64::MAX),
         asimov_discovery_z(f64::MAX, 1.0),
