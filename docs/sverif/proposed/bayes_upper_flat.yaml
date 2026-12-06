@@ -1,0 +1,27 @@
+# Proposed spec (draft, not checked by tools/check_specs.py); form of the spec/ files.
+name: bayes_upper_flat
+module: bayes_upper
+status: proposed
+row: BAYES-UPPER-FLAT
+functions: [bayes_upper_limit_flat]
+signatures: |
+  pub fn bayes_upper_limit_flat<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error>
+summary: "the Bayesian upper limit on a Poisson signal mean with known background b and a flat prior"
+fixture: "not yet made; the generator row adds it to cases.tsv through tools/oracle"
+formula: "s_up solves sum_{k<=n} P(k; s_up + b) / sum_{k<=n} P(k; b) = 1 - cl"
+range_note: "n <= MAX_COUNT; b finite >= 0; cl in (0, 1)"
+citations:
+  - source: "A textbook of Bayesian limits for a Poisson count with background; the source is chosen and read by the owner row"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, scipy.optimize.brentq) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated sums and their root; bound k * eps * scale; the error rows"
+    test: tests/bayes_upper.rs
+  - route: P
+    what: "for b = 0 it equals upper_limit(n, cl); it grows with cl; it is not below the classical limit at the same n"
+    test: tests/bayes_upper.rs
+types: [f32, f64]

@@ -1,0 +1,28 @@
+# Proposed spec (draft, not checked by tools/check_specs.py); form of the spec/ files.
+name: normal_two_sided
+module: normal_two_sided
+status: proposed
+row: TWO-SIDED-Z
+functions: [z_from_p_two_sided, p_two_sided_from_z]
+signatures: |
+  pub fn z_from_p_two_sided<T: Float>(p: T) -> Result<T, Error>
+  pub fn p_two_sided_from_z<T: Float>(z: T) -> Result<T, Error>
+summary: "the two-sided Gaussian p-value of a significance and its inverse"
+fixture: "not yet made; the generator row adds it to cases.tsv through tools/oracle"
+formula: "p = 2 Q(|z|); z = z_from_p(p / 2)"
+range_note: "p finite in (0, 1]; z finite"
+citations:
+  - source: "The normal law, as the textbooks of statistics give it; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats, numpy) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations; bound k * eps * scale; the error rows"
+    test: tests/normal_two_sided.rs
+  - route: P
+    what: "the round trip returns z; p is 1 at z = 0; p is twice normal_sf"
+    test: tests/normal_two_sided.rs
+types: [f32, f64]

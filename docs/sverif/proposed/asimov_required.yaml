@@ -1,0 +1,27 @@
+# Proposed spec (draft, not checked by tools/check_specs.py); form of the spec/ files.
+name: asimov_required
+module: asimov_required
+status: proposed
+row: ASIMOV-REQUIRED-SIGNAL
+functions: [asimov_required_signal]
+signatures: |
+  pub fn asimov_required_signal<T: Float>(b: T, z: T) -> Result<T, Error>
+summary: "the signal s for which the Asimov discovery significance over background b equals z"
+fixture: "not yet made; the generator row adds it to cases.tsv through tools/oracle"
+formula: "root of asimov_discovery_z(s, b) = z over s > 0 (monotone increasing in s)"
+range_note: "b finite > 0; z finite >= 0"
+citations:
+  - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.optimize.brentq) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits root of the stated equation; bound k * eps * scale; the error rows"
+    test: tests/asimov_required.rs
+  - route: P
+    what: "asimov_discovery_z(result, b) returns z; the result is 0 for z = 0; it grows with z"
+    test: tests/asimov_required.rs
+types: [f32, f64]

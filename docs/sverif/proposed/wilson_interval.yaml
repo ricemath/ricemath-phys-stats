@@ -1,0 +1,30 @@
+# Proposed spec (draft, not checked by tools/check_specs.py); form of the spec/ files.
+name: wilson_interval
+module: wilson_interval
+status: proposed
+row: WILSON-INTERVAL
+functions: [wilson_interval]
+signatures: |
+  pub fn wilson_interval<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+summary: "the Wilson score interval of a binomial fraction k / n"
+fixture: "not yet made; the generator row adds it to cases.tsv through tools/oracle"
+formula: "centre (p + z^2 / 2n) / (1 + z^2 / n); half width z sqrt(p (1 - p) / n + z^2 / 4n^2) / (1 + z^2 / n); z = z_from_p((1 - cl) / 2)"
+range_note: "k <= n; n >= 1; cl in (0, 1)"
+citations:
+  - source: "Wilson, E. B. (1927), Probable inference, the law of succession, and statistical inference; not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route O and S values (mpmath) and route X values (scipy.stats) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the stated operations; bound k * eps * scale; the error rows"
+    test: tests/wilson_interval.rs
+  - route: X
+    what: "scipy.stats.binomtest proportion_ci with method wilson, float64"
+    test: tests/wilson_interval.rs
+  - route: P
+    what: "the interval is in [0, 1] and holds k / n; it narrows as n grows; it is symmetric under k to n - k"
+    test: tests/wilson_interval.rs
+types: [f32, f64]
