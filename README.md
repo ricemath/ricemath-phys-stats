@@ -169,6 +169,7 @@ loading, error handling and a Node example whose output the gate checks.
 
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB/Octave functions expose the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - Perl binding: FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
 ## Python
