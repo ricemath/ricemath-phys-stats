@@ -7,3 +7,5 @@ Generated two-output wrappers, added C detail conversion and core Display messag
 Focused tests pass all 1049 rows. Added an optional native error-detail stream to verify reason, mask and every populated numeric field without changing existing replay consumers.
 All focused tests pass including native error-detail replay; the first gate run stopped in the unrelated Go race build with disk quota exceeded. Investigating storage constraints before retrying.
 C lint found gateway complexity above its limit; extracted failure cleanup and error conversion into a small helper without exceptions. Retrying the gate with checkout-local temporary/cache directories.
+MATLAB style, lint, metric, GCC, clang-tidy and cppcheck checks now pass. The checkout-local scratch directory allowed the Go race test to pass; cross builds are still running.
+Focused Octave suite: 1049 replay rows, zero differences, 6.585 seconds. The gate references an undefined have helper; final run exports the ordinary command-availability helper so MATLAB and other available checks actually run, without editing tools/gate.sh.
