@@ -3,7 +3,6 @@
 ## Status
 
 `ricemath.physstats` is not published. Its 30 numerical functions support double and single precision through one MEX gateway linked to the C library.
-Build a local Octave binary package for the compiling Octave ABI and platform. Keep wrappers and library from the same checkout; see [the C API](c-api.md).
 
 ## Build with Octave
 
