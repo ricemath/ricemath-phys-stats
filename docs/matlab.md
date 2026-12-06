@@ -12,7 +12,7 @@ the same checkout. See [the C API](c-api.md) for domains, status codes and owner
 ## Build with Octave
 
 Use Octave 8 or later, `mkoctfile`, a C compiler, Python 3 (for the export list),
-and the Rust toolchain with the locked dependencies available offline.
+the `tar` command, and the Rust toolchain with locked dependencies available offline.
 From the checkout root, these are the Linux build commands used by the gate:
 
 ```sh
