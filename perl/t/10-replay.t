@@ -12,8 +12,11 @@ use Replay;
 {
     local $ENV{RICEMATH_PHYS_STATS_RESULTS};
     delete $ENV{RICEMATH_PHYS_STATS_RESULTS};
-    like( dies( sub { Replay::load_rows() } ), qr/RICEMATH_PHYS_STATS_RESULTS/xms,
-        'missing stream variable is a failure' );
+    like(
+        dies( sub { Replay::load_rows() } ),
+        qr/RICEMATH_PHYS_STATS_RESULTS/xms,
+        'missing stream variable is a failure'
+    );
 }
 
 my ( $rows, $end ) = Replay::load_rows();
@@ -36,7 +39,9 @@ is( $differences, 0, 'every R line agrees with the native core' );
 is( scalar @{$rows}, $end, 'R count equals END' );
 my @names = Replay::function_names();
 is( [ sort @Math::RiceMath::PhysStats::EXPORT_OK ],
-    [ sort map { ( $_, "${_}_f32" ) } @names ], 'table covers the entire public API' );
+    [ sort map { ( $_, "${_}_f32" ) } @names ],
+    'table covers the entire public API'
+);
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ], [ sort @names ], "$precision covers every function" );
 }
