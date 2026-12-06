@@ -12,7 +12,11 @@ function test_pkg(folder, archive)
     folder = tempname();
     mkdir(folder);
     remove_folder = onCleanup(@() rmdir(folder, 's'));
-    archive = build_pkg(fullfile(folder, 'build'), which('ricemath_physstats_mex'));
+    mex_file = which('ricemath_physstats_mex');
+    forbidden = fullfile(root, 'matlab', 'pkg', 'forbidden-output');
+    fail('build_pkg(forbidden, mex_file)', 'outside the checkout');
+    assert(~isfolder(forbidden));
+    archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(isfile(archive));
     % A child has no checkout binding paths and cannot change this process's registry.
     names = {'RICEMATH_PKG_TESTS', 'RICEMATH_PKG_FOLDER', 'RICEMATH_PKG_ARCHIVE'};
@@ -42,7 +46,10 @@ function install_package(folder, archive)
     assert(strncmp(which('ricemath.physstats.normal_sf'), folder, numel(folder)));
     assert(ricemath.physstats.normal_sf(0), 0.5);
     assert(isa(ricemath.physstats.normal_sf(single(0)), 'single'));
-    assert(ricemath.physstats.version(), '0.1.0');
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    cargo = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
+                   'version = "([^"]+)"', 'tokens', 'once');
+    assert(ricemath.physstats.version(), cargo{1});
     pkg('unload', 'ricemath-physstats');
 end
 
