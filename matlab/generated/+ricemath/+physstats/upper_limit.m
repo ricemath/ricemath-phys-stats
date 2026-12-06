@@ -1,4 +1,4 @@
-function result = upper_limit(n, cl)
+function [result, err] = upper_limit(n, cl)
 % Classical Poisson upper limit.
 % Usage: result = ricemath.physstats.upper_limit(n, cl)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
@@ -6,7 +6,11 @@ function result = upper_limit(n, cl)
 % cl: dimensionless (Gaussian standard deviations for z and n_sigma).
 % Outputs: C output order; named fields for multiple values.
 % A single input selects float32; count outputs remain uint32.
-% Errors: ricemath:physstats:<C kind name>, with C detail text.
+% Errors: one output throws; [result, err] returns C error details.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_physstats_call('upper_limit', n, cl);
+    if nargout > 1
+        [result, err] = ricemath_physstats_call('upper_limit', n, cl);
+    else
+        result = ricemath_physstats_call('upper_limit', n, cl);
+    end
 end
