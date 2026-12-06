@@ -2,10 +2,8 @@
 
 Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
 
-Imports the oracle modules (read only), draws inputs that are not in tests/fixtures/ (checked after
-rounding to f64 and to f32), and writes tests/sverif/generated/fresh_points.tsv: one row per
-point with the oracle value (17 significant digits) and the upstream value or `-`.
-A missing package is reported as `SKIPPED: <what>` and no file is written.
+Draws inputs that are not in tests/fixtures/ (checked after rounding to f64 and f32) and writes
+tests/sverif/generated/fresh_points.tsv. A missing package prints `SKIPPED: <what>`.
 """
 
 from __future__ import annotations
@@ -19,10 +17,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 try:
-    import formulas as fm
-    import gen_fixtures as gf
-    import mpmath
-    import scipy
+    import formulas as fm  # pyright: ignore[reportMissingImports]
+    import gen_fixtures as gf  # pyright: ignore[reportMissingImports]
+    import mpmath  # pyright: ignore[reportMissingImports]
+    import scipy  # pyright: ignore[reportMissingImports]
 except ImportError as exc:  # no network may be available: report and stop
     print(f"SKIPPED: oracle packages missing ({exc}); no fresh points written")
     sys.exit(0)
@@ -77,17 +75,12 @@ def main() -> None:
     opt = ap.parse_args()
     if opt.upstream_src:
         sys.path.insert(0, opt.upstream_src)
-    mpmath.mp.dps = 60
+    setattr(mpmath.mp, "dps", 60)
     seen = fixture_inputs()
     up = scipy.__version__
     stamp = dt.datetime.now(tz=dt.UTC).date()
-    lines = [
-        (
-            f"# generator: tools/sverif/fresh_points.py {stamp} "
-            f"mpmath {mpmath.__version__} upstream {up}"
-        ),
-        "function\targs\toracle\tupstream",
-    ]
+    head = f"# generator: tools/sverif/fresh_points.py {stamp} mpmath {mpmath.__version__} upstream {up}"
+    lines = [head, "function\targs\toracle\tupstream"]
     for fn, (pattern, cases) in FRESH.items():
         for case in cases:
             keys = []
@@ -99,11 +92,7 @@ def main() -> None:
             a, _, txt = gf.typed_args(pattern, case, "f64")
             try:
                 o = gf.call(fm.MP, fn, a)
-            except (
-                fm.InvalidInputError,
-                ArithmeticError,
-                ValueError,
-            ) as exc:  # an error case: record the type name
+            except (fm.InvalidInputError, ArithmeticError, ValueError) as exc:  # error case
                 lines.append(f"{fn}\t{txt}\t{type(exc).__name__}\t-")
                 continue
             val = ",".join(mpmath.nstr(v, 17) for v in o)
