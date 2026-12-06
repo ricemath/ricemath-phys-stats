@@ -23,17 +23,29 @@ fn javascript_without_inputs_reports_why_it_is_skipped() {
 }
 
 #[test]
-fn javascript_with_missing_node_reports_the_tool_and_continues() {
-    // Given inputs but no node, when the gate step runs, then it reports why and continues.
-    let output = javascript_step(
-        "find() { if [ \"$1\" != wasm/js ]; then echo tools/probe.js; fi; }\n\
-         have() { echo \"SKIPPED: $1 is not installed\"; return 1; }",
+fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
+    // Given no node, when the gate checks tools, then it fails before running any step.
+    let gate = include_str!("../tools/gate.sh");
+    let (_, rest) = gate.split_once("fail() ").unwrap();
+    let (preflight, _) = rest
+        .split_once("require_target thumbv7em-none-eabihf\n")
+        .unwrap();
+    let script = format!(
+        "set -euo pipefail\n\
+         command() {{ if [[ \"$2\" == node ]]; then return 1; fi; return 0; }}\n\
+         fail() {preflight}\necho STEP_COMPLETE\n"
     );
+    let output = Command::new("bash").args(["-c", &script]).output().unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
-        output.contains("SKIPPED: node is not installed"),
-        "{output}"
+        stderr.contains("gate: ERROR: required tool node is not installed"),
+        "{stderr}"
     );
-    assert!(output.contains("STEP_COMPLETE"));
+    assert!(!stdout.contains("STEP_COMPLETE"), "{stdout}");
+    assert!(!stdout.contains("SKIPPED"), "{stdout}");
+    assert!(!stderr.contains("SKIPPED"), "{stderr}");
 }
 
 #[test]

@@ -1,0 +1,93 @@
+#include <stddef.h>
+#include "xll_abi.h"
+#include "ricemath_physstats.h"
+#include <string.h>
+#include <stdint.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+
+static XllCallback callback;
+static _Thread_local XLOPER12 output;
+static _Thread_local XLOPER12 cells[5];
+/* One value is a number; more values are a one-row array without xlbitDLLFree. */
+static XLOPER12 *finish(int32_t code, const double *values, int32_t count) {
+    if (code != RM_PHYSSTATS_OK) {
+        int32_t kind = rm_physstats_error_kind(code);
+        output = (XLOPER12){.xltype = xltypeErr};
+        output.val.err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
+    } else if (count == 1) {
+        output = (XLOPER12){.xltype = xltypeNum, .val.num = values[0]};
+    } else {
+        for (int32_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = values[i]}; }
+        output = (XLOPER12){.xltype = xltypeMulti, .val.array = {.lparray = cells, .rows = 1, .columns = count}};
+    }
+    return &output;
+}
+#define PARAMS(n) CAT(PARAMS_, n)
+#define PARAMS_1 double a
+#define PARAMS_2 double a, double b
+#define PARAMS_3 double a, double b, double c
+#define PARAMS_4 double a, double b, double c, double d
+#define PARAMS_5 double a, double b, double c, double d, double e
+#define INITS(n) CAT(INITS_, n)
+#define INITS_1 a
+#define INITS_2 a, b
+#define INITS_3 a, b, c
+#define INITS_4 a, b, c, d
+#define INITS_5 a, b, c, d, e
+#define DEFINE(fn, n, out) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(PARAMS(n)); \
+    XLOPER12 *xll_##fn(PARAMS(n)) { \
+        const double in[] = {INITS(n)}; double res[5] = {0}; \
+        int32_t code = ref_##fn(in, res); return finish(code, res, CAT(OUTN_, out)); }
+#define UDF(fn, id, args, out, help) UDF_REF(fn, args, out) DEFINE(fn, CAT(N_, args), out)
+#include "udf_list.h"
+#undef UDF
+static const char *const registration[][9] = {
+#define UDF(fn, id, args, out, help) \
+    {"xll_" #fn, CAT(TYPE_, CAT(N_, args)), "PHYSSTATS." #id, CAT(ARGS_, CAT(N_, args)), NULL, "ricemath physstats", "", "", help},
+#include "udf_list.h"
+#undef UDF
+};
+static int register_row(XLOPER12 *module, const char *const *row) {
+    XCHAR strings[9][256] = {{0}};
+    XLOPER12 values[9] = {0};
+    XLOPER12 *args[10] = {module};
+    for (size_t i = 0; i < 9; ++i) {
+        args[i + 1] = &values[i];
+        if (row[i] == NULL) { values[i].xltype = xltypeNum; values[i].val.num = 1; continue; }
+        size_t length = strlen(row[i]);
+        if (length > 255) { return 0; }
+        strings[i][0] = (XCHAR)length;
+        for (size_t j = 0; j < length; ++j) { strings[i][j + 1] = (XCHAR)(unsigned char)row[i][j]; }
+        values[i].xltype = xltypeStr; values[i].val.str = strings[i];
+    }
+    XLOPER12 result = {0};
+    return callback(xlfRegister, 10, args, &result) == xlretSuccess && result.xltype == xltypeNum;
+}
+__declspec(dllexport) int WINAPI xlAutoOpen(void);
+int WINAPI xlAutoOpen(void) {
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
+    if (callback == NULL) { return 0; }
+    XLOPER12 module = {0};
+    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    int ok = 1;
+    for (size_t i = 0; i < sizeof(registration) / sizeof(registration[0]); ++i) {
+        if (register_row(&module, registration[i]) == 0) { ok = 0; break; }
+    }
+    XLOPER12 *args[] = {&module};
+    if (callback(xlFree, 1, args, NULL) != xlretSuccess) { ok = 0; }
+    return ok;
+}
+__declspec(dllexport) int WINAPI xlAutoClose(void);
+int WINAPI xlAutoClose(void) { return 1; }
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
+    static XCHAR name[] = {18, 'r', 'i', 'c', 'e', 'm', 'a', 't', 'h', ' ', 'p', 'h', 'y', 's', 's', 't', 'a', 't', 's'};
+    if (action != NULL && ((action->xltype == xltypeInt && action->val.w == 1) ||
+        (action->xltype == xltypeNum && action->val.num == 1))) {
+        output = (XLOPER12){.xltype = xltypeStr, .val.str = name}; return &output;
+    }
+    output = (XLOPER12){.xltype = xltypeErr, .val.err = xlerrValue}; return &output;
+}
