@@ -168,11 +168,8 @@ in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for build
 loading, error handling and a Node example whose output the gate checks.
 
 - [Excel add-in](docs/excel.md)
-<<<<<<< HEAD
 - [Excel XLL](docs/excel-xll.md)
-=======
 - Perl binding: FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
->>>>>>> 5f5908780cd8f6c536563693e95f9b9753a96f86
 
 ## Python
 
