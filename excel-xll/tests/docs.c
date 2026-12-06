@@ -40,7 +40,8 @@ static unsigned compare_example(FILE *file, char expected[DOC_EXAMPLES][DOC_LINE
             state = strcmp(line, docs_marker) == 0;
             continue;
         }
-        const char *wanted = state == 1 ? "```text" : matched < DOC_EXAMPLES ? expected[matched] : "```";
+        const char *wanted = matched < DOC_EXAMPLES ? expected[matched] : "```";
+        if (state == 1) { wanted = "```text"; }
         if (strcmp(line, wanted) != 0) {
             if (diagnostic != NULL) {
                 (void)fprintf(diagnostic, "docs/excel-xll.md:%u: expected [%s], found [%s]\n", number, wanted, line);
