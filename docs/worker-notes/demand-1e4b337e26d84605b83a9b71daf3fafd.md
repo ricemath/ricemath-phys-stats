@@ -6,3 +6,4 @@ The initial replay test failed because Replay.pm did not exist; added the indepe
 Focused validation is running against freshly generated Rust results and the release C library. Corrected three Perl lint findings without exceptions; next run the full gate.
 Fixed the END parser's literal space under extended-regex mode. All 1,049 rows now replay exactly; full Perl prove passed (365 tests, 1.73 seconds), and the unset-variable invocation failed with the required variable name. Starting tools/gate.sh.
 Verbose replay confirms 532 f64 plus 517 f32 rows and zero differences, with all 60 public entry points covered. Full gate has passed fixture integrity, specs, formatting, Rust clippy, and lint-standard checks; C checks are running.
+- 2026-12-06T15:55:26Z launcher: no commit for 61 s; 277 s elapsed. Files changed so far: docs/worker-notes/demand-1e4b337e26d84605b83a9b71daf3fafd.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
