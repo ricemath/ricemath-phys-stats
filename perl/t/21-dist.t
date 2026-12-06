@@ -16,11 +16,14 @@ use FindBin qw($Bin);
 use Math::RiceMath::PhysStats ();
 
 my ($make) = grep { -f $_ && -x _ } map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
-plan skip_all => 'make is not installed' if !$make;
+plan( skip_all => 'make is not installed' ) if !$make;
 
 # Given the dist, when packaged in a temporary copy, then the checkout stays untouched.
 my $source = File::Spec->rel2abs("$Bin/..");
 my $manifest = maniread("$source/MANIFEST");
+for my $file (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+    ok( exists $manifest->{$file}, "MANIFEST includes $file" );
+}
 my $temp = tempdir( CLEANUP => 1, TMPDIR => 1 );
 for my $file ( sort keys %{$manifest} ) {
     my $dest = File::Spec->catfile( $temp, $file );
