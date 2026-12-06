@@ -39,7 +39,10 @@ function check_archive(root, folder, archive)
     % Copyright (c) 2026 Kevin J. Rice
     destination = fullfile(folder, 'unpacked');
     mkdir(destination);
-    untar(archive, destination);
+    quote = char(39);
+    escape = @(value) [quote, strrep(value, quote, char([39, 34, 39, 34, 39])), quote];
+    [status, message] = system(['tar -xzf ', escape(archive), ' -C ', escape(destination)]);
+    assert(status, 0, message);
     packages = dir(fullfile(destination, 'ricemath-physstats-*'));
     assert(numel(packages), 1);
     package = fullfile(destination, packages(1).name);
