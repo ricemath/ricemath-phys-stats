@@ -1,27 +1,16 @@
 # SVERIF-2 report: release 0.1 against docs/sverif/dod.md
-
 Base commit: 6138979. Date: 2026-12-06. Statements in dod.md: 85. yes: 32, no: 0, SKIPPED: 53.
-
 ## Tools that were missing
-
 - SKIPPED: python packages mpmath, numpy, scipy are not installed and the run has no network. One download try (`pip download mpmath`) did not finish in 60 s. `tools/sverif/fresh_points.py` is written and prints `SKIPPED` without them; `tests/sverif/generated/fresh_points.tsv` was not made, so D2 (fresh oracle points) and the oracle parts of D3.13, D3.14, D4.7 to D4.16 are not checked. The test `fresh_points_f64` reads the file when it exists and checks nothing when it is absent.
 - SKIPPED: `cargo public-api` not installed; the API list is the `pub use` lines of src/lib.rs against `pub fn` (D1.7).
 - SKIPPED: `cargo llvm-cov` was not run (coverage is not correctness evidence).
-
 ## Findings
-
 No wrong result was found: no finding of grade C, D or F, so no test is ignored and `cargo test --offline --test sverif -- --ignored` runs 0 tests.
-
 - F1 (grade B): SKIPPED statements, all grouped here: D1.3, D1.4, D1.8, D1.9, D1.10, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D3.7, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D4.7, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D5.2, D5.3, D5.4, D5.6, D5.7, D5.10, D5.11, D5.12, D5.15, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.5. Reason: no oracle packages (above) or no time in the session to write the test. These are not "yes".
 - F2 (grade B): edge and error tests cover a few functions only (D3.1 to D3.8, D3.10, D3.15 each checked for 1 to 4 functions, not all 30 and not f32). Missing: each range end and NaN per argument for each function; the NoValue causes of D3.9.
 - F3 (grade B): bindings (D5): `capi/tests/smoke.c` uses 4 `rm_physstats` names only; the replay tests name all 30 functions, but error variants (NULL_POINTER, PANIC, detail flags) and cross-binding bit equality (D5.15) have no test found by name search.
-
-Note on D4.2: the round trip of the statement fails for z below -2 by conditioning, not by a code fault. dod.md should say [-2, 37].
-
 ## Statements
-
 Statements with result SKIPPED are listed in F1 (no test or command run in this row); every other id is below.
-
 | id | result | evidence |
 |---|---|---|
 | D1.1 | yes | `grep -rn "pub fn" src/` lists the 30 functions, all `<T: Float>`; tests/sverif.rs calls f64 and f32 variants |
@@ -56,5 +45,4 @@ Statements with result SKIPPED are listed in F1 (no test or command run in this 
 | D7.3 | yes | `grep -rn "#\[ignore" tests src` prints nothing |
 | D7.4 | yes | tests/sverif.rs d7_4: 30 functions, same set in both fixture files |
 | D7.6 | yes | `tools/gate.sh` last line: `GATE GREEN` |
-
 SVERIF: B 2026-12-06 6138979

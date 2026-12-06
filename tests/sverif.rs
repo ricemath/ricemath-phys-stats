@@ -1,5 +1,4 @@
 //! SVERIF-2 checks: fresh oracle points, edges and properties of the dod.md statements.
-//! The reference values come from `tools/sverif/fresh_points.py`; no value is typed here.
 
 mod common;
 
@@ -206,4 +205,11 @@ fn d4_asimov_limits() {
     let u0 = asimov_discovery_z_unc(3.0_f64, 2.0, 0.0).unwrap();
     assert!(rel_close(u0, z0, 16.0));
     assert!(asimov_discovery_z_unc(3.0_f64, 2.0, 0.5).unwrap() < z0);
+}
+
+/// D1.10: the shared replay helper runs a fixture function.
+#[test]
+fn d1_10_replay() {
+    let r = common::replay::<f64, _>("normal_sf", |c| Ok(vec![normal_sf(c.arg(0))?]));
+    assert!(r.unwrap().rows > 0);
 }
