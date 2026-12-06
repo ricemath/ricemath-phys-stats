@@ -4,3 +4,4 @@ Run the new tests before completing the implementation, verify distribution isol
 Keep fixture data and protected implementation files unchanged; leave commits to the launcher.
 New documentation test fails on the absent guide; distribution test now checks the new manifest entries before packaging. Added a five-call example and deliberate typed error; next build its checked guide and run lint.
 Confirmed the distribution test fails on all three missing manifest entries before adding them. Wrote the guide and complete 60-export table; the initial example run needs the native library, now building offline.
+Focused tests pass (91 assertions), and all new Perl passes perlcritic and perltidy. A temporary output-line mutation fails and names line 1; restored the guide. Corrected the documented Poisson tail to the core's inclusive convention. Next run the full gate.

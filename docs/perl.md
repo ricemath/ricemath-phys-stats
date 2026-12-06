@@ -126,7 +126,7 @@ number. Arrays remain references even in list context.
 | `central_interval` | `n cl` | `[lower_mean, upper_mean]` |
 | `central_interval_f32` | `n cl` | `[lower_mean, upper_mean]` |
 
-`poisson_cdf(n, mu)` includes `n`; `poisson_sf(n, mu)` means `P(N > n)`.
+`poisson_cdf(n, mu)` includes `n`; `poisson_sf(n, mu)` means `P(N >= n)`.
 `discovery_p_value(n, b)` uses `P(N >= n)`. The two asymptotic p-value
 functions return hash references, whereas the counting p-value returns an
 array reference. Expected CLs bands are ordered from -2 to +2 standard deviations.
