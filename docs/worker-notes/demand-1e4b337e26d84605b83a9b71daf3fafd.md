@@ -2,3 +2,4 @@ Implement the Perl fixture replay in the two named test files and update MANIFES
 Read the repository plan, provenance rules, public Perl API, and existing replay format first.
 Prove exact status, value bits, detail fields, count, and function coverage using generated core results.
 Run focused Perl tests and tools/gate.sh; record replay counts and prove timing here for the launcher.
+The initial replay test failed because Replay.pm did not exist; added the independent dispatch and strict native-stream parser. MANIFEST needs two entries to ship both named new files.
