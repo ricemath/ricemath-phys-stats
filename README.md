@@ -168,6 +168,7 @@ in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for build
 loading, error handling and a Node example whose output the gate checks.
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 ## Python
 
