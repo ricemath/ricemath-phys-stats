@@ -242,8 +242,8 @@ fn d4_asimov_limits() {
 /// D4.11 and D4.12: CLs and the expected limits.
 #[test]
 fn d4_cls() {
-    let [clsb, clb, cls] = cls_values(3, 2.0_f64, 1.5).unwrap();
-    assert!(cls >= clsb && cls <= 1.0 && clb > 0.0 && clb <= 1.0);
+    let [cls_sb, cls_b, cls] = cls_values(3, 2.0_f64, 1.5).unwrap();
+    assert!(cls >= cls_sb && cls <= 1.0 && cls_b > 0.0 && cls_b <= 1.0);
     let l = cls_expected_limits(3.0_f64, 0.95).unwrap();
     assert!(l.windows(2).all(|w| w[0] <= w[1]));
 }
@@ -265,4 +265,16 @@ fn d4_onoff_lee() {
 fn d4_18_determinism() {
     let a = poisson_cdf(123, 117.25_f64).unwrap().to_bits();
     assert_eq!(a, poisson_cdf(123, 117.25_f64).unwrap().to_bits());
+}
+
+/// D1.10: the shared replay helper runs a fixture function in both types.
+#[test]
+fn d1_10_replay_both_types() {
+    let r = common::replay::<f64, _>("normal_sf", |c| Ok(vec![normal_sf(c.arg(0))?])).unwrap();
+    assert!(r.rows > 0 && r.worst >= 0.0 && r.error_rows <= r.rows && r.x_rows <= r.rows);
+    assert!(common::replay::<f32, _>("normal_sf", |c| Ok(vec![normal_sf(c.arg(0))?])).is_ok());
+    let wrong =
+        common::replay::<f64, _>("normal_sf", |c| Ok(vec![normal_sf(c.arg::<f64>(0))? * 2.0]));
+    assert!(wrong.is_err());
+    assert_eq!(common::counts::<f64>(&[3]), vec![3.0]);
 }
