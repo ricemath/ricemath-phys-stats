@@ -10,3 +10,4 @@ Verbose replay confirms 532 f64 plus 517 f32 rows and zero differences, with all
 Gate completed C, JavaScript, Python, and shell lint checks and is building/running Rust tests. No further source edits are needed; awaiting the remaining gate checks.
 Rust unit, integration, C ABI, wasm-native, and documentation tests passed in the gate, as did the validation-report comparison. Gate is continuing through no_std and cross-target checks before the binding suites.
 Gate no_std host tests, documentation build, and microcontroller build passed. The Go and language-binding stages are next; implementation remains unchanged after the passing focused replay.
+Go race tests passed. The existing gate printed command-not-found messages for its optional Go have checks but continued; no out-of-scope gate edit was made. Waiting for the remaining binding stages.
