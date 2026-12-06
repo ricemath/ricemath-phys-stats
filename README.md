@@ -168,14 +168,13 @@ in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for build
 loading, error handling and a Node example whose output the gate checks.
 
 - [Excel add-in](docs/excel.md)
+- MATLAB/Octave functions expose the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## Python
 
 The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
 the C library in f64 and f32. No wheel is published. See [docs/python.md](docs/python.md)
 for setup, the API, thread behavior and a checked example.
-
-- MATLAB/Octave functions expose the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 

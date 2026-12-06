@@ -9,7 +9,7 @@ function test_pkg(folder, archive)
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
     addpath(fullfile(root, 'matlab', 'pkg'));
-    folder = tempname();
+    folder = [tempname(), ' package test'];
     mkdir(folder);
     remove_folder = onCleanup(@() rmdir(folder, 's'));
     mex_file = which('ricemath_physstats_mex');
@@ -18,6 +18,7 @@ function test_pkg(folder, archive)
     assert(~isfolder(forbidden));
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(isfile(archive));
+    check_archive(root, folder, archive);
     % A child has no checkout binding paths and cannot change this process's registry.
     names = {'RICEMATH_PKG_TESTS', 'RICEMATH_PKG_FOLDER', 'RICEMATH_PKG_ARCHIVE'};
     saved = cellfun(@getenv, names, 'UniformOutput', false);
@@ -31,6 +32,29 @@ function test_pkg(folder, archive)
                'getenv(''RICEMATH_PKG_ARCHIVE''));"'];
     [status, output] = system(command);
     assert(status, 0, output);
+end
+
+function check_archive(root, folder, archive)
+    % The archive carries its sources, every wrapper, index, metadata and licences.
+    % Copyright (c) 2026 Kevin J. Rice
+    destination = fullfile(folder, 'unpacked');
+    mkdir(destination);
+    untar(archive, destination);
+    packages = dir(fullfile(destination, 'ricemath-physstats-*'));
+    assert(numel(packages), 1);
+    package = fullfile(destination, packages(1).name);
+    for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
+    end
+    assert(fileread(fullfile(package, 'COPYING')), fileread(fullfile(root, 'LICENSE-MIT')));
+    assert(isfile(fullfile(package, 'src', 'mex_core.c')));
+    assert(isfile(fullfile(package, 'inst', ['ricemath_physstats_mex.', mexext()])));
+    assert(isfile(fullfile(package, 'inst', 'ricemath_physstats_call.m')));
+    index = fileread(fullfile(package, 'INDEX'));
+    for name = [ricemath_physstats_mex('functions')(:)', {'version'}]
+        assert(~isempty(strfind(index, [' ricemath.physstats.', name{1}, sprintf('\n')])));
+        assert(isfile(fullfile(package, 'inst', '+ricemath', '+physstats', [name{1}, '.m'])));
+    end
 end
 
 function install_package(folder, archive)
