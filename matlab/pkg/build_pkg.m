@@ -6,14 +6,11 @@ function archive = build_pkg(out_dir, mex_file)
     if ~isfile(mex_file)
         error('ricemath:physstats:package', 'MEX file does not exist');
     end
+    check_output(root, out_dir);
     if ~isfolder(out_dir)
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    tree = canonicalize_file_name(root);
-    if strcmp(out_dir, tree) || strncmp(out_dir, [tree, filesep], numel(tree) + 1)
-        error('ricemath:physstats:package', 'Output directory must be outside the checkout');
-    end
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, '(?m)^Version: (\S+)', 'tokens', 'once');
     cargo = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
@@ -54,5 +51,20 @@ function write_index(root, package)
     names = [strsplit(strtrim(listed), '\n'), {'version'}];
     for name = names
         fprintf(file, ' ricemath.physstats.%s\n', name{1});
+    end
+end
+
+function check_output(root, out_dir)
+    % Reject checkout destinations before creating even their first directory.
+    % Copyright (c) 2026 Kevin J. Rice
+    ancestor = make_absolute_filename(out_dir);
+    while ~isfolder(ancestor)
+        [ancestor, leaf] = fileparts(ancestor);
+        assert(~isempty(ancestor) && ~strcmp(leaf, '..'), 'Invalid output directory');
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    tree = canonicalize_file_name(root);
+    if strcmp(ancestor, tree) || strncmp(ancestor, [tree, filesep], numel(tree) + 1)
+        error('ricemath:physstats:package', 'Output directory must be outside the checkout');
     end
 end
