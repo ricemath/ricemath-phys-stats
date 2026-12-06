@@ -2,9 +2,10 @@ function test_errors()
     % Given core errors, both public output forms preserve their text and detail.
     % Copyright (c) 2026 Kevin J. Rice
     check_error(@() ricemath.physstats.normal_sf(NaN), 257, 'invalid_input', ...
-                'z', 'must be finite', 'invalid input z: must be finite');
-    check_error(@() ricemath.physstats.z_from_p(0), 2, 'no_value', ...
-                '', 'p is 0 or 1 (infinite Z)', 'no value: p is 0 or 1 (infinite Z)');
+                'z', 'must not be NaN', 'invalid input z: must not be NaN');
+    reason = 'the CLs denominator is below the smallest normal value';
+    check_error(@() ricemath.physstats.cls_from_q(1500, 0), 2, 'no_value', ...
+                '', reason, ['no value: ', reason]);
     [value, fault] = ricemath.physstats.normal_sf(single(0));
     assert(isa(value, 'single'));
     assert(isempty(fault));
