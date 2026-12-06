@@ -14,3 +14,4 @@ Full gate is still running Go cross builds; no new failure or source change. Nex
 Gate passed Go cross builds, C smoke/example, WebAssembly replay/example, and 971 Python tests, but failed during Perl syntax checks with a script-path error. All Perl paths exist; reproducing the exact file enumeration before choosing a scoped remedy.
 Found the cause: the launcher's find shim inserts a truncation notice into NUL-separated filenames. /usr/bin/find returns intact paths. Rerunning the unchanged gate with standard system utilities on PATH, keeping required tool locations.
 Rerun with system utilities has passed the initial gate stages again and is finishing cached Rust/no_std tests. No repository tooling or settings were changed to avoid the filename shim issue.
+The rerun passes every Perl syntax/POD/lint/format check and all six test files (459 assertions). Both new tests pass in the full gate; MATLAB generation passes and Excel checks are running.
