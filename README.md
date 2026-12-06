@@ -168,7 +168,11 @@ in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for build
 loading, error handling and a Node example whose output the gate checks.
 
 - [Excel add-in](docs/excel.md)
+<<<<<<< HEAD
 - MATLAB/Octave functions expose the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+=======
+- Perl binding: FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+>>>>>>> origin/dev-002
 
 ## Python
 
