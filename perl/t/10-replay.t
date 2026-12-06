@@ -10,7 +10,7 @@ use Replay;
 
 # Given no stream variable, when loading, then fail and name the variable.
 {
-    local $ENV{RICEMATH_PHYS_STATS_RESULTS};
+    local $ENV{RICEMATH_PHYS_STATS_RESULTS} = undef;
     delete $ENV{RICEMATH_PHYS_STATS_RESULTS};
     like(
         dies( sub { Replay::load_rows() } ),

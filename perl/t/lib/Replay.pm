@@ -40,14 +40,15 @@ my @TABLE = (
     [ 'lower_limit',            [0] ],
     [ 'central_interval',       [0] ],
 );
-my %FUNCTIONS = map {
-    my ( $name, $positions ) = @{$_};
-    $name => {
+my %FUNCTIONS;
+for my $entry (@TABLE) {
+    my ( $name, $positions ) = @{$entry};
+    $FUNCTIONS{$name} = {
         integers => $positions,
         f64      => Math::RiceMath::PhysStats->can($name),
         f32      => Math::RiceMath::PhysStats->can("${name}_f32"),
-    }
-} @TABLE;
+    };
+}
 
 sub function_names {
     return map { $_->[0] } @TABLE;
@@ -109,8 +110,8 @@ sub load_rows {
     close $fh;
     chomp @lines;
     my $end = pop @lines;
-    croak 'Missing final END count' if !defined $end || $end !~ /\AEND ([0-9]+)\z/xms;
-    my $count = $1;
+    my ($count) = defined $end ? $end =~ /\AEND ([0-9]+)\z/xms : ();
+    croak 'Missing final END count' if !defined $count;
     return ( [ map { decode_line($_) } @lines ], $count );
 }
 
