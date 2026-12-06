@@ -87,6 +87,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
     check(address != NULL, name); return address;
 }
 #include "replay.h"
+#include "docs.c" // NOLINT(bugprone-suspicious-include)
 static void test_replay_decimal(void) {
     long value = -1;
     check(parse_decimal("0", INT_MAX, &value) && value == 0, "decimal zero");
@@ -157,6 +158,7 @@ static void check_lifecycle(HMODULE module) {
 }
 int main(int argc, char **argv) {
     test_replay_decimal();
+    test_docs_comparison();
     check(rm_physstats_version() != NULL, "C library version");
     if (argc < 4) { return 2; }
     char header[4096];
@@ -181,6 +183,7 @@ int main(int argc, char **argv) {
     check(free_calls == 2, "free module name on success and failure");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { test_row(module, i); }
     check_exports(header);
+    check_docs(module);
     failures += replay(module, argv[2]);
     check_lifecycle(module);
     check(FreeLibrary(module) != 0, "unload XLL");
