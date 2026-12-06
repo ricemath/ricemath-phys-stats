@@ -3,3 +3,4 @@ Read repository rules and the part-one binding before writing failing error test
 Use the authorized generator, generated wrappers, gateway and fixture producer changes only where required.
 Run focused Octave tests and the project gate; record replay count and timing here.
 Read the core Display and C detail contract; wrote error tests first and am checking their expected failure.
+Generated two-output wrappers, added C detail conversion and core Display messages; replay now checks every native row and missing-environment failure.
