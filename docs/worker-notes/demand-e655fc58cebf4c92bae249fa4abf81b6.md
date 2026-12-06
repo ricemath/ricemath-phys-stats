@@ -13,3 +13,4 @@ The full gate stopped during Go cross-builds: the compiler could not write _pkg_
 Storage diagnosis: /tmp is a full tmpfs; the checkout filesystem has ample space. Retry the unchanged gate with TMPDIR in target/gate-tmp so compiler temporary files use the checkout filesystem.
 The retry passed prerequisites, fixtures, specs, rustfmt, clippy and lint standard checks again. Also checked perltidy stability for the retained Perl modules and POD validity; no additional edits were needed.
 Retry completed default and no_std tests successfully again and reached documentation. The TMPDIR workaround remains active for subsequent Go cross-builds.
+Retry passed documentation, microcontroller build, and Go race tests; Go cross-builds are running on the checkout filesystem. No new source or lint changes.
