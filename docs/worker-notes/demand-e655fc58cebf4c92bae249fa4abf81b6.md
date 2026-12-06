@@ -14,3 +14,4 @@ Storage diagnosis: /tmp is a full tmpfs; the checkout filesystem has ample space
 The retry passed prerequisites, fixtures, specs, rustfmt, clippy and lint standard checks again. Also checked perltidy stability for the retained Perl modules and POD validity; no additional edits were needed.
 Retry completed default and no_std tests successfully again and reached documentation. The TMPDIR workaround remains active for subsequent Go cross-builds.
 Retry passed documentation, microcontroller build, and Go race tests; Go cross-builds are running on the checkout filesystem. No new source or lint changes.
+TMPDIR workaround succeeded: Go cross-builds passed, as did C checks, wasm replay (1049 rows), and 971 Python tests. The gate reached Perl lint and formatting validation.
