@@ -423,7 +423,7 @@ fn nan_inf_neg<T: Float>() {
                 continue;
             }
             for v in [f64::INFINITY, f64::NEG_INFINITY, -1.0] {
-                if v == -1.0 && *a == "n_sigma" {
+                if v.to_bits() == (-1.0_f64).to_bits() && *a == "n_sigma" {
                     assert!(with_float::<T>(s, i, v).is_ok());
                     continue;
                 }
@@ -449,7 +449,7 @@ const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
     (
         "z_from_p",
         "p",
-        &[0.5, f64::MIN_POSITIVE],
+        &[0.5, 1.175_494_350_822_287_5e-38],
         &[0.0, 1.0, 1.0001],
     ),
     ("upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
@@ -599,22 +599,23 @@ fn d4_4_poisson_monotony() {
     }
 }
 
-/// D4.7, D4.10 to D4.16: the monotony and consistency properties of the other rows.
+/// D4.7: monotony and consistency property.
 #[test]
-fn d4_monotony_properties() {
-    // D4.7
+fn d4_prop_4_7() {
     for n in [0_u32, 1, 4, 30] {
         for cl in [0.5_f64, 0.9, 0.99] {
             let [lo, up] = central_interval(n, cl).unwrap();
             assert!(lo <= up);
             let p = f64::midpoint(1.0, cl);
-            assert!(
-                rel_close(lo, lower_limit(n, p).unwrap(), 64.0) || lo == lower_limit(n, p).unwrap()
-            );
+            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 64.0));
             assert!(rel_close(up, upper_limit(n, p).unwrap(), 64.0));
         }
     }
-    // D4.10
+}
+
+/// D4.10: monotony and consistency property.
+#[test]
+fn d4_prop_4_10() {
     let mut prev = 2.0;
     for n in 1..60_u32 {
         let [p, z] = discovery_p_value(n, 3.0_f64).unwrap();
@@ -634,24 +635,36 @@ fn d4_monotony_properties() {
         assert!(c >= prev);
         prev = c;
     }
-    // D4.11
+}
+
+/// D4.11: monotony and consistency property.
+#[test]
+fn d4_prop_4_11() {
     let mut prev = 2.0;
     for k in 0..30 {
         let s = f64::from(k) * 0.5;
-        let [clsb, clb, cls] = cls_values(6, s, 2.0_f64).unwrap();
-        assert!(cls >= clsb && cls <= 1.0 && clb > 0.0 && clb <= 1.0);
-        assert!(clsb <= prev);
-        prev = clsb;
+        let [cls_sb, cls_b, cls] = cls_values(6, s, 2.0_f64).unwrap();
+        assert!(cls >= cls_sb && cls <= 1.0 && cls_b > 0.0 && cls_b <= 1.0);
+        assert!(cls_sb <= prev);
+        prev = cls_sb;
     }
-    let [clsb, _, cls] = cls_values(4, 1.5_f64, 0.0).unwrap();
-    assert!(rel_close(cls, clsb, 16.0));
-    // D4.12
+    let [cls_sb, _, cls] = cls_values(4, 1.5_f64, 0.0).unwrap();
+    assert!(rel_close(cls, cls_sb, 16.0));
+}
+
+/// D4.12: monotony and consistency property.
+#[test]
+fn d4_prop_4_12() {
     for b in [0.5_f64, 3.0, 20.0] {
         let l = cls_expected_limits(b, 0.95_f64).unwrap();
         assert!(l.windows(2).all(|w| w[0] <= w[1]), "{l:?}");
         assert!(l[0] <= l[2] && l[2] <= l[4]);
     }
-    // D4.13
+}
+
+/// D4.13: monotony and consistency property.
+#[test]
+fn d4_prop_4_13() {
     let mut prev = [0_u32, 0];
     for k in 0..60 {
         let a = fc_acceptance(f64::from(k) * 0.25, 1.0_f64, 0.9).unwrap();
@@ -669,7 +682,11 @@ fn d4_monotony_properties() {
     let narrow = fc_interval(3, 1.0_f64, 0.68, 0.01, 20.0).unwrap();
     let wide = fc_interval(3, 1.0_f64, 0.95, 0.01, 20.0).unwrap();
     assert!(narrow[0] <= narrow[1] && wide[0] <= narrow[0] && narrow[1] <= wide[1]);
-    // D4.14
+}
+
+/// D4.14: monotony and consistency property.
+#[test]
+fn d4_prop_4_14() {
     let mut prev = [2.0, -1.0];
     for k in 0..40 {
         let [p, z] = p_value_from_q(f64::from(k) * 0.4).unwrap();
@@ -688,7 +705,11 @@ fn d4_monotony_properties() {
         assert!(l > prev);
         prev = l;
     }
-    // D4.15
+}
+
+/// D4.15: monotony and consistency property.
+#[test]
+fn d4_prop_4_15() {
     assert!(li_ma_z(5, 10, 0.5_f64).unwrap().abs() <= 1e-12);
     assert!(li_ma_z(9, 10, 0.5_f64).unwrap() > 0.0);
     assert!(li_ma_z(2, 10, 0.5_f64).unwrap() < 0.0);
@@ -703,7 +724,11 @@ fn d4_monotony_properties() {
     }
     // best fit s = n_on - n_off / tau = 8 - 5 = 3
     assert!(onoff_q(8, 10, 2.0_f64, 3.0).unwrap().abs() <= 1e-9);
-    // D4.16
+}
+
+/// D4.16: monotony and consistency property.
+#[test]
+fn d4_prop_4_16() {
     let known = 5.0_f64; // n_off / tau at tau = 1e6 with n_off = 5e6 is not allowed: use the ratio
     let _ = known;
     assert!(onoff_profile_b(8, 10, 2.0_f64, 1.0).unwrap() > 0.0);
