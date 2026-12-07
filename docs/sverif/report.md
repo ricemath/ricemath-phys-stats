@@ -47,7 +47,23 @@ Statements with result SKIPPED are listed in F1 (no test or command run in this 
 | D7.3 | yes | `grep -rn "#\[ignore" tests src` prints nothing |
 | D7.4 | yes | tests/sverif.rs d7_4: 30 functions, same set in both fixture files |
 | D7.6 | yes | `tools/gate.sh` last line: `GATE GREEN` |
-SVERIF: B 2026-12-06 6138979
+## Recheck 1 (PHYSSTAT-SVERIF-4-RECHECK-1)
+Base commit: afda91a. Date: 2026-12-06.
+- `cargo test --offline --test sverif`: 23 passed, 0 failed, 0 ignored. No `#[ignore]` exists in tests/, so no ignored test names an open finding.
+- F2 stays closed (see Fix 2). F3 is closed for D5.2 to D5.4: `capi/tests/smoke.c` checks NULL_POINTER with detail flags (line 85), INVALID_INPUT with index 2 for a NaN second argument (line 287) and NO_VALUE in f32 (line 331).
+- F1 closed for: D1.3, D1.4 (grep part only), D1.10, D2.x (as far as `fresh_points_f64` and `fresh_points_f32` replay the committed oracle TSV), D5.10, D5.12, D6.3.
+- F1 still open (grade B), SKIPPED: D1.8, D1.9, D5.6, D5.7, D5.11, D5.15, D6.2, D6.4, D6.5, D7.1, D7.2, D7.5, D3.13, D3.14. Reason: no test or command of this row checks them. D5.15 needs one fresh TSV driven through all bindings. D7.1 needs the oracle regenerated and diffed; the oracle interpreter was not run in this row.
+### Recheck statements
+| id | result | evidence |
+|---|---|---|
+| D1.3 | yes | src/error.rs: `#[non_exhaustive] pub enum Error`; doc tests pass |
+| D1.4 | yes | src/float.rs: `Sealed` implemented for f32 and f64 only (compile-fail check not run) |
+| D1.10 | yes | d1_10_replay and fresh_points_f32 pass |
+| D2.x | yes | fresh_points_f64 and fresh_points_f32 pass on the committed TSV |
+| D5.2 to D5.4 | yes | capi/tests/smoke.c lines 85, 287, 331 |
+| D5.10 | yes | go/errors.go defines ErrInvalidInput and ErrNoValue |
+| D5.12 | yes | _errors.py has the six classes; `__init__.pyi` has 60 `def` lines |
+| D6.3 | yes | `cargo test --offline --doc`: 32 passed |
 
 ## Fresh-point follow-up (PHYSSTAT-SVERIF-FIX-1)
 
@@ -106,3 +122,5 @@ oracle environment produces a byte-identical TSV; all 11 SVERIF tests pass, incl
 fresh-point replays. The repeated full gate reaches the XLL Wine harness and exits 1 because
 Wine cannot create its server directory on the read-only filesystem; it does not print
 `GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
+
+SVERIF: B 2026-12-06 afda91a
