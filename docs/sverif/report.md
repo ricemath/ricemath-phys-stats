@@ -48,3 +48,61 @@ Statements with result SKIPPED are listed in F1 (no test or command run in this 
 | D7.4 | yes | tests/sverif.rs d7_4: 30 functions, same set in both fixture files |
 | D7.6 | yes | `tools/gate.sh` last line: `GATE GREEN` |
 SVERIF: B 2026-12-06 6138979
+
+## Fresh-point follow-up (PHYSSTAT-SVERIF-FIX-1)
+
+The earlier missing-package and missing-file statements above describe the original SVERIF-2 run.
+Fresh data is now required: `fresh_points_f64` and `fresh_points_f32` fail if it is absent or malformed.
+`tools/sverif/fresh_points.py` version 2.0 generates both types at 60 digits using the existing oracle,
+its independent route S, its float models for row-specific `k` and `scale`, and its route X values.
+The generated header records the actual Python and scientific-package versions and the generation date.
+Inputs are checked numerically against both fixture files after rounding to each type; no reference
+values are entered by hand. Each of the 30 functions has at least three distinct fresh input cases
+per type: 101 f64 cases (137 components, 108 with X) and 99 f32 cases
+(135 components, 107 with X). Every output component is replayed through `tests/common/mod.rs` with its documented
+route O and route X tolerances. The shared helper now also accepts supplied generated rows.
+
+Reproduce offline after installing the oracle packages in a virtual environment under `target/`:
+`target/oracle-py314/bin/python tools/sverif/fresh_points.py`, then
+`cargo test --offline --test sverif`. The gate uses the committed TSV and needs no oracle packages.
+Results outside the target type's normal range and inputs that round outside its domain are omitted;
+the generator fails unless three cases remain per function. The Sidak tail input is `1e-90` because
+the existing route S uses subtraction at 120 digits. Fresh classical inverse limits use count 397
+to bound oracle generation time; a fresh Poisson PMF near count one million is retained.
+
+Route X checks consume every available X component. The existing oracle supplies route S but no X
+for `fc_acceptance`, `cls_expected_limits`, `onoff_profile_b`, and `onoff_q`; those omissions remain
+explicit. This follow-up establishes fresh numerical comparisons, not every property or error case
+listed in the original skipped statements. The other findings remain open.
+
+The first fresh replay found `poisson_cdf(12, 11.5)` at 1.284 times its original model bound
+(20.54 units of epsilon times scale, original k=16). The small-count Stirling remainder subtracts
+log-gamma from another large term. The fresh generator now includes float models with log-gamma
+perturbed by two ulps in each direction, in addition to the base and existing erfc models. It applies
+the original fourfold margin and power-of-two rounding to the largest independent model error.
+This models primitive sensitivity without consulting crate results; route O and X values, the library,
+and original fixtures are unchanged. The generated header declares this additional model explicitly.
+
+Validation: the regenerated `fresh_points_f64` and `fresh_points_f32` passed with all 11 tests in
+`cargo test --offline --locked -j 2 --test sverif` (0.03 seconds of test execution).
+The newly modelled bound for the reported Poisson CDF row is k=128; its measured error is unchanged.
+
+Final gate attempt: `nice -n 10 tools/gate.sh` reached the Wine XLL harness after the Rust,
+no_std, cross-build, C, WebAssembly, Python, Perl, MATLAB and Excel stages. It did not reach
+`GATE GREEN`: Wine cannot create `/run/user/1000/wine/server-...` on this sandbox's read-only
+filesystem. A writable `XDG_RUNTIME_DIR`/`TMPDIR` did not redirect this Wine build, and private
+mount namespaces are unavailable. The XLL cross-build and C lint passed before this blocker.
+
+The gate was run with an exported `find` function delegating to `/usr/bin/find`: the environment's
+`find` display wrapper corrupts NUL-separated filename output with truncation markers, causing an
+otherwise valid Perl path to fail. No gate script change was required. Existing optional Go lint
+checks also report `have: command not found` and skip those optional invocations. These execution
+limitations are separate from the fresh oracle generation and replay, which both completed.
+
+Post-check follow-up: `fixture_inputs` now uses `set.update` for the rounded type keys,
+and the command-line entry point uses `mpmath.workdps(60)` to scope oracle precision.
+Vulture, Refurb and Ruff report no findings for the generator. Regeneration with the installed
+oracle environment produces a byte-identical TSV; all 11 SVERIF tests pass, including both
+fresh-point replays. The repeated full gate reaches the XLL Wine harness and exits 1 because
+Wine cannot create its server directory on the read-only filesystem; it does not print
+`GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
