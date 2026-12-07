@@ -105,10 +105,7 @@ fn status_of(e: &Error) -> (i32, &'static str, &'static str) {
 
 /// Build the exception of `status` with the fields of the ctypes layer.
 fn status_error(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyErr {
-    match make_error(m, status, field, reason) {
-        Ok(error) => error,
-        Err(error) => error,
-    }
+    make_error(m, status, field, reason).unwrap_or_else(|error| error)
 }
 
 /// Build the exception, or the error of the attempt to build it.
@@ -184,7 +181,8 @@ fn raise_core_error(
 
 /// The module `pyrmphysstats._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = py.get_type::<PhysStatsError>();
     m.add("PhysStatsError", &base)?;
