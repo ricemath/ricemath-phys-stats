@@ -6,3 +6,4 @@ gets only `exclude = ["python/pyo3"]`; plain pytest test in python/tests (owner 
 gate step for the pyo3 build. First check pyo3 is in the offline cargo cache.
 
 - turn 4: read AGENTS.md, _errors.py, _native.py, Cargo.toml.
+- 2026-12-07T20:05:51Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-f4ce13042edd4592a0cba9bb1cc727b9.md, python/pyo3/.gitignore, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/test_pyo3_errors.py, tools/gate.sh.
