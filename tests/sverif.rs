@@ -202,7 +202,7 @@ fn d4_limits() {
     }
 }
 
-/// D4.8, D4.9 (Z_unc with sigma_b = 0 and 0.5) and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
+/// D4.8, D4.9 (`Z_unc` with `sigma_b` = 0 and 0.5) and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
 #[test]
 fn d4_asimov_limits() {
     let (s, b) = (1e-6_f64, 1.0_f64);
@@ -622,7 +622,7 @@ fn d3_7_max_float_each_argument() {
     for s in &SPECS {
         for i in 0..s.floats.len() {
             let _ = with_float::<f64>(s, i, f64::MAX);
-            let _ = with_float::<f32>(s, i, f32::MAX as f64);
+            let _ = with_float::<f32>(s, i, f64::from(f32::MAX));
         }
     }
 }
@@ -641,8 +641,11 @@ fn d3_11_f32_overflow_asimov() {
 /// D3.12: counts up to 10^6 and mu = 10^7 are exact in f32.
 #[test]
 fn d3_12_f32_exact_counts() {
-    for n in [0_u32, 1, 999_999, 1_000_000] { assert_eq!(n as f32 as u32, n); }
-    assert_eq!(1e7_f32 as f64, 1e7);
+    for n in [0_u32, 1, 999_999, 1_000_000] {
+        let f: f32 = n.to_string().parse().expect("f32 parse");
+        assert_eq!(f.to_string(), n.to_string());
+    }
+    assert_eq!(f64::from(1e7_f32), 1e7);
 }
 
 /// D3.13: `z_from_p` has no jump across the switch at p = 0.5 (both sides).
