@@ -1,0 +1,65 @@
+# Platform wheels of the pyrmphysstats Python package (the C library inside, loaded by ctypes).
+# Builds and tests only: no publish step and no secret. Wheels are kept as workflow artifacts.
+name: wheels
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+          - os: macos-13
+            arch: x86_64
+          - os: macos-14
+            arch: arm64
+          - os: windows-2022
+            arch: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          # The wheel is py3-none-<platform>; one CPython builds it, every Python 3.10+ uses it.
+          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_amd64"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
+            | sh -s -- -y --profile minimal
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH"
+            RICEMATH_PHYS_STATS_RESULTS=/project/target/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            RICEMATH_PHYS_STATS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_PHYS_STATS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv"
+          # The replay test compares the installed wheel with the native Rust fixture results.
+          CIBW_BEFORE_TEST: >-
+            cargo run --locked --quiet --manifest-path {project}/Cargo.toml
+            -p ricemath-phys-stats-wasm --example fixture_results
+            > {project}/target/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: >-
+            pytest -q -p no:cacheprovider --import-mode=importlib
+            {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

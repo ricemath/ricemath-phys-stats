@@ -330,6 +330,41 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmphysstats-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmphysstats wheel, found ${#WHEELS[@]}"
+  WHEEL="${WHEELS[0]}"
+  [[ "$(basename "$WHEEL")" == pyrmphysstats-0.1.0-py3-none-*.whl ]] || fail "unexpected wheel name: $WHEEL"
+  [[ "$WHEEL" != *-any.whl ]] || fail "wheel must be platform-tagged, not -any: $WHEEL"
+  python3 -I - "$WHEEL" <<'PY_WHEEL'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+if "pyrmphysstats/_lib/libricemath_phys_stats_capi.so" not in names:
+    raise SystemExit(f"wheel lacks pyrmphysstats/_lib/ C library: {names}")
+PY_WHEEL
+  python3 -m venv --without-pip --system-site-packages target/wheel-venv
+  WHEEL_PY="$PWD/target/wheel-venv/bin/python"
+  "$WHEEL_PY" -m pip install -q --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_PHYS_STATS_LIB PYTHONPATH
+    location=$("$WHEEL_PY" -c 'import pyrmphysstats; print(pyrmphysstats.__file__)')
+    [[ "$location" == */target/wheel-venv/* ]] || fail "pyrmphysstats imported from $location, not the venv"
+    # importlib mode keeps pytest from adding the checkout's python/ folder to sys.path.
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$WHEEL_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+      "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"

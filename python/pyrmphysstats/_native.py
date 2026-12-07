@@ -80,21 +80,30 @@ for _name, _params, _width in FUNCTIONS:
 
 
 def load() -> c.CDLL:
-    """Load the explicit path, otherwise the platform's checkout release library."""
+    """Load the explicit path, else the wheel's _lib/ copy, else the checkout release library."""
     filename = {
         "darwin": "libricemath_phys_stats_capi.dylib",
         "win32": "ricemath_phys_stats_capi.dll",
     }.get(sys.platform, "libricemath_phys_stats_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     explicit = os.environ.get("RICEMATH_PHYS_STATS_LIB")
+    found = bundled if bundled.is_file() else default
+    path = Path(explicit).resolve() if explicit else found
     try:
-        library = c.CDLL(str(Path(explicit).resolve()) if explicit else str(default))
+        library = c.CDLL(str(path))
     except OSError as error:
-        message = f"Cannot load RICEMATH_PHYS_STATS_LIB={explicit!r}; checkout default: {default}"
+        message = (
+            f"Cannot load RICEMATH_PHYS_STATS_LIB={explicit!r}; "
+            f"installed wheel library: {bundled}; checkout default: {default}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, args, result in PROTOTYPES:
         function = getattr(library, name)
-        function.argtypes, function.restype = args, result
+        # ctypes reads both attributes on every call, so they are set by name here.
+        for attribute, value in (("argtypes", args), ("restype", result)):
+            setattr(function, attribute, value)
     return library
 
 
