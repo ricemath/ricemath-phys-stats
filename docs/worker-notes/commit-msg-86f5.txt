@@ -1,9 +1,7 @@
-crates.io package: leave out repository tests, EXTRA empty
+release checklist: crates.io package section for the owner answer
 
-Owner answer 2026-12-07: the package holds the crate and the tests of its
-functions. Drop /docs/guide/**, /docs/metadata.toml and /tools/gate.sh from
-include; leave out tests/doc_examples.rs, fn_docs.rs, lint_standard.rs and
-sverif.rs with "!" entries. EXTRA of the gate step is now empty, and the
-extra-path test uses tools/gate.sh as the task text says. Gate: GATE GREEN.
+Extra paths: none. Name the four left-out repository tests and their
+reasons. Gate step line: 49 files, archive 92978 bytes. Step 7 proof marked
+NOT RUN (cargo could not be called directly in this session).
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
