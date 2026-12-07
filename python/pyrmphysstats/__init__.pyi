@@ -5,7 +5,10 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PhysStatsError as PhysStatsError
 from ._errors import UnknownError as UnknownError
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._missing import LibraryNotFoundError as LibraryNotFoundError
+
+# At run time the functions and exception classes come from ._native_pyo3 when it is
+# importable, else from the ctypes layer; both have these names and signatures.
 
 # The part-one names of the runtime list in __init__.py, sorted for the type checker.
 __all__ = [
