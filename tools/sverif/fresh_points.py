@@ -3,7 +3,8 @@
 Usage: python3 tools/sverif/fresh_points.py [--out FILE]
 
 Draws inputs that are not in tests/fixtures/ (checked after rounding to f64 and f32) and writes
-tests/sverif/generated/fresh_points.tsv. Missing oracle packages are an error; the replay requires the generated file.
+tests/sverif/generated/fresh_points.tsv. Missing oracle packages are an error;
+the replay requires the generated file.
 """
 
 from __future__ import annotations
@@ -91,9 +92,9 @@ def main() -> None:
     mpmath.mp.dps = 60
     seen = fixture_inputs()
     stamp = dt.datetime.now(tz=dt.UTC).date()
-    lines = [f"# generator: tools/sverif/fresh_points.py 2.0; python {platform.python_version()}; "
+    lines = [(f"# generator: tools/sverif/fresh_points.py 2.0; python {platform.python_version()}; "
              f"mpmath {mpmath.__version__}; numpy {gf.np.__version__}; "
-             f"scipy {scipy.__version__}; date {stamp}"]
+             f"scipy {scipy.__version__}; date {stamp}")]
     for typ in gf.TYPES:
         g = gf.Gen(typ)
         info = gf.np.finfo(g.np_t)
