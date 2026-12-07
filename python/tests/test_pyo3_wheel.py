@@ -130,6 +130,6 @@ def test_wheels_workflow_has_no_publish() -> None:
 
 def test_docs_state_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the ctypes fallback."""
-    text = " ".join((ROOT / "docs" / "python.md").read_text(encoding="utf-8").split())
+    text = " ".join((ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower().split())
     require("the wheel uses the compiled pyo3 module" in text, "docs/python.md: compiled module")
     require("the ctypes layer is the fallback" in text, "docs/python.md: ctypes fallback")

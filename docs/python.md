@@ -41,7 +41,7 @@ this in compiled code, so the per-call overhead is lower. The numbers are the sa
 the same Rust functions, and the gate replays every fixture line through the installed wheel
 with equal bits for f64 and f32.
 
-## Why ctypes (the fallback)
+## Why ctypes
 
 The standard-library `ctypes` interface calls the existing C ABI without a Python
 extension build or another numerical implementation. The Rust core performs all
