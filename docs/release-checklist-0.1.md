@@ -121,17 +121,21 @@ tools/oracle/gen_fixtures.py
 Output line of the gate step `crates.io package: file list and size`:
 
 ```text
-crates.io package: 65 files, archive 131119 bytes
+crates.io package: 49 files, archive 92978 bytes
 ```
 
-Extra paths in the `include` list of `Cargo.toml` (also in the tuple `EXTRA` of the gate step):
+Extra paths in the `include` list of `Cargo.toml` (the tuple `EXTRA` of the gate step): none.
+The tests of the crate functions read only `tests/fixtures/` (through `tests/common/mod.rs`).
 
-- `/docs/guide/**`: `tests/doc_examples.rs` reads nine guide pages with `include_str!` and
-  `docs/guide/index.md` at run time.
-- `/docs/metadata.toml`: `tests/doc_examples.rs` reads it with `include_str!`.
-- `/tools/gate.sh`: `tests/lint_standard.rs` reads it with `include_str!`.
+Files left out with `!` entries at the end of `include` (owner answer 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
 
-Without these files the test targets of the package do not compile.
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml` and README links to other
+  documents, and checks the `Cargo.toml` text that cargo rewrites in the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: reads `tools/gate.sh`.
+- `tests/sverif.rs`: reads `PLAN.md`, `spec/` and `docs/`, and builds the C, WebAssembly, Python
+  and Go bindings.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -144,18 +148,9 @@ Owner steps for trusted publishing, after the first publish by hand:
 
 Proof run once (not a gate step), last line of each command:
 
-- `cargo package --allow-dirty --offline`:
-  `Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.34s`
+- `cargo package --allow-dirty --offline`: NOT RUN for the current `include` list (the run
+  environment did not let the worker call `cargo` directly). To fill in.
 - `cargo test --offline` in a copy of `package/ricemath-phys-stats-0.1.0/` outside the
-  repository: `error: test failed, to rerun pass `--test doc_examples``. It does not pass.
-  The test targets compile; these tests fail because they read files of the repository that the
-  package does not hold, and the owner fix forbids a change to the tests:
-  - `tests/doc_examples.rs` `package_and_repository_metadata_fit_search_limits`: cargo rewrites
-    `Cargo.toml` in the package, so `keywords` is no longer on one line.
-  - `tests/doc_examples.rs` `readme_and_guide_links_resolve_and_index_covers_tasks`: README links
-    to `docs/go.md` and other documents.
-  - `tests/fn_docs.rs` (6 tests): runs `tools/lint/check_fn_docs.py`.
-  - `tests/sverif.rs` `d1_9`, `d5`, `d6_2`, `d6_4`, `d6_5`: read `PLAN.md`, `spec/`, `docs/` and
-    build the C, WebAssembly, Python and Go bindings.
-  Open point for the owner: mark these tests as repository-only (for example skip them when
-  `PLAN.md` is absent), or add these folders to the package.
+  repository: NOT RUN for the current `include` list. To fill in.
+  With the earlier list, the earlier run named failing tests only in `tests/doc_examples.rs`,
+  `tests/fn_docs.rs` and `tests/sverif.rs`, which are now left out.
