@@ -34,7 +34,7 @@ try {
 ## Documentation
 
 The functions, the result fields and the status codes are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-phys-stats-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-phys-stats-rust/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
