@@ -9,9 +9,8 @@ import zipfile
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 import pyrmphysstats as stats
+import pytest
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYTHON_DIR.parent
@@ -49,7 +48,9 @@ def installed_wheel() -> Path:
 
 def load_replay() -> ModuleType:
     """Load test_replay.py from this folder as a plain module (importlib mode has no package)."""
-    spec = importlib.util.spec_from_file_location("replay_rows", Path(__file__).with_name("test_replay.py"))
+    spec = importlib.util.spec_from_file_location(
+        "replay_rows", Path(__file__).with_name("test_replay.py")
+    )
     require(spec is not None and spec.loader is not None, "test_replay.py cannot load")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -84,7 +85,9 @@ def test_wheel_contents() -> None:
     require(re.search(r"-cp311-abi3-", wheel.name), f"wheel is not abi3: {wheel.name}")
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
-    extension = [name for name in names if re.fullmatch(r"pyrmphysstats/_native_pyo3\..*(so|pyd)", name)]
+    extension = [
+        name for name in names if re.fullmatch(r"pyrmphysstats/_native_pyo3\..*(so|pyd)", name)
+    ]
     require(len(extension) == 1, f"wheel lacks the _native_pyo3 extension: {names}")
     require(".abi3." in extension[0] or extension[0].endswith(".pyd"), extension[0])
     missing = [name for name in CTYPES_LAYER if name not in names]
@@ -106,12 +109,18 @@ def test_pyproject_uses_maturin() -> None:
 def test_wheels_workflow_has_no_publish() -> None:
     """Given wheels.yml, when read, then maturin-action builds the old platforms, unpublished."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    require(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text), "maturin-action is not used")
+    require(
+        re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text), "maturin-action is not used"
+    )
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     require(pairs >= PLATFORMS, f"missing platforms {PLATFORMS - pairs}")
     lowered = text.lower()
     for word in ("secrets.", "publish", "twine", "upload-pypi", "password", "token"):
-        lines = [line for line in lowered.splitlines() if word in line and not line.lstrip().startswith("#")]
+        lines = [
+            line
+            for line in lowered.splitlines()
+            if word in line and not line.lstrip().startswith("#")
+        ]
         require(not lines, f"wheels.yml mentions {word!r}: {lines}")
 
 
