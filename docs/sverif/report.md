@@ -56,7 +56,8 @@ its independent route S, its float models for row-specific `k` and `scale`, and 
 The generated header records the actual Python and scientific-package versions and the generation date.
 Inputs are checked numerically against both fixture files after rounding to each type; no reference
 values are entered by hand. Each of the 30 functions has at least three distinct fresh input cases
-per type, and every output component is replayed through `tests/common/mod.rs` with its documented
+per type: 101 f64 cases (137 components, 108 with X) and 99 f32 cases
+(135 components, 107 with X). Every output component is replayed through `tests/common/mod.rs` with its documented
 route O and route X tolerances. The shared helper now also accepts supplied generated rows.
 
 Reproduce offline after installing the oracle packages in a virtual environment under `target/`:
