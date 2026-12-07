@@ -18,22 +18,17 @@ use crate::{PANIC, core_error, status_error};
 /// The largest count plus one: the ctypes layer accepts `0 <= value < 2**32`.
 const COUNT_END: f64 = 4_294_967_296.0;
 
-/// Convert a Python value to an `f32` as `ctypes.c_float` does (round to nearest).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "c_float rounds the Python float to the nearest f32"
-)]
-fn narrow(value: f64) -> f32 {
-    value as f32
-}
-
 /// Convert a count argument as the ctypes layer does, or raise its `ValueError`.
 fn count(name: &str, value: &Bound<'_, PyAny>) -> PyResult<u32> {
     let invalid = || PyValueError::new_err(format!("{name} must be a uint32 integer"));
     if value.is_instance_of::<PyFloat>() {
         let x: f64 = value.extract()?;
         return if x.is_finite() && x.fract() == 0.0 && (0.0..COUNT_END).contains(&x) {
-            Ok(whole(x))
+            // A whole float becomes the Python int of the ctypes layer.
+            value
+                .call_method0("__int__")?
+                .extract::<u32>()
+                .map_err(|_| invalid())
         } else {
             Err(invalid())
         };
@@ -42,16 +37,6 @@ fn count(name: &str, value: &Bound<'_, PyAny>) -> PyResult<u32> {
         return value.extract::<u32>().map_err(|_| invalid());
     }
     Err(invalid())
-}
-
-/// A finite whole float in `0..2**32` as a `u32`.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the caller checks that the value is whole and in 0..2**32"
-)]
-fn whole(x: f64) -> u32 {
-    x as u32
 }
 
 /// Run the pure math with the GIL released and map a core error or a panic to its exception.
@@ -133,7 +118,8 @@ macro_rules! input {
         $p.extract::<f64>()?
     };
     (real, f32, $p:ident) => {
-        narrow($p.extract::<f64>()?)
+        // pyo3 rounds the Python float to the nearest f32, as `ctypes.c_float` does.
+        $p.extract::<f32>()?
     };
     (count, $t:ty, $p:ident) => {
         count(stringify!($p), $p)?

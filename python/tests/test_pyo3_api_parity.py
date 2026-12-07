@@ -36,12 +36,10 @@ def outcome(function: Callable[..., object], args: tuple[object, ...]) -> object
     """Return the result, or the exception class name, fields and message."""
     try:
         value = function(*args)
-    except _errors.PhysStatsError as error:
+    except (_errors.PhysStatsError, native_pyo3().PhysStatsError) as error:
         return (type(error).__name__, *(getattr(error, f) for f in FIELDS))
-    except Exception as error:  # noqa: BLE001 - the pyo3 classes are not ctypes subclasses
-        if type(error).__name__ in {c.__name__ for c in _errors.PhysStatsError.__subclasses__()}:
-            return (type(error).__name__, *(getattr(error, f) for f in FIELDS))
-        return (type(error).__name__, str(error))
+    except (ValueError, TypeError, ctypes.ArgumentError) as error:
+        return ("ValueError" if isinstance(error, ValueError) else "TypeError", str(error))
     return repr(value)
 
 
@@ -53,18 +51,15 @@ def arguments(name: str, real: float, count: object) -> tuple[object, ...]:
     )
 
 
-def run_package(code: str, **env: str) -> dict[str, object]:
-    """Run `code` in a fresh interpreter with the package on the path; return its JSON."""
-    environment = {**os.environ, "PYTHONPATH": str(ROOT / "python"), **env}
-    done = subprocess.run(  # noqa: S603 - fixed interpreter and fixed code
-        [sys.executable, "-c", code],
-        capture_output=True,
-        check=True,
-        env=environment,
-        text=True,
-        timeout=50,
-    )
-    return json.loads(done.stdout)
+def fresh_package(monkeypatch: pytest.MonkeyPatch, pyo3: ModuleType | None) -> ModuleType:
+    """Import the package again with `pyo3` (or a failing import) as _native_pyo3.
+
+    The monkeypatch puts the earlier package modules back after the test.
+    """
+    for key in [k for k in sys.modules if k == "pyrmphysstats" or k.startswith("pyrmphysstats.")]:
+        monkeypatch.delitem(sys.modules, key)
+    monkeypatch.setitem(sys.modules, NAME, pyo3)
+    return importlib.import_module("pyrmphysstats")
 
 
 def test_public_names_and_signatures_match() -> None:
