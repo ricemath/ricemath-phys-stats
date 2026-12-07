@@ -50,34 +50,34 @@ static int unchanged(const void *out, const unsigned char *saved, size_t size)
 #define CASE(T, O, suffix, name, shape, n, args, bad, code, field, reason, position, values, bounds) \
 static void test_##name##suffix(void) \
 { \
-    struct { O before; O values[n]; O after; } storage; \
+    struct { O before; O data[n]; O after; } storage; \
     unsigned char saved[sizeof storage]; \
     const double expected[n] = {UNPACK values}; \
     const double tolerance[n] = {UNPACK bounds}; \
     RmPhysstatsErrorDetail detail; \
     size_t i; \
     storage.before = 17; storage.after = 17; \
-    for (i = 0; i < (n); ++i) { storage.values[i] = 17; } \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
-    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.values), &detail) == 0, #name #suffix " success"); \
+    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), &detail) == 0, #name #suffix " success"); \
     check(storage.before == 17 && storage.after == 17, #name #suffix " output width"); \
     detail_check(&detail, 0, "", "", #name #suffix " cleared detail"); \
     for (i = 0; i < (n); ++i) { \
-        check(fabs((double)storage.values[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
+        check(fabs((double)storage.data[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
     } \
-    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.values), NULL) == 0, #name #suffix " null detail success"); \
+    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), NULL) == 0, #name #suffix " null detail success"); \
     check(storage.before == 17 && storage.after == 17, #name #suffix " null detail output width"); \
-    for (i = 0; i < (n); ++i) { storage.values[i] = 17; } \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
     (void)memcpy(saved, &storage, sizeof storage); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.values), &detail) == (code), #name #suffix " full error code"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.data), &detail) == (code), #name #suffix " full error code"); \
     detail_check(&detail, code, field, reason, #name #suffix " error detail"); \
     check(unchanged(&storage, saved, sizeof storage), #name #suffix " error preserves output"); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.values), NULL) == (code), #name #suffix " null detail error"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.data), NULL) == (code), #name #suffix " null detail error"); \
     check(unchanged(&storage, saved, sizeof storage), #name #suffix " null detail preserves output"); \
-    check(SYMBOL(name, suffix)(UNPACK bad, NULL, &detail) == 3 + 256 * (position), #name #suffix " null storage.values code"); \
-    detail_check(&detail, 3 + 256 * (position), "out", "the pointer is null", #name #suffix " null storage.values detail"); \
-    check(unchanged(&storage, saved, sizeof storage), #name #suffix " null storage.values no write"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, NULL, &detail) == 3 + 256 * (position), #name #suffix " null out code"); \
+    detail_check(&detail, 3 + 256 * (position), "out", "the pointer is null", #name #suffix " null out detail"); \
+    check(unchanged(&storage, saved, sizeof storage), #name #suffix " null out no write"); \
     check(SYMBOL(name, suffix)(UNPACK args, NULL, &detail) == RM_PHYSSTATS_NULL_POINTER + 256 * (position), #name #suffix " valid inputs null out"); \
     detail_check(&detail, RM_PHYSSTATS_NULL_POINTER + 256 * (position), "out", "the pointer is null", #name #suffix " valid null detail"); \
     check(unchanged(&storage, saved, sizeof storage), #name #suffix " valid null out no write"); \
