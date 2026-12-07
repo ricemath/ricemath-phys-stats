@@ -2,6 +2,7 @@
  * Each case checks success, unchanged outputs on error, and optional details. */
 #include "ricemath_physstats.h"
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -49,31 +50,41 @@ static int unchanged(const void *out, const unsigned char *saved, size_t size)
 #define CASE(T, O, suffix, name, shape, n, args, bad, code, field, reason, position, values, bounds) \
 static void test_##name##suffix(void) \
 { \
-    O out[n]; \
-    unsigned char saved[sizeof out]; \
+    struct { O before; O data[n]; O after; } storage; \
+    unsigned char saved[sizeof storage]; \
     const double expected[n] = {UNPACK values}; \
     const double tolerance[n] = {UNPACK bounds}; \
     RmPhysstatsErrorDetail detail; \
     size_t i; \
-    for (i = 0; i < (n); ++i) { out[i] = 17; } \
+    storage.before = 17; storage.after = 17; \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
-    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(out), &detail) == 0, #name #suffix " success"); \
+    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), &detail) == 0, #name #suffix " success"); \
+    check(storage.before == 17 && storage.after == 17, #name #suffix " output width"); \
     detail_check(&detail, 0, "", "", #name #suffix " cleared detail"); \
     for (i = 0; i < (n); ++i) { \
-        check(fabs((double)out[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
+        check(fabs((double)storage.data[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
     } \
-    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(out), NULL) == 0, #name #suffix " null detail success"); \
-    for (i = 0; i < (n); ++i) { out[i] = 17; } \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
+    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), NULL) == RM_PHYSSTATS_OK, #name #suffix " null detail success"); \
+    check(storage.before == 17 && storage.after == 17, #name #suffix " null detail output width"); \
+    for (i = 0; i < (n); ++i) { \
+        check(fabs((double)storage.data[i] - expected[i]) <= tolerance[i], #name #suffix " null detail value"); \
+    } \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
-    (void)memcpy(saved, out, sizeof out); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), &detail) == (code), #name #suffix " full error code"); \
+    (void)memcpy(saved, &storage, sizeof storage); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.data), &detail) == (code), #name #suffix " full error code"); \
     detail_check(&detail, code, field, reason, #name #suffix " error detail"); \
-    check(unchanged(out, saved, sizeof out), #name #suffix " error preserves output"); \
-    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(out), NULL) == (code), #name #suffix " null detail error"); \
-    check(unchanged(out, saved, sizeof out), #name #suffix " null detail preserves output"); \
+    check(unchanged(&storage, saved, sizeof storage), #name #suffix " error preserves output"); \
+    check(SYMBOL(name, suffix)(UNPACK bad, PTR_##shape(storage.data), NULL) == (code), #name #suffix " null detail error"); \
+    check(unchanged(&storage, saved, sizeof storage), #name #suffix " null detail preserves output"); \
     check(SYMBOL(name, suffix)(UNPACK bad, NULL, &detail) == 3 + 256 * (position), #name #suffix " null out code"); \
     detail_check(&detail, 3 + 256 * (position), "out", "the pointer is null", #name #suffix " null out detail"); \
-    check(unchanged(out, saved, sizeof out), #name #suffix " null out no write"); \
+    check(unchanged(&storage, saved, sizeof storage), #name #suffix " null out no write"); \
+    check(SYMBOL(name, suffix)(UNPACK args, NULL, &detail) == RM_PHYSSTATS_NULL_POINTER + 256 * (position), #name #suffix " valid inputs null out"); \
+    detail_check(&detail, RM_PHYSSTATS_NULL_POINTER + 256 * (position), "out", "the pointer is null", #name #suffix " valid null detail"); \
+    check(unchanged(&storage, saved, sizeof storage), #name #suffix " valid null out no write"); \
     check(SYMBOL(name, suffix)(UNPACK args, NULL, NULL) == 3 + 256 * (position), #name #suffix " both null"); \
 }
 
@@ -258,6 +269,113 @@ static void test_##name##suffix(void) \
      (0, (float)0.8999999761581421), (1, (float)2.0), 513, "cl", "must be above 0 and below 1", 3,
      (0.0, 2.99573203513544), (0.0, 5.71390540148819e-06))
 
+/* Given a second numerical argument of NaN, when called, then INVALID_INPUT
+ * identifies zero-based argument 1 through the documented return-code encoding.
+ * The core carries no numeric index, so detail.index and its set bit stay zero. */
+#define NAN_SECOND(T, O, suffix, name, shape, n, first, field, reason) \
+static void nan_second_##name##suffix(void) \
+{ \
+    O out[n]; \
+    unsigned char saved[sizeof out]; \
+    RmPhysstatsErrorDetail detail; \
+    int32_t code; \
+    size_t i; \
+    for (i = 0; i < (n); ++i) { out[i] = 17; } \
+    (void)memcpy(saved, out, sizeof out); \
+    (void)memset(&detail, 0x5a, sizeof detail); \
+    code = SYMBOL(name, suffix)(first, (T)NAN, PTR_##shape(out), &detail); \
+    check(code == RM_PHYSSTATS_INVALID_INPUT + 256 * 2, #name #suffix " second NaN code"); \
+    check(rm_physstats_error_kind(code) == RM_PHYSSTATS_INVALID_INPUT, #name #suffix " second NaN kind"); \
+    check(detail.code / 256 - 1 == 1, #name #suffix " second argument index"); \
+    detail_check(&detail, code, field, reason, #name #suffix " second NaN detail"); \
+    check(unchanged(out, saved, sizeof out), #name #suffix " second NaN preserves output"); \
+    check(SYMBOL(name, suffix)(first, (T)NAN, PTR_##shape(out), NULL) == code, #name #suffix " second NaN optional detail"); \
+    check(unchanged(out, saved, sizeof out), #name #suffix " second NaN optional preserves output"); \
+}
+
+#define NAN_BOTH(O, name, shape, n, first, field, reason) \
+    NAN_SECOND(double, O, , name, shape, n, first, field, reason) \
+    NAN_SECOND(float, O, _f32, name, shape, n, first, field, reason)
+
+/* All two-input numerical exports, including count/real inputs and count output. */
+#define NAN_REAL_BOTH(name, shape, n, first, field, reason) \
+    NAN_SECOND(double, double, , name, shape, n, first, field, reason) \
+    NAN_SECOND(float, float, _f32, name, shape, n, first, field, reason)
+
+NAN_REAL_BOTH(asimov_discovery_z, real, 1, 1, "b", "must be finite")
+NAN_REAL_BOTH(asimov_exclusion_z, real, 1, 1, "b", "must be finite")
+NAN_REAL_BOTH(p_value_q_tilde, array, 2, 1, "mu_over_sigma", "must be finite")
+NAN_REAL_BOTH(cls_from_q, real, 1, 1, "q_asimov", "must be finite")
+NAN_REAL_BOTH(sidak_p_global, real, 1, 1, "trials", "must be finite and at least 1")
+NAN_REAL_BOTH(poisson_pmf, real, 1, 1, "mu", "must be finite")
+NAN_REAL_BOTH(poisson_cdf, real, 1, 1, "mu", "must be finite")
+NAN_REAL_BOTH(poisson_sf, real, 1, 1, "mu", "must be finite")
+NAN_REAL_BOTH(cls_expected_limits, array, 5, 1, "cl", "must be finite")
+NAN_REAL_BOTH(discovery_p_value, array, 2, 1, "b", "must be finite")
+NAN_REAL_BOTH(lr_discovery_z, real, 1, 1, "b", "must be finite")
+NAN_BOTH(uint32_t, discovery_count, real, 1, 1, "z", "must be finite")
+NAN_REAL_BOTH(upper_limit, real, 1, 1, "cl", "must be finite")
+NAN_REAL_BOTH(lower_limit, real, 1, 1, "cl", "must be finite")
+NAN_REAL_BOTH(central_interval, array, 2, 1, "cl", "must be finite")
+
+/* Given finite f32 inputs whose ratio overflows, when each Asimov export is
+ * called, then NO_VALUE leaves the output unchanged and clears numeric flags. */
+#define OVERFLOW(name, args) \
+static void overflow_##name(void) \
+{ \
+    float out = 17; \
+    unsigned char saved[sizeof out]; \
+    RmPhysstatsErrorDetail detail; \
+    (void)memcpy(saved, &out, sizeof out); \
+    (void)memset(&detail, 0x5a, sizeof detail); \
+    check(SYMBOL(name, _f32)(UNPACK args, &out, &detail) == RM_PHYSSTATS_NO_VALUE, #name " overflow status"); \
+    detail_check(&detail, RM_PHYSSTATS_NO_VALUE, "", "s / b is not finite", #name " overflow detail"); \
+    check(unchanged(&out, saved, sizeof out), #name " overflow preserves output"); \
+    check(SYMBOL(name, _f32)(UNPACK args, &out, NULL) == RM_PHYSSTATS_NO_VALUE, #name " overflow optional detail"); \
+    check(unchanged(&out, saved, sizeof out), #name " overflow optional preserves output"); \
+}
+
+OVERFLOW(asimov_discovery_z, (FLT_MAX, FLT_MIN))
+OVERFLOW(asimov_exclusion_z, (FLT_MAX, FLT_MIN))
+OVERFLOW(asimov_discovery_z_unc, (FLT_MAX, FLT_MIN, 0.0F))
+
+static void error_variants(void)
+{
+    nan_second_asimov_discovery_z();
+    nan_second_asimov_discovery_z_f32();
+    nan_second_asimov_exclusion_z();
+    nan_second_asimov_exclusion_z_f32();
+    nan_second_p_value_q_tilde();
+    nan_second_p_value_q_tilde_f32();
+    nan_second_cls_from_q();
+    nan_second_cls_from_q_f32();
+    nan_second_sidak_p_global();
+    nan_second_sidak_p_global_f32();
+    nan_second_poisson_pmf();
+    nan_second_poisson_pmf_f32();
+    nan_second_poisson_cdf();
+    nan_second_poisson_cdf_f32();
+    nan_second_poisson_sf();
+    nan_second_poisson_sf_f32();
+    nan_second_cls_expected_limits();
+    nan_second_cls_expected_limits_f32();
+    nan_second_discovery_p_value();
+    nan_second_discovery_p_value_f32();
+    nan_second_lr_discovery_z();
+    nan_second_lr_discovery_z_f32();
+    nan_second_discovery_count();
+    nan_second_discovery_count_f32();
+    nan_second_upper_limit();
+    nan_second_upper_limit_f32();
+    nan_second_lower_limit();
+    nan_second_lower_limit_f32();
+    nan_second_central_interval();
+    nan_second_central_interval_f32();
+    overflow_asimov_discovery_z();
+    overflow_asimov_exclusion_z();
+    overflow_asimov_discovery_z_unc();
+}
+
 static void layout(void)
 {
     check(sizeof(RmPhysstatsErrorDetail) == 208U, "detail sizeof");
@@ -289,6 +407,7 @@ int main(void)
 {
     layout();
     fixed_functions();
+    error_variants();
     test_asimov_discovery_z();
     test_asimov_discovery_z_f32();
     test_asimov_discovery_z_unc();
