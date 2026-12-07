@@ -109,12 +109,7 @@ fn status_error(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str)
 }
 
 /// Build the exception, or the error of the attempt to build it.
-fn make_error(
-    m: &Bound<'_, PyModule>,
-    status: i32,
-    field: &str,
-    reason: &str,
-) -> PyResult<PyErr> {
+fn make_error(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyResult<PyErr> {
     let kind_name = kind_name(status);
     let class = m.getattr(class_name(status))?;
     let value = class.call1((format!("{kind_name}: {field}: {reason}"),))?;
@@ -174,7 +169,11 @@ fn raise_core_error(
     let error = match kind {
         "invalid_input" => Error::InvalidInput { name, reason },
         "no_value" => Error::NoValue { reason },
-        _ => return Err(PyValueError::new_err(format!("unknown core error kind: {kind}"))),
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "unknown core error kind: {kind}"
+            )));
+        }
     };
     Err(core_error(m, &error, position))
 }
