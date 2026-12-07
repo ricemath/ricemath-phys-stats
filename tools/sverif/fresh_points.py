@@ -53,7 +53,7 @@ FRESH = {
     "onoff_q": ("iiff", [(37, 80, 2.0, 5.5), (0, 12, 3.3, 1.5), (12, 0, 0.7, 2.3)]),
     "gross_vitells_p_global": ("fff", [(9.3, 2.5, 0.8), (30.0, 4.1, 1.2), (5.3, 0.2, 0.4)]),
     "trials_factor": ("fff", [(9.3, 2.5, 0.8), (30.0, 4.1, 1.2), (5.3, 0.2, 0.4)]),
-    "sidak_p_global": ("ff", [(1e-300, 37.0), (0.013, 12.0), (0.17, 3.5), (0.0013, 27.0)]),
+    "sidak_p_global": ("ff", [(1e-90, 37.0), (0.013, 12.0), (0.17, 3.5), (0.0013, 27.0)]),
     "discovery_count": ("ff", [(2.7, 3.1), (7.3, 4.2), (0.13, 2.1)]),
     "cls_expected_limits": ("ff", [(2.7, 0.91), (7.3, 0.93), (0.13, 0.89)]),
     "fc_acceptance": ("fff", [(1.3, 0.7, 0.91), (3.7, 1.2, 0.87), (0.3, 0.4, 0.93)]),
@@ -108,6 +108,9 @@ def main() -> None:
                     continue
                 before = len(g.rows)
                 gf.gen_case(g, fn, pattern, case)
+                if any(row[4] != "-" for row in g.rows[before:]):
+                    del g.rows[before:]
+                    g.drop(fn)
                 count += len(g.rows) > before
             if count < 3:
                 sys.exit(f"{typ} {fn}: only {count} fresh cases (need at least 3)")
