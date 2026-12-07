@@ -643,13 +643,13 @@ fn d4_prop_4_11() {
     let mut prev = 2.0;
     for k in 0..30 {
         let s = f64::from(k) * 0.5;
-        let [cls_sb, cls_b, cls] = cls_values(6, s, 2.0_f64).unwrap();
-        assert!(cls >= cls_sb && cls <= 1.0 && cls_b > 0.0 && cls_b <= 1.0);
-        assert!(cls_sb <= prev);
-        prev = cls_sb;
+        let [sb_tail, b_tail, cls] = cls_values(6, s, 2.0_f64).unwrap();
+        assert!(cls >= sb_tail && cls <= 1.0 && b_tail > 0.0 && b_tail <= 1.0);
+        assert!(sb_tail <= prev);
+        prev = sb_tail;
     }
-    let [cls_sb, _, cls] = cls_values(4, 1.5_f64, 0.0).unwrap();
-    assert!(rel_close(cls, cls_sb, 16.0));
+    let [sb_tail, _, cls] = cls_values(4, 1.5_f64, 0.0).unwrap();
+    assert!(rel_close(cls, sb_tail, 16.0));
 }
 
 /// D4.12: monotony and consistency property.
