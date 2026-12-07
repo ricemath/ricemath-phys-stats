@@ -18,7 +18,7 @@ fn next_down(x: f64) -> f64 {
 fn z_with_tail(target: f64) -> Option<f64> {
     let (mut lo, mut hi) = (0.0_f64, 8.0_f64);
     for _ in 0..1100 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if mid <= lo || mid >= hi {
             break;
         }
@@ -33,7 +33,8 @@ fn z_with_tail(target: f64) -> Option<f64> {
         z = next_down(z);
     }
     for _ in 0..128 {
-        if normal_sf(z).ok()? == target {
+        // Both values are positive, so equal bits mean equal values.
+        if normal_sf(z).ok()?.to_bits() == target.to_bits() {
             return Some(z);
         }
         z = next_up(z);
@@ -62,11 +63,14 @@ fn discovery_count_tie_at_first_doubling_step_answers_one() {
             assert!(discovery_count(b, z2).unwrap() > 1);
         }
     }
-    assert!(ties > 0, "no exact tie between P(N >= 1) and Q(z) was found");
+    assert!(
+        ties > 0,
+        "no exact tie between P(N >= 1) and Q(z) was found"
+    );
 }
 
-/// The same tie at a larger count: `P(N >= 1) == Q(z)` for a mean above 1, where the
-/// answer is still the least count at or below the tail, and the mutant moves past it.
+/// The same tie at a larger count: `P(N >= 4) == Q(z)` for a mean above 1. The real code
+/// stops doubling at `hi == 4` and answers at most 4; the mutant doubles to 8 and answers 5.
 #[test]
 fn discovery_count_tie_is_inclusive_for_larger_mean() {
     let mut b = 1.5_f64;
@@ -82,5 +86,8 @@ fn discovery_count_tie_is_inclusive_for_larger_mean() {
             assert!(poisson_sf(n - 1, b).unwrap() > p4);
         }
     }
-    assert!(ties > 0, "no exact tie between P(N >= 4) and Q(z) was found");
+    assert!(
+        ties > 0,
+        "no exact tie between P(N >= 4) and Q(z) was found"
+    );
 }
