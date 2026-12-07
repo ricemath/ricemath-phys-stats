@@ -65,8 +65,12 @@ static void test_##name##suffix(void) \
     for (i = 0; i < (n); ++i) { \
         check(fabs((double)storage.data[i] - expected[i]) <= tolerance[i], #name #suffix " value"); \
     } \
-    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), NULL) == 0, #name #suffix " null detail success"); \
+    for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
+    check(SYMBOL(name, suffix)(UNPACK args, PTR_##shape(storage.data), NULL) == RM_PHYSSTATS_OK, #name #suffix " null detail success"); \
     check(storage.before == 17 && storage.after == 17, #name #suffix " null detail output width"); \
+    for (i = 0; i < (n); ++i) { \
+        check(fabs((double)storage.data[i] - expected[i]) <= tolerance[i], #name #suffix " null detail value"); \
+    } \
     for (i = 0; i < (n); ++i) { storage.data[i] = 17; } \
     (void)memset(&detail, 0x5a, sizeof detail); \
     (void)memcpy(saved, &storage, sizeof storage); \
