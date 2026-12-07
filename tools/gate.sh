@@ -222,9 +222,11 @@ printf '#include "ricemath_physstats.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
 
-step "C library: C99 smoke test"
+step "C library: C99 smoke test, static and shared library"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c -L target/release -lricemath_phys_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/smoke-shared
+target/capi/smoke-shared
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/example-static
