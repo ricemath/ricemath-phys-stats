@@ -89,10 +89,8 @@ def load() -> c.CDLL:
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target/release" / filename
     explicit = os.environ.get("RICEMATH_PHYS_STATS_LIB")
-    if explicit:
-        path = Path(explicit).resolve()
-    else:
-        path = bundled if bundled.is_file() else default
+    found = bundled if bundled.is_file() else default
+    path = Path(explicit).resolve() if explicit else found
     try:
         library = c.CDLL(str(path))
     except OSError as error:

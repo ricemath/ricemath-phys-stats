@@ -11,8 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmphysstats as stats
+import pytest
 from pyrmphysstats import _native
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -6,8 +6,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmphysstats as stats
+import pytest
 from pyrmphysstats import _native
 from pyrmphysstats._functions import WRAPPERS
 

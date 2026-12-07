@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Build a platform wheel that carries the Rust C library in pyrmphysstats/_lib/."""
 
@@ -29,8 +30,12 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmphysstats wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-phys-stats-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed argument list
+        # The manifest path pins the workspace root, found from this file, as cargo's root.
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-phys-stats-capi"]
+            + ["--manifest-path", manifest],
+        )
         super().run()
         target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
         triple = os.environ.get("CARGO_BUILD_TARGET")
