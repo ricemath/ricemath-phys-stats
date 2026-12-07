@@ -7,9 +7,9 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_phys_stats as stats
-from ricemath_phys_stats import _native
-from ricemath_phys_stats._functions import WRAPPERS
+import pyrmphysstats as stats
+from pyrmphysstats import _native
+from pyrmphysstats._functions import WRAPPERS
 
 MODULES = {
     "poisson": ("poisson_pmf", "poisson_cdf", "poisson_sf"),

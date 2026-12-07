@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_phys_stats as stats
-from ricemath_phys_stats import _native
+import pyrmphysstats as stats
+from pyrmphysstats import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -79,7 +79,7 @@ def test_rust_bits(
 
 def test_stubs_and_version() -> None:
     """Given public exports, then stubs match signatures and Cargo version."""
-    tree = ast.parse((ROOT / "python/ricemath_phys_stats/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmphysstats/__init__.pyi").read_text())
     declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in stats.__all__:
         require(condition=name in declarations)
@@ -97,7 +97,7 @@ def test_missing_library() -> None:
     """Given an explicit absent library, then import reports both lookup places."""
     env = os.environ | {"RICEMATH_PHYS_STATS_LIB": str(ROOT / "target/absent-library")}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_phys_stats"],
+        [sys.executable, "-c", "import pyrmphysstats"],
         env=env,
         capture_output=True,
         text=True,
