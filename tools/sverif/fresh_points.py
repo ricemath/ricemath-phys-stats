@@ -80,8 +80,7 @@ def fixture_inputs() -> set:
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
             fields = line.split("\t")
             if len(fields) == 9 and not line.startswith(("#", "function")):
-                for typ in gf.TYPES:
-                    seen.add((typ, input_key(fields[0], fields[2], typ)))
+                seen.update((typ, input_key(fields[0], fields[2], typ)) for typ in gf.TYPES)
     return seen
 
 
@@ -118,7 +117,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
     opt = ap.parse_args()
-    mpmath.mp.dps = 60
     seen = fixture_inputs()
     stamp = dt.datetime.now(tz=dt.UTC).date()
     lines = [(f"# generator: tools/sverif/fresh_points.py 2.0; python {platform.python_version()}; "
@@ -157,4 +155,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mpmath.workdps(60):
+        main()
