@@ -74,7 +74,10 @@ macro_rules! z_from_p_half_test {
         #[test]
         fn $name() {
             let half = <$float>::from(1_u16) / <$float>::from(2_u16);
-            assert_eq!(z_from_p(half).unwrap().to_bits(), <$float>::from(0_u16).to_bits());
+            assert_eq!(
+                z_from_p(half).unwrap().to_bits(),
+                <$float>::from(0_u16).to_bits()
+            );
             let below = z_from_p(<$float>::from_bits(half.to_bits() - 1)).unwrap();
             let above = z_from_p(<$float>::from_bits(half.to_bits() + 1)).unwrap();
             assert!(below > <$float>::from(0_u16));
