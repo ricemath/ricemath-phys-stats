@@ -62,7 +62,8 @@ def test_installed_wheel_uses_compiled_module() -> None:
     """Given the installed wheel, when pyrmphysstats imports, then _native_pyo3 is in use."""
     installed_wheel()
     native = importlib.import_module("pyrmphysstats._native_pyo3")
-    require(stats._backend is native, f"backend is {stats._backend.__name__}")  # noqa: SLF001
+    require(stats.normal_sf is native.normal_sf, "pyrmphysstats does not use _native_pyo3")
+    require(stats.PhysStatsError is native.PhysStatsError, "error classes are not from pyo3")
     require(re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)), str(native.__file__))
     location = Path(str(native.__file__)).resolve()
     require(PYTHON_DIR not in location.parents, f"not the installed wheel: {location}")
@@ -75,7 +76,8 @@ def test_replay_through_pyo3_equal_bits() -> None:
     rows, end_count = replay.load_rows()
     require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     require({row.precision for row in rows} == {"f64", "f32"}, "both precisions must replay")
-    require(stats._backend.__name__ == "pyrmphysstats._native_pyo3", "pyo3 is not in use")  # noqa: SLF001
+    native = importlib.import_module("pyrmphysstats._native_pyo3")
+    require(stats.normal_sf_f32 is native.normal_sf_f32, "pyo3 is not in use")
     differences = [text for row in rows if (text := replay.compare_call(row)) is not None]
     require(not differences, "\n".join(differences[:10]))
 
