@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 13:28:14 UTC
+Updated: 2026-12-07 19:37:53 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 39
-Commits to the 500 close: 461
+Commits main..dev-002: 42
+Commits to the 500 close: 458
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 88 | 2 | 0 | 0 |
+| 91 | 2 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `PHYSSTAT-PYTHON-WHEEL-PYRMPHYSSTATS`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
 <!-- factory-progress:end -->
