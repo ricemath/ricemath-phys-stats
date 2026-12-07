@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 07:21:19 UTC
+Updated: 2026-12-07 13:28:14 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 37
-Commits to the 500 close: 463
+Commits main..dev-002: 39
+Commits to the 500 close: 461
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 86 | 2 | 0 | 1 |
+| 88 | 2 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PHYSSTAT-MUTANTS-5-FLOAT-NORMAL-POISSON-ASYMPTOTIC-COUNTING`
+- None.
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
 <!-- factory-progress:end -->
