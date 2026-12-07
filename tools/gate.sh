@@ -325,6 +325,11 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 extension module builds on its own (python/pyo3, own Cargo.lock)"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml -- -D warnings
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/python/fixture_results.tsv
