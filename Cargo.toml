@@ -13,6 +13,8 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Read by tests/doc_examples.rs and tests/lint_standard.rs (include_str!).
+    "/docs/guide/**", "/docs/metadata.toml", "/tools/gate.sh",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
