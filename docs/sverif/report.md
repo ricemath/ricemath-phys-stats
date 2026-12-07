@@ -123,4 +123,26 @@ fresh-point replays. The repeated full gate reaches the XLL Wine harness and exi
 Wine cannot create its server directory on the read-only filesystem; it does not print
 `GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
 
+## Fix R2-2: oracle diff, tolerance audit, D-id map (PHYSSTAT-SVERIF-FIX-R2-2)
+
+- D7.1 regeneration diff: SKIPPED. mpmath, numpy and scipy are not installed in this row and there is no
+  network, so `tools/oracle/gen_fixtures.py` was not run and no diff with tests/fixtures/ was made. Done
+  instead: `d7_1_manifest_rows_and_headers` checks that MANIFEST lists both fixture files with the real
+  data-row count and a 64-digit sha256, and that each file has the generator header. The sha256 itself is
+  checked by `tools/check_fixtures.py` in the gate. D7.1 stays open (grade B).
+- D7.2 tolerance audit: PARTIAL. Replay tolerances come only from the fixture rows (`k * eps * scale`,
+  tests/common/mod.rs). Fixed literals in other tests (listed by grep of tests/*.rs) are 1e-14 to 1e-4 and
+  `2` to `64` eps (asimov, cls, counting, lee, limits, normal, onoff, poisson, doc_examples); they were not
+  compared one by one with the `formula` bound of each spec in this row. The 1e-4 and 1e-5 literals
+  (tests/cls.rs:101, tests/counting.rs:124-125, tests/normal.rs:63, tests/poisson.rs:74) need that
+  comparison first. D7.2 stays open (grade B).
+- D7.5 map: `d7_5_every_d3_d4_id_has_a_test` fails if a D3 or D4 id of dod.md is not named in a test
+  doc comment of tests/sverif.rs. New tests: D3.7 `d3_7_max_float_each_argument` (no panic; a NaN value
+  is not checked because the helper drops the value), D3.11 `d3_11_f32_overflow_asimov`, D3.12
+  `d3_12_f32_exact_counts`, D3.13 `d3_13_z_from_p_switch_at_half` (the z_from_p switch only; the g(x)
+  and poisson_cdf switches are not covered), D3.14 `d3_14_fc_acceptance_zero` (mu = 0, b = 0 only; no tie
+  case), D4.17 `d4_17_sidak_properties` (gross_vitells and trials_factor not covered), D4.18
+  `d4_18_determinism` (repeat calls only; f32 versus f64 rounding not checked). D3.13, D3.14, D4.17 and
+  D4.18 are partial. `cargo test --offline --test sverif`: 32 passed.
+
 SVERIF: B 2026-12-06 afda91a

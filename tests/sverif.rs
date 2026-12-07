@@ -202,7 +202,7 @@ fn d4_limits() {
     }
 }
 
-/// D4.8 and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
+/// D4.8, D4.9 (Z_unc with sigma_b = 0 and 0.5) and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
 #[test]
 fn d4_asimov_limits() {
     let (s, b) = (1e-6_f64, 1.0_f64);
@@ -388,7 +388,7 @@ fn count_ends<T: Float>() {
     assert!(names_arg(with_count::<T>(spec("discovery_p_value"), 0, 0), "n" ));
 }
 
-/// D3.1, D3.2, D3.5, D3.6: each range end is accepted and the next value is `InvalidInput`.
+/// D3.1, D3.2, D3.5, D3.6, D3.15 (cl ends of `cls_expected_limits`): each range end is accepted and the next value is `InvalidInput`.
 #[test]
 fn d3_range_ends_all_functions() {
     float_ends::<f64>();
@@ -574,4 +574,110 @@ fn d4_prop_4_16() {
     let n_off = 300_000_u32; // n_off / tau = b0
     let b = onoff_profile_b(n_on, n_off, tau, s).unwrap();
     assert!((b - b0).abs() < 1e-3, "{b}");
+}
+
+/// D7.1 (part that needs no oracle package): MANIFEST lists both fixture files with the row count
+/// of the file, and every fixture file starts with the generator header. The regeneration diff
+/// itself needs mpmath, numpy and scipy and is recorded as SKIPPED in docs/sverif/report.md.
+#[test]
+fn d7_1_manifest_rows_and_headers() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let manifest = std::fs::read_to_string(format!("{root}/tests/fixtures/MANIFEST")).unwrap();
+    for file in ["cases.tsv", "cases_f32.tsv"] {
+        let path = format!("tests/fixtures/{file}");
+        let line = manifest.lines().find(|l| l.ends_with(&path)).expect("MANIFEST line");
+        let mut it = line.split_whitespace();
+        let (sha, rows) = (it.next().unwrap(), it.next().unwrap());
+        assert_eq!(sha.len(), 64, "{path}");
+        let text = std::fs::read_to_string(format!("{root}/{path}")).unwrap();
+        assert!(text.starts_with("# generator: tools/oracle/gen_fixtures.py "), "{path}");
+        // one column-header line follows the comment lines
+        let data = text.lines().filter(|l| !l.starts_with('#')).count() - 1;
+        assert_eq!(rows.parse::<usize>().unwrap(), data, "{path}: row count");
+    }
+}
+
+/// D7.5: each D3 and D4 id of docs/sverif/dod.md is named in the doc comment of a test of this file.
+#[test]
+fn d7_5_every_d3_d4_id_has_a_test() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let dod = std::fs::read_to_string(format!("{root}/docs/sverif/dod.md")).unwrap();
+    let me = std::fs::read_to_string(format!("{root}/tests/sverif.rs")).unwrap();
+    let docs: Vec<&str> = me.lines().filter(|l| l.starts_with("///")).collect();
+    for line in dod.lines() {
+        let Some(rest) = line.strip_prefix("| D") else { continue };
+        let id = rest.split_whitespace().next().unwrap();
+        if !(id.starts_with('3') || id.starts_with('4')) { continue; }
+        let tag = format!("D{id}");
+        let hit = docs.iter().any(|l| {
+            l.match_indices(&tag).any(|(i, _)| !l[i + tag.len()..].starts_with(|c: char| c.is_ascii_digit()))
+        });
+        assert!(hit, "{tag} has no test named in tests/sverif.rs");
+    }
+}
+
+/// D3.7: the largest finite float in each float argument never panics (f64 and f32).
+#[test]
+fn d3_7_max_float_each_argument() {
+    for s in &SPECS {
+        for i in 0..s.floats.len() {
+            let _ = with_float::<f64>(s, i, f64::MAX);
+            let _ = with_float::<f32>(s, i, f32::MAX as f64);
+        }
+    }
+}
+
+/// D3.11: s/b near 1e38 is finite in f32 and the Asimov Z gives a value or `NoValue`, never NaN.
+#[test]
+fn d3_11_f32_overflow_asimov() {
+    let r64 = asimov_discovery_z(1e38_f64, 1e-3).unwrap();
+    assert!(r64.is_finite());
+    match asimov_discovery_z(1e38_f32, 1e-3) {
+        Ok(v) => assert!(!v.is_nan()),
+        Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{e:?}"),
+    }
+}
+
+/// D3.12: counts up to 10^6 and mu = 10^7 are exact in f32.
+#[test]
+fn d3_12_f32_exact_counts() {
+    for n in [0_u32, 1, 999_999, 1_000_000] { assert_eq!(n as f32 as u32, n); }
+    assert_eq!(1e7_f32 as f64, 1e7);
+}
+
+/// D3.13: `z_from_p` has no jump across the switch at p = 0.5 (both sides).
+#[test]
+fn d3_13_z_from_p_switch_at_half() {
+    let (lo, hi) = (z_from_p(0.5_f64.next_down()).unwrap(), z_from_p(0.5_f64.next_up()).unwrap());
+    assert!(lo.abs() < 1e-15 && hi.abs() < 1e-15 && lo >= hi, "{lo} {hi}");
+}
+
+/// D3.14: `fc_acceptance` with mu = 0 and b = 0 gives the interval [0, 0] at cl = 0.5.
+#[test]
+fn d3_14_fc_acceptance_zero() {
+    let a = fc_acceptance(0.0_f64, 0.0, 0.5).unwrap();
+    assert_eq!(a, [0, 0]);
+}
+
+/// D4.17: Sidak at one trial is p, grows with the trials and stays below 1; small p gives N p.
+#[test]
+fn d4_17_sidak_properties() {
+    assert_eq!(sidak_p_global(0.01_f64, 1.0).unwrap(), 0.01);
+    let mut last = 0.0;
+    for t in [1.0, 2.0, 10.0, 100.0] {
+        let v = sidak_p_global(0.01_f64, t).unwrap();
+        assert!(v > last && v < 1.0);
+        last = v;
+    }
+    let v = sidak_p_global(1e-300_f64, 7.0).unwrap();
+    assert!((v / 7e-300 - 1.0).abs() <= 4.0 * f64::EPSILON, "{v}");
+}
+
+/// D4.18: the same inputs give the same bits on repeated calls.
+#[test]
+fn d4_18_determinism() {
+    for _ in 0..3 {
+        assert_eq!(poisson_cdf(12, 11.5_f64).unwrap().to_bits(), poisson_cdf(12, 11.5_f64).unwrap().to_bits());
+        assert_eq!(z_from_p(1e-10_f32).unwrap().to_bits(), z_from_p(1e-10_f32).unwrap().to_bits());
+    }
 }
