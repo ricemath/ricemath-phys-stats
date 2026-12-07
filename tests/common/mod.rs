@@ -96,7 +96,7 @@ fn fixture_text(name: &str) -> Result<String, String> {
 }
 
 /// One row from its fields.
-fn parse_row(line: &str) -> Result<Case, String> {
+pub(crate) fn parse_row(line: &str) -> Result<Case, String> {
     let f: Vec<&str> = line.split('\t').collect();
     let [function, label, args, index, error, o, scale, k, x] = f.as_slice() else {
         return Err(format!("bad row {line:?}"));
@@ -206,6 +206,24 @@ where
     F: Fn(&Case) -> Result<Vec<T>, Error>,
 {
     let (name, all) = cases::<T>()?;
+    replay_cases(&name, &all, function, f)
+}
+
+/// Replay supplied generated rows using the same route O and X checks as the fixtures.
+///
+/// # Errors
+///
+/// Returns the failed checks, or an error when the function has no rows.
+pub(crate) fn replay_cases<T, F>(
+    name: &str,
+    all: &[Case],
+    function: &str,
+    f: F,
+) -> Result<Report, String>
+where
+    T: Float,
+    F: Fn(&Case) -> Result<Vec<T>, Error>,
+{
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: Option<(String, Result<Vec<T>, Error>)> = None;
