@@ -1,7 +1,0 @@
-release checklist: crates.io package section for the owner answer
-
-Extra paths: none. Name the four left-out repository tests and their
-reasons. Gate step line: 49 files, archive 92978 bytes. Step 7 proof marked
-NOT RUN (cargo could not be called directly in this session).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
