@@ -575,3 +575,267 @@ fn d4_prop_4_16() {
     let b = onoff_profile_b(n_on, n_off, tau, s).unwrap();
     assert!((b - b0).abs() < 1e-3, "{b}");
 }
+
+// ---- SVERIF fix R2 1: bit equality of all bindings on the fresh points ----
+
+/// Result of function `f` as f64 values (counts as their value), or the error.
+fn values<T: Float>(f: &str, c: &[u32], x: &[f64]) -> Result<Vec<f64>, Error> {
+    let t = |i: usize| T::from_f64(x[i]);
+    let w = |v: T| vec![v.to_f64()];
+    let a = |v: &[T]| v.iter().map(|e| e.to_f64()).collect::<Vec<f64>>();
+    let u = |v: &[u32]| v.iter().map(|&e| f64::from(e)).collect::<Vec<f64>>();
+    match f {
+        "normal_sf" => normal_sf(t(0)).map(w),
+        "normal_cdf" => normal_cdf(t(0)).map(w),
+        "z_from_p" => z_from_p(t(0)).map(w),
+        "poisson_pmf" => poisson_pmf(c[0], t(0)).map(w),
+        "poisson_cdf" => poisson_cdf(c[0], t(0)).map(w),
+        "poisson_sf" => poisson_sf(c[0], t(0)).map(w),
+        "upper_limit" => upper_limit(c[0], t(0)).map(w),
+        "lower_limit" => lower_limit(c[0], t(0)).map(w),
+        "central_interval" => central_interval(c[0], t(0)).map(|v| a(&v)),
+        "discovery_p_value" => discovery_p_value(c[0], t(0)).map(|v| a(&v)),
+        "lr_discovery_z" => lr_discovery_z(c[0], t(0)).map(w),
+        "discovery_count" => discovery_count(t(0), t(1)).map(|v| u(&[v])),
+        "cls_values" => cls_values(c[0], t(0), t(1)).map(|v| a(&v)),
+        "cls_upper_limit" => cls_upper_limit(c[0], t(0), t(1)).map(w),
+        "cls_expected_limits" => cls_expected_limits(t(0), t(1)).map(|v| a(&v)),
+        "asimov_discovery_z" => asimov_discovery_z(t(0), t(1)).map(w),
+        "asimov_discovery_z_unc" => asimov_discovery_z_unc(t(0), t(1), t(2)).map(w),
+        "asimov_exclusion_z" => asimov_exclusion_z(t(0), t(1)).map(w),
+        "p_value_from_q" => p_value_from_q(t(0)).map(|v| a(&v)),
+        "p_value_q_tilde" => p_value_q_tilde(t(0), t(1)).map(|v| a(&v)),
+        "cls_from_q" => cls_from_q(t(0), t(1)).map(w),
+        "expected_cls_limit" => expected_cls_limit(t(0), t(1), t(2)).map(w),
+        "fc_acceptance" => fc_acceptance(t(0), t(1), t(2)).map(|v| u(&v)),
+        "fc_interval" => fc_interval(c[0], t(0), t(1), t(2), t(3)).map(|v| a(&v)),
+        "gross_vitells_p_global" => gross_vitells_p_global(t(0), t(1), t(2)).map(w),
+        "trials_factor" => trials_factor(t(0), t(1), t(2)).map(w),
+        "sidak_p_global" => sidak_p_global(t(0), t(1)).map(w),
+        "li_ma_z" => li_ma_z(c[0], c[1], t(0)).map(w),
+        "onoff_profile_b" => onoff_profile_b(c[0], c[1], t(0), t(1)).map(w),
+        "onoff_q" => onoff_q(c[0], c[1], t(0), t(1)).map(w),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+/// Element kind (`f` float of the type, `u` u32) and width of the result of a function.
+fn out_shape(f: &str) -> (char, usize) {
+    match f {
+        "discovery_count" => ('u', 1),
+        "fc_acceptance" => ('u', 2),
+        "central_interval" | "discovery_p_value" | "fc_interval" | "p_value_from_q"
+        | "p_value_q_tilde" => ('f', 2),
+        "cls_values" => ('f', 3),
+        "cls_expected_limits" => ('f', 5),
+        _ => ('f', 1),
+    }
+}
+
+/// One call for every binding: type, function, counts, float inputs, and the Rust line.
+struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String }
+
+fn kind(e: &Error) -> &'static str {
+    match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue" }
+}
+
+fn line_of(r: Result<Vec<f64>, Error>) -> String {
+    match r {
+        Ok(v) => format!("ok\t{}", v.iter().map(|e| format!("{:016x}", e.to_bits())).collect::<Vec<_>>().join(",")),
+        Err(e) => format!("err\t{}", kind(&e)),
+    }
+}
+
+fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
+    let mut seen = BTreeSet::new();
+    for row in fresh_rows::<T>() {
+        if !seen.insert((row.function.clone(), row.label.clone())) { continue; }
+        let s = spec(&row.function);
+        let c: Vec<u32> = (0..s.counts.len()).map(|i| row.count(i)).collect();
+        let x: Vec<f64> = (0..s.floats.len()).map(|j| row.arg::<T>(s.counts.len() + j).to_f64()).collect();
+        let want = line_of(values::<T>(s.f, &c, &x));
+        assert!(want.starts_with("ok"), "{} {}: fresh row must be a value", s.f, row.label);
+        out.push(Job { typ, f: s.f, c, x, want });
+    }
+    for s in &SPECS {
+        for (i, a) in s.fnames.iter().enumerate() {
+            let mut bad = vec![f64::NAN];
+            if !allows_any_sign(s.f, a) && *a != "n_sigma" { bad.push(-1.0); }
+            for v in bad {
+                let mut x = s.floats.to_vec();
+                x[i] = v;
+                let want = line_of(values::<T>(s.f, s.counts, &x));
+                assert_eq!(want, "err\tInvalidInput", "{} {a}", s.f);
+                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want });
+            }
+        }
+    }
+}
+
+fn job_text(jobs: &[Job]) -> String {
+    let mut t = String::new();
+    for j in jobs {
+        let c = if j.c.is_empty() { "-".to_string() } else { j.c.iter().map(u32::to_string).collect::<Vec<_>>().join(",") };
+        let x = if j.x.is_empty() { "-".to_string() } else { j.x.iter().map(|e| format!("{:016x}", e.to_bits())).collect::<Vec<_>>().join(",") };
+        t += &format!("{}\t{}\t{c}\t{x}\n", j.typ, j.f);
+    }
+    t
+}
+
+fn pascal(f: &str) -> String {
+    f.split('_').map(|p| { let mut ch = p.chars(); ch.next().map(|h| h.to_uppercase().chain(ch).collect::<String>()).unwrap_or_default() }).collect()
+}
+
+fn c_driver() -> String {
+    let mut s = String::from("#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <stdint.h>\n#include \"ricemath_physstats.h\"\n\
+static int call(const char *ty, const char *fn, const uint32_t *c, const double *x, double *res) {\n  RmPhysstatsErrorDetail d; int st = -1; int i; (void)c; (void)x; (void)i;\n");
+    for (ty, suf, ct) in [("f64", "", "double"), ("f32", "_f32", "float")] {
+        for sp in &SPECS {
+            let (k, w) = out_shape(sp.f);
+            let et = if k == 'u' { "uint32_t" } else { ct };
+            let mut args: Vec<String> = (0..sp.counts.len()).map(|i| format!("c[{i}]")).collect();
+            args.extend((0..sp.floats.len()).map(|i| format!("({ct})x[{i}]")));
+            let outp = if w == 1 { "o".to_string() } else { format!("({et}(*)[{w}])o") };
+            s += &format!("  if (!strcmp(ty, \"{ty}\") && !strcmp(fn, \"{}\")) {{ {et} o[8]; memset(o, 0, sizeof o); st = rm_physstats_{}{suf}({}, {outp}, &d); for (i = 0; i < {w}; i++) res[i] = (double)o[i]; return st; }}\n", sp.f, sp.f, args.join(", "));
+        }
+    }
+    s += "  return -1;\n}\nint main(int argc, char **argv) {\n  FILE *fp = fopen(argv[1], \"r\"); char ln[4096];\n  while (fp && fgets(ln, sizeof ln, fp)) {\n    char *ty = strtok(ln, \"\\t\"), *fn = strtok(NULL, \"\\t\"), *cs = strtok(NULL, \"\\t\"), *xs = strtok(NULL, \"\\t\\n\");\n    uint32_t c[4]; double x[8], res[8]; int nc = 0, nx = 0, st, i, w = 0; char *p;\n    if (strcmp(cs, \"-\")) for (p = strtok(cs, \",\"); p; p = strtok(NULL, \",\")) c[nc++] = (uint32_t)strtoul(p, NULL, 10);\n    if (strcmp(xs, \"-\")) for (p = strtok(xs, \",\"); p; p = strtok(NULL, \",\")) { uint64_t b = strtoull(p, NULL, 16); memcpy(&x[nx++], &b, 8); }\n    st = call(ty, fn, c, x, res);\n    if (st == 0) { printf(\"ok\\t\"); w = 1; for (i = 0; i < 8 && w; i++) { (void)i; } }\n";
+    s += "    if (st == 0) { int n = 0; extern int rm_width(const char *); n = rm_width(fn); for (i = 0; i < n; i++) { uint64_t b; memcpy(&b, &res[i], 8); printf(\"%s%016llx\", i ? \",\" : \"\", (unsigned long long)b); } printf(\"\\n\"); }\n    else printf(\"err\\t%s\\n\", st == 1 ? \"InvalidInput\" : st == 2 ? \"NoValue\" : \"Other\");\n  }\n  (void)argc; return 0;\n}\n";
+    let mut wf = String::from("int rm_width(const char *fn) {\n");
+    for sp in &SPECS { wf += &format!("  if (!strcmp(fn, \"{}\")) return {};\n", sp.f, out_shape(sp.f).1); }
+    wf += "  return 0;\n}\n";
+    s += &wf;
+    s
+}
+
+fn go_driver() -> String {
+    let mut s = String::from("package main\n\nimport (\n\t\"bufio\"\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\n\tps \"github.com/ricemath/ricemath-phys-stats-rust/go\"\n)\n\n\
+type num interface{ ~float32 | ~float64 | ~uint32 }\n\nfunc conv[N num](v []N, e error) ([]float64, error) {\n\tout := make([]float64, len(v))\n\tfor i := range v {\n\t\tout[i] = float64(v[i])\n\t}\n\treturn out, e\n}\n\n\
+func run[T ps.Float](fn string, c []uint32, x []float64) ([]float64, error) {\n\tswitch fn {\n");
+    for sp in &SPECS {
+        let (k, w) = out_shape(sp.f);
+        let mut args: Vec<String> = (0..sp.counts.len()).map(|i| format!("c[{i}]")).collect();
+        args.extend((0..sp.floats.len()).map(|i| format!("T(x[{i}])")));
+        let et = if k == 'u' { "uint32".to_string() } else { "T".to_string() };
+        let tail = if w == 1 { format!("[]{et}{{v}}") } else { "v[:]".to_string() };
+        s += &format!("\tcase \"{}\":\n\t\tv, e := ps.{}[T]({})\n\t\treturn conv({tail}, e)\n", sp.f, pascal(sp.f), args.join(", "));
+    }
+    s += "\t}\n\treturn nil, errors.New(\"unknown function\")\n}\n\nfunc main() {\n\tf, _ := os.Open(os.Args[1])\n\tsc := bufio.NewScanner(f)\n\tfor sc.Scan() {\n\t\tp := strings.Split(sc.Text(), \"\\t\")\n\t\tvar c []uint32\n\t\tvar x []float64\n\t\tif p[2] != \"-\" {\n\t\t\tfor _, t := range strings.Split(p[2], \",\") {\n\t\t\t\tn, _ := strconv.ParseUint(t, 10, 32)\n\t\t\t\tc = append(c, uint32(n))\n\t\t\t}\n\t\t}\n\t\tif p[3] != \"-\" {\n\t\t\tfor _, t := range strings.Split(p[3], \",\") {\n\t\t\t\tb, _ := strconv.ParseUint(t, 16, 64)\n\t\t\t\tx = append(x, math.Float64frombits(b))\n\t\t\t}\n\t\t}\n\t\tvar r []float64\n\t\tvar err error\n\t\tif p[0] == \"f32\" {\n\t\t\tr, err = run[float32](p[1], c, x)\n\t\t} else {\n\t\t\tr, err = run[float64](p[1], c, x)\n\t\t}\n\t\tswitch {\n\t\tcase errors.Is(err, ps.ErrInvalidInput):\n\t\t\tfmt.Println(\"err\\tInvalidInput\")\n\t\tcase errors.Is(err, ps.ErrNoValue):\n\t\t\tfmt.Println(\"err\\tNoValue\")\n\t\tcase err != nil:\n\t\t\tfmt.Println(\"err\\tOther\")\n\t\tdefault:\n\t\t\tparts := make([]string, len(r))\n\t\t\tfor i, v := range r {\n\t\t\t\tparts[i] = fmt.Sprintf(\"%016x\", math.Float64bits(v))\n\t\t\t}\n\t\t\tfmt.Println(\"ok\\t\" + strings.Join(parts, \",\"))\n\t\t}\n\t}\n}\n";
+    s
+}
+
+const NODE_DRIVER: &str = r#"import { readFile } from 'node:fs/promises';
+import { load } from '%JS%';
+const m = await load(await readFile(process.argv[2]));
+const types = await readFile('%DTS%', 'utf8');
+const members = (name) => [...types.match(new RegExp(`export interface ${name}[^\\{]*\\{([^}]+)\\}`))[1].matchAll(/^\s*(\w+)\(/gm)].map((x) => x[1]);
+const declared = [...members('Functions'), ...members('Precision')].sort();
+const actual = Object.keys(m.f64).sort();
+const same = JSON.stringify(declared) === JSON.stringify(actual) && JSON.stringify(Object.keys(m.f32).sort()) === JSON.stringify(actual);
+console.log(`names\t${same ? 'match' : 'differ'}\t${members('Functions').length}\t${m.functionNames.length}`);
+const view = new DataView(new ArrayBuffer(8));
+for (const line of (await readFile(process.argv[3], 'utf8')).split('\n')) {
+  if (!line) continue;
+  const [ty, fn, cs, xs] = line.split('\t');
+  const args = [];
+  if (cs !== '-') for (const t of cs.split(',')) args.push(Number(t));
+  if (xs !== '-') for (const t of xs.split(',')) { view.setBigUint64(0, BigInt('0x' + t)); args.push(view.getFloat64(0)); }
+  try {
+    const r = m[ty].call(fn, args);
+    console.log('ok\t' + r.map((v) => { view.setFloat64(0, v); return view.getBigUint64(0).toString(16).padStart(16, '0'); }).join(','));
+  } catch (e) {
+    console.log('err\t' + (e.code === 'invalid_input' ? 'InvalidInput' : e.code === 'no_value' ? 'NoValue' : `Other:${e.code}`));
+  }
+}
+"#;
+
+const PY_DRIVER: &str = r#"import struct, sys
+sys.path.insert(0, sys.argv[2])
+import ricemath_phys_stats as s
+def bits(v):
+    return struct.pack('>d', float(v)).hex()
+for line in open(sys.argv[1]):
+    ty, fn, cs, xs = line.rstrip('\n').split('\t')
+    if ty != 'f64':
+        continue
+    args = [] if cs == '-' else [int(t) for t in cs.split(',')]
+    if xs != '-':
+        args += [struct.unpack('>d', bytes.fromhex(t))[0] for t in xs.split(',')]
+    try:
+        r = getattr(s, fn)(*args)
+        vals = [r] if isinstance(r, (int, float)) else list(r)
+        print('ok\t' + ','.join(bits(v) for v in vals))
+    except s.InvalidInputError:
+        print('err\tInvalidInput')
+    except s.NoValueError:
+        print('err\tNoValue')
+    except Exception as e:
+        print('err\tOther:' + type(e).__name__)
+"#;
+
+fn run(cmd: &mut std::process::Command, what: &str) -> String {
+    let o = cmd.output().unwrap_or_else(|e| panic!("{what}: cannot start: {e}"));
+    assert!(o.status.success(), "{what} failed:\n{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    String::from_utf8(o.stdout).unwrap()
+}
+
+fn compare(binding: &str, jobs: &[&Job], got: &str) {
+    let lines: Vec<&str> = got.lines().collect();
+    assert_eq!(lines.len(), jobs.len(), "{binding}: one answer per call");
+    let bad: Vec<String> = jobs.iter().zip(&lines).filter(|(j, g)| j.want != **g)
+        .map(|(j, g)| format!("{} {} {:?}: rust {} / {binding} {g}", j.typ, j.f, j.x, j.want)).collect();
+    assert!(bad.is_empty(), "{binding}: {} of {} calls differ; first: {:#?}", bad.len(), jobs.len(), &bad[..bad.len().min(5)]);
+}
+
+/// Given the fresh TSV rows and bad inputs, when C, wasm, Go and Python compute every call, then each
+/// value equals the Rust value bit for bit for the same type and each error kind equals the Rust kind.
+/// Given wasm/js/phys-stats.js, when its exports are compared with the d.ts, then the 30 names match.
+#[test]
+fn d5_cross_binding_bit_equality() {
+    use std::process::Command;
+    let root = env!("CARGO_MANIFEST_DIR");
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif-bindings");
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut jobs = Vec::new();
+    jobs_of::<f64>("f64", &mut jobs);
+    jobs_of::<f32>("f32", &mut jobs);
+    assert!(jobs.len() > 200);
+    let functions: BTreeSet<_> = jobs.iter().map(|j| j.f).collect();
+    assert_eq!(functions.len(), 30);
+    let jobs_file = dir.join("jobs.tsv");
+    std::fs::write(&jobs_file, job_text(&jobs)).unwrap();
+    let all: Vec<&Job> = jobs.iter().collect();
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let build = |args: &[&str]| run(Command::new(&cargo).current_dir(root).args(["build", "--offline", "--locked", "-j", "2", "--release"]).args(args), "cargo build");
+
+    // C
+    build(&["-p", "ricemath-phys-stats-capi"]);
+    std::fs::write(dir.join("driver.c"), c_driver()).unwrap();
+    let exe = dir.join("driver_c");
+    run(Command::new("cc").args(["-std=c99", "-O1", "-I"]).arg(format!("{root}/capi/include")).arg(dir.join("driver.c"))
+        .arg(format!("{root}/target/release/libricemath_phys_stats_capi.a")).args(["-ldl", "-lpthread", "-lm", "-o"]).arg(&exe), "cc");
+    compare("C", &all, &run(Command::new(&exe).arg(&jobs_file), "C driver"));
+
+    // Python reads the same C library through ctypes (f64 only).
+    std::fs::write(dir.join("driver.py"), PY_DRIVER).unwrap();
+    let f64_jobs: Vec<&Job> = jobs.iter().filter(|j| j.typ == "f64").collect();
+    let py = run(Command::new("python3").arg("-I").arg(dir.join("driver.py")).arg(&jobs_file).arg(format!("{root}/python"))
+        .env("RICEMATH_PHYS_STATS_LIB", format!("{root}/target/release/libricemath_phys_stats_capi.so")), "python driver");
+    compare("Python", &f64_jobs, &py);
+
+    // wasm under Node, and the export names against the d.ts
+    build(&["--target", "wasm32-unknown-unknown", "-p", "ricemath-phys-stats-wasm"]);
+    let node = NODE_DRIVER.replace("%JS%", &format!("{root}/wasm/js/phys-stats.js")).replace("%DTS%", &format!("{root}/wasm/js/phys-stats.d.ts"));
+    std::fs::write(dir.join("driver.mjs"), node).unwrap();
+    let out = run(Command::new("node").arg(dir.join("driver.mjs")).arg(format!("{root}/target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm")).arg(&jobs_file), "node driver");
+    let (head, rest) = out.split_once('\n').unwrap();
+    assert_eq!(head, "names\tmatch\t30\t30", "wasm export names against the d.ts");
+    compare("wasm", &all, rest);
+
+    // Go: its own implementation, from a module in the target directory
+    let gd = dir.join("go");
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::write(gd.join("main.go"), go_driver()).unwrap();
+    std::fs::write(gd.join("go.mod"), format!("module sverifdriver\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-phys-stats-rust/go v0.0.0\n\nreplace github.com/ricemath/ricemath-phys-stats-rust/go => {root}/go\n")).unwrap();
+    compare("Go", &all, &run(Command::new("go").current_dir(&gd).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver"));
+}
