@@ -13,8 +13,9 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Read by tests/doc_examples.rs and tests/lint_standard.rs (include_str!).
-    "/docs/guide/**", "/docs/metadata.toml", "/tools/gate.sh",
+    # Tests of the repository (documents, tools, other language folders), not of the crate.
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/sverif.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false

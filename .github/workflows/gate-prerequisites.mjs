@@ -237,9 +237,9 @@ test('the package list of this repository passes the gate step', () => {
 });
 
 test('a path outside the allowed list fails the gate step', () => {
-  const result = checkPackage(printList([...packageList(), 'tools/check_specs.py']));
+  const result = checkPackage(printList([...packageList(), 'tools/gate.sh']));
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /path not allowed in the package: tools\/check_specs\.py/);
+  assert.match(result.stderr, /path not allowed in the package: tools\/gate\.sh/);
 });
 
 test('a package without LICENSE-MIT fails the gate step', () => {

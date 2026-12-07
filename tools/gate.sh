@@ -115,8 +115,8 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
            "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
-# Extra paths of the Cargo.toml include list: files that tests read with include_str!.
-EXTRA = ("docs/guide/", "docs/metadata.toml", "tools/gate.sh")
+# Extra paths of the Cargo.toml include list (none: the crate tests read only tests/fixtures/).
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
