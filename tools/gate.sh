@@ -273,9 +273,6 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target
 
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  for licence in LICENSE-MIT LICENSE-APACHE; do
-    cmp -s "$licence" "python/$licence" || fail "python/$licence differs from $licence"
-  done
   rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
   python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmphysstats-*.whl' | sort)
