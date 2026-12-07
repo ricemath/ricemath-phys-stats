@@ -123,4 +123,15 @@ fresh-point replays. The repeated full gate reaches the XLL Wine harness and exi
 Wine cannot create its server directory on the read-only filesystem; it does not print
 `GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
 
+## Fix R2 3 (doc, citation and scope audit)
+
+Four tests are added to `tests/sverif.rs`; none is ignored.
+- D1.9: `d1_9_scope_bullets_map_to_modules` maps the 10 bullets of the PLAN.md scope list, in order, to the 10 modules, checks each spec function is a `pub fn` of its module, and checks the union is the 30 functions.
+- D6.2: `d6_2_each_function_states_float_choice` checks that each of the 30 public functions has the signature `<T: Float>` (the caller's number type, no fixed f64) with `# Usage` and `# Errors` sections, and that the crate doc states the type choice. Limit: most function docs do not say it in their own prose, so the statement is checked from the signature and the crate doc. Rows may not edit `src/` here, so no prose was added.
+- D6.4: `d6_4_citations_match_specs_and_no_locator` checks that each spec locator with `read: none` is `missing` or a route note, that the 8 README citations match the source line of the linked spec (surname and year), and that no doc line next to a cited author carries an equation, page, section or DOI locator.
+- D6.5: `d6_5_docs_name_the_same_functions` checks that README.md, docs/c-api.md, docs/wasm.md, docs/go.md and docs/python.md each name all 30 functions.
+
+Run status: these tests were NOT run in this session (`cargo` is not on PATH and the absolute path needed approval that was not available). A first run may show a failing assertion that needs a small fix.
+D1.8 stays SKIPPED (it needs the upstream papers, which were not read). `tools/gate.sh` was not run.
+
 SVERIF: B 2026-12-06 afda91a
