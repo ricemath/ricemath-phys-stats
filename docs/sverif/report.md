@@ -80,3 +80,7 @@ perturbed by two ulps in each direction, in addition to the base and existing er
 the original fourfold margin and power-of-two rounding to the largest independent model error.
 This models primitive sensitivity without consulting crate results; route O and X values, the library,
 and original fixtures are unchanged. The generated header declares this additional model explicitly.
+
+Validation: the regenerated `fresh_points_f64` and `fresh_points_f32` passed with all 11 tests in
+`cargo test --offline --locked -j 2 --test sverif` (0.03 seconds of test execution).
+The newly modelled bound for the reported Poisson CDF row is k=128; its measured error is unchanged.
