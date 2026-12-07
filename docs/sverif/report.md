@@ -46,3 +46,28 @@ Statements with result SKIPPED are listed in F1 (no test or command run in this 
 | D7.4 | yes | tests/sverif.rs d7_4: 30 functions, same set in both fixture files |
 | D7.6 | yes | `tools/gate.sh` last line: `GATE GREEN` |
 SVERIF: B 2026-12-06 6138979
+
+## Fresh-point follow-up (PHYSSTAT-SVERIF-FIX-1)
+
+The earlier missing-package and missing-file statements above describe the original SVERIF-2 run.
+Fresh data is now required: `fresh_points_f64` and `fresh_points_f32` fail if it is absent or malformed.
+`tools/sverif/fresh_points.py` version 2.0 generates both types at 60 digits using the existing oracle,
+its independent route S, its float models for row-specific `k` and `scale`, and its route X values.
+The generated header records the actual Python and scientific-package versions and the generation date.
+Inputs are checked numerically against both fixture files after rounding to each type; no reference
+values are entered by hand. Each of the 30 functions has at least three distinct fresh input cases
+per type, and every output component is replayed through `tests/common/mod.rs` with its documented
+route O and route X tolerances. The shared helper now also accepts supplied generated rows.
+
+Reproduce offline after installing the oracle packages in a virtual environment under `target/`:
+`target/oracle-py314/bin/python tools/sverif/fresh_points.py`, then
+`cargo test --offline --test sverif`. The gate uses the committed TSV and needs no oracle packages.
+Results outside the target type's normal range and inputs that round outside its domain are omitted;
+the generator fails unless three cases remain per function. The Sidak tail input is `1e-90` because
+the existing route S uses subtraction at 120 digits. Fresh classical inverse limits use count 397
+to bound oracle generation time; a fresh Poisson PMF near count one million is retained.
+
+Route X checks consume every available X component. The existing oracle supplies route S but no X
+for `fc_acceptance`, `cls_expected_limits`, `onoff_profile_b`, and `onoff_q`; those omissions remain
+explicit. This follow-up establishes fresh numerical comparisons, not every property or error case
+listed in the original skipped statements. The other findings remain open.
