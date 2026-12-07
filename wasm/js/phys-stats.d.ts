@@ -71,6 +71,7 @@ export interface PhysStats {
   readonly f32: Precision;
 }
 
+/** With no argument, loads the phys-stats.wasm file packaged next to phys-stats.js. */
 export declare function load(
-  source: ArrayBuffer | ArrayBufferView | WebAssembly.Module,
+  source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module,
 ): Promise<PhysStats>;
