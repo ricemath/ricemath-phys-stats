@@ -84,3 +84,15 @@ and original fixtures are unchanged. The generated header declares this addition
 Validation: the regenerated `fresh_points_f64` and `fresh_points_f32` passed with all 11 tests in
 `cargo test --offline --locked -j 2 --test sverif` (0.03 seconds of test execution).
 The newly modelled bound for the reported Poisson CDF row is k=128; its measured error is unchanged.
+
+Final gate attempt: `nice -n 10 tools/gate.sh` reached the Wine XLL harness after the Rust,
+no_std, cross-build, C, WebAssembly, Python, Perl, MATLAB and Excel stages. It did not reach
+`GATE GREEN`: Wine cannot create `/run/user/1000/wine/server-...` on this sandbox's read-only
+filesystem. A writable `XDG_RUNTIME_DIR`/`TMPDIR` did not redirect this Wine build, and private
+mount namespaces are unavailable. The XLL cross-build and C lint passed before this blocker.
+
+The gate was run with an exported `find` function delegating to `/usr/bin/find`: the environment's
+`find` display wrapper corrupts NUL-separated filename output with truncation markers, causing an
+otherwise valid Perl path to fail. No gate script change was required. Existing optional Go lint
+checks also report `have: command not found` and skip those optional invocations. These execution
+limitations are separate from the fresh oracle generation and replay, which both completed.
