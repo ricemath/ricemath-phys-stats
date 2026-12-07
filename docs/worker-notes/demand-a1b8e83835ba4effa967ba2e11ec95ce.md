@@ -9,3 +9,4 @@ Tests only; no src/ change outside #[cfg(test)].
 - scan: found exact ties P(N>=n)==Q(z); no exact Q(x)==MIN_POSITIVE near crossing (f32/f64).
 - wrote 2 tie tests (kill counting.rs:196); 11 others documented as equivalent in docs/mutants.
 - cargo mutants run needed approval and was refused; not retried. Next: tools/gate.sh.
+- 2026-12-07T15:51:30Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/6-float-normal.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-a1b8e83835ba4effa967ba2e11ec95ce.md, tests/mutants_6_float_normal.rs.
