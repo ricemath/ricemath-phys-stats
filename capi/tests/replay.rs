@@ -65,6 +65,28 @@ fn field_text(field: &[c_char; 32]) -> String {
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
+/// Construct expected details independently of the binding's error conversion.
+fn expected_detail(code: i32, field: &str, reason: &str) -> capi::RmPhysstatsErrorDetail {
+    let mut detail = capi::RmPhysstatsErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+    for (slot, byte) in detail.field.iter_mut().zip(field.bytes()) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    for (slot, byte) in detail.reason.iter_mut().zip(reason.bytes()) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+    detail
+}
+
 /// Calls C through `call` with its own buffers and compares with the core result.
 /// `table` maps a core error name to the position of the C parameter (counted from 1).
 fn check<O: Out>(
@@ -74,7 +96,17 @@ fn check<O: Out>(
     call: impl FnOnce(*mut O, *mut capi::RmPhysstatsErrorDetail) -> i32,
 ) -> Result<Obs, String> {
     let mut out = O::sentinel();
-    let mut detail = capi::fault_of(&Error::NoValue { reason: "old" }, &[]).detail();
+    let mut detail = capi::RmPhysstatsErrorDetail {
+        code: -1,
+        set: u32::MAX,
+        expected: u64::MAX,
+        found: u64::MAX,
+        index: u64::MAX,
+        expected_value: -1.0,
+        found_value: -1.0,
+        field: [1; 32],
+        reason: [1; 128],
+    };
     let rc = call(&raw mut out, &raw mut detail);
     let got = Obs {
         code: rc,
@@ -82,18 +114,27 @@ fn check<O: Out>(
         field: field_text(&detail.field),
     };
     let want = match core {
-        Ok(value) => (0, value.bits(), String::new()),
-        Err(Error::InvalidInput { name, .. }) => {
+        Ok(value) => (0, value.bits(), String::new(), ""),
+        Err(Error::InvalidInput { name, reason }) => {
             let position = table
                 .iter()
                 .find(|(n, _)| *n == name)
                 .map(|(_, p)| *p)
                 .ok_or_else(|| format!("{what}: core error name {name} is not in the table"))?;
-            (1 + 256 * position, O::sentinel().bits(), name.to_string())
+            (
+                1 + 256 * position,
+                O::sentinel().bits(),
+                name.to_string(),
+                reason,
+            )
         }
-        Err(Error::NoValue { .. }) => (2, O::sentinel().bits(), String::new()),
+        Err(Error::NoValue { reason }) => (2, O::sentinel().bits(), String::new(), reason),
         Err(e) => return Err(format!("{what}: unexpected core error {e:?}")),
     };
+    let expected = expected_detail(want.0, &want.2, want.3);
+    if detail != expected {
+        return Err(format!("{what}: C detail {detail:?}; wanted {expected:?}"));
+    }
     if (got.code, &got.bits, &got.field) == (want.0, &want.1, &want.2) {
         Ok(got)
     } else {
@@ -364,4 +405,67 @@ fn threads_match_the_serial_run() -> Result<(), String> {
                 .join("\n")
         ))
     }
+}
+
+/// Given NaN in input two, when both C precisions are compared with Rust,
+/// then INVALID_INPUT identifies zero-based argument 1 and preserves outputs.
+#[test]
+fn second_argument_nan_matches_core() -> Result<(), String> {
+    let cases = [
+        ("asimov_discovery_z", "b"),
+        ("asimov_exclusion_z", "b"),
+        ("p_value_q_tilde", "mu_over_sigma"),
+        ("cls_from_q", "q_asimov"),
+        ("sidak_p_global", "trials"),
+        ("poisson_pmf", "mu"),
+        ("poisson_cdf", "mu"),
+        ("poisson_sf", "mu"),
+        ("cls_expected_limits", "cl"),
+        ("discovery_p_value", "b"),
+        ("lr_discovery_z", "b"),
+        ("discovery_count", "z"),
+        ("upper_limit", "cl"),
+        ("lower_limit", "cl"),
+        ("central_interval", "cl"),
+    ];
+    for call in [call_f64, call_f32] {
+        for (name, field) in cases {
+            let obs =
+                call(name, &["1", "NaN"]).ok_or_else(|| format!("missing binding {name}"))??;
+            assert_eq!(
+                capi::rm_physstats_error_kind(obs.code),
+                capi::RM_PHYSSTATS_INVALID_INPUT,
+                "{name}"
+            );
+            assert_eq!(obs.code / 256 - 1, 1, "{name}");
+            assert_eq!(obs.field, field, "{name}");
+        }
+    }
+    Ok(())
+}
+
+/// Given finite f32 inputs with overflowing s/b, when all Asimov C exports
+/// are compared with Rust, then NO_VALUE preserves the output and its details.
+#[test]
+fn asimov_f32_overflow_matches_core() -> Result<(), String> {
+    let signal = f32::MAX.to_string();
+    let background = f32::MIN_POSITIVE.to_string();
+    for (name, args) in [
+        (
+            "asimov_discovery_z",
+            vec![signal.as_str(), background.as_str()],
+        ),
+        (
+            "asimov_exclusion_z",
+            vec![signal.as_str(), background.as_str()],
+        ),
+        (
+            "asimov_discovery_z_unc",
+            vec![signal.as_str(), background.as_str(), "0"],
+        ),
+    ] {
+        let obs = call_f32(name, &args).ok_or_else(|| format!("missing binding {name}"))??;
+        assert_eq!(obs.code, capi::RM_PHYSSTATS_NO_VALUE, "{name}");
+    }
+    Ok(())
 }
