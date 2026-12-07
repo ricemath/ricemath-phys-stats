@@ -1,0 +1,6 @@
+PHYSSTAT-REFACTORY-5: clear gocritic sites in go/lee.go and go/lee_test.go
+
+lee.go: name the results of leeGlobalAndLocal (unnamedResult); arithmetic unchanged.
+lee_test.go: rename replayRow parameter `errors` to `errorRows` (importShadow).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
