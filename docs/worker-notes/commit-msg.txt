@@ -1,6 +1,0 @@
-PHYSSTAT-SVERIF-FIX-R2-3: doc, citation and scope audit tests
-
-Add tests for D1.9, D6.2, D6.4 and D6.5 to tests/sverif.rs and a report section.
-The new tests were not run: cargo is not reachable from this session.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
