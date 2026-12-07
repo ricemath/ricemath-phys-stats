@@ -575,3 +575,165 @@ fn d4_prop_4_16() {
     let b = onoff_profile_b(n_on, n_off, tau, s).unwrap();
     assert!((b - b0).abs() < 1e-3, "{b}");
 }
+
+// ---- SVERIF fix R2 3: doc, citation and scope audit (D1.9, D6.2, D6.4, D6.5) ----
+
+fn repo_text(path: &str) -> String {
+    std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The ten modules of the scope list, in the order of the bullets of `PLAN.md`.
+const SCOPE_MODULES: [(&str, &str); 10] = [
+    ("Gaussian tails", "normal"),
+    ("Poisson probabilities", "poisson"),
+    ("Classical limits", "limits"),
+    ("Asimov significances", "asimov"),
+    ("Observed significance", "counting"),
+    ("`CLs`", "cls"),
+    ("Feldman-Cousins", "fc_poisson"),
+    ("Asymptotic profile likelihood", "asymptotic"),
+    ("On/off", "onoff"),
+    ("Look-elsewhere", "lee"),
+];
+
+/// The doc lines and the signature line of the public function `name` in `src/<module>.rs`.
+fn fn_item(module: &str, name: &str) -> Option<(String, String)> {
+    let text = repo_text(&format!("src/{module}.rs"));
+    let lines: Vec<&str> = text.lines().collect();
+    let at = lines.iter().position(|l| l.starts_with(&format!("pub fn {name}<")))?;
+    let doc: Vec<&str> = lines[..at].iter().rev().take_while(|l| l.starts_with("///") || l.starts_with("#[")).copied().collect();
+    Some((doc.join("\n"), lines[at].to_string()))
+}
+
+/// The module that holds the function `name`, from the `functions:` line of each spec.
+fn spec_functions(module: &str) -> Vec<String> {
+    let text = repo_text(&format!("spec/{module}.yaml"));
+    let line = text.lines().find(|l| l.starts_with("functions: [")).unwrap_or_else(|| panic!("{module}: no functions line"));
+    line.trim_start_matches("functions: [").trim_end_matches(']').split(',').map(|s| s.trim().to_string()).collect()
+}
+
+/// D1.9: each of the 10 bullets of the scope list of `PLAN.md` maps to one module with public functions.
+#[test]
+fn d1_9_scope_bullets_map_to_modules() {
+    let plan = repo_text("PLAN.md");
+    let start = plan.find("## Scope of release 0.1").expect("scope heading");
+    let end = plan[start..].find("Owner rules").expect("end of scope list") + start;
+    let bullets: Vec<&str> = plan[start..end].lines().filter(|l| l.starts_with("- ")).collect();
+    assert_eq!(bullets.len(), SCOPE_MODULES.len(), "{bullets:?}");
+    let mut all = BTreeSet::new();
+    for (bullet, (key, module)) in bullets.iter().zip(SCOPE_MODULES) {
+        assert!(bullet.contains(key), "bullet {bullet:?} must name {key:?}");
+        let names = spec_functions(module);
+        assert!(!names.is_empty(), "{module}: no function");
+        for n in names {
+            assert!(fn_item(module, &n).is_some(), "{module}: `pub fn {n}` missing");
+            assert!(all.insert(n.clone()), "{n} in two modules");
+        }
+    }
+    let want: BTreeSet<String> = SPECS.iter().map(|s| s.f.to_string()).collect();
+    assert_eq!(all, want);
+}
+
+/// D6.2: every function doc states its float choice: all 30 use the caller's type `T: Float`
+/// (none computes in a fixed `f64`), and the crate doc states that the functions are generic over `Float`.
+#[test]
+fn d6_2_each_function_states_float_choice() {
+    let lib = repo_text("src/lib.rs");
+    assert!(lib.contains("`f32` and `f64`") && lib.contains("generic over the sealed\n//! trait [`Float`]"), "crate doc must state the type choice");
+    let mut seen = 0;
+    for (_, module) in SCOPE_MODULES {
+        for name in spec_functions(module) {
+            let (doc, sig) = fn_item(module, &name).unwrap();
+            assert!(sig.contains("<T: Float>") && sig.contains("-> Result<"), "{name}: signature must use the caller's type: {sig}");
+            assert!(!sig.contains("f64") && !sig.contains("f32"), "{name}: fixed float type in signature");
+            assert!(doc.contains("# Usage") && doc.contains("# Errors"), "{name}: usage and errors sections");
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 30);
+}
+
+const LOCATOR_MARKERS: [&str; 10] = [" eq.", "eq. (", "equation ", "doi", "arxiv", "§", " pp.", " p. ", "page ", "section "];
+const CITED_NAMES: [&str; 9] = ["Feldman", "Cousins", "Cowan", "Cranmer", "Vitells", "Garwood", "Loader", "Li-Ma", "Li and Ma"];
+
+fn doc_lines(path: &str) -> Vec<String> {
+    let text = repo_text(path);
+    let rust = path.ends_with(".rs");
+    text.lines().filter(|l| !rust || l.starts_with("//!") || l.starts_with("///")).map(str::to_string).collect()
+}
+
+fn files_in(dir: &str, ext: &str) -> Vec<String> {
+    let mut v: Vec<String> = std::fs::read_dir(format!("{}/{dir}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(ext))
+        .map(|n| format!("{dir}/{n}"))
+        .collect();
+    v.sort();
+    v
+}
+
+/// D6.4: the citations of the README match the specs; no spec locator is a paper locator when `read: none`;
+/// no doc writes a locator (equation, page, section, DOI) next to a cited author.
+#[test]
+fn d6_4_citations_match_specs_and_no_locator() {
+    let mut cited = 0;
+    for module in SCOPE_MODULES.map(|m| m.1) {
+        let text = repo_text(&format!("spec/{module}.yaml"));
+        let locators: Vec<&str> = text.lines().filter_map(|l| l.trim().strip_prefix("locator:")).map(str::trim).collect();
+        let reads: Vec<&str> = text.lines().filter_map(|l| l.trim().strip_prefix("read:")).map(str::trim).collect();
+        assert!(!locators.is_empty() && locators.len() == reads.len(), "{module}: citation fields");
+        for (loc, read) in locators.iter().zip(&reads) {
+            assert!(matches!(*read, "direct" | "via" | "none"), "{module}: read {read}");
+            if *read == "none" {
+                let low = loc.to_lowercase();
+                assert!(*loc == "\"missing\"" || low.contains("route "), "{module}: locator {loc} with read: none");
+                assert!(!LOCATOR_MARKERS.iter().any(|m| low.contains(m)), "{module}: locator {loc}");
+            }
+        }
+    }
+    let readme = repo_text("README.md");
+    let tail = &readme[readme.find("## Citations and licence").expect("citations section")..];
+    for line in tail.lines().filter(|l| l.starts_with("- ") && l.contains("](spec/")) {
+        let surname = line[2..].split(',').next().unwrap();
+        let year = line.split_once('(').and_then(|(_, r)| r.split_once(')')).unwrap().0;
+        let file = line.split_once("](").unwrap().1.split(')').next().unwrap();
+        let spec_text = repo_text(file);
+        let first = spec_text.lines().filter(|l| l.contains("source:")).collect::<Vec<_>>().join("\n");
+        assert!(first.contains(surname) && first.contains(&format!("({year})")), "{line}: not in {file}");
+        cited += 1;
+    }
+    assert_eq!(cited, 8);
+    let mut paths: Vec<String> = files_in("src", ".rs");
+    paths.extend(files_in("docs", ".md"));
+    paths.extend(files_in("docs/guide", ".md"));
+    paths.push("README.md".to_string());
+    for path in paths {
+        for line in doc_lines(&path) {
+            if CITED_NAMES.iter().any(|n| line.contains(n)) {
+                let low = line.to_lowercase();
+                assert!(!LOCATOR_MARKERS.iter().any(|m| low.contains(m)), "{path}: locator next to a cited author: {line}");
+            }
+        }
+    }
+}
+
+/// D6.5: the README and the four binding docs (C, WebAssembly, Go, Python) name the same 30 functions.
+#[test]
+fn d6_5_docs_name_the_same_functions() {
+    let want: BTreeSet<String> = SPECS.iter().map(|s| s.f.to_string()).collect();
+    assert_eq!(want.len(), 30);
+    for path in ["README.md", "docs/c-api.md", "docs/wasm.md", "docs/go.md", "docs/python.md"] {
+        let text = repo_text(path);
+        let found: BTreeSet<String> = text
+            .split('`')
+            .skip(1)
+            .step_by(2)
+            .map(|t| t.strip_prefix("rm_physstats_").unwrap_or(t))
+            .map(|t| t.strip_suffix("_f32").unwrap_or(t))
+            .filter(|t| want.contains(*t))
+            .map(str::to_string)
+            .collect();
+        assert_eq!(found, want, "{path}: missing {:?}", want.difference(&found).collect::<Vec<_>>());
+    }
+}
