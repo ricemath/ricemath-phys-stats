@@ -875,7 +875,15 @@ fn d5_cross_binding_bit_equality() {
     std::fs::create_dir_all(&gd).unwrap();
     std::fs::write(gd.join("main.go"), go_driver()).unwrap();
     std::fs::write(gd.join("go.mod"), format!("module sverifdriver\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-phys-stats-rust/go v0.0.0\n\nreplace github.com/ricemath/ricemath-phys-stats-rust/go => {root}/go\n")).unwrap();
-    let go = run(Command::new("go").current_dir(&gd).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
+    // The gate treats Go as optional (it prints SKIPPED when go is missing) and looks in the same places.
+    let home = std::env::var("HOME").unwrap_or_default();
+    let path = format!("{}:{home}/.local/go/bin:{home}/.local/bin:{home}/go/bin:/usr/local/go/bin", std::env::var("PATH").unwrap_or_default());
+    let go_found = path.split(':').any(|d| !d.is_empty() && std::path::Path::new(d).join("go").is_file());
+    if !go_found {
+        eprintln!("SKIPPED: go is not installed; the Go comparison is not run");
+        return;
+    }
+    let go = run(Command::new("go").current_dir(&gd).env("PATH", &path).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
     let (worst, unequal) = compare_go(&all, &go);
     eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
 }
