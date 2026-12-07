@@ -408,7 +408,7 @@ fn threads_match_the_serial_run() -> Result<(), String> {
 }
 
 /// Given NaN in input two, when both C precisions are compared with Rust,
-/// then INVALID_INPUT identifies zero-based argument 1 and preserves outputs.
+/// then `INVALID_INPUT` identifies zero-based argument 1 and preserves outputs.
 #[test]
 fn second_argument_nan_matches_core() -> Result<(), String> {
     let cases = [
@@ -445,7 +445,7 @@ fn second_argument_nan_matches_core() -> Result<(), String> {
 }
 
 /// Given finite f32 inputs with overflowing s/b, when all Asimov C exports
-/// are compared with Rust, then NO_VALUE preserves the output and its details.
+/// are compared with Rust, then `NO_VALUE` preserves the output and its details.
 #[test]
 fn asimov_f32_overflow_matches_core() -> Result<(), String> {
     let signal = f32::MAX.to_string();
@@ -468,4 +468,33 @@ fn asimov_f32_overflow_matches_core() -> Result<(), String> {
         assert_eq!(obs.code, capi::RM_PHYSSTATS_NO_VALUE, "{name}");
     }
     Ok(())
+}
+
+/// Given stale numeric fields or text, when replay compares a successful call,
+/// then the diagnostic names the binding even if its status and output agree.
+#[test]
+fn stale_detail_is_named() {
+    for field in 0..9 {
+        let result = check::<f64>("stale_detail_binding", Ok(-17.0), &[], |_out, detail| {
+            let mut stale = expected_detail(0, "", "");
+            match field {
+                0 => stale.code = 1,
+                1 => stale.set = capi::RM_PHYSSTATS_DETAIL_INDEX,
+                2 => stale.expected = 1,
+                3 => stale.found = 1,
+                4 => stale.index = 1,
+                5 => stale.expected_value = 1.0,
+                6 => stale.found_value = 1.0,
+                7 => stale.field[0] = 1,
+                _ => stale.reason[0] = 1,
+            }
+            // SAFETY: check supplies live, separate storage for the whole detail.
+            unsafe { detail.write(stale) };
+            capi::RM_PHYSSTATS_OK
+        });
+        assert!(
+            result.is_err_and(|e| e.contains("stale_detail_binding")),
+            "field {field}"
+        );
+    }
 }
