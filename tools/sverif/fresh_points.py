@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import dataclasses
 import pathlib
 import platform
 import sys
@@ -84,6 +85,34 @@ def fixture_inputs() -> set:
     return seen
 
 
+def primitive_bounds(g: gf.Gen, fn: str, pattern: str, case: tuple, start: int) -> None:
+    """Include a two-ulp lgamma rounding envelope in the independent float model.
+
+    The small-count Stirling remainder subtracts lgamma from a similar-sized term;
+    a single platform math.lgamma evaluation does not measure that sensitivity.
+    Both directions are evaluated, without calling the crate or observing its output.
+    The existing fourfold margin and power-of-two rounding still determine k.
+    """
+    if fn in gf.DISCRETE or not g.rows[start:] or g.rows[start][4] != "-":
+        return
+    args, model_args, _ = gf.typed_args(pattern, case, g.typ)
+    oracle = gf.call(fm.MP, fn, args)
+    model = gf.call(g.ar, fn, model_args)
+    models = gf.float_models(g, fn, model_args, gf.label_of(fn, case), model)
+    for direction in (-gf.INF, gf.INF):
+        def lgamma(x: object, target: float = direction) -> object:
+            value = g.ar.lgamma(x)
+            for _ in range(2):
+                value = gf.np.nextafter(value, g.np_t(target))
+            return value
+
+        arithmetic = dataclasses.replace(g.ar, lgamma=lgamma)
+        models.append(gf.call(arithmetic, fn, model_args))
+    factors, scales = gf.k_and_scales(g, fn, oracle, model, models)
+    for row, factor, scale in zip(g.rows[start:], factors, scales, strict=True):
+        row[6], row[7] = gf.text(scale), gf.text(factor)
+
+
 def main() -> None:
     """Generate all types using the existing independent oracle and float model."""
     ap = argparse.ArgumentParser()
@@ -111,10 +140,13 @@ def main() -> None:
                 if any(row[4] != "-" for row in g.rows[before:]):
                     del g.rows[before:]
                     g.drop(fn)
+                primitive_bounds(g, fn, pattern, case, before)
                 count += len(g.rows) > before
             if count < 3:
                 sys.exit(f"{typ} {fn}: only {count} fresh cases (need at least 3)")
         lines.extend(gf.header(g, str(stamp)))
+        lines.append("# fresh float model also evaluates lgamma at +/-2 ulps; "
+                     "k uses the largest error and the existing fourfold margin")
         if typ == "f64":
             lines.append("type\t" + "\t".join(gf.COLUMNS))
         lines.extend(typ + "\t" + "\t".join(row) for row in g.rows)
