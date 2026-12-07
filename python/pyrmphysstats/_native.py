@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from ._missing import LibraryNotFoundError as LibraryNotFoundError
+from ._missing import LibraryNotFoundError
 
 
 class ErrorDetail(c.Structure):

@@ -3,15 +3,15 @@
 
 import array
 import ast
+import ctypes
+import importlib
 import inspect
-import json
 import math
-import os
 import re
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from pyrmphysstats import _errors
@@ -38,8 +38,11 @@ def outcome(function: Callable[..., object], args: tuple[object, ...]) -> object
         value = function(*args)
     except (_errors.PhysStatsError, native_pyo3().PhysStatsError) as error:
         return (type(error).__name__, *(getattr(error, f) for f in FIELDS))
-    except (ValueError, TypeError, ctypes.ArgumentError) as error:
-        return ("ValueError" if isinstance(error, ValueError) else "TypeError", str(error))
+    except ValueError as error:
+        return ("ValueError", str(error))
+    except (TypeError, ctypes.ArgumentError):
+        # ctypes reports a wrong argument type as ArgumentError, pyo3 as TypeError.
+        return ("TypeError",)
     return repr(value)
 
 
@@ -118,56 +121,32 @@ def test_buffer_protocol_inputs(value: object) -> None:
         require(found == expected, f"{name}({value!r}): {found!r} != {expected!r}")
 
 
-def test_package_selects_the_pyo3_module() -> None:
+def test_package_selects_the_pyo3_module(monkeypatch: pytest.MonkeyPatch) -> None:
     """With the extension importable, the package functions come from _native_pyo3."""
-    path = Path(native_pyo3().__file__)
-    code = f"""
-import importlib.machinery, importlib.util, json, sys
-loader = importlib.machinery.ExtensionFileLoader({NAME!r}, {str(path)!r})
-spec = importlib.util.spec_from_file_location({NAME!r}, {str(path)!r}, loader=loader)
-module = importlib.util.module_from_spec(spec)
-sys.modules[{NAME!r}] = module
-loader.exec_module(module)
-import pyrmphysstats as p
-print(json.dumps({{
-    "same": all(getattr(p, n) is getattr(module, n) for n in module.NAMES),
-    "errors": p.InvalidInputError is module.InvalidInputError,
-    "ctypes_loaded": "pyrmphysstats._native" in sys.modules,
-    "all": len(p.__all__) + len(p.PART_TWO),
-    "version": p.__version__,
-    "values": [repr(getattr(p, n)(*a)) for n, a in {PROBE!r}],
-}}))
-"""
-    found = run_package(code, RICEMATH_PHYS_STATS_LIB="/nonexistent/lib.so")
-    require(found["same"] is True, "a package function is not the pyo3 function")
-    require(found["errors"] is True, "the package error classes are not the pyo3 classes")
-    require(found["ctypes_loaded"] is False, "the pyo3 route loaded the ctypes layer")
-    require(found["all"] == len(WRAPPERS), "the package lists the wrong number of names")
-    expected = [repr(getattr(native_pyo3(), n)(*a)) for n, a in PROBE]
-    require(found["values"] == expected, "the package values differ from pyo3")
-
-
-def test_package_falls_back_to_ctypes() -> None:
-    """With the pyo3 import made to fail, the package uses ctypes and returns the same values."""
-    code = f"""
-import json, sys
-sys.modules[{NAME!r}] = None
-import pyrmphysstats as p
-from pyrmphysstats import _errors, _functions
-print(json.dumps({{
-    "same": all(getattr(p, n) is f for n, f in _functions.WRAPPERS.items()),
-    "errors": p.InvalidInputError is _errors.InvalidInputError,
-    "version": p.__version__,
-    "values": [repr(getattr(p, n)(*a)) for n, a in {PROBE!r}],
-}}))
-"""
-    found = run_package(code)
-    require(found["same"] is True, "a package function is not the ctypes function")
-    require(found["errors"] is True, "the package error classes are not the ctypes classes")
     module = native_pyo3()
-    require(found["version"] == module.__version__, "the two versions differ")
-    expected = [repr(getattr(module, n)(*a)) for n, a in PROBE]
-    require(found["values"] == expected, "the ctypes values differ from pyo3")
+    package = fresh_package(monkeypatch, module)
+    for name in module.NAMES:
+        require(getattr(package, name) is getattr(module, name), f"{name} is not the pyo3 one")
+    require(package.InvalidInputError is module.InvalidInputError, "error classes differ")
+    require("pyrmphysstats._native" not in sys.modules, "the pyo3 route loaded the ctypes layer")
+    require(len(package.__all__) + len(package.PART_TWO) == len(WRAPPERS), "wrong name count")
+    require(package.__version__ == module.__version__, "the version is not the pyo3 version")
+    found = [repr(getattr(package, n)(*a)) for n, a in PROBE]
+    require(found == [repr(WRAPPERS[n](*a)) for n, a in PROBE], "values differ from ctypes")
+
+
+def test_package_falls_back_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the pyo3 import made to fail, the package uses ctypes and returns the same values."""
+    package = fresh_package(monkeypatch, None)
+    functions = importlib.import_module("pyrmphysstats._functions")
+    errors = importlib.import_module("pyrmphysstats._errors")
+    for name, wrapper in functions.WRAPPERS.items():
+        require(getattr(package, name) is wrapper, f"{name} is not the ctypes function")
+    require(package.InvalidInputError is errors.InvalidInputError, "error classes differ")
+    module = native_pyo3()
+    require(package.__version__ == module.__version__, "the two versions differ")
+    found = [repr(getattr(package, n)(*a)) for n, a in PROBE]
+    require(found == [repr(getattr(module, n)(*a)) for n, a in PROBE], "values differ from pyo3")
 
 
 def stub_functions(path: Path) -> dict[str, list[tuple[str, object]]]:
@@ -192,7 +171,10 @@ def test_stubs_match_the_module() -> None:
     require(set(module_stub) == functions, f"stub names differ: {set(module_stub) ^ functions}")
     require(set(package_stub) == set(module.NAMES), "package stub names differ")
     for name in functions:
-        params = [(p.name, p.default) for p in inspect.signature(getattr(module, name)).parameters.values()]
+        params = [
+            (p.name, p.default)
+            for p in inspect.signature(getattr(module, name)).parameters.values()
+        ]
         require(module_stub[name] == params, f"{name}: module stub differs")
         if name in package_stub:
             require(package_stub[name] == params, f"{name}: package stub differs")
@@ -206,7 +188,8 @@ def test_no_unsafe_and_gil_released() -> None:
         require(re.search(r"\bunsafe\b", code) is None, f"{name} has unsafe code")
         require("forbid(unsafe_code)" in text or name != "lib.rs", "lib.rs does not forbid unsafe")
     require("numpy" not in (CRATE / "Cargo.toml").read_text(encoding="utf-8"), "numpy crate found")
-    require("numpy" not in (CRATE / "Cargo.lock").read_text(encoding="utf-8"), "numpy in Cargo.lock")
+    lock = (CRATE / "Cargo.lock").read_text(encoding="utf-8")
+    require("numpy" not in lock, "numpy in Cargo.lock")
     functions = sources["functions.rs"]
     # pyo3 0.30 names `allow_threads` as `Python::detach`.
     require(".detach(" in functions, "the math does not release the GIL")
