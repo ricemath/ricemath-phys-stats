@@ -10,7 +10,7 @@ fn fresh_rows() -> Option<Vec<Vec<String>>> {
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
     );
-    let t = std::fs::read_to_string(p).ok()?;
+    let t = std::fs::read_to_string(p).expect("fresh oracle points must be generated");
     Some(
         t.lines()
             .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
