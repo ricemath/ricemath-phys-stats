@@ -4,7 +4,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -32,9 +31,9 @@ class BuildPyWithLibrary(build_py):
             raise RuntimeError(message)
         # The manifest path pins the workspace root, found from this file, as cargo's root.
         manifest = str(ROOT / "Cargo.toml")
+        package = "ricemath-phys-stats-capi"
         self.spawn(
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-phys-stats-capi"]
-            + ["--manifest-path", manifest],
+            [cargo, "build", "--release", "--locked", "-p", package, "--manifest-path", manifest],
         )
         super().run()
         target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
