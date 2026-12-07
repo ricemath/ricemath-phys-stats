@@ -636,7 +636,7 @@ fn out_shape(f: &str) -> (char, usize) {
 struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String }
 
 fn kind(e: &Error) -> &'static str {
-    match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue" }
+    match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue", _ => "Other" }
 }
 
 fn line_of(r: Result<Vec<f64>, Error>) -> String {
