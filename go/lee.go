@@ -24,19 +24,19 @@ func TrialsFactor[T Float](q, nRef, qRef T) (T, error) {
 	return finiteOr(global/local, "trials factor is not finite")
 }
 
-func leeGlobalAndLocal[T Float](q, nRef, qRef T) (T, T, error) {
-	if err := checkNonneg("q", q); err != nil {
+func leeGlobalAndLocal[T Float](q, nRef, qRef T) (global, local T, err error) {
+	if err = checkNonneg("q", q); err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonneg("n_ref", nRef); err != nil {
+	if err = checkNonneg("n_ref", nRef); err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonneg("q_ref", qRef); err != nil {
+	if err = checkNonneg("q_ref", qRef); err != nil {
 		return 0, 0, err
 	}
-	local := normalSf(sqrt(q))
+	local = normalSf(sqrt(q))
 	e := (q - qRef) * 0.5
-	global, err := finiteOr(T(local)+T(nRef*exp(-e)), "global p-value is not finite")
+	global, err = finiteOr(T(local)+T(nRef*exp(-e)), "global p-value is not finite")
 	return global, local, err
 }
 
