@@ -94,8 +94,11 @@ fn fresh_replay<T: Float>() {
         })
         .unwrap();
         assert_eq!(report.rows, function_rows.len());
-        // Feldman-Cousins acceptance has independent route S instead of route X.
-        if name != "fc_acceptance" {
+        // The oracle supplies route S but no X for these four functions.
+        if !matches!(
+            name,
+            "fc_acceptance" | "onoff_profile_b" | "onoff_q" | "cls_expected_limits"
+        ) {
             assert!(report.x_rows > 0, "{name}: route X must be exercised");
         }
     }
