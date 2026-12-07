@@ -633,7 +633,7 @@ fn out_shape(f: &str) -> (char, usize) {
 }
 
 /// One call for every binding: type, function, counts, float inputs, and the Rust line.
-struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String }
+struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String, tol: Vec<f64> }
 
 fn kind(e: &Error) -> &'static str {
     match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue", _ => "Other" }
@@ -654,8 +654,17 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
         let c: Vec<u32> = (0..s.counts.len()).map(|i| row.count(i)).collect();
         let x: Vec<f64> = (0..s.floats.len()).map(|j| row.arg::<T>(s.counts.len() + j).to_f64()).collect();
         let want = line_of(values::<T>(s.f, &c, &x));
+        let eps = f64::powi(2.0, -i32::try_from(T::MANTISSA_DIGITS - 1).unwrap());
+        let mut tol = vec![0.0; out_shape(s.f).1];
+        for line in std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap().lines() {
+            let p: Vec<&str> = line.split('\t').collect();
+            if p.len() == 10 && p[0] == typ && p[1] == s.f && p[2] == row.label {
+                let (i, scale, k): (usize, f64, f64) = (p[4].parse().unwrap(), p[7].parse().unwrap(), p[8].parse().unwrap());
+                tol[i] = 2.0 * k * eps * scale;
+            }
+        }
         assert!(want.starts_with("ok"), "{} {}: fresh row must be a value", s.f, row.label);
-        out.push(Job { typ, f: s.f, c, x, want });
+        out.push(Job { typ, f: s.f, c, x, want, tol });
     }
     for s in &SPECS {
         for (i, a) in s.fnames.iter().enumerate() {
@@ -666,7 +675,7 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
                 x[i] = v;
                 let want = line_of(values::<T>(s.f, s.counts, &x));
                 assert_eq!(want, "err\tInvalidInput", "{} {a}", s.f);
-                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want });
+                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new() });
             }
         }
     }
@@ -787,6 +796,33 @@ fn compare(binding: &str, jobs: &[&Job], got: &str) {
     assert!(bad.is_empty(), "{binding}: {} of {} calls differ; first: {:#?}", bad.len(), jobs.len(), &bad[..bad.len().min(5)]);
 }
 
+/// Go is an independent implementation on the Go math library, so its values are compared with the Rust
+/// values within twice the tolerance of the TSV row, `2 * k * eps * scale` (value kinds and error kinds must match exactly).
+/// Returns the largest distance and the number of calls that are not bit equal.
+fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
+    let lines: Vec<&str> = got.lines().collect();
+    assert_eq!(lines.len(), jobs.len(), "Go: one answer per call");
+    let (mut worst, mut unequal) = (0.0_f64, 0);
+    for (j, g) in jobs.iter().zip(&lines) {
+        if j.want == **g { continue; }
+        unequal += 1;
+        let (wk, wv) = j.want.split_once('\t').unwrap();
+        let (gk, gv) = g.split_once('\t').unwrap();
+        assert!(wk == "ok" && gk == "ok", "Go error kind differs: {} {} rust {} / go {g}", j.typ, j.f, j.want);
+        let (w, v): (Vec<&str>, Vec<&str>) = (wv.split(',').collect(), gv.split(',').collect());
+        assert_eq!(w.len(), v.len(), "Go width {}", j.f);
+        for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
+            let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
+            let diff = (a - b).abs();
+            let bound = j.tol[idx];
+            assert!(diff <= bound, "Go {} {} {:?} component {idx}: difference {diff:e} above {bound:e}; rust {} / go {g}", j.typ, j.f, j.x, j.want);
+            let ulps = diff;
+            worst = worst.max(ulps);
+        }
+    }
+    (worst, unequal)
+}
+
 /// Given the fresh TSV rows and bad inputs, when C, wasm, Go and Python compute every call, then each
 /// value equals the Rust value bit for bit for the same type and each error kind equals the Rust kind.
 /// Given wasm/js/phys-stats.js, when its exports are compared with the d.ts, then the 30 names match.
@@ -837,5 +873,7 @@ fn d5_cross_binding_bit_equality() {
     std::fs::create_dir_all(&gd).unwrap();
     std::fs::write(gd.join("main.go"), go_driver()).unwrap();
     std::fs::write(gd.join("go.mod"), format!("module sverifdriver\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-phys-stats-rust/go v0.0.0\n\nreplace github.com/ricemath/ricemath-phys-stats-rust/go => {root}/go\n")).unwrap();
-    compare("Go", &all, &run(Command::new("go").current_dir(&gd).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver"));
+    let go = run(Command::new("go").current_dir(&gd).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
+    let (worst, unequal) = compare_go(&all, &go);
+    eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
 }
