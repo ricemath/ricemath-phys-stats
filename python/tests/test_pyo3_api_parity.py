@@ -137,13 +137,14 @@ def test_package_selects_the_pyo3_module(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_package_falls_back_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
     """With the pyo3 import made to fail, the package uses ctypes and returns the same values."""
+    # Load pyo3 first: after fresh_package, sys.modules holds None under its name.
+    module = native_pyo3()
     package = fresh_package(monkeypatch, None)
     functions = importlib.import_module("pyrmphysstats._functions")
     errors = importlib.import_module("pyrmphysstats._errors")
     for name, wrapper in functions.WRAPPERS.items():
         require(getattr(package, name) is wrapper, f"{name} is not the ctypes function")
     require(package.InvalidInputError is errors.InvalidInputError, "error classes differ")
-    module = native_pyo3()
     require(package.__version__ == module.__version__, "the two versions differ")
     found = [repr(getattr(package, n)(*a)) for n, a in PROBE]
     require(found == [repr(getattr(module, n)(*a)) for n, a in PROBE], "values differ from pyo3")
