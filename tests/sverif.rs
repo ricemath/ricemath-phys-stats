@@ -396,10 +396,7 @@ fn names_arg(r: Result<(), Error>, want: &str) -> bool {
 
 /// Floats for which infinity and a negative value are accepted (D3.4, D3.5).
 fn allows_any_sign(f: &str, a: &str) -> bool {
-    matches!(
-        (f, a),
-        ("normal_sf" | "normal_cdf", "z") | ("expected_cls_limit", "n_sigma")
-    )
+    matches!((f, a), ("normal_sf" | "normal_cdf", "z"))
 }
 
 fn nan_inf_neg<T: Float>() {
@@ -426,6 +423,10 @@ fn nan_inf_neg<T: Float>() {
                 continue;
             }
             for v in [f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+                if v == -1.0 && *a == "n_sigma" {
+                    assert!(with_float::<T>(s, i, v).is_ok());
+                    continue;
+                }
                 // a negative value that the argument allows is not tested
                 assert!(names_arg(with_float::<T>(s, i, v), a), "{} {v} {a}", s.f);
             }
@@ -557,10 +558,7 @@ fn d3_9_no_value_causes() {
         "asimov s/b overflow",
     );
     // asymptotic denominator below the smallest normal value
-    nv(
-        cls_from_q(1.0_f64, 1e-310).map(drop),
-        "asymptotic denominator",
-    );
+    nv(cls_from_q(1e4_f64, 0.0).map(drop), "asymptotic denominator");
     // discovery_count past 10^6
     nv(
         discovery_count(1e6_f64, 1000.0).map(drop),
