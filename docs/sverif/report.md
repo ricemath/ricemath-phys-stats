@@ -146,3 +146,32 @@ Wine cannot create its server directory on the read-only filesystem; it does not
   D4.18 are partial. `cargo test --offline --test sverif`: 32 passed.
 
 SVERIF: B 2026-12-06 afda91a
+
+## Cross-binding equality on fresh points (PHYSSTAT-SVERIF-FIX-R2-1, finding F1: D5.6, D5.7, D5.11, D5.15)
+
+Test: `d5_cross_binding_bit_equality` in `tests/sverif.rs` (no test is ignored; about 2 s with a warm build).
+It reads every distinct input of `tests/sverif/generated/fresh_points.tsv` (f64 and f32) and adds a NaN and a
+`-1` call for each float argument that rejects them (410 calls, all 30 functions). The Rust results are the
+reference. The test builds the C library and the wasm module, writes a driver for each binding under
+`CARGO_TARGET_TMPDIR`, runs it and compares each answer line.
+
+| Binding | Driver | Result |
+|---|---|---|
+| C (`rm_physstats_*`, `_f32`) | generated C program, static library | values equal bit for bit, error kinds equal |
+| Python (f64 only; no f32 API) | `python/ricemath_phys_stats` over the C shared library | bit equal, error kinds equal |
+| wasm (`phys-stats.js`, f64 and f32) | Node | bit equal, error kinds equal |
+| Go (f64 and f32) | generated module with `replace` to `go/` | error kinds equal; 29 of 410 calls differ in the last bits |
+
+The wasm check also compares the member names of `Functions` and `Precision` in `phys-stats.d.ts` with the
+keys of the wrapper: they match, with 30 function names and 30 names reported by the module.
+
+Open point: Go is a separate implementation on the Go `math` package, not a wrapper of the Rust code, so 29
+calls (for example `upper_limit`, `central_interval`, `cls_values`, `cls_from_q` at f64, `z_from_p` at f32)
+differ from Rust by 1 ulp or more. The files that this row may change do not include `go/`, so the test
+requires for Go that the difference of each component stays within twice the row tolerance
+`2 * k * eps * scale` of the TSV, and prints the number of calls that are not bit equal. Bit equality for
+Go needs a change in `go/` and is not done here.
+
+Not covered: only `InvalidInput` error calls are driven (no valid input of the fresh set gives `NoValue`).
+The full gate cannot reach `GATE GREEN` on this machine (Wine, see above); it was not run here. `cargo clippy
+-D warnings --test sverif` and `cargo test --test sverif` pass.
