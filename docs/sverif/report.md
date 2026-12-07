@@ -96,3 +96,11 @@ The gate was run with an exported `find` function delegating to `/usr/bin/find`:
 otherwise valid Perl path to fail. No gate script change was required. Existing optional Go lint
 checks also report `have: command not found` and skip those optional invocations. These execution
 limitations are separate from the fresh oracle generation and replay, which both completed.
+
+Post-check follow-up: `fixture_inputs` now uses `set.update` for the rounded type keys,
+and the command-line entry point uses `mpmath.workdps(60)` to scope oracle precision.
+Vulture, Refurb and Ruff report no findings for the generator. Regeneration with the installed
+oracle environment produces a byte-identical TSV; all 11 SVERIF tests pass, including both
+fresh-point replays. The repeated full gate reaches the XLL Wine harness and exits 1 because
+Wine cannot create its server directory on the read-only filesystem; it does not print
+`GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
