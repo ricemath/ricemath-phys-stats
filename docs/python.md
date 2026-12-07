@@ -8,6 +8,25 @@ Its platform wheels (`py3-none-<platform>`) carry the C library in `pyrmphysstat
 functions in double and single precision through the unpublished C library.
 Its runtime uses only the Python standard library; the development tests use pytest.
 
+## Install
+
+```sh
+pip install pyrmphysstats
+```
+
+```python
+import pyrmphysstats
+```
+
+To build the wheel from the checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64), macOS (x86_64, arm64)
+and Windows (AMD64) wheels with cibuildwheel and runs the replay test on each.
+
 ## Why ctypes
 
 The standard-library `ctypes` interface calls the existing C ABI without a Python
@@ -24,7 +43,8 @@ cargo build --offline --locked -j 2 --release -p ricemath-phys-stats-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The default loader searches `target/release/` in this checkout for
+Without `RICEMATH_PHYS_STATS_LIB`, the loader uses the library in `_lib/` next to
+`_native.py` (an installed wheel); otherwise it searches `target/release/` in this checkout for
 `libricemath_phys_stats_capi.so` on Linux, `libricemath_phys_stats_capi.dylib`
 on macOS, or `ricemath_phys_stats_capi.dll` on Windows. To select a library
 explicitly, set `RICEMATH_PHYS_STATS_LIB` before importing the package:
@@ -37,7 +57,8 @@ PYTHONPATH=python RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_
 `RICEMATH_PHYS_STATS_LIB` selects the native library; `PYTHONPATH=python` makes
 the checkout package importable. Relative library paths resolve from the current
 working directory. A load failure raises `LibraryNotFoundError` (an `OSError`)
-with the configured path and checkout default. No package installation is needed.
+with the configured path, the installed wheel library and the checkout default. A checkout
+run needs no package installation.
 
 ## API
 
