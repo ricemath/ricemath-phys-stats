@@ -258,20 +258,80 @@ const SPECS: [Spec; 30] = [
     sp("cls_upper_limit", &[3], &["n"], &[2.0, 0.95], &["b", "cl"]),
     sp("cls_expected_limits", &[], &[], &[2.0, 0.95], &["b", "cl"]),
     sp("asimov_discovery_z", &[], &[], &[1.0, 2.0], &["s", "b"]),
-    sp("asimov_discovery_z_unc", &[], &[], &[1.0, 2.0, 0.5], &["s", "b", "sigma_b"]),
+    sp(
+        "asimov_discovery_z_unc",
+        &[],
+        &[],
+        &[1.0, 2.0, 0.5],
+        &["s", "b", "sigma_b"],
+    ),
     sp("asimov_exclusion_z", &[], &[], &[1.0, 2.0], &["s", "b"]),
     sp("p_value_from_q", &[], &[], &[1.0], &["q"]),
-    sp("p_value_q_tilde", &[], &[], &[1.0, 1.0], &["q", "mu_over_sigma"]),
+    sp(
+        "p_value_q_tilde",
+        &[],
+        &[],
+        &[1.0, 1.0],
+        &["q", "mu_over_sigma"],
+    ),
     sp("cls_from_q", &[], &[], &[1.0, 2.0], &["q", "q_asimov"]),
-    sp("expected_cls_limit", &[], &[], &[1.0, 0.95, 0.0], &["sigma", "cl", "n_sigma"]),
-    sp("fc_acceptance", &[], &[], &[1.0, 1.0, 0.9], &["mu", "b", "cl"]),
-    sp("fc_interval", &[3], &["n"], &[1.0, 0.9, 0.5, 10.0], &["b", "cl", "step", "mu_max"]),
-    sp("gross_vitells_p_global", &[], &[], &[1.0, 1.0, 1.0], &["q", "n_ref", "q_ref"]),
-    sp("trials_factor", &[], &[], &[1.0, 1.0, 1.0], &["q", "n_ref", "q_ref"]),
-    sp("sidak_p_global", &[], &[], &[0.1, 2.0], &["p_local", "trials"]),
+    sp(
+        "expected_cls_limit",
+        &[],
+        &[],
+        &[1.0, 0.95, 0.0],
+        &["sigma", "cl", "n_sigma"],
+    ),
+    sp(
+        "fc_acceptance",
+        &[],
+        &[],
+        &[1.0, 1.0, 0.9],
+        &["mu", "b", "cl"],
+    ),
+    sp(
+        "fc_interval",
+        &[3],
+        &["n"],
+        &[1.0, 0.9, 0.5, 10.0],
+        &["b", "cl", "step", "mu_max"],
+    ),
+    sp(
+        "gross_vitells_p_global",
+        &[],
+        &[],
+        &[1.0, 1.0, 1.0],
+        &["q", "n_ref", "q_ref"],
+    ),
+    sp(
+        "trials_factor",
+        &[],
+        &[],
+        &[1.0, 1.0, 1.0],
+        &["q", "n_ref", "q_ref"],
+    ),
+    sp(
+        "sidak_p_global",
+        &[],
+        &[],
+        &[0.1, 2.0],
+        &["p_local", "trials"],
+    ),
     sp("li_ma_z", &[5, 10], &["n_on", "n_off"], &[0.5], &["alpha"]),
-    sp("onoff_profile_b", &[5, 10], &["n_on", "n_off"], &[1.0, 1.0], &["tau", "s"]),
-    sp("onoff_q", &[5, 10], &["n_on", "n_off"], &[1.0, 1.0], &["tau", "s"]),
+    sp(
+        "onoff_profile_b",
+        &[5, 10],
+        &["n_on", "n_off"],
+        &[1.0, 1.0],
+        &["tau", "s"],
+    ),
+    sp(
+        "onoff_q",
+        &[5, 10],
+        &["n_on", "n_off"],
+        &[1.0, 1.0],
+        &["tau", "s"],
+    ),
 ];
 
 fn spec(f: &str) -> &'static Spec {
@@ -347,10 +407,22 @@ fn nan_inf_neg<T: Float>() {
         // the base call is valid
         call::<T>(s.f, s.counts, s.floats).unwrap_or_else(|e| panic!("{} base: {e}", s.f));
         for (i, a) in s.fnames.iter().enumerate() {
-            assert!(names_arg(with_float::<T>(s, i, f64::NAN), a), "{} NaN {a}", s.f);
+            assert!(
+                names_arg(with_float::<T>(s, i, f64::NAN), a),
+                "{} NaN {a}",
+                s.f
+            );
             if allows_any_sign(s.f, a) {
-                assert!(with_float::<T>(s, i, f64::INFINITY).is_ok(), "{} inf {a}", s.f);
-                assert!(with_float::<T>(s, i, f64::NEG_INFINITY).is_ok(), "{} -inf {a}", s.f);
+                assert!(
+                    with_float::<T>(s, i, f64::INFINITY).is_ok(),
+                    "{} inf {a}",
+                    s.f
+                );
+                assert!(
+                    with_float::<T>(s, i, f64::NEG_INFINITY).is_ok(),
+                    "{} -inf {a}",
+                    s.f
+                );
                 continue;
             }
             for v in [f64::INFINITY, f64::NEG_INFINITY, -1.0] {
@@ -373,7 +445,12 @@ const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
     ("poisson_pmf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
     ("poisson_cdf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
     ("poisson_sf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
-    ("z_from_p", "p", &[0.5, f64::MIN_POSITIVE], &[0.0, 1.0, 1.0001]),
+    (
+        "z_from_p",
+        "p",
+        &[0.5, f64::MIN_POSITIVE],
+        &[0.0, 1.0, 1.0001],
+    ),
     ("upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("lower_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("central_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]),
@@ -385,7 +462,12 @@ const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
     ("cls_values", "b", &[0.0, 1.0], &[-1e-3, 10_000_001.0]),
     ("cls_upper_limit", "b", &[0.0, 1e7], &[-1e-3, 10_000_001.0]),
     ("cls_upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("cls_expected_limits", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
+    (
+        "cls_expected_limits",
+        "b",
+        &[1e-3, 1e7],
+        &[0.0, 10_000_001.0],
+    ),
     ("cls_expected_limits", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("asimov_discovery_z", "s", &[0.0], &[-1e-3]),
     ("asimov_discovery_z", "b", &[1e-3], &[0.0]),
@@ -419,7 +501,10 @@ fn float_ends<T: Float>() {
         let i = s.fnames.iter().position(|n| n == a).unwrap();
         for v in *ok {
             let r = with_float::<T>(s, i, *v);
-            assert!(!names_arg(r, a), "{f} {a}={v} must not be InvalidInput({a}): {r:?}");
+            assert!(
+                !names_arg(r, a),
+                "{f} {a}={v} must not be InvalidInput({a}): {r:?}"
+            );
         }
         for v in *bad {
             assert!(names_arg(with_float::<T>(s, i, *v), a), "{f} {a}={v}");
@@ -432,12 +517,23 @@ fn count_ends<T: Float>() {
         for (i, a) in s.cnames.iter().enumerate() {
             let r = with_count::<T>(s, i, MAX_COUNT);
             assert!(!names_arg(r, a), "{} {a}=MAX_COUNT: {r:?}", s.f);
-            assert!(names_arg(with_count::<T>(s, i, MAX_COUNT + 1), a), "{} {a} past", s.f);
-            assert!(names_arg(with_count::<T>(s, i, u32::MAX), a), "{} {a} u32::MAX", s.f);
+            assert!(
+                names_arg(with_count::<T>(s, i, MAX_COUNT + 1), a),
+                "{} {a} past",
+                s.f
+            );
+            assert!(
+                names_arg(with_count::<T>(s, i, u32::MAX), a),
+                "{} {a} u32::MAX",
+                s.f
+            );
         }
     }
     // n >= 1 for the p-value and the Z of the counting rows
-    assert!(names_arg(with_count::<T>(spec("discovery_p_value"), 0, 0), "n"));
+    assert!(names_arg(
+        with_count::<T>(spec("discovery_p_value"), 0, 0),
+        "n"
+    ));
 }
 
 /// D3.1, D3.2, D3.5, D3.6: each range end is accepted and the next value is `InvalidInput`.
@@ -456,15 +552,30 @@ fn d3_9_no_value_causes() {
         assert!(matches!(r, Err(Error::NoValue { .. })), "{what}: {r:?}");
     };
     // asimov overflow of s / b
-    nv(asimov_discovery_z(1e300_f64, 1e-300).map(drop), "asimov s/b overflow");
+    nv(
+        asimov_discovery_z(1e300_f64, 1e-300).map(drop),
+        "asimov s/b overflow",
+    );
     // asymptotic denominator below the smallest normal value
-    nv(cls_from_q(1.0_f64, 1e-310).map(drop), "asymptotic denominator");
+    nv(
+        cls_from_q(1.0_f64, 1e-310).map(drop),
+        "asymptotic denominator",
+    );
     // discovery_count past 10^6
-    nv(discovery_count(1e6_f64, 1000.0).map(drop), "discovery_count past 1e6");
+    nv(
+        discovery_count(1e6_f64, 1000.0).map(drop),
+        "discovery_count past 1e6",
+    );
     // fc_interval upper end not below mu_max
-    nv(fc_interval(60, 0.0_f64, 0.9, 0.5, 1.0).map(drop), "fc_interval mu_max");
+    nv(
+        fc_interval(60, 0.0_f64, 0.9, 0.5, 1.0).map(drop),
+        "fc_interval mu_max",
+    );
     // counting p underflow
-    nv(discovery_p_value(MAX_COUNT, 1.0_f64).map(drop), "counting p underflow");
+    nv(
+        discovery_p_value(MAX_COUNT, 1.0_f64).map(drop),
+        "counting p underflow",
+    );
 }
 
 /// D4.4: `poisson_cdf` is non-increasing in mu and non-decreasing in n; `pmf(0, mu) = exp(-mu)`.
@@ -499,7 +610,9 @@ fn d4_monotony_properties() {
             let [lo, up] = central_interval(n, cl).unwrap();
             assert!(lo <= up);
             let p = f64::midpoint(1.0, cl);
-            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 64.0) || lo == lower_limit(n, p).unwrap());
+            assert!(
+                rel_close(lo, lower_limit(n, p).unwrap(), 64.0) || lo == lower_limit(n, p).unwrap()
+            );
             assert!(rel_close(up, upper_limit(n, p).unwrap(), 64.0));
         }
     }
@@ -547,7 +660,11 @@ fn d4_monotony_properties() {
         assert!(a[0] <= a[1] && a[0] >= prev[0] && a[1] >= prev[1]);
         let mu = f64::from(k) * 0.25 + 1.0;
         let cover = poisson_cdf(a[1], mu).unwrap()
-            - if a[0] == 0 { 0.0 } else { poisson_cdf(a[0] - 1, mu).unwrap() };
+            - if a[0] == 0 {
+                0.0
+            } else {
+                poisson_cdf(a[0] - 1, mu).unwrap()
+            };
         assert!(cover >= 0.9 - 1e-12, "mu {mu} cover {cover}");
         prev = a;
     }
