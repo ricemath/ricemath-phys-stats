@@ -1,3 +1,0 @@
-PHYSSTAT-REFACTORY-5: worker notes after gate run
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
