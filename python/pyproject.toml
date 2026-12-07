@@ -38,5 +38,4 @@ bindings = "pyo3"
 module-name = "pyrmphysstats._native_pyo3"
 python-source = "."
 python-packages = ["pyrmphysstats"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 include = ["pyrmphysstats/py.typed", "pyrmphysstats/*.pyi"]
