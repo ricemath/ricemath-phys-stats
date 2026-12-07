@@ -19,6 +19,11 @@ LIBRARY = {
     "win32": "ricemath_phys_stats_capi.dll",
 }.get(sys.platform, "libricemath_phys_stats_capi.so")
 
+# pyproject.toml names these licence files; the one copy lives in the repository root.
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    if (ROOT / licence).is_file():
+        shutil.copy2(ROOT / licence, HERE / licence)
+
 
 class BuildPyWithLibrary(build_py):
     """Build the C library with cargo and copy it into the build copy of the package."""
