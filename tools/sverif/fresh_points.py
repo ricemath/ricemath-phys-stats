@@ -10,8 +10,8 @@ the replay requires the generated file.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import dataclasses
+import datetime as dt
 import pathlib
 import platform
 import sys

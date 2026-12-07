@@ -72,3 +72,11 @@ Route X checks consume every available X component. The existing oracle supplies
 for `fc_acceptance`, `cls_expected_limits`, `onoff_profile_b`, and `onoff_q`; those omissions remain
 explicit. This follow-up establishes fresh numerical comparisons, not every property or error case
 listed in the original skipped statements. The other findings remain open.
+
+The first fresh replay found `poisson_cdf(12, 11.5)` at 1.284 times its original model bound
+(20.54 units of epsilon times scale, original k=16). The small-count Stirling remainder subtracts
+log-gamma from another large term. The fresh generator now includes float models with log-gamma
+perturbed by two ulps in each direction, in addition to the base and existing erfc models. It applies
+the original fourfold margin and power-of-two rounding to the largest independent model error.
+This models primitive sensitivity without consulting crate results; route O and X values, the library,
+and original fixtures are unchanged. The generated header declares this additional model explicitly.
