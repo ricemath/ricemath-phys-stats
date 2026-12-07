@@ -11,6 +11,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_phys_stats::Error;
 
+mod functions;
+
 /// C status of an invalid input (`RM_PHYSSTATS_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
 /// C status of a computation without a value (`RM_PHYSSTATS_NO_VALUE`).
@@ -205,5 +207,8 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("STATUS_CLASSES", statuses)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    functions::register(m)?;
+    m.add("NAMES", PyTuple::new(py, functions::NAMES)?)?;
+    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }
