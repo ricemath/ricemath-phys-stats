@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 18:28:18 UTC
+Updated: 2026-12-07 00:49:33 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 24
-Commits to the 500 close: 476
+Commits main..dev-002: 30
+Commits to the 500 close: 470
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 73 | 0 | 0 | 2 |
+| 79 | 4 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PHYSSTAT-MATLAB-3-DOCUMENT-OCTAVE-PACKAGE-AND-README`
-- `PHYSSTAT-XLL-3-XLL-DOCUMENT-UNBLOCK-AND-README`
+- None.
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
 <!-- factory-progress:end -->
