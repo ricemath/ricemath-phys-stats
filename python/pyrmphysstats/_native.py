@@ -6,9 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured or checkout C library could not be loaded."""
+from ._missing import LibraryNotFoundError
 
 
 class ErrorDetail(c.Structure):
