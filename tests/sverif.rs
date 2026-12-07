@@ -1,22 +1,16 @@
 //! SVERIF-2 checks: fresh oracle points, edges and properties of the dod.md statements.
 
+#![cfg_attr(rustfmt, rustfmt::skip)]
+
 mod common;
 
 use ricemath_phys_stats::*;
 use std::collections::BTreeSet;
 
 fn fresh_rows() -> Option<Vec<Vec<String>>> {
-    let p = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
+    let p = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv" );
     let t = std::fs::read_to_string(p).ok()?;
-    Some(
-        t.lines()
-            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-            .map(|l| l.split('\t').map(str::to_string).collect())
-            .collect(),
-    )
+    Some(t.lines() .filter(|l| !l.starts_with('#') && !l.starts_with("function")) .map(|l| l.split('\t').map(str::to_string).collect()) .collect())
 }
 
 fn rel_close(y: f64, o: f64, k: f64) -> bool {
@@ -63,12 +57,7 @@ fn fresh_points_f64() {
         };
         assert_eq!(got.len(), o.len(), "{} {}", r[0], r[1]);
         for (g, e) in got.iter().zip(&o) {
-            assert!(
-                rel_close(*g, *e, 64.0),
-                "{} {}: got {g:e}, oracle {e:e}",
-                r[0],
-                r[1]
-            );
+            assert!(rel_close(*g, *e, 64.0), "{} {}: got {g:e}, oracle {e:e}", r[0], r[1] );
         }
     }
 }
@@ -89,50 +78,26 @@ fn d1_2_constants_and_count_end() {
     assert_eq!(MAX_COUNT, 1_000_000);
     assert_eq!(MAX_MEAN, 10_000_000);
     assert!(poisson_cdf(MAX_COUNT, 5.0_f64).is_ok());
-    assert!(matches!(
-        poisson_cdf(MAX_COUNT + 1, 5.0_f64),
-        Err(Error::InvalidInput { name: "n", .. })
-    ));
+    assert!(matches!(poisson_cdf(MAX_COUNT + 1, 5.0_f64), Err(Error::InvalidInput { name: "n", .. }) ));
     assert!(poisson_cdf(3, f64::from(MAX_MEAN)).is_ok());
     assert!(poisson_cdf(3, f64::from(MAX_MEAN) + 1.0).is_err());
 }
 
-/// D3.3 and D3.8: NaN names its argument; the first bad argument is named.
+/// D3.8: the first bad argument is named (the other NaN cases are in the table test below).
 #[test]
-fn d3_nan_names_argument() {
-    let nan = f64::NAN;
-    assert!(matches!(
-        normal_sf(nan),
-        Err(Error::InvalidInput { name: "z", .. })
-    ));
-    assert!(matches!(
-        asimov_discovery_z(nan, 1.0),
-        Err(Error::InvalidInput { name: "s", .. })
-    ));
-    assert!(matches!(
-        asimov_discovery_z(1.0, nan),
-        Err(Error::InvalidInput { name: "b", .. })
-    ));
-    assert!(matches!(
-        asimov_discovery_z(nan, nan),
-        Err(Error::InvalidInput { name: "s", .. })
-    ));
+fn d3_first_bad_argument_named() {
+    let r = asimov_discovery_z(f64::NAN, f64::NAN);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "s", .. })));
 }
 
-/// D3.2, D3.4, D3.5: open and closed ends; infinities and negatives.
+/// D3.4, D3.5: infinities of the normal functions and the smallest normal `p` of `z_from_p`.
 #[test]
 fn d3_range_ends() {
-    assert!(upper_limit(3, 0.0_f64).is_err() && upper_limit(3, 1.0_f64).is_err());
-    assert!(asimov_discovery_z(0.0_f64, 1.0).is_ok());
-    assert!(asimov_discovery_z(1.0_f64, 0.0).is_err());
-    assert!(asimov_discovery_z(-1.0_f64, 1.0).is_err());
     assert_eq!(normal_sf(f64::INFINITY).unwrap(), 0.0);
     assert_eq!(normal_cdf(f64::INFINITY).unwrap(), 1.0);
     assert_eq!(normal_sf(f64::NEG_INFINITY).unwrap(), 1.0);
-    assert!(z_from_p(0.0_f64).is_err() && z_from_p(1.0_f64).is_err());
     assert!(z_from_p(f64::MIN_POSITIVE).is_ok());
     assert!(z_from_p(f64::MIN_POSITIVE / 2.0).is_err());
-    assert!(cls_expected_limits(0.0_f64, 0.95).is_err());
 }
 
 /// D4.1 and D4.2: tails are monotone, sum to one, and `z_from_p` inverts `normal_sf`.
@@ -145,16 +110,9 @@ fn d4_normal_properties() {
         assert!(sf < prev);
         prev = sf;
         assert!((sf + normal_cdf(z).unwrap() - 1.0).abs() <= 2.0 * f64::EPSILON);
-        assert!(rel_close(
-            normal_sf(-z).unwrap(),
-            normal_cdf(z).unwrap(),
-            8.0
-        ));
+        assert!(rel_close(normal_sf(-z).unwrap(), normal_cdf(z).unwrap(), 8.0 ));
         let back = z_from_p(sf).unwrap();
-        assert!(
-            (back - z).abs() <= 1e-9 * z.abs().max(1.0),
-            "z {z} back {back}"
-        );
+        assert!((back - z).abs() <= 1e-9 * z.abs().max(1.0), "z {z} back {back}" );
         z += 0.0371;
     }
 }
@@ -165,10 +123,7 @@ fn d4_poisson_closure() {
     for (n, mu) in [(0_u32, 0.4_f64), (5, 4.4), (40, 33.3), (200, 190.5)] {
         let s: f64 = (0..=n).map(|k| poisson_pmf(k, mu).unwrap()).sum();
         let c = poisson_cdf(n, mu).unwrap();
-        assert!(
-            (s - c).abs() <= 1e-13 * c.max(1e-300),
-            "n {n} mu {mu}: {s} vs {c}"
-        );
+        assert!((s - c).abs() <= 1e-13 * c.max(1e-300), "n {n} mu {mu}: {s} vs {c}" );
         assert!((c + poisson_sf(n + 1, mu).unwrap() - 1.0).abs() <= 4.0 * f64::EPSILON);
         assert_eq!(poisson_sf(0, mu).unwrap(), 1.0);
     }
@@ -181,11 +136,7 @@ fn d4_poisson_closure() {
 fn d4_limits() {
     for cl in [0.5_f64, 0.9, 0.9973] {
         assert_eq!(lower_limit(0, cl).unwrap(), 0.0);
-        assert!(rel_close(
-            upper_limit(0, cl).unwrap(),
-            -(1.0 - cl).ln(),
-            16.0
-        ));
+        assert!(rel_close(upper_limit(0, cl).unwrap(), -(1.0 - cl).ln(), 16.0 ));
         for n in [1_u32, 7, 60] {
             let (lo, up) = (lower_limit(n, cl).unwrap(), upper_limit(n, cl).unwrap());
             assert!(lo <= f64::from(n) && f64::from(n) <= up);
@@ -217,31 +168,12 @@ fn d1_10_replay() {
 // ---- SVERIF fix 2: table-driven edge, error and property tests for all 30 functions ----
 
 /// One function: its name, base counts, the names of its counts, base floats and their names.
-struct Spec {
-    f: &'static str,
-    counts: &'static [u32],
-    cnames: &'static [&'static str],
-    floats: &'static [f64],
-    fnames: &'static [&'static str],
+struct Spec { f: &'static str, counts: &'static [u32], cnames: &'static [&'static str], floats: &'static [f64], fnames: &'static [&'static str] }
+
+const fn sp(f: &'static str, counts: &'static [u32], cnames: &'static [&'static str], floats: &'static [f64], fnames: &'static [&'static str]) -> Spec {
+    Spec { f, counts, cnames, floats, fnames }
 }
 
-const fn sp(
-    f: &'static str,
-    counts: &'static [u32],
-    cnames: &'static [&'static str],
-    floats: &'static [f64],
-    fnames: &'static [&'static str],
-) -> Spec {
-    Spec {
-        f,
-        counts,
-        cnames,
-        floats,
-        fnames,
-    }
-}
-
-#[rustfmt::skip]
 const SPECS: [Spec; 30] = [
     sp("normal_sf", &[], &[], &[0.5], &["z"]),
     sp("normal_cdf", &[], &[], &[0.5], &["z"]),
@@ -345,22 +277,10 @@ fn nan_inf_neg<T: Float>() {
         // the base call is valid
         call::<T>(s.f, s.counts, s.floats).unwrap_or_else(|e| panic!("{} base: {e}", s.f));
         for (i, a) in s.fnames.iter().enumerate() {
-            assert!(
-                names_arg(with_float::<T>(s, i, f64::NAN), a),
-                "{} NaN {a}",
-                s.f
-            );
+            assert!(names_arg(with_float::<T>(s, i, f64::NAN), a), "{} NaN {a}", s.f );
             if allows_any_sign(s.f, a) {
-                assert!(
-                    with_float::<T>(s, i, f64::INFINITY).is_ok(),
-                    "{} inf {a}",
-                    s.f
-                );
-                assert!(
-                    with_float::<T>(s, i, f64::NEG_INFINITY).is_ok(),
-                    "{} -inf {a}",
-                    s.f
-                );
+                assert!(with_float::<T>(s, i, f64::INFINITY).is_ok(), "{} inf {a}", s.f );
+                assert!(with_float::<T>(s, i, f64::NEG_INFINITY).is_ok(), "{} -inf {a}", s.f );
                 continue;
             }
             for v in [f64::INFINITY, f64::NEG_INFINITY, -1.0] {
@@ -383,50 +303,7 @@ fn d3_nan_inf_negative_all_functions() {
 }
 
 /// Closed and open ends of the float ranges of `spec/*.yaml`: (function, argument, accepted, rejected).
-#[rustfmt::skip]
-const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
-    ("poisson_pmf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
-    ("poisson_cdf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
-    ("poisson_sf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
-    ("z_from_p", "p", &[0.5, 1.175_494_350_822_287_5e-38], &[0.0, 1.0, 1.0001]),
-    ("upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("lower_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("central_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("discovery_p_value", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
-    ("lr_discovery_z", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
-    ("discovery_count", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
-    ("discovery_count", "z", &[1e-3], &[0.0]),
-    ("cls_values", "s", &[0.0], &[-1e-3]),
-    ("cls_values", "b", &[0.0, 1.0], &[-1e-3, 10_000_001.0]),
-    ("cls_upper_limit", "b", &[0.0, 1e7], &[-1e-3, 10_000_001.0]),
-    ("cls_upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("cls_expected_limits", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
-    ("cls_expected_limits", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("asimov_discovery_z", "s", &[0.0], &[-1e-3]),
-    ("asimov_discovery_z", "b", &[1e-3], &[0.0]),
-    ("asimov_discovery_z_unc", "sigma_b", &[0.0], &[-1e-3]),
-    ("asimov_exclusion_z", "b", &[1e-3], &[0.0]),
-    ("p_value_from_q", "q", &[0.0], &[-1e-3]),
-    ("p_value_q_tilde", "q", &[0.0], &[-1e-3]),
-    ("p_value_q_tilde", "mu_over_sigma", &[1e-3], &[0.0]),
-    ("cls_from_q", "q", &[0.0], &[-1e-3]),
-    ("expected_cls_limit", "sigma", &[1e-3], &[0.0]),
-    ("expected_cls_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("fc_acceptance", "mu", &[0.0], &[-1e-3]),
-    ("fc_acceptance", "b", &[0.0], &[-1e-3]),
-    ("fc_acceptance", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("fc_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    ("fc_interval", "step", &[0.5], &[0.0]),
-    ("gross_vitells_p_global", "q", &[0.0], &[-1e-3]),
-    ("trials_factor", "n_ref", &[0.0], &[-1e-3]),
-    ("sidak_p_global", "p_local", &[0.0, 1.0], &[-1e-3, 1.0001]),
-    ("sidak_p_global", "trials", &[1.0], &[0.9999, 0.0]),
-    ("li_ma_z", "alpha", &[1e-3], &[0.0]),
-    ("onoff_profile_b", "tau", &[1e-3], &[0.0]),
-    ("onoff_profile_b", "s", &[0.0], &[-1e-3]),
-    ("onoff_q", "tau", &[1e-3], &[0.0]),
-    ("onoff_q", "s", &[0.0], &[-1e-3]),
-];
+const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[("poisson_pmf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]), ("poisson_cdf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]), ("poisson_sf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]), ("z_from_p", "p", &[0.5, 1.175_494_350_822_287_5e-38], &[0.0, 1.0, 1.0001]), ("upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("lower_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("central_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("discovery_p_value", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]), ("lr_discovery_z", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]), ("discovery_count", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]), ("discovery_count", "z", &[1e-3], &[0.0]), ("cls_values", "s", &[0.0], &[-1e-3]), ("cls_values", "b", &[0.0, 1.0], &[-1e-3, 10_000_001.0]), ("cls_upper_limit", "b", &[0.0, 1e7], &[-1e-3, 10_000_001.0]), ("cls_upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("cls_expected_limits", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]), ("cls_expected_limits", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("asimov_discovery_z", "s", &[0.0], &[-1e-3]), ("asimov_discovery_z", "b", &[1e-3], &[0.0]), ("asimov_discovery_z_unc", "sigma_b", &[0.0], &[-1e-3]), ("asimov_exclusion_z", "b", &[1e-3], &[0.0]), ("p_value_from_q", "q", &[0.0], &[-1e-3]), ("p_value_q_tilde", "q", &[0.0], &[-1e-3]), ("p_value_q_tilde", "mu_over_sigma", &[1e-3], &[0.0]), ("cls_from_q", "q", &[0.0], &[-1e-3]), ("expected_cls_limit", "sigma", &[1e-3], &[0.0]), ("expected_cls_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("fc_acceptance", "mu", &[0.0], &[-1e-3]), ("fc_acceptance", "b", &[0.0], &[-1e-3]), ("fc_acceptance", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("fc_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]), ("fc_interval", "step", &[0.5], &[0.0]), ("gross_vitells_p_global", "q", &[0.0], &[-1e-3]), ("trials_factor", "n_ref", &[0.0], &[-1e-3]), ("sidak_p_global", "p_local", &[0.0, 1.0], &[-1e-3, 1.0001]), ("sidak_p_global", "trials", &[1.0], &[0.9999, 0.0]), ("li_ma_z", "alpha", &[1e-3], &[0.0]), ("onoff_profile_b", "tau", &[1e-3], &[0.0]), ("onoff_profile_b", "s", &[0.0], &[-1e-3]), ("onoff_q", "tau", &[1e-3], &[0.0]), ("onoff_q", "s", &[0.0], &[-1e-3]), ];
 
 fn float_ends<T: Float>() {
     for (f, a, ok, bad) in FLOAT_ENDS {
@@ -434,10 +311,7 @@ fn float_ends<T: Float>() {
         let i = s.fnames.iter().position(|n| n == a).unwrap();
         for v in *ok {
             let r = with_float::<T>(s, i, *v);
-            assert!(
-                !names_arg(r, a),
-                "{f} {a}={v} must not be InvalidInput({a}): {r:?}"
-            );
+            assert!(!names_arg(r, a), "{f} {a}={v} must not be InvalidInput({a}): {r:?}" );
         }
         for v in *bad {
             assert!(names_arg(with_float::<T>(s, i, *v), a), "{f} {a}={v}");
@@ -450,23 +324,12 @@ fn count_ends<T: Float>() {
         for (i, a) in s.cnames.iter().enumerate() {
             let r = with_count::<T>(s, i, MAX_COUNT);
             assert!(!names_arg(r, a), "{} {a}=MAX_COUNT: {r:?}", s.f);
-            assert!(
-                names_arg(with_count::<T>(s, i, MAX_COUNT + 1), a),
-                "{} {a} past",
-                s.f
-            );
-            assert!(
-                names_arg(with_count::<T>(s, i, u32::MAX), a),
-                "{} {a} u32::MAX",
-                s.f
-            );
+            assert!(names_arg(with_count::<T>(s, i, MAX_COUNT + 1), a), "{} {a} past", s.f );
+            assert!(names_arg(with_count::<T>(s, i, u32::MAX), a), "{} {a} u32::MAX", s.f );
         }
     }
     // n >= 1 for the p-value and the Z of the counting rows
-    assert!(names_arg(
-        with_count::<T>(spec("discovery_p_value"), 0, 0),
-        "n"
-    ));
+    assert!(names_arg(with_count::<T>(spec("discovery_p_value"), 0, 0), "n" ));
 }
 
 /// D3.1, D3.2, D3.5, D3.6: each range end is accepted and the next value is `InvalidInput`.
@@ -485,27 +348,15 @@ fn d3_9_no_value_causes() {
         assert!(matches!(r, Err(Error::NoValue { .. })), "{what}: {r:?}");
     };
     // asimov overflow of s / b
-    nv(
-        asimov_discovery_z(1e300_f64, 1e-300).map(drop),
-        "asimov s/b overflow",
-    );
+    nv(asimov_discovery_z(1e300_f64, 1e-300).map(drop), "asimov s/b overflow");
     // asymptotic denominator below the smallest normal value
     nv(cls_from_q(1e4_f64, 0.0).map(drop), "asymptotic denominator");
     // discovery_count past 10^6
-    nv(
-        discovery_count(1e6_f64, 1000.0).map(drop),
-        "discovery_count past 1e6",
-    );
+    nv(discovery_count(1e6_f64, 1000.0).map(drop), "discovery_count past 1e6");
     // fc_interval upper end not below mu_max
-    nv(
-        fc_interval(60, 0.0_f64, 0.9, 0.5, 1.0).map(drop),
-        "fc_interval mu_max",
-    );
+    nv(fc_interval(60, 0.0_f64, 0.9, 0.5, 1.0).map(drop), "fc_interval mu_max");
     // counting p underflow
-    nv(
-        discovery_p_value(MAX_COUNT, 1.0_f64).map(drop),
-        "counting p underflow",
-    );
+    nv(discovery_p_value(MAX_COUNT, 1.0_f64).map(drop), "counting p underflow");
 }
 
 /// D4.4: `poisson_cdf` is non-increasing in mu and non-decreasing in n; `pmf(0, mu) = exp(-mu)`.
@@ -661,8 +512,6 @@ fn d4_prop_4_15() {
 /// D4.16: monotony and consistency property.
 #[test]
 fn d4_prop_4_16() {
-    let known = 5.0_f64; // n_off / tau at tau = 1e6 with n_off = 5e6 is not allowed: use the ratio
-    let _ = known;
     assert!(onoff_profile_b(8, 10, 2.0_f64, 1.0).unwrap() > 0.0);
     let (n_on, s, b0) = (6_u32, 2.0_f64, 3.0_f64);
     let tau = 1e5_f64;
