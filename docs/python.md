@@ -2,8 +2,9 @@
 
 ## Status
 
-`python/ricemath_phys_stats` is a checkout package for Python 3.10 and later.
-It is not published, and no wheel is provided. It exposes all 30 numerical
+`python/pyrmphysstats` is the package `pyrmphysstats` for Python 3.10 and later.
+Its platform wheels (`py3-none-<platform>`) carry the C library in `pyrmphysstats/_lib/`;
+`python/setup.py` builds it with cargo. It exposes all 30 numerical
 functions in double and single precision through the unpublished C library.
 Its runtime uses only the Python standard library; the development tests use pytest.
 
@@ -40,7 +41,7 @@ with the configured path and checkout default. No package installation is needed
 
 ## API
 
-Use `import ricemath_phys_stats as stats`, then call functions as attributes of
+Use `import pyrmphysstats as stats`, then call functions as attributes of
 `stats`. Parameters accept positional or keyword arguments with the names below.
 The current `__all__` lists the first 32 numerical names; the remaining 28 are
 available as module attributes and listed in `PART_TWO`. The table covers both.

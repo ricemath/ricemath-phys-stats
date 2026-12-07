@@ -174,7 +174,7 @@ loading, error handling and a Node example whose output the gate checks.
 
 ## Python
 
-The unpublished `python/ricemath_phys_stats` package uses standard-library ctypes to call
+The unpublished `python/pyrmphysstats` package uses standard-library ctypes to call
 the C library in f64 and f32. No wheel is published. See [docs/python.md](docs/python.md)
 for setup, the API, thread behavior and a checked example.
 
