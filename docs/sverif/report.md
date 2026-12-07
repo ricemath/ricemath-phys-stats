@@ -9,6 +9,8 @@ No wrong result was found: no finding of grade C, D or F, so no test is ignored 
 - F1 (grade B): SKIPPED statements, all grouped here: D1.3, D1.4, D1.8, D1.9, D1.10, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D3.7, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D4.7, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D5.2, D5.3, D5.4, D5.6, D5.7, D5.10, D5.11, D5.12, D5.15, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.5. Reason: no oracle packages (above) or no time in the session to write the test. These are not "yes".
 - F2 (grade B): edge and error tests cover a few functions only (D3.1 to D3.8, D3.10, D3.15 each checked for 1 to 4 functions, not all 30 and not f32). Missing: each range end and NaN per argument for each function; the NoValue causes of D3.9.
 - F3 (grade B): bindings (D5): `capi/tests/smoke.c` uses 4 `rm_physstats` names only; the replay tests name all 30 functions, but error variants (NULL_POINTER, PANIC, detail flags) and cross-binding bit equality (D5.15) have no test found by name search.
+## Fix 2 (edge, error and property tests)
+- F2 is closed by `tests/sverif.rs`: `d3_nan_inf_negative_all_functions` (NaN, infinity and a negative value name the argument, 30 functions, f64 and f32), `d3_range_ends_all_functions` (each range end of `spec/*.yaml` and the value past it, counts and floats, f64 and f32), `d3_9_no_value_causes` (the five causes of `NoValue`), `d4_4_poisson_monotony` and `d4_prop_d4_*` (D4.7, D4.10 to D4.16 property runs).
 ## Statements
 Statements with result SKIPPED are listed in F1 (no test or command run in this row); every other id is below.
 | id | result | evidence |
