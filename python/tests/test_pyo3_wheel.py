@@ -49,7 +49,8 @@ def installed_wheel() -> Path:
 def load_replay() -> ModuleType:
     """Load test_replay.py from this folder as a plain module (importlib mode has no package)."""
     spec = importlib.util.spec_from_file_location(
-        "replay_rows", Path(__file__).with_name("test_replay.py")
+        "replay_rows",
+        Path(__file__).with_name("test_replay.py"),
     )
     require(spec is not None and spec.loader is not None, "test_replay.py cannot load")
     module = importlib.util.module_from_spec(spec)
@@ -110,7 +111,8 @@ def test_wheels_workflow_has_no_publish() -> None:
     """Given wheels.yml, when read, then maturin-action builds the old platforms, unpublished."""
     text = WORKFLOW.read_text(encoding="utf-8")
     require(
-        re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text), "maturin-action is not used"
+        re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text),
+        "maturin-action is not used",
     )
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     require(pairs >= PLATFORMS, f"missing platforms {PLATFORMS - pairs}")
