@@ -241,6 +241,7 @@ const fn sp(
     }
 }
 
+#[rustfmt::skip]
 const SPECS: [Spec; 30] = [
     sp("normal_sf", &[], &[], &[0.5], &["z"]),
     sp("normal_cdf", &[], &[], &[0.5], &["z"]),
@@ -258,80 +259,20 @@ const SPECS: [Spec; 30] = [
     sp("cls_upper_limit", &[3], &["n"], &[2.0, 0.95], &["b", "cl"]),
     sp("cls_expected_limits", &[], &[], &[2.0, 0.95], &["b", "cl"]),
     sp("asimov_discovery_z", &[], &[], &[1.0, 2.0], &["s", "b"]),
-    sp(
-        "asimov_discovery_z_unc",
-        &[],
-        &[],
-        &[1.0, 2.0, 0.5],
-        &["s", "b", "sigma_b"],
-    ),
+    sp("asimov_discovery_z_unc", &[], &[], &[1.0, 2.0, 0.5], &["s", "b", "sigma_b"]),
     sp("asimov_exclusion_z", &[], &[], &[1.0, 2.0], &["s", "b"]),
     sp("p_value_from_q", &[], &[], &[1.0], &["q"]),
-    sp(
-        "p_value_q_tilde",
-        &[],
-        &[],
-        &[1.0, 1.0],
-        &["q", "mu_over_sigma"],
-    ),
+    sp("p_value_q_tilde", &[], &[], &[1.0, 1.0], &["q", "mu_over_sigma"]),
     sp("cls_from_q", &[], &[], &[1.0, 2.0], &["q", "q_asimov"]),
-    sp(
-        "expected_cls_limit",
-        &[],
-        &[],
-        &[1.0, 0.95, 0.0],
-        &["sigma", "cl", "n_sigma"],
-    ),
-    sp(
-        "fc_acceptance",
-        &[],
-        &[],
-        &[1.0, 1.0, 0.9],
-        &["mu", "b", "cl"],
-    ),
-    sp(
-        "fc_interval",
-        &[3],
-        &["n"],
-        &[1.0, 0.9, 0.5, 10.0],
-        &["b", "cl", "step", "mu_max"],
-    ),
-    sp(
-        "gross_vitells_p_global",
-        &[],
-        &[],
-        &[1.0, 1.0, 1.0],
-        &["q", "n_ref", "q_ref"],
-    ),
-    sp(
-        "trials_factor",
-        &[],
-        &[],
-        &[1.0, 1.0, 1.0],
-        &["q", "n_ref", "q_ref"],
-    ),
-    sp(
-        "sidak_p_global",
-        &[],
-        &[],
-        &[0.1, 2.0],
-        &["p_local", "trials"],
-    ),
+    sp("expected_cls_limit", &[], &[], &[1.0, 0.95, 0.0], &["sigma", "cl", "n_sigma"]),
+    sp("fc_acceptance", &[], &[], &[1.0, 1.0, 0.9], &["mu", "b", "cl"]),
+    sp("fc_interval", &[3], &["n"], &[1.0, 0.9, 0.5, 10.0], &["b", "cl", "step", "mu_max"]),
+    sp("gross_vitells_p_global", &[], &[], &[1.0, 1.0, 1.0], &["q", "n_ref", "q_ref"]),
+    sp("trials_factor", &[], &[], &[1.0, 1.0, 1.0], &["q", "n_ref", "q_ref"]),
+    sp("sidak_p_global", &[], &[], &[0.1, 2.0], &["p_local", "trials"]),
     sp("li_ma_z", &[5, 10], &["n_on", "n_off"], &[0.5], &["alpha"]),
-    sp(
-        "onoff_profile_b",
-        &[5, 10],
-        &["n_on", "n_off"],
-        &[1.0, 1.0],
-        &["tau", "s"],
-    ),
-    sp(
-        "onoff_q",
-        &[5, 10],
-        &["n_on", "n_off"],
-        &[1.0, 1.0],
-        &["tau", "s"],
-    ),
+    sp("onoff_profile_b", &[5, 10], &["n_on", "n_off"], &[1.0, 1.0], &["tau", "s"]),
+    sp("onoff_q", &[5, 10], &["n_on", "n_off"], &[1.0, 1.0], &["tau", "s"]),
 ];
 
 fn spec(f: &str) -> &'static Spec {
@@ -442,16 +383,12 @@ fn d3_nan_inf_negative_all_functions() {
 }
 
 /// Closed and open ends of the float ranges of `spec/*.yaml`: (function, argument, accepted, rejected).
+#[rustfmt::skip]
 const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
     ("poisson_pmf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
     ("poisson_cdf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
     ("poisson_sf", "mu", &[0.0, 1e7], &[10_000_001.0, -1e-3]),
-    (
-        "z_from_p",
-        "p",
-        &[0.5, 1.175_494_350_822_287_5e-38],
-        &[0.0, 1.0, 1.0001],
-    ),
+    ("z_from_p", "p", &[0.5, 1.175_494_350_822_287_5e-38], &[0.0, 1.0, 1.0001]),
     ("upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("lower_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("central_interval", "cl", &[0.001, 0.999], &[0.0, 1.0]),
@@ -463,12 +400,7 @@ const FLOAT_ENDS: &[(&str, &str, &[f64], &[f64])] = &[
     ("cls_values", "b", &[0.0, 1.0], &[-1e-3, 10_000_001.0]),
     ("cls_upper_limit", "b", &[0.0, 1e7], &[-1e-3, 10_000_001.0]),
     ("cls_upper_limit", "cl", &[0.001, 0.999], &[0.0, 1.0]),
-    (
-        "cls_expected_limits",
-        "b",
-        &[1e-3, 1e7],
-        &[0.0, 10_000_001.0],
-    ),
+    ("cls_expected_limits", "b", &[1e-3, 1e7], &[0.0, 10_000_001.0]),
     ("cls_expected_limits", "cl", &[0.001, 0.999], &[0.0, 1.0]),
     ("asimov_discovery_z", "s", &[0.0], &[-1e-3]),
     ("asimov_discovery_z", "b", &[1e-3], &[0.0]),
