@@ -579,6 +579,8 @@ fn d4_prop_4_16() {
 // ---- SVERIF fix R2 1: bit equality of all bindings on the fresh points ----
 
 /// Result of function `f` as f64 values (counts as their value), or the error.
+use core::fmt::Write as _;
+
 fn values<T: Float>(f: &str, c: &[u32], x: &[f64]) -> Result<Vec<f64>, Error> {
     let t = |i: usize| T::from_f64(x[i]);
     let w = |v: T| vec![v.to_f64()];
@@ -686,7 +688,7 @@ fn job_text(jobs: &[Job]) -> String {
     for j in jobs {
         let c = if j.c.is_empty() { "-".to_string() } else { j.c.iter().map(u32::to_string).collect::<Vec<_>>().join(",") };
         let x = if j.x.is_empty() { "-".to_string() } else { j.x.iter().map(|e| format!("{:016x}", e.to_bits())).collect::<Vec<_>>().join(",") };
-        t += &format!("{}\t{}\t{c}\t{x}\n", j.typ, j.f);
+        writeln!(t, "{}\t{}\t{c}\t{x}", j.typ, j.f).unwrap();
     }
     t
 }
@@ -705,13 +707,13 @@ static int call(const char *ty, const char *fn, const uint32_t *c, const double 
             let mut args: Vec<String> = (0..sp.counts.len()).map(|i| format!("c[{i}]")).collect();
             args.extend((0..sp.floats.len()).map(|i| format!("({ct})x[{i}]")));
             let outp = if w == 1 { "o".to_string() } else { format!("({et}(*)[{w}])o") };
-            s += &format!("  if (!strcmp(ty, \"{ty}\") && !strcmp(fn, \"{}\")) {{ {et} o[8]; memset(o, 0, sizeof o); st = rm_physstats_{}{suf}({}, {outp}, &d); for (i = 0; i < {w}; i++) res[i] = (double)o[i]; return st; }}\n", sp.f, sp.f, args.join(", "));
+            writeln!(s, "  if (!strcmp(ty, \"{ty}\") && !strcmp(fn, \"{}\")) {{ {et} o[8]; memset(o, 0, sizeof o); st = rm_physstats_{}{suf}({}, {outp}, &d); for (i = 0; i < {w}; i++) res[i] = (double)o[i]; return st; }}", sp.f, sp.f, args.join(", ")).unwrap();
         }
     }
     s += "  return -1;\n}\nint main(int argc, char **argv) {\n  FILE *fp = fopen(argv[1], \"r\"); char ln[4096];\n  while (fp && fgets(ln, sizeof ln, fp)) {\n    char *ty = strtok(ln, \"\\t\"), *fn = strtok(NULL, \"\\t\"), *cs = strtok(NULL, \"\\t\"), *xs = strtok(NULL, \"\\t\\n\");\n    uint32_t c[4]; double x[8], res[8]; int nc = 0, nx = 0, st, i, w = 0; char *p;\n    if (strcmp(cs, \"-\")) for (p = strtok(cs, \",\"); p; p = strtok(NULL, \",\")) c[nc++] = (uint32_t)strtoul(p, NULL, 10);\n    if (strcmp(xs, \"-\")) for (p = strtok(xs, \",\"); p; p = strtok(NULL, \",\")) { uint64_t b = strtoull(p, NULL, 16); memcpy(&x[nx++], &b, 8); }\n    st = call(ty, fn, c, x, res);\n    if (st == 0) { printf(\"ok\\t\"); w = 1; for (i = 0; i < 8 && w; i++) { (void)i; } }\n";
     s += "    if (st == 0) { int n = 0; extern int rm_width(const char *); n = rm_width(fn); for (i = 0; i < n; i++) { uint64_t b; memcpy(&b, &res[i], 8); printf(\"%s%016llx\", i ? \",\" : \"\", (unsigned long long)b); } printf(\"\\n\"); }\n    else printf(\"err\\t%s\\n\", (st & 255) == 1 ? \"InvalidInput\" : (st & 255) == 2 ? \"NoValue\" : \"Other\");\n  }\n  (void)argc; return 0;\n}\n";
     let mut wf = String::from("int rm_width(const char *fn) {\n");
-    for sp in &SPECS { wf += &format!("  if (!strcmp(fn, \"{}\")) return {};\n", sp.f, out_shape(sp.f).1); }
+    for sp in &SPECS { writeln!(wf, "  if (!strcmp(fn, \"{}\")) return {};", sp.f, out_shape(sp.f).1).unwrap(); }
     wf += "  return 0;\n}\n";
     s += &wf;
     s
@@ -727,13 +729,13 @@ func run[T ps.Float](fn string, c []uint32, x []float64) ([]float64, error) {\n\
         args.extend((0..sp.floats.len()).map(|i| format!("T(x[{i}])")));
         let et = if k == 'u' { "uint32".to_string() } else { "T".to_string() };
         let tail = if w == 1 { format!("[]{et}{{v}}") } else { "v[:]".to_string() };
-        s += &format!("\tcase \"{}\":\n\t\tv, e := ps.{}[T]({})\n\t\treturn conv({tail}, e)\n", sp.f, pascal(sp.f), args.join(", "));
+        writeln!(s, "\tcase \"{}\":\n\t\tv, e := ps.{}[T]({})\n\t\treturn conv({tail}, e)", sp.f, pascal(sp.f), args.join(", ")).unwrap();
     }
     s += "\t}\n\treturn nil, errors.New(\"unknown function\")\n}\n\nfunc main() {\n\tf, _ := os.Open(os.Args[1])\n\tsc := bufio.NewScanner(f)\n\tfor sc.Scan() {\n\t\tp := strings.Split(sc.Text(), \"\\t\")\n\t\tvar c []uint32\n\t\tvar x []float64\n\t\tif p[2] != \"-\" {\n\t\t\tfor _, t := range strings.Split(p[2], \",\") {\n\t\t\t\tn, _ := strconv.ParseUint(t, 10, 32)\n\t\t\t\tc = append(c, uint32(n))\n\t\t\t}\n\t\t}\n\t\tif p[3] != \"-\" {\n\t\t\tfor _, t := range strings.Split(p[3], \",\") {\n\t\t\t\tb, _ := strconv.ParseUint(t, 16, 64)\n\t\t\t\tx = append(x, math.Float64frombits(b))\n\t\t\t}\n\t\t}\n\t\tvar r []float64\n\t\tvar err error\n\t\tif p[0] == \"f32\" {\n\t\t\tr, err = run[float32](p[1], c, x)\n\t\t} else {\n\t\t\tr, err = run[float64](p[1], c, x)\n\t\t}\n\t\tswitch {\n\t\tcase errors.Is(err, ps.ErrInvalidInput):\n\t\t\tfmt.Println(\"err\\tInvalidInput\")\n\t\tcase errors.Is(err, ps.ErrNoValue):\n\t\t\tfmt.Println(\"err\\tNoValue\")\n\t\tcase err != nil:\n\t\t\tfmt.Println(\"err\\tOther\")\n\t\tdefault:\n\t\t\tparts := make([]string, len(r))\n\t\t\tfor i, v := range r {\n\t\t\t\tparts[i] = fmt.Sprintf(\"%016x\", math.Float64bits(v))\n\t\t\t}\n\t\t\tfmt.Println(\"ok\\t\" + strings.Join(parts, \",\"))\n\t\t}\n\t}\n}\n";
     s
 }
 
-const NODE_DRIVER: &str = r#"import { readFile } from 'node:fs/promises';
+const NODE_DRIVER: &str = r"import { readFile } from 'node:fs/promises';
 import { load } from '%JS%';
 const m = await load(await readFile(process.argv[2]));
 const types = await readFile('%DTS%', 'utf8');
@@ -756,9 +758,9 @@ for (const line of (await readFile(process.argv[3], 'utf8')).split('\n')) {
     console.log('err\t' + (e.code === 'invalid_input' ? 'InvalidInput' : e.code === 'no_value' ? 'NoValue' : `Other:${e.code}`));
   }
 }
-"#;
+";
 
-const PY_DRIVER: &str = r#"import struct, sys
+const PY_DRIVER: &str = r"import struct, sys
 sys.path.insert(0, sys.argv[2])
 import ricemath_phys_stats as s
 def bits(v):
@@ -780,7 +782,7 @@ for line in open(sys.argv[1]):
         print('err\tNoValue')
     except Exception as e:
         print('err\tOther:' + type(e).__name__)
-"#;
+";
 
 fn run(cmd: &mut std::process::Command, what: &str) -> String {
     let o = cmd.output().unwrap_or_else(|e| panic!("{what}: cannot start: {e}"));
