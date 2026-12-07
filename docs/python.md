@@ -2,10 +2,12 @@
 
 ## Status
 
-`python/pyrmphysstats` is the package `pyrmphysstats` for Python 3.10 and later.
-Its platform wheels (`py3-none-<platform>`) carry the C library in `pyrmphysstats/_lib/`;
-`python/setup.py` builds it with cargo. It exposes all 30 numerical
-functions in double and single precision through the unpublished C library.
+`python/pyrmphysstats` is the package `pyrmphysstats` for Python 3.11 and later.
+The wheel uses the compiled pyo3 module `pyrmphysstats._native_pyo3` (abi3, one
+`cp311-abi3-<platform>` wheel for every CPython 3.11+), and the ctypes layer is the fallback:
+`import pyrmphysstats` uses the pyo3 module when it imports, else the ctypes layer over the C
+library (`_native.py`, `_functions.py`, `_errors.py`). Both expose all 30 numerical functions in
+double and single precision with the same names, signatures and error classes.
 Its runtime uses only the Python standard library; the development tests use pytest.
 
 ## Install
@@ -18,16 +20,28 @@ pip install pyrmphysstats
 import pyrmphysstats
 ```
 
-To build the wheel from the checkout (needs cargo, setuptools and wheel):
+To build the wheel from the checkout (needs cargo and maturin; `python/pyproject.toml` sets
+`bindings = "pyo3"` and `module-name = "pyrmphysstats._native_pyo3"`):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cd python && maturin build --release --offline --locked --out ../target/wheels
 ```
 
-`.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64), macOS (x86_64, arm64)
-and Windows (AMD64) wheels with cibuildwheel and runs the replay test on each.
+The wheel holds the pyo3 extension and the ctypes layer files. It does not carry the C library:
+the ctypes fallback loads it from `RICEMATH_PHYS_STATS_LIB` or the checkout (see Setup).
 
-## Why ctypes
+`.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64; manylinux and musllinux),
+macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action, and runs the replay test
+through the pyo3 module on each platform that can run it. It has no publish step and no secret.
+
+## pyo3 and ctypes
+
+A ctypes call converts each argument and the error detail struct in Python; a pyo3 call does
+this in compiled code, so the per-call overhead is lower. The numbers are the same: both call
+the same Rust functions, and the gate replays every fixture line through the installed wheel
+with equal bits for f64 and f32.
+
+## Why ctypes (the fallback)
 
 The standard-library `ctypes` interface calls the existing C ABI without a Python
 extension build or another numerical implementation. The Rust core performs all

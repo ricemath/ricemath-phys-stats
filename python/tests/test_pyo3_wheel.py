@@ -62,7 +62,8 @@ def test_installed_wheel_uses_compiled_module() -> None:
     native = importlib.import_module("pyrmphysstats._native_pyo3")
     require(stats._backend is native, f"backend is {stats._backend.__name__}")  # noqa: SLF001
     require(re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)), str(native.__file__))
-    require("wheel-venv" in str(native.__file__), f"not the installed wheel: {native.__file__}")
+    location = Path(str(native.__file__)).resolve()
+    require(PYTHON_DIR not in location.parents, f"not the installed wheel: {location}")
 
 
 def test_replay_through_pyo3_equal_bits() -> None:
