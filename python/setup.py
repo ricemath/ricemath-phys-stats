@@ -54,6 +54,9 @@ class PlatformWheel(bdist_wheel):
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag of the native library and drop the interpreter ABI."""
         _, _, platform = super().get_tag()
+        if not self.distribution.has_ext_modules() or platform == "any":
+            message = "the pyrmphysstats wheel must carry a platform tag, never -any"
+            raise RuntimeError(message)
         return "py3", "none", platform
 
 

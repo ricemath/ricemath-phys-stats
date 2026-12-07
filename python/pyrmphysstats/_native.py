@@ -101,7 +101,9 @@ def load() -> c.CDLL:
         raise LibraryNotFoundError(message) from error
     for name, args, result in PROTOTYPES:
         function = getattr(library, name)
-        function.argtypes, function.restype = args, result
+        # ctypes reads both attributes on every call, so they are set by name here.
+        for attribute, value in (("argtypes", args), ("restype", result)):
+            setattr(function, attribute, value)
     return library
 
 

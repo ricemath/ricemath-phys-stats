@@ -7,7 +7,27 @@ build-backend = "setuptools.build_meta"
 name = "pyrmphysstats"
 version = "0.1.0"
 description = "Physics counting statistics (asymptotic, Poisson, CLs, Feldman-Cousins) over the Rust C library."
-readme = "README.md"
+readme = { content-type = "text/markdown", text = """\
+# pyrmphysstats
+
+Physics counting statistics for Python 3.10 and later: asymptotic significances, Poisson
+probabilities, CLs limits and Feldman-Cousins intervals, in double and single precision.
+Every number is computed by the Rust crate `ricemath-phys-stats` through its C library,
+which the platform wheel carries inside the package; the Python side uses only ctypes.
+
+```sh
+pip install pyrmphysstats
+```
+
+```python
+import pyrmphysstats as stats
+
+print(stats.normal_sf(3.0))
+```
+
+See `docs/python.md` in the repository for the full API, errors and thread behaviour.
+Licensed under MIT OR Apache-2.0.
+""" }
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
