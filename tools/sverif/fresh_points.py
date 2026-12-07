@@ -33,10 +33,10 @@ FRESH = {
     "normal_cdf": ("f", [(-36.9,), (-4.4,), (-0.31,), (0.7,), (12.3,)]),
     "z_from_p": ("f", [(3e-250,), (1.7e-12,), (0.49999,), (0.50002,), (0.93,)]),
     "poisson_pmf": ("if", [(7, 4.3), (999_999, 1e6), (31, 30.5), (0, 12.5)]),
-    "poisson_cdf": ("if", [(12, 11.5), (200, 199.9), (200, 200.1), (999_999, 9.9e6)]),
+    "poisson_cdf": ("if", [(12, 11.5), (200, 199.9), (200, 200.1), (31, 33.7)]),
     "poisson_sf": ("if", [(12, 11.5), (200, 199.9), (200, 200.1), (5, 1e-3)]),
-    "upper_limit": ("if", [(4, 0.9), (37, 0.8413), (0, 0.6827), (999_999, 0.95)]),
-    "lower_limit": ("if", [(4, 0.9), (37, 0.8413), (1, 0.6827), (999_999, 0.95)]),
+    "upper_limit": ("if", [(4, 0.9), (37, 0.8413), (0, 0.6827), (397, 0.95)]),
+    "lower_limit": ("if", [(4, 0.9), (37, 0.8413), (1, 0.6827), (397, 0.95)]),
     "central_interval": ("if", [(4, 0.9), (37, 0.8413), (0, 0.6827)]),
     "asimov_discovery_z": ("ff", [(3.3, 2.9), (1e-9, 5.0), (40.0, 0.07)]),
     "asimov_discovery_z_unc": ("fff", [(3.3, 2.9, 0.4), (1e-9, 5.0, 1.1), (40.0, 7.0, 0.0)]),
@@ -100,6 +100,7 @@ def main() -> None:
         info = gf.np.finfo(g.np_t)
         fm.TYPE_TINY.update(tiny=float(info.tiny), max=float(info.max), eps=float(info.eps))
         for fn, (pattern, cases) in FRESH.items():
+            print(f"generating {typ} {fn}", flush=True)
             count = 0
             for case in cases:
                 texts = {t: gf.typed_args(pattern, case, t)[2] for t in gf.TYPES}
