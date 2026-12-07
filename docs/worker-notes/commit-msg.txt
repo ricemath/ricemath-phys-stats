@@ -1,6 +1,0 @@
-PHYSSTAT-PYTHON-PYO3-PYRMPHYSSTATS-2: pyo3 functions with the ctypes names
-
-Add the 30 ctypes functions (f64 and _f32 forms) to pyrmphysstats._native_pyo3, with the math run
-under Python::detach (the pyo3 0.30 name of allow_threads).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
