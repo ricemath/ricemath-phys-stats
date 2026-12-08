@@ -20,7 +20,10 @@ pip install pyrmathphysstats
 import pyrmathphysstats
 ```
 
-To build the wheel from the checkout (needs cargo and maturin; `python/pyproject.toml` sets
+The package supports CPython 3.11 and later. Wheels are available for Linux (x86_64, aarch64;
+manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64).
+
+To build the wheel from source (needs cargo and maturin; `python/pyproject.toml` sets
 `bindings = "pyo3"` and `module-name = "pyrmathphysstats._native_pyo3"`):
 
 ```sh
