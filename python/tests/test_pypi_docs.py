@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import pyrmathphysstats as stats
 import pytest
@@ -56,16 +57,12 @@ def test_document_title_links_and_words(name: str) -> None:
     require(not found, f"{name} has forbidden text: {found}")
 
 
-def test_project_urls() -> None:
-    """Given pyproject.toml, when read, then the sidebar urls point to the main branch."""
+def test_project_urls_and_readme_links() -> None:
+    """Given pyproject.toml and the readme, when read, then they link the main branch."""
     urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
     for key, name in URLS.items():
         require(urls.get(key) == BASE + name, f"wrong project url {key}: {urls.get(key)}")
         require((ROOT / name).is_file(), f"{name} is missing")
-
-
-def test_readme_links_the_documents() -> None:
-    """Given the readme, when read, then it links the three documents."""
     text = read("python/README.md")
     missing = [name for name in DOCS if f"]({BASE}{name})" not in text]
     require(not missing, f"README does not link {missing}")
@@ -114,7 +111,8 @@ def test_notes_statements_hold() -> None:
     """Given the notes, when the package is called, then the stated behaviour occurs."""
     with pytest.raises(stats.InvalidInputError):
         stats.poisson_pmf(1, math.nan)
-    for count in (math.nan, math.inf, 2.5, "2", [2]):
+    bad_counts: tuple[Any, ...] = (math.nan, math.inf, 2.5, "2", [2])
+    for count in bad_counts:
         with pytest.raises(ValueError, match="uint32"):
             stats.poisson_pmf(count, 1.0)
     require(stats.normal_sf(3) == pytest.approx(stats.normal_sf(3.0)), "int is not accepted")

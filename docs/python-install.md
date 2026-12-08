@@ -36,14 +36,6 @@ python -c "import pyrmathphysstats as stats; print(stats.upper_limit(0, 0.9))"
 ```
 
 The command prints a number near `2.3026`.
-You can also run the check in Python:
-
-```python
-import pyrmathphysstats as stats
-
-print(f"upper limit = {stats.upper_limit(0, 0.9):.4f}")
-```
-
 ## Build from source
 
 Use this procedure when no wheel matches your platform.
