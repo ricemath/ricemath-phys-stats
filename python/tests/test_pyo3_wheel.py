@@ -9,18 +9,18 @@ import zipfile
 from pathlib import Path
 from types import ModuleType
 
-import pyrmphysstats as stats
+import pyrmathphysstats as stats
 import pytest
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYTHON_DIR.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 CTYPES_LAYER = (
-    "pyrmphysstats/__init__.py",
-    "pyrmphysstats/_errors.py",
-    "pyrmphysstats/_functions.py",
-    "pyrmphysstats/_missing.py",
-    "pyrmphysstats/_native.py",
+    "pyrmathphysstats/__init__.py",
+    "pyrmathphysstats/_errors.py",
+    "pyrmathphysstats/_functions.py",
+    "pyrmathphysstats/_missing.py",
+    "pyrmathphysstats/_native.py",
 )
 # The platforms of the wheels workflow before the maturin change (cibuildwheel matrix).
 PLATFORMS = {
@@ -59,10 +59,10 @@ def load_replay() -> ModuleType:
 
 
 def test_installed_wheel_uses_compiled_module() -> None:
-    """Given the installed wheel, when pyrmphysstats imports, then _native_pyo3 is in use."""
+    """Given the installed wheel, when pyrmathphysstats imports, then _native_pyo3 is in use."""
     installed_wheel()
-    native = importlib.import_module("pyrmphysstats._native_pyo3")
-    require(stats.normal_sf is native.normal_sf, "pyrmphysstats does not use _native_pyo3")
+    native = importlib.import_module("pyrmathphysstats._native_pyo3")
+    require(stats.normal_sf is native.normal_sf, "pyrmathphysstats does not use _native_pyo3")
     require(stats.PhysStatsError is native.PhysStatsError, "error classes are not from pyo3")
     require(re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)), str(native.__file__))
     location = Path(str(native.__file__)).resolve()
@@ -76,7 +76,7 @@ def test_replay_through_pyo3_equal_bits() -> None:
     rows, end_count = replay.load_rows()
     require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     require({row.precision for row in rows} == {"f64", "f32"}, "both precisions must replay")
-    native = importlib.import_module("pyrmphysstats._native_pyo3")
+    native = importlib.import_module("pyrmathphysstats._native_pyo3")
     require(stats.normal_sf_f32 is native.normal_sf_f32, "pyo3 is not in use")
     differences = [text for row in rows if (text := replay.compare_call(row)) is not None]
     require(not differences, "\n".join(differences[:10]))
@@ -89,7 +89,7 @@ def test_wheel_contents() -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
     extension = [
-        name for name in names if re.fullmatch(r"pyrmphysstats/_native_pyo3\..*(so|pyd)", name)
+        name for name in names if re.fullmatch(r"pyrmathphysstats/_native_pyo3\..*(so|pyd)", name)
     ]
     require(len(extension) == 1, f"wheel lacks the _native_pyo3 extension: {names}")
     require(".abi3." in extension[0] or extension[0].endswith(".pyd"), extension[0])
@@ -103,7 +103,7 @@ def test_pyproject_uses_maturin() -> None:
     require(data["build-system"]["build-backend"] == "maturin", str(data["build-system"]))
     maturin = data["tool"]["maturin"]
     require(maturin["bindings"] == "pyo3", str(maturin))
-    require(maturin["module-name"] == "pyrmphysstats._native_pyo3", str(maturin))
+    require(maturin["module-name"] == "pyrmathphysstats._native_pyo3", str(maturin))
     cargo = tomllib.loads((PYTHON_DIR / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
     features = cargo["dependencies"]["pyo3"]["features"]
     require(any(feature.startswith("abi3") for feature in features), str(features))

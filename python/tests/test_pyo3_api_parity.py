@@ -14,13 +14,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmphysstats import _errors
-from pyrmphysstats._functions import WRAPPERS
+from pyrmathphysstats import _errors
+from pyrmathphysstats._functions import WRAPPERS
 
 from .test_pyo3_errors import CRATE, NAME, ROOT, native_pyo3
 from .test_replay import require
 
-PACKAGE = ROOT / "python" / "pyrmphysstats"
+PACKAGE = ROOT / "python" / "pyrmathphysstats"
 REALS = (math.nan, -1.0, 0.0, 0.5, 3.0)
 COUNTS = (0, 3)
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
@@ -59,10 +59,10 @@ def fresh_package(monkeypatch: pytest.MonkeyPatch, pyo3: ModuleType | None) -> M
 
     The monkeypatch puts the earlier package modules back after the test.
     """
-    for key in [k for k in sys.modules if k == "pyrmphysstats" or k.startswith("pyrmphysstats.")]:
+    for key in [k for k in sys.modules if k == "pyrmathphysstats" or k.startswith("pyrmathphysstats.")]:
         monkeypatch.delitem(sys.modules, key)
     monkeypatch.setitem(sys.modules, NAME, pyo3)
-    return importlib.import_module("pyrmphysstats")
+    return importlib.import_module("pyrmathphysstats")
 
 
 def test_public_names_and_signatures_match() -> None:
@@ -128,7 +128,7 @@ def test_package_selects_the_pyo3_module(monkeypatch: pytest.MonkeyPatch) -> Non
     for name in module.NAMES:
         require(getattr(package, name) is getattr(module, name), f"{name} is not the pyo3 one")
     require(package.InvalidInputError is module.InvalidInputError, "error classes differ")
-    require("pyrmphysstats._native" not in sys.modules, "the pyo3 route loaded the ctypes layer")
+    require("pyrmathphysstats._native" not in sys.modules, "the pyo3 route loaded the ctypes layer")
     require(len(package.__all__) + len(package.PART_TWO) == len(WRAPPERS), "wrong name count")
     require(package.__version__ == module.__version__, "the version is not the pyo3 version")
     found = [repr(getattr(package, n)(*a)) for n, a in PROBE]
@@ -140,8 +140,8 @@ def test_package_falls_back_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
     # Load pyo3 first: after fresh_package, sys.modules holds None under its name.
     module = native_pyo3()
     package = fresh_package(monkeypatch, None)
-    functions = importlib.import_module("pyrmphysstats._functions")
-    errors = importlib.import_module("pyrmphysstats._errors")
+    functions = importlib.import_module("pyrmathphysstats._functions")
+    errors = importlib.import_module("pyrmathphysstats._errors")
     for name, wrapper in functions.WRAPPERS.items():
         require(getattr(package, name) is wrapper, f"{name} is not the ctypes function")
     require(package.InvalidInputError is errors.InvalidInputError, "error classes differ")

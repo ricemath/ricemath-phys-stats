@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmphysstats as stats
+import pyrmathphysstats as stats
 
 from .test_replay import FUNCTIONS, require
 

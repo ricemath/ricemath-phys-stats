@@ -2,7 +2,7 @@
 //! The public functions of the ctypes package, as pyo3 functions.
 //!
 //! Each function has the name, the parameter names and the f64 and `_f32` forms of the ctypes
-//! package (`pyrmphysstats._functions`). The rows follow the source modules of the core crate in
+//! package (`pyrmathphysstats._functions`). The rows follow the source modules of the core crate in
 //! the order of the C ABI table. The pure math runs with the GIL released: pyo3 0.30 names
 //! `allow_threads` as `Python::detach`.
 
