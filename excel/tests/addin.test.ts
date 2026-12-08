@@ -63,7 +63,7 @@ for (const [name, before, after] of [
   ["URL", "https://localhost:3000", "http://localhost:3000"],
   ["GUID", "d8994089-859c-48d8-ae92-269aec9d564e", "invalid"],
   ["XML", "</Hosts>", "</Wrong>"],
-  ["version", "0.1.0.0", "0.2.0.0"],
+  ["version", "0.1.1.0", "0.2.0.0"],
 ] as const) {
   await test(`Given wrong ${name}, when manifest checked, then rejected`, (): void => {
     sandbox((root) => {
