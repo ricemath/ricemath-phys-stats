@@ -16,6 +16,8 @@ WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 PIN = re.compile(r"^[ \t]*(- )?uses: [^\s@]+@[0-9a-f]{40} # \S")
 JOB = re.compile(r"^  [A-Za-z0-9_-]+:\s*$")
 NEEDS = re.compile(r"^    needs:\s*(.+)$", re.MULTILINE)
+# GitHub has retired these runner labels: a job on them never starts.
+RETIRED = re.compile(r"macos-1[34](?![0-9])")
 
 
 def split_jobs(lines: list[str], start: int) -> dict[str, str]:
@@ -73,6 +75,15 @@ def publish_faults(publish: str) -> list[str]:
     if re.search(r"^      id-token: write\s*$", publish, re.MULTILINE) is None:
         faults.append("publish must have id-token: write")
     return faults
+
+
+def retired_runner_faults(name: str, text: str) -> list[str]:
+    """Return a fault for each line of a workflow file that names a retired macOS runner."""
+    return [
+        f"{name}: line {number} names a retired runner: {line.strip()}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if RETIRED.search(line)
+    ]
 
 
 def check(text: str) -> list[str]:
