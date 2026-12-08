@@ -272,6 +272,23 @@ mod tests {
         assert_eq!(super::bd0(1305.0_f64, 1595.0).to_bits(), bits);
     }
 
+    #[test]
+    fn lower_sum_from_zero_has_one_term() {
+        // P(N <= 0; 0) = 1. The sum starts at k = 0, so it must not step further
+        // down: a step would form 0/0. The public functions answer mu = 0 before
+        // they call the helper, so only a direct call reaches this boundary.
+        assert_eq!(super::lower(0, 0.0_f64).to_bits(), 1.0_f64.to_bits());
+        assert_eq!(super::lower(0, 0.0_f32).to_bits(), 1.0_f32.to_bits());
+    }
+
+    #[test]
+    fn upper_sum_stops_at_the_largest_count() {
+        // There is no count above u32::MAX: the sum is its first term, and that
+        // term, exp(-1) / u32::MAX!, rounds to 0.
+        assert_eq!(super::upper(u32::MAX, 1.0_f64).to_bits(), 0);
+        assert_eq!(super::upper(u32::MAX, 1.0_f32).to_bits(), 0);
+    }
+
     fn close<T: Float>(a: T, b: f64, rel: f64) -> bool {
         Float::abs(a.to_f64() - b) <= rel * Float::abs(b)
     }
