@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/phys-stats",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Physics counting statistics (discovery significance, CLs limits, Feldman-Cousins intervals) as a WebAssembly module",
   "type": "module",
   "main": "./phys-stats.js",

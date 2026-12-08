@@ -400,7 +400,7 @@ static void fixed_functions(void)
         check(rm_physstats_error_kind(768 + kind) == kind, "error kind low byte");
         check(strcmp(rm_physstats_error_kind_name(768 + kind), names[kind]) == 0, "error kind name");
     }
-    check(strcmp(rm_physstats_version(), "0.1.0") == 0, "version");
+    check(strcmp(rm_physstats_version(), "0.1.1") == 0, "version");
 }
 
 int main(void)

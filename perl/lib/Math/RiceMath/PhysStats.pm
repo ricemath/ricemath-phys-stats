@@ -6,7 +6,7 @@ use Carp     qw(croak);
 use Exporter qw(import);
 use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my @TABLE = (
     [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
     [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],

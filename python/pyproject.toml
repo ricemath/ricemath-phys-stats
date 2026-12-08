@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathphysstats"
-version = "0.1.0"
+version = "0.1.1"
 description = "Statistics for Poisson counting experiments: p-values, significances, CLs limits and Feldman-Cousins intervals."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
