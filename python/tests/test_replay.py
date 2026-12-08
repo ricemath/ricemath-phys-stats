@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 from unittest.mock import patch
 
-import pyrmphysstats as stats
+import pyrmathphysstats as stats
 
 # In native function-number order; integer positions are independent of the binding table.
 RECORD_COLUMNS = 8

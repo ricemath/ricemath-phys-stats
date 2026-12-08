@@ -40,9 +40,9 @@ def require(condition: object, message: str) -> None:
 
 def installed_wheel() -> Path:
     """Return the wheel that the gate installed, or skip outside the gate wheel step."""
-    wheel = os.environ.get("PYRMPHYSSTATS_WHEEL")
+    wheel = os.environ.get("PYRMATHPHYSSTATS_WHEEL")
     if not wheel:
-        pytest.skip("PYRMPHYSSTATS_WHEEL is not set: run by the gate wheel step only")
+        pytest.skip("PYRMATHPHYSSTATS_WHEEL is not set: run by the gate wheel step only")
     return Path(wheel)
 
 
