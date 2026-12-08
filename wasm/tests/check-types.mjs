@@ -22,7 +22,7 @@ assert.match(types, /export interface Precision extends Functions\s*\{/);
 assert.deepEqual([...members('Functions'), ...members('Precision')].sort(), Object.keys(m.f64).sort(),
   'Functions and Precision members');
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'the npm package is not private');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

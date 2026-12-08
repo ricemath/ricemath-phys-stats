@@ -47,7 +47,7 @@ def factory(
 
     invoke.__name__ = name
     invoke.__doc__ = f"Call {name} through the C ABI; raise PhysStatsError on failure."
-    invoke.__signature__ = signature
+    vars(invoke)["__signature__"] = signature
     return invoke
 
 

@@ -102,6 +102,65 @@ except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I <<'PY_PACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+           "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list (none: the crate tests read only tests/fixtures/).
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra))
+               for extra in EXTRA)
+
+
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list cannot run: {error}")
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".crate.tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, larger than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -266,10 +325,45 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 extension module builds on its own (python/pyo3, own Cargo.lock)"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml -- -D warnings
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install, import and replay"
+if command -v maturin >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  # Run in python/ so that maturin reads python/pyproject.toml; offline and locked like the rest.
+  (cd python && maturin build --quiet --release --offline --locked --compatibility linux -i python3 \
+    --out "$OLDPWD/target/wheels")
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmphysstats-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmphysstats wheel, found ${#WHEELS[@]}"
+  WHEEL="$PWD/${WHEELS[0]}"
+  [[ "$(basename "$WHEEL")" == pyrmphysstats-0.1.0-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
+  python3 -m venv --without-pip --system-site-packages target/wheel-venv
+  WHEEL_PY="$PWD/target/wheel-venv/bin/python"
+  "$WHEEL_PY" -m pip install -q --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_PHYS_STATS_LIB PYTHONPATH
+    location=$("$WHEEL_PY" -c 'import pyrmphysstats._native_pyo3 as m; print(m.__file__)')
+    [[ "$location" == */target/wheel-venv/*/pyrmphysstats/_native_pyo3.abi3.so ]] \
+      || fail "pyrmphysstats._native_pyo3 imported from $location, not the venv"
+    # importlib mode keeps pytest from adding the checkout's python/ folder to sys.path.
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      PYRMPHYSSTATS_WHEEL="$WHEEL" \
+      "$WHEEL_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+      "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+else
+  echo "SKIPPED: maturin is not installed"
+fi
 
 mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
 

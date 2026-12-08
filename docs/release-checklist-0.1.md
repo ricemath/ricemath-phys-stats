@@ -115,3 +115,42 @@ tools/oracle/gen_fixtures.py
 - MSRV 1.85 is declared and guarded by clippy's `incompatible_msrv` lint; no 1.85 toolchain
   build has been performed.
 - No CI workflow file exists; adding one remains an owner step.
+
+## crates.io package
+
+Output line of the gate step `crates.io package: file list and size`:
+
+```text
+crates.io package: 49 files, archive 92978 bytes
+```
+
+Extra paths in the `include` list of `Cargo.toml` (the tuple `EXTRA` of the gate step): none.
+The tests of the crate functions read only `tests/fixtures/` (through `tests/common/mod.rs`).
+
+Files left out with `!` entries at the end of `include` (owner answer 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml` and README links to other
+  documents, and checks the `Cargo.toml` text that cargo rewrites in the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: reads `tools/gate.sh`.
+- `tests/sverif.rs`: reads `PLAN.md`, `spec/` and `docs/`, and builds the C, WebAssembly, Python
+  and Go bindings.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-phys-stats`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-phys-stats-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Remove `publish = false` from `Cargo.toml` before the first publish; push a tag `v<version>`
+   for each later version.
+
+Proof run once (not a gate step), last line of each command:
+
+- `cargo package --allow-dirty --offline`: NOT RUN for the current `include` list (the run
+  environment did not let the worker call `cargo` directly). To fill in.
+- `cargo test --offline` in a copy of `package/ricemath-phys-stats-0.1.0/` outside the
+  repository: NOT RUN for the current `include` list. To fill in.
+  With the earlier list, the earlier run named failing tests only in `tests/doc_examples.rs`,
+  `tests/fn_docs.rs` and `tests/sverif.rs`, which are now left out.
