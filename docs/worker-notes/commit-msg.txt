@@ -1,9 +1,0 @@
-PHYSSTAT-README-FOR-RUST-USERS: README for crates.io users
-
-Rewrite README.md: crate name, plain introduction, Install, Example,
-guide links, function tables, one header per language, citations.
-Remove the factory-progress block and all publish-state text.
-Add tests/readme_for_users.rs; update the README heading list in
-tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
