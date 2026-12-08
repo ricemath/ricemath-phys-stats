@@ -42,5 +42,5 @@ breaks the fact is seen; they cannot kill an equivalent mutant.
 | src/poisson.rs:241 `upper` | `t * mu` to `t + mu` | Bounded by `k < u32::MAX`: `t` falls only like `mu / k`, so the tolerance is not met and the loop runs up to about 4.3e9 passes. |
 | src/poisson.rs:242 `upper` | `s + t` to `s - t` | Bounded by `k < u32::MAX`: `s` becomes 0 and then negative, so `t <= s * EPSILON` is never true and the loop runs up to about 4.3e9 passes. |
 
-The `discovery_count` loops at src/counting.rs:194 (doubling) and :200 (bisection) have no pass
+The `discovery_count` loops at src/counting.rs:193 (doubling) and :200 (bisection) have no pass
 count, so a changed line there can run with no limit. This row changes no code.
