@@ -41,7 +41,8 @@ def test_readme_example_output() -> None:
     """Given the README example, when it runs, then its output equals the README block."""
     code, expected = example_blocks(readme_text())
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         cwd=ROOT,
         capture_output=True,
         text=True,
