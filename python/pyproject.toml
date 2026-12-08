@@ -6,13 +6,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathphysstats"
 version = "0.1.0"
-description = "Physics counting statistics (asymptotic, Poisson, CLs, Feldman-Cousins) over the Rust C library."
-readme = { content-type = "text/markdown", text = """\
-# pyrmathphysstats
-
-Physics counting statistics computed by the Rust crate `ricemath-phys-stats` through the
-compiled pyo3 module `pyrmathphysstats._native_pyo3`; the ctypes layer is the fallback. See `docs/python.md`.
-""" }
+description = "Statistics for Poisson counting experiments: p-values, significances, CLs limits and Feldman-Cousins intervals."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
@@ -30,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-phys-stats-rust"
+Homepage = "https://github.com/ricemath/ricemath-phys-stats"
+Documentation = "https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-phys-stats"
+Issues = "https://github.com/ricemath/ricemath-phys-stats/issues"
 
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"
