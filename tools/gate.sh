@@ -50,10 +50,6 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
-step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
-python3 -I tools/check_wheels_workflow.py
-python3 -I tools/check_wheels_workflow.py --self-test
-
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
 import json
@@ -105,6 +101,10 @@ try:
 except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
+
+step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
 
 step "crates.io package: file list and size"
 python3 -I <<'PY_PACKAGE'
