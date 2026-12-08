@@ -140,17 +140,32 @@ def self_test(text: str) -> list[str]:
     errors.extend(
         f"self-test: {name} was not detected" for name, bad in broken.items() if not check(bad)
     )
+    if not retired_runner_faults("copy", text + "\n# runs-on: macos-14\n"):
+        errors.append("self-test: retired runner macos-14 was not detected")
+    if retired_runner_faults("copy", text.replace("macos-15-intel", "macos-15-x", 1)):
+        errors.append("self-test: a current runner name was reported as retired")
     return errors
+
+
+def workflow_faults() -> list[str]:
+    """Return the faults of every workflow file under .github/workflows/."""
+    faults = []
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        name = path.relative_to(ROOT).as_posix()
+        faults.extend(retired_runner_faults(name, path.read_text(encoding="utf-8")))
+    return faults
 
 
 def main() -> int:
     """Run the check, or the self-test with --self-test."""
     text = WORKFLOW.read_text(encoding="utf-8")
     faults = self_test(text) if "--self-test" in sys.argv else check(text)
+    faults = [f"wheels.yml: {fault}" for fault in faults] + workflow_faults()
     for fault in faults:
-        print(f"gate: ERROR: wheels.yml: {fault}", file=sys.stderr)
+        print(f"gate: ERROR: {fault}", file=sys.stderr)
     if not faults:
         print("wheels.yml: publish job on py-v tags, trusted publishing, pinned actions")
+        print("workflows: no retired macOS runner names")
     return 1 if faults else 0
 
 
