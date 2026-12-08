@@ -65,14 +65,20 @@ fn cls_from_q_denominator_never_exactly_min_positive() {
     assert_eq!(exact_hits32(c32, &f32_den), 0);
     let below = f32::from_bits(c32.to_bits() - 1);
     assert_eq!(cls_from_q(below * below, 0.0), Ok(1.0));
-    assert!(matches!(cls_from_q(c32 * c32, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        cls_from_q(c32 * c32, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 
     let f64_den = |x: f64| normal_cdf(-x).unwrap();
     let c64 = crossing(30.0_f64, 45.0, &f64_den, mid64);
     assert_eq!(exact_hits64(c64, &f64_den), 0);
     let below = f64::from_bits(c64.to_bits() - 1);
     assert_eq!(cls_from_q(below * below, 0.0), Ok(1.0));
-    assert!(matches!(cls_from_q(c64 * c64, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        cls_from_q(c64 * c64, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 /// `src/lee.rs` `trials_factor`, `p_local < T::MIN_POSITIVE`: `p_local = Q(sqrt q)`. No float
@@ -85,12 +91,18 @@ fn trials_factor_p_local_never_exactly_min_positive() {
     assert_eq!(exact_hits32(c32, &f32_p), 0);
     let below = f32::from_bits(c32.to_bits() - 1);
     assert_eq!(trials_factor(below, 0.0, 0.0), Ok(1.0));
-    assert!(matches!(trials_factor(c32, 0.0, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        trials_factor(c32, 0.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 
     let f64_p = |q: f64| normal_sf(q.sqrt()).unwrap();
     let c64 = crossing(900.0_f64, 2000.0, &f64_p, mid64);
     assert_eq!(exact_hits64(c64, &f64_p), 0);
     let below = f64::from_bits(c64.to_bits() - 1);
     assert_eq!(trials_factor(below, 0.0, 0.0), Ok(1.0));
-    assert!(matches!(trials_factor(c64, 0.0, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        trials_factor(c64, 0.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 }
