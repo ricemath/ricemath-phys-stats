@@ -109,8 +109,8 @@ def test_pyproject_uses_maturin() -> None:
     require(any(feature.startswith("abi3") for feature in features), str(features))
 
 
-def test_wheels_workflow_has_no_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the old platforms, unpublished."""
+def test_wheels_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when read, then maturin builds the platforms and publish uses no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
     require(
         re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text),
@@ -118,14 +118,17 @@ def test_wheels_workflow_has_no_publish() -> None:
     )
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     require(pairs >= PLATFORMS, f"missing platforms {PLATFORMS - pairs}")
-    lowered = text.lower()
-    for word in ("secrets.", "publish", "twine", "upload-pypi", "password", "token"):
+    lowered = text.lower().replace("id-token", "")
+    for word in ("secrets.", "twine", "upload-pypi", "password", "token"):
         lines = [
             line
             for line in lowered.splitlines()
             if word in line and not line.lstrip().startswith("#")
         ]
         require(not lines, f"wheels.yml mentions {word!r}: {lines}")
+    require(text.count("id-token: write") == 1, "id-token: write must appear once")
+    require("environment:\n      name: pypi" in text, "publish must use the environment pypi")
+    require("pypa/gh-action-pypi-publish@" in text, "publish action is missing")
 
 
 def test_docs_state_compiled_module() -> None:
