@@ -4,7 +4,7 @@
 from ._missing import LibraryNotFoundError as LibraryNotFoundError
 
 try:
-    from . import _native_pyo3 as _backend
+    from . import _native_pyo3 as _backend  # pyright: ignore[reportMissingModuleSource]  # compiled pyo3 module ships without .py source; the .pyi stub types it
 except ImportError:
     from . import _errors as _backend
     from ._functions import WRAPPERS as _FUNCTIONS

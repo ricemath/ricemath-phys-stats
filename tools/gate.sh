@@ -321,6 +321,14 @@ awk '
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example.txt
 
+step "Python: package name prefix is pyrmath"
+# The two halves of each old prefix are split so that this file does not name the prefix itself.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
@@ -341,10 +349,10 @@ if command -v maturin >/dev/null 2>&1; then
   # Run in python/ so that maturin reads python/pyproject.toml; offline and locked like the rest.
   (cd python && maturin build --quiet --release --offline --locked --compatibility linux -i python3 \
     --out "$OLDPWD/target/wheels")
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmphysstats-*.whl' | sort)
-  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmphysstats wheel, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathphysstats-*.whl' | sort)
+  [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathphysstats wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
-  [[ "$(basename "$WHEEL")" == pyrmphysstats-0.1.0-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
+  [[ "$(basename "$WHEEL")" == pyrmathphysstats-0.1.0-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
   python3 -m venv --without-pip --system-site-packages target/wheel-venv
   WHEEL_PY="$PWD/target/wheel-venv/bin/python"
   "$WHEEL_PY" -m pip install -q --no-deps --no-index "$WHEEL"
@@ -352,12 +360,12 @@ if command -v maturin >/dev/null 2>&1; then
   (
     cd target/wheel-run
     unset RICEMATH_PHYS_STATS_LIB PYTHONPATH
-    location=$("$WHEEL_PY" -c 'import pyrmphysstats._native_pyo3 as m; print(m.__file__)')
-    [[ "$location" == */target/wheel-venv/*/pyrmphysstats/_native_pyo3.abi3.so ]] \
-      || fail "pyrmphysstats._native_pyo3 imported from $location, not the venv"
+    location=$("$WHEEL_PY" -c 'import pyrmathphysstats._native_pyo3 as m; print(m.__file__)')
+    [[ "$location" == */target/wheel-venv/*/pyrmathphysstats/_native_pyo3.abi3.so ]] \
+      || fail "pyrmathphysstats._native_pyo3 imported from $location, not the venv"
     # importlib mode keeps pytest from adding the checkout's python/ folder to sys.path.
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      PYRMPHYSSTATS_WHEEL="$WHEEL" \
+      PYRMATHPHYSSTATS_WHEEL="$WHEEL" \
       "$WHEEL_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
       "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )

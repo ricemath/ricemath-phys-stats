@@ -16,7 +16,7 @@ Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `PHYSSTAT-PYTHON-WHEEL-PYRMPHYSSTATS`
+- `PHYSSTAT-PYTHON-WHEEL-PYRMATHPHYSSTATS`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
 <!-- factory-progress:end -->
@@ -174,7 +174,7 @@ loading, error handling and a Node example whose output the gate checks.
 
 ## Python
 
-The PyPI package is `pyrmphysstats` (`pip install pyrmphysstats`), built from `python/`.
+The PyPI package is `pyrmathphysstats` (`pip install pyrmathphysstats`), built from `python/`.
 It uses standard-library ctypes to call the C library, which its platform wheels carry,
 in f64 and f32. See [docs/python.md](docs/python.md)
 for setup, the API, thread behavior and a checked example.

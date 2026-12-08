@@ -2,10 +2,10 @@
 
 ## Status
 
-`python/pyrmphysstats` is the package `pyrmphysstats` for Python 3.11 and later.
-The wheel uses the compiled pyo3 module `pyrmphysstats._native_pyo3` (abi3, one
+`python/pyrmathphysstats` is the package `pyrmathphysstats` for Python 3.11 and later.
+The wheel uses the compiled pyo3 module `pyrmathphysstats._native_pyo3` (abi3, one
 `cp311-abi3-<platform>` wheel for every CPython 3.11+), and the ctypes layer is the fallback:
-`import pyrmphysstats` uses the pyo3 module when it imports, else the ctypes layer over the C
+`import pyrmathphysstats` uses the pyo3 module when it imports, else the ctypes layer over the C
 library (`_native.py`, `_functions.py`, `_errors.py`). Both expose all 30 numerical functions in
 double and single precision with the same names, signatures and error classes.
 Its runtime uses only the Python standard library; the development tests use pytest.
@@ -13,15 +13,15 @@ Its runtime uses only the Python standard library; the development tests use pyt
 ## Install
 
 ```sh
-pip install pyrmphysstats
+pip install pyrmathphysstats
 ```
 
 ```python
-import pyrmphysstats
+import pyrmathphysstats
 ```
 
 To build the wheel from the checkout (needs cargo and maturin; `python/pyproject.toml` sets
-`bindings = "pyo3"` and `module-name = "pyrmphysstats._native_pyo3"`):
+`bindings = "pyo3"` and `module-name = "pyrmathphysstats._native_pyo3"`):
 
 ```sh
 cd python && maturin build --release --offline --locked --out ../target/wheels
@@ -76,7 +76,7 @@ run needs no package installation.
 
 ## API
 
-Use `import pyrmphysstats as stats`, then call functions as attributes of
+Use `import pyrmathphysstats as stats`, then call functions as attributes of
 `stats`. Parameters accept positional or keyword arguments with the names below.
 The current `__all__` lists the first 32 numerical names; the remaining 28 are
 available as module attributes and listed in `PART_TWO`. The table covers both.

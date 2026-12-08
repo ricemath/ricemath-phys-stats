@@ -1,17 +1,17 @@
 [build-system]
-# maturin builds the pyo3 extension pyrmphysstats._native_pyo3 (abi3) and packs the ctypes layer.
+# maturin builds the pyo3 extension pyrmathphysstats._native_pyo3 (abi3) and packs the ctypes layer.
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmphysstats"
+name = "pyrmathphysstats"
 version = "0.1.0"
 description = "Physics counting statistics (asymptotic, Poisson, CLs, Feldman-Cousins) over the Rust C library."
 readme = { content-type = "text/markdown", text = """\
-# pyrmphysstats
+# pyrmathphysstats
 
 Physics counting statistics computed by the Rust crate `ricemath-phys-stats` through the
-compiled pyo3 module `pyrmphysstats._native_pyo3`; the ctypes layer is the fallback. See `docs/python.md`.
+compiled pyo3 module `pyrmathphysstats._native_pyo3`; the ctypes layer is the fallback. See `docs/python.md`.
 """ }
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
@@ -35,7 +35,7 @@ Repository = "https://github.com/ricemath/ricemath-phys-stats-rust"
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
-module-name = "pyrmphysstats._native_pyo3"
+module-name = "pyrmathphysstats._native_pyo3"
 python-source = "."
-python-packages = ["pyrmphysstats"]
-include = ["pyrmphysstats/py.typed", "pyrmphysstats/*.pyi"]
+python-packages = ["pyrmathphysstats"]
+include = ["pyrmathphysstats/py.typed", "pyrmathphysstats/*.pyi"]
