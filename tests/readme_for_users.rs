@@ -86,8 +86,14 @@ fn readme_lists_each_language_with_status_and_document() {
                 || section.contains("Status: partial."),
             "{header}: no status"
         );
-        assert!(section.contains(&format!("]({document})")), "{header}: no link to {document}");
+        assert!(
+            section.contains(&format!("]({document})")),
+            "{header}: no link to {document}"
+        );
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/").to_string() + document;
-        assert!(std::path::Path::new(&path).is_file(), "{document} does not exist");
+        assert!(
+            std::path::Path::new(&path).is_file(),
+            "{document} does not exist"
+        );
     }
 }
