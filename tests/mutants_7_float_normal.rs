@@ -5,8 +5,8 @@
 //! is seen. Reference values are exact: IEEE constants of `f32` and `f64` and exact identities.
 
 use ricemath_phys_stats::{
-    cls_from_q, discovery_count, poisson_cdf, poisson_pmf, poisson_sf, trials_factor, z_from_p,
-    Float,
+    Float, cls_from_q, discovery_count, poisson_cdf, poisson_pmf, poisson_sf, trials_factor,
+    z_from_p,
 };
 
 /// `src/float.rs` `f64_to_f32`, `exponent < 897`: the least normal `f32` is `2^-126`, an `f64`
@@ -24,7 +24,10 @@ fn f64_to_f32_at_least_normal_exponent_is_exact() {
     );
     // The largest f32 subnormal is exact too (exponent field 896, the subnormal branch).
     let sub = f32::from_bits(0x007f_ffff);
-    assert_eq!(<f32 as Float>::from_f64(f64::from(sub)).to_bits(), 0x007f_ffff);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64::from(sub)).to_bits(),
+        0x007f_ffff
+    );
 }
 
 /// `src/float.rs` `f64_to_f32` and `f32_to_f64`, the `|` operators: the sign bit and the
