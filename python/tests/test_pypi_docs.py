@@ -1,12 +1,14 @@
 # Copyright 2026 Kevin J. Rice
 """Keep the PyPI sidebar documents correct: files, links, project urls and examples."""
 
+import math
 import re
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
+import pyrmathphysstats as stats
 import pytest
 
 from .test_replay import require
@@ -106,3 +108,17 @@ def test_python_block_runs(code: str) -> None:
         timeout=20,
     )
     require(result.returncode == 0, result.stderr)
+
+
+def test_notes_statements_hold() -> None:
+    """Given the notes, when the package is called, then the stated behaviour occurs."""
+    with pytest.raises(stats.InvalidInputError):
+        stats.poisson_pmf(1, math.nan)
+    for count in (math.nan, math.inf, 2.5, "2", [2]):
+        with pytest.raises(ValueError, match="uint32"):
+            stats.poisson_pmf(count, 1.0)
+    require(stats.normal_sf(3) == pytest.approx(stats.normal_sf(3.0)), "int is not accepted")
+    require((len(stats.__all__), len(stats.PART_TWO)) == (32, 28), "name lists differ")
+    counts = stats.fc_acceptance(1.0, 2.0, 0.9)
+    require(all(isinstance(value, int) for value in counts), f"not int counts: {counts}")
+    require(isinstance(stats.discovery_count(3.2, 3.0), int), "discovery_count is not int")
