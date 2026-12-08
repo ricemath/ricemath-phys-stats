@@ -924,7 +924,7 @@ for (const line of (await readFile(process.argv[3], 'utf8')).split('\n')) {
 
 const PY_DRIVER: &str = r"import struct, sys
 sys.path.insert(0, sys.argv[2])
-import pyrmphysstats as s
+import pyrmathphysstats as s
 def bits(v):
     return struct.pack('>d', float(v)).hex()
 for line in open(sys.argv[1]):

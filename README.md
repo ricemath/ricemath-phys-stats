@@ -159,7 +159,7 @@ It is not in units of the bound, and it is not a universal accuracy guarantee.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmphysstats`, with a pyo3 module as the first choice).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathphysstats`, with a pyo3 module as the first choice).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
