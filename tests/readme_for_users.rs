@@ -11,8 +11,7 @@ fn position(heading: &str) -> usize {
             Some((start, line))
         })
         .find(|(_, line)| *line == heading)
-        .map(|(start, _)| start)
-        .unwrap_or_else(|| panic!("missing heading: {heading}"))
+        .map_or_else(|| panic!("missing heading: {heading}"), |(start, _)| start)
 }
 
 #[test]
