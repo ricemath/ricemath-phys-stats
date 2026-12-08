@@ -1,6 +1,6 @@
-# It builds the wheels and publishes them on a `py-v*` tag.
 # Platform wheels of the pyrmathphysstats Python package: the abi3 pyo3 module
 # pyrmathphysstats._native_pyo3 and the ctypes layer, built by maturin (python/pyproject.toml).
+# It builds the wheels and publishes them on a `py-v*` tag.
 # The publish job uploads to PyPI by trusted publishing (no token, no secret); see docs/python-release.md.
 name: wheels
 

@@ -51,77 +51,8 @@ for workflow in .github/workflows/*.yml; do
 done
 
 step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
-# Runs only when the repository has wheels.yml (the gate tests build temporary trees without it).
-if [[ -f .github/workflows/wheels.yml ]]; then
-python3 -I - .github/workflows/wheels.yml <<'PY_WHEELS'
-import re
-import sys
-
-path = sys.argv[1]
-text = open(path, encoding="utf-8").read()
-
-
-def fail(message):
-    sys.exit(f"gate: ERROR: wheels.yml: {message}")
-
-
-# Split the jobs: a job key is two spaces, a name and a colon, under the "jobs:" line.
-jobs_start = re.search(r"^jobs:\s*$", text, re.MULTILINE)
-if not jobs_start:
-    fail("no jobs: section")
-head = text[:jobs_start.start()]
-body = text[jobs_start.end():]
-parts = re.split(r"^  ([A-Za-z_][\w-]*):\s*$", body, flags=re.MULTILINE)
-jobs = {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
-
-# Trigger: py-v* tag push and workflow_dispatch only; no v* tag trigger.
-on_match = re.search(r"^on:\s*$(.*?)^permissions:", head, re.MULTILINE | re.DOTALL)
-if not on_match:
-    fail("no on: section")
-on_block = on_match.group(1)
-tags = re.findall(r'^\s+- "?([^"\n]+?)"?\s*$', on_block, re.MULTILINE)
-if tags != ["py-v*"]:
-    fail(f"tag trigger must be exactly py-v*, found {tags}")
-if not re.search(r"^  workflow_dispatch:", on_block, re.MULTILINE):
-    fail("workflow_dispatch trigger is missing")
-
-if "publish" not in jobs:
-    fail("no publish job")
-publish = jobs["publish"]
-build_jobs = [name for name in jobs if name != "publish"]
-if not build_jobs:
-    fail("no build job")
-needs = re.search(r"^    needs:\s*(.+)$", publish, re.MULTILINE)
-if not needs:
-    fail("publish job has no needs")
-needed = re.findall(r"[\w-]+", needs.group(1))
-if not needed or any(name not in build_jobs for name in needed) or set(needed) != set(build_jobs):
-    fail(f"publish must need the build jobs {build_jobs}, needs {needed}")
-if not re.search(r"^    if:.*refs/tags/py-v", publish, re.MULTILINE):
-    fail("publish job must run only for refs/tags/py-v")
-if not re.search(r"^      name: pypi\s*$", publish, re.MULTILINE):
-    fail("publish environment must be pypi")
-if not re.search(r"^      url: https://pypi\.org/p/pyrmathphysstats\s*$", publish, re.MULTILINE):
-    fail("publish environment url must be https://pypi.org/p/pyrmathphysstats")
-if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
-    fail("publish job must publish with pypa/gh-action-pypi-publish and packages-dir: dist")
-if "pyproject.toml" not in publish or "TAG" not in publish:
-    fail("publish job must check the version against the tag")
-
-# id-token: write only in the publish job, in no other job and not at top level.
-if "id-token" in head or any("id-token" in jobs[name] for name in build_jobs):
-    fail("id-token may be set only in the publish job")
-if not re.search(r"^      id-token: write\s*$", publish, re.MULTILINE):
-    fail("publish job needs id-token: write")
-
-# Every uses: line is pinned to a 40-hex commit with a version comment.
-for line in text.splitlines():
-    if re.match(r"^\s*(-\s+)?uses:", line):
-        if not re.match(r"^\s*(-\s+)?uses:\s+[\w.-]+/[\w./-]+@[0-9a-f]{40} # \S.*$", line):
-            fail(f"action not pinned to 40 hex with a version comment: {line.strip()}")
-print("wheels.yml: triggers, publish job and pins are as required")
-PY_WHEELS
-fi
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
