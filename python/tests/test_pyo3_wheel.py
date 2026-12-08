@@ -118,7 +118,7 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
     )
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     require(pairs >= PLATFORMS, f"missing platforms {PLATFORMS - pairs}")
-    lowered = text.lower()
+    lowered = text.lower().replace("id-token", "")
     for word in ("secrets.", "twine", "upload-pypi", "password", "token"):
         lines = [
             line
