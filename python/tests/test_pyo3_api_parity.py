@@ -59,7 +59,8 @@ def fresh_package(monkeypatch: pytest.MonkeyPatch, pyo3: ModuleType | None) -> M
 
     The monkeypatch puts the earlier package modules back after the test.
     """
-    for key in [k for k in sys.modules if k == "pyrmathphysstats" or k.startswith("pyrmathphysstats.")]:
+    package = "pyrmathphysstats"
+    for key in [k for k in sys.modules if k == package or k.startswith(package + ".")]:
         monkeypatch.delitem(sys.modules, key)
     monkeypatch.setitem(sys.modules, NAME, pyo3)
     return importlib.import_module("pyrmathphysstats")
