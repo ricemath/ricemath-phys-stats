@@ -5,7 +5,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmphysstats as stats
+import pyrmathphysstats as stats
 
 from .test_replay import FUNCTIONS, ReplayRow, load_rows, require
 

@@ -1,57 +1,35 @@
 # ricemath-phys-stats
 
-<!-- factory-progress:start -->
-## Factory progress
+This Rust crate calculates statistics for Poisson counting experiments.
+It is for engineers and scientists who count events over a background.
+It gives unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals and Li-Ma on/off significance.
+The methods come from the normal and Poisson distributions and from likelihood ratios.
 
-Updated: 2026-12-07 19:37:53 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 42
-Commits to the 500 close: 458
+- `no_std`: the library works without `std`.
+- No allocation: the library allocates nothing.
+- No unsafe code: the library forbids unsafe code.
+- `f32` and `f64`: every function works with both float types.
+- All transcendental operations use `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 91 | 2 | 1 | 1 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- `PHYSSTAT-PYTHON-WHEEL-PYRMPHYSSTATS`
-
-Last cycle close: dev-001 → dev-002 at 2026-12-05 01:55:37 UTC
-<!-- factory-progress:end -->
-
-Rust statistics for engineers and scientists analysing Poisson counting experiments: unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals, and Li-Ma on/off significance.
-
-A pure Go port of every function is in `go/` (package `physstats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
-## What you can compute
-
-- [Convert Gaussian p-values and one-sided significances](docs/guide/gaussian-p-values-and-significances.md).
-- [Compute Poisson probabilities and Garwood confidence limits](docs/guide/poisson-probabilities-and-confidence-limits.md).
-- [Compute Asimov discovery and exclusion significance](docs/guide/asimov-discovery-and-exclusion-significance.md), including discovery with background uncertainty.
-- [Test an observed count against a known background](docs/guide/observed-count-significance.md), or find the count needed for discovery.
-- [Compute CLs signal limits and expected bands](docs/guide/cls-signal-limits-and-expected-bands.md).
-- [Compute Feldman-Cousins Poisson intervals](docs/guide/feldman-cousins-poisson-intervals.md) with known background on a caller grid.
-- [Convert asymptotic profile-likelihood statistics to p-values](docs/guide/asymptotic-profile-likelihood-p-values.md), CLs and expected limits.
-- [Compute Li-Ma significance and on/off profile likelihood](docs/guide/li-ma-on-off-profile-likelihood.md).
-- [Correct for the look-elsewhere effect](docs/guide/look-elsewhere-global-p-values.md) with Gross-Vitells or Sidak.
-
-Use the [guide index and question map](docs/guide/index.md) to choose a function.
-
-## Install and compute a discovery significance
-
-Release 0.1.0 is ready for the owner; nothing is on crates.io yet.
-`Cargo.toml` keeps `publish = false`; the [release checklist](docs/release-checklist-0.1.md)
-records the remaining owner steps. In a local consumer's
-`[dependencies]`, use the checkout path (adjust it to your directory):
-
-```toml
-ricemath-phys-stats = { path = "../ricemath-phys-stats-rust" }
+```sh
+cargo add ricemath-phys-stats
 ```
 
-For an observed count over a known background, compute the exact Poisson p-value and its
-one-sided Gaussian significance. This block is the body of a function returning `Result<(), Error>`;
+Or add this line to the `[dependencies]` of your `Cargo.toml`:
+
+```toml
+ricemath-phys-stats = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency entry. The same public functions stay available.
+
+## Example
+
+This example uses an observed count over a known background.
+It calculates the exact Poisson p-value and its one-sided Gaussian significance.
+The block is the body of a function that returns `Result<(), Error>`.
 [tests/doc_examples.rs](tests/doc_examples.rs) runs it as `readme_block_1`.
 
 ```rust
@@ -67,25 +45,39 @@ assert!(limit > 0.0);
 Ok::<(), Error>(())
 ```
 
-The observed count is 10 events and the background mean is 3.2 expected events.
-The final calculation is a classical upper limit for zero observed events at confidence level 0.9,
-with no background subtraction. See the corresponding [rustdoc](src/counting.rs) and [limits](src/limits.rs).
+The observed count is 10 events. The background mean is 3.2 expected events.
+The last calculation is a classical upper limit for zero observed events at confidence level 0.9.
+It does not subtract a background. See the [counting rustdoc](src/counting.rs) and the [limits rustdoc](src/limits.rs).
 
-For an Asimov example, `ricemath_phys_stats::asimov_discovery_z(10.0_f64, 100.0)?`
-computes the median discovery significance for 10 expected signal events over 100 expected
-background events (about 0.984 standard deviations). The background is treated as known.
+For an Asimov example, `ricemath_phys_stats::asimov_discovery_z(10.0_f64, 100.0)?` gives the median discovery significance.
+The inputs are 10 expected signal events over 100 expected background events. The result is about 0.984 standard deviations.
+The background is known.
+
+## What you can calculate
+
+- [Convert Gaussian p-values and one-sided significances](docs/guide/gaussian-p-values-and-significances.md).
+- [Calculate Poisson probabilities and Garwood confidence limits](docs/guide/poisson-probabilities-and-confidence-limits.md).
+- [Calculate Asimov discovery and exclusion significance](docs/guide/asimov-discovery-and-exclusion-significance.md), also discovery with background uncertainty.
+- [Test an observed count against a known background](docs/guide/observed-count-significance.md), or find the count that discovery needs.
+- [Calculate CLs signal limits and expected bands](docs/guide/cls-signal-limits-and-expected-bands.md).
+- [Calculate Feldman-Cousins Poisson intervals](docs/guide/feldman-cousins-poisson-intervals.md) with known background on a caller grid.
+- [Convert asymptotic profile-likelihood statistics to p-values](docs/guide/asymptotic-profile-likelihood-p-values.md), CLs and expected limits.
+- [Calculate Li-Ma significance and on/off profile likelihood](docs/guide/li-ma-on-off-profile-likelihood.md).
+- [Correct for the look-elsewhere effect](docs/guide/look-elsewhere-global-p-values.md) with Gross-Vitells or Sidak.
+
+Use the [guide index and question map](docs/guide/index.md) to choose a function.
 
 ## Find a function
 
-Every function below is re-exported at the crate root. All return `Result<value, Error>`.
-Counts and expected counts are dimensionless event numbers. Probabilities, confidence levels,
-likelihood-ratio statistics and exposure ratios are dimensionless. `Z` is a one-sided Gaussian
-significance in standard deviations (often called sigma), with `p = 1 - Phi(Z)`.
+The crate root re-exports every function below. All functions return `Result<value, Error>`.
+Counts and expected counts are dimensionless event numbers.
+Probabilities, confidence levels, likelihood-ratio statistics and exposure ratios are dimensionless.
+`Z` is a one-sided Gaussian significance in standard deviations (sigma), with `p = 1 - Phi(Z)`.
 
-Summaries and short ranges follow [spec/](spec/). The two error columns copy `worst` from
-[the validation report](docs/validation-report.json): maximum route O error in units of
-`eps * scale` across the fixture outputs, with `eps` for the stated float type.
-These are measured errors, not fixture bounds; see the validation section below.
+The summaries and short ranges follow [spec/](spec/).
+The two error columns copy `worst` from [the validation report](docs/validation-report.json).
+This value is the maximum route O error in units of `eps * scale` across the fixture outputs.
+`eps` is for the stated float type. These are measured errors, not fixture bounds (see the validation section).
 
 | Function | What it gives | Stated range (short form) | Largest O error f64 | Largest O error f32 |
 |---|---|---|---:|---:|
@@ -122,68 +114,94 @@ These are measured errors, not fixture bounds; see the validation section below.
 
 ## Handle errors and choose a float type
 
-[`Error`](src/error.rs) is a non-exhaustive enum implementing `Display` and `core::error::Error`:
+[`Error`](src/error.rs) is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
 
-- `InvalidInput { name, reason }` identifies the first invalid argument. Counts are `u32`, at most
-  `MAX_COUNT = 1_000_000`; Poisson means checked as means are in `[0, MAX_MEAN = 10_000_000]`.
+- `InvalidInput { name, reason }` names the first invalid argument.
+  Counts are `u32`, at most `MAX_COUNT = 1_000_000`.
+  Poisson means that the library checks as means are in `[0, MAX_MEAN = 10_000_000]`.
   Confidence levels are finite and in `(0, 1)`.
-- `NoValue { reason }` means valid inputs have no representable result or the search cannot finish
-  within its bounds. This includes unusable CLs denominators, nonfinite intermediate results, and
-  a Feldman-Cousins grid with no accepted point or an accepted upper endpoint.
+- `NoValue { reason }` means that valid inputs have no representable result, or that the search cannot finish in its bounds.
+  Examples are unusable CLs denominators and nonfinite intermediate results.
+  A Feldman-Cousins grid with no accepted point or with an accepted upper endpoint also gives `NoValue`.
 
-Function-specific domains are recorded in [spec/](spec/) and each function's `# Errors` rustdoc.
-In particular, Asimov and observed-count significances require positive background; `discovery_p_value`
-requires a positive count, while `lr_discovery_z` accepts zero. `cls_expected_limits` requires positive
-background. On/off exposure ratios and asymptotic `sigma` are positive; signals are nonnegative.
-Feldman-Cousins requires positive `step` and `mu_max / step <= MAX_COUNT`.
-`z_from_p` accepts p-values from the type's smallest positive normal value up to, but excluding, one;
-outside this domain it returns `InvalidInput`. `discovery_p_value` returns `NoValue` if its computed
-p-value falls outside that domain. Tail functions may return zero on underflow. Normal CDF and SF
-accept infinite `z` and reject NaN. Sidak accepts `p_local` in `[0, 1]` and finite `trials >= 1`.
+[spec/](spec/) and the `# Errors` rustdoc of each function record the function-specific domains.
+Asimov and observed-count significances need a positive background.
+`discovery_p_value` needs a positive count. `lr_discovery_z` accepts zero.
+`cls_expected_limits` needs a positive background.
+On/off exposure ratios and asymptotic `sigma` are positive. Signals are nonnegative.
+Feldman-Cousins needs a positive `step` and `mu_max / step <= MAX_COUNT`.
+`z_from_p` accepts p-values from the smallest positive normal value of the type up to one, without one.
+Outside this domain it returns `InvalidInput`.
+`discovery_p_value` returns `NoValue` if its p-value is outside that domain.
+Tail functions can return zero on underflow.
+Normal CDF and SF accept infinite `z` and reject NaN.
+Sidak accepts `p_local` in `[0, 1]` and finite `trials >= 1`.
 
-The sealed `Float` trait supports `f32` and `f64`. Select the type with a literal suffix such as
-`3.2_f64` in the example, or `3.2_f32` for single precision. All transcendental operations use `libm`.
-The library allocates nothing and forbids unsafe code. To use it without `std`, add
-`default-features = false` to the dependency entry; the same public functions remain available.
+The sealed `Float` trait supports `f32` and `f64`.
+Select the type with a literal suffix: `3.2_f64` as in the example, or `3.2_f32` for single precision.
 
 ## Check accuracy and validation
 
-The committed [validation report](docs/validation-report.json) covers 30 functions in both float types: 532 f64 rows (94 error rows, 361 route X rows) and 517 f32 rows (97 error rows, 344 route X rows).
-A row checks one output component or an expected error; these counts are not distinct experiments.
-Route O uses mpmath at 60 digits of the stated operations; route S checks independent mathematics before fixture generation (Feldman-Cousins decisions use 30 digits).
-Route X supplies scipy/numpy float64 comparisons where available; route P tests identities, monotonicity and round trips in [tests/](tests/).
-The bound is per row, `|result - oracle| <= k * eps * scale`; the report's `worst` is error in units of `eps * scale`, not in units of the bound or a universal accuracy guarantee.
-See [PLAN.md](PLAN.md) for route definitions and tolerance rules; `tools/gate.sh` replays fixtures, compares the report, tests no_std mode, and builds rustdoc.
+The [validation report](docs/validation-report.json) covers 30 functions in both float types.
+It has 532 f64 rows (94 error rows, 361 route X rows) and 517 f32 rows (97 error rows, 344 route X rows).
+A row checks one output component or one expected error. These counts are not distinct experiments.
+Route O uses mpmath at 60 digits of the stated operations.
+Route S checks independent mathematics before fixture generation (Feldman-Cousins decisions use 30 digits).
+Route X gives scipy/numpy float64 comparisons where they are available.
+Route P tests identities, monotonicity and round trips in [tests/](tests/).
+The bound is per row: `|result - oracle| <= k * eps * scale`.
+The `worst` value of the report is error in units of `eps * scale`.
+It is not in units of the bound, and it is not a universal accuracy guarantee.
+[PLAN.md](PLAN.md) gives the route definitions and tolerance rules.
+`tools/gate.sh` replays fixtures, compares the report, tests no_std mode and builds rustdoc.
 
-## C library
+## Other languages
 
-The unpublished `capi/` library exposes 30 numerical functions in double and single precision
-(60 C entry points), plus three utilities for error kinds, kind names and the version.
-See [docs/c-api.md](docs/c-api.md) for building, linking, error details and a checked C99 example.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathphysstats`, with a pyo3 module as the first choice).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The unpublished WebAssembly module and private JavaScript wrapper expose all 30 numerical functions
-in f64 and f32 for Node and browsers. See [docs/wasm.md](docs/wasm.md) for building,
-loading, error handling and a Node example whose output the gate checks.
+### C
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- MATLAB/Octave functions expose the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- Perl binding: FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+The repository of this crate also contains the C library (`capi/`): 30 functions as 60 C entry points, plus three utilities.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The PyPI package is `pyrmphysstats` (`pip install pyrmphysstats`), built from `python/`.
-It uses standard-library ctypes to call the C library, which its platform wheels carry,
-in f64 and f32. See [docs/python.md](docs/python.md)
-for setup, the API, thread behavior and a checked example.
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for WebAssembly and JavaScript.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `physstats`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (FFI::Platypus).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (64-bit Excel for Windows).
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The [specs](spec/) record the following citations. Every listed paper or report has `read: none`
-and `locator: missing`: no source text was read to derive the formulas. The mathematics comes from
-the normal and Poisson distributions and likelihood ratios, also recorded with `read: none`.
+The [specs](spec/) record the citations below. Every listed paper or report has `read: none` and `locator: missing`.
+No source text was read to get the formulas. The mathematics comes from the normal and Poisson distributions and likelihood ratios.
+The specs also record these with `read: none`.
 
 - Feldman, G. J. and Cousins, R. D. (1998), *Unified approach to the classical statistical analysis of small signals* — [Feldman-Cousins spec](spec/fc_poisson.yaml).
 - Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), *Asymptotic formulae for likelihood-based tests of new physics* — [asymptotic spec](spec/asymptotic.yaml).
@@ -194,9 +212,8 @@ the normal and Poisson distributions and likelihood ratios, also recorded with `
 - Loader, C. (2000), *Fast and accurate computation of binomial probabilities* — [Poisson spec](spec/poisson.yaml).
 - Garwood, F. (1936), *Fiducial limits for the Poisson distribution* — [classical limits spec](spec/limits.yaml).
 
-The specs also cite mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause), `read: none`:
-called for reference values, source not read. Their locators identify routes O/S and X.
-[PROVENANCE.md](PROVENANCE.md) records source use; [NOTICE](NOTICE) records third-party material.
+The specs also cite mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) with `read: none`.
+The library calls them for reference values. Their source was not read. Their locators identify routes O/S and X.
+[PROVENANCE.md](PROVENANCE.md) records source use. [NOTICE](NOTICE) records third-party material.
 
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
-Development cycle dev-002 starts from main commit cc6ec0c1cda13bb0b8c6a6bd17337f064f9250a7.
+Licence: MIT OR Apache-2.0, as [Cargo.toml](Cargo.toml) declares.

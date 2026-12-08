@@ -1,5 +1,5 @@
-# Platform wheels of the pyrmphysstats Python package: the abi3 pyo3 module
-# pyrmphysstats._native_pyo3 and the ctypes layer, built by maturin (python/pyproject.toml).
+# Platform wheels of the pyrmathphysstats Python package: the abi3 pyo3 module
+# pyrmathphysstats._native_pyo3 and the ctypes layer, built by maturin (python/pyproject.toml).
 # Builds and tests only: no upload to a package index and no secret. Wheels are kept as workflow artifacts.
 name: wheels
 
@@ -68,13 +68,13 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           if [ -x "$RUNNER_TEMP/venv/Scripts/python" ]; then PY="$RUNNER_TEMP/venv/Scripts/python"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
           "$PY" -m pip install pytest
-          WHEEL=$(ls "$GITHUB_WORKSPACE"/wheelhouse/pyrmphysstats-*.whl)
+          WHEEL=$(ls "$GITHUB_WORKSPACE"/wheelhouse/pyrmathphysstats-*.whl)
           "$PY" -m pip install --no-deps "$WHEEL"
           mkdir -p target
           cargo run --locked --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/fixture_results.tsv
           mkdir -p "$RUNNER_TEMP/run"
           cd "$RUNNER_TEMP/run"
-          RICEMATH_PHYS_STATS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" PYRMPHYSSTATS_WHEEL="$WHEEL" \
+          RICEMATH_PHYS_STATS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" PYRMATHPHYSSTATS_WHEEL="$WHEEL" \
             "$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

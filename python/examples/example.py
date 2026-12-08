@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmphysstats as stats
+import pyrmathphysstats as stats
 
 sys.stdout.write(f"normal_sf(3) = {stats.normal_sf(3):.15g}\n")
 sys.stdout.write(f"asimov_discovery_z(10, 100) = {stats.asimov_discovery_z(10, 100):.15g}\n")

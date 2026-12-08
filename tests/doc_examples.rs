@@ -84,8 +84,9 @@ fn readme_lists_every_root_function_in_ordered_sections() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute a discovery significance",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and choose a float type",
         "## Check accuracy and validation",

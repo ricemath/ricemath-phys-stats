@@ -1,7 +1,7 @@
 // Copyright 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmphysstats._native_pyo3`.
+//! The pyo3 extension module `pyrmathphysstats._native_pyo3`.
 //!
-//! It defines the exception classes of `pyrmphysstats._errors` (same names, bases, fields and
+//! It defines the exception classes of `pyrmathphysstats._errors` (same names, bases, fields and
 //! status numbers) and maps each core [`Error`] to the class that the ctypes layer raises for
 //! the same C status.
 #![forbid(unsafe_code)]
@@ -68,7 +68,7 @@ enum Base {
 }
 
 pyo3::create_exception!(
-    pyrmphysstats._native_pyo3,
+    pyrmathphysstats._native_pyo3,
     PhysStatsError,
     PyException,
     "A C status with its field, reason, position and optional numeric details."
@@ -87,7 +87,7 @@ fn kind_name(status: i32) -> &'static str {
     }
 }
 
-/// The class name of a status, as `pyrmphysstats._errors.check` chooses it.
+/// The class name of a status, as `pyrmathphysstats._errors.check` chooses it.
 fn class_name(status: i32) -> &'static str {
     let kind = status & 255;
     CLASSES
@@ -180,7 +180,7 @@ fn raise_core_error(
     Err(core_error(m, &error, position))
 }
 
-/// The module `pyrmphysstats._native_pyo3`.
+/// The module `pyrmathphysstats._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -198,7 +198,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
             }
         };
         let namespace = PyDict::new(py);
-        namespace.set_item("__module__", "pyrmphysstats._native_pyo3")?;
+        namespace.set_item("__module__", "pyrmathphysstats._native_pyo3")?;
         namespace.set_item("__doc__", doc)?;
         let class = type_type.call1((name, bases, namespace))?;
         statuses.set_item(status, &class)?;

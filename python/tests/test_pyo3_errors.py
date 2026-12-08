@@ -1,5 +1,5 @@
 # Copyright 2026 Kevin J. Rice
-"""The pyo3 module pyrmphysstats._native_pyo3: crate, import and exception classes."""
+"""The pyo3 module pyrmathphysstats._native_pyo3: crate, import and exception classes."""
 
 import importlib.machinery
 import importlib.util
@@ -10,14 +10,14 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmphysstats import _errors
-from pyrmphysstats._native import ErrorDetail
+from pyrmathphysstats import _errors
+from pyrmathphysstats._native import ErrorDetail
 
 from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / "python" / "pyo3"
-NAME = "pyrmphysstats._native_pyo3"
+NAME = "pyrmathphysstats._native_pyo3"
 CLASSES = (
     "PhysStatsError",
     "InvalidInputError",
