@@ -51,6 +51,8 @@ for workflow in .github/workflows/*.yml; do
 done
 
 step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
+# Runs only when the repository has wheels.yml (the gate tests build temporary trees without it).
+if [[ -f .github/workflows/wheels.yml ]]; then
 python3 -I - .github/workflows/wheels.yml <<'PY_WHEELS'
 import re
 import sys
@@ -119,6 +121,7 @@ for line in text.splitlines():
             fail(f"action not pinned to 40 hex with a version comment: {line.strip()}")
 print("wheels.yml: triggers, publish job and pins are as required")
 PY_WHEELS
+fi
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
