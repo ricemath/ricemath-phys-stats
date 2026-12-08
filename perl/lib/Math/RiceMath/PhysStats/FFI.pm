@@ -6,7 +6,7 @@ use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::PhysStats::Error;
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(ffi library_path check);
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
