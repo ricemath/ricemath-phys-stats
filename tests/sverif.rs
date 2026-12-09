@@ -1159,7 +1159,7 @@ fn d5_cross_binding_bit_equality() {
     eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
 }
 
-/// D4.9: `asimov_discovery_z_unc` decreases in sigma_b and tends to `asimov_discovery_z` as sigma_b -> 0.
+/// D4.9: `asimov_discovery_z_unc` decreases in `sigma_b` and tends to `asimov_discovery_z` as `sigma_b` -> 0.
 #[test]
 fn d4_9_asimov_unc_properties() {
     let (s, b) = (5.0_f64, 10.0_f64);
@@ -1174,7 +1174,7 @@ fn d4_9_asimov_unc_properties() {
     assert!((z - z0).abs() < 1e-6 * z0, "{z} {z0}");
 }
 
-/// D3.15: `cls_expected_limits` rejects b = 0; `onoff_q` and `onoff_profile_b` accept n_on = 0 and n_off = 0.
+/// D3.15: `cls_expected_limits` rejects b = 0; `onoff_q` and `onoff_profile_b` accept `n_on` = 0 and `n_off` = 0.
 #[test]
 fn d3_15_cls_b_zero_and_onoff_zero_counts() {
     assert!(cls_expected_limits(0.0_f64, 0.95).is_err());
