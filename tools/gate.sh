@@ -106,6 +106,10 @@ step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "action pins: every uses: line pins a 40-hex commit, no nonexistent pypi publish pin"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
