@@ -12,3 +12,4 @@
 - 2026-12-09T04:54:35Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ca626fb404e04bf2ae8c7a919eaf812f.md, tools/check_npm_workflow.py, wasm/js/package.json, wasm/tests/package.mjs.
 - 2026-12-09T04:55:35Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ca626fb404e04bf2ae8c7a919eaf812f.md, tools/check_npm_workflow.py, wasm/js/package.json, wasm/tests/package.mjs.
 - 2026-12-09T04:56:36Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ca626fb404e04bf2ae8c7a919eaf812f.md, tools/check_npm_workflow.py, wasm/js/package.json, wasm/tests/package.mjs.
+- Gate run: GATE GREEN (tools/gate.sh). actionlint is not installed here, so that check was not run. Work is complete except that check.
