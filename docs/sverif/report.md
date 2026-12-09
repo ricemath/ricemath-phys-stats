@@ -198,4 +198,7 @@ Base commit: 811cc4f. Date: 2026-12-09.
 - D3.13, D3.14, D4.17, D4.18: still partial (see Fix R2-2). Open, grade B.
 - D1.9, D6.2, D6.4, D6.5, D7.5: closed; their tests in tests/sverif.rs pass in the run above (D6.2 is checked from the signature and the crate doc).
 
-SVERIF: B 2026-12-09 811cc4f
+
+Rerun on base e234bd3 (2026-12-09, after the three R2 fix rows): `cargo test --offline --test sverif` gives 39 passed, 0 failed, 0 ignored. The open findings above are unchanged: Go bit equality (D5.15), D7.2, D1.8, and the partial D3.13, D3.14, D4.17, D4.18. No code was changed.
+
+SVERIF: B 2026-12-09 e234bd3
