@@ -1,9 +1,9 @@
 """Gate check of the action pins in .github/workflows/*.yml (standard library only).
 
 Run: python3 -I tools/check_action_pins.py [--self-test]
-Every uses: owner/repo@<ref> line must pin a 40-character lowercase hex commit. The known bad pin
-pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b does not exist upstream and is
-refused by name. The check makes no network call.
+Every uses: owner/repo@<ref> line must pin a 40-character lowercase hex commit.
+The known bad pin, pypa/gh-action-pypi-publish at aef6c9b6, does not exist
+upstream and is refused by name. The check makes no network call.
 """
 
 import re
@@ -28,9 +28,9 @@ def faults_in(name: str, text: str) -> list[str]:
         match = USES.search(line)
         if match is None:
             continue
-        ref = match.group(2)
+        action, ref = match.group(1), match.group(2)
         if not SHA.match(ref):
-            faults.append(f"{name}:{number}: {match.group(1)} is pinned to {ref!r}, not a 40-hex sha")
+            faults.append(f"{name}:{number}: {action} is pinned to {ref!r}, not a 40-hex sha")
     return faults
 
 
@@ -67,7 +67,8 @@ def main() -> int:
         return self_test()
     faults = []
     for path in sorted(WORKFLOWS.glob("*.yml")):
-        faults.extend(faults_in(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")))
+        rel = path.relative_to(ROOT).as_posix()
+        faults.extend(faults_in(rel, path.read_text(encoding="utf-8")))
     for fault in faults:
         print(f"check_action_pins: {fault}", file=sys.stderr)
     if faults:
