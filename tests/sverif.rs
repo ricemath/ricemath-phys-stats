@@ -685,6 +685,136 @@ fn d4_18_determinism() {
     }
 }
 
+// ---- SVERIF fix R3 2: tolerance literals against spec bounds (D7.2, D3.13, D3.14, D4.17, D4.18) ----
+
+/// The largest `k` of the rows of `function` in the fixture file `name`, read from the file.
+fn fixture_k(name: &str, function: &str) -> f64 {
+    let text = repo_text(&format!("tests/fixtures/{name}"));
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            if f.first() == Some(&function) { f.get(7).and_then(|k| k.parse::<f64>().ok()) } else { None }
+        })
+        .fold(0.0, f64::max)
+}
+
+/// D7.2: for each literal 1e-4 or 1e-5 of tests/cls.rs, counting.rs, normal.rs and poisson.rs, the
+/// observed error is within the spec bound `k * eps * scale` (k of the fixture rows, eps = 2^-23).
+#[test]
+fn d7_2_literals_not_wider_than_spec_bound() {
+    let eps = f64::from(f32::EPSILON);
+    // tests/cls.rs:101, literal 1e-4 relative.
+    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
+    let narrow = f64::from(cls_upper_limit(3, 2.0_f32, 0.95).unwrap());
+    let b = fixture_k("cases_f32.tsv", "cls_upper_limit") * eps * wide;
+    assert!((narrow - wide).abs() <= b, "cls {} > {b}", (narrow - wide).abs());
+    // tests/counting.rs:124-125, literal 1e-5 relative, p and z.
+    let [p64, z64] = discovery_p_value(10, 3.2_f64).unwrap();
+    let [p32, z32] = discovery_p_value(10, 3.2_f32).unwrap();
+    let b = fixture_k("cases_f32.tsv", "discovery_p_value") * eps;
+    assert!((f64::from(p32) - p64).abs() <= b * p64.abs(), "p {p32} {p64}");
+    assert!((f64::from(z32) - z64).abs() <= b * z64.abs(), "z {z32} {z64}");
+    // tests/normal.rs:63, literal 1e-4 absolute at z = 11.46.
+    let z = f64::from(z_from_p(1e-30_f32).unwrap());
+    let zw = z_from_p(f64::from(1e-30_f32)).unwrap();
+    let b = fixture_k("cases_f32.tsv", "z_from_p") * eps * zw;
+    assert!((z - zw).abs() <= b, "z_from_p {z} {zw} {b}");
+    // tests/poisson.rs:74, literal 1e-5 relative at n = mu = 1e6.
+    let p = f64::from(poisson_pmf(1_000_000, 1e6_f32).unwrap());
+    let w = poisson_pmf(1_000_000, 1e6_f64).unwrap();
+    let b = fixture_k("cases_f32.tsv", "poisson_pmf") * eps * w;
+    assert!((p - w).abs() <= b, "pmf {p} {w} {b}");
+}
+
+/// D7.2: print each literal next to its spec bound (relative `k * eps`), to read in the report.
+#[test]
+fn d7_2_literal_versus_bound_listing() {
+    let eps = f64::from(f32::EPSILON);
+    for (f, lit) in [("cls_upper_limit", 1e-4), ("discovery_p_value", 1e-5), ("poisson_pmf", 1e-5), ("z_from_p", 1e-4)] {
+        let bound = fixture_k("cases_f32.tsv", f) * eps;
+        assert!(bound > 0.0, "{f}");
+        eprintln!("D7.2 {f}: literal {lit:e}, spec bound {bound:e}, wider: {}", lit > bound);
+    }
+}
+
+/// D3.13: the g(x) switch at |x| = 0.5 and the poisson_cdf switch at n = 15 / 16 have no jump:
+/// `asimov_exclusion_z` and `asimov_discovery_z` are continuous at s / b = 0.5, and
+/// `cdf(n) - cdf(n - 1) = pmf(n)` holds on both sides of the switch, in f64 and f32.
+#[test]
+fn d3_13_g_and_poisson_cdf_switches() {
+    let lo = asimov_exclusion_z(0.5_f64.next_down(), 1.0).unwrap();
+    let hi = asimov_exclusion_z(0.5_f64.next_up(), 1.0).unwrap();
+    assert!(lo <= hi && (hi - lo) <= 1e-14 * hi, "{lo} {hi}");
+    let lo = asimov_discovery_z(0.5_f64.next_down(), 1.0).unwrap();
+    let hi = asimov_discovery_z(0.5_f64.next_up(), 1.0).unwrap();
+    assert!(lo <= hi && (hi - lo) <= 1e-14 * hi, "{lo} {hi}");
+    let lo = asimov_exclusion_z(0.5_f32.next_down(), 1.0).unwrap();
+    let hi = asimov_exclusion_z(0.5_f32.next_up(), 1.0).unwrap();
+    assert!(lo <= hi && f64::from(hi - lo) <= 1e-5 * f64::from(hi), "{lo} {hi}");
+    for n in 14_u32..=17 {
+        for mu in [9.0_f32, 15.0, 16.0, 30.0] {
+            let m = f64::from(mu);
+            let c = poisson_cdf(n, m).unwrap();
+            let d = c - poisson_cdf(n - 1, m).unwrap();
+            let p = poisson_pmf(n, m).unwrap();
+            assert!((d - p).abs() <= 1e-14 * c, "{n} {mu}");
+            let d32 = poisson_cdf(n, mu).unwrap() - poisson_cdf(n - 1, mu).unwrap();
+            assert!((f64::from(d32) - p).abs() <= 1e-5, "{n} {mu}");
+        }
+    }
+}
+
+/// D3.14: `fc_acceptance` at a tie. With mu = 0 the ranking is by P(n; b); just below cl = P(0; b)
+/// the interval is [0, 0], at cl = P(0; b) it is [0, 0] or [0, 1], just above it adds count 1.
+#[test]
+fn d3_14_fc_acceptance_tie() {
+    let b = 0.7_f64;
+    let p0 = poisson_pmf(0, b).unwrap();
+    assert_eq!(fc_acceptance(0.0, b, p0.next_down()).unwrap(), [0, 0]);
+    let at = fc_acceptance(0.0, b, p0).unwrap();
+    assert_eq!(at[0], 0);
+    assert!(at[1] <= 1, "{at:?}");
+    assert_eq!(fc_acceptance(0.0, b, p0.next_up()).unwrap()[1], 1);
+    assert_eq!(fc_acceptance(0.0_f64, 0.0, 0.9999).unwrap(), [0, 0]);
+}
+
+/// D4.17: `gross_vitells_p_global` and `trials_factor`: n_ref = 0 gives factor 1; the bound rises with
+/// n_ref and falls with q; the factor is p_global / local p and at least 1.
+#[test]
+fn d4_17_gross_vitells_and_trials_factor() {
+    for q in [0.5_f64, 4.0, 9.0, 25.0] {
+        let local = gross_vitells_p_global(q, 0.0, 0.0).unwrap();
+        assert!((trials_factor(q, 0.0, 0.0).unwrap() - 1.0).abs() <= 4.0 * f64::EPSILON);
+        let mut last = local;
+        for n_ref in [0.5, 1.0, 3.0, 10.0] {
+            let g = gross_vitells_p_global(q, n_ref, 1.0).unwrap();
+            let f = trials_factor(q, n_ref, 1.0).unwrap();
+            assert!(g > last, "{q} {n_ref}");
+            assert!(f >= 1.0 - 4.0 * f64::EPSILON, "{f}");
+            assert!((f * local - g).abs() <= 64.0 * f64::EPSILON * g, "{q} {n_ref} {f} {g}");
+            last = g;
+        }
+    }
+    assert!(gross_vitells_p_global(9.0_f64, 2.0, 1.0).unwrap() < gross_vitells_p_global(4.0_f64, 2.0, 1.0).unwrap());
+}
+
+/// D4.18: f32 and f64 results of the same rounded inputs agree to the f32 bound `k * eps * |o|` of
+/// the fixture, for poisson_cdf, z_from_p and sidak_p_global.
+#[test]
+fn d4_18_f32_versus_f64_rounding() {
+    let eps = f64::from(f32::EPSILON);
+    let k = fixture_k("cases_f32.tsv", "poisson_cdf") * eps;
+    let w = poisson_cdf(12, f64::from(11.5_f32)).unwrap();
+    assert!((f64::from(poisson_cdf(12, 11.5_f32).unwrap()) - w).abs() <= k * w);
+    let k = fixture_k("cases_f32.tsv", "z_from_p") * eps;
+    let w = z_from_p(f64::from(1e-10_f32)).unwrap();
+    assert!((f64::from(z_from_p(1e-10_f32).unwrap()) - w).abs() <= k * w);
+    let k = fixture_k("cases_f32.tsv", "sidak_p_global") * eps;
+    let w = sidak_p_global(f64::from(0.01_f32), 10.0).unwrap();
+    assert!((f64::from(sidak_p_global(0.01_f32, 10.0).unwrap()) - w).abs() <= k * w);
+}
+
 // ---- SVERIF fix R2 3: doc, citation and scope audit (D1.9, D6.2, D6.4, D6.5) ----
 
 fn repo_text(path: &str) -> String {
