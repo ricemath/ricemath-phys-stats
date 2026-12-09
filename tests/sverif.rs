@@ -738,7 +738,7 @@ fn d7_2_literal_versus_bound_listing() {
     }
 }
 
-/// D3.13: the g(x) switch at |x| = 0.5 and the poisson_cdf switch at n = 15 / 16 have no jump:
+/// D3.13: the g(x) switch at |x| = 0.5 and the `poisson_cdf` switch at n = 15 / 16 have no jump:
 /// `asimov_exclusion_z` and `asimov_discovery_z` are continuous at s / b = 0.5, and
 /// `cdf(n) - cdf(n - 1) = pmf(n)` holds on both sides of the switch, in f64 and f32.
 #[test]
@@ -779,8 +779,8 @@ fn d3_14_fc_acceptance_tie() {
     assert_eq!(fc_acceptance(0.0_f64, 0.0, 0.9999).unwrap(), [0, 0]);
 }
 
-/// D4.17: `gross_vitells_p_global` and `trials_factor`: n_ref = 0 gives factor 1; the bound rises with
-/// n_ref and falls with q; the factor is p_global / local p and at least 1.
+/// D4.17: `gross_vitells_p_global` and `trials_factor`: `n_ref` = 0 gives factor 1; the bound rises with
+/// `n_ref` and falls with q; the factor is `p_global` / local p and at least 1.
 #[test]
 fn d4_17_gross_vitells_and_trials_factor() {
     for q in [0.5_f64, 4.0, 9.0, 25.0] {
@@ -800,7 +800,7 @@ fn d4_17_gross_vitells_and_trials_factor() {
 }
 
 /// D4.18: f32 and f64 results of the same rounded inputs agree to the f32 bound `k * eps * |o|` of
-/// the fixture, for poisson_cdf, z_from_p and sidak_p_global.
+/// the fixture, for `poisson_cdf`, `z_from_p` and `sidak_p_global`.
 #[test]
 fn d4_18_f32_versus_f64_rounding() {
     let eps = f64::from(f32::EPSILON);
