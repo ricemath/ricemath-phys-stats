@@ -202,3 +202,19 @@ Base commit: 811cc4f. Date: 2026-12-09.
 Rerun on base e234bd3 (2026-12-09, after the three R2 fix rows): `cargo test --offline --test sverif` gives 39 passed, 0 failed, 0 ignored. The open findings above are unchanged: Go bit equality (D5.15), D7.2, D1.8, and the partial D3.13, D3.14, D4.17, D4.18. No code was changed.
 
 SVERIF: B 2026-12-09 e234bd3
+
+## Fix R3 2: tolerance literals against spec bounds (PHYSSTAT-SVERIF-FIX-R3-2-TOLERANCE-AUDIT)
+
+Tests only; `tests/sverif.rs` gets 6 tests, none ignored. `cargo test --offline --test sverif`: 45 passed.
+The spec bound is `k * eps * scale` of the fixture rows (`k` is the largest of the function in `tests/fixtures/cases_f32.tsv`, eps = 2^-23).
+
+- D7.2: `d7_2_literals_not_wider_than_spec_bound` checks the observed f32 versus f64 error at the four literal sites against that bound (all pass). `d7_2_literal_versus_bound_listing` prints literal and bound:
+  - tests/cls.rs:101, literal 1e-4, spec bound 3.81e-6 (k 32): the literal is WIDER than the bound. The observed error meets the bound. Finding: tests/cls.rs should use the bound; not changed here (this row edits tests/sverif.rs only).
+  - tests/counting.rs:124-125, literal 1e-5, bound 1.22e-4 (k 1024): not wider.
+  - tests/normal.rs:63, literal 1e-4 absolute (z = 11.46, about 8.7e-6 relative), bound 4.88e-4 relative: not wider.
+  - tests/poisson.rs:74, literal 1e-5, bound 3.05e-5: not wider.
+- D3.13: `d3_13_g_and_poisson_cdf_switches` adds the g(x) switch at |x| = 0.5 (asimov_exclusion_z, asimov_discovery_z, f64 and f32) and the poisson_cdf switch at n = 15 / 16 (cdf difference equals pmf, f64 and f32). With the existing z_from_p test, D3.13 is covered.
+- D3.14: `d3_14_fc_acceptance_tie` checks the cl tie at P(0; b) (below, at, above). D3.14 is covered.
+- D4.17: `d4_17_gross_vitells_and_trials_factor` covers gross_vitells_p_global and trials_factor.
+- D4.18: `d4_18_f32_versus_f64_rounding` checks f32 against f64 within the fixture bound for poisson_cdf, z_from_p and sidak_p_global.
+- D7.2 is closed except for the cls.rs literal above (wider than the bound; follow-up: tighten it in tests/cls.rs).

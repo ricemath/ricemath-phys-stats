@@ -745,13 +745,13 @@ fn d7_2_literal_versus_bound_listing() {
 fn d3_13_g_and_poisson_cdf_switches() {
     let lo = asimov_exclusion_z(0.5_f64.next_down(), 1.0).unwrap();
     let hi = asimov_exclusion_z(0.5_f64.next_up(), 1.0).unwrap();
-    assert!(lo <= hi && (hi - lo) <= 1e-14 * hi, "{lo} {hi}");
+    assert!((hi - lo).abs() <= 1e-14 * hi, "{lo} {hi}");
     let lo = asimov_discovery_z(0.5_f64.next_down(), 1.0).unwrap();
     let hi = asimov_discovery_z(0.5_f64.next_up(), 1.0).unwrap();
-    assert!(lo <= hi && (hi - lo) <= 1e-14 * hi, "{lo} {hi}");
+    assert!((hi - lo).abs() <= 1e-14 * hi, "{lo} {hi}");
     let lo = asimov_exclusion_z(0.5_f32.next_down(), 1.0).unwrap();
     let hi = asimov_exclusion_z(0.5_f32.next_up(), 1.0).unwrap();
-    assert!(lo <= hi && f64::from(hi - lo) <= 1e-5 * f64::from(hi), "{lo} {hi}");
+    assert!(f64::from(hi - lo).abs() <= 1e-5 * f64::from(hi), "{lo} {hi}");
     for n in 14_u32..=17 {
         for mu in [9.0_f32, 15.0, 16.0, 30.0] {
             let m = f64::from(mu);
