@@ -1158,3 +1158,30 @@ fn d5_cross_binding_bit_equality() {
     let (worst, unequal) = compare_go(&all, &go);
     eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
 }
+
+/// D4.9: `asimov_discovery_z_unc` decreases in sigma_b and tends to `asimov_discovery_z` as sigma_b -> 0.
+#[test]
+fn d4_9_asimov_unc_properties() {
+    let (s, b) = (5.0_f64, 10.0_f64);
+    let mut last = f64::INFINITY;
+    for sigma in [0.1, 0.5, 1.0, 3.0, 10.0] {
+        let z = asimov_discovery_z_unc(s, b, sigma).unwrap();
+        assert!(z < last, "{sigma}: {z} {last}");
+        last = z;
+    }
+    let z0 = asimov_discovery_z(s, b).unwrap();
+    let z = asimov_discovery_z_unc(s, b, 1e-6).unwrap();
+    assert!((z - z0).abs() < 1e-6 * z0, "{z} {z0}");
+}
+
+/// D3.15: `cls_expected_limits` rejects b = 0; `onoff_q` and `onoff_profile_b` accept n_on = 0 and n_off = 0.
+#[test]
+fn d3_15_cls_b_zero_and_onoff_zero_counts() {
+    assert!(cls_expected_limits(0.0_f64, 0.95).is_err());
+    for (n_on, n_off) in [(0_u32, 0_u32), (0, 5), (5, 0)] {
+        let b = onoff_profile_b(n_on, n_off, 2.0_f64, 1.0).unwrap();
+        assert!(b.is_finite() && b >= 0.0, "{n_on} {n_off}: {b}");
+        let q = onoff_q(n_on, n_off, 2.0_f64, 1.0).unwrap();
+        assert!(q.is_finite() && q >= 0.0, "{n_on} {n_off}: {q}");
+    }
+}
