@@ -8,7 +8,19 @@
 | 3 | Gate types check and fixture replay | done |
 | 4 | Wrapper guide and example | done |
 
-## Build
+## Install from npm
+
+Install the package from npm with:
+
+```sh
+npm install @ricemath/phys-stats
+```
+
+Use Node 22 or later. The package is an ES module. It holds the `.wasm` file.
+The npm page is https://www.npmjs.com/package/@ricemath/phys-stats.
+The source is https://github.com/ricemath/ricemath-phys-stats.
+
+## Build from source
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
 From the repository root, build with:
@@ -63,8 +75,8 @@ result objects listed below; `call(name, args)` returns an array in ABI order.
   means at most 10,000,000. See the [function guide](guide/index.md) for ranges.
 - A core or transport failure throws `PhysStatsError` with `status`, `code`,
   `input` and `reason`. A panic is a `WebAssembly.RuntimeError`.
-- The JavaScript package is private (`private: true`) and is not published.
-  Use the files from this checkout with the locally built module.
+- The package `@ricemath/phys-stats` is for npm. To use the files from this checkout,
+  use the locally built module.
 
 ## Module ABI
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm`. The artifact is `target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm`. It needs no imports and exports its linear `memory`. No wasm-bindgen is used.
