@@ -106,6 +106,10 @@ step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm.yml: npm-v* tag, dry run on workflow_dispatch, environment npm, pinned actions"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "action pins: every uses: line pins a 40-hex commit, no nonexistent pypi publish pin"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
