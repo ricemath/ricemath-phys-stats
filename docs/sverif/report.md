@@ -186,3 +186,16 @@ Go needs a change in `go/` and is not done here.
 Not covered: only `InvalidInput` error calls are driven (no valid input of the fresh set gives `NoValue`).
 The full gate cannot reach `GATE GREEN` on this machine (Wine, see above); it was not run here. `cargo clippy
 -D warnings --test sverif` and `cargo test --test sverif` pass.
+
+## Recheck 2 (PHYSSTAT-SVERIF-4-RECHECK-2)
+
+Base commit: 811cc4f. Date: 2026-12-09.
+- `cargo test --offline --test sverif`: 39 passed, 0 failed, 0 ignored. No `#[ignore]` exists, so no ignored test names an open finding.
+- D5.6, D5.7, D5.11, D5.15 (cross-binding): closed for C, Python and wasm (`d5_cross_binding_bit_equality` passes, bit equal). Still open for Go (grade B): 29 of 410 calls differ in the last bits; the test accepts twice the row tolerance. A fix needs a change in `go/`, which this row does not make.
+- D7.1 (oracle regeneration diff): closed, yes. `python3 -I tools/oracle/gen_fixtures.py --date 2026-12-02` (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3) was run; both fixture files have the same data rows (532 f64, 517 f32). Only the `# generator:` header line differs, because it records package versions. The generated files were then reset to the committed ones.
+- D7.2 (tolerance audit): still open (grade B). The literals 1e-4 and 1e-5 of tests/cls.rs, tests/counting.rs, tests/normal.rs and tests/poisson.rs were not compared with the spec `formula` bounds in this row.
+- D1.8 (upstream papers): still SKIPPED. The papers are not available offline.
+- D3.13, D3.14, D4.17, D4.18: still partial (see Fix R2-2). Open, grade B.
+- D1.9, D6.2, D6.4, D6.5, D7.5: closed; their tests in tests/sverif.rs pass in the run above (D6.2 is checked from the signature and the crate doc).
+
+SVERIF: B 2026-12-09 811cc4f
