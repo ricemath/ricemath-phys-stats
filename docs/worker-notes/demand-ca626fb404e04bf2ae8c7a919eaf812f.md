@@ -4,3 +4,4 @@
 - Check: the workflow checker and its self-test already pass. Keep their behaviour.
 - Next: split check() into small helpers, run ruff, run the checker, run tools/gate.sh.
 - Last line will say what remains.
+- 2026-12-09T04:49:31Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ca626fb404e04bf2ae8c7a919eaf812f.md, tools/check_npm_workflow.py, wasm/js/package.json, wasm/tests/package.mjs.
