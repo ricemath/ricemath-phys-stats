@@ -58,6 +58,38 @@ test('package.json is publishable and matches the root Cargo.toml version', asyn
   assert.equal(pkg.engines.node, '>=22');
 });
 
+/** Reads the root Cargo.toml `repository` value (the GitHub repository of the crate). */
+async function cargoRepository() {
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargo.match(/^repository\s*=\s*"([^"]+)"/m);
+  assert.ok(repo, 'root Cargo.toml repository');
+  return repo[1];
+}
+
+test('package.json repository, homepage, bugs, keywords and version name the GitHub repository', async () => {
+  const repo = await cargoRepository();
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository.directory, 'wasm/js', 'repository.directory must be "wasm/js"');
+  assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(repo), 'homepage must start with the Cargo.toml repository');
+  assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(repo), 'bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'),
+    'keywords must include "webassembly" and "wasm"');
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const version = cargo.match(/^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m);
+  assert.equal(pkg.version, version[1], 'version must equal the root Cargo.toml version');
+});
+
+test('no file of the packed tarball contains the old name ricemath-phys-stats-rust', async () => {
+  const extract = join(work, 'extract');
+  await mkdir(extract, { recursive: true });
+  execFileSync('tar', ['-xzf', join(work, packed.filename), '-C', extract], quiet);
+  const old = 'ricemath-phys-stats-rust';
+  for (const file of packed.files) {
+    const text = await readFile(join(extract, 'package', file.path), 'utf8');
+    assert.ok(!text.includes(old), `tarball file ${file.path} contains "${old}"`);
+  }
+});
+
 test('build-npm.sh output is present and git-ignored', () => {
   for (const file of ['phys-stats.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(js, file)), `${file} is missing: run wasm/build-npm.sh`);
