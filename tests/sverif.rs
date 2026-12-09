@@ -202,7 +202,7 @@ fn d4_limits() {
     }
 }
 
-/// D4.8, D4.9 (`Z_unc` with `sigma_b` = 0 and 0.5) and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
+/// D4.8 and D2.7: Asimov limit s << b and no cancellation for tiny s/b.
 #[test]
 fn d4_asimov_limits() {
     let (s, b) = (1e-6_f64, 1.0_f64);
@@ -388,7 +388,7 @@ fn count_ends<T: Float>() {
     assert!(names_arg(with_count::<T>(spec("discovery_p_value"), 0, 0), "n" ));
 }
 
-/// D3.1, D3.2, D3.5, D3.6, D3.15 (cl ends of `cls_expected_limits`): each range end is accepted and the next value is `InvalidInput`.
+/// D3.1, D3.2, D3.5, D3.6: each range end is accepted and the next value is `InvalidInput`.
 #[test]
 fn d3_range_ends_all_functions() {
     float_ends::<f64>();
@@ -576,8 +576,6 @@ fn d4_prop_4_16() {
     assert!((b - b0).abs() < 1e-3, "{b}");
 }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 /// D7.1 (part that needs no oracle package): MANIFEST lists both fixture files with the row count
 /// of the file, and every fixture file starts with the generator header. The regeneration diff
 /// itself needs mpmath, numpy and scipy and is recorded as SKIPPED in docs/sverif/report.md.
@@ -625,8 +623,68 @@ fn d3_7_max_float_each_argument() {
         for i in 0..s.floats.len() {
             let _ = with_float::<f64>(s, i, f64::MAX);
             let _ = with_float::<f32>(s, i, f64::from(f32::MAX));
-=======
-=======
+        }
+    }
+}
+
+/// D3.11: s/b near 1e38 is finite in f32 and the Asimov Z gives a value or `NoValue`, never NaN.
+#[test]
+fn d3_11_f32_overflow_asimov() {
+    let r64 = asimov_discovery_z(1e38_f64, 1e-3).unwrap();
+    assert!(r64.is_finite());
+    match asimov_discovery_z(1e38_f32, 1e-3) {
+        Ok(v) => assert!(!v.is_nan()),
+        Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{e:?}"),
+    }
+}
+
+/// D3.12: counts up to 10^6 and mu = 10^7 are exact in f32.
+#[test]
+fn d3_12_f32_exact_counts() {
+    for n in [0_u32, 1, 999_999, 1_000_000] {
+        let f: f32 = n.to_string().parse().expect("f32 parse");
+        assert_eq!(f.to_string(), n.to_string());
+    }
+    assert_eq!(f64::from(1e7_f32), 1e7);
+}
+
+/// D3.13: `z_from_p` has no jump across the switch at p = 0.5 (both sides).
+#[test]
+fn d3_13_z_from_p_switch_at_half() {
+    let (lo, hi) = (z_from_p(0.5_f64.next_down()).unwrap(), z_from_p(0.5_f64.next_up()).unwrap());
+    assert!(lo.abs() < 1e-15 && hi.abs() < 1e-15 && lo >= hi, "{lo} {hi}");
+}
+
+/// D3.14: `fc_acceptance` with mu = 0 and b = 0 gives the interval [0, 0] at cl = 0.5.
+#[test]
+fn d3_14_fc_acceptance_zero() {
+    let a = fc_acceptance(0.0_f64, 0.0, 0.5).unwrap();
+    assert_eq!(a, [0, 0]);
+}
+
+/// D4.17: Sidak at one trial is p, grows with the trials and stays below 1; small p gives N p.
+#[test]
+fn d4_17_sidak_properties() {
+    assert_eq!(sidak_p_global(0.01_f64, 1.0).unwrap(), 0.01);
+    let mut last = 0.0;
+    for t in [1.0, 2.0, 10.0, 100.0] {
+        let v = sidak_p_global(0.01_f64, t).unwrap();
+        assert!(v > last && v < 1.0);
+        last = v;
+    }
+    let v = sidak_p_global(1e-300_f64, 7.0).unwrap();
+    assert!((v / 7e-300 - 1.0).abs() <= 4.0 * f64::EPSILON, "{v}");
+}
+
+/// D4.18: the same inputs give the same bits on repeated calls.
+#[test]
+fn d4_18_determinism() {
+    for _ in 0..3 {
+        assert_eq!(poisson_cdf(12, 11.5_f64).unwrap().to_bits(), poisson_cdf(12, 11.5_f64).unwrap().to_bits());
+        assert_eq!(z_from_p(1e-10_f32).unwrap().to_bits(), z_from_p(1e-10_f32).unwrap().to_bits());
+    }
+}
+
 // ---- SVERIF fix R2 3: doc, citation and scope audit (D1.9, D6.2, D6.4, D6.5) ----
 
 fn repo_text(path: &str) -> String {
@@ -769,7 +827,6 @@ fn d6_4_citations_match_specs_and_no_locator() {
     }
 }
 
->>>>>>> 41022db4ee5b9919a9b7326789d4ab28b0075dda
 // ---- SVERIF fix R2 1: bit equality of all bindings on the fresh points ----
 
 /// Result of function `f` as f64 values (counts as their value), or the error.
@@ -873,71 +930,10 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
                 assert_eq!(want, "err\tInvalidInput", "{} {a}", s.f);
                 out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new() });
             }
->>>>>>> origin/dev-002
         }
     }
 }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-/// D3.11: s/b near 1e38 is finite in f32 and the Asimov Z gives a value or `NoValue`, never NaN.
-#[test]
-fn d3_11_f32_overflow_asimov() {
-    let r64 = asimov_discovery_z(1e38_f64, 1e-3).unwrap();
-    assert!(r64.is_finite());
-    match asimov_discovery_z(1e38_f32, 1e-3) {
-        Ok(v) => assert!(!v.is_nan()),
-        Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{e:?}"),
-    }
-}
-
-/// D3.12: counts up to 10^6 and mu = 10^7 are exact in f32.
-#[test]
-fn d3_12_f32_exact_counts() {
-    for n in [0_u32, 1, 999_999, 1_000_000] {
-        let f: f32 = n.to_string().parse().expect("f32 parse");
-        assert_eq!(f.to_string(), n.to_string());
-    }
-    assert_eq!(f64::from(1e7_f32), 1e7);
-}
-
-/// D3.13: `z_from_p` has no jump across the switch at p = 0.5 (both sides).
-#[test]
-fn d3_13_z_from_p_switch_at_half() {
-    let (lo, hi) = (z_from_p(0.5_f64.next_down()).unwrap(), z_from_p(0.5_f64.next_up()).unwrap());
-    assert!(lo.abs() < 1e-15 && hi.abs() < 1e-15 && lo >= hi, "{lo} {hi}");
-}
-
-/// D3.14: `fc_acceptance` with mu = 0 and b = 0 gives the interval [0, 0] at cl = 0.5.
-#[test]
-fn d3_14_fc_acceptance_zero() {
-    let a = fc_acceptance(0.0_f64, 0.0, 0.5).unwrap();
-    assert_eq!(a, [0, 0]);
-}
-
-/// D4.17: Sidak at one trial is p, grows with the trials and stays below 1; small p gives N p.
-#[test]
-fn d4_17_sidak_properties() {
-    assert_eq!(sidak_p_global(0.01_f64, 1.0).unwrap(), 0.01);
-    let mut last = 0.0;
-    for t in [1.0, 2.0, 10.0, 100.0] {
-        let v = sidak_p_global(0.01_f64, t).unwrap();
-        assert!(v > last && v < 1.0);
-        last = v;
-    }
-    let v = sidak_p_global(1e-300_f64, 7.0).unwrap();
-    assert!((v / 7e-300 - 1.0).abs() <= 4.0 * f64::EPSILON, "{v}");
-}
-
-/// D4.18: the same inputs give the same bits on repeated calls.
-#[test]
-fn d4_18_determinism() {
-    for _ in 0..3 {
-        assert_eq!(poisson_cdf(12, 11.5_f64).unwrap().to_bits(), poisson_cdf(12, 11.5_f64).unwrap().to_bits());
-        assert_eq!(z_from_p(1e-10_f32).unwrap().to_bits(), z_from_p(1e-10_f32).unwrap().to_bits());
-    }
-=======
-=======
 /// D6.5: the README and the four binding docs (C, WebAssembly, Go, Python) name the same 30 functions.
 #[test]
 fn d6_5_docs_name_the_same_functions() {
@@ -958,7 +954,6 @@ fn d6_5_docs_name_the_same_functions() {
     }
 }
 
->>>>>>> 41022db4ee5b9919a9b7326789d4ab28b0075dda
 fn job_text(jobs: &[Job]) -> String {
     let mut t = String::new();
     for j in jobs {
@@ -1162,5 +1157,4 @@ fn d5_cross_binding_bit_equality() {
     let go = run(Command::new("go").current_dir(&gd).env("PATH", &path).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
     let (worst, unequal) = compare_go(&all, &go);
     eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
->>>>>>> origin/dev-002
 }

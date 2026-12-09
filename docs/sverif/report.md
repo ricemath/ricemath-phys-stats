@@ -123,7 +123,6 @@ fresh-point replays. The repeated full gate reaches the XLL Wine harness and exi
 Wine cannot create its server directory on the read-only filesystem; it does not print
 `GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
 
-<<<<<<< HEAD
 ## Fix R2-2: oracle diff, tolerance audit, D-id map (PHYSSTAT-SVERIF-FIX-R2-2)
 
 - D7.1 regeneration diff: SKIPPED. mpmath, numpy and scipy are not installed in this row and there is no
@@ -145,7 +144,7 @@ Wine cannot create its server directory on the read-only filesystem; it does not
   case), D4.17 `d4_17_sidak_properties` (gross_vitells and trials_factor not covered), D4.18
   `d4_18_determinism` (repeat calls only; f32 versus f64 rounding not checked). D3.13, D3.14, D4.17 and
   D4.18 are partial. `cargo test --offline --test sverif`: 32 passed.
-=======
+
 ## Fix R2 3 (doc, citation and scope audit)
 
 Four tests are added to `tests/sverif.rs`; none is ignored.
@@ -156,7 +155,6 @@ Four tests are added to `tests/sverif.rs`; none is ignored.
 
 Run status: these tests were NOT run in this session (`cargo` is not on PATH and the absolute path needed approval that was not available). A first run may show a failing assertion that needs a small fix.
 D1.8 stays SKIPPED (it needs the upstream papers, which were not read). `tools/gate.sh` was not run.
->>>>>>> 41022db4ee5b9919a9b7326789d4ab28b0075dda
 
 SVERIF: B 2026-12-06 afda91a
 
