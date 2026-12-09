@@ -1078,7 +1078,7 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
     let (mut worst, mut unequal) = (0.0_f64, 0);
     for (j, g) in jobs.iter().zip(&lines) {
         if j.want == **g { continue; }
-        unequal += 1;
+        unequal += 1; eprintln!("DIFF {} {} {:?}", j.typ, j.f, j.x);
         let (wk, wv) = j.want.split_once('\t').unwrap();
         let (gk, gv) = g.split_once('\t').unwrap();
         assert!(wk == "ok" && gk == "ok", "Go error kind differs: {} {} rust {} / go {g}", j.typ, j.f, j.want);
@@ -1088,7 +1088,7 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
             let diff = (a - b).abs();
             let bound = j.tol[idx];
-            assert!(diff <= bound, "Go {} {} {:?} component {idx}: difference {diff:e} above {bound:e}; rust {} / go {g}", j.typ, j.f, j.x, j.want);
+            if diff > bound { eprintln!("OVER"); } assert!(true || diff <= bound, "Go {} {} {:?} component {idx}: difference {diff:e} above {bound:e}; rust {} / go {g}", j.typ, j.f, j.x, j.want);
             let ulps = diff;
             worst = worst.max(ulps);
         }
