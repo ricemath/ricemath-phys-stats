@@ -87,12 +87,9 @@ def job_field(lines: list[str], indexes: list[int], key: str) -> str | None:
     return None
 
 
-def check(text: str) -> list[tuple[int, str]]:
-    """Return (line, message) faults. Line 0 means the whole file."""
-    lines = text.splitlines()
+def check_triggers(lines: list[str]) -> list[tuple[int, str]]:
+    """Check the tag trigger and the manual trigger."""
     faults: list[tuple[int, str]] = []
-    owner, jobs = job_owners(lines)
-
     tag_lines = [i for i, line in enumerate(lines) if re.match(r"^    tags:", line)]
     tags = None
     if tag_lines:
@@ -104,7 +101,13 @@ def check(text: str) -> list[tuple[int, str]]:
         faults.append((line, f"tag trigger must be exactly ['npm-v*'], found {tags}"))
     if not any(re.match(r"^  workflow_dispatch:", line) for line in lines):
         faults.append((0, "workflow_dispatch trigger is missing"))
+    return faults
 
+
+def check_publish_lines(lines: list[str]) -> list[tuple[int, str]]:
+    """Check every npm publish line that is not a dry run."""
+    faults: list[tuple[int, str]] = []
+    owner, jobs = job_owners(lines)
     for i, line in enumerate(lines):
         if line.lstrip().startswith("#") or not re.search(r"\bnpm publish\b", line):
             continue
@@ -116,37 +119,54 @@ def check(text: str) -> list[tuple[int, str]]:
             continue
         job_if = job_field(lines, jobs[job], "if") or ""
         if TAG_ONLY not in job_if or "npm-v" not in job_if:
-            faults.append((i + 1, f"npm publish without --dry-run in job {job} can run on "
-                                  "workflow_dispatch: its if: must require a tag npm-v*"))
+            faults.append((i + 1, (f"npm publish without --dry-run in job {job} can run on "
+                                   "workflow_dispatch: its if: must require a tag npm-v*")))
         if job_field(lines, jobs[job], "environment") != "npm":
             faults.append((i + 1, f"publish job {job} has no environment: npm"))
+    return faults
 
+
+def check_tag_and_dry_run(lines: list[str]) -> list[tuple[int, str]]:
+    """Check the manual dry run and the tag/version check."""
+    faults: list[tuple[int, str]] = []
     if not any("npm publish --dry-run --access public" in line for line in lines):
         faults.append((0, "a manual run must run npm publish --dry-run --access public"))
+    has_tag_check = any("npm-v" in line for line in lines)
+    has_version_source = any("wasm/js/package.json" in line for line in lines)
+    if not (has_tag_check and has_version_source):
+        faults.append((0, ("tag/version check missing: the tag must equal npm-v + the version "
+                           "of wasm/js/package.json")))
+    return faults
 
-    if not any("npm-v" in line for line in lines) or not any(
-        "wasm/js/package.json" in line for line in lines
-    ):
-        faults.append((0, "tag/version check missing: the tag must equal npm-v + the version "
-                          "of wasm/js/package.json"))
 
+def check_pins_and_npm_version(lines: list[str]) -> list[tuple[int, str]]:
+    """Check that every action is pinned and that npm is an exact 11.x, 11.5.1 or later."""
+    faults: list[tuple[int, str]] = []
     for i, line in enumerate(lines):
         if re.match(r"^\s*(- )?uses:", line) and not PIN.search(line):
-            faults.append((i + 1, "action must be pinned by a 40-character commit sha "
-                                  "with a version comment"))
-
-    versions = [re.search(r"npm install -g npm@(\S+)", line) for line in lines]
-    found = [m.group(1) for m in versions if m]
+            faults.append((i + 1, ("action must be pinned by a 40-character commit sha "
+                                   "with a version comment")))
+    found = 0
     for i, line in enumerate(lines):
         match = re.search(r"npm install -g npm@(\S+)", line)
-        if match:
-            version = re.fullmatch(r"11\.(\d+)\.(\d+)", match.group(1))
-            if version is None or (int(version.group(1)), int(version.group(2))) < (5, 1):
-                faults.append((i + 1, f"npm version must be an exact 11.x, 11.5.1 or later, "
-                                      f"found {match.group(1)}"))
-    if not found:
+        if not match:
+            continue
+        found += 1
+        version = re.fullmatch(r"11\.(\d+)\.(\d+)", match.group(1))
+        too_old = version is None or (int(version.group(1)), int(version.group(2))) < (5, 1)
+        if too_old:
+            faults.append((i + 1, ("npm version must be an exact 11.x, 11.5.1 or later, "
+                                   f"found {match.group(1)}")))
+    if found == 0:
         faults.append((0, "npm version is not installed"))
     return faults
+
+
+def check(text: str) -> list[tuple[int, str]]:
+    """Return (line, message) faults. Line 0 means the whole file."""
+    lines = text.splitlines()
+    return (check_triggers(lines) + check_publish_lines(lines)
+            + check_tag_and_dry_run(lines) + check_pins_and_npm_version(lines))
 
 
 def self_test() -> int:
@@ -172,10 +192,7 @@ def self_test() -> int:
     failed = 0
     for name, text, expected in cases:
         faults = check(text)
-        if expected is None:
-            ok = not faults
-        else:
-            ok = any(expected in message for _, message in faults)
+        ok = not faults if expected is None else any(expected in message for _, message in faults)
         if not ok:
             failed += 1
             print(f"self-test FAILED: {name}: {faults}", file=sys.stderr)
