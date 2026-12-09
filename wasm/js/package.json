@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/phys-stats",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.1",
+  "description": "Physics counting statistics (discovery significance, CLs limits, Feldman-Cousins intervals) as a WebAssembly module",
   "type": "module",
   "main": "./phys-stats.js",
   "types": "./phys-stats.d.ts",
@@ -10,6 +10,26 @@
       "types": "./phys-stats.d.ts",
       "default": "./phys-stats.js"
     }
+  },
+  "files": [
+    "phys-stats.js",
+    "phys-stats.d.ts",
+    "phys-stats.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-phys-stats-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

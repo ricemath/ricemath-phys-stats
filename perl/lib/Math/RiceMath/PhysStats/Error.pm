@@ -7,7 +7,7 @@ use overload
     q{""}    => sub { return $_[0]->message },
     fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my @FIELDS = qw(status kind kind_name field reason position expected found index
     expected_value found_value);

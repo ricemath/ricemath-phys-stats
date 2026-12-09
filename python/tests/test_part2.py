@@ -6,10 +6,10 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmathphysstats as stats
 import pytest
-import ricemath_phys_stats as stats
-from ricemath_phys_stats import _native
-from ricemath_phys_stats._functions import WRAPPERS
+from pyrmathphysstats import _native
+from pyrmathphysstats._functions import WRAPPERS
 
 MODULES = {
     "poisson": ("poisson_pmf", "poisson_cdf", "poisson_sf"),

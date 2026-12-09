@@ -1,0 +1,43 @@
+[build-system]
+# maturin builds the pyo3 extension pyrmathphysstats._native_pyo3 (abi3) and packs the ctypes layer.
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathphysstats"
+version = "0.1.1"
+description = "Statistics for Poisson counting experiments: p-values, significances, CLs limits and Feldman-Cousins intervals."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-phys-stats"
+Documentation = "https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-phys-stats"
+Issues = "https://github.com/ricemath/ricemath-phys-stats/issues"
+Install = "https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmathphysstats._native_pyo3"
+python-source = "."
+python-packages = ["pyrmathphysstats"]
+include = ["pyrmathphysstats/py.typed", "pyrmathphysstats/*.pyi"]

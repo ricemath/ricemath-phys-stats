@@ -2,10 +2,47 @@
 
 ## Status
 
-`python/ricemath_phys_stats` is a checkout package for Python 3.10 and later.
-It is not published, and no wheel is provided. It exposes all 30 numerical
-functions in double and single precision through the unpublished C library.
+`python/pyrmathphysstats` is the package `pyrmathphysstats` for Python 3.11 and later.
+The wheel uses the compiled pyo3 module `pyrmathphysstats._native_pyo3` (abi3, one
+`cp311-abi3-<platform>` wheel for every CPython 3.11+), and the ctypes layer is the fallback:
+`import pyrmathphysstats` uses the pyo3 module when it imports, else the ctypes layer over the C
+library (`_native.py`, `_functions.py`, `_errors.py`). Both expose all 30 numerical functions in
+double and single precision with the same names, signatures and error classes.
 Its runtime uses only the Python standard library; the development tests use pytest.
+
+## Install
+
+```sh
+pip install pyrmathphysstats
+```
+
+```python
+import pyrmathphysstats
+```
+
+The package supports CPython 3.11 and later. Wheels are available for Linux (x86_64, aarch64;
+manylinux and musllinux), macOS (x86_64, arm64) and Windows (AMD64).
+
+To build the wheel from source (needs cargo and maturin; `python/pyproject.toml` sets
+`bindings = "pyo3"` and `module-name = "pyrmathphysstats._native_pyo3"`):
+
+```sh
+cd python && maturin build --release --offline --locked --out ../target/wheels
+```
+
+The wheel holds the pyo3 extension and the ctypes layer files. It does not carry the C library:
+the ctypes fallback loads it from `RICEMATH_PHYS_STATS_LIB` or the checkout (see Setup).
+
+`.github/workflows/wheels.yml` builds the Linux (x86_64, aarch64; manylinux and musllinux),
+macOS (x86_64, arm64) and Windows (AMD64) wheels with maturin-action, and runs the replay test
+through the pyo3 module on each platform that can run it. It has no publish step and no secret.
+
+## pyo3 and ctypes
+
+A ctypes call converts each argument and the error detail struct in Python; a pyo3 call does
+this in compiled code, so the per-call overhead is lower. The numbers are the same: both call
+the same Rust functions, and the gate replays every fixture line through the installed wheel
+with equal bits for f64 and f32.
 
 ## Why ctypes
 
@@ -23,7 +60,8 @@ cargo build --offline --locked -j 2 --release -p ricemath-phys-stats-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The default loader searches `target/release/` in this checkout for
+Without `RICEMATH_PHYS_STATS_LIB`, the loader uses the library in `_lib/` next to
+`_native.py` (an installed wheel); otherwise it searches `target/release/` in this checkout for
 `libricemath_phys_stats_capi.so` on Linux, `libricemath_phys_stats_capi.dylib`
 on macOS, or `ricemath_phys_stats_capi.dll` on Windows. To select a library
 explicitly, set `RICEMATH_PHYS_STATS_LIB` before importing the package:
@@ -36,11 +74,12 @@ PYTHONPATH=python RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_
 `RICEMATH_PHYS_STATS_LIB` selects the native library; `PYTHONPATH=python` makes
 the checkout package importable. Relative library paths resolve from the current
 working directory. A load failure raises `LibraryNotFoundError` (an `OSError`)
-with the configured path and checkout default. No package installation is needed.
+with the configured path, the installed wheel library and the checkout default. A checkout
+run needs no package installation.
 
 ## API
 
-Use `import ricemath_phys_stats as stats`, then call functions as attributes of
+Use `import pyrmathphysstats as stats`, then call functions as attributes of
 `stats`. Parameters accept positional or keyword arguments with the names below.
 The current `__all__` lists the first 32 numerical names; the remaining 28 are
 available as module attributes and listed in `PART_TWO`. The table covers both.

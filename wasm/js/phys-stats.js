@@ -140,11 +140,33 @@ function makePrecision(ex, names, callName) {
   return Object.freeze(precision);
 }
 
+/** File name of the module packaged next to this file (written by wasm/build-npm.sh). */
+const WASM_FILE = 'phys-stats.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // The specifiers are variables so the browser type check needs no Node types.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const [fs, nodeUrl] = await Promise.all([import(fsName), import(urlName)]);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, load the .wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   /** @type {WebAssembly.Instance} */
   let instance;
   if (source instanceof WebAssembly.Module) {
