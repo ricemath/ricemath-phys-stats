@@ -30,7 +30,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func docsExampleProblems(doc, source string) []string {
 	var problems []string
 	var outputs []string
-	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	examples := regexp.MustCompile(`(?m:^)func (Example\w+)\(\) \{\n(?s:(.*?))(?m:^)\}`).FindAllStringSubmatch(source, -1)
 	marked := 0
 	for _, example := range examples {
 		_, rest, ok := strings.Cut(example[2], "\t// docs:start\n")
@@ -236,7 +236,7 @@ func TestDocsLinksAreValid(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	log := readDocsFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

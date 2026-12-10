@@ -34,7 +34,8 @@ func TestFcAcceptanceHoldsTheLevelAndTheMode(t *testing.T) {
 			}
 			mode := uint32(math.Floor(mean))
 			requireCondition(t, covered >= 0.9 && shorter < 0.9, "coverage mu=%g b=%g %v %g %g", mu, b, v, covered, shorter)
-			requireCondition(t, (low <= mode && mode <= high) || (low <= mode+1 && mode+1 <= high), "mode: %v", v)
+			inRange := func(x uint32) bool { return low <= x && x <= high }
+			requireCondition(t, inRange(mode) || inRange(mode+1), "mode: %v", v)
 		}
 	}
 }
