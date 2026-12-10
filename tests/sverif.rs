@@ -1203,15 +1203,15 @@ fn compare(binding: &str, jobs: &[&Job], got: &str) {
 
 /// Go is an independent implementation on the Go math library, so its values are compared with the Rust
 /// values within 1 ulp of the Rust result, in the precision of that result (value kinds and error kinds must match exactly).
-/// Returns the largest distance in ulps and the number of calls that are not bit equal.
+/// Returns the distance in ulps between two values.
 fn ulp_distance(typ: &str, a: f64, b: f64) -> u64 {
     if a.is_nan() || b.is_nan() { return if a.is_nan() && b.is_nan() { 0 } else { u64::MAX }; }
     if typ == "f32" {
-        let key = |x: f64| { let i = (x as f32).to_bits() as i64; if i < 0 { -(i & 0x7fff_ffff) } else { i } };
-        return (key(a) - key(b)).unsigned_abs();
+        let key = |x: f64| { let i = <f32 as Float>::from_f64(x).to_bits(); if i >> 31 == 1 { !i } else { i | (1 << 31) } };
+        return u64::from(key(a).abs_diff(key(b)));
     }
-    let key = |x: f64| { let i = x.to_bits() as i64; if i < 0 { -(i & i64::MAX) } else { i } };
-    (key(a) as i128 - key(b) as i128).unsigned_abs().min(u64::MAX as u128) as u64
+    let key = |x: f64| { let i = x.to_bits(); if i >> 63 == 1 { !i } else { i | (1 << 63) } };
+    key(a).abs_diff(key(b))
 }
 
 /// Given a Go value 1 ulp from the Rust value then the distance is 1; given 2 ulp then it is 2 (above the bound).
@@ -1222,13 +1222,13 @@ fn d5_go_tolerance_is_exactly_one_ulp() {
     assert_eq!(ulp_distance("f64", a, up(a, 1)), 1);
     assert_eq!(ulp_distance("f64", a, up(a, 2)), 2);
     let f = 1.5_f32;
-    let upf = |x: f32, n: u32| f32::from_bits(x.to_bits() + n) as f64;
-    assert_eq!(ulp_distance("f32", f as f64, upf(f, 1)), 1);
-    assert_eq!(ulp_distance("f32", f as f64, upf(f, 2)), 2);
+    let upf = |x: f32, n: u32| f64::from(f32::from_bits(x.to_bits() + n));
+    assert_eq!(ulp_distance("f32", f64::from(f), upf(f, 1)), 1);
+    assert_eq!(ulp_distance("f32", f64::from(f), upf(f, 2)), 2);
     assert_eq!(ulp_distance("f64", 0.0, -0.0), 0);
 }
 /// The rule that selects the ill-conditioned rows (the same text is in docs/go.md): a row is ill-conditioned
-/// when its function is one of GO_ILL_CONDITIONED. Each of them returns a value that comes from a root solve,
+/// when its function is one of `GO_ILL_CONDITIONED`. Each of them returns a value that comes from a root solve,
 /// an inverse of the normal tail, or a sum or difference of terms that cancel, so a 1 ulp change in an
 /// intermediate value moves the result by many ulps. Every other row is well-conditioned.
 const GO_ILL_CONDITIONED: [&str; 7] = ["z_from_p", "poisson_pmf", "poisson_cdf", "central_interval", "cls_values", "cls_expected_limits", "expected_cls_limit"];
@@ -1248,7 +1248,7 @@ fn d5_go_tolerance_rule_cases() {
     let a = 1.5_f64;
     assert!(go_accepts("normal_sf", "f64", a, up(a, 1), 0.0));
     assert!(!go_accepts("normal_sf", "f64", a, up(a, 2), 0.0));
-    let upf = |x: f32, n: u32| f32::from_bits(x.to_bits() + n) as f64;
+    let upf = |x: f32, n: u32| f64::from(f32::from_bits(x.to_bits() + n));
     assert!(go_accepts("normal_sf", "f32", 1.5, upf(1.5, 1), 0.0));
     assert!(!go_accepts("normal_sf", "f32", 1.5, upf(1.5, 2), 0.0));
     let tol = 4096.0 * f64::EPSILON * 2.5e-4;
@@ -1257,10 +1257,10 @@ fn d5_go_tolerance_rule_cases() {
     assert!(!go_accepts("z_from_p", "f64", 2.5e-4, 2.5e-4 + 1.01 * tol, tol));
 }
 
-fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
+fn compare_go(jobs: &[&Job], got: &str) -> (u64, usize) {
     let lines: Vec<&str> = got.lines().collect();
     assert_eq!(lines.len(), jobs.len(), "Go: one answer per call");
-    let (mut worst, mut unequal) = (0.0_f64, 0);
+    let (mut worst, mut unequal) = (0_u64, 0);
     for (j, g) in jobs.iter().zip(&lines) {
         if j.want == **g { continue; }
         unequal += 1;
@@ -1273,7 +1273,7 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
             let ulps = ulp_distance(j.typ, a, b);
             assert!(go_accepts(j.f, j.typ, a, b, j.tol[idx]), "Go {} {} {:?} component {idx}: {ulps} ulp, difference {:e}, row tolerance {:e}, k {}; rust {} / go {g}", j.typ, j.f, j.x, (a - b).abs(), j.tol[idx], j.k[idx], j.want);
-            worst = worst.max(ulps as f64);
+            worst = worst.max(ulps);
         }
     }
     (worst, unequal)
