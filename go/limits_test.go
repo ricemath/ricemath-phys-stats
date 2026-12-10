@@ -2,7 +2,6 @@ package physstats
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"testing"
 )
@@ -115,10 +114,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"li_ma_z": LiMaZ[float64], "onoff_profile_b": OnoffProfileB[float64], "onoff_q": OnoffQ[float64],
 		"gross_vitells_p_global": GrossVitellsPGlobal[float64], "trials_factor": TrialsFactor[float64], "sidak_p_global": SidakPGlobal[float64],
 	}
-	data, e := os.ReadFile("../src/lib.rs")
-	if e != nil {
-		t.Fatal(e)
-	}
+	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
 	found := map[string]bool{}

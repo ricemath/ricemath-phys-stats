@@ -20,7 +20,7 @@ func readDocsFile(t *testing.T, path string) string {
 
 // Given marked examples, when documentation is checked, then code and output agree.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	for _, problem := range docsExampleProblems(doc, source) {
 		t.Error(problem)
@@ -79,7 +79,7 @@ func docsExampleProblems(doc, source string) []string {
 
 // Given the port coverage map, when reading the API document, then every Go function is named.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "limits_test.go")
 	_, ports, ok := strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
 	if !ok {
@@ -101,7 +101,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // Given documentation drift, when checking examples, then the changed line or block is identified.
 func TestDocsGoRejectsDrift(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocsFile(t, "example_test.go")
 	for _, tc := range []struct {
 		name, old, replacement, diagnostic string
