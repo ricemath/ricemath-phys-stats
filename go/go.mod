@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-phys-stats-rust/go
+module ricemath.com/phys-stats
 
 go 1.24
