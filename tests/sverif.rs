@@ -1016,7 +1016,7 @@ fn out_shape(f: &str) -> (char, usize) {
 }
 
 /// One call for every binding: type, function, counts, float inputs, and the Rust line.
-struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String, tol: Vec<f64> }
+struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String, tol: Vec<f64>, k: Vec<f64> }
 
 fn kind(e: &Error) -> &'static str {
     match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue", _ => "Other" }
@@ -1039,15 +1039,17 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
         let want = line_of(values::<T>(s.f, &c, &x));
         let eps = f64::powi(2.0, -i32::try_from(T::MANTISSA_DIGITS - 1).unwrap());
         let mut tol = vec![0.0; out_shape(s.f).1];
+        let mut ks = vec![0.0; tol.len()];
         for line in std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap().lines() {
             let p: Vec<&str> = line.split('\t').collect();
             if p.len() == 10 && p[0] == typ && p[1] == s.f && p[2] == row.label {
                 let (i, scale, k): (usize, f64, f64) = (p[4].parse().unwrap(), p[7].parse().unwrap(), p[8].parse().unwrap());
-                tol[i] = 2.0 * k * eps * scale;
+                tol[i] = k * eps * scale;
+                ks[i] = k;
             }
         }
         assert!(want.starts_with("ok"), "{} {}: fresh row must be a value", s.f, row.label);
-        out.push(Job { typ, f: s.f, c, x, want, tol });
+        out.push(Job { typ, f: s.f, c, x, want, tol, k: ks });
     }
     for s in &SPECS {
         for (i, a) in s.fnames.iter().enumerate() {
@@ -1058,7 +1060,7 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
                 x[i] = v;
                 let want = line_of(values::<T>(s.f, s.counts, &x));
                 assert_eq!(want, "err\tInvalidInput", "{} {a}", s.f);
-                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new() });
+                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new(), k: Vec::new() });
             }
         }
     }
@@ -1200,12 +1202,66 @@ fn compare(binding: &str, jobs: &[&Job], got: &str) {
 }
 
 /// Go is an independent implementation on the Go math library, so its values are compared with the Rust
-/// values within twice the tolerance of the TSV row, `2 * k * eps * scale` (value kinds and error kinds must match exactly).
-/// Returns the largest distance and the number of calls that are not bit equal.
-fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
+/// values within 1 ulp of the Rust result, in the precision of that result (value kinds and error kinds must match exactly).
+/// Returns the distance in ulps between two values.
+fn ulp_distance(typ: &str, a: f64, b: f64) -> u64 {
+    if a.is_nan() || b.is_nan() { return if a.is_nan() && b.is_nan() { 0 } else { u64::MAX }; }
+    if a.to_bits() == b.to_bits() || (a.abs() == 0.0 && b.abs() == 0.0) { return 0; }
+    if typ == "f32" {
+        let key = |x: f64| { let i = <f32 as Float>::from_f64(x).to_bits(); if i >> 31 == 1 { !i } else { i | (1 << 31) } };
+        return u64::from(key(a).abs_diff(key(b)));
+    }
+    let key = |x: f64| { let i = x.to_bits(); if i >> 63 == 1 { !i } else { i | (1 << 63) } };
+    key(a).abs_diff(key(b))
+}
+
+/// Given a Go value 1 ulp from the Rust value then the distance is 1; given 2 ulp then it is 2 (above the bound).
+#[test]
+fn d5_go_tolerance_is_exactly_one_ulp() {
+    let a = 1.5_f64;
+    let up = |x: f64, n: u64| f64::from_bits(x.to_bits() + n);
+    assert_eq!(ulp_distance("f64", a, up(a, 1)), 1);
+    assert_eq!(ulp_distance("f64", a, up(a, 2)), 2);
+    let f = 1.5_f32;
+    let upf = |x: f32, n: u32| f64::from(f32::from_bits(x.to_bits() + n));
+    assert_eq!(ulp_distance("f32", f64::from(f), upf(f, 1)), 1);
+    assert_eq!(ulp_distance("f32", f64::from(f), upf(f, 2)), 2);
+    assert_eq!(ulp_distance("f64", 0.0, -0.0), 0);
+}
+/// The rule that selects the ill-conditioned rows (the same text is in docs/go.md): a row is ill-conditioned
+/// when its function is one of `GO_ILL_CONDITIONED`. Each of them returns a value that comes from a root solve,
+/// an inverse of the normal tail, or a sum or difference of terms that cancel, so a 1 ulp change in an
+/// intermediate value moves the result by many ulps. Every other row is well-conditioned.
+const GO_ILL_CONDITIONED: [&str; 7] = ["z_from_p", "poisson_pmf", "poisson_cdf", "central_interval", "cls_values", "cls_expected_limits", "expected_cls_limit"];
+fn go_ill_conditioned(f: &str) -> bool { GO_ILL_CONDITIONED.contains(&f) }
+
+/// The Go check of one value: 1 ulp of the Rust value for a well-conditioned row, the row tolerance
+/// k * eps * scale for an ill-conditioned row. Returns true when the Go value is accepted.
+fn go_accepts(f: &str, typ: &str, rust: f64, go: f64, row_tol: f64) -> bool {
+    if go_ill_conditioned(f) { (rust - go).abs() <= row_tol } else { ulp_distance(typ, rust, go) <= 1 }
+}
+
+/// Given a well-conditioned Go value 1 ulp from the Rust value then it passes, and 2 ulp then it fails; given an
+/// ill-conditioned Go value within k * eps * scale then it passes, and beyond it then it fails.
+#[test]
+fn d5_go_tolerance_rule_cases() {
+    let up = |x: f64, n: u64| f64::from_bits(x.to_bits() + n);
+    let a = 1.5_f64;
+    assert!(go_accepts("normal_sf", "f64", a, up(a, 1), 0.0));
+    assert!(!go_accepts("normal_sf", "f64", a, up(a, 2), 0.0));
+    let upf = |x: f32, n: u32| f64::from(f32::from_bits(x.to_bits() + n));
+    assert!(go_accepts("normal_sf", "f32", 1.5, upf(1.5, 1), 0.0));
+    assert!(!go_accepts("normal_sf", "f32", 1.5, upf(1.5, 2), 0.0));
+    let tol = 4096.0 * f64::EPSILON * 2.5e-4;
+    assert!(go_ill_conditioned("z_from_p") && !go_ill_conditioned("normal_sf"));
+    assert!(go_accepts("z_from_p", "f64", 2.5e-4, 2.5e-4 + 0.99 * tol, tol));
+    assert!(!go_accepts("z_from_p", "f64", 2.5e-4, 2.5e-4 + 1.01 * tol, tol));
+}
+
+fn compare_go(jobs: &[&Job], got: &str) -> (u64, usize) {
     let lines: Vec<&str> = got.lines().collect();
     assert_eq!(lines.len(), jobs.len(), "Go: one answer per call");
-    let (mut worst, mut unequal) = (0.0_f64, 0);
+    let (mut worst, mut unequal) = (0_u64, 0);
     for (j, g) in jobs.iter().zip(&lines) {
         if j.want == **g { continue; }
         unequal += 1;
@@ -1216,10 +1272,8 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
         assert_eq!(w.len(), v.len(), "Go width {}", j.f);
         for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
-            let diff = (a - b).abs();
-            let bound = j.tol[idx];
-            assert!(diff <= bound, "Go {} {} {:?} component {idx}: difference {diff:e} above {bound:e}; rust {} / go {g}", j.typ, j.f, j.x, j.want);
-            let ulps = diff;
+            let ulps = ulp_distance(j.typ, a, b);
+            assert!(go_accepts(j.f, j.typ, a, b, j.tol[idx]), "Go {} {} {:?} component {idx}: {ulps} ulp, difference {:e}, row tolerance {:e}, k {}; rust {} / go {g}", j.typ, j.f, j.x, (a - b).abs(), j.tol[idx], j.k[idx], j.want);
             worst = worst.max(ulps);
         }
     }
@@ -1286,7 +1340,7 @@ fn d5_cross_binding_bit_equality() {
     }
     let go = run(Command::new("go").current_dir(&gd).env("PATH", &path).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
     let (worst, unequal) = compare_go(&all, &go);
-    eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
+    eprintln!("Go: {unequal} of {} calls are not bit equal; largest difference {worst} ulp", all.len());
 }
 
 /// D4.9: `asimov_discovery_z_unc` decreases in `sigma_b` and tends to `asimov_discovery_z` as `sigma_b` -> 0.
