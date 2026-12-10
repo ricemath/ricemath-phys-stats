@@ -2,8 +2,8 @@ package physstats
 
 import (
 	"bytes"
+	"io"
 	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -12,7 +12,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // TestLicenceFilesPresent checks that each licence file is in the module folder and not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(filepath.Join(".", name))
+		data, err := readLocal(name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -28,7 +28,7 @@ func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		t.Run(name, func(t *testing.T) {
 			root := repoFile(t, name)
-			copyData, err := os.ReadFile(filepath.Join(".", name))
+			copyData, err := readLocal(name)
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
@@ -37,4 +37,19 @@ func TestLicenceFilesEqualRoot(t *testing.T) {
 			}
 		})
 	}
+}
+
+// readLocal reads a file of the module folder through a root handle, so the name cannot leave the folder.
+func readLocal(name string) ([]byte, error) {
+	root, err := os.OpenRoot(".")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	return io.ReadAll(f)
 }
