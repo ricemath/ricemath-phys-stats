@@ -1206,7 +1206,7 @@ fn compare(binding: &str, jobs: &[&Job], got: &str) {
 /// Returns the distance in ulps between two values.
 fn ulp_distance(typ: &str, a: f64, b: f64) -> u64 {
     if a.is_nan() || b.is_nan() { return if a.is_nan() && b.is_nan() { 0 } else { u64::MAX }; }
-    if a == b { return 0; }
+    if a.to_bits() == b.to_bits() || (a.abs() == 0.0 && b.abs() == 0.0) { return 0; }
     if typ == "f32" {
         let key = |x: f64| { let i = <f32 as Float>::from_f64(x).to_bits(); if i >> 31 == 1 { !i } else { i | (1 << 31) } };
         return u64::from(key(a).abs_diff(key(b)));
