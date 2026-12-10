@@ -4,14 +4,10 @@
 // for float32 and float64. The package is pure Go and uses the standard
 // library only. It needs no cgo, no Rust library and no other module.
 //
-// The package holds these groups of functions:
-//   - Normal tails and Z values: [NormalSf], [NormalCdf], [ZFromP].
-//   - Poisson probabilities and limits: [PoissonPmf], [PoissonCdf], [PoissonSf], [UpperLimit], [LowerLimit], [CentralInterval].
-//   - Asimov and likelihood-ratio significances: [AsimovDiscoveryZ], [AsimovExclusionZ], [LrDiscoveryZ], [DiscoveryCount].
-//   - CLs values and limits: [ClsValues], [ClsUpperLimit], [ClsExpectedLimits].
-//   - Feldman-Cousins intervals: [FcAcceptance], [FcInterval].
-//   - On/off statistics: [LiMaZ], [OnoffProfileB], [OnoffQ].
-//   - Look-elsewhere corrections: [GrossVitellsPGlobal], [TrialsFactor], [SidakPGlobal].
+// Groups: normal tails ([NormalSf], [ZFromP]), Poisson limits ([UpperLimit]),
+// Asimov and likelihood-ratio Z ([AsimovDiscoveryZ]), CLs ([ClsValues]),
+// Feldman-Cousins ([FcInterval]), on/off ([LiMaZ]) and look-elsewhere
+// ([TrialsFactor]).
 //
 // Quantities are dimensionless event numbers or ratios. Means are expected
 // counts. P-values and significances are one-sided, with p = 1 - Phi(Z).
