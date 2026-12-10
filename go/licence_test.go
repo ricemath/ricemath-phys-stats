@@ -2,6 +2,7 @@ package physstats
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"testing"
