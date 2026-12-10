@@ -238,13 +238,18 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
 
 step "Go: build, vet, standard library only (go/)"
 if have_go "build and vet"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod
+  for copy in go/testdata/fixtures/*; do
+    name=${copy##*/}
+    cmp -s "$copy" "tests/fixtures/$name" || fail "fixture differs: tests/fixtures/$name and $copy"
+  done
   (cd go && go build ./... && go vet ./...)
 fi
 
@@ -280,6 +285,23 @@ if have_go "cross builds"; then
     (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+if have_go "the module alone"; then
+  tmp=$(mktemp -d)
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  (
+    cd "$tmp/go"
+    unset RICEMATH_REPO_TESTS
+    export CGO_ENABLED=0
+    test "$(go list -m)" = ricemath.com/phys-stats
+    go build ./...
+    go vet ./...
+    go test -count=1 ./...
+    go mod tidy -diff
+  )
+  rm -rf "$tmp"
 fi
 
 step "C library: header is generated"
