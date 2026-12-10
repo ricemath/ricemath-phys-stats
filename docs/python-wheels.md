@@ -16,6 +16,10 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds these wheels
 
 For each tested wheel, the workflow installs it and compares its results with the Rust crate.
 
+The workflow gives maturin the target `matrix.arch` for the Linux entries, so the musl wheels are built for musl.
+After the build, the workflow checks each musllinux wheel with `readelf -d`: the step fails if a shared object
+needs `libc.so.6` or `ld-linux`, which a musl system does not have.
+
 ## Minimum system versions
 
 The musl wheels use the tag `musllinux_1_2`, for musl 1.2.
