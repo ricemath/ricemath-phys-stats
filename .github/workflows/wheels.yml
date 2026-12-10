@@ -61,6 +61,37 @@ jobs:
           command: build
           args: --release --locked --out ../wheelhouse
           manylinux: ${{ matrix.manylinux }}
+          # Without a target the action builds for the runner's glibc target, and a musllinux tag then names glibc objects.
+          target: ${{ runner.os == 'Linux' && matrix.arch || '' }}
+      # The musllinux wheels must not need glibc: fail the job if a shared object names libc.so.6 or ld-linux.
+      - name: check that the musllinux wheels need no glibc objects
+        if: ${{ matrix.manylinux == 'musllinux_1_2' }}
+        shell: bash
+        run: |
+          set -u
+          fail=0
+          scratch="$GITHUB_WORKSPACE/target/musl-check"
+          rm -rf "$scratch"
+          mkdir -p "$scratch"
+          shopt -s nullglob
+          for wheel in "$GITHUB_WORKSPACE"/wheelhouse/*.whl; do
+            dir="$scratch/$(basename "$wheel" .whl)"
+            mkdir -p "$dir"
+            unzip -q "$wheel" -d "$dir"
+            while IFS= read -r so; do
+              needed=$(readelf -d "$so" 2>/dev/null || true)
+              if grep -Eq 'Shared library: \[(libc\.so\.6|ld-linux[^]]*)\]' <<< "$needed"; then
+                echo "glibc object in a musllinux wheel: $wheel: $so" >&2
+                grep -E 'Shared library' <<< "$needed" >&2 || true
+                fail=1
+              fi
+            done < <(find "$dir" -type f -name '*.so*')
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "a musllinux wheel names a glibc library: the target is wrong" >&2
+            exit 1
+          fi
+          echo "no glibc object in the musllinux wheels"
       # The replay test compares the installed wheel with the native Rust fixture results.
       - name: install the wheel and replay through pyo3
         if: ${{ matrix.test }}
