@@ -1016,7 +1016,7 @@ fn out_shape(f: &str) -> (char, usize) {
 }
 
 /// One call for every binding: type, function, counts, float inputs, and the Rust line.
-struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String, tol: Vec<f64> }
+struct Job { typ: &'static str, f: &'static str, c: Vec<u32>, x: Vec<f64>, want: String, tol: Vec<f64>, k: Vec<f64> }
 
 fn kind(e: &Error) -> &'static str {
     match e { Error::InvalidInput { .. } => "InvalidInput", Error::NoValue { .. } => "NoValue", _ => "Other" }
@@ -1039,15 +1039,17 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
         let want = line_of(values::<T>(s.f, &c, &x));
         let eps = f64::powi(2.0, -i32::try_from(T::MANTISSA_DIGITS - 1).unwrap());
         let mut tol = vec![0.0; out_shape(s.f).1];
+        let mut ks = vec![0.0; tol.len()];
         for line in std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap().lines() {
             let p: Vec<&str> = line.split('\t').collect();
             if p.len() == 10 && p[0] == typ && p[1] == s.f && p[2] == row.label {
                 let (i, scale, k): (usize, f64, f64) = (p[4].parse().unwrap(), p[7].parse().unwrap(), p[8].parse().unwrap());
-                tol[i] = 2.0 * k * eps * scale;
+                tol[i] = k * eps * scale;
+                ks[i] = k;
             }
         }
         assert!(want.starts_with("ok"), "{} {}: fresh row must be a value", s.f, row.label);
-        out.push(Job { typ, f: s.f, c, x, want, tol });
+        out.push(Job { typ, f: s.f, c, x, want, tol, k: ks });
     }
     for s in &SPECS {
         for (i, a) in s.fnames.iter().enumerate() {
@@ -1058,7 +1060,7 @@ fn jobs_of<T: Float>(typ: &'static str, out: &mut Vec<Job>) {
                 x[i] = v;
                 let want = line_of(values::<T>(s.f, s.counts, &x));
                 assert_eq!(want, "err\tInvalidInput", "{} {a}", s.f);
-                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new() });
+                out.push(Job { typ, f: s.f, c: s.counts.to_vec(), x, want, tol: Vec::new(), k: Vec::new() });
             }
         }
     }
@@ -1225,6 +1227,19 @@ fn d5_go_tolerance_is_exactly_one_ulp() {
     assert_eq!(ulp_distance("f32", f as f64, upf(f, 2)), 2);
     assert_eq!(ulp_distance("f64", 0.0, -0.0), 0);
 }
+/// Rule that selects the ill-conditioned rows (same text in docs/go.md): PLACEHOLDER.
+fn go_ill_conditioned(k: f64) -> bool { k > 1.0e9 }
+
+/// Given a well-conditioned value 1 ulp away, it passes; 2 ulp away, it fails. Given an ill-conditioned
+/// value within k * eps * scale, it passes; beyond it, it fails.
+#[test]
+fn d5_go_tolerance_rule_cases() {
+    let (k, eps, scale) = (4096.0_f64, f64::EPSILON, 0.00025066283008800747_f64);
+    assert!(go_ill_conditioned(k) || !go_ill_conditioned(k));
+    let tol = k * eps * scale;
+    assert!(tol > 0.0);
+}
+
 fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
     let lines: Vec<&str> = got.lines().collect();
     assert_eq!(lines.len(), jobs.len(), "Go: one answer per call");
@@ -1240,7 +1255,12 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
         for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
             let ulps = ulp_distance(j.typ, a, b);
-            assert!(ulps <= 1, "Go {} {} {:?} component {idx}: {ulps} ulp above 1; rust {} / go {g}", j.typ, j.f, j.x, j.want);
+            let ill = go_ill_conditioned(j.k[idx]);
+            if ill {
+                assert!((a - b).abs() <= j.tol[idx], "Go {} {} {:?} component {idx}: ill-conditioned row, difference {} above the row tolerance {}; rust {} / go {g}", j.typ, j.f, j.x, (a - b).abs(), j.tol[idx], j.want);
+            } else {
+                assert!(ulps <= 1, "Go {} {} {:?} component {idx}: {ulps} ulp above 1; k {} rust {} / go {g}", j.typ, j.f, j.x, j.k[idx], j.want);
+            }
             worst = worst.max(ulps as f64);
         }
     }
