@@ -1227,17 +1227,34 @@ fn d5_go_tolerance_is_exactly_one_ulp() {
     assert_eq!(ulp_distance("f32", f as f64, upf(f, 2)), 2);
     assert_eq!(ulp_distance("f64", 0.0, -0.0), 0);
 }
-/// Rule that selects the ill-conditioned rows (same text in docs/go.md): PLACEHOLDER.
-fn go_ill_conditioned(k: f64) -> bool { k > 1.0e9 }
+/// The rule that selects the ill-conditioned rows (the same text is in docs/go.md): a row is ill-conditioned
+/// when its function is one of GO_ILL_CONDITIONED. Each of them returns a value that comes from a root solve,
+/// an inverse of the normal tail, or a sum or difference of terms that cancel, so a 1 ulp change in an
+/// intermediate value moves the result by many ulps. Every other row is well-conditioned.
+const GO_ILL_CONDITIONED: [&str; 7] = ["z_from_p", "poisson_pmf", "poisson_cdf", "central_interval", "cls_values", "cls_expected_limits", "expected_cls_limit"];
+fn go_ill_conditioned(f: &str) -> bool { GO_ILL_CONDITIONED.contains(&f) }
 
-/// Given a well-conditioned value 1 ulp away, it passes; 2 ulp away, it fails. Given an ill-conditioned
-/// value within k * eps * scale, it passes; beyond it, it fails.
+/// The Go check of one value: 1 ulp of the Rust value for a well-conditioned row, the row tolerance
+/// k * eps * scale for an ill-conditioned row. Returns true when the Go value is accepted.
+fn go_accepts(f: &str, typ: &str, rust: f64, go: f64, row_tol: f64) -> bool {
+    if go_ill_conditioned(f) { (rust - go).abs() <= row_tol } else { ulp_distance(typ, rust, go) <= 1 }
+}
+
+/// Given a well-conditioned Go value 1 ulp from the Rust value then it passes, and 2 ulp then it fails; given an
+/// ill-conditioned Go value within k * eps * scale then it passes, and beyond it then it fails.
 #[test]
 fn d5_go_tolerance_rule_cases() {
-    let (k, eps, scale) = (4096.0_f64, f64::EPSILON, 0.00025066283008800747_f64);
-    assert!(go_ill_conditioned(k) || !go_ill_conditioned(k));
-    let tol = k * eps * scale;
-    assert!(tol > 0.0);
+    let up = |x: f64, n: u64| f64::from_bits(x.to_bits() + n);
+    let a = 1.5_f64;
+    assert!(go_accepts("normal_sf", "f64", a, up(a, 1), 0.0));
+    assert!(!go_accepts("normal_sf", "f64", a, up(a, 2), 0.0));
+    let upf = |x: f32, n: u32| f32::from_bits(x.to_bits() + n) as f64;
+    assert!(go_accepts("normal_sf", "f32", 1.5, upf(1.5, 1), 0.0));
+    assert!(!go_accepts("normal_sf", "f32", 1.5, upf(1.5, 2), 0.0));
+    let tol = 4096.0 * f64::EPSILON * 2.5e-4;
+    assert!(go_ill_conditioned("z_from_p") && !go_ill_conditioned("normal_sf"));
+    assert!(go_accepts("z_from_p", "f64", 2.5e-4, 2.5e-4 + 0.99 * tol, tol));
+    assert!(!go_accepts("z_from_p", "f64", 2.5e-4, 2.5e-4 + 1.01 * tol, tol));
 }
 
 fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
@@ -1255,12 +1272,7 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
         for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
             let ulps = ulp_distance(j.typ, a, b);
-            let ill = go_ill_conditioned(j.k[idx]);
-            if ill {
-                assert!((a - b).abs() <= j.tol[idx], "Go {} {} {:?} component {idx}: ill-conditioned row, difference {} above the row tolerance {}; rust {} / go {g}", j.typ, j.f, j.x, (a - b).abs(), j.tol[idx], j.want);
-            } else {
-                if ulps > 1 { eprintln!("FAIL {} {} {:?} c{idx} {ulps}ulp k {} tol {:e} diff {:e} a {:e}", j.typ, j.f, j.x, j.k[idx], j.tol[idx], (a-b).abs(), a); }
-            }
+            assert!(go_accepts(j.f, j.typ, a, b, j.tol[idx]), "Go {} {} {:?} component {idx}: {ulps} ulp, difference {:e}, row tolerance {:e}, k {}; rust {} / go {g}", j.typ, j.f, j.x, (a - b).abs(), j.tol[idx], j.k[idx], j.want);
             worst = worst.max(ulps as f64);
         }
     }
