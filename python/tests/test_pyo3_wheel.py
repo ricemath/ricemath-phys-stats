@@ -132,9 +132,10 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
 
 
 def test_wheels_workflow_builds_musl_for_the_arch_and_checks_libc() -> None:
-    """Given wheels.yml, when read, then maturin gets the target and musllinux wheels get a glibc check."""
+    """Given wheels.yml, when read, then maturin gets a target and musllinux wheels are checked."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    step = text.split("uses: PyO3/maturin-action@", 1)[1].split("      # The musllinux wheels", 1)[0]
+    after_action = text.split("uses: PyO3/maturin-action@", 1)[1]
+    step = after_action.split("      # The musllinux wheels", 1)[0]
     require(
         "          target: ${{ runner.os == 'Linux' && matrix.arch || '' }}" in step,
         "maturin-action must get target: matrix.arch on Linux and empty elsewhere",
