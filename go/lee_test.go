@@ -64,7 +64,7 @@ func replayRow[T Float](t *testing.T, name string, call func(replayCase) ([]T, e
 	t.Helper()
 	report, err := replay(name, call)
 	t.Logf("%s f32=%t: %+v", name, is32[T](), report)
-	requireCondition(t, err == nil && report.rows == rows && report.errorRows == errorRows,"%s counts: %+v err=%v", name, report, err)
+	requireCondition(t, err == nil && report.rows == rows && report.errorRows == errorRows, "%s counts: %+v err=%v", name, report, err)
 }
 
 // Given nonnegative up-crossings, when evaluated, then the bound contains the local tail.
