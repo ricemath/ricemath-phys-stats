@@ -25,13 +25,13 @@ func TrialsFactor[T Float](q, nRef, qRef T) (T, error) {
 }
 
 func leeGlobalAndLocal[T Float](q, nRef, qRef T) (global, local T, err error) {
-	if err = checkNonneg("q", q); err != nil {
+	if err := checkNonneg("q", q); err != nil {
 		return 0, 0, err
 	}
-	if err = checkNonneg("n_ref", nRef); err != nil {
+	if err := checkNonneg("n_ref", nRef); err != nil {
 		return 0, 0, err
 	}
-	if err = checkNonneg("q_ref", qRef); err != nil {
+	if err := checkNonneg("q_ref", qRef); err != nil {
 		return 0, 0, err
 	}
 	local = normalSf(sqrt(q))
