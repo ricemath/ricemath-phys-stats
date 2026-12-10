@@ -131,6 +131,29 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
     require("pypa/gh-action-pypi-publish@" in text, "publish action is missing")
 
 
+def test_wheels_workflow_builds_musl_for_the_arch_and_checks_libc() -> None:
+    """Given wheels.yml, when read, then maturin gets a target and musllinux wheels are checked."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    after_action = text.split("uses: PyO3/maturin-action@", 1)[1]
+    step = after_action.split("      # The musllinux wheels", 1)[0]
+    require(
+        "          target: ${{ runner.os == 'Linux' && matrix.arch || '' }}" in step,
+        "maturin-action must get target: matrix.arch on Linux and empty elsewhere",
+    )
+    require("manylinux: ${{ matrix.manylinux }}" in step, "maturin-action keeps manylinux input")
+    check = text.split("name: check that the musllinux wheels need no glibc objects", 1)
+    require(len(check) > 1, "the musllinux glibc check step is missing")
+    body = check[1].split("      # The replay test", 1)[0]
+    require("matrix.manylinux == 'musllinux_1_2'" in body, "the check runs only for musllinux")
+    require("readelf -d" in body, "the check must run readelf -d")
+    require(
+        "libc\\.so\\.6" in body and "ld-linux" in body,
+        "the check must name libc.so.6 and ld-linux",
+    )
+    require("exit 1" in body, "the check must fail the step")
+    require("'*.so*'" in body, "the check must look at shared objects")
+
+
 def test_docs_state_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the ctypes fallback."""
     text = " ".join((ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower().split())
