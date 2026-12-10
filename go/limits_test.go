@@ -2,7 +2,6 @@ package physstats
 
 import (
 	"math"
-	"os"
 	"regexp"
 	"testing"
 )
