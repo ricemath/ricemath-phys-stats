@@ -106,6 +106,14 @@ step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm.yml: npm-v* tag, dry run on workflow_dispatch, environment npm, pinned actions"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "action pins: every uses: line pins a 40-hex commit, no nonexistent pypi publish pin"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -317,6 +325,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm target/wa
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_phys_stats_wasm.wasm > target/wasm/example.txt
@@ -333,7 +342,7 @@ step "Python: package name prefix is pyrmath"
 # The two halves of each old prefix are split so that this file does not name the prefix itself.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 

@@ -123,6 +123,28 @@ fresh-point replays. The repeated full gate reaches the XLL Wine harness and exi
 Wine cannot create its server directory on the read-only filesystem; it does not print
 `GATE GREEN`. The XLL cross-build and C lint pass before that environment failure.
 
+## Fix R2-2: oracle diff, tolerance audit, D-id map (PHYSSTAT-SVERIF-FIX-R2-2)
+
+- D7.1 regeneration diff: SKIPPED. mpmath, numpy and scipy are not installed in this row and there is no
+  network, so `tools/oracle/gen_fixtures.py` was not run and no diff with tests/fixtures/ was made. Done
+  instead: `d7_1_manifest_rows_and_headers` checks that MANIFEST lists both fixture files with the real
+  data-row count and a 64-digit sha256, and that each file has the generator header. The sha256 itself is
+  checked by `tools/check_fixtures.py` in the gate. D7.1 stays open (grade B).
+- D7.2 tolerance audit: PARTIAL. Replay tolerances come only from the fixture rows (`k * eps * scale`,
+  tests/common/mod.rs). Fixed literals in other tests (listed by grep of tests/*.rs) are 1e-14 to 1e-4 and
+  `2` to `64` eps (asimov, cls, counting, lee, limits, normal, onoff, poisson, doc_examples); they were not
+  compared one by one with the `formula` bound of each spec in this row. The 1e-4 and 1e-5 literals
+  (tests/cls.rs:101, tests/counting.rs:124-125, tests/normal.rs:63, tests/poisson.rs:74) need that
+  comparison first. D7.2 stays open (grade B).
+- D7.5 map: `d7_5_every_d3_d4_id_has_a_test` fails if a D3 or D4 id of dod.md is not named in a test
+  doc comment of tests/sverif.rs. New tests: D3.7 `d3_7_max_float_each_argument` (no panic; a NaN value
+  is not checked because the helper drops the value), D3.11 `d3_11_f32_overflow_asimov`, D3.12
+  `d3_12_f32_exact_counts`, D3.13 `d3_13_z_from_p_switch_at_half` (the z_from_p switch only; the g(x)
+  and poisson_cdf switches are not covered), D3.14 `d3_14_fc_acceptance_zero` (mu = 0, b = 0 only; no tie
+  case), D4.17 `d4_17_sidak_properties` (gross_vitells and trials_factor not covered), D4.18
+  `d4_18_determinism` (repeat calls only; f32 versus f64 rounding not checked). D3.13, D3.14, D4.17 and
+  D4.18 are partial. `cargo test --offline --test sverif`: 32 passed.
+
 ## Fix R2 3 (doc, citation and scope audit)
 
 Four tests are added to `tests/sverif.rs`; none is ignored.
@@ -164,3 +186,35 @@ Go needs a change in `go/` and is not done here.
 Not covered: only `InvalidInput` error calls are driven (no valid input of the fresh set gives `NoValue`).
 The full gate cannot reach `GATE GREEN` on this machine (Wine, see above); it was not run here. `cargo clippy
 -D warnings --test sverif` and `cargo test --test sverif` pass.
+
+## Recheck 2 (PHYSSTAT-SVERIF-4-RECHECK-2)
+
+Base commit: 811cc4f. Date: 2026-12-09.
+- `cargo test --offline --test sverif`: 39 passed, 0 failed, 0 ignored. No `#[ignore]` exists, so no ignored test names an open finding.
+- D5.6, D5.7, D5.11, D5.15 (cross-binding): closed for C, Python and wasm (`d5_cross_binding_bit_equality` passes, bit equal). Still open for Go (grade B): 29 of 410 calls differ in the last bits; the test accepts twice the row tolerance. A fix needs a change in `go/`, which this row does not make.
+- D7.1 (oracle regeneration diff): closed, yes. `python3 -I tools/oracle/gen_fixtures.py --date 2026-12-02` (mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3) was run; both fixture files have the same data rows (532 f64, 517 f32). Only the `# generator:` header line differs, because it records package versions. The generated files were then reset to the committed ones.
+- D7.2 (tolerance audit): still open (grade B). The literals 1e-4 and 1e-5 of tests/cls.rs, tests/counting.rs, tests/normal.rs and tests/poisson.rs were not compared with the spec `formula` bounds in this row.
+- D1.8 (upstream papers): still SKIPPED. The papers are not available offline.
+- D3.13, D3.14, D4.17, D4.18: still partial (see Fix R2-2). Open, grade B.
+- D1.9, D6.2, D6.4, D6.5, D7.5: closed; their tests in tests/sverif.rs pass in the run above (D6.2 is checked from the signature and the crate doc).
+
+
+Rerun on base e234bd3 (2026-12-09, after the three R2 fix rows): `cargo test --offline --test sverif` gives 39 passed, 0 failed, 0 ignored. The open findings above are unchanged: Go bit equality (D5.15), D7.2, D1.8, and the partial D3.13, D3.14, D4.17, D4.18. No code was changed.
+
+SVERIF: B 2026-12-09 e234bd3
+
+## Fix R3 2: tolerance literals against spec bounds (PHYSSTAT-SVERIF-FIX-R3-2-TOLERANCE-AUDIT)
+
+Tests only; `tests/sverif.rs` gets 6 tests, none ignored. `cargo test --offline --test sverif`: 45 passed.
+The spec bound is `k * eps * scale` of the fixture rows (`k` is the largest of the function in `tests/fixtures/cases_f32.tsv`, eps = 2^-23).
+
+- D7.2: `d7_2_literals_not_wider_than_spec_bound` checks the observed f32 versus f64 error at the four literal sites against that bound (all pass). `d7_2_literal_versus_bound_listing` prints literal and bound:
+  - tests/cls.rs:101, literal 1e-4, spec bound 3.81e-6 (k 32): the literal is WIDER than the bound. The observed error meets the bound. Finding: tests/cls.rs should use the bound; not changed here (this row edits tests/sverif.rs only).
+  - tests/counting.rs:124-125, literal 1e-5, bound 1.22e-4 (k 1024): not wider.
+  - tests/normal.rs:63, literal 1e-4 absolute (z = 11.46, about 8.7e-6 relative), bound 4.88e-4 relative: not wider.
+  - tests/poisson.rs:74, literal 1e-5, bound 3.05e-5: not wider.
+- D3.13: `d3_13_g_and_poisson_cdf_switches` adds the g(x) switch at |x| = 0.5 (asimov_exclusion_z, asimov_discovery_z, f64 and f32) and the poisson_cdf switch at n = 15 / 16 (cdf difference equals pmf, f64 and f32). With the existing z_from_p test, D3.13 is covered.
+- D3.14: `d3_14_fc_acceptance_tie` checks the cl tie at P(0; b) (below, at, above). D3.14 is covered.
+- D4.17: `d4_17_gross_vitells_and_trials_factor` covers gross_vitells_p_global and trials_factor.
+- D4.18: `d4_18_f32_versus_f64_rounding` checks f32 against f64 within the fixture bound for poisson_cdf, z_from_p and sidak_p_global.
+- D7.2 is closed except for the cls.rs literal above (wider than the bound; follow-up: tighten it in tests/cls.rs).

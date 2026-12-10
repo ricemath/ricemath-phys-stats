@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-phys-stats-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-phys-stats.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-phys-stats/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-phys-stats/issues"
+  },
+  "keywords": [
+    "statistics",
+    "poisson",
+    "feldman-cousins",
+    "significance",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },
