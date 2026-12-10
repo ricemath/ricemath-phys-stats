@@ -1200,8 +1200,31 @@ fn compare(binding: &str, jobs: &[&Job], got: &str) {
 }
 
 /// Go is an independent implementation on the Go math library, so its values are compared with the Rust
-/// values within twice the tolerance of the TSV row, `2 * k * eps * scale` (value kinds and error kinds must match exactly).
-/// Returns the largest distance and the number of calls that are not bit equal.
+/// values within 1 ulp of the Rust result, in the precision of that result (value kinds and error kinds must match exactly).
+/// Returns the largest distance in ulps and the number of calls that are not bit equal.
+fn ulp_distance(typ: &str, a: f64, b: f64) -> u64 {
+    if a.is_nan() || b.is_nan() { return if a.is_nan() && b.is_nan() { 0 } else { u64::MAX }; }
+    if typ == "f32" {
+        let key = |x: f64| { let i = (x as f32).to_bits() as i64; if i < 0 { -(i & 0x7fff_ffff) } else { i } };
+        return (key(a) - key(b)).unsigned_abs();
+    }
+    let key = |x: f64| { let i = x.to_bits() as i64; if i < 0 { -(i & i64::MAX) } else { i } };
+    (key(a) as i128 - key(b) as i128).unsigned_abs().min(u64::MAX as u128) as u64
+}
+
+/// Given a Go value 1 ulp from the Rust value then the distance is 1; given 2 ulp then it is 2 (above the bound).
+#[test]
+fn d5_go_tolerance_is_exactly_one_ulp() {
+    let a = 1.5_f64;
+    let up = |x: f64, n: u64| f64::from_bits(x.to_bits() + n);
+    assert_eq!(ulp_distance("f64", a, up(a, 1)), 1);
+    assert_eq!(ulp_distance("f64", a, up(a, 2)), 2);
+    let f = 1.5_f32;
+    let upf = |x: f32, n: u32| f32::from_bits(x.to_bits() + n) as f64;
+    assert_eq!(ulp_distance("f32", f as f64, upf(f, 1)), 1);
+    assert_eq!(ulp_distance("f32", f as f64, upf(f, 2)), 2);
+    assert_eq!(ulp_distance("f64", 0.0, -0.0), 0);
+}
 fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
     let lines: Vec<&str> = got.lines().collect();
     assert_eq!(lines.len(), jobs.len(), "Go: one answer per call");
@@ -1216,11 +1239,9 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
         assert_eq!(w.len(), v.len(), "Go width {}", j.f);
         for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
-            let diff = (a - b).abs();
-            let bound = j.tol[idx];
-            assert!(diff <= bound, "Go {} {} {:?} component {idx}: difference {diff:e} above {bound:e}; rust {} / go {g}", j.typ, j.f, j.x, j.want);
-            let ulps = diff;
-            worst = worst.max(ulps);
+            let ulps = ulp_distance(j.typ, a, b);
+            assert!(ulps <= 1, "Go {} {} {:?} component {idx}: {ulps} ulp above 1; rust {} / go {g}", j.typ, j.f, j.x, j.want);
+            worst = worst.max(ulps as f64);
         }
     }
     (worst, unequal)
@@ -1286,7 +1307,7 @@ fn d5_cross_binding_bit_equality() {
     }
     let go = run(Command::new("go").current_dir(&gd).env("PATH", &path).env("GOFLAGS", "-mod=mod").env("GOPROXY", "off").args(["run", "."]).arg(&jobs_file), "go driver");
     let (worst, unequal) = compare_go(&all, &go);
-    eprintln!("Go: {unequal} of {} calls are not bit equal; largest absolute difference {worst:e}", all.len());
+    eprintln!("Go: {unequal} of {} calls are not bit equal; largest difference {worst} ulp", all.len());
 }
 
 /// D4.9: `asimov_discovery_z_unc` decreases in `sigma_b` and tends to `asimov_discovery_z` as `sigma_b` -> 0.

@@ -103,7 +103,11 @@ The checked error example below shows the first error row of `cases.tsv`: `norma
 Go functions take the Rust code's steps, but Go's `math` transcendental algorithms differ from Rust's `libm`.
 Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits:
 Go results are not bit-identical to Rust.
-The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
+Owner decision 2026-12-10: Go may differ from Rust by at most 1 ulp of the result, in the precision of that result.
+`float32` results are computed in `float64` and then rounded to `float32`; `float64` results are within 1 ulp of libm.
+The test `d5_cross_binding_bit_equality` in `tests/sverif.rs` holds this rule: a Go value 1 ulp from the Rust value passes,
+a value 2 ulp away fails.
+The Go unit tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
 Route O checks `|result - oracle| <= k * eps * scale`, with `eps = 2^-52` (`float64`) or `2^-23` (`float32`).
 Zero scale requires exact agreement; decision rows may use one-count or one-grid-step bounds.
 Route X adds the fixture's X-to-O difference. These checks do not guarantee accuracy for every input.
