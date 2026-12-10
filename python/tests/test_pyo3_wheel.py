@@ -132,7 +132,7 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
 
 
 def test_wheels_workflow_builds_musl_for_the_arch_and_checks_libc() -> None:
-    """Given wheels.yml, when read, then maturin gets the target and the musllinux wheels are checked for glibc."""
+    """Given wheels.yml, when read, then maturin gets the target and musllinux wheels get a glibc check."""
     text = WORKFLOW.read_text(encoding="utf-8")
     step = text.split("uses: PyO3/maturin-action@", 1)[1].split("      # The musllinux wheels", 1)[0]
     require(
@@ -141,11 +141,14 @@ def test_wheels_workflow_builds_musl_for_the_arch_and_checks_libc() -> None:
     )
     require("manylinux: ${{ matrix.manylinux }}" in step, "maturin-action keeps manylinux input")
     check = text.split("name: check that the musllinux wheels need no glibc objects", 1)
-    require(len(check) == 2, "the musllinux glibc check step is missing")
+    require(len(check) > 1, "the musllinux glibc check step is missing")
     body = check[1].split("      # The replay test", 1)[0]
     require("matrix.manylinux == 'musllinux_1_2'" in body, "the check runs only for musllinux")
     require("readelf -d" in body, "the check must run readelf -d")
-    require("libc\\.so\\.6" in body and "ld-linux" in body, "the check must name libc.so.6 and ld-linux")
+    require(
+        "libc\\.so\\.6" in body and "ld-linux" in body,
+        "the check must name libc.so.6 and ld-linux",
+    )
     require("exit 1" in body, "the check must fail the step")
     require("'*.so*'" in body, "the check must look at shared objects")
 
