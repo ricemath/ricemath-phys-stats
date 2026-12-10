@@ -1,7 +1,3 @@
-// Package physstats provides statistics of counting experiments in physics.
-// It ports this repository's Rust crate ricemath-phys-stats for float32 and float64.
-// Quantities are dimensionless; means are expected counts. P-values and
-// significances are one-sided, p = 1 - Phi(Z); confidence levels lie in (0, 1).
 package physstats
 
 // Version is the version of the corresponding Rust crate.
