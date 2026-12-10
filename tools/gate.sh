@@ -10,6 +10,8 @@ export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+# have TOOL: succeeds when TOOL is on PATH (no message; callers decide how to skip).
+have() { command -v "$1" >/dev/null 2>&1; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
