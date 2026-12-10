@@ -18,14 +18,13 @@
 Use Go 1.24 or newer. The module path is `ricemath.com/phys-stats`; the package name is
 `physstats`. The package uses the standard library only: no third-party module, cgo or Rust library is needed.
 
-Nothing is published. Clone the repository, then add a local `replace` line to your application's `go.mod`, adjusting
-the relative path to the clone:
+Install from the module proxy:
 
-```go
-require ricemath.com/phys-stats v0.0.0
-
-replace ricemath.com/phys-stats => ../ricemath-phys-stats-rust/go
+```sh
+go get ricemath.com/phys-stats@latest
 ```
+
+See [go/README.md](../go/README.md) for the short guide and [go/INSTALL.md](../go/INSTALL.md) for all install ways.
 
 ## API
 

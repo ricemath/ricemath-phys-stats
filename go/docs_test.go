@@ -128,3 +128,136 @@ func TestDocsGoRejectsDrift(t *testing.T) {
 		})
 	}
 }
+
+var docsReadmeSections = []string{
+	"# physstats", "## Install", "## Example", "## Functions", "## Errors",
+	"## Accuracy", "## Versions", "## Documentation", "## Licence",
+}
+
+// Given go/README.md, when sections are listed, then they are the required ones in order.
+func TestDocsReadmeSectionsInOrder(t *testing.T) {
+	readme := readDocsFile(t, "README.md")
+	at := 0
+	for _, h := range docsReadmeSections {
+		i := strings.Index(readme[at:], "\n"+h+"\n")
+		if i < 0 && at == 0 && strings.HasPrefix(readme, h+"\n") {
+			i = -1
+		} else if i < 0 {
+			t.Fatalf("README.md: section %q missing or out of order", h)
+		}
+		at += i + 1 + len(h)
+	}
+}
+
+func docsReadmeExampleProblems(readme, source string) []string {
+	var problems []string
+	_, rest, ok := strings.Cut(source, "\t// docs:start\n")
+	if !ok {
+		return []string{"example_test.go: no marked example"}
+	}
+	code, rest, _ := strings.Cut(rest, "\t// docs:end\n")
+	_, output, _ := strings.Cut(rest, "\t// Output:\n")
+	var want []string
+	for _, line := range strings.Split(output, "\n") {
+		if !strings.HasPrefix(line, "\t// ") {
+			break
+		}
+		want = append(want, strings.TrimPrefix(line, "\t// "))
+	}
+	_, block, ok := strings.Cut(readme, "```go\n")
+	if !ok {
+		return []string{"README.md: no go block"}
+	}
+	block, _, _ = strings.Cut(block, "```")
+	_, body, ok := strings.Cut(block, "func main() {\n")
+	if !ok || !strings.HasSuffix(body, "}\n") || strings.TrimSuffix(body, "}\n") != code {
+		problems = append(problems, "README.md: go block differs from the first marked example")
+	}
+	prefix, text, ok := strings.Cut(readme, "```text\n")
+	if !ok {
+		return append(problems, "README.md: no text block")
+	}
+	text, _, _ = strings.Cut(text, "\n```")
+	got := strings.Split(text, "\n")
+	first := strings.Count(prefix, "\n") + 2
+	if len(got) != len(want) {
+		problems = append(problems, fmt.Sprintf("README.md: want %d output lines, got %d", len(want), len(got)))
+	}
+	for i, w := range want {
+		if i < len(got) && got[i] != w {
+			problems = append(problems, fmt.Sprintf("README.md:%d: output got %q, want %q", first+i, got[i], w))
+		}
+	}
+	return problems
+}
+
+// Given go/README.md, when compared with the first marked example, then code and output agree.
+func TestDocsReadmeHoldsTheExample(t *testing.T) {
+	for _, p := range docsReadmeExampleProblems(readDocsFile(t, "README.md"), readDocsFile(t, "example_test.go")) {
+		t.Error(p)
+	}
+}
+
+// Given a changed output block, when compared, then the failing line is named.
+func TestDocsReadmeRejectsOutputDrift(t *testing.T) {
+	readme := readDocsFile(t, "README.md")
+	changed := strings.Replace(readme, "```text\nZ = 0\n", "```text\nZ = 1\n", 1)
+	if changed == readme {
+		t.Fatal("mutation did not change README.md")
+	}
+	problems := strings.Join(docsReadmeExampleProblems(changed, readDocsFile(t, "example_test.go")), "\n")
+	line := strings.Count(strings.Split(changed, "Z = 1\n")[0], "\n") + 1
+	if !strings.Contains(problems, fmt.Sprintf("README.md:%d: output got \"Z = 1\"", line)) {
+		t.Fatalf("missing line %d: %s", line, problems)
+	}
+}
+
+// Given the guide files, when links are read, then each is relative to a file in go/ or starts with https://.
+func TestDocsLinksAreValid(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
+			target := m[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+				t.Errorf("%s: bad link %q", name, target)
+				continue
+			}
+			if _, err := os.Stat(filepath.Clean(target)); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when the top version is read, then it equals Version and the tag form is named.
+func TestDocsChangelogTopVersion(t *testing.T) {
+	log := readDocsFile(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
+	if m == nil || m[1] != Version {
+		t.Fatalf("top version %v, want %s", m, Version)
+	}
+	if !strings.Contains(log, "go/v<version>") {
+		t.Error("CHANGELOG.md: tag form go/v<version> missing")
+	}
+}
+
+// Given the files of go/, when searched, then none names a replace line or the old path.
+func TestDocsNoReplaceLine(t *testing.T) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if e.IsDir() || e.Name() == "docs_test.go" || !strings.HasSuffix(e.Name(), ".md") && !strings.HasSuffix(e.Name(), ".go") {
+			continue
+		}
+		text := readDocsFile(t, e.Name())
+		if regexp.MustCompile(`(?m)^\s*replace\s+ricemath\.com/phys-stats`).MatchString(text) ||
+			strings.Contains(text, "github.com/ricemath/ricemath-phys-stats-rust/go") {
+			t.Errorf("%s: names a replace line or the old path", e.Name())
+		}
+	}
+}
