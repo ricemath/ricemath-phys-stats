@@ -1240,7 +1240,6 @@ fn compare_go(jobs: &[&Job], got: &str) -> (f64, usize) {
         for (idx, (a, b)) in w.iter().zip(&v).enumerate() {
             let (a, b) = (f64::from_bits(u64::from_str_radix(a, 16).unwrap()), f64::from_bits(u64::from_str_radix(b, 16).unwrap()));
             let ulps = ulp_distance(j.typ, a, b);
-            if ulps > 1 { eprintln!("BAD {ulps} {} {} {:?} c{idx}", j.typ, j.f, j.x); continue; }
             assert!(ulps <= 1, "Go {} {} {:?} component {idx}: {ulps} ulp above 1; rust {} / go {g}", j.typ, j.f, j.x, j.want);
             worst = worst.max(ulps as f64);
         }
