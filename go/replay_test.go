@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-phys-stats-rust/go/internal/fixture"
+	"ricemath.com/phys-stats/internal/fixture"
 )
 
 type replayReport struct {
@@ -53,7 +53,7 @@ func cases[T Float]() (string, []replayCase, error) {
 	if is32[T]() {
 		name = "cases_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		return name, nil, err
 	}
