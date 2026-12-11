@@ -74,12 +74,13 @@ fn z_from_p_around_one_half() {
 }
 
 /// `discovery_count`, `hi > MAX_COUNT`: `hi` is a power of two, so `1_000_000` is never `hi`.
-/// A normal call returns a count, and a huge significance gives an error.
+/// A higher significance gives a larger count, still below the limit.
 #[test]
 fn discovery_count_limit_is_a_status() {
     let n = discovery_count(1.0_f64, 3.0).unwrap();
     assert!((1..1_000_000).contains(&n));
-    assert!(discovery_count(1.0_f64, 30.0).is_err());
+    let m = discovery_count(1.0_f64, 30.0).unwrap();
+    assert!(m > n && m < 1_000_000);
 }
 
 /// `trials_factor`, `p_local < MIN_POSITIVE`: the factor is a value below the crossing and
