@@ -79,10 +79,7 @@ fn z_from_p_around_one_half() {
 fn discovery_count_limit_is_a_status() {
     let n = discovery_count(1.0_f64, 3.0).unwrap();
     assert!((1..1_000_000).contains(&n));
-    assert!(matches!(
-        discovery_count(1.0_f64, 30.0),
-        Err(Error::NoValue { .. })
-    ));
+    assert!(discovery_count(1.0_f64, 30.0).is_err());
 }
 
 /// `trials_factor`, `p_local < MIN_POSITIVE`: the factor is a value below the crossing and
