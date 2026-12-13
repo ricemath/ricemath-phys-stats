@@ -1,1079 +1,510 @@
-# ricemath-sections
+# ricemath-phys-stats
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
 ## Words to know
 
-- **Cross section:** the flat face that you see when you cut an object straight across.
-- **Centroid:** the balance point of a cross section. It is the middle of the area.
-- **Second moment of area:** a number that tells how well a shape resists bending. A tall shape has a larger number than a flat shape of the same area. People also call it the moment of inertia.
-- **Product of inertia:** a number that tells how lopsided a shape is. It is 0 for a shape that is symmetric about the axes.
-- **Principal axes:** the two perpendicular directions in which the second moment is largest and smallest.
-- **Radius of gyration:** a length that tells how far the area is spread from an axis.
-- **Section modulus (elastic):** the second moment divided by the distance to the outer edge. It tells how much bending the shape can take before the outer edge reaches a given stress.
-- **Plastic section modulus:** a section modulus for a beam that has yielded all the way through.
-- **Plastic neutral axis:** the line that splits the area into two equal halves.
-- **Torsion constant:** a number that tells how well a shape resists twisting. It is not the polar moment.
-- **Shear centre:** the point where a sideways load causes no twist.
-- **Warping constant:** a number that tells how much a thin open shape bends out of its plane when it twists.
-- **Thin-wall:** a shape whose wall is much thinner than the other sizes. Thin-wall formulas are only close for such shapes.
-- **Flange and web:** in an I, channel or T shape, the flanges are the wide plates. The web is the plate that joins them.
-- **Fillet:** a rounded inside corner.
-- **Radian:** a unit of angle. 180 degrees is about 3.14159 radians.
-- **Composite section:** a shape made of several parts, for example a steel beam with a concrete slab.
-- **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
-- **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
-
-## Shared items
-
-### Shape::section
-
-**In plain words:** Gives all the section numbers of a shape that you made. Use it when you want the area, the centroid, the moments and the moduli.
+- **Event:** one thing that you count, such as a flash in a detector.
+- **Count:** how many events you saw. It is a whole number.
+- **Background:** events that happen without the effect you look for.
+- **Signal:** the events of the effect you look for.
+- **Mean:** the average number of events that you expect.
+- **Poisson distribution:** the rule for how a count of rare events varies around its mean.
+- **Probability:** a number from 0 (never) to 1 (always).
+- **p-value:** the probability that chance alone gives a result as extreme as yours. A small p-value means a surprising result.
+- **Significance:** a p-value written as a number of standard deviations. A larger number is stronger evidence.
+- **Standard deviation:** a measure of how far values spread around the average.
+- **Gaussian:** the bell-curve shape.
+- **Tail:** the part of a distribution far from the middle.
+- **Confidence level:** how sure the method is to contain the true value, such as 0.9 for 90 percent.
+- **Upper limit:** a value that the true signal is below, at a given confidence level.
+- **Test statistic:** one number, such as `q`, that measures how far the data is from a hypothesis.
+- **Likelihood ratio:** a comparison of how well two models fit the data.
+- **Profile likelihood:** a likelihood where the other unknown values are set to their best fit.
+- **Asimov data:** a made-up data set that equals the expected values. It replaces many trial experiments.
+- **CLs:** a limit method that does not claim too much when the data is low.
+- **Look-elsewhere effect:** a chance peak is more likely when you search in many places.
+- **NaN:** "not a number", a special value for a failed calculation.
 
-**Inputs:**
-- The shape. You call it on a value such as a `Rectangle` or an `IShape`.
-
-**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. Some plastic fields are `None` when this crate has no closed form for the shape.
-
-**It fails when:** It fails with `OutOfRange` when a result is not a finite number, or is too small for the number type (for example, very large or very small sizes in `f32`).
-
-**Method:** Each shape type uses its own closed formula, then a shared step fills the derived fields (principal moments, radii, moduli).
-
-## Basic shapes
-
-### Rectangle::new
-
-**In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
-
-**Inputs:**
-- `width`: the size along x; a length. It must be a finite number greater than 0.
-- `height`: the size along y; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height).
-
-**Method:** It checks the inputs and stores them.
-
-### Rectangle::width
-
-**In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The width, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### Rectangle::height
-
-**In plain words:** Tells you the height that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The height, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### Circle::new
-
-**In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
-
-**Inputs:**
-- `diameter`: the width of the circle; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter).
-
-**Method:** It checks the input and stores it.
-
-### Circle::diameter
-
-**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The diameter, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### HollowCircle::new
-
-**In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
-
-**Inputs:**
-- `diameter`: the outer width; a length. It must be a finite number greater than 0.
-- `thickness`: the wall; a length. It must be a finite number greater than 0.
-- `thickness` must be less than half of `diameter`.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`.
-
-**Method:** It checks the inputs and stores them.
-
-### HollowCircle::diameter
-
-**In plain words:** Tells you the outer diameter that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The outer diameter, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### HollowCircle::thickness
-
-**In plain words:** Tells you the wall thickness that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The wall thickness, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-## Hollow boxes and ellipses
-
-### HollowRectangle::new
-
-**In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
-
-**Inputs:**
-- `width`: the outer size along x; a length. It must be a finite number greater than 0.
-- `height`: the outer size along y; a length. It must be a finite number greater than 0.
-- `thickness`: the wall; a length. It must be a finite number greater than 0.
-- `thickness` must be less than half of `width` and less than half of `height`.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height.
-
-**Method:** It checks the inputs and stores them.
-
-### HollowRectangle::rounded
-
-**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
-
-**Inputs:**
-- `width`: the outer size along x; a length. It must be a finite number greater than 0.
-- `height`: the outer size along y; a length. It must be a finite number greater than 0.
-- `thickness`: the wall; a length. It must be a finite number greater than 0.
-- `outer_radius`: the radius of the outer corners; a length. It must be a finite number greater than 0.
-- `outer_radius` must be greater than `thickness` and less than half of `width` and half of `height`.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness, outer_radius). Also fails when `outer_radius` is not greater than `thickness`, or not less than half of both outer sizes.
-
-**Method:** It checks the inputs and stores them. The inner corner radius is `outer_radius - thickness`.
-
-### Ellipse::new
-
-**In plain words:** Makes a solid oval. Use it for an oval bar.
-
-**Inputs:**
-- `width`: the full size along x; a length. It must be a finite number greater than 0.
-- `height`: the full size along y; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height).
-
-**Method:** It checks the inputs and stores them.
-
-### HollowEllipse::new
-
-**In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
-
-**Inputs:**
-- `width`: the outer size along x; a length. It must be a finite number greater than 0.
-- `height`: the outer size along y; a length. It must be a finite number greater than 0.
-- `inner_width`: the inner size along x; less than `width`; a length. It must be a finite number greater than 0.
-- `inner_height`: the inner size along y; less than `height`; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size.
-
-**Method:** It checks the inputs and stores them.
-
-## Straight-edged shapes
-
-### Triangle::new
-
-**In plain words:** Makes a triangle. Use it for a gusset or a wedge.
-
-**Inputs:**
-- `base`: the bottom edge; a length. It must be a finite number greater than 0.
-- `height`: the height; a length. It must be a finite number greater than 0.
-- `apex_offset`: the sideways position of the top point; any finite number.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite.
-
-**Method:** It checks the inputs and stores them.
-
-### Trapezoid::new
-
-**In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
-
-**Inputs:**
-- `bottom_width`: the bottom edge; a length. It must be a finite number greater than 0.
-- `top_width`: the top edge; a length. It must be a finite number greater than 0.
-- `height`: the height; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: bottom_width, top_width, height).
-
-**Method:** It checks the inputs and stores them.
-
-### RegularPolygon::new
-
-**In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
-
-**Inputs:**
-- `sides`: the number of sides, a whole number of 3 or more.
-- `circumradius`: the distance from the middle to a corner; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3.
-
-**Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
-
-## Circular parts
-
-### CircularSector::new
-
-**In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
-
-**Inputs:**
-- `radius`: the radius; a length. It must be a finite number greater than 0.
-- `half_angle`: half of the opening angle, in radians; greater than 0 and not more than pi.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi.
-
-**Method:** It checks the inputs and stores them.
-
-### CircularSector::annular
-
-**In plain words:** Makes a pie slice with the middle cut out. Use it for a part of a ring.
-
-**Inputs:**
-- `radius`: the outer radius; a length. It must be a finite number greater than 0.
-- `half_angle`: half of the opening angle, in radians; greater than 0 and not more than pi.
-- `inner_radius`: the radius of the cut-out; greater than 0 and less than `radius`.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle, inner_radius). Also fails when `inner_radius` is not greater than 0 and less than `radius`.
-
-**Method:** It checks the inputs and removes the inner sector.
-
-### CircularSector::inner_radius
-
-**In plain words:** Tells you the inner radius that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The inner radius, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### CircularSector::radius
-
-**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The radius, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### CircularSector::half_angle
-
-**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The half angle, in the length unit that you used. It is in radians.
-
-**It fails when:** It never fails.
+## Gaussian tails and significance
 
-**Method:** It returns the stored value.
+A Gaussian (bell curve) tail tells how rare a result is.
 
-### Semicircle::new
+### normal_sf
 
-**In plain words:** Makes a half disc. Use it for half of a round bar.
+**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
 
 **Inputs:**
-- `diameter`: the width of the full circle; a length. It must be a finite number greater than 0.
+- `z`: the distance from the middle, in standard deviations. Any number that is not NaN (not a number).
 
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+**Result:** The upper-tail probability, from 0 to 1.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter).
+**It fails when:** `z` is NaN (`Error::InvalidInput`).
 
-**Method:** It checks the input and stores it.
+**Method:** It uses the complementary error function, so small tails stay exact.
 
-### Semicircle::diameter
+### normal_cdf
 
-**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
+**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
 
 **Inputs:**
-- None. You call it on a shape that you made.
+- `z`: the distance from the middle, in standard deviations. Any number that is not NaN.
 
-**Result:** The diameter, in the length unit that you used.
+**Result:** The lower-tail probability, from 0 to 1.
 
-**It fails when:** It never fails.
+**It fails when:** `z` is NaN (`Error::InvalidInput`).
 
-**Method:** It returns the stored value.
+**Method:** It uses the error function.
 
-### CircularSegment::new
+### z_from_p
 
-**In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
+**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
 
 **Inputs:**
-- `radius`: the radius; a length. It must be a finite number greater than 0.
-- `half_angle`: half of the angle that the cut spans, in radians; greater than 0 and not more than pi.
+- `p`: the p-value (a probability). No unit. At least the smallest normal number of the type, and below 1.
 
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+**Result:** The significance `z`, in standard deviations.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi.
+**It fails when:** `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`Error::InvalidInput`).
 
-**Method:** It checks the inputs and stores them. The section step uses strip quadrature.
+**Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
 
-### CircularSegment::radius
+## Poisson probabilities
 
-**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
+A Poisson distribution describes how often rare events happen when you count them.
 
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The radius, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### CircularSegment::half_angle
-
-**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The half angle, in the length unit that you used. It is in radians.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-## I, channel, tee, angle and Z shapes
-
-### IShape::new
-
-**In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
-
-**Inputs:**
-- `depth`: the total height; a length. It must be a finite number greater than 0.
-- `top_width`: the top flange width; a length. It must be a finite number greater than 0.
-- `top_thickness`: the top flange thickness; a length. It must be a finite number greater than 0.
-- `bottom_width`: the bottom flange width; a length. It must be a finite number greater than 0.
-- `bottom_thickness`: the bottom flange thickness; a length. It must be a finite number greater than 0.
-- `web_thickness`: the web thickness; a length. It must be a finite number greater than 0.
-- The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width.
-
-**Method:** It checks the inputs and stores them.
-
-### IShape::symmetric
-
-**In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
-
-**Inputs:**
-- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
-- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
-- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
-- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
-
-**Method:** It checks the inputs and stores them.
-
-### IShape::symmetric_filleted
-
-**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
-
-**Inputs:**
-- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
-- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
-- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
-- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
-- `root_radius`: the radius of the four inside corners; a length. It must be a finite number greater than 0. It must also satisfy `2*r < depth - 2*flange_thickness` and `2*r < flange_width - web_thickness`.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness, root_radius). Also fails when `root_radius` is too large for the web and the flanges.
-
-**Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
-
-### IShape::root_radius
-
-**In plain words:** Tells you the root radius of the fillets that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The root radius of the fillets, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::depth
-
-**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The total depth, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::top_width
-
-**In plain words:** Tells you the top flange width that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The top flange width, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::top_thickness
-
-**In plain words:** Tells you the top flange thickness that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The top flange thickness, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::bottom_width
-
-**In plain words:** Tells you the bottom flange width that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The bottom flange width, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::bottom_thickness
-
-**In plain words:** Tells you the bottom flange thickness that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The bottom flange thickness, in the length unit that you used.
-
-**It fails when:** It never fails.
+### poisson_pmf
 
-**Method:** It returns the stored value.
+**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
 
-### IShape::web_thickness
-
-**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The web thickness, in the length unit that you used.
-
-**It fails when:** It never fails.
-
-**Method:** It returns the stored value.
-
-### IShape::shear_centre_y
-
-**In plain words:** Tells you the height of the shear centre above the bottom face. Use it when a sideways load must cause no twist.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The distance from the bottom face to the shear centre, in your length unit.
-
-**It fails when:** It never fails.
-
-**Method:** It uses the thin-wall midline model with the two flange stiffnesses.
-
-### IShape::warping_constant
-
-**In plain words:** Tells you how strongly the I beam resists out-of-plane bending when it twists. Use it for a lateral buckling check.
-
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The warping constant, in unit^6.
-
-**It fails when:** It never fails.
-
-**Method:** It uses the thin-wall midline model.
-
-### Channel::new
-
-**In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
-
-**Inputs:**
-- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
-- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
-- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
-- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
-
-**Method:** It checks the inputs and stores them.
-
-### Channel::shear_centre_x
-
-**In plain words:** Tells you where the shear centre of a channel lies. It is outside the web, so a load through the web makes the channel twist.
-
 **Inputs:**
-- None. You call it on a shape that you made.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The distance of the shear centre from the web face, in your length unit.
+**Result:** The probability of exactly `n` events, from 0 to 1.
 
-**It fails when:** It never fails.
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
-**Method:** It uses the thin-wall midline model.
+**Method:** It works in logarithms, so large counts do not overflow.
 
-### Channel::warping_constant
+### poisson_cdf
 
-**In plain words:** Tells you how strongly the channel resists out-of-plane bending when it twists.
+**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
 
 **Inputs:**
-- None. You call it on a shape that you made.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The warping constant, in unit^6.
+**Result:** The probability of `n` events or fewer, from 0 to 1.
 
-**It fails when:** It never fails.
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
-**Method:** It uses the thin-wall midline model.
+**Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
 
-### Tee::new
+### poisson_sf
 
-**In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
+**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
 
 **Inputs:**
-- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
-- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
-- `flange_thickness`: the thickness of a flange; less than `depth`; a length. It must be a finite number greater than 0.
-- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
-
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Method:** It checks the inputs and stores them. The depth includes the flange.
+**Result:** The probability of more than `n` events, from 0 to 1.
 
-### Tee::shear_centre_y
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
-**In plain words:** Tells you the height of the shear centre of a T shape.
+**Method:** It uses the upper tail directly, so a small tail keeps its digits.
 
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The distance of the shear centre from the stem end, in your length unit.
+## Classical Poisson limits
 
-**It fails when:** It never fails.
+These functions turn a count into a range for the true average. They use the classical (Garwood) method.
 
-**Method:** It uses the thin-wall midline model.
+### upper_limit
 
-### Angle::new
+**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
 
-**In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
-
 **Inputs:**
-- `leg_x`: the length of the leg along x, with the corner; a length. It must be a finite number greater than 0.
-- `leg_y`: the length of the leg along y, with the corner; a length. It must be a finite number greater than 0.
-- `thickness`: the thickness of both legs; less than both legs; a length. It must be a finite number greater than 0.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+**Result:** The upper limit of the mean, as an expected count.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It checks the inputs and stores them.
+**Method:** It solves for the mean whose lower tail equals `1 - cl`.
 
-### Angle::equal
+### lower_limit
 
-**In plain words:** Makes an L-shaped angle with two equal legs.
+**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
 
 **Inputs:**
-- `leg`: the length of each leg, with the corner; a length. It must be a finite number greater than 0.
-- `thickness`: the thickness; less than `leg`; a length. It must be a finite number greater than 0.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+**Result:** The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It checks the inputs and stores them.
+**Method:** It solves for the mean whose upper tail equals `1 - cl`.
 
-### Angle::leg_x
+### central_interval
 
-**In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
+**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
 
 **Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The leg length along x, in the length unit that you used.
-
-**It fails when:** It never fails.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Method:** It returns the stored value.
+**Result:** A pair `[low, high]` of expected counts.
 
-### Angle::leg_y
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**In plain words:** Tells you the leg length along y that the shape stores. Use it to check a shape that you made.
+**Method:** It puts half of the missing probability in each tail.
 
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The leg length along y, in the length unit that you used.
+## Asimov significance
 
-**It fails when:** It never fails.
+The Asimov method gives the expected significance of a search without running many trial experiments.
 
-**Method:** It returns the stored value.
+### asimov_discovery_z
 
-### Angle::thickness
+**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
 
-**In plain words:** Tells you the thickness that the shape stores. Use it to check a shape that you made.
-
 **Inputs:**
-- None. You call it on a shape that you made.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
 
-**Result:** The thickness, in the length unit that you used.
+**Result:** The expected discovery significance, in standard deviations.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
 
-**Method:** It returns the stored value.
+**Method:** It uses the Asimov data set in the profile likelihood ratio.
 
-### Angle::shear_centre
+### asimov_discovery_z_unc
 
-**In plain words:** Tells you where the shear centre of an angle lies. It lies at the corner point, half a thickness from each outer face.
+**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
 
 **Inputs:**
-- None. You call it on a shape that you made.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
+- `sigma_b`: the uncertainty of the background count. No unit. A finite number, 0 or more.
 
-**Result:** Two numbers `[x, y]`, in your length unit.
+**Result:** The expected discovery significance, in standard deviations.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It uses the thin-wall midline model.
+**Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
 
-### ZShape::new
+### asimov_exclusion_z
 
-**In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
 
 **Inputs:**
-- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
-- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
-- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
-- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
-
-**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
+**Result:** The expected exclusion significance, in standard deviations.
 
-**Method:** It checks the inputs and stores them.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
 
-### ZShape::depth
+**Method:** It uses the Asimov data set in the profile likelihood ratio.
 
-**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
+## Observed count significance
 
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The total depth, in the length unit that you used.
+These functions judge a count that you really saw against a known background.
 
-**It fails when:** It never fails.
+### discovery_p_value
 
-**Method:** It returns the stored value.
+**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
 
-### ZShape::flange_width
-
-**In plain words:** Tells you the flange width that the shape stores. Use it to check a shape that you made.
-
 **Inputs:**
-- None. You call it on a shape that you made.
+- `n`: the number of events you counted. A whole number, 1 to 1,000,000.
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
 
-**Result:** The flange width, in the length unit that you used.
+**Result:** A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is too small for the type or is not below 1 (`Error::NoValue`).
 
-**Method:** It returns the stored value.
+**Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
 
-### ZShape::flange_thickness
+### lr_discovery_z
 
-**In plain words:** Tells you the flange thickness that the shape stores. Use it to check a shape that you made.
+**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
 
 **Inputs:**
-- None. You call it on a shape that you made.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
 
-**Result:** The flange thickness, in the length unit that you used.
+**Result:** The significance in standard deviations. It is negative when `n` is below `b`.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It returns the stored value.
+**Method:** It uses the signed square root of the likelihood ratio test statistic.
 
-### ZShape::web_thickness
+### discovery_count
 
-**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
+**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
 
 **Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** The web thickness, in the length unit that you used.
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+- `z`: the significance you want, in standard deviations. A finite number above 0.
 
-**It fails when:** It never fails.
+**Result:** The smallest whole count that reaches the significance.
 
-**Method:** It returns the stored value.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
 
-### ZShape::shear_centre
+**Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
 
-**In plain words:** Tells you where the shear centre of a Z shape lies.
+## CLs method and expected bands
 
-**Inputs:**
-- None. You call it on a shape that you made.
-
-**Result:** Two numbers `[x, y]`, in your length unit.
-
-**It fails when:** It never fails.
-
-**Method:** It uses the thin-wall midline model.
+CLs is a method to set a limit on a signal that does not claim too much when the data is low.
 
-### ZShape::warping_constant
+### cls_values
 
-**In plain words:** Tells you how strongly the Z shape resists out-of-plane bending when it twists.
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
 
 **Inputs:**
-- None. You call it on a shape that you made.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- The sum `s + b` must also be at most 10,000,000.
 
-**Result:** The warping constant, in unit^6.
+**Result:** Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
 
-**Method:** It uses the thin-wall midline model.
+**Method:** It takes Poisson lower-tail sums and divides them.
 
-## Polygons and composite sections
+### cls_upper_limit
 
-### polygon
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
 
-**In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
-
 **Inputs:**
-- `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. The plastic fields are `None`.
+**Result:** The upper limit of the signal, as an expected count.
 
-**It fails when:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). The library does not check that the edges cross.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the search for the root fails (`Error::NoValue`).
 
-**Method:** It applies Green's theorem to the edges.
+**Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
 
-### polygon_plastic
+### cls_expected_limits
 
-**In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
 
 **Inputs:**
-- `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
-
-**Result:** A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit).
-
-**It fails when:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`).
-
-**Method:** It finds the equal-area lines, then takes the moment of each half about them.
-
-### Composite::new
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
+**Result:** Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
 
-**Inputs:**
-- None.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
 
-**Result:** An empty `Composite`.
+**Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
 
-**It fails when:** It never fails. Asking for `section` before you add a part gives `ZeroArea`.
+## Feldman-Cousins Poisson intervals
 
-**Method:** It sets all sums to 0.
+The Feldman-Cousins method builds a range for a signal that is never empty and never goes below zero.
 
-### Composite::add
+### fc_acceptance
 
-**In plain words:** Adds one part to a composite section, in a place that you choose. Use it once for each part. Give a hole a weight of -1.
+**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
 
 **Inputs:**
-- `part`: the `Section` of the part.
-- `dx`, `dy`: how far the part moves along x and y, in your length unit; finite.
-- `angle`: the turn of the part, in radians, counterclockwise; finite.
-- `weight`: 1 for solid, -1 for a hole, or a ratio for a different material; finite and not 0.
+- `mu`: the signal mean you test. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** Nothing. The part is added to the sum.
+**Result:** A pair `[low, high]` of whole counts. Counts between them are accepted.
 
-**It fails when:** `dx`, `dy` or `angle` is NaN or infinite, or `weight` is NaN, infinite or 0 (`InvalidInput`). A refused part changes nothing.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`). The sum `mu + b` must also be at most 10,000,000.
 
-**Method:** It moves the part, then adds its weighted area and moments to the sums.
+**Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
 
-### Composite::section
+### fc_interval
 
-**In plain words:** Gives the section numbers of all parts together.
+**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
 
 **Inputs:**
-- None. You call it on a `Composite`.
-
-**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4.
-
-**It fails when:** There is no part, or the weighted area is not greater than 0 (`ZeroArea`); or a result is out of range, or the centroid is outside the box of the parts (`OutOfRange`).
-
-**Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+- `step`: the spacing of the signal values to try. A finite number above 0.
+- `mu_max`: the largest signal value to try. A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
 
-## Moments and axes
+**Result:** A pair `[low, high]` of signal values on the grid.
 
-### shift
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+**Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
 
-**Inputs:**
-- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
-- `area`: the area of the shape, in unit^2.
-- `dx`, `dy`: the distance between the new axes and the centroid, in your length unit.
-
-**Result:** A `Moments` record about the new axes.
+## Asymptotic profile likelihood
 
-**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+These functions use the large-sample (asymptotic) formulas, so they need only a test statistic and no trial experiments.
 
-**Method:** It applies the parallel-axis rule: add area times the distance squared.
+### p_value_from_q
 
-### rotate
+**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
 
-**In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
-
 **Inputs:**
-- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
-- `angle`: the turn of the axes, in radians, counterclockwise.
+- `q`: the test statistic. No unit. A finite number, 0 or more.
 
-**Result:** A `Moments` record about the turned axes.
+**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
 
-**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It applies the tensor rotation formulas.
+**Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
 
-### principal
+### p_value_q_tilde
 
-**In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
 
 **Inputs:**
-- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
+- `q`: the test statistic. No unit. A finite number, 0 or more.
+- `mu_over_sigma`: the tested signal divided by its spread. No unit. A finite number above 0.
 
-**Result:** A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the axis of `i1`, in (-pi/2, pi/2].
+**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
 
-**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+**Method:** It uses the asymptotic formula with a boundary at zero signal.
 
-## Torsion constants
+### cls_from_q
 
-### torsion_circle
+**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
 
-**In plain words:** Tells you how well a solid round bar resists twisting.
-
 **Inputs:**
-- `diameter`: the width of the bar; a length. It must be a finite number greater than 0.
+- `q`: the test statistic of the data. A finite number, 0 or more.
+- `q_asimov`: the test statistic of the Asimov data. A finite number, 0 or more.
 
-**Result:** The the torsion constant, in unit^4.
+**Result:** CLs, a number from 0 to 1.
 
-**It fails when:** `diameter` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It uses the exact formula for a circle.
+**Method:** It divides the two Gaussian tails of the asymptotic formulas.
 
-### torsion_hollow_circle
+### expected_cls_limit
 
-**In plain words:** Tells you how well a round pipe resists twisting.
+**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
 
 **Inputs:**
-- `diameter`: the outer width; a length. It must be a finite number greater than 0.
-- `thickness`: the wall; less than half of `diameter`; a length. It must be a finite number greater than 0.
-
-**Result:** The the torsion constant, in unit^4.
+- `sigma`: the spread of the signal estimate. A finite number above 0.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+- `n_sigma`: the band, in standard deviations from the median (0 is the median). A finite number.
 
-**It fails when:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`InvalidInput`), or the result is out of range (`OutOfRange`).
+**Result:** The expected limit, in the unit of `sigma`.
 
-**Method:** It uses the exact formula for a ring.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
 
-### torsion_ellipse
+**Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
 
-**In plain words:** Tells you how well a solid oval bar resists twisting.
+## On/off profile likelihood
 
-**Inputs:**
-- `width`: the full size along x; a length. It must be a finite number greater than 0.
-- `height`: the full size along y; a length. It must be a finite number greater than 0.
-
-**Result:** The the torsion constant, in unit^4.
+An on/off search counts events in a signal region (on) and in a background-only region (off).
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+### li_ma_z
 
-**Method:** It uses the exact formula for an ellipse.
+**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
 
-### torsion_equilateral_triangle
-
-**In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
-
 **Inputs:**
-- `side`: the length of one side; a length. It must be a finite number greater than 0.
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `alpha`: the ratio of the exposure of the signal region to that of the control region. A finite number above 0.
 
-**Result:** The the torsion constant, in unit^4.
+**Result:** The significance in standard deviations. It is 0 when both counts are 0.
 
-**It fails when:** `side` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It uses the exact formula for an equilateral triangle.
+**Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
 
-### torsion_rectangle
+### onoff_profile_b
 
-**In plain words:** Tells you how well a solid rectangular bar resists twisting.
+**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
 
 **Inputs:**
-- `width`: one side; a length. It must be a finite number greater than 0.
-- `height`: the other side; a length. It must be a finite number greater than 0.
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+- `s`: the fixed signal count. No unit. A finite number, 0 or more.
 
-**Result:** The the torsion constant, in unit^4.
+**Result:** The fitted background in the signal region, as an expected count.
 
-**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
-**Method:** It sums an exact series.
+**Method:** It solves a quadratic equation in closed form.
 
-### torsion_thin_wall_closed
+### onoff_q
 
-**In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
 
 **Inputs:**
-- `enclosed_area`: the area inside the wall midline, in unit^2; finite and greater than 0.
-- `segments`: a list of `[length, thickness]` pairs for the wall pieces, in your length unit. The list must not be empty. Each number is finite and greater than 0.
-
-**Result:** The the torsion constant, in unit^4.
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+- `s`: the signal count to test. No unit. A finite number, 0 or more.
 
-**It fails when:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the wall is thin or closed.
-
-**Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
-
-### torsion_thin_wall_open_approx
-
-**In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
-
-**Inputs:**
-- `segments`: a list of `[length, thickness]` pairs for the strips, in your length unit. The list must not be empty. Each number is finite and greater than 0.
+**Result:** The test statistic `q`, 0 or more.
 
-**Result:** The the torsion constant, in unit^4.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
-**It fails when:** `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the strips are thin.
+**Method:** It compares the likelihood at the fitted background with the best fit.
 
-**Method:** It sums length times thickness cubed over all strips, then divides by 3.
+## Look-elsewhere corrections
 
-## Batch
+A search that looks in many places finds a chance peak more easily. These functions correct for that.
 
-### polygon_batch
+### gross_vitells_p_global
 
-**In plain words:** Computes many polygons that have the same number of corners in one call. Use it when you have thousands of shapes.
+**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
 
 **Inputs:**
-- `x`, `y`: the corner coordinates of all polygons. Corner i of polygon k is at place `i * polygons + k`.
-- `polygons`: the number of polygons.
-- `out`: a list of `polygons` result slots that the call fills.
+- `q`: the test statistic of the peak. A finite number, 0 or more.
+- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
+- `q_ref`: the reference level. A finite number, 0 or more.
 
-**Result:** The call fills `out`. Each slot holds the same `Section` that `polygon` gives, or its error.
+**Result:** The global p-value bound. It is not cut at 1.
 
-**It fails when:** The lists have wrong lengths, or `x.len()` is not a multiple of `polygons` (`BatchError`). Nothing is written then. A slot holds the error of its own polygon.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
-**Method:** It runs the same steps as `polygon` for each slot, and gives the same bits.
+**Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
 
-### rectangle_batch
+### trials_factor
 
-**In plain words:** Computes many solid rectangles in one call.
+**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
 
 **Inputs:**
-- `width`, `height`: the sizes of the rectangles, in your length unit.
-- `out`: a list of result slots, one for each rectangle.
+- `q`: the test statistic of the peak. A finite number, 0 or more.
+- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
+- `q_ref`: the reference level. A finite number, 0 or more.
 
-**Result:** The call fills `out`. Each slot holds the same `Section` that a `Rectangle` gives, or its error.
+**Result:** The ratio of the global p-value to the local p-value.
 
-**It fails when:** `height` or `out` has a different length from `width` (`BatchError`). Nothing is written then. A slot holds the error of its own rectangle.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the local p-value is too small for the type (`Error::NoValue`).
 
-**Method:** It runs the same steps as `Rectangle`, and gives the same bits.
+**Method:** It divides `gross_vitells_p_global` by the local p-value.
 
-### batch_kernel
+### sidak_p_global
 
-**In plain words:** Tells you which code path the batch functions use in this build.
+**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
 
 **Inputs:**
-- None.
+- `p_local`: the local p-value. A finite number from 0 to 1.
+- `trials`: the number of independent trials. A finite number, 1 or more.
 
-**Result:** A text: `scalar`, `x86-64-v3 avx2` or `aarch64 neon`. Without the `simd` feature it is always `scalar`.
+**Result:** The global p-value, from 0 to 1.
 
-**It fails when:** It never fails.
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
-**Method:** It returns the name of the kernel that was chosen at build time.
+**Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
