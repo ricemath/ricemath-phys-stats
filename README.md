@@ -176,8 +176,8 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | No unit. A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0. |
+  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
 
 - **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
 
@@ -216,9 +216,9 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | No unit. A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0. |
-  | `sigma_b` | `f64` or `f32` | events | the uncertainty of the background count | No unit. A finite number, 0 or more. |
+  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
+  | `sigma_b` | `f64` or `f32` | events | the uncertainty of the background count | A finite number, 0 or more. |
 
 - **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
 
@@ -257,8 +257,8 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | No unit. A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0. |
+  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
 
 - **Result:** type `T` (`f64` or `f32`). The expected exclusion significance, in standard deviations.
 
@@ -378,7 +378,7 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic | No unit. A finite number, 0 or more. |
+  | `q` | `f64` or `f32` | none | the test statistic | A finite number, 0 or more. |
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
 
@@ -417,8 +417,8 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic | No unit. A finite number, 0 or more. |
-  | `mu_over_sigma` | `f64` or `f32` | none (ratio) | the tested signal divided by its spread | No unit. A finite number above 0. |
+  | `q` | `f64` or `f32` | none | the test statistic | A finite number, 0 or more. |
+  | `mu_over_sigma` | `f64` or `f32` | none (ratio) | the tested signal divided by its spread | A finite number above 0. |
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
 
@@ -457,7 +457,7 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0, up to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
   | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
 
 - **Result:** type `[T; 5]` (an array of 5 values of type `f64` or `f32`). Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
@@ -498,7 +498,7 @@ Index of the functions:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
   | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
 
 - **Result:** type `T` (`f64` or `f32`). The upper limit of the signal, as an expected count.
@@ -539,8 +539,8 @@ Index of the functions:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `s` | `f64` or `f32` | events | the expected signal count | No unit. A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
 
   The sum `s + b` must also be at most 10,000,000.
 
@@ -581,7 +581,7 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0, up to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
   | `z` | `f64` or `f32` | standard deviations | the significance you want, in standard deviations | A finite number above 0. |
 
 - **Result:** type `u32`. The smallest whole count that reaches the significance.
@@ -622,7 +622,7 @@ Index of the functions:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 1 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0, up to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
 
@@ -662,7 +662,7 @@ Index of the functions:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | No unit. A finite number above 0, up to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
 
 - **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is negative when `n` is below `b`.
 
@@ -701,8 +701,8 @@ Index of the functions:
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `mu` | `f64` or `f32` | events | the signal mean you test | An expected count (no unit). A finite number from 0 to 10,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `mu` | `f64` or `f32` | events | the signal mean you test | A finite number from 0 to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
   | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
 
 - **Result:** type `[u32; 2]`. A pair `[low, high]` of whole counts. Counts between them are accepted.
@@ -743,7 +743,7 @@ Index of the functions:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
   | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
   | `step` | `f64` or `f32` | events | the spacing of the signal values to try | A finite number above 0. |
   | `mu_max` | `f64` or `f32` | events | the largest signal value to try | A finite number, 0 or more. `mu_max / step` must be at most 1,000,000. |
@@ -1112,7 +1112,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `p` | `f64` or `f32` | none (fraction) | the p-value (a probability) | No unit. At least the smallest normal number of the type, and below 1. |
+  | `p` | `f64` or `f32` | none (fraction) | the p-value (a probability) | At least the smallest normal number of the type, and below 1. |
 
 - **Result:** type `T` (`f64` or `f32`). The significance `z`, in standard deviations.
 
@@ -1195,7 +1195,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   | `n_on` | `u32` | events | the count in the signal region | A whole number, 0 to 1,000,000. |
   | `n_off` | `u32` | events | the count in the control region | A whole number, 0 to 1,000,000. |
   | `tau` | `f64` or `f32` | none (ratio) | the ratio of the control exposure to the signal exposure | A finite number above 0. |
-  | `s` | `f64` or `f32` | events | the fixed signal count | No unit. A finite number, 0 or more. |
+  | `s` | `f64` or `f32` | events | the fixed signal count | A finite number, 0 or more. |
 
 - **Result:** type `T` (`f64` or `f32`). The fitted background in the signal region, as an expected count.
 
@@ -1237,7 +1237,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   | `n_on` | `u32` | events | the count in the signal region | A whole number, 0 to 1,000,000. |
   | `n_off` | `u32` | events | the count in the control region | A whole number, 0 to 1,000,000. |
   | `tau` | `f64` or `f32` | none (ratio) | the ratio of the control exposure to the signal exposure | A finite number above 0. |
-  | `s` | `f64` or `f32` | events | the signal count to test | No unit. A finite number, 0 or more. |
+  | `s` | `f64` or `f32` | events | the signal count to test | A finite number, 0 or more. |
 
 - **Result:** type `T` (`f64` or `f32`). The test statistic `q`, 0 or more.
 
@@ -1277,7 +1277,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
 
 - **Result:** type `T` (`f64` or `f32`). The probability of `n` events or fewer, from 0 to 1.
 
@@ -1317,7 +1317,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
 
 - **Result:** type `T` (`f64` or `f32`). The probability of exactly `n` events, from 0 to 1.
 
@@ -1357,7 +1357,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | An expected count (no unit). A finite number from 0 to 10,000,000. |
+  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
 
 - **Result:** type `T` (`f64` or `f32`). The probability of more than `n` events, from 0 to 1.
 
