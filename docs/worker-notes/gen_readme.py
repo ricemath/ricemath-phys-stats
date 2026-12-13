@@ -139,7 +139,7 @@ def fn_section(fn):
     sig = SIG[fn].replace(": ...", "")
     rtype = SIG[fn].split("-> ")[1].replace(": ...", "")
     res = " ".join(field(body, "Result:").split())
-    s = f"### `{fn}`\n\n- **In plain words:** {plain}\n- **Call:** `{sig}`\n"
+    s = f"### `{fn}`\n\n**In plain words:** {plain}\n\n- **Call:** `{sig}`\n"
     s += (
         f"- **Float32 form:** `{fn}_f32` has the same inputs. "
         "It rounds them to 32-bit floats first.\n"

@@ -127,7 +127,8 @@ The functions in each group:
 
 ### `normal_sf`
 
-- **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
 - **Call:** `normal_sf(z: float) -> float`
 - **Float32 form:** `normal_sf_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -161,7 +162,8 @@ Output:
 
 ### `normal_cdf`
 
-- **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
 - **Call:** `normal_cdf(z: float) -> float`
 - **Float32 form:** `normal_cdf_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -195,7 +197,8 @@ Output:
 
 ### `z_from_p`
 
-- **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
 - **Call:** `z_from_p(p: float) -> float`
 - **Float32 form:** `z_from_p_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -229,7 +232,8 @@ Output:
 
 ### `poisson_pmf`
 
-- **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `poisson_pmf(n: int, mu: float) -> float`
 - **Float32 form:** `poisson_pmf_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -265,7 +269,8 @@ Output:
 
 ### `poisson_cdf`
 
-- **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `poisson_cdf(n: int, mu: float) -> float`
 - **Float32 form:** `poisson_cdf_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -301,7 +306,8 @@ Output:
 
 ### `poisson_sf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `poisson_sf(n: int, mu: float) -> float`
 - **Float32 form:** `poisson_sf_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -337,7 +343,8 @@ Output:
 
 ### `upper_limit`
 
-- **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
 - **Call:** `upper_limit(n: int, cl: float) -> float`
 - **Float32 form:** `upper_limit_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -372,7 +379,8 @@ Output:
 
 ### `lower_limit`
 
-- **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
 - **Call:** `lower_limit(n: int, cl: float) -> float`
 - **Float32 form:** `lower_limit_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -407,7 +415,8 @@ Output:
 
 ### `central_interval`
 
-- **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
 - **Call:** `central_interval(n: int, cl: float) -> tuple[float, float]`
 - **Float32 form:** `central_interval_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -442,7 +451,8 @@ Output:
 
 ### `asimov_discovery_z`
 
-- **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
 - **Call:** `asimov_discovery_z(s: float, b: float) -> float`
 - **Float32 form:** `asimov_discovery_z_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -478,7 +488,8 @@ Output:
 
 ### `asimov_discovery_z_unc`
 
-- **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
 - **Call:** `asimov_discovery_z_unc(s: float, b: float, sigma_b: float) -> float`
 - **Float32 form:** `asimov_discovery_z_unc_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -514,7 +525,8 @@ Output:
 
 ### `asimov_exclusion_z`
 
-- **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
 - **Call:** `asimov_exclusion_z(s: float, b: float) -> float`
 - **Float32 form:** `asimov_exclusion_z_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -550,7 +562,8 @@ Output:
 
 ### `discovery_p_value`
 
-- **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
 - **Call:** `discovery_p_value(n: int, b: float) -> tuple[float, float]`
 - **Float32 form:** `discovery_p_value_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -586,7 +599,8 @@ Output:
 
 ### `lr_discovery_z`
 
-- **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
 - **Call:** `lr_discovery_z(n: int, b: float) -> float`
 - **Float32 form:** `lr_discovery_z_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -621,7 +635,8 @@ Output:
 
 ### `discovery_count`
 
-- **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
 - **Call:** `discovery_count(b: float, z: float) -> int`
 - **Float32 form:** `discovery_count_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -657,7 +672,8 @@ Output:
 
 ### `cls_values`
 
-- **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
 - **Call:** `cls_values(n: int, s: float, b: float) -> tuple[float, ...]`
 - **Float32 form:** `cls_values_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -696,7 +712,8 @@ Output:
 
 ### `cls_upper_limit`
 
-- **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
 - **Call:** `cls_upper_limit(n: int, b: float, cl: float) -> float`
 - **Float32 form:** `cls_upper_limit_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -733,7 +750,8 @@ Output:
 
 ### `cls_expected_limits`
 
-- **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
 - **Call:** `cls_expected_limits(b: float, cl: float) -> tuple[float, ...]`
 - **Float32 form:** `cls_expected_limits_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -769,7 +787,8 @@ Output:
 
 ### `fc_acceptance`
 
-- **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
 - **Call:** `fc_acceptance(mu: float, b: float, cl: float) -> tuple[float, ...]`
 - **Float32 form:** `fc_acceptance_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -805,7 +824,8 @@ Output:
 
 ### `fc_interval`
 
-- **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
 - **Call:** `fc_interval(n: int, b: float, cl: float, step: float, mu_max: float) -> tuple[float, float]`
 - **Float32 form:** `fc_interval_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -843,7 +863,8 @@ Output:
 
 ### `p_value_from_q`
 
-- **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
 - **Call:** `p_value_from_q(q: float) -> tuple[float, float]`
 - **Float32 form:** `p_value_from_q_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -877,7 +898,8 @@ Output:
 
 ### `p_value_q_tilde`
 
-- **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
 - **Call:** `p_value_q_tilde(q: float, mu_over_sigma: float) -> tuple[float, float]`
 - **Float32 form:** `p_value_q_tilde_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -912,7 +934,8 @@ Output:
 
 ### `cls_from_q`
 
-- **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
 - **Call:** `cls_from_q(q: float, q_asimov: float) -> float`
 - **Float32 form:** `cls_from_q_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -947,7 +970,8 @@ Output:
 
 ### `expected_cls_limit`
 
-- **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
 - **Call:** `expected_cls_limit(sigma: float, cl: float, n_sigma: float) -> float`
 - **Float32 form:** `expected_cls_limit_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -984,7 +1008,8 @@ Output:
 
 ### `li_ma_z`
 
-- **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
 - **Call:** `li_ma_z(n_on: int, n_off: int, alpha: float) -> float`
 - **Float32 form:** `li_ma_z_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -1020,7 +1045,8 @@ Output:
 
 ### `onoff_profile_b`
 
-- **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
 - **Call:** `onoff_profile_b(n_on: int, n_off: int, tau: float, s: float) -> float`
 - **Float32 form:** `onoff_profile_b_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -1058,7 +1084,8 @@ Output:
 
 ### `onoff_q`
 
-- **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
 - **Call:** `onoff_q(n_on: int, n_off: int, tau: float, s: float) -> float`
 - **Float32 form:** `onoff_q_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -1096,7 +1123,8 @@ Output:
 
 ### `gross_vitells_p_global`
 
-- **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
 - **Call:** `gross_vitells_p_global(q: float, n_ref: float, q_ref: float) -> float`
 - **Float32 form:** `gross_vitells_p_global_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -1133,7 +1161,8 @@ Output:
 
 ### `trials_factor`
 
-- **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
 - **Call:** `trials_factor(q: float, n_ref: float, q_ref: float) -> float`
 - **Float32 form:** `trials_factor_f32` has the same inputs. It rounds them to 32-bit floats first.
 
@@ -1170,7 +1199,8 @@ Output:
 
 ### `sidak_p_global`
 
-- **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
 - **Call:** `sidak_p_global(p_local: float, trials: float) -> float`
 - **Float32 form:** `sidak_p_global_f32` has the same inputs. It rounds them to 32-bit floats first.
 
