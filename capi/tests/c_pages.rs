@@ -4,7 +4,7 @@
 //! (the gate builds it first). Without them it skips, unless `RM_PAGES_STRICT` is set.
 #![cfg(test)]
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -121,11 +121,11 @@ fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String
         "#include \"ricemath_physstats.h\"\n#include <stdio.h>\n#include <stdint.h>\n",
     );
     for (i, b) in calls.iter().enumerate() {
-        let _ = write!(source, "static void ex{i}(void)\n{{\n{}\n}}\n", b.code);
+        let _ = writeln!(source, "static void ex{i}(void)\n{{\n{}\n}}", b.code);
     }
     source.push_str("int main(void)\n{\n");
     for (i, b) in calls.iter().enumerate() {
-        let _ = write!(source, "puts(\"@@{}\"); ex{i}();\n", b.name);
+        let _ = writeln!(source, "puts(\"@@{}\"); ex{i}();", b.name);
     }
     source.push_str("return 0;\n}\n");
     let got = compile_and_run(&dir, "functions", &source, &lib)?;
