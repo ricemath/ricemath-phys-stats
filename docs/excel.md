@@ -726,7 +726,7 @@ These are the 30 functions. Select a name to read its section.
 =PHYSSTATS.LI_MA_Z(60,100,0.5) = 1.10736626789
 ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio (the method of Li and Ma).
 
 ### `onoff_profile_b`
 

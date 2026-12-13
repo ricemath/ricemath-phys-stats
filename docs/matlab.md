@@ -902,7 +902,7 @@ Printed result:
 1.10736626789
 ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio (the method of Li and Ma).
 
 ### `onoff_profile_b`
 
