@@ -9,3 +9,4 @@ Plan: check python/README.md against required sections; fix gaps; run test_readm
 - 2026-12-13T23:40:51Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c12b99be34e7ca89d2e21e85a1adc.md, python/tests/test_readme.py.
 - 2026-12-13T23:41:52Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c12b99be34e7ca89d2e21e85a1adc.md, python/tests/test_readme.py.
 - 2026-12-13T23:42:53Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c12b99be34e7ca89d2e21e85a1adc.md, python/tests/test_readme.py.
+- 2026-12-13T23:44:24Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: docs/worker-notes/demand-cf6c12b99be34e7ca89d2e21e85a1adc.md, python/tests/test_pypi_docs.py, python/tests/test_readme.py.
