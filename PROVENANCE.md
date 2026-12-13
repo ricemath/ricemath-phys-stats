@@ -34,3 +34,21 @@ their text and code may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of a statistics package while writing this repository. Nothing was downloaded.
+
+## Citations in the specs
+
+The files in `spec/` record each citation below. Every listed paper or report has `read: none` and
+`locator: missing`: no source text was read to get the formulas. The mathematics comes from the normal and
+Poisson distributions and from likelihood ratios.
+
+| Source | Spec | Read |
+|---|---|---|
+| Feldman, G. J. and Cousins, R. D. (1998), Unified approach to the classical statistical analysis of small signals | `spec/fc_poisson.yaml` | none |
+| Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics | `spec/asymptotic.yaml` | none |
+| Cowan, G. (2012), Discovery sensitivity for a counting experiment with background uncertainty (a note) | `spec/asimov.yaml` | none |
+| Read, A. L. (2002), Presentation of search results: the CLs technique | `spec/cls.yaml` | none |
+| Li, T.-P. and Ma, Y.-Q. (1983), Analysis methods for results in gamma-ray astronomy | `spec/onoff.yaml` | none |
+| Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics | `spec/lee.yaml` | none |
+| Loader, C. (2000), Fast and accurate computation of binomial probabilities | `spec/poisson.yaml` | none |
+| Garwood, F. (1936), Fiducial limits for the Poisson distribution | `spec/limits.yaml` | none |
+| mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause) | all specs (reference values) | none (called, source not read) |
