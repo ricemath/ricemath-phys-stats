@@ -160,6 +160,7 @@ These are the 30 functions. Select a name to read its section.
 ### `normal_sf`
 
 - **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
 - **Call:** type `=PHYSSTATS.NORMAL_SF(z)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -180,6 +181,7 @@ These are the 30 functions. Select a name to read its section.
 ### `normal_cdf`
 
 - **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
 - **Call:** type `=PHYSSTATS.NORMAL_CDF(z)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -200,6 +202,7 @@ These are the 30 functions. Select a name to read its section.
 ### `z_from_p`
 
 - **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
 - **Call:** type `=PHYSSTATS.Z_FROM_P(p)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -222,6 +225,7 @@ These are the 30 functions. Select a name to read its section.
 ### `poisson_pmf`
 
 - **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** type `=PHYSSTATS.POISSON_PMF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -243,6 +247,7 @@ These are the 30 functions. Select a name to read its section.
 ### `poisson_cdf`
 
 - **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** type `=PHYSSTATS.POISSON_CDF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -264,6 +269,7 @@ These are the 30 functions. Select a name to read its section.
 ### `poisson_sf`
 
 - **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** type `=PHYSSTATS.POISSON_SF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -287,6 +293,7 @@ These are the 30 functions. Select a name to read its section.
 ### `upper_limit`
 
 - **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
 - **Call:** type `=PHYSSTATS.UPPER_LIMIT(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -308,6 +315,7 @@ These are the 30 functions. Select a name to read its section.
 ### `lower_limit`
 
 - **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
 - **Call:** type `=PHYSSTATS.LOWER_LIMIT(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -329,6 +337,7 @@ These are the 30 functions. Select a name to read its section.
 ### `central_interval`
 
 - **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
 - **Call:** type `=PHYSSTATS.CENTRAL_INTERVAL(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -352,6 +361,7 @@ These are the 30 functions. Select a name to read its section.
 ### `asimov_discovery_z`
 
 - **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
 - **Call:** type `=PHYSSTATS.ASIMOV_DISCOVERY_Z(s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -373,6 +383,7 @@ These are the 30 functions. Select a name to read its section.
 ### `asimov_discovery_z_unc`
 
 - **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
 - **Call:** type `=PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC(s, b, sigmaB)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -395,6 +406,7 @@ These are the 30 functions. Select a name to read its section.
 ### `asimov_exclusion_z`
 
 - **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
 - **Call:** type `=PHYSSTATS.ASIMOV_EXCLUSION_Z(s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -418,6 +430,7 @@ These are the 30 functions. Select a name to read its section.
 ### `discovery_p_value`
 
 - **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
 - **Call:** type `=PHYSSTATS.DISCOVERY_P_VALUE(n, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -439,6 +452,7 @@ These are the 30 functions. Select a name to read its section.
 ### `lr_discovery_z`
 
 - **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
 - **Call:** type `=PHYSSTATS.LR_DISCOVERY_Z(n, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -460,6 +474,7 @@ These are the 30 functions. Select a name to read its section.
 ### `discovery_count`
 
 - **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
 - **Call:** type `=PHYSSTATS.DISCOVERY_COUNT(b, z)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -483,6 +498,7 @@ These are the 30 functions. Select a name to read its section.
 ### `cls_values`
 
 - **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
 - **Call:** type `=PHYSSTATS.CLS_VALUES(n, s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -505,6 +521,7 @@ These are the 30 functions. Select a name to read its section.
 ### `cls_upper_limit`
 
 - **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
 - **Call:** type `=PHYSSTATS.CLS_UPPER_LIMIT(n, b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -527,6 +544,7 @@ These are the 30 functions. Select a name to read its section.
 ### `cls_expected_limits`
 
 - **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
 - **Call:** type `=PHYSSTATS.CLS_EXPECTED_LIMITS(b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -550,6 +568,7 @@ These are the 30 functions. Select a name to read its section.
 ### `fc_acceptance`
 
 - **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
 - **Call:** type `=PHYSSTATS.FC_ACCEPTANCE(mu, b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -572,6 +591,7 @@ These are the 30 functions. Select a name to read its section.
 ### `fc_interval`
 
 - **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
 - **Call:** type `=PHYSSTATS.FC_INTERVAL(n, b, cl, step, muMax)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -598,6 +618,7 @@ These are the 30 functions. Select a name to read its section.
 ### `p_value_from_q`
 
 - **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
 - **Call:** type `=PHYSSTATS.P_VALUE_FROM_Q(q)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -618,6 +639,7 @@ These are the 30 functions. Select a name to read its section.
 ### `p_value_q_tilde`
 
 - **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
 - **Call:** type `=PHYSSTATS.P_VALUE_Q_TILDE(q, muOverSigma)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -639,6 +661,7 @@ These are the 30 functions. Select a name to read its section.
 ### `cls_from_q`
 
 - **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
 - **Call:** type `=PHYSSTATS.CLS_FROM_Q(q, qAsimov)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -660,6 +683,7 @@ These are the 30 functions. Select a name to read its section.
 ### `expected_cls_limit`
 
 - **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
 - **Call:** type `=PHYSSTATS.EXPECTED_CLS_LIMIT(sigma, cl, nSigma)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -684,6 +708,7 @@ These are the 30 functions. Select a name to read its section.
 ### `li_ma_z`
 
 - **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
 - **Call:** type `=PHYSSTATS.LI_MA_Z(nOn, nOff, alpha)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -706,6 +731,7 @@ These are the 30 functions. Select a name to read its section.
 ### `onoff_profile_b`
 
 - **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
 - **Call:** type `=PHYSSTATS.ONOFF_PROFILE_B(nOn, nOff, tau, s)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -729,6 +755,7 @@ These are the 30 functions. Select a name to read its section.
 ### `onoff_q`
 
 - **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
 - **Call:** type `=PHYSSTATS.ONOFF_Q(nOn, nOff, tau, s)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -754,6 +781,7 @@ These are the 30 functions. Select a name to read its section.
 ### `gross_vitells_p_global`
 
 - **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
 - **Call:** type `=PHYSSTATS.GROSS_VITELLS_P_GLOBAL(q, nRef, qRef)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -776,6 +804,7 @@ These are the 30 functions. Select a name to read its section.
 ### `trials_factor`
 
 - **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
 - **Call:** type `=PHYSSTATS.TRIALS_FACTOR(q, nRef, qRef)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
@@ -798,6 +827,7 @@ These are the 30 functions. Select a name to read its section.
 ### `sidak_p_global`
 
 - **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
 - **Call:** type `=PHYSSTATS.SIDAK_P_GLOBAL(pLocal, trials)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
 
