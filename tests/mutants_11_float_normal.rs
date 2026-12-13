@@ -32,8 +32,14 @@ fn f32_round_trip_is_exact_around_the_normal_edge() {
 /// Infinities and NaNs keep sign, quiet bit and high payload bits in both directions.
 #[test]
 fn special_values_keep_sign_and_payload() {
-    assert_eq!(<f32 as Float>::from_f64(f64::INFINITY).to_bits(), 0x7f80_0000);
-    assert_eq!(<f32 as Float>::from_f64(f64::NEG_INFINITY).to_bits(), 0xff80_0000);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64::INFINITY).to_bits(),
+        0x7f80_0000
+    );
+    assert_eq!(
+        <f32 as Float>::from_f64(f64::NEG_INFINITY).to_bits(),
+        0xff80_0000
+    );
     let narrow = <f32 as Float>::from_f64(f64::from_bits(0xfff0_0000_2000_0000));
     assert_eq!(narrow.to_bits(), 0xffc0_0001);
     let wide = <f32 as Float>::to_f64(f32::from_bits(0xffc0_0001));
