@@ -33,6 +33,7 @@ LABELS = (
 )
 MAX_DESCRIPTION = 120
 FUNCTION_COUNT = 30
+MIN_EXAMPLES = 33
 PAIR = re.compile(r"```python\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", flags=re.DOTALL)
 
 
@@ -62,7 +63,7 @@ def run_example(code: str) -> subprocess.CompletedProcess[str]:
 def test_readme_example_output() -> None:
     """Given the README examples, when each runs, then its output equals the block after it."""
     pairs = example_pairs(readme_text())
-    require(len(pairs) >= 33, f"README has too few example pairs: {len(pairs)}")
+    require(len(pairs) >= MIN_EXAMPLES, f"README has too few example pairs: {len(pairs)}")
     for code, expected in pairs:
         result = run_example(code)
         require(result.stdout == expected, f"README example output differs: {result.stdout!r}")
