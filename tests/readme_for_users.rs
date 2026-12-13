@@ -19,8 +19,15 @@ fn readme_starts_with_the_crate_name() {
     // Given the README, when its first line is read, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-phys-stats"));
     // Then the Languages line comes next, and a plain description comes before Install.
-    let mut lines = README.lines().skip(1).filter(|line| !line.trim().is_empty());
-    assert!(lines.next().is_some_and(|line| line.starts_with("**Languages:**")));
+    let mut lines = README
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty());
+    assert!(
+        lines
+            .next()
+            .is_some_and(|line| line.starts_with("**Languages:**"))
+    );
     let description = lines.next();
     assert!(description.is_some_and(|line| !line.starts_with('#') && line.contains("count")));
     assert!(README.find("**Languages:**") < README.find("## Install"));
@@ -46,7 +53,10 @@ fn readme_sections_come_in_order() {
         assert!(start > last, "{heading} is out of order");
         last = start;
     }
-    assert!(README[position("## Install")..position("## Quick start")].contains("cargo add ricemath-phys-stats"));
+    assert!(
+        README[position("## Install")..position("## Quick start")]
+            .contains("cargo add ricemath-phys-stats")
+    );
     assert!(README.contains("ricemath-phys-stats = \"0.1\""));
     // Then the footer ends the page with the page-check line.
     assert!(README.trim_end().ends_with("<!-- user-page -->"));

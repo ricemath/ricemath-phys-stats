@@ -71,6 +71,7 @@ fn guide_pages_have_sections_and_matching_executable_blocks() {
 // Each example of the README has a copy below. The copy writes what `println!` would print
 // into a `String`, so that the test can compare it with the output block of the README.
 fn ex_normal_sf() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_sf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -78,13 +79,13 @@ fn ex_normal_sf() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::normal_sf;
     let q = normal_sf(1.96_f64)?;
     println!("{q:.6}");
     Ok(out)
 }
 
 fn ex_normal_cdf() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_cdf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -92,13 +93,13 @@ fn ex_normal_cdf() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::normal_cdf;
     let p = normal_cdf(1.96_f64)?;
     println!("{p:.6}");
     Ok(out)
 }
 
 fn ex_z_from_p() -> Result<String, Error> {
+    use ricemath_phys_stats::z_from_p;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -106,13 +107,13 @@ fn ex_z_from_p() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::z_from_p;
     let z = z_from_p(0.025_f64)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_poisson_pmf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_pmf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -120,13 +121,13 @@ fn ex_poisson_pmf() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::poisson_pmf;
     let p = poisson_pmf(3, 2.5_f64)?;
     println!("{p:.6}");
     Ok(out)
 }
 
 fn ex_poisson_cdf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_cdf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -134,13 +135,13 @@ fn ex_poisson_cdf() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::poisson_cdf;
     let p = poisson_cdf(3, 2.5_f64)?;
     println!("{p:.6}");
     Ok(out)
 }
 
 fn ex_poisson_sf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_sf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -148,13 +149,13 @@ fn ex_poisson_sf() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::poisson_sf;
     let p = poisson_sf(3, 2.5_f64)?;
     println!("{p:.6}");
     Ok(out)
 }
 
 fn ex_upper_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::upper_limit;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -162,13 +163,13 @@ fn ex_upper_limit() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::upper_limit;
     let limit = upper_limit(3, 0.9_f64)?;
     println!("{limit:.4}");
     Ok(out)
 }
 
 fn ex_lower_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::lower_limit;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -176,13 +177,13 @@ fn ex_lower_limit() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::lower_limit;
     let limit = lower_limit(3, 0.9_f64)?;
     println!("{limit:.4}");
     Ok(out)
 }
 
 fn ex_central_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::central_interval;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -190,13 +191,13 @@ fn ex_central_interval() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::central_interval;
     let range = central_interval(3, 0.9_f64)?;
     println!("{range:.4?}");
     Ok(out)
 }
 
 fn ex_asimov_discovery_z() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_discovery_z;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -204,13 +205,13 @@ fn ex_asimov_discovery_z() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::asimov_discovery_z;
     let z = asimov_discovery_z(10.0_f64, 100.0)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_asimov_discovery_z_unc() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_discovery_z_unc;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -218,13 +219,13 @@ fn ex_asimov_discovery_z_unc() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::asimov_discovery_z_unc;
     let z = asimov_discovery_z_unc(10.0_f64, 100.0, 10.0)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_asimov_exclusion_z() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_exclusion_z;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -232,13 +233,13 @@ fn ex_asimov_exclusion_z() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::asimov_exclusion_z;
     let z = asimov_exclusion_z(10.0_f64, 100.0)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_discovery_p_value() -> Result<String, Error> {
+    use ricemath_phys_stats::discovery_p_value;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -246,13 +247,13 @@ fn ex_discovery_p_value() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::discovery_p_value;
     let [p, z] = discovery_p_value(12, 4.0_f64)?;
     println!("p = {p:.6}, z = {z:.4}");
     Ok(out)
 }
 
 fn ex_lr_discovery_z() -> Result<String, Error> {
+    use ricemath_phys_stats::lr_discovery_z;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -260,13 +261,13 @@ fn ex_lr_discovery_z() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::lr_discovery_z;
     let z = lr_discovery_z(12, 4.0_f64)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_discovery_count() -> Result<String, Error> {
+    use ricemath_phys_stats::discovery_count;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -274,13 +275,13 @@ fn ex_discovery_count() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::discovery_count;
     let n = discovery_count(4.0_f64, 3.0)?;
     println!("{n}");
     Ok(out)
 }
 
 fn ex_cls_values() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_values;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -288,13 +289,13 @@ fn ex_cls_values() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::cls_values;
     let values = cls_values(3, 2.0_f64, 3.0)?;
     println!("{values:.4?}");
     Ok(out)
 }
 
 fn ex_cls_upper_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_upper_limit;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -302,13 +303,13 @@ fn ex_cls_upper_limit() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::cls_upper_limit;
     let limit = cls_upper_limit(3, 2.0_f64, 0.9)?;
     println!("{limit:.4}");
     Ok(out)
 }
 
 fn ex_cls_expected_limits() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_expected_limits;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -316,13 +317,13 @@ fn ex_cls_expected_limits() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::cls_expected_limits;
     let limits = cls_expected_limits(2.0_f64, 0.9)?;
     println!("{limits:.4?}");
     Ok(out)
 }
 
 fn ex_fc_acceptance() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_acceptance;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -330,13 +331,13 @@ fn ex_fc_acceptance() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::fc_acceptance;
     let range = fc_acceptance(2.0_f64, 1.0, 0.9)?;
     println!("{range:?}");
     Ok(out)
 }
 
 fn ex_fc_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_interval;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -344,13 +345,13 @@ fn ex_fc_interval() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::fc_interval;
     let range = fc_interval(3, 1.0_f64, 0.9, 0.1, 15.0)?;
     println!("{range:.4?}");
     Ok(out)
 }
 
 fn ex_p_value_from_q() -> Result<String, Error> {
+    use ricemath_phys_stats::p_value_from_q;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -358,13 +359,13 @@ fn ex_p_value_from_q() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::p_value_from_q;
     let [p, z] = p_value_from_q(4.0_f64)?;
     println!("p = {p:.6}, z = {z:.4}");
     Ok(out)
 }
 
 fn ex_p_value_q_tilde() -> Result<String, Error> {
+    use ricemath_phys_stats::p_value_q_tilde;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -372,13 +373,13 @@ fn ex_p_value_q_tilde() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::p_value_q_tilde;
     let [p, z] = p_value_q_tilde(4.0_f64, 1.0)?;
     println!("p = {p:.6}, z = {z:.4}");
     Ok(out)
 }
 
 fn ex_cls_from_q() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_from_q;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -386,13 +387,13 @@ fn ex_cls_from_q() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::cls_from_q;
     let cls = cls_from_q(4.0_f64, 4.0)?;
     println!("{cls:.6}");
     Ok(out)
 }
 
 fn ex_expected_cls_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::expected_cls_limit;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -400,13 +401,13 @@ fn ex_expected_cls_limit() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::expected_cls_limit;
     let limit = expected_cls_limit(2.0_f64, 0.9, 0.0)?;
     println!("{limit:.4}");
     Ok(out)
 }
 
 fn ex_li_ma_z() -> Result<String, Error> {
+    use ricemath_phys_stats::li_ma_z;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -414,13 +415,13 @@ fn ex_li_ma_z() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::li_ma_z;
     let z = li_ma_z(15, 40, 0.25_f64)?;
     println!("{z:.4}");
     Ok(out)
 }
 
 fn ex_onoff_profile_b() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_profile_b;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -428,13 +429,13 @@ fn ex_onoff_profile_b() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::onoff_profile_b;
     let b = onoff_profile_b(15, 40, 4.0_f64, 2.0)?;
     println!("{b:.4}");
     Ok(out)
 }
 
 fn ex_onoff_q() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_q;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -442,13 +443,13 @@ fn ex_onoff_q() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::onoff_q;
     let q = onoff_q(15, 40, 4.0_f64, 2.0)?;
     println!("{q:.4}");
     Ok(out)
 }
 
 fn ex_gross_vitells_p_global() -> Result<String, Error> {
+    use ricemath_phys_stats::gross_vitells_p_global;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -456,13 +457,13 @@ fn ex_gross_vitells_p_global() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::gross_vitells_p_global;
     let p = gross_vitells_p_global(25.0_f64, 2.0, 1.0)?;
     println!("{p:.8}");
     Ok(out)
 }
 
 fn ex_trials_factor() -> Result<String, Error> {
+    use ricemath_phys_stats::trials_factor;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -470,13 +471,13 @@ fn ex_trials_factor() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::trials_factor;
     let t = trials_factor(25.0_f64, 2.0, 1.0)?;
     println!("{t:.4}");
     Ok(out)
 }
 
 fn ex_sidak_p_global() -> Result<String, Error> {
+    use ricemath_phys_stats::sidak_p_global;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -484,13 +485,13 @@ fn ex_sidak_p_global() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::sidak_p_global;
     let p = sidak_p_global(0.01_f64, 100.0)?;
     println!("{p:.6}");
     Ok(out)
 }
 
 fn ex_quick_start_1() -> Result<String, Error> {
+    use ricemath_phys_stats::{Error, discovery_p_value};
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -498,13 +499,13 @@ fn ex_quick_start_1() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::{Error, discovery_p_value};
     let [p, z] = discovery_p_value(12, 4.0_f64)?;
     println!("p = {p:.6}, z = {z:.3}");
     Ok(out)
 }
 
 fn ex_quick_start_2() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_sf;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -512,7 +513,6 @@ fn ex_quick_start_2() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    use ricemath_phys_stats::normal_sf;
     match normal_sf(f64::NAN) {
         Ok(q) => println!("{q}"),
         Err(e) => println!("error: {e}"),
