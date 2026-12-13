@@ -34,7 +34,9 @@ LABELS = (
 MAX_DESCRIPTION = 120
 FUNCTION_COUNT = 30
 MIN_EXAMPLES = 33
-PAIR = re.compile(r"```python\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", flags=re.DOTALL)
+PAIR = re.compile(
+    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```", flags=re.DOTALL
+)
 
 
 def readme_text() -> str:
