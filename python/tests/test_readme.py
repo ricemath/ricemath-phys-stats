@@ -22,7 +22,17 @@ SECTIONS = (
     "## Release notes",
     "## Help",
 )
-LABELS = ("**In plain words:**", "- **Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**")
+LABELS = (
+    "**In plain words:**",
+    "- **Call:**",
+    "**Inputs:**",
+    "**Result:**",
+    "**Errors:**",
+    "**Example:**",
+    "**Method:**",
+)
+MAX_DESCRIPTION = 120
+FUNCTION_COUNT = 30
 PAIR = re.compile(r"```python\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", flags=re.DOTALL)
 
 
@@ -63,10 +73,12 @@ def test_readme_has_a_section_for_each_function() -> None:
     """Given the README, when read, then each public function has a full section."""
     text = readme_text()
     stub = (ROOT / "python" / "pyrmathphysstats" / "__init__.pyi").read_text(encoding="utf-8")
-    names = [n for n in re.findall(r"^def (\w+)\(", stub, flags=re.MULTILINE) if not n.endswith("_f32")]
-    require(len(names) == 30, f"Expected 30 functions in the stub: {len(names)}")
+    defs = re.findall(r"^def (\w+)\(", stub, flags=re.MULTILINE)
+    names = [n for n in defs if not n.endswith("_f32")]
+    require(len(names) == FUNCTION_COUNT, f"Expected 30 functions in the stub: {len(names)}")
     for name in names:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)", text, flags=re.MULTILINE | re.DOTALL)
+        pattern = rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)"
+        match = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
         require(match is not None, f"README has no section for {name}")
         body = match.group(1) if match else ""
         missing = [label for label in LABELS if label not in body]
@@ -108,7 +120,10 @@ def test_pyproject_uses_readme_file() -> None:
     require('readme = "README.md"' in text, "pyproject.toml readme is not README.md")
     require("text = " not in text, "pyproject.toml still has inline readme text")
     match = re.search(r'^description = "(.*)"$', text, flags=re.MULTILINE)
-    require(match is not None and len(match.group(1)) <= 120, "description is missing or too long")
+    require(
+        match is not None and len(match.group(1)) <= MAX_DESCRIPTION,
+        "description is missing or too long",
+    )
     require("\nkeywords = [" in text, "pyproject.toml has no keywords")
     for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
         require(f'\n{key} = "https://' in text, f"pyproject.toml has no project url {key}")
