@@ -1,1006 +1,1079 @@
-# ricemath-orthopoly
+# ricemath-sections
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sections/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sections/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sections/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sections/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sections/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sections/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sections/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sections/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sections/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
+`ricemath-sections` is a library that measures the shape of a cross section. A cross section is the flat face that you see when you cut a beam, a pipe or a bar straight across. The library tells you the area of that face, where its middle is, and how well the shape resists bending and twisting. An engineer, a maker or a student uses these numbers to choose a beam size or to check a part. For example, you give it a pipe with an outside width of 100 mm and a wall of 5 mm. It returns the area, the position of the middle, and the numbers that say how stiff the pipe is in bending. The library only does geometry. It has no table of standard beams, no design rules and no units. You must check your own design.
 
 ## Words to know
 
-- **polynomial**: A sum of powers of a number, such as 1 + 2x + 3x squared.
-- **order**: The highest power in a polynomial; also the position of a polynomial in its family.
-- **orthogonal polynomials**: A family of polynomials that do not overlap in a special sense, one for each order.
-- **family**: A set of polynomials with one rule, for example the Legendre family.
-- **weight**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
-- **derivative**: The slope of a curve at a point.
-- **recurrence**: A rule that gives each polynomial from the two before it.
-- **monic**: A form of a polynomial where the highest power has the factor 1.
-- **quadrature**: The calculation of an area under a curve by a sum of a few values.
-- **Gauss rule**: A list of nodes and weights that gives a very good area for few points.
-- **node**: A point where you compute your function in a Gauss rule.
-- **Clenshaw summation**: A fast, stable way to add a series of polynomials.
-- **Golub–Welsch method**: A way to find a Gauss rule from the eigenvalues of a small matrix.
-- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
-- **Lanczos method**: A second way to find these coefficients, which keeps more digits.
-- **discrete measure**: A finite list of points, each with a mass.
-- **slice**: A list of numbers that the caller makes and gives to a function.
-- **`f32` and `f64`**: Number types with about 7 and 16 digits.
-- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
-- **NaN**: A value that means 'not a number'.
+- **Cross section:** the flat face that you see when you cut an object straight across.
+- **Centroid:** the balance point of a cross section. It is the middle of the area.
+- **Second moment of area:** a number that tells how well a shape resists bending. A tall shape has a larger number than a flat shape of the same area. People also call it the moment of inertia.
+- **Product of inertia:** a number that tells how lopsided a shape is. It is 0 for a shape that is symmetric about the axes.
+- **Principal axes:** the two perpendicular directions in which the second moment is largest and smallest.
+- **Radius of gyration:** a length that tells how far the area is spread from an axis.
+- **Section modulus (elastic):** the second moment divided by the distance to the outer edge. It tells how much bending the shape can take before the outer edge reaches a given stress.
+- **Plastic section modulus:** a section modulus for a beam that has yielded all the way through.
+- **Plastic neutral axis:** the line that splits the area into two equal halves.
+- **Torsion constant:** a number that tells how well a shape resists twisting. It is not the polar moment.
+- **Shear centre:** the point where a sideways load causes no twist.
+- **Warping constant:** a number that tells how much a thin open shape bends out of its plane when it twists.
+- **Thin-wall:** a shape whose wall is much thinner than the other sizes. Thin-wall formulas are only close for such shapes.
+- **Flange and web:** in an I, channel or T shape, the flanges are the wide plates. The web is the plate that joins them.
+- **Fillet:** a rounded inside corner.
+- **Radian:** a unit of angle. 180 degrees is about 3.14159 radians.
+- **Composite section:** a shape made of several parts, for example a steel beam with a concrete slab.
+- **f32 and f64:** two number types of the computer. `f64` is more exact. `f32` is smaller.
+- **Unit:** the library has no units. Use one length unit for all inputs. Then the area is in unit^2, the moduli are in unit^3 and the second moments are in unit^4. Angles are in radians.
 
-## Polynomial values
+## Shared items
 
-Each family has three functions: one for a single value, one for the value and the slope, and one for a whole list of orders.
+### Shape::section
 
-### legendre_p
-
-**In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
+**In plain words:** Gives all the section numbers of a shape that you made. Use it when you want the area, the centroid, the moments and the moduli.
 
 **Inputs:**
+- The shape. You call it on a value such as a `Rectangle` or an `IShape`.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. Some plastic fields are `None` when this crate has no closed form for the shape.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** It fails with `OutOfRange` when a result is not a finite number, or is too small for the number type (for example, very large or very small sizes in `f32`).
 
-**It fails when:**
+**Method:** Each shape type uses its own closed formula, then a shared step fills the derived fields (principal moments, radii, moduli).
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+## Basic shapes
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
+### Rectangle::new
 
-### legendre_p_with_derivative
-
-**In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes a solid rectangle. Use it for a plank, a bar or a slab.
 
 **Inputs:**
+- `width`: the size along x; a length. It must be a finite number greater than 0.
+- `height`: the size along y; a length. It must be a finite number greater than 0.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height).
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### Rectangle::width
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### legendre_p_all
-
-**In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Tells you the width that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** The width, in the length unit that you used.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
+### Rectangle::height
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_t
-
-**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
+**In plain words:** Tells you the height that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** The height, in the length unit that you used.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### Circle::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_t_with_derivative
-
-**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes a solid round bar. Use it for a rod or a shaft.
 
 **Inputs:**
+- `diameter`: the width of the circle; a length. It must be a finite number greater than 0.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter).
 
-**It fails when:**
+**Method:** It checks the input and stores it.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### Circle::diameter
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_t_all
-
-**In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** The diameter, in the length unit that you used.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
+### HollowCircle::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_u
-
-**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
+**In plain words:** Makes a round pipe. Use it when you know the outer diameter and the wall.
 
 **Inputs:**
+- `diameter`: the outer width; a length. It must be a finite number greater than 0.
+- `thickness`: the wall; a length. It must be a finite number greater than 0.
+- `thickness` must be less than half of `diameter`.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter, thickness). Also fails when `thickness` is not less than half of `diameter`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### HollowCircle::diameter
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_u_with_derivative
-
-**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Tells you the outer diameter that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** The outer diameter, in the length unit that you used.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### HollowCircle::thickness
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### chebyshev_u_all
-
-**In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Tells you the wall thickness that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** The wall thickness, in the length unit that you used.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
+## Hollow boxes and ellipses
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
+### HollowRectangle::new
 
-### hermite_h
-
-**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
+**In plain words:** Makes a rectangular tube with sharp corners. Use it for a box beam.
 
 **Inputs:**
+- `width`: the outer size along x; a length. It must be a finite number greater than 0.
+- `height`: the outer size along y; a length. It must be a finite number greater than 0.
+- `thickness`: the wall; a length. It must be a finite number greater than 0.
+- `thickness` must be less than half of `width` and less than half of `height`.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness). Also fails when the wall is not less than half of the width or half of the height.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### HollowRectangle::rounded
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### hermite_h_with_derivative
-
-**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes a rectangular tube with round outer corners. Use it for a square or rectangular tube from a mill.
 
 **Inputs:**
+- `width`: the outer size along x; a length. It must be a finite number greater than 0.
+- `height`: the outer size along y; a length. It must be a finite number greater than 0.
+- `thickness`: the wall; a length. It must be a finite number greater than 0.
+- `outer_radius`: the radius of the outer corners; a length. It must be a finite number greater than 0.
+- `outer_radius` must be greater than `thickness` and less than half of `width` and half of `height`.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, thickness, outer_radius). Also fails when `outer_radius` is not greater than `thickness`, or not less than half of both outer sizes.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them. The inner corner radius is `outer_radius - thickness`.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### Ellipse::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### hermite_h_all
-
-**In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
-
-**Inputs:**
-
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
-
-**It fails when:**
-
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
-
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### hermite_he
-
-**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
+**In plain words:** Makes a solid oval. Use it for an oval bar.
 
 **Inputs:**
+- `width`: the full size along x; a length. It must be a finite number greater than 0.
+- `height`: the full size along y; a length. It must be a finite number greater than 0.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height).
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### HollowEllipse::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### hermite_he_with_derivative
-
-**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes an oval tube. Use it when you know the outer and the inner oval sizes.
 
 **Inputs:**
+- `width`: the outer size along x; a length. It must be a finite number greater than 0.
+- `height`: the outer size along y; a length. It must be a finite number greater than 0.
+- `inner_width`: the inner size along x; less than `width`; a length. It must be a finite number greater than 0.
+- `inner_height`: the inner size along y; less than `height`; a length. It must be a finite number greater than 0.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: width, height, inner_width, inner_height). Also fails when an inner size is not less than its outer size.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+## Straight-edged shapes
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
+### Triangle::new
 
-### hermite_he_all
-
-**In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
-
-**Inputs:**
-
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
-
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
-
-**It fails when:**
-
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
-
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### laguerre_l
-
-**In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
+**In plain words:** Makes a triangle. Use it for a gusset or a wedge.
 
 **Inputs:**
+- `base`: the bottom edge; a length. It must be a finite number greater than 0.
+- `height`: the height; a length. It must be a finite number greater than 0.
+- `apex_offset`: the sideways position of the top point; any finite number.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: base, height). Also fails when `apex_offset` is NaN or infinite.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### Trapezoid::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### laguerre_l_with_derivative
-
-**In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes a trapezoid with two parallel edges. Use it for a sloped bank or a tapered bar.
 
 **Inputs:**
+- `bottom_width`: the bottom edge; a length. It must be a finite number greater than 0.
+- `top_width`: the top edge; a length. It must be a finite number greater than 0.
+- `height`: the height; a length. It must be a finite number greater than 0.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: bottom_width, top_width, height).
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `x` is NaN or infinite.
+### RegularPolygon::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### laguerre_l_all
-
-**In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Makes a shape with equal sides and equal angles, such as a hexagon. Use it for a hex bar or a nut.
 
 **Inputs:**
+- `sides`: the number of sides, a whole number of 3 or more.
+- `circumradius`: the distance from the middle to a corner; a length. It must be a finite number greater than 0.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: sides, circumradius). Also fails when `sides` is less than 3.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them. For a large side count it uses closed forms.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `x` is NaN or infinite.
+## Circular parts
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
+### CircularSector::new
 
-### gen_laguerre_l
-
-**In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+**In plain words:** Makes a pie slice of a disc. Use it for a wedge of a round part.
 
 **Inputs:**
+- `radius`: the radius; a length. It must be a finite number greater than 0.
+- `half_angle`: half of the opening angle, in radians; greater than 0 and not more than pi.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSector::annular
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### gen_laguerre_l_with_derivative
-
-**In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes a pie slice with the middle cut out. Use it for a part of a ring.
 
 **Inputs:**
+- `radius`: the outer radius; a length. It must be a finite number greater than 0.
+- `half_angle`: half of the opening angle, in radians; greater than 0 and not more than pi.
+- `inner_radius`: the radius of the cut-out; greater than 0 and less than `radius`.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle, inner_radius). Also fails when `inner_radius` is not greater than 0 and less than `radius`.
 
-**It fails when:**
+**Method:** It checks the inputs and removes the inner sector.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSector::inner_radius
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### gen_laguerre_l_all
-
-**In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Tells you the inner radius that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** The inner radius, in the length unit that you used.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSector::radius
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### gegenbauer_c
-
-**In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** The radius, in the length unit that you used.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `lambda` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSector::half_angle
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### gegenbauer_c_with_derivative
-
-**In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** The half angle, in the length unit that you used. It is in radians.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `lambda` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### Semicircle::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### gegenbauer_c_all
-
-**In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Makes a half disc. Use it for half of a round bar.
 
 **Inputs:**
+- `diameter`: the width of the full circle; a length. It must be a finite number greater than 0.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: diameter).
 
-**It fails when:**
+**Method:** It checks the input and stores it.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `lambda` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### Semicircle::diameter
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### jacobi_p
-
-**In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+**In plain words:** Tells you the diameter that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** The diameter, in the length unit that you used.
 
-**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `beta` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSegment::new
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### jacobi_p_with_derivative
-
-**In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+**In plain words:** Makes the cap of a disc that a straight cut leaves. Use it for the filled part of a part-full pipe.
 
 **Inputs:**
+- `radius`: the radius; a length. It must be a finite number greater than 0.
+- `half_angle`: half of the angle that the cut spans, in radians; greater than 0 and not more than pi.
 
-- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
-- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** A pair: the value and the slope, both of the same type as `x`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: radius, half_angle). Also fails when `half_angle` is not greater than 0 or is greater than pi.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them. The section step uses strip quadrature.
 
-- `n` is above `MAX_ORDER` (1,048,576).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `beta` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSegment::radius
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-### jacobi_p_all
-
-**In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+**In plain words:** Tells you the radius that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
-- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+**Result:** The radius, in the length unit that you used.
 
-**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `out` is empty.
-- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
-- `alpha` is NaN, infinite or outside its allowed range.
-- `beta` is NaN, infinite or outside its allowed range.
-- `x` is NaN or infinite.
+### CircularSegment::half_angle
 
-**Method:** Each order comes from the two orders before it by the three-term recurrence.
-
-## Recurrence coefficients
-
-A recurrence coefficient pair links one order of a family to the next. You need these pairs to build your own Gauss rule.
-
-### recurrence_coefficients
-
-**In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+**In plain words:** Tells you the half angle that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
-- **`k`**: the step. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+**Result:** The half angle, in the length unit that you used. It is in radians.
 
-**Result:** A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `k` is above `MAX_ORDER`.
-- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+## I, channel, tee, angle and Z shapes
 
-**Method:** It uses closed formulas for each family.
+### IShape::new
 
-### recurrence_table
-
-**In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+**In plain words:** Makes an I beam whose top and bottom flanges can differ. Use it for a built-up girder.
 
 **Inputs:**
+- `depth`: the total height; a length. It must be a finite number greater than 0.
+- `top_width`: the top flange width; a length. It must be a finite number greater than 0.
+- `top_thickness`: the top flange thickness; a length. It must be a finite number greater than 0.
+- `bottom_width`: the bottom flange width; a length. It must be a finite number greater than 0.
+- `bottom_thickness`: the bottom flange thickness; a length. It must be a finite number greater than 0.
+- `web_thickness`: the web thickness; a length. It must be a finite number greater than 0.
+- The two flange thicknesses together must be less than `depth`, and `web_thickness` must be less than each flange width.
 
-- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
-- **`alpha`**: the list that receives the first number of each pair. It must have 1 or more entries, and at most 1,048,577.
-- **`beta`**: the list that receives the second number of each pair. It must have the same length as `alpha`.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, top_width, top_thickness, bottom_width, bottom_thickness, web_thickness). Also fails when the flanges together are not less than `depth`, or when `web_thickness` is not less than a flange width.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `alpha` is empty.
-- `alpha` has more than 1,048,577 entries.
-- `beta` and `alpha` have different lengths.
-- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+### IShape::symmetric
 
-**Method:** It uses closed formulas for each family.
-
-## Gauss rules
-
-A Gauss rule is a list of points (nodes) and factors (weights). To integrate, you compute your function at each node, multiply by its weight and add. The number of nodes is the length of the slice that you give.
-
-### gauss_legendre
-
-**In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+**In plain words:** Makes an I beam with two equal flanges. Use it for a rolled I beam with sharp corners.
 
 **Inputs:**
+- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
+- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
+- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
+- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` has a different length than `nodes`.
-- The method does not converge.
+### IShape::symmetric_filleted
 
-**Method:** It refines each node with Newton steps on the Legendre polynomial.
-
-### gauss_chebyshev_t
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+**In plain words:** Makes an equal-flange I beam with rounded inside corners. Use it for a rolled I beam from a mill.
 
 **Inputs:**
+- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
+- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
+- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
+- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
+- `root_radius`: the radius of the four inside corners; a length. It must be a finite number greater than 0. It must also satisfy `2*r < depth - 2*flange_thickness` and `2*r < flange_width - web_thickness`.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness, root_radius). Also fails when `root_radius` is too large for the web and the flanges.
 
-**It fails when:**
+**Method:** It checks the inputs. Each fillet adds a square of side r and removes a quarter disc.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` has a different length than `nodes`.
+### IShape::root_radius
 
-**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
-
-### gauss_chebyshev_u
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the root radius of the fillets that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+**Result:** The root radius of the fillets, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` has a different length than `nodes`.
+### IShape::depth
 
-**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
-
-### gauss_lobatto_legendre
-
-**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+**Result:** The total depth, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` has a different length than `nodes`.
-- `nodes` has exactly 1 entry.
-- The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
+### IShape::top_width
 
-**Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
-
-### gauss_radau_legendre
-
-**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+**In plain words:** Tells you the top flange width that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+**Result:** The top flange width, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` has a different length than `nodes`.
-- The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
+### IShape::top_thickness
 
-**Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
-
-### gauss_hermite
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the top flange thickness that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The top flange thickness, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### IShape::bottom_width
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_hermite_e
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the bottom flange width that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The bottom flange width, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### IShape::bottom_thickness
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_laguerre
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the bottom flange thickness that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The bottom flange thickness, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### IShape::web_thickness
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_gen_laguerre
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The web thickness, in the length unit that you used.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It returns the stored value.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- `alpha` is NaN, infinite or outside its allowed range.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### IShape::shear_centre_y
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_gegenbauer
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you the height of the shear centre above the bottom face. Use it when a sideways load must cause no twist.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The distance from the bottom face to the shear centre, in your length unit.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It uses the thin-wall midline model with the two flange stiffnesses.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- `lambda` is NaN, infinite or outside its allowed range.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### IShape::warping_constant
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_jacobi
-
-**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+**In plain words:** Tells you how strongly the I beam resists out-of-plane bending when it twists. Use it for a lateral buckling check.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
-- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
-- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
-- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+**Result:** The warping constant, in unit^6.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It uses the thin-wall midline model.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights` or `work` has a different length than `nodes`.
-- `alpha` or `beta` is NaN, infinite or outside its allowed range.
-- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+### Channel::new
 
-**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
-
-### gauss_from_recurrence
-
-**In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+**In plain words:** Makes a C-shaped channel with two flanges on one side of the web. Use it for a purlin or a rail.
 
 **Inputs:**
+- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
+- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
+- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
+- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
 
-- **`alpha`**: the first number of each recurrence pair. It has the unit of your variable. Each entry must be finite.
-- **`beta`**: the second number of each recurrence pair. Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
-- **`nodes`**, **`weights`** and **`work`**: lists that the caller makes. All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- `alpha` (the first list) is empty.
-- The length is above 1,048,576.
-- The five lists have different lengths.
-- An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0.
-- The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored.
+### Channel::shear_centre_x
 
-**Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
-
-## Series sums
-
-A series sum adds many polynomials of one family, each times its own factor. It is the usual way to store a smooth curve.
-
-### chebyshev_series
-
-**In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+**In plain words:** Tells you where the shear centre of a channel lies. It is outside the web, so a load through the web makes the channel twist.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
-- **`x`**: the point. It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1.
+**Result:** The distance of the shear centre from the web face, in your length unit.
 
-**Result:** The value of the sum, as a number of the same type as `x`.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It uses the thin-wall midline model.
 
-- `coeffs` is empty.
-- `coeffs` has more than 1,048,577 entries.
-- An entry of `coeffs` is NaN or infinite.
-- `x` is NaN or infinite.
+### Channel::warping_constant
 
-**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
-
-### legendre_series
-
-**In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+**In plain words:** Tells you how strongly the channel resists out-of-plane bending when it twists.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
-- **`x`**: the point. It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1.
+**Result:** The warping constant, in unit^6.
 
-**Result:** The value of the sum, as a number of the same type as `x`.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It uses the thin-wall midline model.
 
-- `coeffs` is empty.
-- `coeffs` has more than 1,048,577 entries.
-- An entry of `coeffs` is NaN or infinite.
-- `x` is NaN or infinite.
+### Tee::new
 
-**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
-
-## Discrete measures
-
-A discrete measure is a finite list of points, each with a mass. These two functions find the recurrence coefficients of such a list. You can then feed them to `gauss_from_recurrence`.
-
-### stieltjes
-
-**In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+**In plain words:** Makes a T shape: one flange on top of a stem. Use it for a cut beam or a rib.
 
 **Inputs:**
+- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
+- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
+- `flange_thickness`: the thickness of a flange; less than `depth`; a length. It must be a finite number greater than 0.
+- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
 
-- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
-- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
-- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
-- **`work`**: scratch space of exactly 2 times `N` entries.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than `depth`, or when `web_thickness` is not less than `flange_width`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them. The depth includes the flange.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights`, `alpha`, `beta` or `work` has a wrong length.
-- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
-- A residual norm is not above 0 or is not finite. This happens when there are too few different points.
+### Tee::shear_centre_y
 
-**Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
-
-### lanczos
-
-**In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+**In plain words:** Tells you the height of the shear centre of a T shape.
 
 **Inputs:**
+- None. You call it on a shape that you made.
 
-- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
-- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
-- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
-- **`work`**: scratch space of exactly 2 times `N` entries.
+**Result:** The distance of the shear centre from the stem end, in your length unit.
 
-**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+**It fails when:** It never fails.
 
-**It fails when:**
+**Method:** It uses the thin-wall midline model.
 
-- `nodes` is empty.
-- `nodes` has more than 1,048,576 entries.
-- `weights`, `alpha`, `beta` or `work` has a wrong length.
-- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
+### Angle::new
 
-**Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
-
-## The `Family` type
-
-`Family` names one of the families. Its methods help you check a family before you use it.
-
-### Family::check
-
-**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+**In plain words:** Makes an L-shaped angle with two legs that can differ. Use it for an angle iron.
 
 **Inputs:**
+- `leg_x`: the length of the leg along x, with the corner; a length. It must be a finite number greater than 0.
+- `leg_y`: the length of the leg along y, with the corner; a length. It must be a finite number greater than 0.
+- `thickness`: the thickness of both legs; less than both legs; a length. It must be a finite number greater than 0.
 
-- **`self`**: the family. Shape parameters have no unit. Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** Nothing on success.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg_x, leg_y, thickness). Also fails when `thickness` is not less than `leg_x` or `leg_y`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- A shape parameter is NaN, infinite or outside its allowed range.
+### Angle::equal
 
-**Method:** It compares each parameter with its bound.
-
-### Family::support
-
-**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
-
-**Inputs:**
-
-- **`self`**: the family.
-
-**Result:** A pair with the low end and the high end of the range. An end can be infinite.
-
-**It fails when:**
-
-- It does not fail. It does not check the parameters.
-
-**Method:** It reads the range from a table of families.
-
-### Family::is_symmetric
-
-**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+**In plain words:** Makes an L-shaped angle with two equal legs.
 
 **Inputs:**
+- `leg`: the length of each leg, with the corner; a length. It must be a finite number greater than 0.
+- `thickness`: the thickness; less than `leg`; a length. It must be a finite number greater than 0.
 
-- **`self`**: the family.
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
 
-**Result:** `true` or `false`.
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: leg, thickness). Also fails when `thickness` is not less than `leg`.
 
-**It fails when:**
+**Method:** It checks the inputs and stores them.
 
-- It does not fail.
+### Angle::leg_x
 
-**Method:** It reads the answer from a table of families.
+**In plain words:** Tells you the leg length along x that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The leg length along x, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### Angle::leg_y
+
+**In plain words:** Tells you the leg length along y that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The leg length along y, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### Angle::thickness
+
+**In plain words:** Tells you the thickness that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The thickness, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### Angle::shear_centre
+
+**In plain words:** Tells you where the shear centre of an angle lies. It lies at the corner point, half a thickness from each outer face.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** Two numbers `[x, y]`, in your length unit.
+
+**It fails when:** It never fails.
+
+**Method:** It uses the thin-wall midline model.
+
+### ZShape::new
+
+**In plain words:** Makes a Z shape: two flanges that point to opposite sides of the web. Use it for a Z purlin.
+
+**Inputs:**
+- `depth`: the total height, with both flanges; a length. It must be a finite number greater than 0.
+- `flange_width`: the width of the flange, with the web; a length. It must be a finite number greater than 0.
+- `flange_thickness`: the thickness of a flange; less than half of `depth`; a length. It must be a finite number greater than 0.
+- `web_thickness`: the thickness of the web; less than `flange_width`; a length. It must be a finite number greater than 0.
+
+**Result:** A shape value. Call `Shape::section` on it to get the numbers.
+
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`; the checks run in the order of the inputs: depth, flange_width, flange_thickness, web_thickness). Also fails when `flange_thickness` is not less than half of `depth`, or when `web_thickness` is not less than `flange_width`.
+
+**Method:** It checks the inputs and stores them.
+
+### ZShape::depth
+
+**In plain words:** Tells you the total depth that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The total depth, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### ZShape::flange_width
+
+**In plain words:** Tells you the flange width that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The flange width, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### ZShape::flange_thickness
+
+**In plain words:** Tells you the flange thickness that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The flange thickness, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### ZShape::web_thickness
+
+**In plain words:** Tells you the web thickness that the shape stores. Use it to check a shape that you made.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The web thickness, in the length unit that you used.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the stored value.
+
+### ZShape::shear_centre
+
+**In plain words:** Tells you where the shear centre of a Z shape lies.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** Two numbers `[x, y]`, in your length unit.
+
+**It fails when:** It never fails.
+
+**Method:** It uses the thin-wall midline model.
+
+### ZShape::warping_constant
+
+**In plain words:** Tells you how strongly the Z shape resists out-of-plane bending when it twists.
+
+**Inputs:**
+- None. You call it on a shape that you made.
+
+**Result:** The warping constant, in unit^6.
+
+**It fails when:** It never fails.
+
+**Method:** It uses the thin-wall midline model.
+
+## Polygons and composite sections
+
+### polygon
+
+**In plain words:** Gives the section numbers of any flat shape that you describe by its corner points. Use it when no standard shape fits.
+
+**Inputs:**
+- `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
+
+**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4. The plastic fields are `None`.
+
+**It fails when:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`). The library does not check that the edges cross.
+
+**Method:** It applies Green's theorem to the edges.
+
+### polygon_plastic
+
+**In plain words:** Gives the plastic section moduli and the two lines that split the area into equal halves. Use it when you design for full yield of the section.
+
+**Inputs:**
+- `vertices`: a list of at least 3 corner points `[x, y]`, in one length unit. List them in order along the edge. Either direction is allowed. The last point joins to the first point by itself. Each coordinate must be finite.
+
+**Result:** A `Plastic` record: `zpx` and `zpy` (unit^3) and the equal-area lines `x_pna` and `y_pna` (unit).
+
+**It fails when:** There are fewer than 3 points (`TooFewVertices`), a coordinate is NaN or infinite (`InvalidInput`), the area is 0 (`ZeroArea`), or a result is out of range (`OutOfRange`).
+
+**Method:** It finds the equal-area lines, then takes the moment of each half about them.
+
+### Composite::new
+
+**In plain words:** Starts an empty composite section. Use it before you add the parts of a built-up shape.
+
+**Inputs:**
+- None.
+
+**Result:** An empty `Composite`.
+
+**It fails when:** It never fails. Asking for `section` before you add a part gives `ZeroArea`.
+
+**Method:** It sets all sums to 0.
+
+### Composite::add
+
+**In plain words:** Adds one part to a composite section, in a place that you choose. Use it once for each part. Give a hole a weight of -1.
+
+**Inputs:**
+- `part`: the `Section` of the part.
+- `dx`, `dy`: how far the part moves along x and y, in your length unit; finite.
+- `angle`: the turn of the part, in radians, counterclockwise; finite.
+- `weight`: 1 for solid, -1 for a hole, or a ratio for a different material; finite and not 0.
+
+**Result:** Nothing. The part is added to the sum.
+
+**It fails when:** `dx`, `dy` or `angle` is NaN or infinite, or `weight` is NaN, infinite or 0 (`InvalidInput`). A refused part changes nothing.
+
+**Method:** It moves the part, then adds its weighted area and moments to the sums.
+
+### Composite::section
+
+**In plain words:** Gives the section numbers of all parts together.
+
+**Inputs:**
+- None. You call it on a `Composite`.
+
+**Result:** A `Section`: a record of the area, the centroid, the second moments, the section moduli and more. The area uses unit^2, the moduli unit^3, the moments unit^4.
+
+**It fails when:** There is no part, or the weighted area is not greater than 0 (`ZeroArea`); or a result is out of range, or the centroid is outside the box of the parts (`OutOfRange`).
+
+**Method:** It sums the weighted areas and moments, then uses the parallel-axis rule about the new centroid.
+
+## Moments and axes
+
+### shift
+
+**In plain words:** Moves second moments from the centroid to a parallel axis. Use it when you need the moment about an axis that is not through the centroid.
+
+**Inputs:**
+- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
+- `area`: the area of the shape, in unit^2.
+- `dx`, `dy`: the distance between the new axes and the centroid, in your length unit.
+
+**Result:** A `Moments` record about the new axes.
+
+**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+**Method:** It applies the parallel-axis rule: add area times the distance squared.
+
+### rotate
+
+**In plain words:** Turns the axes by an angle and gives the new second moments. Use it when your load is not along the axes of the shape.
+
+**Inputs:**
+- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
+- `angle`: the turn of the axes, in radians, counterclockwise.
+
+**Result:** A `Moments` record about the turned axes.
+
+**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+**Method:** It applies the tensor rotation formulas.
+
+### principal
+
+**In plain words:** Finds the largest and smallest second moments and the angle of the largest. Use it to find the weak and the strong direction of a shape.
+
+**Inputs:**
+- `m`: a `Moments` record with `ixx`, `iyy` and `ixy`, in unit^4. Use finite numbers.
+
+**Result:** A `Principal` record: `i1` (larger), `i2` (smaller) and `theta`, the angle in radians from the x axis to the axis of `i1`, in (-pi/2, pi/2].
+
+**It fails when:** It does not check its inputs. A NaN or infinite input gives a NaN or infinite field.
+
+**Method:** It solves the eigenvalue problem of the 2 by 2 moment tensor.
+
+## Torsion constants
+
+### torsion_circle
+
+**In plain words:** Tells you how well a solid round bar resists twisting.
+
+**Inputs:**
+- `diameter`: the width of the bar; a length. It must be a finite number greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** `diameter` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+
+**Method:** It uses the exact formula for a circle.
+
+### torsion_hollow_circle
+
+**In plain words:** Tells you how well a round pipe resists twisting.
+
+**Inputs:**
+- `diameter`: the outer width; a length. It must be a finite number greater than 0.
+- `thickness`: the wall; less than half of `diameter`; a length. It must be a finite number greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** An input is not a finite number greater than 0, or `thickness` is not less than half of `diameter` (`InvalidInput`), or the result is out of range (`OutOfRange`).
+
+**Method:** It uses the exact formula for a ring.
+
+### torsion_ellipse
+
+**In plain words:** Tells you how well a solid oval bar resists twisting.
+
+**Inputs:**
+- `width`: the full size along x; a length. It must be a finite number greater than 0.
+- `height`: the full size along y; a length. It must be a finite number greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+
+**Method:** It uses the exact formula for an ellipse.
+
+### torsion_equilateral_triangle
+
+**In plain words:** Tells you how well a bar with an equal-sided triangle section resists twisting.
+
+**Inputs:**
+- `side`: the length of one side; a length. It must be a finite number greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** `side` is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+
+**Method:** It uses the exact formula for an equilateral triangle.
+
+### torsion_rectangle
+
+**In plain words:** Tells you how well a solid rectangular bar resists twisting.
+
+**Inputs:**
+- `width`: one side; a length. It must be a finite number greater than 0.
+- `height`: the other side; a length. It must be a finite number greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** An input is not a finite number greater than 0 (`InvalidInput`), or the result is out of range (`OutOfRange`).
+
+**Method:** It sums an exact series.
+
+### torsion_thin_wall_closed
+
+**In plain words:** Tells you how well a thin closed tube of any shape resists twisting. Use it for a box or a hull that is not round.
+
+**Inputs:**
+- `enclosed_area`: the area inside the wall midline, in unit^2; finite and greater than 0.
+- `segments`: a list of `[length, thickness]` pairs for the wall pieces, in your length unit. The list must not be empty. Each number is finite and greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** `enclosed_area` is not finite and greater than 0, or `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the wall is thin or closed.
+
+**Method:** It uses the Bredt formula: 4 times the area squared, divided by the sum of length over thickness.
+
+### torsion_thin_wall_open_approx
+
+**In plain words:** Gives a close value for how well a thin open section resists twisting. Use it for an angle, a channel or an I shape made of thin strips.
+
+**Inputs:**
+- `segments`: a list of `[length, thickness]` pairs for the strips, in your length unit. The list must not be empty. Each number is finite and greater than 0.
+
+**Result:** The the torsion constant, in unit^4.
+
+**It fails when:** `segments` is empty or holds a bad number (`InvalidInput`), or the result is not finite or is 0 (`OutOfRange`). The library does not check that the strips are thin.
+
+**Method:** It sums length times thickness cubed over all strips, then divides by 3.
+
+## Batch
+
+### polygon_batch
+
+**In plain words:** Computes many polygons that have the same number of corners in one call. Use it when you have thousands of shapes.
+
+**Inputs:**
+- `x`, `y`: the corner coordinates of all polygons. Corner i of polygon k is at place `i * polygons + k`.
+- `polygons`: the number of polygons.
+- `out`: a list of `polygons` result slots that the call fills.
+
+**Result:** The call fills `out`. Each slot holds the same `Section` that `polygon` gives, or its error.
+
+**It fails when:** The lists have wrong lengths, or `x.len()` is not a multiple of `polygons` (`BatchError`). Nothing is written then. A slot holds the error of its own polygon.
+
+**Method:** It runs the same steps as `polygon` for each slot, and gives the same bits.
+
+### rectangle_batch
+
+**In plain words:** Computes many solid rectangles in one call.
+
+**Inputs:**
+- `width`, `height`: the sizes of the rectangles, in your length unit.
+- `out`: a list of result slots, one for each rectangle.
+
+**Result:** The call fills `out`. Each slot holds the same `Section` that a `Rectangle` gives, or its error.
+
+**It fails when:** `height` or `out` has a different length from `width` (`BatchError`). Nothing is written then. A slot holds the error of its own rectangle.
+
+**Method:** It runs the same steps as `Rectangle`, and gives the same bits.
+
+### batch_kernel
+
+**In plain words:** Tells you which code path the batch functions use in this build.
+
+**Inputs:**
+- None.
+
+**Result:** A text: `scalar`, `x86-64-v3 avx2` or `aarch64 neon`. Without the `simd` feature it is always `scalar`.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the name of the kernel that was chosen at build time.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sections/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
