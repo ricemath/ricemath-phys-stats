@@ -1,510 +1,1006 @@
-# ricemath-phys-stats
+# ricemath-orthopoly
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-orthopoly/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-orthopoly/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-orthopoly/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-orthopoly/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-orthopoly/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+This library does two jobs with special families of curves called orthogonal polynomials. First, it gives you the values of those curves at any point. Second, it gives you short lists of points and factors, called Gauss rules, to find the area under a curve. Engineers, scientists and data analysts use it when they must integrate or fit a smooth curve and do not want to compute it at thousands of points. For example, suppose each computation of your curve takes a long time. A Gauss rule with 5 points lets you compute the curve only 5 times, multiply each result by its factor and add them. For a smooth curve, the sum is very close to the true area. The library works on small devices, makes no memory requests and gives the same result on every platform.
 
 ## Words to know
 
-- **Event:** one thing that you count, such as a flash in a detector.
-- **Count:** how many events you saw. It is a whole number.
-- **Background:** events that happen without the effect you look for.
-- **Signal:** the events of the effect you look for.
-- **Mean:** the average number of events that you expect.
-- **Poisson distribution:** the rule for how a count of rare events varies around its mean.
-- **Probability:** a number from 0 (never) to 1 (always).
-- **p-value:** the probability that chance alone gives a result as extreme as yours. A small p-value means a surprising result.
-- **Significance:** a p-value written as a number of standard deviations. A larger number is stronger evidence.
-- **Standard deviation:** a measure of how far values spread around the average.
-- **Gaussian:** the bell-curve shape.
-- **Tail:** the part of a distribution far from the middle.
-- **Confidence level:** how sure the method is to contain the true value, such as 0.9 for 90 percent.
-- **Upper limit:** a value that the true signal is below, at a given confidence level.
-- **Test statistic:** one number, such as `q`, that measures how far the data is from a hypothesis.
-- **Likelihood ratio:** a comparison of how well two models fit the data.
-- **Profile likelihood:** a likelihood where the other unknown values are set to their best fit.
-- **Asimov data:** a made-up data set that equals the expected values. It replaces many trial experiments.
-- **CLs:** a limit method that does not claim too much when the data is low.
-- **Look-elsewhere effect:** a chance peak is more likely when you search in many places.
-- **NaN:** "not a number", a special value for a failed calculation.
+- **polynomial**: A sum of powers of a number, such as 1 + 2x + 3x squared.
+- **order**: The highest power in a polynomial; also the position of a polynomial in its family.
+- **orthogonal polynomials**: A family of polynomials that do not overlap in a special sense, one for each order.
+- **family**: A set of polynomials with one rule, for example the Legendre family.
+- **weight**: A function that says how much each point counts in an integral; also the factor in a Gauss rule.
+- **derivative**: The slope of a curve at a point.
+- **recurrence**: A rule that gives each polynomial from the two before it.
+- **monic**: A form of a polynomial where the highest power has the factor 1.
+- **quadrature**: The calculation of an area under a curve by a sum of a few values.
+- **Gauss rule**: A list of nodes and weights that gives a very good area for few points.
+- **node**: A point where you compute your function in a Gauss rule.
+- **Clenshaw summation**: A fast, stable way to add a series of polynomials.
+- **Golub–Welsch method**: A way to find a Gauss rule from the eigenvalues of a small matrix.
+- **Stieltjes procedure**: A way to find recurrence coefficients for a list of weighted points.
+- **Lanczos method**: A second way to find these coefficients, which keeps more digits.
+- **discrete measure**: A finite list of points, each with a mass.
+- **slice**: A list of numbers that the caller makes and gives to a function.
+- **`f32` and `f64`**: Number types with about 7 and 16 digits.
+- **`MAX_ORDER`**: The largest order that the library accepts: 1,048,576.
+- **NaN**: A value that means 'not a number'.
 
-## Gaussian tails and significance
+## Polynomial values
 
-A Gaussian (bell curve) tail tells how rare a result is.
+Each family has three functions: one for a single value, one for the value and the slope, and one for a whole list of orders.
 
-### normal_sf
+### legendre_p
 
-**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
-
-**Inputs:**
-- `z`: the distance from the middle, in standard deviations. Any number that is not NaN (not a number).
-
-**Result:** The upper-tail probability, from 0 to 1.
-
-**It fails when:** `z` is NaN (`Error::InvalidInput`).
-
-**Method:** It uses the complementary error function, so small tails stay exact.
-
-### normal_cdf
-
-**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+**In plain words:** Tells you the value of the Legendre polynomial of order `n` at the point `x`. Use it when you need one value, because it is the basic family on the range -1 to 1, used for averages and for curve fitting.
 
 **Inputs:**
-- `z`: the distance from the middle, in standard deviations. Any number that is not NaN.
 
-**Result:** The lower-tail probability, from 0 to 1.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** `z` is NaN (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It uses the error function.
+**It fails when:**
 
-### z_from_p
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `p`: the p-value (a probability). No unit. At least the smallest normal number of the type, and below 1.
+### legendre_p_with_derivative
 
-**Result:** The significance `z`, in standard deviations.
-
-**It fails when:** `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`Error::InvalidInput`).
-
-**Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
-
-## Poisson probabilities
-
-A Poisson distribution describes how often rare events happen when you count them.
-
-### poisson_pmf
-
-**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you the value of the Legendre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The probability of exactly `n` events, from 0 to 1.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+**Result:** A pair: the value and the slope, both of the same type as `x`.
 
-**Method:** It works in logarithms, so large counts do not overflow.
+**It fails when:**
 
-### poisson_cdf
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
+### legendre_p_all
 
-**Result:** The probability of `n` events or fewer, from 0 to 1.
-
-**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
-
-**Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
-
-### poisson_sf
-
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Fills a list with the values of the Legendre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The probability of more than `n` events, from 0 to 1.
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
-**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
-**Method:** It uses the upper tail directly, so a small tail keeps its digits.
+**It fails when:**
 
-## Classical Poisson limits
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
 
-These functions turn a count into a range for the true average. They use the classical (Garwood) method.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-### upper_limit
+### chebyshev_t
 
-**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
-
-**Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
-
-**Result:** The upper limit of the mean, as an expected count.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
-
-**Method:** It solves for the mean whose lower tail equals `1 - cl`.
-
-### lower_limit
-
-**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind of order `n` at the point `x`. Use it when you need one value, because it stays between -1 and 1 on the range -1 to 1, so it is good for curve fitting.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It solves for the mean whose upper tail equals `1 - cl`.
+**It fails when:**
 
-### central_interval
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+### chebyshev_t_with_derivative
 
-**Result:** A pair `[low, high]` of expected counts.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
-
-**Method:** It puts half of the missing probability in each tail.
-
-## Asimov significance
-
-The Asimov method gives the expected significance of a search without running many trial experiments.
-
-### asimov_discovery_z
-
-**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+**In plain words:** Tells you the value of the Chebyshev polynomial of the first kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
 **Inputs:**
-- `s`: the expected signal count. No unit. A finite number, 0 or more.
-- `b`: the expected background count. No unit. A finite number above 0.
 
-**Result:** The expected discovery significance, in standard deviations.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+**Result:** A pair: the value and the slope, both of the same type as `x`.
 
-**Method:** It uses the Asimov data set in the profile likelihood ratio.
+**It fails when:**
 
-### asimov_discovery_z_unc
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `s`: the expected signal count. No unit. A finite number, 0 or more.
-- `b`: the expected background count. No unit. A finite number above 0.
-- `sigma_b`: the uncertainty of the background count. No unit. A finite number, 0 or more.
+### chebyshev_t_all
 
-**Result:** The expected discovery significance, in standard deviations.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
-
-**Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
-
-### asimov_exclusion_z
-
-**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the first kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
 **Inputs:**
-- `s`: the expected signal count. No unit. A finite number, 0 or more.
-- `b`: the expected background count. No unit. A finite number above 0.
 
-**Result:** The expected exclusion significance, in standard deviations.
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
-**Method:** It uses the Asimov data set in the profile likelihood ratio.
+**It fails when:**
 
-## Observed count significance
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
 
-These functions judge a count that you really saw against a known background.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-### discovery_p_value
+### chebyshev_u
 
-**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
-
-**Inputs:**
-- `n`: the number of events you counted. A whole number, 1 to 1,000,000.
-- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
-
-**Result:** A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is too small for the type or is not below 1 (`Error::NoValue`).
-
-**Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
-
-### lr_discovery_z
-
-**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind of order `n` at the point `x`. Use it when you need one value, because it is the partner of the first kind and is used in some integrals.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
 
-**Result:** The significance in standard deviations. It is negative when `n` is below `b`.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It uses the signed square root of the likelihood ratio test statistic.
+**It fails when:**
 
-### discovery_count
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
-- `z`: the significance you want, in standard deviations. A finite number above 0.
+### chebyshev_u_with_derivative
 
-**Result:** The smallest whole count that reaches the significance.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
-
-**Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
-
-## CLs method and expected bands
-
-CLs is a method to set a limit on a signal that does not claim too much when the data is low.
-
-### cls_values
-
-**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+**In plain words:** Tells you the value of the Chebyshev polynomial of the second kind and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `s`: the expected signal count. No unit. A finite number, 0 or more.
-- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
-- The sum `s + b` must also be at most 10,000,000.
 
-**Result:** Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
+**Result:** A pair: the value and the slope, both of the same type as `x`.
 
-**Method:** It takes Poisson lower-tail sums and divides them.
+**It fails when:**
 
-### cls_upper_limit
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+### chebyshev_u_all
 
-**Result:** The upper limit of the signal, as an expected count.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the search for the root fails (`Error::NoValue`).
-
-**Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
-
-### cls_expected_limits
-
-**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+**In plain words:** Fills a list with the values of the Chebyshev polynomial of the second kind for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
 **Inputs:**
-- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
 
-**Result:** Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
-**Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+**It fails when:**
 
-## Feldman-Cousins Poisson intervals
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
 
-The Feldman-Cousins method builds a range for a signal that is never empty and never goes below zero.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-### fc_acceptance
+### hermite_h
 
-**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
-
-**Inputs:**
-- `mu`: the signal mean you test. An expected count (no unit). A finite number from 0 to 10,000,000.
-- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
-
-**Result:** A pair `[low, high]` of whole counts. Counts between them are accepted.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`). The sum `mu + b` must also be at most 10,000,000.
-
-**Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
-
-### fc_interval
-
-**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems on the whole number line, such as the quantum oscillator.
 
 **Inputs:**
-- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
-- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
-- `step`: the spacing of the signal values to try. A finite number above 0.
-- `mu_max`: the largest signal value to try. A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
 
-**Result:** A pair `[low, high]` of signal values on the grid.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+**It fails when:**
 
-## Asymptotic profile likelihood
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-These functions use the large-sample (asymptotic) formulas, so they need only a test statistic and no trial experiments.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-### p_value_from_q
+### hermite_h_with_derivative
 
-**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+**In plain words:** Tells you the value of the Hermite polynomial in the physicists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
 **Inputs:**
-- `q`: the test statistic. No unit. A finite number, 0 or more.
 
-**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** A pair: the value and the slope, both of the same type as `x`.
 
-**Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
+**It fails when:**
 
-### p_value_q_tilde
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `q`: the test statistic. No unit. A finite number, 0 or more.
-- `mu_over_sigma`: the tested signal divided by its spread. No unit. A finite number above 0.
+### hermite_h_all
 
-**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
-
-**Method:** It uses the asymptotic formula with a boundary at zero signal.
-
-### cls_from_q
-
-**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+**In plain words:** Fills a list with the values of the Hermite polynomial in the physicists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
 **Inputs:**
-- `q`: the test statistic of the data. A finite number, 0 or more.
-- `q_asimov`: the test statistic of the Asimov data. A finite number, 0 or more.
 
-**Result:** CLs, a number from 0 to 1.
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
-**Method:** It divides the two Gaussian tails of the asymptotic formulas.
+**It fails when:**
 
-### expected_cls_limit
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `sigma`: the spread of the signal estimate. A finite number above 0.
-- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
-- `n_sigma`: the band, in standard deviations from the median (0 is the median). A finite number.
+### hermite_he
 
-**Result:** The expected limit, in the unit of `sigma`.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
-
-**Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
-
-## On/off profile likelihood
-
-An on/off search counts events in a signal region (on) and in a background-only region (off).
-
-### li_ma_z
-
-**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form of order `n` at the point `x`. Use it when you need one value, because it fits problems with the bell curve of statistics.
 
 **Inputs:**
-- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
-- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
-- `alpha`: the ratio of the exposure of the signal region to that of the control region. A finite number above 0.
 
-**Result:** The significance in standard deviations. It is 0 when both counts are 0.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+**It fails when:**
 
-### onoff_profile_b
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
-- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
-- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
-- `s`: the fixed signal count. No unit. A finite number, 0 or more.
+### hermite_he_with_derivative
 
-**Result:** The fitted background in the signal region, as an expected count.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
-
-**Method:** It solves a quadratic equation in closed form.
-
-### onoff_q
-
-**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+**In plain words:** Tells you the value of the Hermite polynomial in the probabilists' form and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
 
 **Inputs:**
-- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
-- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
-- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
-- `s`: the signal count to test. No unit. A finite number, 0 or more.
 
-**Result:** The test statistic `q`, 0 or more.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Any finite number is allowed.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+**Result:** A pair: the value and the slope, both of the same type as `x`.
 
-**Method:** It compares the likelihood at the fitted background with the best fit.
+**It fails when:**
 
-## Look-elsewhere corrections
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
 
-A search that looks in many places finds a chance peak more easily. These functions correct for that.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-### gross_vitells_p_global
+### hermite_he_all
 
-**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+**In plain words:** Fills a list with the values of the Hermite polynomial in the probabilists' form for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
 
 **Inputs:**
-- `q`: the test statistic of the peak. A finite number, 0 or more.
-- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
-- `q_ref`: the reference level. A finite number, 0 or more.
 
-**Result:** The global p-value bound. It is not cut at 1.
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
 
-**Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
+**It fails when:**
 
-### trials_factor
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
 
-**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
 
-**Inputs:**
-- `q`: the test statistic of the peak. A finite number, 0 or more.
-- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
-- `q_ref`: the reference level. A finite number, 0 or more.
+### laguerre_l
 
-**Result:** The ratio of the global p-value to the local p-value.
-
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the local p-value is too small for the type (`Error::NoValue`).
-
-**Method:** It divides `gross_vitells_p_global` by the local p-value.
-
-### sidak_p_global
-
-**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+**In plain words:** Tells you the value of the Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity, with a weight that falls fast.
 
 **Inputs:**
-- `p_local`: the local p-value. A finite number from 0 to 1.
-- `trials`: the number of independent trials. A finite number, 1 or more.
 
-**Result:** The global p-value, from 0 to 1.
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
 
-**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
 
-**Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### laguerre_l_with_derivative
+
+**In plain words:** Tells you the value of the Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+
+**Result:** A pair: the value and the slope, both of the same type as `x`.
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### laguerre_l_all
+
+**In plain words:** Fills a list with the values of the Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+**It fails when:**
+
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gen_laguerre_l
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range from 0 to infinity when you must tune the weight with `alpha`.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gen_laguerre_l_with_derivative
+
+**In plain words:** Tells you the value of the generalized Laguerre polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` of 0 or more for this family.
+
+**Result:** A pair: the value and the slope, both of the same type as `x`.
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gen_laguerre_l_all
+
+**In plain words:** Fills a list with the values of the generalized Laguerre polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1. The value 0 gives the plain Laguerre polynomial.
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+**It fails when:**
+
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gegenbauer_c
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial of order `n` at the point `x`. Use it when you need one value, because it fits problems on the range -1 to 1 with a weight that you tune with `lambda`.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `lambda` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gegenbauer_c_with_derivative
+
+**In plain words:** Tells you the value of the Gegenbauer polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+
+**Result:** A pair: the value and the slope, both of the same type as `x`.
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `lambda` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### gegenbauer_c_all
+
+**In plain words:** Fills a list with the values of the Gegenbauer polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+**It fails when:**
+
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `lambda` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### jacobi_p
+
+**In plain words:** Tells you the value of the Jacobi polynomial of order `n` at the point `x`. Use it when you need one value, because it is the general family on the range -1 to 1; the Legendre, Chebyshev and Gegenbauer families are special cases.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+
+**Result:** The value, as a number of the same type as `x` (`f32` or `f64`).
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `beta` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### jacobi_p_with_derivative
+
+**In plain words:** Tells you the value of the Jacobi polynomial and its slope at the point `x`. Use it when you need both, for example to find where the polynomial crosses zero. It works at the ends of the range too.
+
+**Inputs:**
+
+- **`n`**: the order of the polynomial. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`x`**: the point where you want the value. It is a number with no unit. It must be finite (not NaN and not infinite). Most uses take `x` from -1 to 1 for this family.
+
+**Result:** A pair: the value and the slope, both of the same type as `x`.
+
+**It fails when:**
+
+- `n` is above `MAX_ORDER` (1,048,576).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `beta` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+### jacobi_p_all
+
+**In plain words:** Fills a list with the values of the Jacobi polynomial for every order from 0 up to the length of the list minus one. All values are for the same point `x`. Use it when you need many orders at one point.
+
+**Inputs:**
+
+- **`x`**: the point where you want the values. It is a number with no unit. It must be finite (not NaN and not infinite).
+- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`out`**: the list (slice) that receives the values. The caller makes it. Its length is the number of orders. It must have 1 or more entries, and at most 1,048,577.
+
+**Result:** Nothing. On success, `out[k]` holds the value for order `k`. On failure, `out` stays unchanged.
+
+**It fails when:**
+
+- `out` is empty.
+- `out` has more than 1,048,577 entries (the order is above `MAX_ORDER`).
+- `alpha` is NaN, infinite or outside its allowed range.
+- `beta` is NaN, infinite or outside its allowed range.
+- `x` is NaN or infinite.
+
+**Method:** Each order comes from the two orders before it by the three-term recurrence.
+
+## Recurrence coefficients
+
+A recurrence coefficient pair links one order of a family to the next. You need these pairs to build your own Gauss rule.
+
+### recurrence_coefficients
+
+**In plain words:** Tells you the two numbers that link order `k` of a family to the next order, in the monic form. Use it when you build a Gauss rule for your own weight or check a family by hand.
+
+**Inputs:**
+
+- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+- **`k`**: the step. It is a whole number with no unit. It must be 0 or more and at most `MAX_ORDER` (1,048,576).
+
+**Result:** A pair `(alpha, beta)` of numbers of the same type as the shape parameters of `family`.
+
+**It fails when:**
+
+- `k` is above `MAX_ORDER`.
+- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+
+**Method:** It uses closed formulas for each family.
+
+### recurrence_table
+
+**In plain words:** Fills two lists with the recurrence coefficients of a family for many steps at once. Use it when you need the whole table, for example to feed `gauss_from_recurrence`.
+
+**Inputs:**
+
+- **`family`**: the family, as a `Family` value (for example `Family::Legendre` or `Family::Jacobi { alpha, beta }`). Its shape parameters have no unit. Laguerre and Jacobi need `alpha` and Jacobi needs `beta`, each finite and greater than -1. Gegenbauer needs `lambda`, finite, greater than -1/2 and not 0.
+- **`alpha`**: the list that receives the first number of each pair. It must have 1 or more entries, and at most 1,048,577.
+- **`beta`**: the list that receives the second number of each pair. It must have the same length as `alpha`.
+
+**Result:** Nothing. On success, `alpha[k]` and `beta[k]` hold the pair for step `k`.
+
+**It fails when:**
+
+- `alpha` is empty.
+- `alpha` has more than 1,048,577 entries.
+- `beta` and `alpha` have different lengths.
+- A shape parameter of `family` is NaN, infinite or outside its allowed range.
+
+**Method:** It uses closed formulas for each family.
+
+## Gauss rules
+
+A Gauss rule is a list of points (nodes) and factors (weights). To integrate, you compute your function at each node, multiply by its weight and add. The number of nodes is the length of the slice that you give.
+
+### gauss_legendre
+
+**In plain words:** Gives you the points and factors for a Gauss rule that integrates a smooth function over the range -1 to 1. Use it when you need an area under a curve and each computation of the curve is costly.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` has a different length than `nodes`.
+- The method does not converge.
+
+**Method:** It refines each node with Newton steps on the Legendre polynomial.
+
+### gauss_chebyshev_t
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is large near both ends. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` has a different length than `nodes`.
+
+**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### gauss_chebyshev_u
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with the weight that is small near both ends. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` has a different length than `nodes`.
+
+**Method:** It writes the nodes and weights from closed formulas with the cosine and sine functions.
+
+### gauss_lobatto_legendre
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses both ends of the range as nodes. Use it when your method needs the values at the ends, as in some solvers of differential equations.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. It needs at least 2 nodes.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` has a different length than `nodes`.
+- `nodes` has exactly 1 entry.
+- The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
+
+**Method:** It finds the inner nodes with Newton steps on the slope of a Legendre polynomial.
+
+### gauss_radau_legendre
+
+**In plain words:** Gives you a Gauss rule on the range -1 to 1 that uses the left end, -1, as a node. Use it when your method needs the value at that end but not at the other.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576. One node is allowed.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` has a different length than `nodes`.
+- The Newton steps do not converge in 64 steps. Then the outputs may be partly written.
+
+**Method:** It finds the other nodes with Newton steps on a mix of two Legendre polynomials.
+
+### gauss_hermite
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with a bell-shaped weight (physicists' form). Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_hermite_e
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the whole number line, with the bell curve of statistics as the weight (probabilists' form). Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_laguerre
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that falls fast. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_gen_laguerre
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range from 0 to infinity, with a weight that you tune with `alpha`. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`alpha`**: the shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- `alpha` is NaN, infinite or outside its allowed range.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_gegenbauer
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `lambda`. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`lambda`**: the shape parameter. It is a number with no unit. It must be finite, greater than -1/2 and not 0.
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- `lambda` is NaN, infinite or outside its allowed range.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_jacobi
+
+**In plain words:** Gives you the points and factors for a Gauss rule on the range -1 to 1, with a weight that you tune with `alpha` and `beta`. Use it when your integral has this kind of weight in it.
+
+**Inputs:**
+
+- **`alpha`**: the first shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`beta`**: the second shape parameter. It is a number with no unit. It must be finite and greater than -1.
+- **`nodes`**: the list that receives the nodes. The caller makes it. Its length is the number of nodes. It must have 1 or more entries, and at most 1,048,576.
+- **`weights`**: the list that receives the weights. It must have the same length as `nodes`.
+- **`work`**: scratch space that the function overwrites. It must have the same length as `nodes`.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights` or `work` has a different length than `nodes`.
+- `alpha` or `beta` is NaN, infinite or outside its allowed range.
+- The method does not converge, or a node or weight cannot be stored as a number of the chosen type.
+
+**Method:** It builds the recurrence coefficients of the family and then finds the nodes with the Golub–Welsch method.
+
+### gauss_from_recurrence
+
+**In plain words:** Gives you a Gauss rule for your own weight, when you know its recurrence coefficients. Use it when no ready function fits your weight.
+
+**Inputs:**
+
+- **`alpha`**: the first number of each recurrence pair. It has the unit of your variable. Each entry must be finite.
+- **`beta`**: the second number of each recurrence pair. Entry 0 is the total mass; it sets the unit of the weights. Each entry must be finite and greater than 0. Give the monic form, not the orthonormal form.
+- **`nodes`**, **`weights`** and **`work`**: lists that the caller makes. All five lists must have the same length, from 1 to 1,048,576. The nodes come out sorted.
+
+**Result:** Nothing. On success, `nodes` and `weights` hold the rule.
+
+**It fails when:**
+
+- `alpha` (the first list) is empty.
+- The length is above 1,048,576.
+- The five lists have different lengths.
+- An entry of `alpha` is NaN or infinite, or an entry of `beta` is NaN, infinite or not above 0.
+- The method uses more than 30 times the length of QL sweeps, a value overflows, or a node or weight cannot be stored.
+
+**Method:** It finds the nodes as the eigenvalues of a small matrix that the coefficients make (Golub–Welsch method).
+
+## Series sums
+
+A series sum adds many polynomials of one family, each times its own factor. It is the usual way to store a smooth curve.
+
+### chebyshev_series
+
+**In plain words:** Tells you the value at `x` of a sum of Chebyshev polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Inputs:**
+
+- **`coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+- **`x`**: the point. It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1.
+
+**Result:** The value of the sum, as a number of the same type as `x`.
+
+**It fails when:**
+
+- `coeffs` is empty.
+- `coeffs` has more than 1,048,577 entries.
+- An entry of `coeffs` is NaN or infinite.
+- `x` is NaN or infinite.
+
+**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+### legendre_series
+
+**In plain words:** Tells you the value at `x` of a sum of Legendre polynomials, when you know the factor of each one. Use it when you fitted a curve with this family and now need its value at a point.
+
+**Inputs:**
+
+- **`coeffs`**: the factor of each polynomial; entry `k` goes with order `k`. They have the unit of the curve. It must have 1 or more entries. Each entry must be finite.
+- **`x`**: the point. It has no unit. It must be finite. The accuracy limits hold for `x` from -1 to 1.
+
+**Result:** The value of the sum, as a number of the same type as `x`.
+
+**It fails when:**
+
+- `coeffs` is empty.
+- `coeffs` has more than 1,048,577 entries.
+- An entry of `coeffs` is NaN or infinite.
+- `x` is NaN or infinite.
+
+**Method:** It uses Clenshaw summation, which adds the terms from the last one back to the first, with no list in memory.
+
+## Discrete measures
+
+A discrete measure is a finite list of points, each with a mass. These two functions find the recurrence coefficients of such a list. You can then feed them to `gauss_from_recurrence`.
+
+### stieltjes
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points. Use it when you have measured points with masses and want the polynomials that fit them.
+
+**Inputs:**
+
+- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
+- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
+- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
+- **`work`**: scratch space of exactly 2 times `N` entries.
+
+**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights`, `alpha`, `beta` or `work` has a wrong length.
+- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
+- A residual norm is not above 0 or is not finite. This happens when there are too few different points.
+
+**Method:** It builds each polynomial from the two before it and measures its size with the weights (the discrete Stieltjes procedure).
+
+### lanczos
+
+**In plain words:** Finds the recurrence coefficients of a list of weighted points, with a method that stays accurate when `stieltjes` loses digits. Use it for larger lists.
+
+**Inputs:**
+
+- **`nodes`**: the points, `N` of them, in the unit of your variable. Each must be finite. `N` is from 1 to 1,048,576.
+- **`weights`**: the mass of each point, `N` of them. Each must be finite and greater than 0.
+- **`alpha`** and **`beta`**: lists that receive the coefficients. They must have the same length, from 1 up to `N`.
+- **`work`**: scratch space of exactly 2 times `N` entries.
+
+**Result:** Nothing. On success, `alpha` and `beta` hold the coefficients. `beta[0]` is the total mass.
+
+**It fails when:**
+
+- `nodes` is empty.
+- `nodes` has more than 1,048,576 entries.
+- `weights`, `alpha`, `beta` or `work` has a wrong length.
+- A node is NaN or infinite, or a weight is NaN, infinite or not above 0.
+
+**Method:** It turns the problem into a matrix and reduces it with plane rotations (the Lanczos method).
+
+## The `Family` type
+
+`Family` names one of the families. Its methods help you check a family before you use it.
+
+### Family::check
+
+**In plain words:** Tells you if the shape parameters of a family are allowed. Use it before you build a rule.
+
+**Inputs:**
+
+- **`self`**: the family. Shape parameters have no unit. Laguerre and Jacobi need `alpha` greater than -1, and Jacobi needs `beta` greater than -1. Gegenbauer needs `lambda` greater than -1/2 and not 0. All must be finite.
+
+**Result:** Nothing on success.
+
+**It fails when:**
+
+- A shape parameter is NaN, infinite or outside its allowed range.
+
+**Method:** It compares each parameter with its bound.
+
+### Family::support
+
+**In plain words:** Tells you the range where the weight of the family lives. Use it to know where the nodes of a rule will fall.
+
+**Inputs:**
+
+- **`self`**: the family.
+
+**Result:** A pair with the low end and the high end of the range. An end can be infinite.
+
+**It fails when:**
+
+- It does not fail. It does not check the parameters.
+
+**Method:** It reads the range from a table of families.
+
+### Family::is_symmetric
+
+**In plain words:** Tells you if the polynomials of the family are mirror images about zero. Use it to know if the nodes of a rule come in pairs of equal size and opposite sign.
+
+**Inputs:**
+
+- **`self`**: the family.
+
+**Result:** `true` or `false`.
+
+**It fails when:**
+
+- It does not fail.
+
+**Method:** It reads the answer from a table of families.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-orthopoly/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
