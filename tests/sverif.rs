@@ -912,7 +912,7 @@ fn files_in(dir: &str, ext: &str) -> Vec<String> {
     v
 }
 
-/// D6.4: the citations of the README match the specs; no spec locator is a paper locator when `read: none`;
+/// D6.4: the citations of PROVENANCE.md match the specs; no spec locator is a paper locator when `read: none`;
 /// no doc writes a locator (equation, page, section, DOI) next to a cited author.
 #[test]
 fn d6_4_citations_match_specs_and_no_locator() {
@@ -931,12 +931,12 @@ fn d6_4_citations_match_specs_and_no_locator() {
             }
         }
     }
-    let readme = repo_text("README.md");
-    let tail = &readme[readme.find("## Citations and licence").expect("citations section")..];
-    for line in tail.lines().filter(|l| l.starts_with("- ") && l.contains("](spec/")) {
+    let provenance = repo_text("PROVENANCE.md");
+    let tail = &provenance[provenance.find("## Citations in the specs").expect("citations section")..];
+    for line in tail.lines().filter(|l| l.starts_with("| ") && l.contains("`spec/")) {
         let surname = line[2..].split(',').next().unwrap();
         let year = line.split_once('(').and_then(|(_, r)| r.split_once(')')).unwrap().0;
-        let file = line.split_once("](").unwrap().1.split(')').next().unwrap();
+        let file = line.split('`').nth(1).unwrap();
         let spec_text = repo_text(file);
         let first = spec_text.lines().filter(|l| l.contains("source:")).collect::<Vec<_>>().join("\n");
         assert!(first.contains(surname) && first.contains(&format!("({year})")), "{line}: not in {file}");

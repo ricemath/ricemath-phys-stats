@@ -1176,7 +1176,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   1.2961
   ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio.
 
 ### `onoff_profile_b`
 
