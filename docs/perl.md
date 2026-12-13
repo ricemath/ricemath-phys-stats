@@ -859,7 +859,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   1.875313971
   ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio, as Li and Ma describe.
 
 ### `onoff_profile_b`
 

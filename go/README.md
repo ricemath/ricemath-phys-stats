@@ -909,7 +909,7 @@ Each function returns `(value, error)`. Check the error before you use the value
   1.875313971
   ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio, as Li and Ma describe.
 
 ### `OnoffProfileB`
 
