@@ -1237,7 +1237,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   code=0 out=0.7830262
   ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio.
 
 ### `onoff_profile_b`
 

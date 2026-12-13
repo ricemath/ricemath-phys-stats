@@ -872,7 +872,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
   0.7830262184143066
   ```
 
-- **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+- **Method:** It uses the signed square root of the likelihood ratio.
 
 ### `onoffProfileB`
 
