@@ -176,6 +176,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `normal_sf`
 
 - **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
 - **Call:** `Math::RiceMath::PhysStats::normal_sf($z)`, or `normal_sf($z)` after `use Math::RiceMath::PhysStats qw(normal_sf);`. Single precision: call `normal_sf_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -201,6 +202,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `normal_cdf`
 
 - **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
 - **Call:** `Math::RiceMath::PhysStats::normal_cdf($z)`, or `normal_cdf($z)` after `use Math::RiceMath::PhysStats qw(normal_cdf);`. Single precision: call `normal_cdf_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -226,6 +228,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `z_from_p`
 
 - **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
 - **Call:** `Math::RiceMath::PhysStats::z_from_p($p)`, or `z_from_p($p)` after `use Math::RiceMath::PhysStats qw(z_from_p);`. Single precision: call `z_from_p_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -251,6 +254,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `poisson_pmf`
 
 - **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `Math::RiceMath::PhysStats::poisson_pmf($n, $mu)`, or `poisson_pmf($n, $mu)` after `use Math::RiceMath::PhysStats qw(poisson_pmf);`. Single precision: call `poisson_pmf_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -277,6 +281,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `poisson_cdf`
 
 - **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `Math::RiceMath::PhysStats::poisson_cdf($n, $mu)`, or `poisson_cdf($n, $mu)` after `use Math::RiceMath::PhysStats qw(poisson_cdf);`. Single precision: call `poisson_cdf_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -303,6 +308,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `poisson_sf`
 
 - **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
 - **Call:** `Math::RiceMath::PhysStats::poisson_sf($n, $mu)`, or `poisson_sf($n, $mu)` after `use Math::RiceMath::PhysStats qw(poisson_sf);`. Single precision: call `poisson_sf_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -329,6 +335,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `upper_limit`
 
 - **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
 - **Call:** `Math::RiceMath::PhysStats::upper_limit($n, $cl)`, or `upper_limit($n, $cl)` after `use Math::RiceMath::PhysStats qw(upper_limit);`. Single precision: call `upper_limit_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -355,6 +362,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `lower_limit`
 
 - **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
 - **Call:** `Math::RiceMath::PhysStats::lower_limit($n, $cl)`, or `lower_limit($n, $cl)` after `use Math::RiceMath::PhysStats qw(lower_limit);`. Single precision: call `lower_limit_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -381,6 +389,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `central_interval`
 
 - **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
 - **Call:** `Math::RiceMath::PhysStats::central_interval($n, $cl)`, or `central_interval($n, $cl)` after `use Math::RiceMath::PhysStats qw(central_interval);`. Single precision: call `central_interval_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -408,6 +417,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `asimov_discovery_z`
 
 - **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
 - **Call:** `Math::RiceMath::PhysStats::asimov_discovery_z($s, $b)`, or `asimov_discovery_z($s, $b)` after `use Math::RiceMath::PhysStats qw(asimov_discovery_z);`. Single precision: call `asimov_discovery_z_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -434,6 +444,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `asimov_discovery_z_unc`
 
 - **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
 - **Call:** `Math::RiceMath::PhysStats::asimov_discovery_z_unc($s, $b, $sigma_b)`, or `asimov_discovery_z_unc($s, $b, $sigma_b)` after `use Math::RiceMath::PhysStats qw(asimov_discovery_z_unc);`. Single precision: call `asimov_discovery_z_unc_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -461,6 +472,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `asimov_exclusion_z`
 
 - **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
 - **Call:** `Math::RiceMath::PhysStats::asimov_exclusion_z($s, $b)`, or `asimov_exclusion_z($s, $b)` after `use Math::RiceMath::PhysStats qw(asimov_exclusion_z);`. Single precision: call `asimov_exclusion_z_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -487,6 +499,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `discovery_p_value`
 
 - **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
 - **Call:** `Math::RiceMath::PhysStats::discovery_p_value($n, $b)`, or `discovery_p_value($n, $b)` after `use Math::RiceMath::PhysStats qw(discovery_p_value);`. Single precision: call `discovery_p_value_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -514,6 +527,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `lr_discovery_z`
 
 - **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
 - **Call:** `Math::RiceMath::PhysStats::lr_discovery_z($n, $b)`, or `lr_discovery_z($n, $b)` after `use Math::RiceMath::PhysStats qw(lr_discovery_z);`. Single precision: call `lr_discovery_z_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -540,6 +554,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `discovery_count`
 
 - **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
 - **Call:** `Math::RiceMath::PhysStats::discovery_count($b, $z)`, or `discovery_count($b, $z)` after `use Math::RiceMath::PhysStats qw(discovery_count);`. Single precision: call `discovery_count_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -566,6 +581,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `cls_values`
 
 - **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
 - **Call:** `Math::RiceMath::PhysStats::cls_values($n, $s, $b)`, or `cls_values($n, $s, $b)` after `use Math::RiceMath::PhysStats qw(cls_values);`. Single precision: call `cls_values_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -594,6 +610,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `cls_upper_limit`
 
 - **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
 - **Call:** `Math::RiceMath::PhysStats::cls_upper_limit($n, $b, $cl)`, or `cls_upper_limit($n, $b, $cl)` after `use Math::RiceMath::PhysStats qw(cls_upper_limit);`. Single precision: call `cls_upper_limit_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -621,6 +638,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `cls_expected_limits`
 
 - **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
 - **Call:** `Math::RiceMath::PhysStats::cls_expected_limits($b, $cl)`, or `cls_expected_limits($b, $cl)` after `use Math::RiceMath::PhysStats qw(cls_expected_limits);`. Single precision: call `cls_expected_limits_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -648,6 +666,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `fc_acceptance`
 
 - **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
 - **Call:** `Math::RiceMath::PhysStats::fc_acceptance($mu, $b, $cl)`, or `fc_acceptance($mu, $b, $cl)` after `use Math::RiceMath::PhysStats qw(fc_acceptance);`. Single precision: call `fc_acceptance_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -676,6 +695,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `fc_interval`
 
 - **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
 - **Call:** `Math::RiceMath::PhysStats::fc_interval($n, $b, $cl, $step, $mu_max)`, or `fc_interval($n, $b, $cl, $step, $mu_max)` after `use Math::RiceMath::PhysStats qw(fc_interval);`. Single precision: call `fc_interval_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -706,6 +726,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `p_value_from_q`
 
 - **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
 - **Call:** `Math::RiceMath::PhysStats::p_value_from_q($q)`, or `p_value_from_q($q)` after `use Math::RiceMath::PhysStats qw(p_value_from_q);`. Single precision: call `p_value_from_q_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -732,6 +753,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `p_value_q_tilde`
 
 - **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
 - **Call:** `Math::RiceMath::PhysStats::p_value_q_tilde($q, $mu_over_sigma)`, or `p_value_q_tilde($q, $mu_over_sigma)` after `use Math::RiceMath::PhysStats qw(p_value_q_tilde);`. Single precision: call `p_value_q_tilde_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -759,6 +781,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `cls_from_q`
 
 - **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
 - **Call:** `Math::RiceMath::PhysStats::cls_from_q($q, $q_asimov)`, or `cls_from_q($q, $q_asimov)` after `use Math::RiceMath::PhysStats qw(cls_from_q);`. Single precision: call `cls_from_q_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -785,6 +808,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `expected_cls_limit`
 
 - **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
 - **Call:** `Math::RiceMath::PhysStats::expected_cls_limit($sigma, $cl, $n_sigma)`, or `expected_cls_limit($sigma, $cl, $n_sigma)` after `use Math::RiceMath::PhysStats qw(expected_cls_limit);`. Single precision: call `expected_cls_limit_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -812,6 +836,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `li_ma_z`
 
 - **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
 - **Call:** `Math::RiceMath::PhysStats::li_ma_z($n_on, $n_off, $alpha)`, or `li_ma_z($n_on, $n_off, $alpha)` after `use Math::RiceMath::PhysStats qw(li_ma_z);`. Single precision: call `li_ma_z_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -839,6 +864,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `onoff_profile_b`
 
 - **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
 - **Call:** `Math::RiceMath::PhysStats::onoff_profile_b($n_on, $n_off, $tau, $s)`, or `onoff_profile_b($n_on, $n_off, $tau, $s)` after `use Math::RiceMath::PhysStats qw(onoff_profile_b);`. Single precision: call `onoff_profile_b_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -867,6 +893,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `onoff_q`
 
 - **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
 - **Call:** `Math::RiceMath::PhysStats::onoff_q($n_on, $n_off, $tau, $s)`, or `onoff_q($n_on, $n_off, $tau, $s)` after `use Math::RiceMath::PhysStats qw(onoff_q);`. Single precision: call `onoff_q_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -895,6 +922,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `gross_vitells_p_global`
 
 - **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
 - **Call:** `Math::RiceMath::PhysStats::gross_vitells_p_global($q, $n_ref, $q_ref)`, or `gross_vitells_p_global($q, $n_ref, $q_ref)` after `use Math::RiceMath::PhysStats qw(gross_vitells_p_global);`. Single precision: call `gross_vitells_p_global_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -922,6 +950,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `trials_factor`
 
 - **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
 - **Call:** `Math::RiceMath::PhysStats::trials_factor($q, $n_ref, $q_ref)`, or `trials_factor($q, $n_ref, $q_ref)` after `use Math::RiceMath::PhysStats qw(trials_factor);`. Single precision: call `trials_factor_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
@@ -949,6 +978,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 ### `sidak_p_global`
 
 - **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
 - **Call:** `Math::RiceMath::PhysStats::sidak_p_global($p_local, $trials)`, or `sidak_p_global($p_local, $trials)` after `use Math::RiceMath::PhysStats qw(sidak_p_global);`. Single precision: call `sidak_p_global_f32(...)`. It rounds each number argument to a C `float` and returns the result widened to a Perl number. Counts stay `uint32`.
 - **Inputs:**
 
