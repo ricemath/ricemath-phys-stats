@@ -1052,6 +1052,17 @@ Printed result:
 
 - **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+### `version`
+
+- **In plain words:** Tells you which version of the library the MEX file holds.
+
+- **Call:** `ricemath.physstats.version()`. It has one output and no error output.
+- **Inputs:** none.
+- **Result:** a char row vector, for example `0.1.1`.
+- **Errors:** none.
+- **Example:** `ricemath.physstats.version()` prints the version string of your build.
+- **Method:** It returns the version string of the C library.
+
 ## Errors
 
 For numerical functions, `result = ricemath.physstats.normal_sf(3)` throws on native errors. `[result, err] = ricemath.physstats.normal_sf(3)` returns `err = []` on success, or `result = []` and an error struct on failure.
