@@ -27,3 +27,4 @@ The gate rerun now uses system tools without launcher output transformations. It
 The unwrapped gate run continues normally through the Rust validation checks. The source tree remains unchanged apart from these required progress notes.
 The unwrapped run passed Go and rebuilt the Python wheel. It is advancing to Perl with valid filename discovery and archive streams.
 The full gate passed every Perl check, including both standalone tarball modes, and passed MATLAB. It is now running the final Excel checks.
+The unwrapped gate passed Perl, MATLAB, Excel, and XLL builds/lint, then Wine could not write its server directory under /run/user/1000. I will also set XDG_RUNTIME_DIR under target/ for the final gate run.
