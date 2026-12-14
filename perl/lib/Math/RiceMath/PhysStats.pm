@@ -457,57 +457,21 @@ C<sidak_p_global(0.01, 5.0)>. Returns the probability that at least one independ
 
 C<sidak_p_global_f32(0.01, 5.0)>. Single-precision form of L</sidak_p_global>.
 
-=head1 ERRORS
-
-Native errors are subclasses of L<Math::RiceMath::PhysStats::Error>:
-C<Math::RiceMath::PhysStats::Error::InvalidInput> means an argument is outside its domain.
-C<Math::RiceMath::PhysStats::Error::NoValue> means valid arguments have no usable result.
-C<Math::RiceMath::PhysStats::Error::NullPointer> means the C interface received a null output pointer.
-C<Math::RiceMath::PhysStats::Error::Panic> means the C interface caught a Rust panic.
-The last two indicate internal faults. C<Math::RiceMath::PhysStats::Error::UnknownError> means an unknown C status.
-C<Math::RiceMath::PhysStats::Error::LibraryNotFound> means discovery failed. Its C<reason> gives install guidance.
-It has no native status or detail fields. A wrong argument count dies with plain text instead of an object.
-
-All classes inherit C<new(%fields)>, C<throw(%fields)>, C<message>, and the field accessors below. C<new> constructs an object. C<throw> dies with it. String conversion calls C<message>.
-The message joins C<kind_name>, C<field>, and C<reason>. Unset fields return C<undef>.
-C<status> is the C status code. C<kind> is its low byte. C<kind_name> is its text name, such as C<invalid_input>.
-C<field> names the bad argument. C<reason> gives the cause. C<position> counts arguments from zero.
-It is C<undef> if no argument is named. For a named argument, status is C<kind + 256 * (position + 1)>.
-C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> are optional number fields.
-They are C<undef> unless the C detail sets their bits. The current core gives text details only.
-Use C<eval> to catch errors. Save C<$@> at once. Check C<ref> and C<isa> before using methods.
-
-=head1 NUMBER TYPES AND ACCURACY
-
-Names without C<_f32> use C<double> (Rust C<f64>). C<_f32> rounds each non-count argument to C<float> (Rust C<f32>).
-Results widen to Perl numbers. This does not restore lost digits. Single precision has about 7 decimal digits.
-The smallest normal values are about C<2.2250738585072014e-308> (C<f64>) and C<1.1754943508222875e-38> (C<f32>).
-Counts C<n>, C<n_on>, and C<n_off> use C<uint32> in both forms. Supply exact whole numbers from 0 to 1,000,000,
-subject to each function's lower bound. These counts are exact in both float types.
-The module does not validate Perl values before FFI conversion. Do not give negative or fractional counts.
-Do not rely on conversion of strings, references, undefined values, or numbers outside C<uint32> range.
-There is no string-number API or arbitrary-precision path.
-The module returns C library values without change. Tests compare them with Rust results and high-precision references.
-Perl tests replay every generated row and compare values, codes, and error details. They do not guarantee accuracy
-for every input. Rust function documentation gives the limits. Near ranking ties, C<_f32> Feldman-Cousins
-endpoints can differ by a count or a grid step.
-
-=head1 SEE ALSO
-
-L<Math::RiceMath::PhysStats::Error>, L<Math::RiceMath::PhysStats::FFI>, L<Math::RiceMath>, L<FFI::Platypus>,
-L<https://github.com/ricemath/ricemath-phys-stats/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
-
-=head1 SUPPORT
-
-Report faults at L<https://github.com/ricemath/ricemath-phys-stats/issues>.
-See L<https://metacpan.org/pod/Math::RiceMath::PhysStats>.
-
-=head1 AUTHOR
-
-Kevin J. Rice E<lt>info@ricemath.comE<gt>.
-
-=head1 COPYRIGHT AND LICENSE
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See L<https://justanyone.com>.
-
-=cut
+=head1 ERRORSNative errors are subclasses of L<Math::RiceMath::PhysStats::Error>: C<Math::RiceMath::PhysStats::Error::InvalidInput> means an argument is outside its domain.
+C<Math::RiceMath::PhysStats::Error::NoValue> means valid arguments have no usable result. C<Math::RiceMath::PhysStats::Error::NullPointer> means the C interface
+received a null output pointer. C<Math::RiceMath::PhysStats::Error::Panic> means the C interface caught a Rust panic. The last two indicate internal faults.
+C<Math::RiceMath::PhysStats::Error::UnknownError> means an unknown C status. C<Math::RiceMath::PhysStats::Error::LibraryNotFound> means discovery failed. Its
+C<reason> gives install guidance. It has no native status or detail fields. A wrong argument count dies with plain text instead of an object.All classes inherit C<new(%fields)>, C<throw(%fields)>, C<message>, and the field accessors below. C<new> constructs an object. C<throw> dies with it. String
+conversion calls C<message>. The message joins C<kind_name>, C<field>, and C<reason>. Unset fields return C<undef>. C<status> is the C status code. C<kind> is
+its low byte. C<kind_name> is its text name, such as C<invalid_input>. C<field> names the bad argument. C<reason> gives the cause. C<position> counts arguments
+from zero. It is C<undef> if no argument is named. For a named argument, status is C<kind + 256 * (position + 1)>. C<expected>, C<found>, C<index>,
+C<expected_value>, and C<found_value> are optional number fields. They are C<undef> unless the C detail sets their bits. The current core gives text details
+only. Use C<eval> to catch errors. Save C<$@> at once. Check C<ref> and C<isa> before using methods.=head1 NUMBER TYPES AND ACCURACYNames without C<_f32> use C<double> (Rust C<f64>). C<_f32> rounds each non-count argument to C<float> (Rust C<f32>). Results widen to Perl numbers. This does
+not restore lost digits. Single precision has about 7 decimal digits. The smallest normal values are about C<2.2250738585072014e-308> (C<f64>) and
+C<1.1754943508222875e-38> (C<f32>). Counts C<n>, C<n_on>, and C<n_off> use C<uint32> in both forms. Supply exact whole numbers from 0 to 1,000,000, subject to
+each function's lower bound. These counts are exact in both float types. The module does not validate Perl values before FFI conversion. Do not give negative or
+fractional counts. Do not rely on conversion of strings, references, undefined values, or numbers outside C<uint32> range. There is no string-number API or
+arbitrary-precision path. The module returns C library values without change. Tests compare them with Rust results and high-precision references. Perl tests
+replay every generated row and compare values, codes, and error details. They do not guarantee accuracy for every input. Rust function documentation gives the
+limits. Near ranking ties, C<_f32> Feldman-Cousins endpoints can differ by a count or a grid step.=head1 SEE ALSOL<Math::RiceMath::PhysStats::Error>, L<Math::RiceMath::PhysStats::FFI>, L<Math::RiceMath>, L<FFI::Platypus>,
+L<https://github.com/ricemath/ricemath-phys-stats/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.=head1 SUPPORTReport faults at L<https://github.com/ricemath/ricemath-phys-stats/issues>. See L<https://metacpan.org/pod/Math::RiceMath::PhysStats>.=head1 AUTHORKevin J. Rice E<lt>info@ricemath.comE<gt>.=head1 COPYRIGHT AND LICENSECopyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See L<https://justanyone.com>.=cut
