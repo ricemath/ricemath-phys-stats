@@ -242,3 +242,11 @@ An offline input request asks for the Cowan, Cranmer, Gross and Vitells paper fi
 the other seven sources remain required. After sources are supplied, compare each
 applicable spec formula with the text and record yes or no with a locator actually
 read. This follow-up changes no spec, fixture, implementation or test.
+
+Validation for this follow-up: the missing-source inventory check found eight
+rows and the offline input request parsed with the required keys; `git diff --check`
+passed. `nice -n 10 tools/gate.sh` exited 1 at Go staticcheck because it could not
+write `/home/kevin/.cache/staticcheck` on the read-only filesystem. It did not reach
+`GATE GREEN`. Before that failure, all 47 SVERIF tests, the standard Rust tests,
+no_std host tests, doctests, documentation build and microcontroller build passed.
+The upstream text comparisons remain pending, independently of this gate failure.
