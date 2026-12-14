@@ -20,3 +20,4 @@ System Git fixed the Go archive check; full gate now passes Rust, Go (including 
 Full gate passed WebAssembly checks and Python tests (1031 passed); packaging and remaining bindings are still running.
 Gate reached Perl after wheel tests passed, but the find shim corrupted null-delimited filenames. Rerunning with system command paths; the gate remains unchanged.
 - 2026-12-14T19:41:55Z launcher: no commit for 60 s; 853 s elapsed. Files changed so far: docs/worker-notes/demand-3ffe1f7c94404adcb4ef14dbc84c317b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/PhysStats.pm, perl/lib/Math/RiceMath/PhysStats/Error.pm, perl/lib/Math/RiceMath/PhysStats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t.
+Gate rerun with system command paths is progressing through Rust tests without a new failure.
