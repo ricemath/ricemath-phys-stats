@@ -1528,6 +1528,28 @@ The library was compared with trusted reference values. The check has 532 rows f
 - The largest error found is 3095000000.0 rounding steps for `f64` (function `onoff_q`) and 8389000.0 rounding steps for `f32` (function `onoff_q`). Every row is inside its bound.
 - This is a check against references. It is not a promise for every possible input.
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page at https://github.com/ricemath/ricemath-phys-stats/releases. A tag that starts with `v` or `c-v` makes a release.
+
+Each archive has this name: `ricemath-phys-stats-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has the header in `include/`, the shared and static libraries in `lib/`, and the license files.
+
+Each release has a file named `SHA256SUMS.txt`. Put it in the same folder as the archives. Then run this command:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 Newest first. This list holds only what a C user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
