@@ -53,7 +53,8 @@ sub library_names {
 
 sub _first_library {
     my @paths = @_;
-    return ( grep { defined $_ && !ref $_ && -f $_ } @paths )[0];
+    my ($path) = grep { defined $_ && !ref $_ && -f $_ } @paths;
+    return $path;
 }
 
 sub _alien_library {
