@@ -14,3 +14,4 @@ The writable cache fixed Go lint. The gate then stopped at the isolated Go archi
 Confirmed an environment issue: native /usr/bin/git produces a valid 51-entry archive; the launcher git shim produces an invalid stream. Rerun the gate with native Git first on PATH for read-only archive use and the writable cache.
 The full gate is running with native Git and a writable cache. GNATprove separately passed all 26 checks; no further source changes are needed so far.
 The full gate is running with native Git and a writable cache. GNATprove separately passed all 26 checks; no further source changes are needed so far.
+The full gate is running with native Git and a writable cache. GNATprove separately passed all 26 checks; no further source changes are needed so far.
