@@ -8,3 +8,4 @@ The full gate is running. The direct formatter needs the gate's GPR_PROJECT_PATH
 Eight AUnit cases now pass, including empty-field positions and replay boundary checks. The merged test helpers needed formatting; that is repaired. NEEDS_OWNER.json records the root provenance and no-upstream-port conflict for the remaining libm work.
 - 2026-12-14T23:37:50Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/tests/fixture.adb, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/perl.md, docs/worker-notes/demand-adcae02cba274977a168ae03ec32f981.md, perl/t/00-dist.t.
 Ada format checks pass. The gate passed lint checks and is running the existing Rust test suites; no gate failure has been reported.
+The gate passed Rust and C tests, including cross-binding checks, and reached documentation checks. No additional source changes are needed for the reader repairs.
