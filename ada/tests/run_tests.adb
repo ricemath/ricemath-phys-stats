@@ -13,6 +13,12 @@ procedure Run_Tests is
 
    type Basic_Case is new AUnit.Test_Cases.Test_Case with null record;
 
+   overriding
+   procedure Register_Tests (T : in out Basic_Case);
+
+   overriding
+   function Name (T : Basic_Case) return AUnit.Message_String;
+
    generic
       type Real is digits <>;
    procedure Check_Constants (Label : String);
@@ -52,7 +58,6 @@ procedure Run_Tests is
       Check_Long ("Long_Float");
    end Test_Constants;
 
-   overriding
    procedure Register_Tests (T : in out Basic_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -61,7 +66,6 @@ procedure Run_Tests is
       Register_Routine (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
    end Register_Tests;
 
-   overriding
    function Name (T : Basic_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
