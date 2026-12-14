@@ -239,9 +239,8 @@ significance in standard deviations.
 
 =head2 normal_sf
 
-Tells you how likely it is to land at least C<z> standard deviations above the middle of a bell curve.
-
-    normal_sf($z);
+Tells you how likely it is to land at least C<z> standard deviations above the middle of a bell curve. Call
+C<normal_sf($z)>.
 
 C<z>: the distance from the middle, in standard deviations. Any number that is not NaN (not a number).
 
@@ -252,15 +251,12 @@ limits.
 
 =head2 normal_sf_f32
 
-Single precision: L</normal_sf> gives the domains, return structure, and errors.
-
-    normal_sf_f32(1.96);
+Single precision: L</normal_sf> gives the domains, return structure, and errors. Call C<normal_sf_f32(1.96)>.
 
 =head2 normal_cdf
 
-Tells you how likely it is to land at most C<z> standard deviations above the middle of a bell curve.
-
-    normal_cdf($z);
+Tells you how likely it is to land at most C<z> standard deviations above the middle of a bell curve. Call
+C<normal_cdf($z)>.
 
 C<z>: the distance from the middle, in standard deviations. Any number that is not NaN.
 
@@ -271,15 +267,12 @@ limits.
 
 =head2 normal_cdf_f32
 
-Single precision: L</normal_cdf> gives the domains, return structure, and errors.
-
-    normal_cdf_f32(1.96);
+Single precision: L</normal_cdf> gives the domains, return structure, and errors. Call
+C<normal_cdf_f32(1.96)>.
 
 =head2 z_from_p
 
-Tells you how many standard deviations a p-value is worth.
-
-    z_from_p($p);
+Tells you how many standard deviations a p-value is worth. Call C<z_from_p($p)>.
 
 C<p>: the p-value (a probability). At least the smallest normal number of the type, and below 1.
 
@@ -290,15 +283,11 @@ these limits.
 
 =head2 z_from_p_f32
 
-Single precision: L</z_from_p> gives the domains, return structure, and errors.
-
-    z_from_p_f32(0.025);
+Single precision: L</z_from_p> gives the domains, return structure, and errors. Call C<z_from_p_f32(0.025)>.
 
 =head2 poisson_pmf
 
-Tells you how likely it is to count exactly C<n> events when you expect C<mu>.
-
-    poisson_pmf($n, $mu);
+Tells you how likely it is to count exactly C<n> events when you expect C<mu>. Call C<poisson_pmf($n, $mu)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<mu>: the expected number of events.
 A finite number from 0 to 10,000,000.
@@ -310,15 +299,12 @@ outside these limits.
 
 =head2 poisson_pmf_f32
 
-Single precision: L</poisson_pmf> gives the domains, return structure, and errors.
-
-    poisson_pmf_f32(3, 2.5);
+Single precision: L</poisson_pmf> gives the domains, return structure, and errors. Call C<poisson_pmf_f32(3,
+2.5)>.
 
 =head2 poisson_cdf
 
-Tells you how likely it is to count C<n> events or fewer when you expect C<mu>.
-
-    poisson_cdf($n, $mu);
+Tells you how likely it is to count C<n> events or fewer when you expect C<mu>. Call C<poisson_cdf($n, $mu)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<mu>: the expected number of events.
 A finite number from 0 to 10,000,000.
@@ -330,15 +316,13 @@ outside these limits.
 
 =head2 poisson_cdf_f32
 
-Single precision: L</poisson_cdf> gives the domains, return structure, and errors.
-
-    poisson_cdf_f32(3, 2.5);
+Single precision: L</poisson_cdf> gives the domains, return structure, and errors. Call C<poisson_cdf_f32(3,
+2.5)>.
 
 =head2 poisson_sf
 
-Gives the probability of at least C<n> events for the mean C<mu>. The endpoint is included.
-
-    poisson_sf($n, $mu);
+Gives the probability of at least C<n> events for the mean C<mu>. The endpoint is included. Call
+C<poisson_sf($n, $mu)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<mu>: the expected number of events.
 A finite number from 0 to 10,000,000.
@@ -350,15 +334,13 @@ these limits.
 
 =head2 poisson_sf_f32
 
-Single precision: L</poisson_sf> gives the domains, return structure, and errors.
-
-    poisson_sf_f32(3, 2.5);
+Single precision: L</poisson_sf> gives the domains, return structure, and errors. Call C<poisson_sf_f32(3,
+2.5)>.
 
 =head2 upper_limit
 
-Tells you the largest average that still fits a count of C<n> events at your confidence level.
-
-    upper_limit($n, $cl);
+Tells you the largest average that still fits a count of C<n> events at your confidence level. Call
+C<upper_limit($n, $cl)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<cl>: the confidence level, as a
 fraction (0.9 means 90 percent). A finite number above 0 and below 1.
@@ -370,15 +352,13 @@ these limits. C<NoValue> if the root search encounters NaN or has no finite uppe
 
 =head2 upper_limit_f32
 
-Single precision: L</upper_limit> gives the domains, return structure, and errors.
-
-    upper_limit_f32(3, 0.9);
+Single precision: L</upper_limit> gives the domains, return structure, and errors. Call C<upper_limit_f32(3,
+0.9)>.
 
 =head2 lower_limit
 
-Tells you the smallest average that still fits a count of C<n> events at your confidence level.
-
-    lower_limit($n, $cl);
+Tells you the smallest average that still fits a count of C<n> events at your confidence level. Call
+C<lower_limit($n, $cl)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<cl>: the confidence level, as a
 fraction (0.9 means 90 percent). A finite number above 0 and below 1.
@@ -391,15 +371,13 @@ upper bracket.
 
 =head2 lower_limit_f32
 
-Single precision: L</lower_limit> gives the domains, return structure, and errors.
-
-    lower_limit_f32(3, 0.9);
+Single precision: L</lower_limit> gives the domains, return structure, and errors. Call C<lower_limit_f32(3,
+0.9)>.
 
 =head2 central_interval
 
-Gives you a low and a high value for the average that fit a count of C<n> events.
-
-    central_interval($n, $cl);
+Gives you a low and a high value for the average that fit a count of C<n> events. Call C<central_interval($n,
+$cl)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<cl>: the confidence level, as a
 fraction (0.9 means 90 percent). A finite number above 0 and below 1.
@@ -412,15 +390,13 @@ inputs outside these limits. C<NoValue> if the root search encounters NaN or has
 
 =head2 central_interval_f32
 
-Single precision: L</central_interval> gives the domains, return structure, and errors.
-
-    central_interval_f32(3, 0.9);
+Single precision: L</central_interval> gives the domains, return structure, and errors. Call
+C<central_interval_f32(3, 0.9)>.
 
 =head2 asimov_discovery_z
 
-Tells you how strong a signal of size C<s> over a background C<b> will look on average.
-
-    asimov_discovery_z($s, $b);
+Tells you how strong a signal of size C<s> over a background C<b> will look on average. Call
+C<asimov_discovery_z($s, $b)>.
 
 C<s>: the expected signal count. A finite number, 0 or more. C<b>: the expected background count. A finite
 number above 0.
@@ -432,15 +408,13 @@ inputs outside these limits. C<NoValue> if s / b or the significance is not fini
 
 =head2 asimov_discovery_z_f32
 
-Single precision: L</asimov_discovery_z> gives the domains, return structure, and errors.
-
-    asimov_discovery_z_f32(5.0, 10.0);
+Single precision: L</asimov_discovery_z> gives the domains, return structure, and errors. Call
+C<asimov_discovery_z_f32(5.0, 10.0)>.
 
 =head2 asimov_discovery_z_unc
 
-Does the same as C<asimov_discovery_z>, and also counts the doubt about the background.
-
-    asimov_discovery_z_unc($s, $b, $sigma_b);
+Does the same as C<asimov_discovery_z>, and also counts the doubt about the background. Call
+C<asimov_discovery_z_unc($s, $b, $sigma_b)>.
 
 C<s>: the expected signal count. A finite number, 0 or more. C<b>: the expected background count. A finite
 number above 0. C<sigma_b>: the uncertainty of the background count. A finite number, 0 or more.
@@ -452,15 +426,13 @@ inputs outside these limits. C<NoValue> if s / b or the significance is not fini
 
 =head2 asimov_discovery_z_unc_f32
 
-Single precision: L</asimov_discovery_z_unc> gives the domains, return structure, and errors.
-
-    asimov_discovery_z_unc_f32(5.0, 10.0, 2.0);
+Single precision: L</asimov_discovery_z_unc> gives the domains, return structure, and errors. Call
+C<asimov_discovery_z_unc_f32(5.0, 10.0, 2.0)>.
 
 =head2 asimov_exclusion_z
 
-Tells you how strongly an experiment can rule out a signal of size C<s> over a background C<b>.
-
-    asimov_exclusion_z($s, $b);
+Tells you how strongly an experiment can rule out a signal of size C<s> over a background C<b>. Call
+C<asimov_exclusion_z($s, $b)>.
 
 C<s>: the expected signal count. A finite number, 0 or more. C<b>: the expected background count. A finite
 number above 0.
@@ -472,15 +444,13 @@ inputs outside these limits. C<NoValue> if s / b or the significance is not fini
 
 =head2 asimov_exclusion_z_f32
 
-Single precision: L</asimov_exclusion_z> gives the domains, return structure, and errors.
-
-    asimov_exclusion_z_f32(5.0, 10.0);
+Single precision: L</asimov_exclusion_z> gives the domains, return structure, and errors. Call
+C<asimov_exclusion_z_f32(5.0, 10.0)>.
 
 =head2 discovery_p_value
 
-Tells you how likely it is that the background alone gives C<n> events or more.
-
-    discovery_p_value($n, $b);
+Tells you how likely it is that the background alone gives C<n> events or more. Call C<discovery_p_value($n,
+$b)>.
 
 C<n>: the number of events you counted. A whole number, 1 to 1,000,000. C<b>: the expected background count. A
 finite number above 0, up to 10,000,000.
@@ -494,15 +464,13 @@ p-value is below the smallest normal value or is at least 1.
 
 =head2 discovery_p_value_f32
 
-Single precision: L</discovery_p_value> gives the domains, return structure, and errors.
-
-    discovery_p_value_f32(15, 10.0);
+Single precision: L</discovery_p_value> gives the domains, return structure, and errors. Call
+C<discovery_p_value_f32(15, 10.0)>.
 
 =head2 lr_discovery_z
 
-Tells you the significance of C<n> events over a background C<b> by the likelihood ratio.
-
-    lr_discovery_z($n, $b);
+Tells you the significance of C<n> events over a background C<b> by the likelihood ratio. Call
+C<lr_discovery_z($n, $b)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<b>: the expected background count. A
 finite number above 0, up to 10,000,000.
@@ -514,15 +482,13 @@ C<InvalidInput> for inputs outside these limits. C<NoValue> if the excess ratio 
 
 =head2 lr_discovery_z_f32
 
-Single precision: L</lr_discovery_z> gives the domains, return structure, and errors.
-
-    lr_discovery_z_f32(15, 10.0);
+Single precision: L</lr_discovery_z> gives the domains, return structure, and errors. Call
+C<lr_discovery_z_f32(15, 10.0)>.
 
 =head2 discovery_count
 
-Tells you the smallest count that would be a discovery at significance C<z> over a background C<b>.
-
-    discovery_count($b, $z);
+Tells you the smallest count that would be a discovery at significance C<z> over a background C<b>. Call
+C<discovery_count($b, $z)>.
 
 C<b>: the expected background count. A finite number above 0, up to 10,000,000. C<z>: the significance you
 want, in standard deviations. A finite number above 0.
@@ -534,15 +500,13 @@ outside these limits. Throws C<NoValue> if the count would exceed 1,000,000.
 
 =head2 discovery_count_f32
 
-Single precision: L</discovery_count> gives the domains, return structure, and errors.
-
-    discovery_count_f32(10.0, 3.0);
+Single precision: L</discovery_count> gives the domains, return structure, and errors. Call
+C<discovery_count_f32(10.0, 3.0)>.
 
 =head2 cls_values
 
-Tells you how well the data fits a signal of size C<s> over a background C<b>, for a count of C<n>.
-
-    cls_values($n, $s, $b);
+Tells you how well the data fits a signal of size C<s> over a background C<b>, for a count of C<n>. Call
+C<cls_values($n, $s, $b)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<s>: the expected signal count. A
 finite number, 0 or more. C<b>: the expected background count. A finite number from 0 to 10,000,000.
@@ -556,15 +520,13 @@ Throws C<NoValue> if CLb is below the smallest normal value.
 
 =head2 cls_values_f32
 
-Single precision: L</cls_values> gives the domains, return structure, and errors.
-
-    cls_values_f32(3, 5.0, 2.0);
+Single precision: L</cls_values> gives the domains, return structure, and errors. Call C<cls_values_f32(3,
+5.0, 2.0)>.
 
 =head2 cls_upper_limit
 
 Tells you the largest signal that the data still allows, when you counted C<n> events over a background C<b>.
-
-    cls_upper_limit($n, $b, $cl);
+Call C<cls_upper_limit($n, $b, $cl)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<b>: the expected background count. A
 finite number from 0 to 10,000,000. C<cl>: the confidence level, as a fraction (0.9 means 90 percent). A
@@ -578,15 +540,13 @@ fails.
 
 =head2 cls_upper_limit_f32
 
-Single precision: L</cls_upper_limit> gives the domains, return structure, and errors.
-
-    cls_upper_limit_f32(3, 2.0, 0.95);
+Single precision: L</cls_upper_limit> gives the domains, return structure, and errors. Call
+C<cls_upper_limit_f32(3, 2.0, 0.95)>.
 
 =head2 cls_expected_limits
 
-Tells you the limits that you expect to get when only the background is present.
-
-    cls_expected_limits($b, $cl);
+Tells you the limits that you expect to get when only the background is present. Call
+C<cls_expected_limits($b, $cl)>.
 
 C<b>: the expected background count. A finite number above 0, up to 10,000,000. C<cl>: the confidence level,
 as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
@@ -601,15 +561,12 @@ fails.
 
 =head2 cls_expected_limits_f32
 
-Single precision: L</cls_expected_limits> gives the domains, return structure, and errors.
-
-    cls_expected_limits_f32(2.0, 0.95);
+Single precision: L</cls_expected_limits> gives the domains, return structure, and errors. Call
+C<cls_expected_limits_f32(2.0, 0.95)>.
 
 =head2 fc_acceptance
 
-Tells you which counts the method accepts when the true signal is C<mu>.
-
-    fc_acceptance($mu, $b, $cl);
+Tells you which counts the method accepts when the true signal is C<mu>. Call C<fc_acceptance($mu, $b, $cl)>.
 
 C<mu>: the signal mean you test. A finite number from 0 to 10,000,000. C<b>: the expected background count. A
 finite number from 0 to 10,000,000. C<cl>: the confidence level, as a fraction (0.9 means 90 percent). A
@@ -623,15 +580,13 @@ accepted. Throws C<InvalidInput> for inputs outside these limits.
 
 =head2 fc_acceptance_f32
 
-Single precision: L</fc_acceptance> gives the domains, return structure, and errors.
-
-    fc_acceptance_f32(2.0, 1.0, 0.9);
+Single precision: L</fc_acceptance> gives the domains, return structure, and errors. Call
+C<fc_acceptance_f32(2.0, 1.0, 0.9)>.
 
 =head2 fc_interval
 
-Gives you the range of signal values that fit your count C<n> over a background C<b>.
-
-    fc_interval($n, $b, $cl, $step, $mu_max);
+Gives you the range of signal values that fit your count C<n> over a background C<b>. Call C<fc_interval($n,
+$b, $cl, $step, $mu_max)>.
 
 C<n>: the number of events you counted. A whole number, 0 to 1,000,000. C<b>: the expected background count. A
 finite number from 0 to 10,000,000. C<cl>: the confidence level, as a fraction (0.9 means 90 percent). A
@@ -648,15 +603,12 @@ C<NoValue> if no grid value accepts n, or the last grid value still accepts n.
 
 =head2 fc_interval_f32
 
-Single precision: L</fc_interval> gives the domains, return structure, and errors.
-
-    fc_interval_f32(3, 1.0, 0.9, 0.01, 15.0);
+Single precision: L</fc_interval> gives the domains, return structure, and errors. Call C<fc_interval_f32(3,
+1.0, 0.9, 0.01, 15.0)>.
 
 =head2 p_value_from_q
 
-Turns a test statistic C<q> into a p-value and a significance.
-
-    p_value_from_q($q);
+Turns a test statistic C<q> into a p-value and a significance. Call C<p_value_from_q($q)>.
 
 C<q>: the test statistic. A finite number, 0 or more.
 
@@ -668,15 +620,13 @@ C<InvalidInput> for inputs outside these limits.
 
 =head2 p_value_from_q_f32
 
-Single precision: L</p_value_from_q> gives the domains, return structure, and errors.
-
-    p_value_from_q_f32(9.0);
+Single precision: L</p_value_from_q> gives the domains, return structure, and errors. Call
+C<p_value_from_q_f32(9.0)>.
 
 =head2 p_value_q_tilde
 
-Does the same for the one-sided limit statistic, which cannot go below zero signal.
-
-    p_value_q_tilde($q, $mu_over_sigma);
+Does the same for the one-sided limit statistic, which cannot go below zero signal. Call C<p_value_q_tilde($q,
+$mu_over_sigma)>.
 
 C<q>: the test statistic. A finite number, 0 or more. C<mu_over_sigma>: the tested signal divided by its
 spread. A finite number above 0.
@@ -689,15 +639,13 @@ C<InvalidInput> for inputs outside these limits. C<NoValue> if the significance 
 
 =head2 p_value_q_tilde_f32
 
-Single precision: L</p_value_q_tilde> gives the domains, return structure, and errors.
-
-    p_value_q_tilde_f32(9.0, 1.5);
+Single precision: L</p_value_q_tilde> gives the domains, return structure, and errors. Call
+C<p_value_q_tilde_f32(9.0, 1.5)>.
 
 =head2 cls_from_q
 
-Gives you CLs from the test statistic of your data and the test statistic of the Asimov data.
-
-    cls_from_q($q, $q_asimov);
+Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. Call
+C<cls_from_q($q, $q_asimov)>.
 
 C<q>: the test statistic of the data. A finite number, 0 or more. C<q_asimov>: the test statistic of the
 Asimov data. A finite number, 0 or more.
@@ -709,15 +657,13 @@ C<NoValue> if the denominator is below the smallest normal value or the ratio is
 
 =head2 cls_from_q_f32
 
-Single precision: L</cls_from_q> gives the domains, return structure, and errors.
-
-    cls_from_q_f32(4.0, 6.0);
+Single precision: L</cls_from_q> gives the domains, return structure, and errors. Call C<cls_from_q_f32(4.0,
+6.0)>.
 
 =head2 expected_cls_limit
 
-Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate.
-
-    expected_cls_limit($sigma, $cl, $n_sigma);
+Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. Call
+C<expected_cls_limit($sigma, $cl, $n_sigma)>.
 
 C<sigma>: the spread of the signal estimate. A finite number above 0. C<cl>: the confidence level, as a
 fraction (0.9 means 90 percent). A finite number above 0 and below 1. C<n_sigma>: the band, in standard
@@ -731,16 +677,13 @@ is not finite.
 
 =head2 expected_cls_limit_f32
 
-Single precision: L</expected_cls_limit> gives the domains, return structure, and errors.
-
-    expected_cls_limit_f32(1.0, 0.95, 0.0);
+Single precision: L</expected_cls_limit> gives the domains, return structure, and errors. Call
+C<expected_cls_limit_f32(1.0, 0.95, 0.0)>.
 
 =head2 li_ma_z
 
 Tells you how strong a signal looks when you count C<n_on> events in the signal region and C<n_off> in the
-control region.
-
-    li_ma_z($n_on, $n_off, $alpha);
+control region. Call C<li_ma_z($n_on, $n_off, $alpha)>.
 
 C<n_on>: the count in the signal region. A whole number, 0 to 1,000,000. C<n_off>: the count in the control
 region. A whole number, 0 to 1,000,000. C<alpha>: the ratio of the exposure of the signal region to that of
@@ -753,15 +696,13 @@ C<InvalidInput> for inputs outside these limits. C<NoValue> if the significance 
 
 =head2 li_ma_z_f32
 
-Single precision: L</li_ma_z> gives the domains, return structure, and errors.
-
-    li_ma_z_f32(30, 100, 0.2);
+Single precision: L</li_ma_z> gives the domains, return structure, and errors. Call C<li_ma_z_f32(30, 100,
+0.2)>.
 
 =head2 onoff_profile_b
 
-Tells you the best fit for the background when the signal is fixed to C<s>.
-
-    onoff_profile_b($n_on, $n_off, $tau, $s);
+Tells you the best fit for the background when the signal is fixed to C<s>. Call C<onoff_profile_b($n_on,
+$n_off, $tau, $s)>.
 
 C<n_on>: the count in the signal region. A whole number, 0 to 1,000,000. C<n_off>: the count in the control
 region. A whole number, 0 to 1,000,000. C<tau>: the ratio of the control exposure to the signal exposure. A
@@ -774,15 +715,12 @@ inputs outside these limits. Throws C<NoValue> if the result is not finite.
 
 =head2 onoff_profile_b_f32
 
-Single precision: L</onoff_profile_b> gives the domains, return structure, and errors.
-
-    onoff_profile_b_f32(30, 100, 5.0, 8.0);
+Single precision: L</onoff_profile_b> gives the domains, return structure, and errors. Call
+C<onoff_profile_b_f32(30, 100, 5.0, 8.0)>.
 
 =head2 onoff_q
 
-Gives you the test statistic for a signal C<s> in an on/off search.
-
-    onoff_q($n_on, $n_off, $tau, $s);
+Gives you the test statistic for a signal C<s> in an on/off search. Call C<onoff_q($n_on, $n_off, $tau, $s)>.
 
 C<n_on>: the count in the signal region. A whole number, 0 to 1,000,000. C<n_off>: the count in the control
 region. A whole number, 0 to 1,000,000. C<tau>: the ratio of the control exposure to the signal exposure. A
@@ -796,15 +734,13 @@ mean.
 
 =head2 onoff_q_f32
 
-Single precision: L</onoff_q> gives the domains, return structure, and errors.
-
-    onoff_q_f32(30, 100, 5.0, 8.0);
+Single precision: L</onoff_q> gives the domains, return structure, and errors. Call C<onoff_q_f32(30, 100,
+5.0, 8.0)>.
 
 =head2 gross_vitells_p_global
 
-Tells you the chance that a peak this high shows up anywhere in your search range.
-
-    gross_vitells_p_global($q, $n_ref, $q_ref);
+Tells you the chance that a peak this high shows up anywhere in your search range. Call
+C<gross_vitells_p_global($q, $n_ref, $q_ref)>.
 
 C<q>: the test statistic of the peak. A finite number, 0 or more. C<n_ref>: the expected number of
 up-crossings at the level C<q_ref>. A finite number, 0 or more. C<q_ref>: the reference level. A finite
@@ -817,15 +753,13 @@ these limits. Throws C<NoValue> if the result is not finite.
 
 =head2 gross_vitells_p_global_f32
 
-Single precision: L</gross_vitells_p_global> gives the domains, return structure, and errors.
-
-    gross_vitells_p_global_f32(9.0, 2.0, 1.0);
+Single precision: L</gross_vitells_p_global> gives the domains, return structure, and errors. Call
+C<gross_vitells_p_global_f32(9.0, 2.0, 1.0)>.
 
 =head2 trials_factor
 
-Tells you how many times larger the global p-value is than the local one.
-
-    trials_factor($q, $n_ref, $q_ref);
+Tells you how many times larger the global p-value is than the local one. Call C<trials_factor($q, $n_ref,
+$q_ref)>.
 
 C<q>: the test statistic of the peak. A finite number, 0 or more. C<n_ref>: the expected number of
 up-crossings at the level C<q_ref>. A finite number, 0 or more. C<q_ref>: the reference level. A finite
@@ -839,15 +773,13 @@ smallest normal value.
 
 =head2 trials_factor_f32
 
-Single precision: L</trials_factor> gives the domains, return structure, and errors.
-
-    trials_factor_f32(9.0, 2.0, 1.0);
+Single precision: L</trials_factor> gives the domains, return structure, and errors. Call
+C<trials_factor_f32(9.0, 2.0, 1.0)>.
 
 =head2 sidak_p_global
 
-Tells you the chance that at least one of several independent trials gives a p-value this small.
-
-    sidak_p_global($p_local, $trials);
+Tells you the chance that at least one of several independent trials gives a p-value this small. Call
+C<sidak_p_global($p_local, $trials)>.
 
 C<p_local>: the local p-value. A finite number from 0 to 1. C<trials>: the number of independent trials. A
 finite number, 1 or more.
@@ -858,9 +790,8 @@ Returns a number. The global p-value, from 0 to 1. Throws C<InvalidInput> for in
 
 =head2 sidak_p_global_f32
 
-Single precision: L</sidak_p_global> gives the domains, return structure, and errors.
-
-    sidak_p_global_f32(0.01, 5.0);
+Single precision: L</sidak_p_global> gives the domains, return structure, and errors. Call
+C<sidak_p_global_f32(0.01, 5.0)>.
 
 =head1 ERRORS
 
