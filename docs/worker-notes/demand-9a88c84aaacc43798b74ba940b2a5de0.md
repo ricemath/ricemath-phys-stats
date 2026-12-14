@@ -1,0 +1,1 @@
+- Plan: fix gate failure in perl make test, add cpan.yml, docs/perl.md install, README line, 00-dist.t check.
