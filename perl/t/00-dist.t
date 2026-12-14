@@ -56,7 +56,11 @@ if ( -f '../Cargo.toml' ) {
 
 # Given the repository workflow, when its text is checked, then CPAN uploads are tag-only.
 my $workflow_path = '../.github/workflows/cpan.yml';
-ok( -f $workflow_path, 'CPAN workflow exists' );
+# The unpacked tarball has no repository root, so this check runs only in the repo.
+SKIP: {
+    skip 'repo-only check: no .github folder beside perl/', 9 if !-d '../.github';
+    ok( -f $workflow_path, 'CPAN workflow exists' );
+}
 if ( -f $workflow_path ) {
     open my $workflow, '<', $workflow_path;
     local $/ = undef;
