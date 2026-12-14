@@ -16,3 +16,4 @@ The rerun passed early checks and is continuing through C analysis. The only unf
 The writable cache fixed staticcheck; Go staticcheck and golangci-lint report zero issues. The gate is running the Go tests and later language checks.
 The gate rerun passed Go lint, race tests, benchmarks and cross-builds, then failed at its standalone-module archive step because git archive did not yield a tar archive. I am checking the launcher restriction and running the Ada proof step directly.
 GNATprove directly proved all 26 checks. The launcher git command returns an archive with a bad checksum (confirmed with Python tarfile); the gate cannot reach GATE GREEN here without correcting that external command behavior.
+Stopped with reader parsing repairs, corrected line diagnostics, formatted helpers, eight passing AUnit cases and 26 proved checks. Float helpers/libm ports remain pending NEEDS_OWNER.json; the full gate is blocked by the invalid git archive checksum.
