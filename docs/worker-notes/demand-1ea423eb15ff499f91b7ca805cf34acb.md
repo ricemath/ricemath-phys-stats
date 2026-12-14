@@ -7,3 +7,4 @@ The formatter check now passes and all three AUnit tests pass, including constan
 The full gate has passed the Rust lint checks and is progressing through C lint; the Ada harness formatting fix is unchanged.
 C, JavaScript, Python and shell lint passed; Rust tests are passing. Continue the unchanged gate run through Ada and the binding checks.
 The gate stopped before Ada: Staticcheck could not write its external cache in the sandbox. Rerun with XDG_CACHE_HOME under target; no source or gate configuration change is needed.
+The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
