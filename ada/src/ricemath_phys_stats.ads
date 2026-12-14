@@ -1,4 +1,5 @@
 --  Statistics for counting experiments: errors are values, not exceptions.
+
 package Ricemath_Phys_Stats
   with SPARK_Mode => On, Pure
 is

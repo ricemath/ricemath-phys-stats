@@ -12,7 +12,9 @@ procedure Run_Tests is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         AUnit.Test_Suites.New_Suite;
    begin
-      S.Add_Test (Basic_Tests.Test_Case'(AUnit.Test_Cases.Test_Case with null record)'Unrestricted_Access);
+      S.Add_Test
+        (Basic_Tests.Test_Case'
+           (AUnit.Test_Cases.Test_Case with null record)'Unrestricted_Access);
       return S;
    end Suite;
 
