@@ -6,8 +6,8 @@ require Test2::V0;
 Test2::V0->import;
 use autodie qw(chdir);
 use Archive::Tar;
-use Carp qw(croak);
-use CPAN::Meta;
+use Carp     qw(croak);
+use JSON::PP qw(decode_json);
 use CPAN::Meta::Validator;
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
@@ -43,9 +43,13 @@ is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
 
+my $archive = 'Math-RiceMath-PhysStats-v0.1.1.tar.gz';
+ok( -s $archive, 'distribution tarball exists' );
+my $tar     = Archive::Tar->new( $archive, 1 );
+my @members = $tar->list_files;
+
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields agree.
-my $meta = CPAN::Meta->load_file('Math-RiceMath-PhysStats-v0.1.1/META.json');
-my $data = $meta->as_struct;
+my $data = decode_json( $tar->get_content('Math-RiceMath-PhysStats-v0.1.1/META.json') );
 ok( CPAN::Meta::Validator->new($data)->is_valid, 'metadata validates against its schema' );
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
@@ -59,10 +63,6 @@ is( $data->{resources},
     'release resources'
 );
 is( $data->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'only FFI runtime dependency' );
-my $archive = 'Math-RiceMath-PhysStats-v0.1.1.tar.gz';
-ok( -s $archive, 'distribution tarball exists' );
-my $tar     = Archive::Tar->new( $archive, 1 );
-my @members = $tar->list_files;
 
 for my $file ( sort keys %{$manifest} ) {
     ok( scalar( grep {m{/\Q$file\E\z}xms} @members ), "tarball contains $file" );
