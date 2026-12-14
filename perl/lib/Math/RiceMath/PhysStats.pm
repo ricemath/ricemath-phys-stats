@@ -198,19 +198,13 @@ Or set C<RICEMATH_PHYSSTATS_LIB> to its full path. Then install the module:
     cpanm Math::RiceMath::PhysStats
 
 C<RICEMATH_PHYS_STATS_LIB> is a compatibility alias. An explicit path takes priority.
-A missing explicit path throws an error. Discovery checks optional C<Alien::RiceMath>, installed
-C<auto/share/dist/Math-RiceMath-PhysStats> folders, optional C<FFI::CheckLib>, system paths, and C<target/release>.
-Windows uses C<.dll>, macOS uses C<.dylib>, and other systems use C<.so>.
-To build from source, run C<cargo build --release -p ricemath-phys-stats-capi> at the repository root.
-In C<perl/>, run C<perl Makefile.PL>, C<make>, C<make test>, and C<make install> in that order.
+A missing explicit path throws C<Math::RiceMath::PhysStats::Error::LibraryNotFound>.
 
 =head1 EXPORTS
 
 Nothing is exported by default. C<@EXPORT_OK> contains all 60 names below. Import only the functions you need:
 
     use Math::RiceMath::PhysStats qw(normal_sf normal_sf_f32);
-
-Full names also work, for example C<Math::RiceMath::PhysStats::normal_sf(3)>.
 
 =head1 FUNCTIONS
 
@@ -220,7 +214,6 @@ from 0 to 1,000,000. C<s> is an expected signal count, 0 or more. C<b> is an exp
 C<cl> is a confidence level above 0 and below 1. Each section gives further limits.
 A domain violation throws C<InvalidInput>. Sections name additional C<NoValue> conditions.
 Both are subclasses of C<Math::RiceMath::PhysStats::Error>. Every call can also throw the library errors in L</ERRORS>.
-Input limits apply after FFI conversion. See L</NUMBER TYPES AND ACCURACY> before passing counts or strings.
 Array references stay references in list context. Significances C<z> are in standard deviations.
 Each C<_f32> entry uses the linked function's arguments, limits, return structure, and errors in single precision.
 
@@ -501,8 +494,7 @@ Counts C<n>, C<n_on>, and C<n_off> use C<uint32> in both forms. Supply exact who
 subject to each function's lower bound. These counts are exact in both float types.
 The module does not validate Perl values before FFI conversion. Do not give negative or fractional counts.
 Do not rely on conversion of strings, references, undefined values, or numbers outside C<uint32> range.
-There is no separate string-number API or arbitrary-precision path. Poisson means are at most 10,000,000.
-Results are numbers, integer counts, array references, or hash references, as stated in each function section.
+There is no string-number API or arbitrary-precision path.
 The module returns C library values without change. Tests compare them with Rust results and high-precision references.
 Perl tests replay every generated row and compare values, codes, and error details. They do not guarantee accuracy
 for every input. Rust function documentation gives the limits. Near ranking ties, C<_f32> Feldman-Cousins
