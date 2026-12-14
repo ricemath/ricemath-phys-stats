@@ -3,3 +3,4 @@ Write failing batch tests before the implementation, preserving scalar bits and 
 Add specifications and required user documentation within the task scope.
 Run focused checks and the project gate, recording results and selection reasons here.
 Candidate review found only onoff_profile_b uses fixed arithmetic and a square root; checking all remaining public functions before resolving the required minimum of two.
+Reviewed all 30 public numerical functions; wrote docs/benchmarks.md with each selection reason and NEEDS_OWNER.json for the uncovered one-candidate case. Recommend permitting onoff_profile_b alone. No API or fixture changes made.
