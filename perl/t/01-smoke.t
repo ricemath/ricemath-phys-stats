@@ -19,15 +19,15 @@ ok( version::is_strict($Math::RiceMath::PhysStats::VERSION), 'strict version' );
 is( $Math::RiceMath::PhysStats::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes are used.
-is( [ Math::RiceMath::PhysStats::_library_names('MSWin32') ],
+is( [ Math::RiceMath::PhysStats::library_names('MSWin32') ],
     [qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll)],
     'Windows names'
 );
-is( [ Math::RiceMath::PhysStats::_library_names('darwin') ],
+is( [ Math::RiceMath::PhysStats::library_names('darwin') ],
     ['libricemath_phys_stats_capi.dylib'],
     'macOS name'
 );
-is( [ Math::RiceMath::PhysStats::_library_names('linux') ],
+is( [ Math::RiceMath::PhysStats::library_names('linux') ],
     ['libricemath_phys_stats_capi.so'],
     'Linux name'
 );
@@ -53,7 +53,7 @@ sub touch_library {
     local $ENV{RICEMATH_PHYSSTATS_LIB}  = q{};
     local $ENV{RICEMATH_PHYS_STATS_LIB} = q{};
     my $temp   = tempdir( CLEANUP => 1, TMPDIR => 1 );
-    my ($name) = Math::RiceMath::PhysStats::_library_names($^O);
+    my ($name) = Math::RiceMath::PhysStats::library_names($^O);
     my $share  = File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-PhysStats) );
     make_path($share);
     my $shared    = touch_library( File::Spec->catfile( $share, $name ) );

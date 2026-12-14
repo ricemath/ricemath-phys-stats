@@ -21,8 +21,9 @@ find(
     {   wanted => sub {
             return if !-f $File::Find::name;
             ( my $name = $File::Find::name ) =~ s{\A[.]/}{}xms;
-            return
-                if $name =~ m{\A(?:blib/|Makefile\z|pm_to_blib\z|(?:MY)?META[.](?:yml|json)\z)}xms;
+            return if $name =~ m{\Ablib/}xms;
+            return if $name =~ m{\A(?:Makefile|pm_to_blib)\z}xms;
+            return if $name =~ m{\A(?:MY)?META[.](?:yml|json)\z}xms;
             push @files, $name;
         },
         no_chdir => 1,

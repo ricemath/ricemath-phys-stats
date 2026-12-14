@@ -15,7 +15,7 @@ my $FFI;
 
 sub library_path {
     require Math::RiceMath::PhysStats;
-    return Math::RiceMath::PhysStats::_library_path();
+    return Math::RiceMath::PhysStats::library_path();
 }
 
 sub ffi {

@@ -44,7 +44,7 @@ my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
 
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll) if $os eq 'MSWin32';
     return 'libricemath_phys_stats_capi.dylib'                              if $os eq 'darwin';
@@ -52,7 +52,8 @@ sub _library_names {
 }
 
 sub _first_library {
-    return ( grep { defined $_ && !ref $_ && -f $_ } @_ )[0];
+    my @paths = @_;
+    return ( grep { defined $_ && !ref $_ && -f $_ } @paths )[0];
 }
 
 sub _alien_library {
@@ -74,7 +75,7 @@ sub _check_library {
 sub _system_dirs {
     my ($os)      = @_;
     my @vars      = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator = $os eq 'MSWin32' ? ';'      : $Config::Config{path_sep};
+    my $separator = $os eq 'MSWin32' ? ';'      : ':';
     return (
         (   map {
                 grep {length} split /\Q$separator\E/xms, $ENV{$_} // q{}
@@ -86,7 +87,7 @@ sub _system_dirs {
 
 sub _library_error {
     my ($given) = @_;
-    my $names   = join ', ', _library_names($^O);
+    my $names   = join ', ', library_names($^O);
     return
         'Math::RiceMath::PhysStats::Error::LibraryNotFound'->throw(
               reason => "library not found: $given; expected $names; target/release fallback; "
@@ -94,14 +95,14 @@ sub _library_error {
             . 'https://github.com/ricemath/ricemath-phys-stats/releases' );
 }
 
-sub _library_path {
+sub library_path {
     for my $var (qw(RICEMATH_PHYSSTATS_LIB RICEMATH_PHYS_STATS_LIB)) {
         my $path = $ENV{$var};
         next         if !defined $path || !length $path;
         return $path if -f $path;
         return _library_error("$var=$path");
     }
-    my @names = _library_names($^O);
+    my @names = library_names($^O);
     my $alien = _first_library( _alien_library(@names) );
     return $alien if defined $alien;
     for my $inc ( grep { !ref } @INC ) {
