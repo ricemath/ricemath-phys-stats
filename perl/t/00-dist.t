@@ -52,7 +52,6 @@ if ( -f '../Cargo.toml' ) {
     close $cargo;
     ok( defined $version, 'Cargo version found' );
     is( $Math::RiceMath::PhysStats::VERSION =~ s/\Av//xmsr, $version, 'version matches Cargo.toml' );
-
 }
 
 done_testing();

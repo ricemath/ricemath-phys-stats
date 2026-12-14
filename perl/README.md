@@ -1,13 +1,11 @@
 # Math::RiceMath::PhysStats
 
-Calculate counting statistics with the RiceMath C library through FFI::Platypus.
-Functions include Poisson probabilities, Gaussian tails, significances, and confidence limits.
-Perl 5.20 or later is required.
+Calculate Poisson probabilities, Gaussian tails, significances, and confidence limits.
+The module uses FFI::Platypus and Perl 5.20 or later.
 
 Install the Perl module with `cpanm Math::RiceMath::PhysStats`.
 Get a [prebuilt C archive](https://github.com/ricemath/ricemath-phys-stats/releases).
 Set `RICEMATH_PHYSSTATS_LIB` to the full path of its `.so`, `.dylib`, or `.dll` file.
-The loader also checks optional Alien::RiceMath, installed share folders, and system paths.
 
 ```perl
 use strict;
