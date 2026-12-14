@@ -11,3 +11,4 @@ The gate rerun is in progress with a writable cache under target; no additional 
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
 The writable cache fixed Go lint. The gate then stopped at the isolated Go archive step with a tar input error; inspect that invocation before rerunning.
+Confirmed an environment issue: native /usr/bin/git produces a valid 51-entry archive; the launcher git shim produces an invalid stream. Rerun the gate with native Git first on PATH for read-only archive use and the writable cache.
