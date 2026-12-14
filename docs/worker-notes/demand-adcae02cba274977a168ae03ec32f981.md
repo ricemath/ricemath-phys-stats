@@ -14,3 +14,5 @@ The gate stopped at Go staticcheck because its default cache is read-only. I am 
 The gate rerun uses a writable process cache. Reader fixes, eight passing AUnit cases, and the source-policy question remain ready for review.
 The rerun passed early checks and is continuing through C analysis. The only unfinished implementation is the Ada float helpers and libm ports, pending the recorded owner source-policy decision.
 The writable cache fixed staticcheck; Go staticcheck and golangci-lint report zero issues. The gate is running the Go tests and later language checks.
+The gate rerun passed Go lint, race tests, benchmarks and cross-builds, then failed at its standalone-module archive step because git archive did not yield a tar archive. I am checking the launcher restriction and running the Ada proof step directly.
+GNATprove directly proved all 26 checks. The launcher git command returns an archive with a bad checksum (confirmed with Python tarfile); the gate cannot reach GATE GREEN here without correcting that external command behavior.
