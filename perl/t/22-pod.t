@@ -4,8 +4,8 @@ use strict;
 use warnings;
 require Test2::V0;
 Test2::V0->import;
-use autodie qw(open);
-use Carp    qw(croak);
+use autodie    qw(open);
+use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
@@ -26,8 +26,8 @@ my $lib = File::Spec->rel2abs("$Bin/../lib");
 # Given all installed modules, when POD is checked, then there are no errors or warnings.
 my @modules;
 find(
-    { wanted => sub { push @modules, $File::Find::name if -f $_ && /[.]pm\z/xms; },
-      no_chdir => 1,
+    {   wanted   => sub { push @modules, $File::Find::name if -f $_ && /[.]pm\z/xms; },
+        no_chdir => 1,
     },
     $lib,
 );
@@ -48,14 +48,16 @@ my $text = read_text("$lib/Math/RiceMath/PhysStats.pm");
 my ($pod) = $text =~ /^__END__\s*\n(.*)/xms;
 $pod //= q{};
 my @required = (
-    'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-    'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-    'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @sections = $pod =~ /^=head1[ ]([^\n]+)$/xmsg;
 is( \@sections, \@required, 'all 13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page' );
 my %functions = $pod =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xmsg;
+
 for my $name (@Math::RiceMath::PhysStats::EXPORT_OK) {
     ok( defined $functions{$name} && $functions{$name} =~ /\S/xms,
         "$name has its own non-empty documentation" );
@@ -63,18 +65,25 @@ for my $name (@Math::RiceMath::PhysStats::EXPORT_OK) {
 
 # Given the SYNOPSIS, when run by Perl, then it prints numerical results and exits successfully.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
-my $code = join q{}, map { s/^    //xmsr }
-    grep { /^    /xms } split /(?<=\n)/xms, $synopsis // q{};
-like( $code, qr/use[ ]strict;/xms, 'SYNOPSIS enables strict' );
-like( $code, qr/use[ ]warnings;/xms, 'SYNOPSIS enables warnings' );
+my $code       = join q{}, map {s/^    //xmsr}
+    grep {/^    /xms} split /(?<=\n)/xms, $synopsis // q{};
+like( $code, qr/use[ ]strict;/xms,                          'SYNOPSIS enables strict' );
+like( $code, qr/use[ ]warnings;/xms,                        'SYNOPSIS enables warnings' );
 like( $code, qr/use[ ]Math::RiceMath::PhysStats[ ]qw\(/xms, 'SYNOPSIS imports functions' );
-unlike( $code, qr/\$ (?: Math::RiceMath::PhysStats:: )? VERSION\b/xms,
-    'SYNOPSIS does more than print the version' );
-my $path = eval { Math::RiceMath::PhysStats::FFI::library_path() };
+unlike(
+    $code,
+    qr/\$ (?: Math::RiceMath::PhysStats:: )? VERSION\b/xms,
+    'SYNOPSIS does more than print the version'
+);
+my $path  = eval { Math::RiceMath::PhysStats::FFI::library_path() };
 my $error = $@;
 SKIP: {
-    if ( !$path && !$ENV{RICEMATH_PHYSSTATS_LIB} && !$ENV{RICEMATH_PHYS_STATS_LIB}
-        && ref $error && $error->isa('Math::RiceMath::PhysStats::Error::LibraryNotFound') ) {
+    if (   !$path
+        && !$ENV{RICEMATH_PHYSSTATS_LIB}
+        && !$ENV{RICEMATH_PHYS_STATS_LIB}
+        && ref $error
+        && $error->isa('Math::RiceMath::PhysStats::Error::LibraryNotFound') )
+    {
         skip( 'native library is not installed on this machine', 2 );
     }
     local $SIG{ALRM} = sub { croak 'SYNOPSIS exceeded 10 seconds' };
@@ -92,7 +101,10 @@ SKIP: {
 my $changes = "$Bin/../Changes";
 ok( -f $changes, 'Changes exists in the distribution' );
 my $version = $Math::RiceMath::PhysStats::VERSION =~ s/\Av//xmsr;
-like( read_text($changes), qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
-    'Changes mentions the current version' );
+like(
+    read_text($changes),
+    qr/(?<![\d.])v?\Q$version\E(?![\d.])/xms,
+    'Changes mentions the current version'
+);
 done_testing();
 1;
