@@ -8,7 +8,15 @@ The module has 30 functions. Each function has a double-precision form and a sin
 
 ## Install
 
-The Perl module is not in CPAN or in any other registry. Build it from a checkout of the repository.
+Install the C library before you install the Perl module. Download a prebuilt library from
+https://github.com/ricemath/ricemath-phys-stats/releases. Set `RICEMATH_PHYS_STATS_LIB` to the full
+path of the library, or install the library in a system library path.
+
+Install the Perl module from CPAN with `cpanm Math::RiceMath::PhysStats`. See the
+[Math::RiceMath::PhysStats page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::PhysStats).
+The module loads the C library on its first numerical call.
+
+You can also build and install the module from a checkout of the repository.
 
 Supported versions and platforms:
 

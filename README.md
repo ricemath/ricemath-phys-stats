@@ -12,6 +12,9 @@ This library does statistics for experiments that count rare events. You count e
 
 ## Install
 
+For Perl, install the C library and run `cpanm Math::RiceMath::PhysStats`. See the
+[Perl install guide](docs/perl.md).
+
 ```sh
 cargo add ricemath-phys-stats
 ```

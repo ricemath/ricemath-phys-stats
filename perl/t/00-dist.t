@@ -56,4 +56,24 @@ if ( -f '../Cargo.toml' ) {
 
 done_testing();
 
+# Given the repository workflow, when its text is checked, then CPAN uploads are tag-only.
+my $workflow_path = '../.github/workflows/cpan.yml';
+ok( -f $workflow_path, 'CPAN workflow exists' );
+if ( -f $workflow_path ) {
+    open my $workflow, '<', $workflow_path;
+    local $/ = undef;
+    my $text = <$workflow>;
+    close $workflow;
+    like( $text, qr/['"]?v\*['"]?/, 'workflow includes v* tags' );
+    like( $text, qr/['"]?perl-v\*['"]?/, 'workflow includes perl-v* tags' );
+    like( $text, qr/^\s*workflow_dispatch\s*:/m, 'workflow supports manual runs' );
+    like( $text, qr/^\s*environment:\s*cpan\s*$/m, 'publish uses cpan environment' );
+    like( $text, qr/fastapi\.metacpan\.org\/v1\/release/, 'workflow checks MetaCPAN duplicates' );
+    like( $text,
+        qr/^\s*if:\s*github\.event_name\s*==\s*'push'.*startsWith\(github\.ref,\s*'refs\/tags\//s,
+        'publish is gated on tag pushes' );
+    like( $text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/,
+        'workflow uploads with the PAUSE credentials' );
+}
+
 1;
