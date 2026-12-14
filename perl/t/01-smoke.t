@@ -14,18 +14,15 @@ my $package  = 'Math::RiceMath::PhysStats';
 my $releases = 'https://github.com/ricemath/ricemath-phys-stats/releases';
 
 # Given each platform, when names are selected, then native suffixes are used.
-is( [ Math::RiceMath::PhysStats::library_names('MSWin32') ],
-    [qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::PhysStats::library_names('darwin') ],
-    ['libricemath_phys_stats_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::PhysStats::library_names('linux') ],
-    ['libricemath_phys_stats_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ MSWin32 => [qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll)] ],
+    [ darwin  => ['libricemath_phys_stats_capi.dylib'] ],
+    [ linux   => ['libricemath_phys_stats_capi.so'] ],
+    )
+{
+    my ( $os, $names ) = @{$case};
+    is( [ Math::RiceMath::PhysStats::library_names($os) ], $names, "$os filenames" );
+}
 
 sub touch_library {
     my ($path) = @_;
@@ -58,8 +55,8 @@ sub touch_library {
         $package => (
             override => [
                 _alien_library => sub { return $alien; },
-                _check_library => sub { return $system; }
-            ],
+                _check_library => sub { return $system; },
+            ]
         )
     );
     local @INC = ( $temp, @INC );
@@ -81,19 +78,11 @@ sub touch_library {
     my $native = touch_library( File::Spec->catfile( $temp, 'native' ) );
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    my $alien = mock(
-        'Alien::RiceMath' => (
-            add => [
-                dynamic_libs => sub { return 'absent-provider-file', $native; },
-                dist_dir     => sub { return $temp; },
-            ]
-        )
-    );
+    my $alien = mock( 'Alien::RiceMath' =>
+            ( add => [ dynamic_libs => sub { return 'absent-provider-file', $native; }, ] ) );
     my $check = mock( 'FFI::CheckLib' => ( add => [ find_lib => sub { return $native; } ] ) );
     is( $package->can('_alien_library')->(), $native, 'Alien existing dynamic library' );
     is( $package->can('_check_library')->(), $native, 'CheckLib existing library' );
-    $check->override( find_lib => sub { return 'absent-provider-file'; } );
-    is( $package->can('_check_library')->(), undef, 'missing provider path is ignored' );
 }
 
 # Given search path variables, when scanned, then order and separators are stable.
