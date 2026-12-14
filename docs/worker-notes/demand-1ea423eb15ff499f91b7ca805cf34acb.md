@@ -24,3 +24,5 @@ The gate rerun preserves the TypeScript-capable Node and native Git, with a writ
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
 Excel tests passed with the correct Node, and XLL cross build and lint passed. Wine could not write its external runtime directory; use an isolated runtime under target for the final gate run.
+Setting XDG_RUNTIME_DIR did not change Wine server placement. Inspect the installed launcher paths to find a supported writable runtime option; source changes remain limited to Ada formatting.
+Finished: the retained Ada formatting failure is fixed. Format checks, all 3 AUnit tests, and all 26 proof checks pass; the full gate reaches its final Wine harness but cannot finish because the sandbox makes /run/user/1000/wine read-only. gnatcheck is unavailable and prints its required skip. No Ada build artifacts were left under ada/.
