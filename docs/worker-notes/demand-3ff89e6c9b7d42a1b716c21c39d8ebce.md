@@ -12,3 +12,4 @@ Workspace Rust tests, doctests, cross-binding bit equality, and validation-repor
 No new gate failure appeared while the no_std test build continued. The pending owner choice is unchanged; no additional task scope was taken.
 The no_std test build completed in 2m57s; all completed no_std function and property tests passed. Waiting for cross-target builds and binding checks.
 Gate stopped at Go staticcheck because /home/kevin/.cache/staticcheck is read-only. Retrying with XDG_CACHE_HOME under target/; all preceding checks passed, including no_std and the microcontroller build.
+The cache-adjusted gate retry passed specification, page, formatting, clippy, and lint checks again and is repeating the C checks. No repository configuration was changed for the cache workaround.
