@@ -17,3 +17,5 @@ The first full gate run found README links must be absolute; I fixed the Perl gu
 - 2026-12-14T20:28:10Z launcher: no commit for 60 s; 830 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
 - 2026-12-14T20:29:11Z launcher: no commit for 60 s; 891 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
 - 2026-12-14T20:30:12Z launcher: no commit for 60 s; 952 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
+Perl syntax, POD, perlcritic, perltidy, and all 506 Perl test assertions pass with the built C library.
+The full gate stops at Go module packaging because git archive HEAD is unavailable in this runner; final review is complete.
