@@ -459,6 +459,40 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+library = next((path.resolve() for name in (
+    "libricemath_phys_stats_capi.so", "libricemath_phys_stats_capi.dylib",
+    "ricemath_phys_stats_capi.dll", "libricemath_phys_stats_capi.dll",
+) if (path := Path("target/release") / name).is_file()), None)
+if library is None:
+    raise SystemExit("gate: ERROR: native library missing for standalone Perl test")
+env = os.environ.copy()
+for key in tuple(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+env["RICEMATH_PHYSSTATS_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="physstats-cpan-") as scratch:
+    source = Path(scratch) / "source"
+    shutil.copytree("perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=50)
+    archive = source / "Math-RiceMath-PhysStats-v0.1.1.tar.gz"
+    unpacked = Path(scratch) / "unpacked"
+    unpacked.mkdir()
+    subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpacked)],
+                   check=True, timeout=10)
+    dist = unpacked / "Math-RiceMath-PhysStats-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=dist, env=env, check=True, timeout=50)
+PY_PERL_DIST
+
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

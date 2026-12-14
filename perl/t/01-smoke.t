@@ -4,14 +4,14 @@ use strict;
 use warnings;
 require Test2::V0;
 Test2::V0->import;
-use autodie qw(open close);
+use autodie    qw(open close);
 use File::Path qw(make_path);
 use File::Spec;
-use File::Temp qw(tempdir);
-use version ();
+use File::Temp                qw(tempdir);
+use version                   ();
 use Math::RiceMath::PhysStats ();
 
-my $package = 'Math::RiceMath::PhysStats';
+my $package  = 'Math::RiceMath::PhysStats';
 my $releases = 'https://github.com/ricemath/ricemath-phys-stats/releases';
 
 # Given the module version, when parsed, then it is a strict CPAN version.
@@ -19,12 +19,18 @@ ok( version::is_strict($Math::RiceMath::PhysStats::VERSION), 'strict version' );
 is( $Math::RiceMath::PhysStats::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes are used.
-is( [Math::RiceMath::PhysStats::_library_names('MSWin32')],
-    [qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll)], 'Windows names' );
-is( [Math::RiceMath::PhysStats::_library_names('darwin')],
-    ['libricemath_phys_stats_capi.dylib'], 'macOS name' );
-is( [Math::RiceMath::PhysStats::_library_names('linux')],
-    ['libricemath_phys_stats_capi.so'], 'Linux name' );
+is( [ Math::RiceMath::PhysStats::_library_names('MSWin32') ],
+    [qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll)],
+    'Windows names'
+);
+is( [ Math::RiceMath::PhysStats::_library_names('darwin') ],
+    ['libricemath_phys_stats_capi.dylib'],
+    'macOS name'
+);
+is( [ Math::RiceMath::PhysStats::_library_names('linux') ],
+    ['libricemath_phys_stats_capi.so'],
+    'Linux name'
+);
 
 sub touch_library {
     my ($path) = @_;
@@ -44,20 +50,24 @@ sub touch_library {
 
 # Given installed candidates, when resolved, then the first existing source wins.
 {
-    local $ENV{RICEMATH_PHYSSTATS_LIB} = q{};
+    local $ENV{RICEMATH_PHYSSTATS_LIB}  = q{};
     local $ENV{RICEMATH_PHYS_STATS_LIB} = q{};
-    my $temp = tempdir( CLEANUP => 1, TMPDIR => 1 );
+    my $temp   = tempdir( CLEANUP => 1, TMPDIR => 1 );
     my ($name) = Math::RiceMath::PhysStats::_library_names($^O);
-    my $share = File::Spec->catdir($temp, qw(auto share dist Math-RiceMath-PhysStats));
+    my $share  = File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-PhysStats) );
     make_path($share);
-    my $shared = touch_library(File::Spec->catfile($share, $name));
-    my $alien = touch_library(File::Spec->catfile($temp, 'alien-library'));
-    my $system = touch_library(File::Spec->catfile($temp, $name));
-    my $providers = mock( $package => (
-        override => [ _alien_library => sub { return $alien; },
-            _check_library => sub { return $system; } ],
-    ) );
-    local @INC = ($temp, @INC);
+    my $shared    = touch_library( File::Spec->catfile( $share, $name ) );
+    my $alien     = touch_library( File::Spec->catfile( $temp,  'alien-library' ) );
+    my $system    = touch_library( File::Spec->catfile( $temp,  $name ) );
+    my $providers = mock(
+        $package => (
+            override => [
+                _alien_library => sub { return $alien; },
+                _check_library => sub { return $system; }
+            ],
+        )
+    );
+    local @INC = ( $temp, @INC );
     is( Math::RiceMath::PhysStats::FFI::library_path(), $alien, 'Alien precedes share' );
     $providers->override( _alien_library => sub { return; } );
     is( Math::RiceMath::PhysStats::FFI::library_path(), $shared, 'share precedes system' );
@@ -71,16 +81,16 @@ sub touch_library {
 }
 
 # Given a native installation, when public functions run, then basic identities hold.
-my $path = eval { Math::RiceMath::PhysStats::FFI::library_path() };
+my $path  = eval { Math::RiceMath::PhysStats::FFI::library_path() };
 my $error = $@;
 SKIP: {
-    if (!$path) {
+    if ( !$path ) {
         diag("native library unavailable: $error");
         skip( 'native library is not installed', 3 );
     }
-    is( Math::RiceMath::PhysStats::normal_sf(0), 0.5, 'normal upper tail at zero' );
-    is( Math::RiceMath::PhysStats::normal_cdf(0), 0.5, 'normal CDF at zero' );
-    is( Math::RiceMath::PhysStats::poisson_pmf(0, 0), 1, 'zero mean has zero events' );
+    is( Math::RiceMath::PhysStats::normal_sf(0),        0.5, 'normal upper tail at zero' );
+    is( Math::RiceMath::PhysStats::normal_cdf(0),       0.5, 'normal CDF at zero' );
+    is( Math::RiceMath::PhysStats::poisson_pmf( 0, 0 ), 1,   'zero mean has zero events' );
 }
 done_testing();
 1;
