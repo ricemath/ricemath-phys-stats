@@ -217,3 +217,28 @@ The spec bound is `k * eps * scale` of the fixture rows (`k` is the largest of t
 - D4.17: `d4_17_gross_vitells_and_trials_factor` covers gross_vitells_p_global and trials_factor.
 - D4.18: `d4_18_f32_versus_f64_rounding` checks f32 against f64 within the fixture bound for poisson_cdf, z_from_p and sidak_p_global.
 - D7.2 is closed except for the cls.rs literal above (wider than the bound; follow-up: tighten it in tests/cls.rs).
+
+## Fix R3 3: upstream paper availability (D1.8)
+
+Date: 2026-12-14. D1.8 remains SKIPPED and finding F1 remains open for this item.
+The `docs/sources/` directory is absent in this checkout. Papers compared in this
+follow-up: none. The following inventory covers all eight named papers and notes
+in the spec citations and `PROVENANCE.md`.
+
+| Paper or note | Specs to compare | Source file in docs/sources/ | Formula agreement |
+|---|---|---|---|
+| Feldman and Cousins (1998), Unified approach to the classical statistical analysis of small signals | `spec/fc_poisson.yaml` | missing | SKIPPED |
+| Cowan, Cranmer, Gross and Vitells (2011), Asymptotic formulae for likelihood-based tests of new physics | `spec/asymptotic.yaml`, `spec/asimov.yaml`, `spec/counting.yaml`, `spec/onoff.yaml` | missing | SKIPPED |
+| Cowan (2012), Discovery sensitivity for a counting experiment with background uncertainty (a note) | `spec/asimov.yaml` | missing | SKIPPED |
+| Read (2002), Presentation of search results: the CLs technique | `spec/cls.yaml` | missing | SKIPPED |
+| Li and Ma (1983), Analysis methods for results in gamma-ray astronomy | `spec/onoff.yaml` | missing | SKIPPED |
+| Gross and Vitells (2010), Trial factors for the look elsewhere effect in high energy physics | `spec/lee.yaml` | missing | SKIPPED |
+| Loader (2000), Fast and accurate computation of binomial probabilities | `spec/poisson.yaml` | missing | SKIPPED |
+| Garwood (1936), Fiducial limits for the Poisson distribution | `spec/limits.yaml` | missing | SKIPPED |
+
+No yes/no formula verdict or source locator is assigned without reading the source.
+The existing numerical replays do not establish agreement with the upstream text.
+An offline input request asks for the Cowan, Cranmer, Gross and Vitells paper first;
+the other seven sources remain required. After sources are supplied, compare each
+applicable spec formula with the text and record yes or no with a locator actually
+read. This follow-up changes no spec, fixture, implementation or test.
