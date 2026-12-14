@@ -134,3 +134,12 @@ Write successful outputs first, then the whole detail struct once, then return t
 On failure, leave outputs unchanged; on success, zero every detail field.
 Fill only number fields carried by the core error and set their corresponding bits.
 Text names the core field (or null pointer argument); truncate UTF-8 at character boundaries.
+
+## 6. Ada rows
+
+1. An Ada row edits only `ada/` (its own units and AUnit tests). `tools/gate.sh` holds every Ada step and
+   is edited only by the first Ada row. The gate builds in `target/ada`; the build leaves no file in `ada/`.
+2. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<one line>")` or a `pragma Annotate
+   (GNATcheck, Exempt_On, "<rule>", "<one-line reason>")` pair on the smallest item. Never relax
+   `ada/gnatcheck.rules` or the switches in `ada/ricemath_phys_stats.gpr`. A unit with float arithmetic uses
+   `SPARK_Mode => Off` with a one-line reason.

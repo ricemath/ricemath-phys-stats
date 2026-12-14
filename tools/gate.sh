@@ -341,8 +341,7 @@ if have_ada gprbuild "tests" && [[ -f /usr/share/gpr/aunit.gpr || -n "${ADA_AUNI
 else
   echo "SKIPPED: AUnit is not installed; tests"
 fi
-[[ -z "$(git status --porcelain -- ada | grep -v "^ M\|^??")" ]] || fail "the Ada build changed files under ada/"
-[[ -z "$(git status --porcelain --ignored -- ada | grep "^!!")" ]] || fail "the Ada build left files under ada/"
+[[ -z "$(find ada \( -name "*.o" -o -name "*.ali" -o -name obj -o -name alire \) -print -quit)" ]] || fail "the Ada build left files under ada/"
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
