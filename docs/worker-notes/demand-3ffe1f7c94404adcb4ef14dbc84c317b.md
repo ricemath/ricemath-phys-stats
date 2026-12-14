@@ -22,3 +22,4 @@ Gate reached Perl after wheel tests passed, but the find shim corrupted null-del
 - 2026-12-14T19:41:55Z launcher: no commit for 60 s; 853 s elapsed. Files changed so far: docs/worker-notes/demand-3ffe1f7c94404adcb4ef14dbc84c317b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/PhysStats.pm, perl/lib/Math/RiceMath/PhysStats/Error.pm, perl/lib/Math/RiceMath/PhysStats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t.
 Gate rerun with system command paths is progressing through Rust tests without a new failure.
 Gate has again passed Go, C, and WebAssembly checks and is finishing Python checks before Perl validation.
+Full gate Perl steps pass: syntax, POD, perlcritic, perltidy, 496 assertions, and both standalone tarball modes. MATLAB and Excel checks remain.
