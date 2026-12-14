@@ -17,7 +17,7 @@ func unindent(s string) string {
 // Given each function example of go/README.md, when the examples run as one program, then each printed result equals the block after it.
 func TestDocsReadmeFunctionExamplesRun(t *testing.T) {
 	readme := readDocsFile(t, "README.md")
-	pattern := regexp.MustCompile("(?s)\n  ```go\n(.*?)\n  ```\n{2}  ```text\n(.*?)\n  ```\n")
+	pattern := regexp.MustCompile("(?s)\n {2}`{3}go\n(.*?)\n {2}`{3}\n{2} {2}`{3}text\n(.*?)\n {2}`{3}\n")
 	found := pattern.FindAllStringSubmatch(readme, -1)
 	if len(found) < 30 {
 		t.Fatalf("want at least 30 function examples, got %d", len(found))
