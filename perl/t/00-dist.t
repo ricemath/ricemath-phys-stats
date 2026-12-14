@@ -64,16 +64,25 @@ if ( -f $workflow_path ) {
     local $/ = undef;
     my $text = <$workflow>;
     close $workflow;
-    like( $text, qr/['"]?v\*['"]?/, 'workflow includes v* tags' );
-    like( $text, qr/['"]?perl-v\*['"]?/, 'workflow includes perl-v* tags' );
-    like( $text, qr/^\s*workflow_dispatch\s*:/m, 'workflow supports manual runs' );
-    like( $text, qr/^\s*environment:\s*cpan\s*$/m, 'publish uses cpan environment' );
-    like( $text, qr/fastapi\.metacpan\.org\/v1\/release/, 'workflow checks MetaCPAN duplicates' );
-    like( $text,
-        qr/^\s*if:\s*github\.event_name\s*==\s*'push'.*startsWith\(github\.ref,\s*'refs\/tags\//s,
-        'publish is gated on tag pushes' );
-    like( $text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/,
-        'workflow uploads with the PAUSE credentials' );
+    like( $text, qr/['"]?v\*['"]?/xms,               'workflow includes v* tags' );
+    like( $text, qr/['"]?perl-v\*['"]?/xms,          'workflow includes perl-v* tags' );
+    like( $text, qr/^\s*workflow_dispatch\s*:/xms,   'workflow supports manual runs' );
+    like( $text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
+    like(
+        $text,
+        qr/fastapi[.]metacpan[.]org/ v1 / release / xms,
+        'workflow checks MetaCPAN duplicates'
+    );
+    like(
+        $text,
+        qr/^\s*if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\//xms,
+        'publish is gated on tag pushes'
+    );
+    like(
+        $text,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+        'workflow uploads with the PAUSE credentials'
+    );
 }
 
 1;
