@@ -25,3 +25,4 @@ The gate passed the Python wheel tests, then failed reading Perl filenames. The 
 The launcher find wrapper truncates NUL-separated filenames; /usr/bin/find returns the complete list. I will run the unchanged gate with the output-transforming wrapper directory removed from PATH and caches under target/.
 The gate rerun now uses system tools without launcher output transformations. It is progressing with the same passing task implementation and writable caches.
 The unwrapped gate run continues normally through the Rust validation checks. The source tree remains unchanged apart from these required progress notes.
+The unwrapped run passed Go and rebuilt the Python wheel. It is advancing to Perl with valid filename discovery and archive streams.
