@@ -468,22 +468,14 @@ The last two indicate internal faults. C<Math::RiceMath::PhysStats::Error::Unkno
 C<Math::RiceMath::PhysStats::Error::LibraryNotFound> means discovery failed. Its C<reason> gives install guidance.
 It has no native status or detail fields. A wrong argument count dies with plain text instead of an object.
 
-All classes inherit C<new(%fields)>, C<throw(%fields)>, C<message>, and the field accessors below.
-C<new> constructs an object. C<throw> dies with it. String conversion calls C<message>.
+All classes inherit C<new(%fields)>, C<throw(%fields)>, C<message>, and the field accessors below. C<new> constructs an object. C<throw> dies with it. String conversion calls C<message>.
 The message joins C<kind_name>, C<field>, and C<reason>. Unset fields return C<undef>.
 C<status> is the C status code. C<kind> is its low byte. C<kind_name> is its text name, such as C<invalid_input>.
 C<field> names the bad argument. C<reason> gives the cause. C<position> counts arguments from zero.
 It is C<undef> if no argument is named. For a named argument, status is C<kind + 256 * (position + 1)>.
 C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> are optional number fields.
 They are C<undef> unless the C detail sets their bits. The current core gives text details only.
-Use C<eval> to catch errors. Save C<$@> at once. Check C<ref> and C<isa> before using methods:
-
-    eval { asimov_discovery_z(5, 0); 1 } or do {
-        my $error = $@;
-        die $error if !ref $error
-            || !$error->isa('Math::RiceMath::PhysStats::Error::InvalidInput');
-        printf "argument %s: %s\n", $error->field, $error->reason;
-    };
+Use C<eval> to catch errors. Save C<$@> at once. Check C<ref> and C<isa> before using methods.
 
 =head1 NUMBER TYPES AND ACCURACY
 
