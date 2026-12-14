@@ -69,8 +69,12 @@ if ( -f $workflow_path ) {
     like( $text, qr{fastapi[.]metacpan[.]org/v1/release}xms,
         'workflow checks MetaCPAN duplicates' );
     like( $text, qr{^\s*if:\s*github[.]event_name\s*==\s*'push'}xms, 'publish runs on tag push' );
-    like( $text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'}xms, 'publish accepts v tags' );
-    like( $text, qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'}xms, 'publish accepts perl-v tags' );
+    like( $text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'}xms,   'publish accepts v tags' );
+    like(
+        $text,
+        qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'}xms,
+        'publish accepts perl-v tags'
+    );
     like(
         $text,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
