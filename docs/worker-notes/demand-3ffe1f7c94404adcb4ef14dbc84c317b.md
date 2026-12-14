@@ -4,3 +4,5 @@ Run focused Perl checks and the declared project gate; record outcomes here.
 Reduced license wrapping without changing its words; shortened README and removed duplicate version assertions. Next: focused lint and tests.
 Focused Perl suite passed (496 assertions before compaction). Kept discovery edge cases; grouped license definitions and notice paragraphs to meet the budget.
 Change is now below 400 net lines. Verified the compact license against LICENSE-MIT, LICENSE-APACHE, and NOTICE; all words are preserved.
+Final focused Perl checks run on the compact files; the full gate is still running with a writable temporary runtime directory for Wine.
+Standalone tarball verification ran outside the repository. Full gate returned nonzero; rerunning with live filtered output to identify the failing check.
