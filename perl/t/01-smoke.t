@@ -83,6 +83,8 @@ sub touch_library {
     my $check = mock( 'FFI::CheckLib' => ( add => [ find_lib => sub { return $native; } ] ) );
     is( $package->can('_alien_library')->(), $native, 'Alien existing dynamic library' );
     is( $package->can('_check_library')->(), $native, 'CheckLib existing library' );
+    $check->override( find_lib => sub { return 'absent-provider-file'; } );
+    is( $package->can('_check_library')->(), undef, 'missing provider path is ignored' );
 }
 
 # Given search path variables, when scanned, then order and separators are stable.

@@ -6,3 +6,4 @@ Focused Perl suite passed (496 assertions before compaction). Kept discovery edg
 Change is now below 400 net lines. Verified the compact license against LICENSE-MIT, LICENSE-APACHE, and NOTICE; all words are preserved.
 Final focused Perl checks run on the compact files; the full gate is still running with a writable temporary runtime directory for Wine.
 Standalone tarball verification ran outside the repository. Full gate returned nonzero; rerunning with live filtered output to identify the failing check.
+Bare tarball run exposed provider-mock leakage after removing an assertion; restored the missing-provider check and rerun both modes.
