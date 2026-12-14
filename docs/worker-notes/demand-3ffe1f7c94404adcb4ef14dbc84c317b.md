@@ -8,3 +8,4 @@ Final focused Perl checks run on the compact files; the full gate is still runni
 Standalone tarball verification ran outside the repository. Full gate returned nonzero; rerunning with live filtered output to identify the failing check.
 Bare tarball run exposed provider-mock leakage after removing an assertion; restored the missing-provider check and rerun both modes.
 Both standalone tarball modes pass, including clean live-FFI skips without a native library. Waiting for the complete gate rerun.
+Full gate passed Rust checks but staticcheck could not write its default cache. Rerunning with XDG_CACHE_HOME inside the writable checkout; no gate checks are disabled.
