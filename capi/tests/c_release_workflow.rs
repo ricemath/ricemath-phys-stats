@@ -17,9 +17,18 @@ fn problems(w: &str) -> Vec<String> {
             bad.push(format!("missing trigger {t}"));
         }
     }
-    for line in w.lines().filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+    for line in w
+        .lines()
+        .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+    {
         let spec = line.split("uses:").nth(1).unwrap_or("").trim();
-        let sha = spec.split('@').nth(1).unwrap_or("").split_whitespace().next().unwrap_or("");
+        let sha = spec
+            .split('@')
+            .nth(1)
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
         if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
             bad.push(format!("unpinned: {line}"));
         }
@@ -37,7 +46,10 @@ fn problems(w: &str) -> Vec<String> {
         }
     }
     let release = w.split("\n  release:\n").nth(1).unwrap_or("");
-    let cond = release.lines().find(|l| l.trim_start().starts_with("if:")).unwrap_or("");
+    let cond = release
+        .lines()
+        .find(|l| l.trim_start().starts_with("if:"))
+        .unwrap_or("");
     if !cond.contains("github.event_name == 'push'") || cond.contains("workflow_dispatch") {
         bad.push("release job is not gated on push".to_string());
     }
@@ -53,7 +65,10 @@ fn workflow_is_good() {
 #[test]
 fn workflow_check_fails_on_bad_text() {
     let w = read(".github/workflows/c-release.yml");
-    let ungated = w.replace("github.event_name == 'push'", "github.event_name == 'workflow_dispatch'");
+    let ungated = w.replace(
+        "github.event_name == 'push'",
+        "github.event_name == 'workflow_dispatch'",
+    );
     assert!(!problems(&ungated).is_empty());
     let unpinned = w.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7");
     assert!(!problems(&unpinned).is_empty());
