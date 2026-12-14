@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with Ada.Characters.Latin_1;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
@@ -112,29 +113,42 @@ package body Fixture is
    with Import, Convention => C, External_Name => "strtod";
    --  The C library rounds correctly; the Ada 'Value does not promise it.
 
-   function Number (Text : String; Ok : out Boolean) return Long_Float is
-      use Interfaces.C.Strings;
-      Valid : Boolean := Text /= "" and then Text /= "-";
-      Ptr   : chars_ptr := New_String (Text);
-      Stop  : aliased chars_ptr;
-      V     : Interfaces.C.double;
+   function Valid_Number_Text (Text : String) return Boolean is
+      Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
+      First : Integer := Lower'First;
    begin
-      for C of Text loop
-         --  strtod accepts hex and blanks; Rust does not.
-         if C = ' ' or else C = 'x' or else C = 'X' then
-            Valid := False;
+      if Lower'Length = 0 then
+         return False;
+      end if;
+      if Lower (First) = '+' or else Lower (First) = '-' then
+         First := First + 1;
+      end if;
+      if Lower (First .. Lower'Last) in "nan" | "inf" | "infinity" then
+         return True;
+      end if;
+      for C of Lower loop
+         if C not in '0' .. '9' | '+' | '-' | '.' | 'e' then
+            return False;
          end if;
       end loop;
+      return First <= Lower'Last;
+   end Valid_Number_Text;
+
+   function Number (Text : String; Ok : out Boolean) return Long_Float is
+      use Interfaces.C.Strings;
+      Ptr  : chars_ptr;
+      Stop : aliased chars_ptr;
+      V    : Interfaces.C.double;
+   begin
+      Ok := False;
+      if not Valid_Number_Text (Text) then
+         return 0.0;
+      end if;
+      Ptr := New_String (Text);
       V := C_Strtod (Ptr, Stop'Access);
-      if Valid then
-         Valid := Value (Stop) = "";
-      end if;
+      Ok := Value (Stop) = "";
       Free (Ptr);
-      Ok := Valid;
-      if Valid then
-         return Long_Float (V);
-      end if;
-      return 0.0;
+      return (if Ok then Long_Float (V) else 0.0);
    end Number;
 
    function Bits (X : Long_Float) return Long_Long_Integer is

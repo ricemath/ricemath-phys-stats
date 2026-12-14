@@ -89,7 +89,7 @@ procedure Run_Tests is
       Assert (not Missing.Ok, "a missing file is an error");
       Assert (not R.Ok, "a bad row is an error");
       Assert
-        (Ada.Strings.Fixed.Index (To_String (R.Message), "line 3") > 0,
+        (Ada.Strings.Fixed.Index (To_String (R.Message), "line 4") > 0,
          "the error names the line: " & To_String (R.Message));
    end Test_Bad_Row;
 
@@ -102,6 +102,14 @@ procedure Run_Tests is
       begin
          return Ok and then V = V;
       end Good;
+
+      function Accepted (Text : String) return Boolean is
+         Ok : Boolean;
+         V  : constant Long_Float := Fixture.Number (Text, Ok);
+         pragma Unreferenced (V);
+      begin
+         return Ok;
+      end Accepted;
 
       function Value_Of (Text : String) return Long_Float is
          Ok : Boolean;
@@ -119,6 +127,15 @@ procedure Run_Tests is
       Assert (not Good (""), "empty field");
       Assert (not Good ("-"), "dash");
       Assert (not Good ("1x"), "bad text");
+      Assert (not Good (ASCII.HT & "1"), "leading tab");
+      Assert (not Good ("1" & ASCII.LF), "trailing newline");
+      Assert (not Accepted ("nan(payload)"), "C NaN payload is not Rust text");
+      Assert (not Good ("1" & ASCII.NUL & "2"), "embedded NUL");
+      Assert (Good ("+.5e-2"), "signed decimal");
+      Assert (Good ("INFINITY"), "case insensitive infinity");
+      Assert (Accepted ("NaN"), "NaN is a number");
+      Assert (not Accepted ("."), "a decimal point needs digits");
+      Assert (not Accepted ("1e+"), "an exponent needs digits");
    end Test_Numbers;
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
