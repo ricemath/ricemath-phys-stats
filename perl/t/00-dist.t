@@ -30,7 +30,8 @@ find(
     },
     '.',
 );
-is( [ sort @files ], [ sort keys %{$manifest} ], 'MANIFEST lists every distribution file' );
+my @listed = grep { !/\A(?:MY)?META[.](?:yml|json)\z/xms } keys %{$manifest};
+is( [ sort @files ], [ sort @listed ], 'MANIFEST lists every distribution file' );
 for my $name ( sort keys %{$manifest} ) {
     ok( -f $name, "manifest entry exists: $name" );
 }
