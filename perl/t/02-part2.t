@@ -15,6 +15,7 @@ require Math::RiceMath::PhysStats;
 exit !Math::RiceMath::PhysStats->can('normal_sf');
 PERL
 {
+    local $ENV{RICEMATH_PHYSSTATS_LIB}  = undef;
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
     is( system( $^X, "-I$Bin/../lib", '-e', $load_only ), 0, 'module loads without FFI setup' );
 }
@@ -86,6 +87,7 @@ ok( scalar grep( {/\A=head1\sERRORS/xms} @pod_lines ), 'POD has ERRORS' );
 
 # Given an absent library, when its path is asked, then the error names both places.
 {
+    local $ENV{RICEMATH_PHYSSTATS_LIB}  = undef;
     local $ENV{RICEMATH_PHYS_STATS_LIB} = "$Bin/absent-library";
     my $error = dies( sub { Math::RiceMath::PhysStats::FFI::library_path() } );
     ok( ref $error && $error->isa("${ERROR}::LibraryNotFound"), 'LibraryNotFound class' );

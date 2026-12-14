@@ -8,6 +8,7 @@ use autodie qw(chdir);
 use Archive::Tar;
 use Carp qw(croak);
 use CPAN::Meta;
+use CPAN::Meta::Validator;
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
 use File::Basename     qw(dirname);
@@ -43,9 +44,9 @@ is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields agree.
-my $meta = CPAN::Meta->load_file('META.json');
-ok( $meta->is_valid, 'metadata validates against its schema' );
+my $meta = CPAN::Meta->load_file('Math-RiceMath-PhysStats-v0.1.1/META.json');
 my $data = $meta->as_struct;
+ok( CPAN::Meta::Validator->new($data)->is_valid, 'metadata validates against its schema' );
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
