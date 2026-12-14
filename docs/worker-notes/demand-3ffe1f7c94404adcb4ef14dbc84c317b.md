@@ -4,3 +4,4 @@ I will keep the native dependency optional for bare CPAN test hosts and run the 
 The existing loader uses a legacy environment variable in FFI.pm; I will preserve it as an alias. The new smoke test now checks strict versions and discovery order before implementation.
 Discovery and packaging changes are written. The initial smoke test passes; lint found private-helper and regex style issues, which I am correcting before the native replay and standalone run.
 Native smoke and replay tests pass. The distribution test exposed MakeMaker metadata placement; I am checking the generated archive path before completing metadata assertions. The full gate is running.
+Metadata validation found that MakeMaker merges the mit license twice; the test will verify the unique license set while preserving the required Makefile fields. Provider tests also exposed an empty-list return, which I will make explicitly undef.

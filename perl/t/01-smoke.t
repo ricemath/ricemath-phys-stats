@@ -80,6 +80,50 @@ sub touch_library {
     is( Math::RiceMath::PhysStats::FFI::library_path(), $alien, 'explicit path wins' );
 }
 
+# Given optional provider modules, when installed, then their paths are checked.
+{
+    my $temp   = tempdir( CLEANUP => 1, TMPDIR => 1 );
+    my $native = touch_library( File::Spec->catfile( $temp, 'native' ) );
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my $alien = mock(
+        'Alien::RiceMath' => (
+            add => [
+                dynamic_libs => sub { return 'absent-provider-file', $native; },
+                dist_dir     => sub { return $temp; },
+            ]
+        )
+    );
+    my $check = mock( 'FFI::CheckLib' => ( add => [ find_lib => sub { return $native; } ] ) );
+    is( $package->can('_alien_library')->(), $native, 'Alien existing dynamic library' );
+    is( $package->can('_check_library')->(), $native, 'CheckLib existing library' );
+    $check->override( find_lib => sub { return 'absent-provider-file'; } );
+    is( $package->can('_check_library')->(), undef, 'missing provider path is ignored' );
+}
+
+# Given search path variables, when scanned, then order and separators are stable.
+{
+    local $ENV{LD_LIBRARY_PATH}   = '/first:/second';
+    local $ENV{DYLD_LIBRARY_PATH} = '/third';
+    local $ENV{PATH}              = 'C:\first;D:\second';
+    is( [ $package->can('_system_dirs')->('linux') ],
+        [qw(/first /second /third /usr/local/lib /usr/lib /opt/homebrew/lib)],
+        'Unix search paths'
+    );
+    is( [ $package->can('_system_dirs')->('MSWin32') ],
+        [ 'C:\first', 'D:\second', qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ],
+        'Windows search paths'
+    );
+    my $none = mock( $package => ( override => [ _first_library => sub { return; } ] ) );
+    local $ENV{RICEMATH_PHYSSTATS_LIB}  = q{};
+    local $ENV{RICEMATH_PHYS_STATS_LIB} = q{};
+    my $error = dies( sub { Math::RiceMath::PhysStats::FFI::library_path() } );
+    isa_ok( $error, ['Math::RiceMath::PhysStats::Error::LibraryNotFound'] );
+    like( "$error", qr/\Q$releases\E/xms, 'default failure gives download URL' );
+    my ($name) = Math::RiceMath::PhysStats::library_names($^O);
+    like( "$error", qr/\Q$name\E/xms, 'default failure gives platform filename' );
+}
+
 # Given a native installation, when public functions run, then basic identities hold.
 my $path  = eval { Math::RiceMath::PhysStats::FFI::library_path() };
 my $error = $@;

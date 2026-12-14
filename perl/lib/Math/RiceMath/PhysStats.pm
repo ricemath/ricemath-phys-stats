@@ -60,8 +60,9 @@ sub _alien_library {
     my @names = @_;
     return eval {
         require Alien::RiceMath;
-        _first_library( Alien::RiceMath->dynamic_libs,
-            map { File::Spec->catfile( Alien::RiceMath->dist_dir, $_ ) } @names );
+        my $path = _first_library( Alien::RiceMath->dynamic_libs );
+        $path // _first_library( map { File::Spec->catfile( Alien::RiceMath->dist_dir, $_ ) }
+                @names );
     };
 }
 
