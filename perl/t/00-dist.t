@@ -54,8 +54,6 @@ if ( -f '../Cargo.toml' ) {
     is( $Math::RiceMath::PhysStats::VERSION =~ s/\Av//xmsr, $version, 'version matches Cargo.toml' );
 }
 
-done_testing();
-
 # Given the repository workflow, when its text is checked, then CPAN uploads are tag-only.
 my $workflow_path = '../.github/workflows/cpan.yml';
 ok( -f $workflow_path, 'CPAN workflow exists' );
@@ -68,21 +66,18 @@ if ( -f $workflow_path ) {
     like( $text, qr/['"]?perl-v\*['"]?/xms,          'workflow includes perl-v* tags' );
     like( $text, qr/^\s*workflow_dispatch\s*:/xms,   'workflow supports manual runs' );
     like( $text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
-    like(
-        $text,
-        qr{fastapi[.]metacpan[.]org/v1/release}xms,
-        'workflow checks MetaCPAN duplicates'
-    );
-    like(
-        $text,
-        qr{^\s*if:\s*github[.]event_name\s*==\s*'push'}xms,
-        'publish is gated on tag pushes'
-    );
+    like( $text, qr{fastapi[.]metacpan[.]org/v1/release}xms,
+        'workflow checks MetaCPAN duplicates' );
+    like( $text, qr{^\s*if:\s*github[.]event_name\s*==\s*'push'}xms, 'publish runs on tag push' );
+    like( $text, qr{startsWith\(github[.]ref,\s*'refs/tags/v'}xms, 'publish accepts v tags' );
+    like( $text, qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'}xms, 'publish accepts perl-v tags' );
     like(
         $text,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
         'workflow uploads with the PAUSE credentials'
     );
 }
+
+done_testing();
 
 1;
