@@ -9,3 +9,4 @@ C, JavaScript, Python and shell lint passed; Rust tests are passing. Continue th
 The gate stopped before Ada: Staticcheck could not write its external cache in the sandbox. Rerun with XDG_CACHE_HOME under target; no source or gate configuration change is needed.
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
+The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
