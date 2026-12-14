@@ -1,3 +1,4 @@
+with Ada.Characters.Latin_1;
 with Ada.Command_Line;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
@@ -137,6 +138,20 @@ procedure Run_Tests is
       Assert (not Accepted ("1e+"), "an exponent needs digits");
    end Test_Numbers;
 
+   procedure Test_Fields (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab  : constant Character := Ada.Characters.Latin_1.HT;
+      Line : constant String := Tab & "value" & Tab & Tab;
+   begin
+      Assert (Fixture.Field (Line, 1) = "", "leading empty field");
+      Assert (Fixture.Field (Line, 2) = "value", "named field");
+      Assert (Fixture.Field (Line, 3) = "", "middle empty field");
+      Assert (Fixture.Field (Line, 4) = "", "trailing empty field");
+      Assert (Fixture.Field (Line, 5) = "", "missing field");
+      Assert (Fixture.Field ("", 1) = "", "empty line");
+      Assert (Fixture.Field ("abc", 1) = "abc", "one column");
+   end Test_Fields;
+
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Eps : constant Long_Float := Long_Float'Epsilon;
@@ -150,6 +165,15 @@ procedure Run_Tests is
         (not Replay.Route_O (1.0 + 32.0 * Eps, 1.0, Eps, 1.0, 16.0),
          "outside");
       Assert (Replay.Route_X (1.0 + Eps, 1.0, Eps, 1.0, 16.0, 1.0), "X");
+      Assert
+        (Replay.Route_O (1.0 + 16.0 * Eps, 1.0, Eps, 1.0, 16.0),
+         "inclusive O bound");
+      Assert
+        (Replay.Route_X (2.0, 1.0, Eps, 0.0, 16.0, 1.5),
+         "X includes independent reference distance");
+      Assert
+        (not Replay.Route_X (2.0 + Eps * 2.0, 1.0, Eps, 0.0, 16.0, 1.5),
+         "outside X bound");
       Assert (Replay.Same_Bits (0.5, 0.5), "same bits");
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
    end Test_Replay;
@@ -169,6 +193,10 @@ procedure Run_Tests is
         (T, Test_Bad_Row'Unrestricted_Access, "A bad row names the line");
       Register_Routine
         (T, Test_Numbers'Unrestricted_Access, "Numbers parse like Rust");
+      Register_Routine
+        (T,
+         Test_Fields'Unrestricted_Access,
+         "Empty fields keep their positions");
       Register_Routine
         (T, Test_Replay'Unrestricted_Access, "Replay rules equal Rust");
    end Register_Tests;
