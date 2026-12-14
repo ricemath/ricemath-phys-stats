@@ -308,6 +308,41 @@ if have_go "the module alone"; then
   rm -rf "$tmp"
 fi
 
+# Ada (ada/): every step prints one SKIPPED line when its tool is missing. Objects go to target/ada.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+ADA_OBJ="$PWD/target/ada"
+have_ada() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed; $2"; return 1; }; }
+
+step "Ada: build with warnings as errors (ada/)"
+if have_ada gprbuild "build"; then
+  gprbuild -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+fi
+
+step "Ada: gnatformat --check"
+if have_ada gnatformat "format check"; then
+  gnatformat --check -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+  gnatformat --check -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+fi
+
+step "Ada: gnatcheck"
+if have_ada gnatcheck "rules check"; then
+  gnatcheck -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+fi
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if have_ada gnatprove "proof"; then
+  gnatprove -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" --level=2 --mode=all -j2
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if have_ada gprbuild "tests" && [[ -f /usr/share/gpr/aunit.gpr || -n "${ADA_AUNIT:-}" ]]; then
+  gprbuild -q -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: AUnit is not installed; tests"
+fi
+[[ -z "$(find ada \( -name "*.o" -o -name "*.ali" -o -name obj -o -name alire \) -print -quit)" ]] || fail "the Ada build left files under ada/"
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
