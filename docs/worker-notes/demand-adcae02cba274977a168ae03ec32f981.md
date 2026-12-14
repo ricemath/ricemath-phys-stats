@@ -12,3 +12,4 @@ The gate passed Rust and C tests, including cross-binding checks, and reached do
 The gate stopped at Go staticcheck because its default cache is read-only. I am rerunning with XDG_CACHE_HOME under target/ada/cache; this changes only the process environment and generated build files.
 - 2026-12-14T23:40:53Z launcher: no commit for 60 s; 427 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, ada/tests/fixture.adb, ada/tests/replay.adb, ada/tests/replay.ads, ada/tests/run_tests.adb, docs/perl.md, docs/worker-notes/demand-adcae02cba274977a168ae03ec32f981.md, perl/t/00-dist.t.
 The gate rerun uses a writable process cache. Reader fixes, eight passing AUnit cases, and the source-policy question remain ready for review.
+The rerun passed early checks and is continuing through C analysis. The only unfinished implementation is the Ada float helpers and libm ports, pending the recorded owner source-policy decision.
