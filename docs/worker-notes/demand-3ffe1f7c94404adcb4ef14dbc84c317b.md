@@ -22,3 +22,4 @@ The gate is running again with system git for valid binary archives and writable
 The latest rerun is progressing through the gate with both environment issues addressed. No task code or test changes are needed.
 System git fixed the standalone Go archive check. The gate advanced to the Python binding build and continues toward the Perl checks and final output.
 The gate passed the Python wheel tests, then failed reading Perl filenames. The displayed filename contains a launcher truncation marker, so I am checking the NUL-delimited file-discovery tools before the next run.
+The launcher find wrapper truncates NUL-separated filenames; /usr/bin/find returns the complete list. I will run the unchanged gate with the output-transforming wrapper directory removed from PATH and caches under target/.
