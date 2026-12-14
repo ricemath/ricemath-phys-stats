@@ -2,11 +2,13 @@ package Math::RiceMath::PhysStats;
 use 5.020;
 use strict;
 use warnings;
-use Carp     qw(croak);
-use Exporter qw(import);
+use Carp           qw(croak);
+use Exporter       qw(import);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 my @TABLE = (
     [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
     [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
@@ -40,6 +42,86 @@ my %SHAPE = (
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
+
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_phys_stats_capi.dll libricemath_phys_stats_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_phys_stats_capi.dylib'                              if $os eq 'darwin';
+    return 'libricemath_phys_stats_capi.so';
+}
+
+sub _first_library {
+    my @paths = @_;
+    my ($path) = grep { defined $_ && !ref $_ && -f $_ } @paths;
+    return $path;
+}
+
+sub _alien_library {
+    my @names = @_;
+    return eval {
+        require Alien::RiceMath;
+        my $path = _first_library( Alien::RiceMath->dynamic_libs );
+        $path // _first_library( map { File::Spec->catfile( Alien::RiceMath->dist_dir, $_ ) }
+                @names );
+    };
+}
+
+sub _check_library {
+    return eval {
+        require FFI::CheckLib;
+        _first_library( FFI::CheckLib::find_lib( lib => 'ricemath_phys_stats_capi' ) );
+    };
+}
+
+sub _system_dirs {
+    my ($os)      = @_;
+    my @vars      = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator = $os eq 'MSWin32' ? ';'      : ':';
+    return (
+        (   map {
+                grep {length} split /\Q$separator\E/xms, $ENV{$_} // q{}
+            } @vars
+        ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
+}
+
+sub _library_error {
+    my ($given) = @_;
+    my $names   = join ', ', library_names($^O);
+    return
+        'Math::RiceMath::PhysStats::Error::LibraryNotFound'->throw(
+              reason => "library not found: $given; expected $names; target/release fallback; "
+            . 'set RICEMATH_PHYSSTATS_LIB; download a C archive from '
+            . 'https://github.com/ricemath/ricemath-phys-stats/releases' );
+}
+
+sub library_path {
+    for my $var (qw(RICEMATH_PHYSSTATS_LIB RICEMATH_PHYS_STATS_LIB)) {
+        my $path = $ENV{$var};
+        next         if !defined $path || !length $path;
+        return $path if -f $path;
+        return _library_error("$var=$path");
+    }
+    my @names = library_names($^O);
+    my $alien = _first_library( _alien_library(@names) );
+    return $alien if defined $alien;
+    for my $inc ( grep { !ref } @INC ) {
+        my $share
+            = _first_library(
+            map { File::Spec->catfile( $inc, qw(auto share dist Math-RiceMath-PhysStats), $_ ) }
+                @names );
+        return $share if defined $share;
+    }
+    my $checked = _first_library( _check_library() );
+    return $checked if defined $checked;
+    my $root = File::Spec->catdir( dirname(__FILE__), ('..') x 4 );
+    for my $dir ( _system_dirs($^O), File::Spec->catdir( $root, 'target', 'release' ) ) {
+        my $path = _first_library( map { File::Spec->catfile( $dir, $_ ) } @names );
+        return $path if defined $path;
+    }
+    return _library_error('RICEMATH_PHYSSTATS_LIB=(unset)');
+}
 
 sub _make {
     my ( $name, $suffix, @args ) = @_;
@@ -138,6 +220,15 @@ Return the Feldman-Cousins acceptance counts or the Feldman-Cousins interval.
 Return the classical Poisson upper limit, lower limit, or central interval.
 
 =head1 ERRORS
+
+Set C<RICEMATH_PHYSSTATS_LIB> to the full native library path.
+C<RICEMATH_PHYS_STATS_LIB> is a compatibility alias.
+Discovery then checks optional C<Alien::RiceMath>, installed
+C<auto/share/dist/Math-RiceMath-PhysStats> folders, optional C<FFI::CheckLib>,
+system library paths, and the checkout's C<target/release> folder.
+Windows uses C<.dll>, macOS uses C<.dylib>, and other systems use C<.so>.
+Get prebuilt C archives from
+L<https://github.com/ricemath/ricemath-phys-stats/releases>.
 
 A refused call throws a subclass of L<Math::RiceMath::PhysStats::Error> with
 the fields of the C detail. A wrong argument count dies with a message. A
