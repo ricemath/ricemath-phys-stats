@@ -12,3 +12,4 @@ The first full gate run found README links must be absolute; I fixed the Perl gu
 - 2026-12-14T20:23:00Z launcher: no commit for 60 s; 520 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
 - 2026-12-14T20:24:01Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
 - 2026-12-14T20:25:03Z launcher: no commit for 60 s; 643 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
+- 2026-12-14T20:26:06Z launcher: no commit for 60 s; 706 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
