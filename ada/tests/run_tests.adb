@@ -61,9 +61,12 @@ procedure Run_Tests is
    procedure Register_Tests (T : in out Basic_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
-      Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
-      Register_Routine (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
+      Register_Routine
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
+      Register_Routine
+        (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
    end Register_Tests;
 
    function Name (T : Basic_Case) return AUnit.Message_String is
