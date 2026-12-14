@@ -88,8 +88,8 @@ package body Fixture is
                Close (File);
                return Result;
             else
-               Result.Data.Rows.Append
-                 ((Line => Line_No, Fields => To_Unbounded_String (Line)));
+               Result.Data.Rows.Append (New_Item =>
+                 Row'(Line => Line_No, Fields => To_Unbounded_String (Line)));
             end if;
          end;
       end loop;
