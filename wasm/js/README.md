@@ -1,7 +1,10 @@
-# @ricemath/phys-stats
+# @ricemath/phys-stats, for JavaScript and TypeScript
 
-This package calculates physics counting statistics: discovery significance, p-values, CLs limits and Feldman-Cousins intervals.
-The JavaScript wrapper computes nothing. Every number comes from the packaged `.wasm` file.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+
+The package `@ricemath/phys-stats` gives you the 30 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
 
 ## Install
 
@@ -9,14 +12,26 @@ The JavaScript wrapper computes nothing. Every number comes from the packaged `.
 npm install @ricemath/phys-stats
 ```
 
-Use Node 22 or later. The package is an ES module only. The package has no dependencies.
-
-## Example (Node)
+- **Versions:** Node 22 or later, or a current browser with WebAssembly. The package is an ES module (it uses `import`). It has no dependencies.
+- **Platforms:** any system where Node 22 or a browser runs. The module is the same on every system.
+- **Release:** version 0.1.1 on npm, published 2026-12-10.
+- **Import line:**
 
 ```js
 import { load, PhysStatsError } from '@ricemath/phys-stats';
+```
 
-// With no argument, load() reads the phys-stats.wasm file of the package.
+TypeScript finds the types (`phys-stats.d.ts`) by itself. You need no `@types` package.
+
+## Quick start
+
+### Node: get a result
+
+With no argument, `load()` reads the `phys-stats.wasm` file of the package.
+
+```js
+import { load } from '@ricemath/phys-stats';
+
 const stats = await load();
 console.log(stats.f64.normalSf(3));
 // 0.001349898031630093
@@ -24,6 +39,14 @@ console.log(stats.f64.asimovDiscoveryZ(10, 100));
 // 0.9839916447569407
 console.log(stats.f64.poissonPmf(10, 3.2));
 // 0.0012647200634353668
+```
+
+### Node: show an error
+
+```js
+import { load, PhysStatsError } from '@ricemath/phys-stats';
+
+const stats = await load();
 try {
   stats.f64.asimovDiscoveryZ(10, 0);
 } catch (error) {
@@ -32,7 +55,7 @@ try {
 }
 ```
 
-## Example (browser)
+### Browser
 
 With no argument, `load()` fetches `phys-stats.wasm` from the folder of `phys-stats.js`.
 A bundler can move the `.wasm` file. In that case, fetch the file yourself and pass the bytes.
@@ -48,43 +71,1043 @@ console.log(stats.f64.normalCdf(1.3));
 
 ## Functions
 
-`load()` returns an object with `version`, `exports`, `functionNames`, `f64` and `f32`.
-Use `f32` for single precision. Each precision object has the members below.
+`load()` returns an object `stats` with `version`, `exports`, `functionNames`, `f64` and `f32`.
+Use `stats.f64` for double precision. Use `stats.f32` for single precision: it rounds the inputs to single precision, computes in single precision and widens the results to JavaScript numbers.
+Both objects have the same members. The example of each function below shows both calls.
+Both objects also have `call(name, args)`. It takes the C name of a function and returns the raw list of results.
 
-| Member | What it returns |
+| Function | What it does |
 |---|---|
-| `asimovDiscoveryZ`, `asimovDiscoveryZUnc`, `asimovExclusionZ` | Asimov significance for a signal and a background |
-| `normalSf`, `normalCdf`, `zFromP` | Normal survival function, distribution function and inverse |
-| `pValueFromQ`, `pValueQTilde` | `{ p, z }` from a test statistic |
-| `clsFromQ`, `expectedClsLimit` | CLs value and expected CLs limit |
-| `grossVitellsPGlobal`, `trialsFactor`, `sidakPGlobal` | Global p-value and trials factor |
-| `liMaZ`, `onoffProfileB`, `onoffQ` | On/off measurement significance and profile |
-| `poissonPmf`, `poissonCdf`, `poissonSf` | Poisson mass, distribution and survival function |
-| `clsValues`, `clsUpperLimit`, `clsExpectedLimits` | CLs for a count, upper limit, and expected limit band |
-| `discoveryPValue`, `lrDiscoveryZ`, `discoveryCount` | Discovery p-value, likelihood-ratio significance and count |
-| `fcAcceptance`, `fcInterval` | Feldman-Cousins acceptance range and interval |
-| `upperLimit`, `lowerLimit`, `centralInterval` | Poisson upper limit, lower limit and central interval |
-| `call(name, args)` | Raw result list of a function, by its C name |
+| [`asimovDiscoveryZ`](#asimovdiscoveryz) | Tells you how strong a signal of size `s` over a background `b` will look on average. |
+| [`asimovDiscoveryZUnc`](#asimovdiscoveryzunc) | Does the same as `asimov_discovery_z`, and also counts the doubt about the background. |
+| [`asimovExclusionZ`](#asimovexclusionz) | Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. |
+| [`clsFromQ`](#clsfromq) | Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. |
+| [`expectedClsLimit`](#expectedclslimit) | Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. |
+| [`pValueFromQ`](#pvaluefromq) | Turns a test statistic `q` into a p-value and a significance. |
+| [`pValueQTilde`](#pvalueqtilde) | Does the same for the one-sided limit statistic, which cannot go below zero signal. |
+| [`clsExpectedLimits`](#clsexpectedlimits) | Tells you the limits that you expect to get when only the background is present. |
+| [`clsUpperLimit`](#clsupperlimit) | Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. |
+| [`clsValues`](#clsvalues) | Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. |
+| [`discoveryCount`](#discoverycount) | Tells you the smallest count that would be a discovery at significance `z` over a background `b`. |
+| [`discoveryPValue`](#discoverypvalue) | Tells you how likely it is that the background alone gives `n` events or more. |
+| [`lrDiscoveryZ`](#lrdiscoveryz) | Tells you the significance of `n` events over a background `b` by the likelihood ratio. |
+| [`fcAcceptance`](#fcacceptance) | Tells you which counts the method accepts when the true signal is `mu`. |
+| [`fcInterval`](#fcinterval) | Gives you the range of signal values that fit your count `n` over a background `b`. |
+| [`grossVitellsPGlobal`](#grossvitellspglobal) | Tells you the chance that a peak this high shows up anywhere in your search range. |
+| [`sidakPGlobal`](#sidakpglobal) | Tells you the chance that at least one of several independent trials gives a p-value this small. |
+| [`trialsFactor`](#trialsfactor) | Tells you how many times larger the global p-value is than the local one. |
+| [`centralInterval`](#centralinterval) | Gives you a low and a high value for the average that fit a count of `n` events. |
+| [`lowerLimit`](#lowerlimit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
+| [`upperLimit`](#upperlimit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
+| [`normalCdf`](#normalcdf) | Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. |
+| [`normalSf`](#normalsf) | Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. |
+| [`zFromP`](#zfromp) | Tells you how many standard deviations a p-value is worth. |
+| [`liMaZ`](#limaz) | Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. |
+| [`onoffProfileB`](#onoffprofileb) | Tells you the best fit for the background when the signal is fixed to `s`. |
+| [`onoffQ`](#onoffq) | Gives you the test statistic for a signal `s` in an on/off search. |
+| [`poissonCdf`](#poissoncdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
+| [`poissonPmf`](#poissonpmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
+| [`poissonSf`](#poissonsf) | Tells you how likely it is to count more than `n` events when you expect `mu`. |
+
+### `asimovDiscoveryZ`
+
+- **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
+- **Call:** `stats.f64.asimovDiscoveryZ(s, b)` or `stats.f32.asimovDiscoveryZ(s, b)`. Type: `asimovDiscoveryZ(s: number, b: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `s` | `number` | events (expected count) | The expected signal count. | A finite number, 0 or more. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0. |
+- **Result:** `number`. The expected discovery significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or `s / b` is not finite.
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.asimovDiscoveryZ(20, 100));
+  console.log(stats.f32.asimovDiscoveryZ(20, 100));
+  ```
+
+  ```text
+  1.938343011582086
+  1.9383431673049927
+  ```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### `asimovDiscoveryZUnc`
+
+- **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
+- **Call:** `stats.f64.asimovDiscoveryZUnc(s, b, sigmaB)` or `stats.f32.asimovDiscoveryZUnc(s, b, sigmaB)`. Type: `asimovDiscoveryZUnc(s: number, b: number, sigmaB: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `s` | `number` | events (expected count) | The expected signal count. | A finite number, 0 or more. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0. |
+  | `sigmaB` | `number` | events (expected count) | The uncertainty of the background count. | A finite number, 0 or more. |
+- **Result:** `number`. The expected discovery significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.asimovDiscoveryZUnc(20, 100, 10));
+  console.log(stats.f32.asimovDiscoveryZUnc(20, 100, 10));
+  ```
+
+  ```text
+  1.3493311367659802
+  1.3493311405181885
+  ```
+
+- **Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
+
+### `asimovExclusionZ`
+
+- **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
+- **Call:** `stats.f64.asimovExclusionZ(s, b)` or `stats.f32.asimovExclusionZ(s, b)`. Type: `asimovExclusionZ(s: number, b: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `s` | `number` | events (expected count) | The expected signal count. | A finite number, 0 or more. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0. |
+- **Result:** `number`. The expected exclusion significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or `s / b` is not finite.
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.asimovExclusionZ(20, 100));
+  console.log(stats.f32.asimovExclusionZ(20, 100));
+  ```
+
+  ```text
+  1.880342692492269
+  1.8803426027297974
+  ```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### `clsFromQ`
+
+- **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
+- **Call:** `stats.f64.clsFromQ(q, qAsimov)` or `stats.f32.clsFromQ(q, qAsimov)`. Type: `clsFromQ(q: number, qAsimov: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `number` | none | The test statistic of the data. | A finite number, 0 or more. |
+  | `qAsimov` | `number` | none | The test statistic of the Asimov data. | A finite number, 0 or more. |
+- **Result:** `number`. CLs, a number from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.clsFromQ(2, 9));
+  console.log(stats.f32.clsFromQ(2, 9));
+  ```
+
+  ```text
+  0.08335003556507664
+  0.0833500474691391
+  ```
+
+- **Method:** It divides the two Gaussian tails of the asymptotic formulas.
+
+### `expectedClsLimit`
+
+- **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
+- **Call:** `stats.f64.expectedClsLimit(sigma, cl, nSigma)` or `stats.f32.expectedClsLimit(sigma, cl, nSigma)`. Type: `expectedClsLimit(sigma: number, cl: number, nSigma: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sigma` | `number` | none | The spread of the signal estimate. | A finite number above 0. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+  | `nSigma` | `number` | standard deviations | The band, in standard deviations from the median (0 is the median). | A finite number. |
+- **Result:** `number`. The expected limit, in the unit of `sigma`.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the p-value is outside the normal range (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.expectedClsLimit(1, 0.95, 0));
+  console.log(stats.f32.expectedClsLimit(1, 0.95, 0));
+  ```
+
+  ```text
+  1.9599639845400536
+  1.9599637985229492
+  ```
+
+- **Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
+
+### `pValueFromQ`
+
+- **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
+- **Call:** `stats.f64.pValueFromQ(q)` or `stats.f32.pValueFromQ(q)`. Type: `pValueFromQ(q: number): PValue`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `number` | none | The test statistic. | A finite number, 0 or more. |
+- **Result:** `PValue`, a frozen object with these fields. A pair `[p, z]`: the p-value and the significance in standard deviations.
+  - `p` (`number`): the p-value, from 0 to 1.
+  - `z` (`number`): the significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.pValueFromQ(9));
+  console.log(stats.f32.pValueFromQ(9));
+  ```
+
+  ```text
+  { p: 0.001349898031630093, z: 3 }
+  { p: 0.0013498986372724175, z: 3 }
+  ```
+
+- **Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
+
+### `pValueQTilde`
+
+- **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
+- **Call:** `stats.f64.pValueQTilde(q, muOverSigma)` or `stats.f32.pValueQTilde(q, muOverSigma)`. Type: `pValueQTilde(q: number, muOverSigma: number): PValue`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `number` | none | The test statistic. | A finite number, 0 or more. |
+  | `muOverSigma` | `number` | none | The tested signal divided by its spread. | A finite number above 0. |
+- **Result:** `PValue`, a frozen object with these fields. A pair `[p, z]`: the p-value and the significance in standard deviations.
+  - `p` (`number`): the p-value, from 0 to 1.
+  - `z` (`number`): the significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.pValueQTilde(9, 2));
+  console.log(stats.f32.pValueQTilde(9, 2));
+  ```
+
+  ```text
+  { p: 0.000577025042390766, z: 3.25 }
+  { p: 0.0005770255229435861, z: 3.25 }
+  ```
+
+- **Method:** It uses the asymptotic formula with a boundary at zero signal.
+
+### `clsExpectedLimits`
+
+- **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
+- **Call:** `stats.f64.clsExpectedLimits(b, cl)` or `stats.f32.clsExpectedLimits(b, cl)`. Type: `clsExpectedLimits(b: number, cl: number): ClsExpectedLimits`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0, up to 10,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `ClsExpectedLimits`, a frozen object with these fields. Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
+  - `minus_2` (`number`): expected limit at -2 standard deviations.
+  - `minus_1` (`number`): expected limit at -1 standard deviation.
+  - `median` (`number`): expected limit at the median.
+  - `plus_1` (`number`): expected limit at +1 standard deviation.
+  - `plus_2` (`number`): expected limit at +2 standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or a quantile count passes 1,000,000 or the root search fails (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.clsExpectedLimits(4, 0.95));
+  console.log(stats.f32.clsExpectedLimits(4, 0.95));
+  ```
+
+  ```text
+  {
+    minus_2: 3.529868280605743,
+    minus_1: 4.184442961888396,
+    median: 5.888105120814737,
+    plus_1: 8.05393765910853,
+    plus_2: 10.477499299316278
+  }
+  {
+    minus_2: 3.5298678874969482,
+    minus_1: 4.184442043304443,
+    median: 5.8881049156188965,
+    plus_1: 8.053937911987305,
+    plus_2: 10.477499961853027
+  }
+  ```
+
+- **Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+
+### `clsUpperLimit`
+
+- **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
+- **Call:** `stats.f64.clsUpperLimit(n, b, cl)` or `stats.f32.clsUpperLimit(n, b, cl)`. Type: `clsUpperLimit(n: number, b: number, cl: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number from 0 to 10,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `number`. The upper limit of the signal, as an expected count.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the search for the root fails (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.clsUpperLimit(5, 4, 0.95));
+  console.log(stats.f32.clsUpperLimit(5, 4, 0.95));
+  ```
+
+  ```text
+  6.92411061075284
+  6.924109935760498
+  ```
+
+- **Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
+
+### `clsValues`
+
+- **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
+- **Call:** `stats.f64.clsValues(n, s, b)` or `stats.f32.clsValues(n, s, b)`. Type: `clsValues(n: number, s: number, b: number): ClsValues`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `s` | `number` | events (expected count) | The expected signal count. | A finite number, 0 or more. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number from 0 to 10,000,000. |
+  - Also: The sum `s + b` must also be at most 10,000,000.
+- **Result:** `ClsValues`, a frozen object with these fields. Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+  - `cls_sb` (`number`): CLs+b, a probability from 0 to 1.
+  - `cls_b` (`number`): CLb, a probability from 0 to 1.
+  - `cls` (`number`): CLs, the first divided by the second.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or `CLb` is too small for the type (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.clsValues(5, 3, 4));
+  console.log(stats.f32.clsValues(5, 3, 4));
+  ```
+
+  ```text
+  {
+    cls_sb: 0.3007082761743608,
+    cls_b: 0.785130387030405,
+    cls: 0.3830042514488941
+  }
+  {
+    cls_sb: 0.30070826411247253,
+    cls_b: 0.7851303815841675,
+    cls: 0.38300424814224243
+  }
+  ```
+
+- **Method:** It takes Poisson lower-tail sums and divides them.
+
+### `discoveryCount`
+
+- **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
+- **Call:** `stats.f64.discoveryCount(b, z)` or `stats.f32.discoveryCount(b, z)`. Type: `discoveryCount(b: number, z: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0, up to 10,000,000. |
+  | `z` | `number` | standard deviations | The significance you want, in standard deviations. | A finite number above 0. |
+- **Result:** `number`. The smallest whole count that reaches the significance.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the count would pass 1,000,000 (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.discoveryCount(4, 3));
+  console.log(stats.f32.discoveryCount(4, 3));
+  ```
+
+  ```text
+  12
+  12
+  ```
+
+- **Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
+
+### `discoveryPValue`
+
+- **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
+- **Call:** `stats.f64.discoveryPValue(n, b)` or `stats.f32.discoveryPValue(n, b)`. Type: `discoveryPValue(n: number, b: number): PValue`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 1 to 1,000,000. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0, up to 10,000,000. |
+- **Result:** `PValue`, a frozen object with these fields. A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
+  - `p` (`number`): the p-value, from 0 to 1.
+  - `z` (`number`): the significance, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the p-value is too small for the type or is not below 1 (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.discoveryPValue(12, 4));
+  console.log(stats.f32.discoveryPValue(12, 4));
+  ```
+
+  ```text
+  { p: 0.0009152291472700601, z: 3.1164449878842775 }
+  { p: 0.000915228039957583, z: 3.116445302963257 }
+  ```
+
+- **Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
+
+### `lrDiscoveryZ`
+
+- **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
+- **Call:** `stats.f64.lrDiscoveryZ(n, b)` or `stats.f32.lrDiscoveryZ(n, b)`. Type: `lrDiscoveryZ(n: number, b: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number above 0, up to 10,000,000. |
+- **Result:** `number`. The significance in standard deviations. It is negative when `n` is below `b`.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.lrDiscoveryZ(12, 4));
+  console.log(stats.f32.lrDiscoveryZ(12, 4));
+  ```
+
+  ```text
+  3.219735226386578
+  3.2197353839874268
+  ```
+
+- **Method:** It uses the signed square root of the likelihood ratio test statistic.
+
+### `fcAcceptance`
+
+- **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
+- **Call:** `stats.f64.fcAcceptance(mu, b, cl)` or `stats.f32.fcAcceptance(mu, b, cl)`. Type: `fcAcceptance(mu: number, b: number, cl: number): CountRange`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mu` | `number` | events (expected count) | The signal mean you test. | A finite number from 0 to 10,000,000. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number from 0 to 10,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `CountRange`, a frozen object with these fields. A pair `[low, high]` of whole counts. Counts between them are accepted.
+  - `n_min` (`number`): lowest accepted count.
+  - `n_max` (`number`): highest accepted count.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`). The sum `mu + b` must also be at most 10,000,000.
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fcAcceptance(2, 3, 0.9));
+  console.log(stats.f32.fcAcceptance(2, 3, 0.9));
+  ```
+
+  ```text
+  { n_min: 2, n_max: 9 }
+  { n_min: 2, n_max: 9 }
+  ```
+
+- **Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
+
+### `fcInterval`
+
+- **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
+- **Call:** `stats.f64.fcInterval(n, b, cl, step, muMax)` or `stats.f32.fcInterval(n, b, cl, step, muMax)`. Type: `fcInterval(n: number, b: number, cl: number, step: number, muMax: number): Interval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `b` | `number` | events (expected count) | The expected background count. | A finite number from 0 to 10,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+  | `step` | `number` | events (signal mean) | The spacing of the signal values to try. | A finite number above 0. |
+  | `muMax` | `number` | events (signal mean) | The largest signal value to try. | A finite number, 0 or more. `mu_max / step` must be at most 1,000,000. |
+- **Result:** `Interval`, a frozen object with these fields. A pair `[low, high]` of signal values on the grid.
+  - `mu_min` (`number`): low end of the range, in expected events.
+  - `mu_max` (`number`): high end of the range, in expected events.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fcInterval(5, 3, 0.9, 0.05, 20));
+  console.log(stats.f32.fcInterval(5, 3, 0.9, 0.05, 20));
+  ```
+
+  ```text
+  { mu_min: 0, mu_max: 6.95 }
+  { mu_min: 0, mu_max: 6.950000286102295 }
+  ```
+
+- **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+
+### `grossVitellsPGlobal`
+
+- **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
+- **Call:** `stats.f64.grossVitellsPGlobal(q, nRef, qRef)` or `stats.f32.grossVitellsPGlobal(q, nRef, qRef)`. Type: `grossVitellsPGlobal(q: number, nRef: number, qRef: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `number` | none | The test statistic of the peak. | A finite number, 0 or more. |
+  | `nRef` | `number` | none | The expected number of up-crossings at the level `q_ref`. | A finite number, 0 or more. |
+  | `qRef` | `number` | none | The reference level. | A finite number, 0 or more. |
+- **Result:** `number`. The global p-value bound. It is not cut at 1.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the result is not finite (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.grossVitellsPGlobal(16, 3, 1));
+  console.log(stats.f32.grossVitellsPGlobal(16, 3, 1));
+  ```
+
+  ```text
+  0.001690924352276621
+  0.0016909244004637003
+  ```
+
+- **Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
+
+### `sidakPGlobal`
+
+- **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
+- **Call:** `stats.f64.sidakPGlobal(pLocal, trials)` or `stats.f32.sidakPGlobal(pLocal, trials)`. Type: `sidakPGlobal(pLocal: number, trials: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pLocal` | `number` | none (probability) | The local p-value. | A finite number from 0 to 1. |
+  | `trials` | `number` | none | The number of independent trials. | A finite number, 1 or more. |
+- **Result:** `number`. The global p-value, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.sidakPGlobal(0.01, 5));
+  console.log(stats.f32.sidakPGlobal(0.01, 5));
+  ```
+
+  ```text
+  0.049009950100000005
+  0.04900994896888733
+  ```
+
+- **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
+
+### `trialsFactor`
+
+- **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
+- **Call:** `stats.f64.trialsFactor(q, nRef, qRef)` or `stats.f32.trialsFactor(q, nRef, qRef)`. Type: `trialsFactor(q: number, nRef: number, qRef: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `q` | `number` | none | The test statistic of the peak. | A finite number, 0 or more. |
+  | `nRef` | `number` | none | The expected number of up-crossings at the level `q_ref`. | A finite number, 0 or more. |
+  | `qRef` | `number` | none | The reference level. | A finite number, 0 or more. |
+- **Result:** `number`. The ratio of the global p-value to the local p-value.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the local p-value is too small for the type (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.trialsFactor(16, 3, 1));
+  console.log(stats.f32.trialsFactor(16, 3, 1));
+  ```
+
+  ```text
+  53.38989740870703
+  53.38988494873047
+  ```
+
+- **Method:** It divides `gross_vitells_p_global` by the local p-value.
+
+### `centralInterval`
+
+- **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
+- **Call:** `stats.f64.centralInterval(n, cl)` or `stats.f32.centralInterval(n, cl)`. Type: `centralInterval(n: number, cl: number): Interval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `Interval`, a frozen object with these fields. A pair `[low, high]` of expected counts.
+  - `mu_min` (`number`): low end of the range, in expected events.
+  - `mu_max` (`number`): high end of the range, in expected events.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.centralInterval(3, 0.9));
+  console.log(stats.f32.centralInterval(3, 0.9));
+  ```
+
+  ```text
+  { mu_min: 0.8176914471639536, mu_max: 7.753656527932727 }
+  { mu_min: 0.8176915049552917, mu_max: 7.753656387329102 }
+  ```
+
+- **Method:** It puts half of the missing probability in each tail.
+
+### `lowerLimit`
+
+- **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
+- **Call:** `stats.f64.lowerLimit(n, cl)` or `stats.f32.lowerLimit(n, cl)`. Type: `lowerLimit(n: number, cl: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `number`. The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.lowerLimit(3, 0.9));
+  console.log(stats.f32.lowerLimit(3, 0.9));
+  ```
+
+  ```text
+  1.1020653282493211
+  1.1020655632019043
+  ```
+
+- **Method:** It solves for the mean whose upper tail equals `1 - cl`.
+
+### `upperLimit`
+
+- **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
+- **Call:** `stats.f64.upperLimit(n, cl)` or `stats.f32.upperLimit(n, cl)`. Type: `upperLimit(n: number, cl: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `cl` | `number` | fraction | The confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `number`. The upper limit of the mean, as an expected count.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.upperLimit(3, 0.9));
+  console.log(stats.f32.upperLimit(3, 0.9));
+  ```
+
+  ```text
+  6.680783068255863
+  6.680782794952393
+  ```
+
+- **Method:** It solves for the mean whose lower tail equals `1 - cl`.
+
+### `normalCdf`
+
+- **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
+- **Call:** `stats.f64.normalCdf(z)` or `stats.f32.normalCdf(z)`. Type: `normalCdf(z: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `number` | standard deviations | The distance from the middle, in standard deviations. | Any number that is not NaN. |
+- **Result:** `number`. The lower-tail probability, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. `z` is NaN (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.normalCdf(1.3));
+  console.log(stats.f32.normalCdf(1.3));
+  ```
+
+  ```text
+  0.9031995154143897
+  0.9031994938850403
+  ```
+
+- **Method:** It uses the error function.
+
+### `normalSf`
+
+- **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
+- **Call:** `stats.f64.normalSf(z)` or `stats.f32.normalSf(z)`. Type: `normalSf(z: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `z` | `number` | standard deviations | The distance from the middle, in standard deviations. | Any number that is not NaN (not a number). |
+- **Result:** `number`. The upper-tail probability, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. `z` is NaN (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.normalSf(3));
+  console.log(stats.f32.normalSf(3));
+  ```
+
+  ```text
+  0.001349898031630093
+  0.0013498986372724175
+  ```
+
+- **Method:** It uses the complementary error function, so small tails stay exact.
+
+### `zFromP`
+
+- **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
+- **Call:** `stats.f64.zFromP(p)` or `stats.f32.zFromP(p)`. Type: `zFromP(p: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | none (probability) | The p-value (a probability). | At least the smallest normal number of the type, and below 1. |
+- **Result:** `number`. The significance `z`, in standard deviations.
+- **Errors:** the call throws `PhysStatsError`. `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.zFromP(0.00135));
+  console.log(stats.f32.zFromP(0.00135));
+  ```
+
+  ```text
+  2.9999769927033926
+  2.9999771118164062
+  ```
+
+- **Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
+
+### `liMaZ`
+
+- **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
+- **Call:** `stats.f64.liMaZ(nOn, nOff, alpha)` or `stats.f32.liMaZ(nOn, nOff, alpha)`. Type: `liMaZ(nOn: number, nOff: number, alpha: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `number` (whole number) | events | The count in the signal region. | A whole number, 0 to 1,000,000. |
+  | `nOff` | `number` (whole number) | events | The count in the control region. | A whole number, 0 to 1,000,000. |
+  | `alpha` | `number` | none | The ratio of the exposure of the signal region to that of the control region. | A finite number above 0. |
+- **Result:** `number`. The significance in standard deviations. It is 0 when both counts are 0.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.liMaZ(30, 50, 0.5));
+  console.log(stats.f32.liMaZ(30, 50, 0.5));
+  ```
+
+  ```text
+  0.7830261972794333
+  0.7830262184143066
+  ```
+
+- **Method:** It uses the signed square root of the likelihood ratio.
+
+### `onoffProfileB`
+
+- **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
+- **Call:** `stats.f64.onoffProfileB(nOn, nOff, tau, s)` or `stats.f32.onoffProfileB(nOn, nOff, tau, s)`. Type: `onoffProfileB(nOn: number, nOff: number, tau: number, s: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `number` (whole number) | events | The count in the signal region. | A whole number, 0 to 1,000,000. |
+  | `nOff` | `number` (whole number) | events | The count in the control region. | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | The ratio of the control exposure to the signal exposure. | A finite number above 0. |
+  | `s` | `number` | events (expected count) | The fixed signal count. | A finite number, 0 or more. |
+- **Result:** `number`. The fitted background in the signal region, as an expected count.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the result is not finite (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.onoffProfileB(30, 50, 2, 5));
+  console.log(stats.f32.onoffProfileB(30, 50, 2, 5));
+  ```
+
+  ```text
+  25
+  25
+  ```
+
+- **Method:** It solves a quadratic equation in closed form.
+
+### `onoffQ`
+
+- **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
+- **Call:** `stats.f64.onoffQ(nOn, nOff, tau, s)` or `stats.f32.onoffQ(nOn, nOff, tau, s)`. Type: `onoffQ(nOn: number, nOff: number, tau: number, s: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `number` (whole number) | events | The count in the signal region. | A whole number, 0 to 1,000,000. |
+  | `nOff` | `number` (whole number) | events | The count in the control region. | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | The ratio of the control exposure to the signal exposure. | A finite number above 0. |
+  | `s` | `number` | events (expected count) | The signal count to test. | A finite number, 0 or more. |
+- **Result:** `number`. The test statistic `q`, 0 or more.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the result is not finite (`no_value`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `no_value`: the inputs are valid, but the result is not a usable number (too small, too large or not found). Change the inputs.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.onoffQ(30, 50, 2, 5));
+  console.log(stats.f32.onoffQ(30, 50, 2, 5));
+  ```
+
+  ```text
+  0
+  0
+  ```
+
+- **Method:** It compares the likelihood at the fitted background with the best fit.
+
+### `poissonCdf`
+
+- **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** `stats.f64.poissonCdf(n, mu)` or `stats.f32.poissonCdf(n, mu)`. Type: `poissonCdf(n: number, mu: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `mu` | `number` | events (expected count) | The expected number of events. | A finite number from 0 to 10,000,000. |
+- **Result:** `number`. The probability of `n` events or fewer, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.poissonCdf(10, 3.2));
+  console.log(stats.f32.poissonCdf(10, 3.2));
+  ```
+
+  ```text
+  0.9995028321952507
+  0.9995028376579285
+  ```
+
+- **Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+
+### `poissonPmf`
+
+- **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** `stats.f64.poissonPmf(n, mu)` or `stats.f32.poissonPmf(n, mu)`. Type: `poissonPmf(n: number, mu: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `mu` | `number` | events (expected count) | The expected number of events. | A finite number from 0 to 10,000,000. |
+- **Result:** `number`. The probability of exactly `n` events, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.poissonPmf(10, 3.2));
+  console.log(stats.f32.poissonPmf(10, 3.2));
+  ```
+
+  ```text
+  0.0012647200634353668
+  0.0012647185940295458
+  ```
+
+- **Method:** It works in logarithms, so large counts do not overflow.
+
+### `poissonSf`
+
+- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** `stats.f64.poissonSf(n, mu)` or `stats.f32.poissonSf(n, mu)`. Type: `poissonSf(n: number, mu: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
+  | `mu` | `number` | events (expected count) | The expected number of events. | A finite number from 0 to 10,000,000. |
+- **Result:** `number`. The probability of more than `n` events, from 0 to 1.
+- **Errors:** the call throws `PhysStatsError`. `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.poissonSf(10, 3.2));
+  console.log(stats.f32.poissonSf(10, 3.2));
+  ```
+
+  ```text
+  0.0017618878681846266
+  0.0017618857091292739
+  ```
+
+- **Method:** It uses the upper tail directly, so a small tail keeps its digits.
 
 ## Errors
 
-A failed call throws `PhysStatsError`.
-It has `status` (the full status), `code` (the status kind name, for example `invalid_input`), `input` (the name of the input) and `reason`.
-The code `bad_call` (status 100) means an unknown function name, a wrong argument count or a bad integer.
-A panic in the module is a `WebAssembly.RuntimeError`.
+A failed call throws `PhysStatsError`. It is a subclass of `Error`. It has these members:
 
-## Numbers and accuracy
+- `status` (`number`): the full status of the call. It is the kind plus 256 times the position of the bad input (counted from 1). For example, 513 means kind 1 on input 2.
+- `code` (`string`): the name of the kind, for example `invalid_input`.
+- `input` (`string`): the name of the input that caused the error. It can be empty.
+- `reason` (`string`): a short text that says what is wrong.
 
-All arguments and results are JavaScript numbers. Counts must be exact nonnegative integers.
-The `f64` object computes in double precision. The `f32` object rounds inputs to single precision, computes in single precision, and widens results to JavaScript numbers.
-Counts are at most 1,000,000 and Poisson means are at most 10,000,000.
-The module gives the same result bits as the native build of the Rust crate.
+| `code` | Status kind | When it is thrown |
+|---|---:|---|
+| `invalid_input` | 1 | An input is outside its limits, or is NaN or infinite. |
+| `no_value` | 2 | The inputs are valid, but the result is not a usable number. |
+| `bad_call` | 100 | The function name is unknown, the number of arguments is wrong, a count is not an exact whole number, or there are more than 16,777,216 values. |
 
-## Documentation
+The other kinds of the C library (`null_pointer`, `panic`, `unknown_error`) do not come to JavaScript through the wrapper. A panic inside the module is a `WebAssembly.RuntimeError`. `STATUS` is a frozen object with `OK` (0) and `BAD_CALL` (100).
 
-The functions, the result fields and the status codes are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-phys-stats/blob/HEAD/docs/wasm.md).
+## Number types
 
-## Licence
+- All arguments and results are JavaScript numbers.
+- Counts (`n`, `nOn`, `nOff`) must be exact whole numbers from 0 to 1,000,000. A count that is not a whole number gives `bad_call`. A count above 1,000,000 gives `invalid_input`.
+- Poisson means are at most 10,000,000.
+- `f64` computes in double precision. `f32` rounds the inputs to single precision, computes in single precision and widens the results to JavaScript numbers.
+- A function with one result returns a `number`. A function with a list result returns a frozen object. The TypeScript types of these objects are `PValue` (`{ p, z }`), `ClsValues` (`{ cls_sb, cls_b, cls }`), `ClsExpectedLimits` (`{ minus_2, minus_1, median, plus_1, plus_2 }`), `CountRange` (`{ n_min, n_max }`) and `Interval` (`{ mu_min, mu_max }`).
+- The module gives the same result bits as the native Rust build.
 
-MIT OR Apache-2.0, at your option. See `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+## Accuracy
+
+The library was compared with trusted reference values. The check has 532 rows for `f64` and 517 rows for `f32`. Each row checks one result value or one expected error.
+
+- The main reference is a calculation in 60 digits with the `mpmath` program. Where the `scipy` and `numpy` programs have the same function, their `f64` results were compared too.
+- Each row has a bound: the error must stay below a small multiple of the rounding step of the type, scaled to the size of the result.
+- The largest error found is 3095000000.0 rounding steps for `f64` (function `onoff_q`) and 8389000.0 rounding steps for `f32` (function `onoff_q`). Every row is inside its bound.
+- This is a check against references. It is not a promise for every possible input.
+
+## Release notes
+
+Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
+
+- **Unreleased:** a plain-language page for the library and for each function, with an example for each function.
+- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions as a WebAssembly module, with `f64` and `f32` calls.
+
+## Help
+
+Found a fault, or have a question? Open an issue at [the issues page](https://github.com/ricemath/ricemath-phys-stats/issues).
+
+## Technical notes
+
+These notes are for people who maintain the binding.
+
+### Build from a checkout
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`. From the repository root, build with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm`. To run the checked example from a checkout:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm
+```
+
+### Rules of the module
+
+- Use one instance per thread. Calls share the argument, result and error storage of the instance. Read a result before the next call, and do not call again from inside a call.
+- The module import list is empty: no WASI, no JavaScript function and no imported memory. The wrapper has no imports and makes no network request.
+- The ABI accepts at most 16,777,216 argument values. A larger count returns `bad_call` (status 100).
+- No wasm-bindgen is used. The module exports its linear `memory` and the functions `rm_physstats_wasm_args`, `_call`, `_call_f32`, `_result_ptr`, `_result_len`, `_error_ptr`, `_function_count`, `_function_name`, `_status_name` and `_version`.
+- Call order: `args(count)`, write the arguments as `f64` values, `call(number)` or `call_f32(number)`, check the status, then read `result_len()` values at `result_ptr()`. Create the JavaScript views again after any call that can grow memory.
+- `error_ptr()` points to the C `RmPhysstatsErrorDetail` record (208 bytes, aligned to 8). Success sets every field to zero. A failure replaces the whole record.
+- Function numbers follow the C declaration order: `asimov_discovery_z` is 0, and `central_interval` is 29. The index of a name in `functionNames` is its number.
+
+### Checks in `tools/gate.sh`
+
+- `wasm/tests/check-types.mjs` compares the JavaScript exports with the type declarations in both directions.
+- `wasm/tests/replay.mjs` replays every row of the generated test data through `load` and `call`. It compares result bits (including NaN), the full status and the detail field. It prints `wasm replay: 1049 fixture rows with equal bits` (532 `f64` rows and 517 `f32` rows).
+- `wasm/tests/readme.mjs` runs the Node examples of this page and every function example, and compares each output with the page.
+- `wasm/js/example.mjs` is the example of [docs/wasm.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/wasm.md). The gate compares its output with the block in that file.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->
