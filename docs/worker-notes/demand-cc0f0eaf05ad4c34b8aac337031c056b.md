@@ -9,3 +9,4 @@ I added the workflow with version matching, MetaCPAN duplicate handling, and tag
 - 2026-12-14T20:21:26Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
 The focused distribution test passes; standalone docs testing needs the C library, which the gate prepares.
 The first full gate run found README links must be absolute; I fixed the Perl guide link and am rerunning the gate.
+- 2026-12-14T20:23:00Z launcher: no commit for 60 s; 520 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
