@@ -81,7 +81,7 @@ procedure Run_Tests is
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      R : constant Fixture.Read_Result :=
+      R       : constant Fixture.Read_Result :=
         Fixture.Read ("ada/tests/data/bad_row.tsv");
       Missing : constant Fixture.Read_Result :=
         Fixture.Read ("ada/tests/data/none.tsv");
@@ -120,8 +120,7 @@ procedure Run_Tests is
       Assert (Good ("inf") and then Value_Of ("inf") > Long_Float'Last, "inf");
       Assert
         (Good ("-inf") and then Value_Of ("-inf") < -Long_Float'Last, "-inf");
-      Assert
-        (not (Value_Of ("NaN") = Value_Of ("NaN")), "nan");
+      Assert (not (Value_Of ("NaN") = Value_Of ("NaN")), "nan");
       Assert
         (Fixture.Bits (Value_Of ("1e-09")) = 16#3E112E0BE826D695#, "1e-09");
       Assert (not Good (""), "empty field");
@@ -143,11 +142,13 @@ procedure Run_Tests is
       Eps : constant Long_Float := Long_Float'Epsilon;
    begin
       Assert (Replay.Route_O (1.0, 1.0, Eps, 0.0, 16.0), "exact, scale 0");
-      Assert (not Replay.Route_O (1.0 + Eps, 1.0, Eps, 0.0, 16.0),
-              "scale 0 needs equal");
+      Assert
+        (not Replay.Route_O (1.0 + Eps, 1.0, Eps, 0.0, 16.0),
+         "scale 0 needs equal");
       Assert (Replay.Route_O (1.0 + Eps, 1.0, Eps, 1.0, 16.0), "inside");
-      Assert (not Replay.Route_O (1.0 + 32.0 * Eps, 1.0, Eps, 1.0, 16.0),
-              "outside");
+      Assert
+        (not Replay.Route_O (1.0 + 32.0 * Eps, 1.0, Eps, 1.0, 16.0),
+         "outside");
       Assert (Replay.Route_X (1.0 + Eps, 1.0, Eps, 1.0, 16.0, 1.0), "X");
       Assert (Replay.Same_Bits (0.5, 0.5), "same bits");
       Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");

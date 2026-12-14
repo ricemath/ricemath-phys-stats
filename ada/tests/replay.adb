@@ -13,16 +13,13 @@ package body Replay is
       return (if D < 0.0 then -D else D);
    end Distance;
 
-   function Route_O
-     (Got, Oracle, Eps, Scale, K : Long_Float) return Boolean
-   is
+   function Route_O (Got, Oracle, Eps, Scale, K : Long_Float) return Boolean is
       Err : constant Long_Float := Distance (Got, Oracle);
    begin
       return not Is_Nan (Err) and then Err <= K * (Eps * Scale);
    end Route_O;
 
-   function Route_X
-     (Got, Oracle, Eps, Scale, K, X : Long_Float) return Boolean
+   function Route_X (Got, Oracle, Eps, Scale, K, X : Long_Float) return Boolean
    is
       Dx : constant Long_Float := Distance (Got, X);
    begin

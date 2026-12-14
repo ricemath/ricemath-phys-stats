@@ -4,8 +4,7 @@
 
 package Replay is
 
-   function Route_O
-     (Got, Oracle, Eps, Scale, K : Long_Float) return Boolean;
+   function Route_O (Got, Oracle, Eps, Scale, K : Long_Float) return Boolean;
 
    function Route_X
      (Got, Oracle, Eps, Scale, K, X : Long_Float) return Boolean;

@@ -83,14 +83,21 @@ package body Fixture is
                Header := True;
             elsif Count_Tabs (Line) + 1 /= Column_Count (Result.Data) then
                Fail
-                 ("fixture " & Path & " line" & Line_No'Image & ": got"
-                  & Natural'Image (Count_Tabs (Line) + 1) & " fields, want"
+                 ("fixture "
+                  & Path
+                  & " line"
+                  & Line_No'Image
+                  & ": got"
+                  & Natural'Image (Count_Tabs (Line) + 1)
+                  & " fields, want"
                   & Natural'Image (Column_Count (Result.Data)));
                Close (File);
                return Result;
             else
-               Result.Data.Rows.Append (New_Item =>
-                 Row'(Line => Line_No, Fields => To_Unbounded_String (Line)));
+               Result.Data.Rows.Append
+                 (New_Item =>
+                    Row'
+                      (Line => Line_No, Fields => To_Unbounded_String (Line)));
             end if;
          end;
       end loop;
