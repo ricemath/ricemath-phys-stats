@@ -17,7 +17,7 @@ func unindent(s string) string {
 // Given each function example of go/README.md, when the examples run as one program, then each printed result equals the block after it.
 func TestDocsReadmeFunctionExamplesRun(t *testing.T) {
 	readme := readDocsFile(t, "README.md")
-	pattern := regexp.MustCompile("(?s)\n  ```go\n(.*?)\n  ```\n\n  ```text\n(.*?)\n  ```\n")
+	pattern := regexp.MustCompile("(?s)\n {2}`{3}go\n(.*?)\n {2}`{3}\n{2} {2}`{3}text\n(.*?)\n {2}`{3}\n")
 	found := pattern.FindAllStringSubmatch(readme, -1)
 	if len(found) < 30 {
 		t.Fatalf("want at least 30 function examples, got %d", len(found))
@@ -38,8 +38,8 @@ func TestDocsReadmeFunctionExamplesRun(t *testing.T) {
 	}
 	mod := "module docsrun\n\ngo 1.24\n\nrequire ricemath.com/phys-stats v0.0.0\n\nreplace ricemath.com/phys-stats => " + abs + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": src.String()} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if writeErr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); writeErr != nil {
+			t.Fatal(writeErr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")

@@ -10,8 +10,8 @@ import (
 
 var licenseNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// TestLicenceFilesPresent checks that each licence file is in the module folder and not empty.
-func TestLicenceFilesPresent(t *testing.T) {
+// TestLicenseFilesPresent checks that each license file is in the module folder and not empty.
+func TestLicenseFilesPresent(t *testing.T) {
 	for _, name := range licenseNames {
 		data, err := readLocal(name)
 		if err != nil {
@@ -24,8 +24,8 @@ func TestLicenceFilesPresent(t *testing.T) {
 	}
 }
 
-// TestLicenceFilesEqualRoot checks that each copy equals the root file.
-func TestLicenceFilesEqualRoot(t *testing.T) {
+// TestLicenseFilesEqualRoot checks that each copy equals the root file.
+func TestLicenseFilesEqualRoot(t *testing.T) {
 	for _, name := range licenseNames {
 		t.Run(name, func(t *testing.T) {
 			root := repoFile(t, name)
