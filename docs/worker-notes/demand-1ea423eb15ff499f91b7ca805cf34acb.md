@@ -23,3 +23,4 @@ The gate rerun preserves the TypeScript-capable Node and native Git, with a writ
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
+Excel tests passed with the correct Node, and XLL cross build and lint passed. Wine could not write its external runtime directory; use an isolated runtime under target for the final gate run.
