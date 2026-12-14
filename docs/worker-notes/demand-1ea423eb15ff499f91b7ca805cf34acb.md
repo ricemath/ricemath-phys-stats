@@ -19,3 +19,4 @@ The full gate is running with native Git and a writable cache. GNATprove separat
 The full gate is running with native Git and a writable cache. GNATprove separately passed all 26 checks; no further source changes are needed so far.
 The gate passed Ada and all checks through MATLAB, then failed because /usr/bin/node lacks TypeScript support. Preserve the original Node path while selecting native Git for the next run.
 The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
+The gate rerun preserves the TypeScript-capable Node and native Git, with a writable cache. Ada checks already passed; awaiting the full gate result.
