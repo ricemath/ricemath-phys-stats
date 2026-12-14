@@ -10,3 +10,4 @@ sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0
 nice -n 10 cargo fetch --locked
 nice -n 10 cargo fetch --locked --manifest-path capi/Cargo.toml
+nice -n 10 cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
