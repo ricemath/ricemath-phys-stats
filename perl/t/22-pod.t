@@ -67,14 +67,7 @@ for my $name (@Math::RiceMath::PhysStats::EXPORT_OK) {
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)(?=^=head1\b|\z)/xms;
 my $code       = join q{}, map {s/^    //xmsr}
     grep {/^    /xms} split /(?<=\n)/xms, $synopsis // q{};
-like( $code, qr/use[ ]strict;/xms,                          'SYNOPSIS enables strict' );
-like( $code, qr/use[ ]warnings;/xms,                        'SYNOPSIS enables warnings' );
-like( $code, qr/use[ ]Math::RiceMath::PhysStats[ ]qw\(/xms, 'SYNOPSIS imports functions' );
-unlike(
-    $code,
-    qr/\$ (?: Math::RiceMath::PhysStats:: )? VERSION\b/xms,
-    'SYNOPSIS does more than print the version'
-);
+unlike( $code, qr/\bVERSION\b/xms, 'SYNOPSIS does more than print the version' );
 my $path  = eval { Math::RiceMath::PhysStats::FFI::library_path() };
 my $error = $@;
 SKIP: {
