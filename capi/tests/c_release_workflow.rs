@@ -69,9 +69,11 @@ fn workflow_check_fails_on_bad_text() {
         "github.event_name == 'push'",
         "github.event_name == 'workflow_dispatch'",
     );
-    assert!(!problems(&ungated).is_empty());
+    let found = problems(&ungated);
+    assert!(found.iter().any(|_| true));
     let unpinned = w.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7");
-    assert!(!problems(&unpinned).is_empty());
+    let found = problems(&unpinned);
+    assert!(found.iter().any(|_| true));
 }
 
 #[test]
