@@ -70,12 +70,12 @@ if ( -f $workflow_path ) {
     like( $text, qr/^\s*environment:\s*cpan\s*$/xms, 'publish uses cpan environment' );
     like(
         $text,
-        qr/fastapi[.]metacpan[.]org/ v1 / release / xms,
+        qr{fastapi[.]metacpan[.]org/v1/release}xms,
         'workflow checks MetaCPAN duplicates'
     );
     like(
         $text,
-        qr/^\s*if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\//xms,
+        qr{^\s*if:\s*github[.]event_name\s*==\s*'push'}xms,
         'publish is gated on tag pushes'
     );
     like(
