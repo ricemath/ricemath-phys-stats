@@ -259,11 +259,9 @@ these limits.
 
 =head2 normal_sf_f32
 
-Single-precision form of L</normal_sf>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</normal_sf> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(normal_sf_f32);
-    printf "%.10g\n", normal_sf_f32(1.96);
+    normal_sf_f32(1.96);
 
 =head2 normal_cdf
 
@@ -282,11 +280,9 @@ these limits.
 
 =head2 normal_cdf_f32
 
-Single-precision form of L</normal_cdf>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</normal_cdf> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(normal_cdf_f32);
-    printf "%.10g\n", normal_cdf_f32(1.96);
+    normal_cdf_f32(1.96);
 
 =head2 z_from_p
 
@@ -304,11 +300,9 @@ outside these limits.
 
 =head2 z_from_p_f32
 
-Single-precision form of L</z_from_p>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</z_from_p> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(z_from_p_f32);
-    printf "%.10g\n", z_from_p_f32(0.025);
+    z_from_p_f32(0.025);
 
 =head2 poisson_pmf
 
@@ -327,12 +321,9 @@ inputs outside these limits.
 
 =head2 poisson_pmf_f32
 
-Single-precision form of L</poisson_pmf>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</poisson_pmf> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(poisson_pmf_f32);
-    printf "%.10g\n", poisson_pmf_f32(3, 2.5);
+    poisson_pmf_f32(3, 2.5);
 
 =head2 poisson_cdf
 
@@ -351,12 +342,9 @@ inputs outside these limits.
 
 =head2 poisson_cdf_f32
 
-Single-precision form of L</poisson_cdf>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</poisson_cdf> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(poisson_cdf_f32);
-    printf "%.10g\n", poisson_cdf_f32(3, 2.5);
+    poisson_cdf_f32(3, 2.5);
 
 =head2 poisson_sf
 
@@ -375,11 +363,9 @@ outside these limits.
 
 =head2 poisson_sf_f32
 
-Single-precision form of L</poisson_sf>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</poisson_sf> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(poisson_sf_f32);
-    printf "%.10g\n", poisson_sf_f32(3, 2.5);
+    poisson_sf_f32(3, 2.5);
 
 =head2 upper_limit
 
@@ -398,12 +384,9 @@ inputs outside these limits.
 
 =head2 upper_limit_f32
 
-Single-precision form of L</upper_limit>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</upper_limit> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(upper_limit_f32);
-    printf "%.10g\n", upper_limit_f32(3, 0.9);
+    upper_limit_f32(3, 0.9);
 
 =head2 lower_limit
 
@@ -422,12 +405,9 @@ C<InvalidInput> for inputs outside these limits.
 
 =head2 lower_limit_f32
 
-Single-precision form of L</lower_limit>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</lower_limit> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(lower_limit_f32);
-    printf "%.10g\n", lower_limit_f32(3, 0.9);
+    lower_limit_f32(3, 0.9);
 
 =head2 central_interval
 
@@ -447,13 +427,9 @@ C<InvalidInput> for inputs outside these limits.
 
 =head2 central_interval_f32
 
-Single-precision form of L</central_interval>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</central_interval> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(central_interval_f32);
-    my $result = central_interval_f32(3, 0.9);
-    printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+    central_interval_f32(3, 0.9);
 
 =head2 asimov_discovery_z
 
@@ -473,12 +449,9 @@ finite.
 
 =head2 asimov_discovery_z_f32
 
-Single-precision form of L</asimov_discovery_z>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</asimov_discovery_z> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(asimov_discovery_z_f32);
-    printf "%.10g\n", asimov_discovery_z_f32(5.0, 10.0);
+    asimov_discovery_z_f32(5.0, 10.0);
 
 =head2 asimov_discovery_z_unc
 
@@ -499,12 +472,9 @@ finite.
 
 =head2 asimov_discovery_z_unc_f32
 
-Single-precision form of L</asimov_discovery_z_unc>. Uses the same inputs, limits, return structure,
-and errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</asimov_discovery_z_unc> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(asimov_discovery_z_unc_f32);
-    printf "%.10g\n", asimov_discovery_z_unc_f32(5.0, 10.0, 2.0);
+    asimov_discovery_z_unc_f32(5.0, 10.0, 2.0);
 
 =head2 asimov_exclusion_z
 
@@ -524,12 +494,9 @@ finite.
 
 =head2 asimov_exclusion_z_f32
 
-Single-precision form of L</asimov_exclusion_z>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</asimov_exclusion_z> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(asimov_exclusion_z_f32);
-    printf "%.10g\n", asimov_exclusion_z_f32(5.0, 10.0);
+    asimov_exclusion_z_f32(5.0, 10.0);
 
 =head2 discovery_p_value
 
@@ -550,13 +517,9 @@ C<NoValue> if the p-value is below the smallest normal value or is at least 1.
 
 =head2 discovery_p_value_f32
 
-Single-precision form of L</discovery_p_value>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</discovery_p_value> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(discovery_p_value_f32);
-    my $result = discovery_p_value_f32(15, 10.0);
-    printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+    discovery_p_value_f32(15, 10.0);
 
 =head2 lr_discovery_z
 
@@ -576,12 +539,9 @@ significance is not finite.
 
 =head2 lr_discovery_z_f32
 
-Single-precision form of L</lr_discovery_z>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</lr_discovery_z> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(lr_discovery_z_f32);
-    printf "%.10g\n", lr_discovery_z_f32(15, 10.0);
+    lr_discovery_z_f32(15, 10.0);
 
 =head2 discovery_count
 
@@ -600,12 +560,9 @@ for inputs outside these limits. Throws C<NoValue> if the count would exceed 1,0
 
 =head2 discovery_count_f32
 
-Single-precision form of L</discovery_count>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</discovery_count> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(discovery_count_f32);
-    printf "%d\n", discovery_count_f32(10.0, 3.0);
+    discovery_count_f32(10.0, 3.0);
 
 =head2 cls_values
 
@@ -627,12 +584,9 @@ outside these limits. Throws C<NoValue> if CLb is below the smallest normal valu
 
 =head2 cls_values_f32
 
-Single-precision form of L</cls_values>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</cls_values> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(cls_values_f32);
-    my $result = cls_values_f32(3, 5.0, 2.0);
-    printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+    cls_values_f32(3, 5.0, 2.0);
 
 =head2 cls_upper_limit
 
@@ -654,12 +608,9 @@ the root search fails.
 
 =head2 cls_upper_limit_f32
 
-Single-precision form of L</cls_upper_limit>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</cls_upper_limit> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(cls_upper_limit_f32);
-    printf "%.10g\n", cls_upper_limit_f32(3, 2.0, 0.95);
+    cls_upper_limit_f32(3, 2.0, 0.95);
 
 =head2 cls_expected_limits
 
@@ -681,13 +632,9 @@ value, or the root search fails.
 
 =head2 cls_expected_limits_f32
 
-Single-precision form of L</cls_expected_limits>. Uses the same inputs, limits, return structure,
-and errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</cls_expected_limits> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(cls_expected_limits_f32);
-    my $result = cls_expected_limits_f32(2.0, 0.95);
-    printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+    cls_expected_limits_f32(2.0, 0.95);
 
 =head2 fc_acceptance
 
@@ -708,13 +655,9 @@ are accepted. Throws C<InvalidInput> for inputs outside these limits.
 
 =head2 fc_acceptance_f32
 
-Single-precision form of L</fc_acceptance>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</fc_acceptance> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(fc_acceptance_f32);
-    my $result = fc_acceptance_f32(2.0, 1.0, 0.9);
-    printf "[%s]\n", join q{ }, map { sprintf q{%d}, $_ } @{$result};
+    fc_acceptance_f32(2.0, 1.0, 0.9);
 
 =head2 fc_interval
 
@@ -738,13 +681,9 @@ C<InvalidInput> for inputs outside these limits. Each scanned signal plus b must
 
 =head2 fc_interval_f32
 
-Single-precision form of L</fc_interval>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</fc_interval> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(fc_interval_f32);
-    my $result = fc_interval_f32(3, 1.0, 0.9, 0.01, 15.0);
-    printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+    fc_interval_f32(3, 1.0, 0.9, 0.01, 15.0);
 
 =head2 p_value_from_q
 
@@ -763,13 +702,9 @@ Throws C<InvalidInput> for inputs outside these limits.
 
 =head2 p_value_from_q_f32
 
-Single-precision form of L</p_value_from_q>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</p_value_from_q> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(p_value_from_q_f32);
-    my $result = p_value_from_q_f32(9.0);
-    printf "p = %.10g, z = %.10g\n", @{$result}{qw(p z)};
+    p_value_from_q_f32(9.0);
 
 =head2 p_value_q_tilde
 
@@ -790,13 +725,9 @@ finite.
 
 =head2 p_value_q_tilde_f32
 
-Single-precision form of L</p_value_q_tilde>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</p_value_q_tilde> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(p_value_q_tilde_f32);
-    my $result = p_value_q_tilde_f32(9.0, 1.5);
-    printf "p = %.10g, z = %.10g\n", @{$result}{qw(p z)};
+    p_value_q_tilde_f32(9.0, 1.5);
 
 =head2 cls_from_q
 
@@ -815,11 +746,9 @@ C<NoValue> if the denominator is below the smallest normal value or the ratio is
 
 =head2 cls_from_q_f32
 
-Single-precision form of L</cls_from_q>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</cls_from_q> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(cls_from_q_f32);
-    printf "%.10g\n", cls_from_q_f32(4.0, 6.0);
+    cls_from_q_f32(4.0, 6.0);
 
 =head2 expected_cls_limit
 
@@ -840,12 +769,9 @@ at least 1, or the limit is not finite.
 
 =head2 expected_cls_limit_f32
 
-Single-precision form of L</expected_cls_limit>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</expected_cls_limit> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(expected_cls_limit_f32);
-    printf "%.10g\n", expected_cls_limit_f32(1.0, 0.95, 0.0);
+    expected_cls_limit_f32(1.0, 0.95, 0.0);
 
 =head2 li_ma_z
 
@@ -866,11 +792,9 @@ C<InvalidInput> for inputs outside these limits. C<NoValue> if the significance 
 
 =head2 li_ma_z_f32
 
-Single-precision form of L</li_ma_z>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</li_ma_z> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(li_ma_z_f32);
-    printf "%.10g\n", li_ma_z_f32(30, 100, 0.2);
+    li_ma_z_f32(30, 100, 0.2);
 
 =head2 onoff_profile_b
 
@@ -890,12 +814,9 @@ C<InvalidInput> for inputs outside these limits. Throws C<NoValue> if the result
 
 =head2 onoff_profile_b_f32
 
-Single-precision form of L</onoff_profile_b>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</onoff_profile_b> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(onoff_profile_b_f32);
-    printf "%.10g\n", onoff_profile_b_f32(30, 100, 5.0, 8.0);
+    onoff_profile_b_f32(30, 100, 5.0, 8.0);
 
 =head2 onoff_q
 
@@ -917,11 +838,9 @@ has a nonpositive fitted mean.
 
 =head2 onoff_q_f32
 
-Single-precision form of L</onoff_q>. Uses the same inputs, limits, return structure, and errors.
-Number inputs round to C<float>; number results widen to Perl numbers. Counts stay C<uint32>.
+Single precision: L</onoff_q> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(onoff_q_f32);
-    printf "%.10g\n", onoff_q_f32(30, 100, 5.0, 8.0);
+    onoff_q_f32(30, 100, 5.0, 8.0);
 
 =head2 gross_vitells_p_global
 
@@ -941,12 +860,9 @@ outside these limits. Throws C<NoValue> if the result is not finite.
 
 =head2 gross_vitells_p_global_f32
 
-Single-precision form of L</gross_vitells_p_global>. Uses the same inputs, limits, return structure,
-and errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</gross_vitells_p_global> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(gross_vitells_p_global_f32);
-    printf "%.10g\n", gross_vitells_p_global_f32(9.0, 2.0, 1.0);
+    gross_vitells_p_global_f32(9.0, 2.0, 1.0);
 
 =head2 trials_factor
 
@@ -967,12 +883,9 @@ p-value is below the smallest normal value.
 
 =head2 trials_factor_f32
 
-Single-precision form of L</trials_factor>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</trials_factor> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(trials_factor_f32);
-    printf "%.10g\n", trials_factor_f32(9.0, 2.0, 1.0);
+    trials_factor_f32(9.0, 2.0, 1.0);
 
 =head2 sidak_p_global
 
@@ -991,12 +904,9 @@ limits.
 
 =head2 sidak_p_global_f32
 
-Single-precision form of L</sidak_p_global>. Uses the same inputs, limits, return structure, and
-errors. Number inputs round to C<float>; number results widen to Perl numbers. Counts stay
-C<uint32>.
+Single precision: L</sidak_p_global> gives the domains, return structure, and errors.
 
-    use Math::RiceMath::PhysStats qw(sidak_p_global_f32);
-    printf "%.10g\n", sidak_p_global_f32(0.01, 5.0);
+    sidak_p_global_f32(0.01, 5.0);
 
 =head1 ERRORS
 
