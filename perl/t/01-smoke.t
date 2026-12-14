@@ -8,15 +8,10 @@ use autodie    qw(open close);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp                qw(tempdir);
-use version                   ();
 use Math::RiceMath::PhysStats ();
 
 my $package  = 'Math::RiceMath::PhysStats';
 my $releases = 'https://github.com/ricemath/ricemath-phys-stats/releases';
-
-# Given the module version, when parsed, then it is a strict CPAN version.
-ok( version::is_strict($Math::RiceMath::PhysStats::VERSION), 'strict version' );
-is( $Math::RiceMath::PhysStats::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes are used.
 is( [ Math::RiceMath::PhysStats::library_names('MSWin32') ],

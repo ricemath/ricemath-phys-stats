@@ -4,7 +4,6 @@ use strict;
 use warnings;
 use Carp           qw(croak);
 use Exporter       qw(import);
-use Config         ();
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::PhysStats::Error;
