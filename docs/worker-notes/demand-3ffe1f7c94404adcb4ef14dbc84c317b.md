@@ -15,3 +15,5 @@ The first full gate stopped at staticcheck because its default cache is read-onl
 The full gate rerun is active with writable tool caches. No implementation changes were needed after the standalone and lint checks passed.
 The rerun has passed C lint and continues through the complete gate with writable caches. I am keeping the final source files unchanged while checks run.
 The rerun passed Rust, documentation, and the microcontroller build and reached the Go checks. Writable caches are being populated for the remaining tools.
+Go static analysis and tests passed with the relocated caches. The gate continues through cross builds and the remaining binding checks.
+The rerun passed Go cross builds but stopped in the existing standalone Go tar pipeline with an invalid tar stream. I will check this local tool invocation before rerunning the gate; the Perl standalone check already passes.
