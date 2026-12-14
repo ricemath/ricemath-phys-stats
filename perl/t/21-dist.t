@@ -6,7 +6,7 @@ require Test2::V0;
 Test2::V0->import;
 use autodie qw(chdir);
 use Archive::Tar;
-use Carp               qw(croak);
+use Carp qw(croak);
 use CPAN::Meta;
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
@@ -41,19 +41,22 @@ alarm 50;
 is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
+
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields agree.
 my $meta = CPAN::Meta->load_file('META.json');
 ok( $meta->is_valid, 'metadata validates against its schema' );
 my $data = $meta->as_struct;
-is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
-is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $data->{license}, [qw(mit apache_2_0)], 'dual license' );
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
 my $repo = 'https://github.com/ricemath/ricemath-phys-stats';
-is( $data->{resources}, {
-    homepage => "$repo/blob/HEAD/docs/perl.md",
-    repository => { type => 'git', url => "$repo.git", web => $repo },
-    bugtracker => { web => "$repo/issues" },
-}, 'release resources' );
+is( $data->{resources},
+    {   homepage   => "$repo/blob/HEAD/docs/perl.md",
+        repository => { type => 'git', url => "$repo.git", web => $repo },
+        bugtracker => { web  => "$repo/issues" },
+    },
+    'release resources'
+);
 is( $data->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'only FFI runtime dependency' );
 my $archive = 'Math-RiceMath-PhysStats-v0.1.1.tar.gz';
 ok( -s $archive, 'distribution tarball exists' );
