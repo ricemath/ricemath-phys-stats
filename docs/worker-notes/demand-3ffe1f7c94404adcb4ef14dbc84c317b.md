@@ -17,3 +17,4 @@ The rerun has passed C lint and continues through the complete gate with writabl
 The rerun passed Rust, documentation, and the microcontroller build and reached the Go checks. Writable caches are being populated for the remaining tools.
 Go static analysis and tests passed with the relocated caches. The gate continues through cross builds and the remaining binding checks.
 The rerun passed Go cross builds but stopped in the existing standalone Go tar pipeline with an invalid tar stream. I will check this local tool invocation before rerunning the gate; the Perl standalone check already passes.
+The archive failure is a launcher git-wrapper defect: its 12,288-byte stream has a bad checksum; /usr/bin/git produces a valid 307,200-byte archive. I will rerun the gate with a shell git function invoking the system binary, plus writable caches, without changing repository checks.
