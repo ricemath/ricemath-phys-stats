@@ -5,3 +5,4 @@ Run focused checks and the project gate, recording results and selection reasons
 Candidate review found only onoff_profile_b uses fixed arithmetic and a square root; checking all remaining public functions before resolving the required minimum of two.
 Reviewed all 30 public numerical functions; wrote docs/benchmarks.md with each selection reason and NEEDS_OWNER.json for the uncovered one-candidate case. Recommend permitting onoff_profile_b alone. No API or fixture changes made.
 Gate passed fixture integrity, specifications, user pages, Rust formatting, clippy, and lint standard v1; the remaining gate steps are running. The owner question records three concrete scope choices.
+The C lint and sanitizer steps completed; the gate reached JavaScript checks. Implementation remains paused for the explicit one-versus-two-function scope decision.
