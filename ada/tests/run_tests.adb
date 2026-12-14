@@ -1,10 +1,14 @@
 with Ada.Command_Line;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Phys_Stats;
+with Fixture;
+with Replay;
 
 procedure Run_Tests is
    use AUnit.Assertions;
@@ -58,6 +62,80 @@ procedure Run_Tests is
       Check_Long ("Long_Float");
    end Test_Constants;
 
+   function Row_Count (Path : String) return Integer is
+      R : constant Fixture.Read_Result := Fixture.Read (Path);
+   begin
+      return (if R.Ok then Natural (R.Data.Rows.Length) else -1);
+   end Row_Count;
+
+   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      --  Counts of the Go reader (go/internal/fixture): lines that are not
+      --  comments, minus the column line.
+      Assert (Row_Count ("tests/fixtures/cases.tsv") = 532, "cases.tsv rows");
+      Assert
+        (Row_Count ("tests/fixtures/cases_f32.tsv") = 517,
+         "cases_f32.tsv rows");
+   end Test_Fixture_Rows;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R : constant Fixture.Read_Result :=
+        Fixture.Read ("ada/tests/data/bad_row.tsv");
+      Missing : constant Fixture.Read_Result :=
+        Fixture.Read ("ada/tests/data/none.tsv");
+   begin
+      Assert (not Missing.Ok, "a missing file is an error");
+      Assert (not R.Ok, "a bad row is an error");
+      Assert
+        (Ada.Strings.Fixed.Index (To_String (R.Message), "line 3") > 0,
+         "the error names the line: " & To_String (R.Message));
+   end Test_Bad_Row;
+
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+
+      function Good (Text : String) return Boolean is
+         Ok : Boolean;
+         V  : constant Long_Float := Fixture.Number (Text, Ok);
+      begin
+         return Ok and then V = V;
+      end Good;
+
+      function Value_Of (Text : String) return Long_Float is
+         Ok : Boolean;
+      begin
+         return Fixture.Number (Text, Ok);
+      end Value_Of;
+   begin
+      Assert (Good ("inf") and then Value_Of ("inf") > Long_Float'Last, "inf");
+      Assert
+        (Good ("-inf") and then Value_Of ("-inf") < -Long_Float'Last, "-inf");
+      Assert
+        (not (Value_Of ("NaN") = Value_Of ("NaN")), "nan");
+      Assert
+        (Fixture.Bits (Value_Of ("1e-09")) = 16#3E112E0BE826D695#, "1e-09");
+      Assert (not Good (""), "empty field");
+      Assert (not Good ("-"), "dash");
+      Assert (not Good ("1x"), "bad text");
+   end Test_Numbers;
+
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Eps : constant Long_Float := Long_Float'Epsilon;
+   begin
+      Assert (Replay.Route_O (1.0, 1.0, Eps, 0.0, 16.0), "exact, scale 0");
+      Assert (not Replay.Route_O (1.0 + Eps, 1.0, Eps, 0.0, 16.0),
+              "scale 0 needs equal");
+      Assert (Replay.Route_O (1.0 + Eps, 1.0, Eps, 1.0, 16.0), "inside");
+      Assert (not Replay.Route_O (1.0 + 32.0 * Eps, 1.0, Eps, 1.0, 16.0),
+              "outside");
+      Assert (Replay.Route_X (1.0 + Eps, 1.0, Eps, 1.0, 16.0, 1.0), "X");
+      Assert (Replay.Same_Bits (0.5, 0.5), "same bits");
+      Assert (not Replay.Same_Bits (0.0, -0.0), "zero signs differ");
+   end Test_Replay;
+
    procedure Register_Tests (T : in out Basic_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -67,6 +145,14 @@ procedure Run_Tests is
         (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine
         (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
+      Register_Routine
+        (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture rows equal Go");
+      Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "A bad row names the line");
+      Register_Routine
+        (T, Test_Numbers'Unrestricted_Access, "Numbers parse like Rust");
+      Register_Routine
+        (T, Test_Replay'Unrestricted_Access, "Replay rules equal Rust");
    end Register_Tests;
 
    function Name (T : Basic_Case) return AUnit.Message_String is
