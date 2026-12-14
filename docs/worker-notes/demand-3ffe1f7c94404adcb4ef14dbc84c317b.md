@@ -10,3 +10,4 @@ Bare tarball run exposed provider-mock leakage after removing an assertion; rest
 Both standalone tarball modes pass, including clean live-FFI skips without a native library. Waiting for the complete gate rerun.
 Full gate passed Rust checks but staticcheck could not write its default cache. Rerunning with XDG_CACHE_HOME inside the writable checkout; no gate checks are disabled.
 - 2026-12-14T19:33:45Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-3ffe1f7c94404adcb4ef14dbc84c317b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/PhysStats.pm, perl/lib/Math/RiceMath/PhysStats/Error.pm, perl/lib/Math/RiceMath/PhysStats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t.
+Perl lint and both tarball modes pass. The full gate remains active with the writable cache; awaiting its result.
