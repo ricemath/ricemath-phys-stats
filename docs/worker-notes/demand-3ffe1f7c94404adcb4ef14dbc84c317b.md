@@ -24,3 +24,4 @@ Gate rerun with system command paths is progressing through Rust tests without a
 Gate has again passed Go, C, and WebAssembly checks and is finishing Python checks before Perl validation.
 Full gate Perl steps pass: syntax, POD, perlcritic, perltidy, 496 assertions, and both standalone tarball modes. MATLAB and Excel checks remain.
 Perl and MATLAB passed. Broad system PATH selected Node without TypeScript support; restoring the original PATH and overriding only git and find for the final rerun.
+Confirmed original Node supports TypeScript. Wine harness is blocked by read-only /run/user/1000 despite XDG_RUNTIME_DIR; full gate is checking all preceding steps.
