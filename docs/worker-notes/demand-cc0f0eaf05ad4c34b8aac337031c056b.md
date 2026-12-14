@@ -5,3 +5,4 @@ I inspected the Perl distribution and its gate; the tarball test already uses a 
 I added the workflow assertions and updated the Perl and top-level install instructions.
 I added the workflow with version matching, MetaCPAN duplicate handling, and tag-only upload; I will now format and run focused checks.
 - 2026-12-14T20:19:24Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
+- 2026-12-14T20:20:25Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-cc0f0eaf05ad4c34b8aac337031c056b.md, perl/t/00-dist.t.
