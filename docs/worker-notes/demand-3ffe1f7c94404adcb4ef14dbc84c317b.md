@@ -29,3 +29,4 @@ Final rerun is progressing without a new failure; CPAN checks passed in prior ru
 Final diff is within budget at 397 net added lines before this entry; all license words are preserved. Gate has reached Perl validation again.
 Final rerun passed all Perl checks and both standalone tarball modes again; finishing MATLAB, Excel, and XLL validation.
 - 2026-12-14T19:50:32Z launcher: no commit for 60 s; 1370 s elapsed. Files changed so far: docs/worker-notes/demand-3ffe1f7c94404adcb4ef14dbc84c317b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/PhysStats.pm, perl/lib/Math/RiceMath/PhysStats/Error.pm, perl/lib/Math/RiceMath/PhysStats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t.
+Finished: total growth is 400 net lines, including these notes; license words preserved. All gate stages before the final Wine harness pass; Wine is blocked by read-only /run/user/1000, so GATE GREEN was not reached.
