@@ -5,3 +5,4 @@ Keep the existing task scope and leave the plan unchanged.
 Reproduced the retained gnatformat failure and applied the formatter to the AUnit harness; next run the Ada checks and full gate.
 The formatter check now passes and all three AUnit tests pass, including constants for Float and Long_Float. The full project gate is running.
 The full gate has passed the Rust lint checks and is progressing through C lint; the Ada harness formatting fix is unchanged.
+C, JavaScript, Python and shell lint passed; Rust tests are passing. Continue the unchanged gate run through Ada and the binding checks.
