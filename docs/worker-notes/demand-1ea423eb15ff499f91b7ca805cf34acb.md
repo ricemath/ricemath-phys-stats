@@ -10,3 +10,4 @@ The gate stopped before Ada: Staticcheck could not write its external cache in t
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
 The gate rerun is in progress with a writable cache under target; no additional source change has been needed.
+The writable cache fixed Go lint. The gate then stopped at the isolated Go archive step with a tar input error; inspect that invocation before rerunning.
