@@ -491,6 +491,10 @@ with tempfile.TemporaryDirectory(prefix="physstats-cpan-") as scratch:
     dist = unpacked / "Math-RiceMath-PhysStats-v0.1.1"
     for command in (["perl", "Makefile.PL"], ["make", "test"]):
         subprocess.run(command, cwd=dist, env=env, check=True, timeout=50)
+    bare_env = env.copy()
+    bare_env.pop("RICEMATH_PHYSSTATS_LIB", None)
+    bare_env.pop("RICEMATH_PHYS_STATS_LIB", None)
+    subprocess.run(["make", "test"], cwd=dist, env=bare_env, check=True, timeout=50)
 PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"

@@ -6,3 +6,4 @@ Discovery and packaging changes are written. The initial smoke test passes; lint
 Native smoke and replay tests pass. The distribution test exposed MakeMaker metadata placement; I am checking the generated archive path before completing metadata assertions. The full gate is running.
 Metadata validation found that MakeMaker merges the mit license twice; the test will verify the unique license set while preserving the required Makefile fields. Provider tests also exposed an empty-list return, which I will make explicitly undef.
 All 498 in-repository Perl assertions pass. The first standalone run found that MakeMaker adds META files to the packaged MANIFEST; the comparison now ignores those generated entries on both sides.
+The standalone archive now passes all 202 assertions with the built native library. I added a second unpacked test run without explicit library variables to verify bare CPAN host skips.
