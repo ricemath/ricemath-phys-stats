@@ -6,3 +6,4 @@ Reproduced the retained gnatformat failure and applied the formatter to the AUni
 The formatter check now passes and all three AUnit tests pass, including constants for Float and Long_Float. The full project gate is running.
 The full gate has passed the Rust lint checks and is progressing through C lint; the Ada harness formatting fix is unchanged.
 C, JavaScript, Python and shell lint passed; Rust tests are passing. Continue the unchanged gate run through Ada and the binding checks.
+The gate stopped before Ada: Staticcheck could not write its external cache in the sandbox. Rerun with XDG_CACHE_HOME under target; no source or gate configuration change is needed.
