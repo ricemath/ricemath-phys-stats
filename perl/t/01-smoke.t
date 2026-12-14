@@ -53,10 +53,10 @@ sub touch_library {
     my $shared = touch_library(File::Spec->catfile($share, $name));
     my $alien = touch_library(File::Spec->catfile($temp, 'alien-library'));
     my $system = touch_library(File::Spec->catfile($temp, $name));
-    my $providers = mock $package => (
+    my $providers = mock( $package => (
         override => [ _alien_library => sub { return $alien; },
             _check_library => sub { return $system; } ],
-    );
+    ) );
     local @INC = ($temp, @INC);
     is( Math::RiceMath::PhysStats::FFI::library_path(), $alien, 'Alien precedes share' );
     $providers->override( _alien_library => sub { return; } );
@@ -64,7 +64,7 @@ sub touch_library {
     local @INC = grep { ref $_ || $_ ne $temp } @INC;
     is( Math::RiceMath::PhysStats::FFI::library_path(), $system, 'optional CheckLib path' );
     $providers->override( _check_library => sub { return; } );
-    my $dirs = mock $package => ( override => [ _system_dirs => sub { return $temp; } ] );
+    my $dirs = mock( $package => ( override => [ _system_dirs => sub { return $temp; } ] ) );
     is( Math::RiceMath::PhysStats::FFI::library_path(), $system, 'core system scan' );
     local $ENV{RICEMATH_PHYSSTATS_LIB} = $alien;
     is( Math::RiceMath::PhysStats::FFI::library_path(), $alien, 'explicit path wins' );
@@ -76,7 +76,7 @@ my $error = $@;
 SKIP: {
     if (!$path) {
         diag("native library unavailable: $error");
-        skip 'native library is not installed', 3;
+        skip( 'native library is not installed', 3 );
     }
     is( Math::RiceMath::PhysStats::normal_sf(0), 0.5, 'normal upper tail at zero' );
     is( Math::RiceMath::PhysStats::normal_cdf(0), 0.5, 'normal CDF at zero' );
