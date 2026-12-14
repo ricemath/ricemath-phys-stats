@@ -13,3 +13,4 @@ Full gate passed Rust checks but staticcheck could not write its default cache. 
 Perl lint and both tarball modes pass. The full gate remains active with the writable cache; awaiting its result.
 Final diff has no whitespace errors; license content matches the repository originals. Net growth is 396 lines before this progress entry.
 - 2026-12-14T19:36:18Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-3ffe1f7c94404adcb4ef14dbc84c317b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/PhysStats.pm, perl/lib/Math/RiceMath/PhysStats/Error.pm, perl/lib/Math/RiceMath/PhysStats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t.
+The git shim corrupts binary git-archive output in the unrelated Go standalone check. System Git produces a valid archive; rerunning the unchanged gate with system Git and writable caches.
