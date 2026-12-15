@@ -316,17 +316,6 @@ is
             "error kind");
          Assert (Name = "" or else Image (Fault.Name) = Name, "input order");
       end Bad;
-      procedure Lee_Onoff_Errors is
-      begin
-         Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
-         Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
-         Bad (L.Trials_Factor (0.0, 0.0, NaN).Fault, "q_ref");
-         Bad (L.Gross_Vitells_P_Global (0.0, 0.0, Real'Last).Fault);
-         Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
-         Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
-         Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
-         Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
-      end Lee_Onoff_Errors;
       procedure Check_Lee is
          Last, V : Real;
       begin
@@ -426,7 +415,14 @@ is
          Check_Asimov;
          Check_Lee;
          Check_Lee_Onoff;
-         Lee_Onoff_Errors;
+         Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
+         Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
+         Bad (L.Trials_Factor (0.0, 0.0, NaN).Fault, "q_ref");
+         Bad (L.Gross_Vitells_P_Global (0.0, 0.0, Real'Last).Fault);
+         Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
+         Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
+         Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
+         Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
          Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
          Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
