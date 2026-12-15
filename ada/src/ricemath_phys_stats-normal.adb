@@ -8,6 +8,13 @@ is
    Inv_Sqrt_Two_64 : constant Long_Float := 0.70710678118654752440;
    Tau_64          : constant Long_Float := 6.28318530717958647692;
    Inv_Sqrt_Pi_64  : constant Long_Float := 0.56418958354775628695;
+   --  Preserve subnormal exponentials needed by the first Newton step.
+   function Tail_Exp (X : Real) return Real is
+      Half : constant Real := Ops.Exp (X * 0.5);
+   begin
+      return (if X < Ops.Ln (Real'Model_Small) then Half * Half
+              else Ops.Exp (X));
+   end Tail_Exp;
    --  erfc(x) = Gamma(1/2,x*x)/sqrt(pi) for x >= 0.
    --  Below one, integrate exp(-t*t) by its convergent power series.
    --  Above one, use the upper incomplete gamma continued fraction:
@@ -46,7 +53,15 @@ is
          H := H * Delta_H;
          exit when abs (Delta_H - 1.0) <= Real'Model_Epsilon * 0.5;
       end loop;
-      return (Ops.Exp (-Y) * X * Real (Inv_Sqrt_Pi_64)) * H;
+      --  Retain the square residual in the exponential. It matters in a tail.
+      declare
+         Residual : constant Real :=
+           Real (Long_Long_Float (X) * Long_Long_Float (X)
+                 - Long_Long_Float (Y));
+      begin
+         return ((Tail_Exp (-Y) * (1.0 - Residual))
+                 * X * Real (Inv_Sqrt_Pi_64)) * H;
+      end;
    end Erfc_Positive;
    function Sf (Z : Real) return Real is
       X : constant Real := Z * Real (Inv_Sqrt_Two_64);
@@ -88,7 +103,7 @@ is
       Z := Ops.Sqrt (-(2.0 * Lr));
       for K in 1 .. 100 loop
          Q := Sf (Z);
-         Phi := Ops.Exp (-((Z * Z) * 0.5)) * C;
+         Phi := Tail_Exp (-((Z * Z) * 0.5)) * C;
          Next := Z + ((Ops.Ln (Q) - Lr) * Q) / Phi;
          exit when not (Next < Z);
          Z := Next;
