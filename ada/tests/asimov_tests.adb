@@ -17,10 +17,13 @@ package body Asimov_Tests is
 
    generic
       type Real is digits <>;
+      type Word is mod <>;
       File_Name : String;
-   procedure Check_Type;
+   package Type_Tests is
+      procedure Check;
+   end Type_Tests;
 
-   procedure Check_Type is
+   package body Type_Tests is
       package API is new Ricemath_Phys_Stats.Asimov (Real);
       package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
       use API;
@@ -100,10 +103,10 @@ package body Asimov_Tests is
       Samples : constant Pairs :=
         [(0.0, 1.0), (1.0E-8, 100.0), (1.0, 1.0),
          (5.0, 10.0), (10.0, 3.0), (1.0E-4, 100.0)];
-      function Bits is new Ada.Unchecked_Conversion
-        (Real, Interfaces.Unsigned_64);
-      --  Use the proper bit width below; this instance is only for f64.
-   begin
+      function Bits is new Ada.Unchecked_Conversion (Real, Word);
+
+      procedure Check is
+      begin
       Check_Rows ("asimov_discovery_z", 22, 7);
       Check_Rows ("asimov_discovery_z_unc", 19, 4);
       Check_Rows ("asimov_exclusion_z", 15, 3);
@@ -113,7 +116,7 @@ package body Asimov_Tests is
             Unc : constant Result := Asimov_Discovery_Z_Unc (P.S, P.B, 0.0);
          begin
             Assert (Plain.Success and then Unc.Success, "zero uncertainty");
-            Assert (Plain.Value = Unc.Value, "zero uncertainty value");
+            Assert (Bits (Plain.Value) = Bits (Unc.Value), "zero uncertainty bits");
          end;
       end loop;
       Check_Error (Asimov_Discovery_Z_Unc (-1.0, 0.0, -1.0),
@@ -128,16 +131,19 @@ package body Asimov_Tests is
                    "b", "must be finite");
       Check_Error (Asimov_Discovery_Z_Unc (0.0, 1.0, Ops.Infinity),
                    "sigma_b", "must be finite");
-   end Check_Type;
+      end Check;
+   end Type_Tests;
 
-   procedure Check_Float is new Check_Type (Float, "cases_f32.tsv");
-   procedure Check_Long is new Check_Type (Long_Float, "cases.tsv");
+   package Float_Tests is new Type_Tests
+     (Float, Interfaces.Unsigned_32, "cases_f32.tsv");
+   package Long_Tests is new Type_Tests
+     (Long_Float, Interfaces.Unsigned_64, "cases.tsv");
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Check_Float;
-      Check_Long;
+      Float_Tests.Check;
+      Long_Tests.Check;
    end Test_Replay;
 
    procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
