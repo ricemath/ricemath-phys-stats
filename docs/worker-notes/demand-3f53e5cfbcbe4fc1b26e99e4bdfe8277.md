@@ -15,3 +15,4 @@ Regression fixed: all 15 documentation tests and 3 batch tests pass; rerunning t
 All 34 doctests pass, including both batch examples. Full gate rerun is still active; no further code changes are needed.
 Rust workspace, no_std, validation report, and docs pass. Gate stopped at Go static analysis; rerunning with full diagnostic output.
 Go staticcheck failed because its home cache is read-only. Retrying with a writable cache under target, without repository configuration changes.
+Both Go linters pass with a writable cache. Budget is 382 net added lines excluding required worker notes; final gate uses writable cache and runtime directories.

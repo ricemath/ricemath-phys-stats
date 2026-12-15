@@ -35,6 +35,9 @@ impl core::error::Error for BatchError {}
 
 /// Return the active batch kernel name.
 ///
+/// # Errors
+/// None.
+///
 /// # Usage
 /// Use to identify the active implementation.
 ///
