@@ -91,7 +91,7 @@ is
          elsif F = "z_from_p" then
             return Scalar (Zp (Arg (C, 1)));
          elsif F = "cls_from_q" then
-            return Scalar (A.Cls_A.P_Value_From_Q (Arg (C, 1), Arg (C, 2)));
+            return Scalar (A.Cls_From_Q (Arg (C, 1), Arg (C, 2)));
          elsif F = "expected_cls_limit" then
             return Scalar (Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
          elsif F = "asimov_discovery_z" then
@@ -247,7 +247,7 @@ is
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
-            V := A.Cls_A.P_Value_From_Q (4.0, Qa).Value;
+            V := A.Cls_From_Q (4.0, Qa).Value;
             Assert (V > 0.0 and then V <= 1.0 and then V < Last, "CLs order");
             Last := V;
          end loop;
@@ -280,12 +280,12 @@ is
          Check_Rows ("expected_cls_limit", 12, 3);
          Check_Asimov;
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
-         Bad (A.Cls_A.P_Value_From_Q (-1.0, NaN).Fault, "q");
+         Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
          Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
          Bad (Limit (1.0, 1.0, NaN).Fault, "cl");
          Bad (Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
          Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
-         Bad (A.Cls_A.P_Value_From_Q (Real'Last, 0.0).Fault);
+         Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
          Bad (Limit (1.0, 0.5, -100.0).Fault);
          Bad (Limit (Real'Last, Cl, 0.0).Fault);
          Normal_Properties;
