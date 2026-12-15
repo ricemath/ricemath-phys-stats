@@ -36,9 +36,6 @@ impl core::error::Error for BatchError {}
 
 /// Return the active batch kernel name.
 ///
-/// # Errors
-/// None.
-///
 /// # Usage
 /// Use to identify the active implementation.
 ///
@@ -56,10 +53,9 @@ pub const fn batch_kernel() -> &'static str {
 
 /// Profile the on/off background for each lane of the input slices.
 ///
-/// All slices must have the length of `n_on`. Empty slices are accepted.
-/// Each output is the exact result of [`crate::onoff_profile_b`] for that lane,
-/// including its error. An invalid lane does not stop other lanes.
-/// The scalar kernel uses stack chunks of at most 64 lanes.
+/// All slices have the length of `n_on`; empty slices are accepted.
+/// Each lane has the bits or error of [`crate::onoff_profile_b`].
+/// Invalid lanes do not stop others. Stack chunks hold at most 64 lanes.
 ///
 /// # Usage
 /// Use for many independent on/off inputs in caller-owned slices.

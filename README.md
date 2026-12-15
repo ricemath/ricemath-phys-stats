@@ -1472,47 +1472,28 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 
 ## Rust batch functions
 
-[`onoff_profile_b_batch`](#onoff_profile_b_batch) profiles many independent inputs.
-[`batch_kernel`](#batch_kernel) names the active kernel.
-
 ### `onoff_profile_b_batch`
 
-- **In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+**In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
 
-- **Call:** `pub fn onoff_profile_b_batch<T: Float>(n_on: &[u32], n_off: &[u32], tau: &[T], s: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+`onoff_profile_b_batch(n_on, n_off, tau, s, out)` accepts input slices and a mutable slice of `Result<T, Error>`, for `f32` or `f64`. Each lane follows the input limits of `onoff_profile_b`. Empty slices are accepted.
 
-- **Inputs:**
+All slices must have the length of `n_on`. A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before writing any output. Lengths are checked in order: `n_off`, `tau`, `s`, `out`. Invalid inputs produce a scalar error in that lane; other lanes continue.
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n_on`, `n_off` | `&[u32]` | events | source and control counts | Each count is at most 1,000,000. |
-  | `tau` | `&[T]` | none | control exposure divided by source exposure | Each value is finite and above zero. |
-  | `s` | `&[T]` | events | fixed signal | Each value is finite and nonnegative. |
-  | `out` | `&mut [Result<T, Error>]` | events | lane results | All slices have the length of `n_on`. |
+```rust
+let mut out = [Ok(0.0_f64)];
+ricemath_phys_stats::onoff_profile_b_batch(&[10], &[20], &[2.0], &[3.0], &mut out)?;
+assert!(out[0].is_ok());
+```
 
-- **Result:** type `Result<(), BatchError>`. Each output lane has the scalar value or scalar error. Empty inputs are accepted.
-- **Errors:** A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before any output is written. Lengths are checked in order: `n_off`, `tau`, `s`, `out`.
-- **Example:**
-
-  ```rust
-  use ricemath_phys_stats::onoff_profile_b_batch;
-  let mut out = [Ok(0.0_f64)];
-  onoff_profile_b_batch(&[10], &[20], &[2.0], &[3.0], &mut out)?;
-  assert!(out[0].is_ok());
-  ```
-
-- **Method:** Calls `onoff_profile_b` in stack chunks of at most 64 lanes. It allocates no heap storage.
+The kernel calls `onoff_profile_b` in stack chunks of at most 64 lanes, with no heap storage.
 
 ### `batch_kernel`
 
-- **In plain words:** Names the kernel used by the Rust batch functions.
+**In plain words:** Names the kernel used by the Rust batch functions.
 
-- **Call:** `pub const fn batch_kernel() -> &'static str`
-- **Inputs:** None.
-- **Result:** type `&'static str`. Returns `"scalar"`.
-- **Errors:** None.
-- **Example:** `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
-- **Method:** Returns the name of the active implementation.
+`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail.
+Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
 
 ## Release notes
 
