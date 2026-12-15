@@ -28,6 +28,6 @@ package Ricemath_Phys_Stats.Onoff with SPARK_Mode => Off, Pure is
    --  2*(e_on*h((n_on-e_on)/e_on)+e_off*h((n_off-e_off)/e_off)),
    --  e_on=s+b, e_off=tau*b, b=profile(s). A zero count contributes e.
    --  Q is dimensionless. Input errors match Onoff_Profile_B.
-   --  No_Value: a positive count has a nonpositive mean, or a nonfinite result.
+   --  No_Value: nonpositive mean for a positive count, or nonfinite result.
    function Onoff_Q (N_On, N_Off : Natural; Tau, S : Real) return Result;
 end Ricemath_Phys_Stats.Onoff;
