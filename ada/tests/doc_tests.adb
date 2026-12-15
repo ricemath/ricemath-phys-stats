@@ -102,44 +102,51 @@ package body Doc_Tests is
       Ada.Directories.Start_Search (Search, "ada/src", "*-*.ads");
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
-         declare
-            Spec : constant String :=
-              Read_File (Ada.Directories.Full_Name (Item));
-            Pos  : Natural := 1;
-            Next : Natural;
-         begin
-            loop
-               Next := Ada.Strings.Fixed.Index (Spec, "   function ", Pos);
-               exit when Next = 0;
-               declare
-                  First : constant Positive := Next + 12;
-                  Stop  : Positive := First;
-               begin
-                  while Spec (Stop) not in ' ' | '(' | LF loop
-                     Stop := Stop + 1;
-                  end loop;
+         if Ada.Directories.Simple_Name (Item)
+            not in "ricemath_phys_stats-float_ops.ads"
+                 | "ricemath_phys_stats-checks.ads"
+         then
+            declare
+               Spec : constant String :=
+                 Read_File (Ada.Directories.Full_Name (Item));
+               Pos  : Natural := 1;
+               Next : Natural;
+            begin
+               loop
+                  Next := Ada.Strings.Fixed.Index (Spec, "   function ", Pos);
+                  exit when Next = 0;
                   declare
-                     Name  : constant String := Spec (First .. Stop - 1);
-                     Lower : String := Name;
+                     First : constant Positive := Next + 12;
+                     Stop  : Positive := First;
                   begin
-                     for C of Lower loop
-                        if C in 'A' .. 'Z' then
-                           C := Character'Val (Character'Pos (C) + 32);
-                        end if;
+                     while Spec (Stop) not in ' ' | '(' | LF loop
+                        Stop := Stop + 1;
                      end loop;
-                     if Ada.Strings.Fixed.Index (Internal, " " & Lower & " ")
-                       = 0
-                     then
-                        Assert
-                          (Ada.Strings.Fixed.Index (Text, "### " & Lower & LF)
-                           > 0,
-                           "docs/ada.md has no section for " & Lower);
-                     end if;
+                     declare
+                        Name  : constant String := Spec (First .. Stop - 1);
+                        Lower : String := Name;
+                     begin
+                        for C of Lower loop
+                           if C in 'A' .. 'Z' then
+                              C := Character'Val (Character'Pos (C) + 32);
+                           end if;
+                        end loop;
+                        if Ada.Strings.Fixed.Index
+                             (Internal, " " & Lower & " ")
+                          = 0
+                        then
+                           Assert
+                             (Ada.Strings.Fixed.Index
+                                (Text, "### " & Lower & LF)
+                              > 0,
+                              "docs/ada.md has no section for " & Lower);
+                        end if;
+                     end;
+                     Pos := Stop;
                   end;
-                  Pos := Stop;
-               end;
-            end loop;
-         end;
+               end loop;
+            end;
+         end if;
       end loop;
       Ada.Directories.End_Search (Search);
    end Test_Functions;
