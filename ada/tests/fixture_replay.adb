@@ -1,3 +1,4 @@
+with Fixture_Reader;
 with Ricemath_Phys_Stats.Float_Ops;
 package body Fixture_Replay is
    use Fixture_Reader;
@@ -37,16 +38,14 @@ package body Fixture_Replay is
    function Error_Matches (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin
-      if not Got.Failed then
-         return False;
-      elsif Want'Length > Prefix'Length
-        and then Want (Want'First .. Want'First + Prefix'Length - 1) = Prefix
-      then
-         return Got.Error.Kind = Invalid_Input
+      return Got.Failed and then
+        (if Want = "NoValue" then Got.Error.Kind = No_Value
+         else Want'Length > Prefix'Length
+           and then Want (Want'First .. Want'First + Prefix'Length - 1)
+                    = Prefix
+           and then Got.Error.Kind = Invalid_Input
            and then Image (Got.Error.Name)
-                    = Want (Want'First + Prefix'Length .. Want'Last);
-      end if;
-      return Want = "NoValue" and then Got.Error.Kind = No_Value;
+                    = Want (Want'First + Prefix'Length .. Want'Last));
    end Error_Matches;
    function Replay
      (All_Cases : Case_Vectors.Vector; Function_Name : String) return Report

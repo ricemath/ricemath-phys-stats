@@ -4,7 +4,6 @@
 --  A row with a value in column error must give that error.
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
-with Fixture_Reader;
 with Ricemath_Phys_Stats;
 package Fixture_Replay is
    use Ada.Strings.Unbounded;

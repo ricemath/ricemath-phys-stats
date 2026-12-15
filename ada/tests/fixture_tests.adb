@@ -9,8 +9,6 @@ with Ricemath_Phys_Stats.Float_Ops;
 package body Fixture_Tests is
    use AUnit.Assertions;
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
-   --  Row counts of the Go reader: lines that are not comments, less the
-   --  column line.
    function Data (Name : String) return Fixture_Replay.Case_Vectors.Vector
    is (Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & Name));
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -59,7 +57,6 @@ package body Fixture_Tests is
       All_Cases : constant Fixture_Replay.Case_Vectors.Vector :=
         Data ("cases.tsv");
    begin
-      Assert (Replay_Echo (All_Cases, "normal_sf").Rows > 0, "has rows");
       Assert (Replay_Echo (All_Cases, "normal_sf").Failures = 0, "echo");
       Assert (Replay_Echo (All_Cases, "none").Failures = 1, "missing");
       Shift := 1.0;

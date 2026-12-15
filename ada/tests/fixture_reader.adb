@@ -30,14 +30,10 @@ package body Fixture_Reader is
       Text : constant String := Ada.Characters.Handling.To_Lower
         (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    begin
-      if Text = "-" or else Text = "nan" then
-         return Ops.Not_A_Number;
-      elsif Text = "inf" or else Text = "+inf" then
-         return Ops.Infinity;
-      elsif Text = "-inf" then
-         return -Ops.Infinity;
-      end if;
-      return Long_Float'Value (Text);
+      return (if Text in "-" | "nan" then Ops.Not_A_Number
+              elsif Text in "inf" | "+inf" then Ops.Infinity
+              elsif Text = "-inf" then -Ops.Infinity
+              else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
