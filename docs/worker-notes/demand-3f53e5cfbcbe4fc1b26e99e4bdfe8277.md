@@ -40,3 +40,4 @@ Read-only system text utilities are selected in the temporary gate PATH to prese
 Full gate continues with intact read-only command output; all completed checks pass.
 Full gate continues with intact read-only command output; all completed checks pass.
 Full gate continues with intact read-only command output; all completed checks pass.
+Full gate continues with intact read-only command output; all completed checks pass.
