@@ -2,11 +2,9 @@ package Math::RiceMath::PhysStats::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Exporter       qw(import);
-use File::Basename qw(dirname);
-use File::Spec;
+use Exporter qw(import);
 use Math::RiceMath::PhysStats::Error;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(ffi library_path check);
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
@@ -16,17 +14,8 @@ my %NUMBER
 my $FFI;
 
 sub library_path {
-    my $root   = File::Spec->catdir( dirname(__FILE__), ('..') x 5 );
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_phys_stats_capi.$suffix" );
-    my $env  = $ENV{RICEMATH_PHYS_STATS_LIB};
-    my $path = defined $env && length $env ? $env : $default;
-    return $path if -f $path;
-    my $given = defined $env ? $env : '(unset)';
-    return
-        "${ERROR}::LibraryNotFound"
-        ->throw( reason => "library not found: RICEMATH_PHYS_STATS_LIB=$given; default $default" );
+    require Math::RiceMath::PhysStats;
+    return Math::RiceMath::PhysStats::library_path();
 }
 
 sub ffi {
@@ -81,9 +70,8 @@ Math::RiceMath::PhysStats::FFI - Internal FFI::Platypus plumbing of Math::RiceMa
 
 =head1 DESCRIPTION
 
-C<library_path> uses C<RICEMATH_PHYS_STATS_LIB>, else the repository's
-C<target/release/libricemath_phys_stats_capi.so> (C<.dylib> on macOS).
-Missing libraries throw C<Math::RiceMath::PhysStats::Error::LibraryNotFound> naming both places.
+C<library_path> uses the discovery rules in L<Math::RiceMath::PhysStats>.
+Missing libraries throw C<Math::RiceMath::PhysStats::Error::LibraryNotFound>.
 C<ffi> gives the shared FFI::Platypus object; C<check> throws for non-zero status.
 
 =head1 LICENSE

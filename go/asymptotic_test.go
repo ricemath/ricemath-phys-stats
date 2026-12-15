@@ -20,7 +20,9 @@ func asymptoticProperties[T Float](t *testing.T) {
 	last = T(2)
 	for _, qa := range []T{0, 1, 4, 9, 25} {
 		cls := checked[T](t)(ClsFromQ(T(4), qa))
-		requireCondition(t, cls > 0 && cls <= 1 && cls < last, "CLs at qa=%g: %g", qa, cls)
+		requireCondition(t, cls > 0, "CLs lower bound at qa=%g: %g", qa, cls)
+		requireCondition(t, cls <= 1, "CLs upper bound at qa=%g: %g", qa, cls)
+		requireCondition(t, cls < last, "CLs at qa=%g: %g", qa, cls)
 		last = cls
 	}
 	median := checked[T](t)(ExpectedClsLimit(T(1), T(0.95), T(0)))

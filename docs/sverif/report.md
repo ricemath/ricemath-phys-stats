@@ -178,10 +178,9 @@ keys of the wrapper: they match, with 30 function names and 30 names reported by
 
 Open point: Go is a separate implementation on the Go `math` package, not a wrapper of the Rust code, so 29
 calls (for example `upper_limit`, `central_interval`, `cls_values`, `cls_from_q` at f64, `z_from_p` at f32)
-differ from Rust by 1 ulp or more. The files that this row may change do not include `go/`, so the test
-requires for Go that the difference of each component stays within twice the row tolerance
-`2 * k * eps * scale` of the TSV, and prints the number of calls that are not bit equal. Bit equality for
-Go needs a change in `go/` and is not done here.
+differ from Rust by 1 ulp or more. Owner decision 2026-12-10: for Go the test requires 1 ulp of the Rust result
+for well-conditioned rows, and the TSV row tolerance `k * eps * scale` for the rows of the seven functions
+named in `docs/go.md` (ill-conditioned rows). It prints the number of calls that are not bit equal.
 
 Not covered: only `InvalidInput` error calls are driven (no valid input of the fresh set gives `NoValue`).
 The full gate cannot reach `GATE GREEN` on this machine (Wine, see above); it was not run here. `cargo clippy

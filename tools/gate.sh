@@ -185,6 +185,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -304,6 +308,41 @@ if have_go "the module alone"; then
   rm -rf "$tmp"
 fi
 
+# Ada (ada/): every step prints one SKIPPED line when its tool is missing. Objects go to target/ada.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+ADA_OBJ="$PWD/target/ada"
+have_ada() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed; $2"; return 1; }; }
+
+step "Ada: build with warnings as errors (ada/)"
+if have_ada gprbuild "build"; then
+  gprbuild -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+fi
+
+step "Ada: gnatformat --check"
+if have_ada gnatformat "format check"; then
+  gnatformat --check -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+  gnatformat --check -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+fi
+
+step "Ada: gnatcheck"
+if have_ada gnatcheck "rules check"; then
+  gnatcheck -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" -rules -from=ada/gnatcheck.rules
+fi
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+if have_ada gnatprove "proof"; then
+  gnatprove -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" --level=2 --mode=all -j2
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if have_ada gprbuild "tests" && [[ -f /usr/share/gpr/aunit.gpr || -n "${ADA_AUNIT:-}" ]]; then
+  gprbuild -q -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: AUnit is not installed; tests"
+fi
+[[ -z "$(find ada \( -name "*.o" -o -name "*.ali" -o -name obj -o -name alire \) -print -quit)" ]] || fail "the Ada build left files under ada/"
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 
@@ -393,7 +432,7 @@ if command -v maturin >/dev/null 2>&1; then
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathphysstats-*.whl' | sort)
   [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathphysstats wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
-  [[ "$(basename "$WHEEL")" == pyrmathphysstats-0.1.1-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
+  [[ "$(basename "$WHEEL")" == pyrmathphysstats-0.1.2-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
   python3 -m venv --without-pip --system-site-packages target/wheel-venv
   WHEEL_PY="$PWD/target/wheel-venv/bin/python"
   "$WHEEL_PY" -m pip install -q --no-deps --no-index "$WHEEL"
@@ -454,6 +493,44 @@ cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+library = next((path.resolve() for name in (
+    "libricemath_phys_stats_capi.so", "libricemath_phys_stats_capi.dylib",
+    "ricemath_phys_stats_capi.dll", "libricemath_phys_stats_capi.dll",
+) if (path := Path("target/release") / name).is_file()), None)
+if library is None:
+    raise SystemExit("gate: ERROR: native library missing for standalone Perl test")
+env = os.environ.copy()
+for key in tuple(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+env["RICEMATH_PHYSSTATS_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="physstats-cpan-") as scratch:
+    source = Path(scratch) / "source"
+    shutil.copytree("perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=50)
+    archive = source / "Math-RiceMath-PhysStats-v0.1.2.tar.gz"
+    unpacked = Path(scratch) / "unpacked"
+    unpacked.mkdir()
+    subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpacked)],
+                   check=True, timeout=10)
+    dist = unpacked / "Math-RiceMath-PhysStats-v0.1.2"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=dist, env=env, check=True, timeout=50)
+    bare_env = env.copy()
+    bare_env.pop("RICEMATH_PHYSSTATS_LIB", None)
+    bare_env.pop("RICEMATH_PHYS_STATS_LIB", None)
+    subprocess.run(["make", "test"], cwd=dist, env=bare_env, check=True, timeout=50)
+PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 MATLAB_START=$SECONDS

@@ -17,6 +17,9 @@ sub read_text {
     return $text;
 }
 
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../.git";
+
 # Given the guide, when the example runs, then every output line matches the marked block.
 my $doc        = read_text("$Bin/../../docs/perl.md");
 my $marker     = '<!-- expected output of perl/examples/example.pl -->';

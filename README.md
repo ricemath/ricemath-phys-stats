@@ -1,9 +1,8 @@
 # ricemath-phys-stats
 
-This Rust crate calculates statistics for Poisson counting experiments.
-It is for engineers and scientists who count events over a background.
-It gives unit-free probabilities, Gaussian and Asimov significances, CLs limits, Feldman-Cousins intervals and Li-Ma on/off significance.
-The methods come from the normal and Poisson distributions and from likelihood ratios.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
 - `no_std`: the library works without `std`.
 - No allocation: the library allocates nothing.
@@ -12,6 +11,9 @@ The methods come from the normal and Poisson distributions and from likelihood r
 - All transcendental operations use `libm`.
 
 ## Install
+
+For Perl, install the C library and run `cpanm Math::RiceMath::PhysStats`. See the
+[Perl install guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md).
 
 ```sh
 cargo add ricemath-phys-stats
@@ -23,205 +25,1493 @@ Or add this line to the `[dependencies]` of your `Cargo.toml`:
 ricemath-phys-stats = "0.1"
 ```
 
+Supported versions and platforms:
+
+- Rust 1.85 or later. The crate uses edition 2024.
+- The code is pure Rust. It has no system library and no build script. It builds on each target that Rust supports.
+- The only dependency is `libm`. All results are the same on every platform.
+- The tests also build the crate for `thumbv7em-none-eabihf` (a small embedded chip) and for `wasm32-unknown-unknown` (WebAssembly), without `std`.
+
 For `no_std`, add `default-features = false` to the dependency entry. The same public functions stay available.
 
-## Example
-
-This example uses an observed count over a known background.
-It calculates the exact Poisson p-value and its one-sided Gaussian significance.
-The block is the body of a function that returns `Result<(), Error>`.
-[tests/doc_examples.rs](tests/doc_examples.rs) runs it as `readme_block_1`.
+Import a function from the crate root:
 
 ```rust
-use ricemath_phys_stats::{Error, discovery_p_value, normal_sf, upper_limit};
-
-let [p, z] = discovery_p_value(10, 3.2_f64)?;
-assert!(p > 0.0 && p < 1.0);
-assert!(z > 0.0);
-let recovered = normal_sf(z)?;
-assert!((recovered - p).abs() <= 32.0 * f64::EPSILON * p);
-let limit = upper_limit(0, 0.9_f64)?;
-assert!(limit > 0.0);
-Ok::<(), Error>(())
+use ricemath_phys_stats::{Error, discovery_p_value};
 ```
 
-The observed count is 10 events. The background mean is 3.2 expected events.
-The last calculation is a classical upper limit for zero observed events at confidence level 0.9.
-It does not subtract a background. See the [counting rustdoc](src/counting.rs) and the [limits rustdoc](src/limits.rs).
+## Quick start
 
-For an Asimov example, `ricemath_phys_stats::asimov_discovery_z(10.0_f64, 100.0)?` gives the median discovery significance.
-The inputs are 10 expected signal events over 100 expected background events. The result is about 0.984 standard deviations.
-The background is known.
+This program counts 12 events over an expected background of 4.0 events. It gets a p-value and a significance.
 
-## What you can calculate
+```rust
+use ricemath_phys_stats::{Error, discovery_p_value};
 
-- [Convert Gaussian p-values and one-sided significances](docs/guide/gaussian-p-values-and-significances.md).
-- [Calculate Poisson probabilities and Garwood confidence limits](docs/guide/poisson-probabilities-and-confidence-limits.md).
-- [Calculate Asimov discovery and exclusion significance](docs/guide/asimov-discovery-and-exclusion-significance.md), also discovery with background uncertainty.
-- [Test an observed count against a known background](docs/guide/observed-count-significance.md), or find the count that discovery needs.
-- [Calculate CLs signal limits and expected bands](docs/guide/cls-signal-limits-and-expected-bands.md).
-- [Calculate Feldman-Cousins Poisson intervals](docs/guide/feldman-cousins-poisson-intervals.md) with known background on a caller grid.
-- [Convert asymptotic profile-likelihood statistics to p-values](docs/guide/asymptotic-profile-likelihood-p-values.md), CLs and expected limits.
-- [Calculate Li-Ma significance and on/off profile likelihood](docs/guide/li-ma-on-off-profile-likelihood.md).
-- [Correct for the look-elsewhere effect](docs/guide/look-elsewhere-global-p-values.md) with Gross-Vitells or Sidak.
+fn main() -> Result<(), Error> {
+    let [p, z] = discovery_p_value(12, 4.0_f64)?;
+    println!("p = {p:.6}, z = {z:.3}");
+    Ok(())
+}
+```
 
-Use the [guide index and question map](docs/guide/index.md) to choose a function.
+It prints:
 
-## Find a function
+```text
+p = 0.000915, z = 3.116
+```
 
-The crate root re-exports every function below. All functions return `Result<value, Error>`.
-Counts and expected counts are dimensionless event numbers.
-Probabilities, confidence levels, likelihood-ratio statistics and exposure ratios are dimensionless.
+The p-value is the chance that the background alone gives 12 events or more. The significance is the same result in standard deviations.
+
+This program gives a bad input (NaN, that is, "not a number"). The function returns an error and not a wrong number.
+
+```rust
+use ricemath_phys_stats::normal_sf;
+
+fn main() {
+    match normal_sf(f64::NAN) {
+        Ok(q) => println!("{q}"),
+        Err(e) => println!("error: {e}"),
+    }
+}
+```
+
+It prints:
+
+```text
+error: invalid input z: must not be NaN
+```
+
+## Functions
+
+The crate root exports 30 functions. Each function returns `Result<value, Error>`.
+A count is a whole number of events. A mean is an expected number of events. Counts and means have no other unit.
+Probabilities, confidence levels and likelihood-ratio statistics have no unit.
 `Z` is a one-sided Gaussian significance in standard deviations (sigma), with `p = 1 - Phi(Z)`.
+Each example is the body of a function that returns `Result<(), Error>`. A test of the crate runs each example and compares its output with the printed text.
 
-The summaries and short ranges follow [spec/](spec/).
-The two error columns copy `worst` from [the validation report](docs/validation-report.json).
-This value is the maximum route O error in units of `eps * scale` across the fixture outputs.
-`eps` is for the stated float type. These are measured errors, not fixture bounds (see the validation section).
+Guides with more detail:
 
-| Function | What it gives | Stated range (short form) | Largest O error f64 | Largest O error f32 |
-|---|---|---|---:|---:|
-| `normal_sf` | `Q(z)` (probability) | z not NaN; infinities allowed | 2.430e+02 | 8.691e+00 |
-| `normal_cdf` | `Phi(z)` (probability) | z not NaN; infinities allowed | 2.430e+02 | 6.429e-01 |
-| `z_from_p` | `Z` (standard deviations) | finite p: smallest normal <= p < 1 | 6.954e+02 | 4.241e+02 |
-| `poisson_pmf` | `P(N = n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 9.156e+01 | 3.627e+01 |
-| `poisson_cdf` | `P(N <= n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 1.135e+02 | 1.929e+02 |
-| `poisson_sf` | `P(N >= n)` (probability) | n <= 1e6; finite mu in [0, 1e7]; underflow gives 0 | 2.790e+02 | 2.429e+02 |
-| `upper_limit` | Upper mean (expected events) | n <= 1e6; finite cl in (0, 1) | 1.897e+00 | 1.160e+00 |
-| `lower_limit` | Lower mean (expected events) | n <= 1e6; finite cl in (0, 1) | 1.218e+00 | 3.012e+00 |
-| `central_interval` | `[mu_lo, mu_up]` (expected events) | n <= 1e6; finite cl in (0, 1) | 1.548e+00 | 1.529e+00 |
-| `asimov_discovery_z` | Median discovery `Z` (standard deviations) | finite s >= 0, b > 0; overflow: NoValue | 1.814e+00 | 1.303e+00 |
-| `asimov_discovery_z_unc` | Median discovery `Z` (standard deviations) | finite s, sigma_b >= 0, b > 0; overflow: NoValue | 1.799e+00 | 3.197e+00 |
-| `asimov_exclusion_z` | Median exclusion `Z` (standard deviations) | finite s >= 0, b > 0; overflow: NoValue | 1.150e+00 | 1.037e+00 |
-| `discovery_p_value` | `[p, Z]` (probability, standard deviations) | 1 <= n <= 1e6; finite b in (0, 1e7]; unusable p: NoValue | 2.850e+02 | 1.361e+02 |
-| `lr_discovery_z` | Signed `Z` (standard deviations) | n <= 1e6; finite b in (0, 1e7] | 9.997e-01 | 9.736e-01 |
-| `discovery_count` | Smallest `n` (`u32`, events) | finite b in (0, 1e7], z > 0; count above 1e6: NoValue | 0.000e+00 | 0.000e+00 |
-| `cls_values` | `[CLs+b, CLb, CLs]` (dimensionless) | n <= 1e6; finite s >= 0, b in [0, 1e7] | 4.052e+00 | 1.239e+01 |
-| `cls_upper_limit` | Signal upper limit (expected events) | n <= 1e6; finite b in [0, 1e7], cl in (0, 1) | 2.218e+00 | 4.551e+00 |
-| `cls_expected_limits` | Five signal limits (expected events) | finite b in (0, 1e7], cl in (0, 1) | 5.814e+00 | 6.916e+00 |
-| `fc_acceptance` | `[n_low, n_high]` (`u32`, events) | finite mu, b >= 0, mu + b <= 1e7; cl in (0, 1) | 0.000e+00 | 0.000e+00 |
-| `fc_interval` | `[mu_lo, mu_hi]` (expected events) | n <= 1e6; finite b, mu_max >= 0, step > 0; cl in (0, 1); mu_max / step <= 1e6; upper endpoint: NoValue | 0.000e+00 | 1.922e+02 |
-| `p_value_from_q` | `[p, Z]` (probability, standard deviations) | finite q >= 0 | 7.258e+02 | 3.764e+00 |
-| `p_value_q_tilde` | `[p, Z]` (probability, standard deviations) | finite q >= 0, mu_over_sigma > 0 | 2.202e+02 | 3.525e+01 |
-| `cls_from_q` | Asymptotic CLs (dimensionless) | finite q, q_asimov >= 0; tiny denominator: NoValue | 5.478e+00 | 3.890e+00 |
-| `expected_cls_limit` | Expected upper limit (same units as `sigma`) | finite sigma > 0, cl in (0, 1), n_sigma; tiny denominator: NoValue | 1.039e+01 | 1.384e+01 |
-| `li_ma_z` | Signed `Z` (standard deviations) | n_on, n_off <= 1e6; finite alpha > 0 | 1.000e+06 | 1.678e+06 |
-| `onoff_profile_b` | Profiled on-region background (expected events) | n_on, n_off <= 1e6; finite tau > 0, s >= 0 | 7.040e-01 | 1.093e+00 |
-| `onoff_q` | Profile likelihood-ratio `q(s)` (dimensionless) | n_on, n_off <= 1e6; finite tau > 0, s >= 0 | 3.095e+09 | 8.389e+06 |
-| `gross_vitells_p_global` | Global p-value bound (dimensionless) | finite q, n_ref, q_ref >= 0 | 7.318e+00 | 3.764e+00 |
-| `trials_factor` | Global/local tail ratio (dimensionless) | finite q, n_ref, q_ref >= 0 | 2.005e+01 | 1.412e+01 |
-| `sidak_p_global` | Global p-value (probability) | finite p_local in [0, 1], trials >= 1 | 8.551e-01 | 3.787e-01 |
+- [Convert Gaussian p-values and one-sided significances](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/gaussian-p-values-and-significances.md).
+- [Calculate Poisson probabilities and Garwood confidence limits](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/poisson-probabilities-and-confidence-limits.md).
+- [Calculate Asimov discovery and exclusion significance](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/asimov-discovery-and-exclusion-significance.md).
+- [Test an observed count against a known background](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/observed-count-significance.md).
+- [Calculate CLs signal limits and expected bands](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/cls-signal-limits-and-expected-bands.md).
+- [Calculate Feldman-Cousins Poisson intervals](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/feldman-cousins-poisson-intervals.md).
+- [Convert asymptotic profile-likelihood statistics to p-values](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/asymptotic-profile-likelihood-p-values.md).
+- [Calculate Li-Ma significance and on/off profile likelihood](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/li-ma-on-off-profile-likelihood.md).
+- [Correct for the look-elsewhere effect](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/look-elsewhere-global-p-values.md).
 
-## Handle errors and choose a float type
+The [guide index and question map](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/index.md) helps you to choose a function.
 
-[`Error`](src/error.rs) is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
+Index of the functions:
 
-- `InvalidInput { name, reason }` names the first invalid argument.
-  Counts are `u32`, at most `MAX_COUNT = 1_000_000`.
-  Poisson means that the library checks as means are in `[0, MAX_MEAN = 10_000_000]`.
-  Confidence levels are finite and in `(0, 1)`.
-- `NoValue { reason }` means that valid inputs have no representable result, or that the search cannot finish in its bounds.
-  Examples are unusable CLs denominators and nonfinite intermediate results.
-  A Feldman-Cousins grid with no accepted point or with an accepted upper endpoint also gives `NoValue`.
+**Gaussian tails and significance.** A Gaussian (bell curve) tail tells how rare a result is.
 
-[spec/](spec/) and the `# Errors` rustdoc of each function record the function-specific domains.
-Asimov and observed-count significances need a positive background.
-`discovery_p_value` needs a positive count. `lr_discovery_z` accepts zero.
-`cls_expected_limits` needs a positive background.
-On/off exposure ratios and asymptotic `sigma` are positive. Signals are nonnegative.
-Feldman-Cousins needs a positive `step` and `mu_max / step <= MAX_COUNT`.
-`z_from_p` accepts p-values from the smallest positive normal value of the type up to one, without one.
-Outside this domain it returns `InvalidInput`.
-`discovery_p_value` returns `NoValue` if its p-value is outside that domain.
-Tail functions can return zero on underflow.
-Normal CDF and SF accept infinite `z` and reject NaN.
-Sidak accepts `p_local` in `[0, 1]` and finite `trials >= 1`.
+- [`normal_sf`](#normal_sf): Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve.
+- [`normal_cdf`](#normal_cdf): Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve.
+- [`z_from_p`](#z_from_p): Tells you how many standard deviations a p-value is worth.
 
-The sealed `Float` trait supports `f32` and `f64`.
-Select the type with a literal suffix: `3.2_f64` as in the example, or `3.2_f32` for single precision.
+**Poisson probabilities.** A Poisson distribution describes how often rare events happen when you count them.
 
-## Check accuracy and validation
+- [`poisson_pmf`](#poisson_pmf): Tells you how likely it is to count exactly `n` events when you expect `mu`.
+- [`poisson_cdf`](#poisson_cdf): Tells you how likely it is to count `n` events or fewer when you expect `mu`.
+- [`poisson_sf`](#poisson_sf): Tells you how likely it is to count more than `n` events when you expect `mu`.
 
-The [validation report](docs/validation-report.json) covers 30 functions in both float types.
-It has 532 f64 rows (94 error rows, 361 route X rows) and 517 f32 rows (97 error rows, 344 route X rows).
-A row checks one output component or one expected error. These counts are not distinct experiments.
-Route O uses mpmath at 60 digits of the stated operations.
-Route S checks independent mathematics before fixture generation (Feldman-Cousins decisions use 30 digits).
-Route X gives scipy/numpy float64 comparisons where they are available.
-Route P tests identities, monotonicity and round trips in [tests/](tests/).
-The bound is per row: `|result - oracle| <= k * eps * scale`.
-The `worst` value of the report is error in units of `eps * scale`.
-It is not in units of the bound, and it is not a universal accuracy guarantee.
-[PLAN.md](PLAN.md) gives the route definitions and tolerance rules.
-`tools/gate.sh` replays fixtures, compares the report, tests no_std mode and builds rustdoc.
+**Classical Poisson limits.** These functions turn a count into a range for the true average. They use the classical (Garwood) method.
 
-## Other languages
+- [`upper_limit`](#upper_limit): Tells you the largest average that still fits a count of `n` events at your confidence level.
+- [`lower_limit`](#lower_limit): Tells you the smallest average that still fits a count of `n` events at your confidence level.
+- [`central_interval`](#central_interval): Gives you a low and a high value for the average that fit a count of `n` events.
 
-### Python
+**Asimov significance.** The Asimov method gives the expected significance of a search without running many trial experiments.
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathphysstats`, with a pyo3 module as the first choice).
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+- [`asimov_discovery_z`](#asimov_discovery_z): Tells you how strong a signal of size `s` over a background `b` will look on average.
+- [`asimov_discovery_z_unc`](#asimov_discovery_z_unc): Does the same as `asimov_discovery_z`, and also counts the doubt about the background.
+- [`asimov_exclusion_z`](#asimov_exclusion_z): Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`.
 
-### C
+**Observed count significance.** These functions judge a count that you really saw against a known background.
 
-The repository of this crate also contains the C library (`capi/`): 30 functions as 60 C entry points, plus three utilities.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+- [`discovery_p_value`](#discovery_p_value): Tells you how likely it is that the background alone gives `n` events or more.
+- [`lr_discovery_z`](#lr_discovery_z): Tells you the significance of `n` events over a background `b` by the likelihood ratio.
+- [`discovery_count`](#discovery_count): Tells you the smallest count that would be a discovery at significance `z` over a background `b`.
 
-### WebAssembly and JavaScript
+**CLs method and expected bands.** CLs is a method to set a limit on a signal that does not claim too much when the data is low.
 
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for WebAssembly and JavaScript.
-Install the JavaScript package from npm:
+- [`cls_values`](#cls_values): Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`.
+- [`cls_upper_limit`](#cls_upper_limit): Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`.
+- [`cls_expected_limits`](#cls_expected_limits): Tells you the limits that you expect to get when only the background is present.
 
-```sh
-npm install @ricemath/phys-stats
-```
+**Feldman-Cousins Poisson intervals.** The Feldman-Cousins method builds a range for a signal that is never empty and never goes below zero.
 
-Use Node 22 or later.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+- [`fc_acceptance`](#fc_acceptance): Tells you which counts the method accepts when the true signal is `mu`.
+- [`fc_interval`](#fc_interval): Gives you the range of signal values that fit your count `n` over a background `b`.
 
-### Go
+**Asymptotic profile likelihood.** These functions use the large-sample (asymptotic) formulas, so they need only a test statistic and no trial experiments.
 
-The repository of this crate also contains a complete port for Go (package `physstats`, standard library only).
-Install: `go get ricemath.com/phys-stats@latest`. Documentation: https://pkg.go.dev/ricemath.com/phys-stats
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+- [`p_value_from_q`](#p_value_from_q): Turns a test statistic `q` into a p-value and a significance.
+- [`p_value_q_tilde`](#p_value_q_tilde): Does the same for the one-sided limit statistic, which cannot go below zero signal.
+- [`cls_from_q`](#cls_from_q): Gives you CLs from the test statistic of your data and the test statistic of the Asimov data.
+- [`expected_cls_limit`](#expected_cls_limit): Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate.
 
-### Perl
+**On/off profile likelihood.** An on/off search counts events in a signal region (on) and in a background-only region (off).
 
-The repository of this crate also contains a binding over the C library for Perl (FFI::Platypus).
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+- [`li_ma_z`](#li_ma_z): Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region.
+- [`onoff_profile_b`](#onoff_profile_b): Tells you the best fit for the background when the signal is fixed to `s`.
+- [`onoff_q`](#onoff_q): Gives you the test statistic for a signal `s` in an on/off search.
 
-### Excel (Office add-in)
+**Look-elsewhere corrections.** A search that looks in many places finds a chance peak more easily. These functions correct for that.
 
-The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+- [`gross_vitells_p_global`](#gross_vitells_p_global): Tells you the chance that a peak this high shows up anywhere in your search range.
+- [`trials_factor`](#trials_factor): Tells you how many times larger the global p-value is than the local one.
+- [`sidak_p_global`](#sidak_p_global): Tells you the chance that at least one of several independent trials gives a p-value this small.
 
-### Excel (XLL add-in)
+### `asimov_discovery_z`
 
-The repository of this crate also contains a binding over the C library for Excel (64-bit Excel for Windows).
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+- **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
 
-### MATLAB and Octave
+- **Call:**
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+  ```rust
+  pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error>
+  ```
 
-## Citations and licence
+- **Inputs:**
 
-The [specs](spec/) record the citations below. Every listed paper or report has `read: none` and `locator: missing`.
-No source text was read to get the formulas. The mathematics comes from the normal and Poisson distributions and likelihood ratios.
-The specs also record these with `read: none`.
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
 
-- Feldman, G. J. and Cousins, R. D. (1998), *Unified approach to the classical statistical analysis of small signals* — [Feldman-Cousins spec](spec/fc_poisson.yaml).
-- Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), *Asymptotic formulae for likelihood-based tests of new physics* — [asymptotic spec](spec/asymptotic.yaml).
-- Cowan, G. (2012), *Discovery sensitivity for a counting experiment with background uncertainty* (a note) — [Asimov spec](spec/asimov.yaml).
-- Read, A. L. (2002), *Presentation of search results: the CLs technique* — [CLs spec](spec/cls.yaml).
-- Li, T.-P. and Ma, Y.-Q. (1983), *Analysis methods for results in gamma-ray astronomy* — [on/off spec](spec/onoff.yaml).
-- Gross, E. and Vitells, O. (2010), *Trial factors for the look elsewhere effect in high energy physics* — [look-elsewhere spec](spec/lee.yaml).
-- Loader, C. (2000), *Fast and accurate computation of binomial probabilities* — [Poisson spec](spec/poisson.yaml).
-- Garwood, F. (1936), *Fiducial limits for the Poisson distribution* — [classical limits spec](spec/limits.yaml).
+- **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
 
-The specs also cite mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) with `read: none`.
-The library calls them for reference values. Their source was not read. Their locators identify routes O/S and X.
-[PROVENANCE.md](PROVENANCE.md) records source use. [NOTICE](NOTICE) records third-party material.
+- **Errors:**
 
-Licence: MIT OR Apache-2.0, as [Cargo.toml](Cargo.toml) declares.
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::asimov_discovery_z;
+  let z = asimov_discovery_z(10.0_f64, 100.0)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.9840
+  ```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### `asimov_discovery_z_unc`
+
+- **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
+- **Call:**
+
+  ```rust
+  pub fn asimov_discovery_z_unc<T: Float>(
+      s: T,
+      b: T,
+      sigma_b: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
+  - `sigma_b` (`f64` or `f32`, unit events): the uncertainty of the background count. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::asimov_discovery_z_unc;
+  let z = asimov_discovery_z_unc(10.0_f64, 100.0, 10.0)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.6902
+  ```
+
+- **Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
+
+### `asimov_exclusion_z`
+
+- **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
+- **Call:**
+
+  ```rust
+  pub fn asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
+
+- **Result:** type `T` (`f64` or `f32`). The expected exclusion significance, in standard deviations.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::asimov_exclusion_z;
+  let z = asimov_exclusion_z(10.0_f64, 100.0)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.9685
+  ```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### `cls_from_q`
+
+- **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
+- **Call:**
+
+  ```rust
+  pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `q` (`f64` or `f32`, no unit): the test statistic of the data. Limits: A finite number, 0 or more.
+  - `q_asimov` (`f64` or `f32`, no unit): the test statistic of the Asimov data. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). CLs, a number from 0 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cls_from_q;
+  let cls = cls_from_q(4.0_f64, 4.0)?;
+  println!("{cls:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.045500
+  ```
+
+- **Method:** It divides the two Gaussian tails of the asymptotic formulas.
+
+### `expected_cls_limit`
+
+- **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
+- **Call:**
+
+  ```rust
+  pub fn expected_cls_limit<T: Float>(
+      sigma: T,
+      cl: T,
+      n_sigma: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `sigma` (`f64` or `f32`, no unit): the spread of the signal estimate. Limits: A finite number above 0.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `n_sigma` (`f64` or `f32`, unit standard deviations): the band, in standard deviations from the median (0 is the median). Limits: A finite number.
+
+- **Result:** type `T` (`f64` or `f32`). The expected limit, in the unit of `sigma`.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::expected_cls_limit;
+  let limit = expected_cls_limit(2.0_f64, 0.9, 0.0)?;
+  println!("{limit:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  3.2897
+  ```
+
+- **Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
+
+### `p_value_from_q`
+
+- **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
+- **Call:**
+
+  ```rust
+  pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `q` (`f64` or `f32`, no unit): the test statistic. Limits: A finite number, 0 or more.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::p_value_from_q;
+  let [p, z] = p_value_from_q(4.0_f64)?;
+  println!("p = {p:.6}, z = {z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  p = 0.022750, z = 2.0000
+  ```
+
+- **Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
+
+### `p_value_q_tilde`
+
+- **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
+- **Call:**
+
+  ```rust
+  pub fn p_value_q_tilde<T: Float>(
+      q: T,
+      mu_over_sigma: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `q` (`f64` or `f32`, no unit): the test statistic. Limits: A finite number, 0 or more.
+  - `mu_over_sigma` (`f64` or `f32`, no unit): the tested signal divided by its spread. Limits: A finite number above 0.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::p_value_q_tilde;
+  let [p, z] = p_value_q_tilde(4.0_f64, 1.0)?;
+  println!("p = {p:.6}, z = {z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  p = 0.006210, z = 2.5000
+  ```
+
+- **Method:** It uses the asymptotic formula with a boundary at zero signal.
+
+### `cls_expected_limits`
+
+- **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
+- **Call:**
+
+  ```rust
+  pub fn cls_expected_limits<T: Float>(
+      b: T,
+      cl: T,
+  ) -> Result<[T; 5], Error>
+  ```
+
+- **Inputs:**
+
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[T; 5]` (an array of 5 values of type `f64` or `f32`). Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cls_expected_limits;
+  let limits = cls_expected_limits(2.0_f64, 0.9)?;
+  println!("{limits:.4?}");
+  ```
+
+  It prints:
+
+  ```text
+  [2.3026, 2.9949, 3.8774, 4.9259, 7.3058]
+  ```
+
+- **Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+
+### `cls_upper_limit`
+
+- **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
+- **Call:**
+
+  ```rust
+  pub fn cls_upper_limit<T: Float>(
+      n: u32,
+      b: T,
+      cl: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `T` (`f64` or `f32`). The upper limit of the signal, as an expected count.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the search for the root fails (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cls_upper_limit;
+  let limit = cls_upper_limit(3, 2.0_f64, 0.9)?;
+  println!("{limit:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  4.9259
+  ```
+
+- **Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
+
+### `cls_values`
+
+- **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
+- **Call:**
+
+  ```rust
+  pub fn cls_values<T: Float>(
+      n: u32,
+      s: T,
+      b: T,
+  ) -> Result<[T; 3], Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+
+  The sum `s + b` must also be at most 10,000,000.
+
+- **Result:** type `[T; 3]` (an array of 3 values of type `f64` or `f32`). Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cls_values;
+  let values = cls_values(3, 2.0_f64, 3.0)?;
+  println!("{values:.4?}");
+  ```
+
+  It prints:
+
+  ```text
+  [0.2650, 0.6472, 0.4095]
+  ```
+
+- **Method:** It takes Poisson lower-tail sums and divides them.
+
+### `discovery_count`
+
+- **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
+- **Call:**
+
+  ```rust
+  pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error>
+  ```
+
+- **Inputs:**
+
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+  - `z` (`f64` or `f32`, unit standard deviations): the significance you want, in standard deviations. Limits: A finite number above 0.
+
+- **Result:** type `u32`. The smallest whole count that reaches the significance.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::discovery_count;
+  let n = discovery_count(4.0_f64, 3.0)?;
+  println!("{n}");
+  ```
+
+  It prints:
+
+  ```text
+  12
+  ```
+
+- **Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
+
+### `discovery_p_value`
+
+- **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
+- **Call:**
+
+  ```rust
+  pub fn discovery_p_value<T: Float>(
+      n: u32,
+      b: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 1 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is too small for the type or is not below 1 (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::discovery_p_value;
+  let [p, z] = discovery_p_value(12, 4.0_f64)?;
+  println!("p = {p:.6}, z = {z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  p = 0.000915, z = 3.1164
+  ```
+
+- **Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
+
+### `lr_discovery_z`
+
+- **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
+- **Call:**
+
+  ```rust
+  pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+
+- **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is negative when `n` is below `b`.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::lr_discovery_z;
+  let z = lr_discovery_z(12, 4.0_f64)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  3.2197
+  ```
+
+- **Method:** It uses the signed square root of the likelihood ratio test statistic.
+
+### `fc_acceptance`
+
+- **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
+- **Call:**
+
+  ```rust
+  pub fn fc_acceptance<T: Float>(
+      mu: T,
+      b: T,
+      cl: T,
+  ) -> Result<[u32; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `mu` (`f64` or `f32`, unit events): the signal mean you test. Limits: A finite number from 0 to 10,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[u32; 2]`. A pair `[low, high]` of whole counts. Counts between them are accepted.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`). The sum `mu + b` must also be at most 10,000,000.
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fc_acceptance;
+  let range = fc_acceptance(2.0_f64, 1.0, 0.9)?;
+  println!("{range:?}");
+  ```
+
+  It prints:
+
+  ```text
+  [1, 6]
+  ```
+
+- **Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
+
+### `fc_interval`
+
+- **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
+- **Call:**
+
+  ```rust
+  pub fn fc_interval<T: Float>(
+      n: u32,
+      b: T,
+      cl: T,
+      step: T,
+      mu_max: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `step` (`f64` or `f32`, unit events): the spacing of the signal values to try. Limits: A finite number above 0.
+  - `mu_max` (`f64` or `f32`, unit events): the largest signal value to try. Limits: A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[low, high]` of signal values on the grid.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fc_interval;
+  let range = fc_interval(3, 1.0_f64, 0.9, 0.1, 15.0)?;
+  println!("{range:.4?}");
+  ```
+
+  It prints:
+
+  ```text
+  [0.2000, 6.4000]
+  ```
+
+- **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+
+### `gross_vitells_p_global`
+
+- **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
+- **Call:**
+
+  ```rust
+  pub fn gross_vitells_p_global<T: Float>(
+      q: T,
+      n_ref: T,
+      q_ref: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `q` (`f64` or `f32`, no unit): the test statistic of the peak. Limits: A finite number, 0 or more.
+  - `n_ref` (`f64` or `f32`, no unit): the expected number of up-crossings at the level `q_ref`. Limits: A finite number, 0 or more.
+  - `q_ref` (`f64` or `f32`, no unit): the reference level. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The global p-value bound. It is not cut at 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::gross_vitells_p_global;
+  let p = gross_vitells_p_global(25.0_f64, 2.0, 1.0)?;
+  println!("{p:.8}");
+  ```
+
+  It prints:
+
+  ```text
+  0.00001258
+  ```
+
+- **Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
+
+### `sidak_p_global`
+
+- **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
+- **Call:**
+
+  ```rust
+  pub fn sidak_p_global<T: Float>(
+      p_local: T,
+      trials: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `p_local` (`f64` or `f32`, no unit): the local p-value. Limits: A finite number from 0 to 1.
+  - `trials` (`f64` or `f32`, no unit): the number of independent trials. Limits: A finite number, 1 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The global p-value, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::sidak_p_global;
+  let p = sidak_p_global(0.01_f64, 100.0)?;
+  println!("{p:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.633968
+  ```
+
+- **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+### `trials_factor`
+
+- **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
+- **Call:**
+
+  ```rust
+  pub fn trials_factor<T: Float>(
+      q: T,
+      n_ref: T,
+      q_ref: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `q` (`f64` or `f32`, no unit): the test statistic of the peak. Limits: A finite number, 0 or more.
+  - `n_ref` (`f64` or `f32`, no unit): the expected number of up-crossings at the level `q_ref`. Limits: A finite number, 0 or more.
+  - `q_ref` (`f64` or `f32`, no unit): the reference level. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The ratio of the global p-value to the local p-value.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the local p-value is too small for the type (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::trials_factor;
+  let t = trials_factor(25.0_f64, 2.0, 1.0)?;
+  println!("{t:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  43.8689
+  ```
+
+- **Method:** It divides `gross_vitells_p_global` by the local p-value.
+
+### `central_interval`
+
+- **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
+- **Call:**
+
+  ```rust
+  pub fn central_interval<T: Float>(
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[low, high]` of expected counts.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::central_interval;
+  let range = central_interval(3, 0.9_f64)?;
+  println!("{range:.4?}");
+  ```
+
+  It prints:
+
+  ```text
+  [0.8177, 7.7537]
+  ```
+
+- **Method:** It puts half of the missing probability in each tail.
+
+### `lower_limit`
+
+- **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
+- **Call:**
+
+  ```rust
+  pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `T` (`f64` or `f32`). The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::lower_limit;
+  let limit = lower_limit(3, 0.9_f64)?;
+  println!("{limit:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  1.1021
+  ```
+
+- **Method:** It solves for the mean whose upper tail equals `1 - cl`.
+
+### `upper_limit`
+
+- **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
+- **Call:**
+
+  ```rust
+  pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+
+- **Result:** type `T` (`f64` or `f32`). The upper limit of the mean, as an expected count.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::upper_limit;
+  let limit = upper_limit(3, 0.9_f64)?;
+  println!("{limit:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  6.6808
+  ```
+
+- **Method:** It solves for the mean whose lower tail equals `1 - cl`.
+
+### `normal_cdf`
+
+- **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
+- **Call:**
+
+  ```rust
+  pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `z` (`f64` or `f32`, unit standard deviations): the distance from the middle, in standard deviations. Limits: Any number that is not NaN.
+
+- **Result:** type `T` (`f64` or `f32`). The lower-tail probability, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: `z` is NaN (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::normal_cdf;
+  let p = normal_cdf(1.96_f64)?;
+  println!("{p:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.975002
+  ```
+
+- **Method:** It uses the error function.
+
+### `normal_sf`
+
+- **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
+- **Call:**
+
+  ```rust
+  pub fn normal_sf<T: Float>(z: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `z` (`f64` or `f32`, unit standard deviations): the distance from the middle, in standard deviations. Limits: Any number that is not NaN (not a number).
+
+- **Result:** type `T` (`f64` or `f32`). The upper-tail probability, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: `z` is NaN (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::normal_sf;
+  let q = normal_sf(1.96_f64)?;
+  println!("{q:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.024998
+  ```
+
+- **Method:** It uses the complementary error function, so small tails stay exact.
+
+### `z_from_p`
+
+- **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
+- **Call:**
+
+  ```rust
+  pub fn z_from_p<T: Float>(p: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `p` (`f64` or `f32`, no unit): the p-value (a probability). Limits: At least the smallest normal number of the type, and below 1.
+
+- **Result:** type `T` (`f64` or `f32`). The significance `z`, in standard deviations.
+
+- **Errors:**
+
+  - Cause: `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::z_from_p;
+  let z = z_from_p(0.025_f64)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  1.9600
+  ```
+
+- **Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
+
+### `li_ma_z`
+
+- **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
+- **Call:**
+
+  ```rust
+  pub fn li_ma_z<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      alpha: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `alpha` (`f64` or `f32`, no unit): the ratio of the exposure of the signal region to that of the control region. Limits: A finite number above 0.
+
+- **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is 0 when both counts are 0.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::li_ma_z;
+  let z = li_ma_z(15, 40, 0.25_f64)?;
+  println!("{z:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  1.2961
+  ```
+
+- **Method:** It uses the signed square root of the likelihood ratio.
+
+### `onoff_profile_b`
+
+- **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
+- **Call:**
+
+  ```rust
+  pub fn onoff_profile_b<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+      s: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, no unit): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `s` (`f64` or `f32`, unit events): the fixed signal count. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The fitted background in the signal region, as an expected count.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::onoff_profile_b;
+  let b = onoff_profile_b(15, 40, 4.0_f64, 2.0)?;
+  println!("{b:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  10.5208
+  ```
+
+- **Method:** It solves a quadratic equation in closed form.
+
+### `onoff_q`
+
+- **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
+- **Call:**
+
+  ```rust
+  pub fn onoff_q<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+      s: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, no unit): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `s` (`f64` or `f32`, unit events): the signal count to test. Limits: A finite number, 0 or more.
+
+- **Result:** type `T` (`f64` or `f32`). The test statistic `q`, 0 or more.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table. Change the inputs so that the result fits the number type, for example a smaller count or a larger background.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::onoff_q;
+  let q = onoff_q(15, 40, 4.0_f64, 2.0)?;
+  println!("{q:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.5662
+  ```
+
+- **Method:** It compares the likelihood at the fitted background with the best fit.
+
+### `poisson_cdf`
+
+- **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:**
+
+  ```rust
+  pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
+
+- **Result:** type `T` (`f64` or `f32`). The probability of `n` events or fewer, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::poisson_cdf;
+  let p = poisson_cdf(3, 2.5_f64)?;
+  println!("{p:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.757576
+  ```
+
+- **Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+
+### `poisson_pmf`
+
+- **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:**
+
+  ```rust
+  pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
+
+- **Result:** type `T` (`f64` or `f32`). The probability of exactly `n` events, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::poisson_pmf;
+  let p = poisson_pmf(3, 2.5_f64)?;
+  println!("{p:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.213763
+  ```
+
+- **Method:** It works in logarithms, so large counts do not overflow.
+
+### `poisson_sf`
+
+- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:**
+
+  ```rust
+  pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
+
+- **Result:** type `T` (`f64` or `f32`). The probability of more than `n` events, from 0 to 1.
+
+- **Errors:**
+
+  - Cause: `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::poisson_sf;
+  let p = poisson_sf(3, 2.5_f64)?;
+  println!("{p:.6}");
+  ```
+
+  It prints:
+
+  ```text
+  0.456187
+  ```
+
+- **Method:** It uses the upper tail directly, so a small tail keeps its digits.
+
+## Errors
+
+`Error` is a public enum. It is non-exhaustive: new variants can come in a later release. It implements `Display` and `core::error::Error`.
+
+- `Error::InvalidInput { name, reason }` names the first invalid argument and says why. Correct that argument.
+- `Error::NoValue { reason }` means that the inputs are valid but the result does not exist in the number type, or that the search cannot finish in its bounds. Examples are a tiny CLs denominator and a result that is not finite.
+
+Limits that apply to many functions:
+
+- Counts are `u32`, at most `MAX_COUNT = 1_000_000`.
+- A Poisson mean that the library checks is in `[0, MAX_MEAN = 10_000_000]`.
+- Confidence levels are finite and in `(0, 1)`.
+- Asimov and observed-count significances need a positive background. `discovery_p_value` needs a positive count. `lr_discovery_z` accepts zero.
+- `cls_expected_limits` needs a positive background.
+- On/off exposure ratios and the asymptotic `sigma` are positive. Signals are not negative.
+- Feldman-Cousins needs a positive `step` and `mu_max / step <= MAX_COUNT`. A grid with no accepted point, or with an accepted upper end, gives `NoValue`.
+- `z_from_p` accepts p-values from the smallest positive normal value of the type up to one, without one. Outside this domain it returns `InvalidInput`. `discovery_p_value` returns `NoValue` if its p-value is outside that domain.
+- Tail functions can return zero when the result is too small for the type.
+- `normal_cdf` and `normal_sf` accept infinite `z` and reject NaN.
+- `sidak_p_global` accepts `p_local` in `[0, 1]` and finite `trials >= 1`.
+
+## Number types
+
+The sealed `Float` trait supports `f32` and `f64`. A user cannot add more types.
+Select the type with a suffix on a literal: `3.2_f64` for double precision, or `3.2_f32` for single precision.
+All inputs of one call have the same float type, and the result has that type.
+Counts are always `u32`.
+
+## Accuracy
+
+The team compared each function with a high-precision reference calculation. The reference uses the mpmath library at 60 digits. For some functions it also uses scipy and numpy in `f64`. The team also tests identities, monotonicity and round trips.
+The comparison covers all 30 functions in both float types. It has 532 `f64` checks and 517 `f32` checks. A check compares one output value or one expected error. These counts are not the count of distinct experiments.
+Each check has a bound: `|result - reference| <= k * eps * scale`. `eps` is the rounding step of the float type. The table gives the largest error that the team measured, in units of `eps * scale`. It is not in units of the bound, and it is not a guarantee of accuracy for all inputs.
+
+| Function | Largest error `f64` | Largest error `f32` |
+|---|---:|---:|
+| `normal_sf` | 2.430e+02 | 8.691e+00 |
+| `normal_cdf` | 2.430e+02 | 6.429e-01 |
+| `z_from_p` | 6.954e+02 | 4.241e+02 |
+| `poisson_pmf` | 9.156e+01 | 3.627e+01 |
+| `poisson_cdf` | 1.135e+02 | 1.929e+02 |
+| `poisson_sf` | 2.790e+02 | 2.429e+02 |
+| `upper_limit` | 1.897e+00 | 1.160e+00 |
+| `lower_limit` | 1.218e+00 | 3.012e+00 |
+| `central_interval` | 1.548e+00 | 1.529e+00 |
+| `asimov_discovery_z` | 1.814e+00 | 1.303e+00 |
+| `asimov_discovery_z_unc` | 1.799e+00 | 3.197e+00 |
+| `asimov_exclusion_z` | 1.150e+00 | 1.037e+00 |
+| `discovery_p_value` | 2.850e+02 | 1.361e+02 |
+| `lr_discovery_z` | 9.997e-01 | 9.736e-01 |
+| `discovery_count` | 0.000e+00 | 0.000e+00 |
+| `cls_values` | 4.052e+00 | 1.239e+01 |
+| `cls_upper_limit` | 2.218e+00 | 4.551e+00 |
+| `cls_expected_limits` | 5.814e+00 | 6.916e+00 |
+| `fc_acceptance` | 0.000e+00 | 0.000e+00 |
+| `fc_interval` | 0.000e+00 | 1.922e+02 |
+| `p_value_from_q` | 7.258e+02 | 3.764e+00 |
+| `p_value_q_tilde` | 2.202e+02 | 3.525e+01 |
+| `cls_from_q` | 5.478e+00 | 3.890e+00 |
+| `expected_cls_limit` | 1.039e+01 | 1.384e+01 |
+| `li_ma_z` | 1.000e+06 | 1.678e+06 |
+| `onoff_profile_b` | 7.040e-01 | 1.093e+00 |
+| `onoff_q` | 3.095e+09 | 8.389e+06 |
+| `gross_vitells_p_global` | 7.318e+00 | 3.764e+00 |
+| `trials_factor` | 2.005e+01 | 1.412e+01 |
+| `sidak_p_global` | 8.551e-01 | 3.787e-01 |
+
+The full report is in [validation-report.json](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
+
+## Sources
+
+The formulas come from the mathematics of the normal and Poisson distributions and of likelihood ratios. The methods and their sources are:
+
+- Feldman-Cousins intervals: Feldman and Cousins (1998).
+- Asymptotic formulas and Asimov data: Cowan, Cranmer, Gross and Vitells (2011), and Cowan (2012).
+- CLs limits: Read (2002).
+- Li-Ma significance: Li and Ma (1983).
+- Look-elsewhere correction: Gross and Vitells (2010).
+- Poisson probabilities: Loader (2000).
+- Classical Poisson limits: Garwood (1936).
+
+The authors did not read the text of these papers to get the formulas. The table in PROVENANCE.md has a `Read` column that says `none` for each of them.
+The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
+
+## Release notes
+
+The newest release is first.
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+### Rust 0.1.1 (2026-12-08)
+
+- A README for users of the crate on crates.io.
+- No change to the 30 functions.
+
+### Rust 0.1.0 (2026-12-08)
+
+First release of the Rust crate `ricemath-phys-stats` on crates.io.
+
+- Gaussian tails and significance: `normal_sf`, `normal_cdf`, `z_from_p`.
+- Stable Poisson probabilities: `poisson_pmf`, `poisson_cdf`, `poisson_sf`.
+- Classical Poisson limits: `upper_limit`, `lower_limit`, `central_interval` (Garwood).
+- Asimov significance: `asimov_discovery_z`, `asimov_discovery_z_unc`, `asimov_exclusion_z`.
+- Observed count significance: `discovery_p_value`, `lr_discovery_z`, `discovery_count`.
+- CLs method and expected bands: `cls_values`, `cls_upper_limit`, `cls_expected_limits`.
+- Feldman-Cousins Poisson intervals: `fc_acceptance`, `fc_interval`.
+- Asymptotic profile likelihood: `p_value_from_q`, `p_value_q_tilde`, `cls_from_q`, `expected_cls_limit`.
+- On/off profile likelihood: `li_ma_z`, `onoff_profile_b`, `onoff_q`.
+- Look-elsewhere corrections: `gross_vitells_p_global`, `trials_factor`, `sidak_p_global`.
+- All 30 functions work with f32 and f64, allocate no memory, and work without the standard library.
+- Bad input gives an `Error` and not a wrong number.
+
+The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-phys-stats/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

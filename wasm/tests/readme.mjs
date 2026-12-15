@@ -1,5 +1,5 @@
-// Given wasm/js/README.md and the built module, when the first Node example runs, then it prints the
-// output of its comments; the sections are in order; every link starts with https://; no line names
+// Given wasm/js/README.md and the built module, when the Node examples and the example of each function run,
+// then each prints the output that the page shows; the sections are in order; every link starts with https://; no line names
 // the old repository name.
 // Run: node --test wasm/tests/readme.mjs (the gate builds target/wasm/ricemath_phys_stats_wasm.wasm first)
 import assert from 'node:assert/strict';
@@ -9,15 +9,17 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { format } from 'node:util';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const AsyncFunction = (async () => {}).constructor;
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const js = join(root, 'wasm', 'js');
 const readme = await readFile(join(js, 'README.md'), 'utf8');
 const lines = readme.split('\n');
 
-const SECTIONS = ['# @ricemath/phys-stats', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/phys-stats, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-phys-stats-rust';
 
 /** The first code block after the heading, outside other fences: its language and text. */
@@ -53,8 +55,9 @@ function wasmPath() {
   return found;
 }
 
-test('the first Node example runs on the built package and prints the output of its comments', async () => {
-  const code = firstBlock('## Example (Node)');
+/** Runs one Node example of the Quick start in the package layout and compares it with its comments. */
+async function runQuickStart(heading) {
+  const code = firstBlock(heading);
   assert.ok(code.includes("from '@ricemath/phys-stats'"), 'the example imports the package name');
   assert.ok(code.includes('await load()'), 'the example calls load() with no argument');
   const dir = await mkdtemp(join(tmpdir(), 'phys-stats-readme-'));
@@ -68,6 +71,43 @@ test('the first Node example runs on the built package and prints the output of 
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}
+
+test('the Node example that gets a result prints the output of its comments', async () => {
+  await runQuickStart('### Node: get a result');
+});
+
+test('the Node example that shows an error prints the output of its comments', async () => {
+  await runQuickStart('### Node: show an error');
+});
+
+test('the example of each function runs on the built module and prints the output that the page shows', async () => {
+  const sectionAt = lines.indexOf('## Functions');
+  const end = lines.indexOf('## Errors');
+  const blocks = [];
+  let name = null;
+  for (let i = sectionAt; i < end; i += 1) {
+    const head = lines[i].match(/^### `(\w+)`$/);
+    if (head) name = head[1];
+    if (name && lines[i] === '  ```js') {
+      const closeJs = lines.findIndex((l, k) => k > i && l === '  ```');
+      assert.equal(lines[closeJs + 2], '  ```text', `${name}: the output block must follow the example`);
+      const closeText = lines.findIndex((l, k) => k > closeJs + 2 && l === '  ```');
+      const strip = (a, b) => lines.slice(a, b).map((l) => l.slice(2)).join('\n');
+      blocks.push({ name, code: strip(i + 1, closeJs), want: strip(closeJs + 3, closeText) });
+      name = null;
+    }
+  }
+  assert.equal(blocks.length, 30, 'one example for each of the 30 functions');
+  const module = await import(pathToFileURL(join(js, 'phys-stats.js')));
+  const stats = await module.load(await readFile(wasmPath()));
+  let printed = [];
+  const fake = { log: (...a) => printed.push(format(...a)) };
+  for (const { name: fn, code, want } of blocks) {
+    printed = [];
+    await new AsyncFunction('stats', 'console', code)(stats, fake);
+    assert.equal(printed.join('\n'), want, `${fn}: the output differs from the page`);
+  }
 });
 
 test('the sections are in the order of the row', () => {
@@ -75,11 +115,11 @@ test('the sections are in the order of the row', () => {
   assert.deepEqual(found, SECTIONS);
 });
 
-test('every link starts with https://', () => {
+test('every link starts with https:// or # (a link inside the page)', () => {
   const bad = [];
   lines.forEach((line, i) => {
     for (const m of line.matchAll(/\]\(([^)]*)\)/g)) {
-      if (!m[1].startsWith('https://')) bad.push(`line ${i + 1}: ${m[1]}`);
+      if (!m[1].startsWith('https://') && !m[1].startsWith('#')) bad.push(`line ${i + 1}: ${m[1]}`);
     }
     for (const m of line.matchAll(/\b(?:http|ftp|file):\/\/\S+/g)) {
       if (!m[0].startsWith('https://')) bad.push(`line ${i + 1}: ${m[0]}`);

@@ -8,7 +8,7 @@ function test_docs(document)
     script = fullfile(root, 'matlab', 'examples', 'example.m');
     block = regexp(document, '```matlab\n([\s\S]*?)```', 'tokens');
     assert(~isempty(block), 'Missing MATLAB example block');
-    assert(block{end}{1}, fileread(script), 'Documented MATLAB script differs');
+    assert(block{1}{1}, fileread(script), 'Documented MATLAB script differs');
     marker = '<!-- expected output of matlab/examples/example.m -->';
     expected = regexp(document, [marker, '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(expected), 'Missing expected output block');

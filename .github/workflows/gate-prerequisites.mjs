@@ -254,27 +254,27 @@ test('a failing cargo package fails the gate step', () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\): broken/);
 });
 
-test('release workflow publishes from a v tag with trusted publishing only', () => {
+test('release workflow publishes from a v tag with the organization token only', () => {
   const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\njobs:|^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   const [, check, publish] = workflow.split(/^  (?:check|publish-crate):$/m);
   assert.ok(check !== undefined && publish !== undefined, 'jobs check and publish-crate');
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
+  assert.doesNotMatch(check, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n    steps:$/m);
   for (const job of [check, publish]) assert.match(job, /^    runs-on: ubuntu-24.04$/m);
   const uses = workflow.split('\n').filter(line => /\buses:/.test(line));
   for (const line of uses) assert.match(line, /@[a-f0-9]{40} # v[0-9.]+$/);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-phys-stats/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
 });

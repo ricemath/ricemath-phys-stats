@@ -130,8 +130,8 @@ func TestDocsGoRejectsDrift(t *testing.T) {
 }
 
 var docsReadmeSections = []string{
-	"# physstats", "## Install", "## Example", "## Functions", "## Errors",
-	"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	"# physstats, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+	"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 }
 
 // Given go/README.md, when sections are listed, then they are the required ones in order.
@@ -164,7 +164,8 @@ func docsReadmeExampleProblems(readme, source string) []string {
 		}
 		want = append(want, strings.TrimPrefix(line, "\t// "))
 	}
-	_, block, ok := strings.Cut(readme, "```go\n")
+	_, block, ok := strings.Cut(readme, "```go\npackage main\n")
+	block = "package main\n" + block
 	if !ok {
 		return []string{"README.md: no go block"}
 	}
@@ -174,6 +175,10 @@ func docsReadmeExampleProblems(readme, source string) []string {
 		problems = append(problems, "README.md: go block differs from the first marked example")
 	}
 	prefix, text, ok := strings.Cut(readme, "```text\n")
+	if i := strings.Index(readme, "```go\npackage main\n"); i >= 0 {
+		prefix, text, ok = strings.Cut(readme[i:], "```text\n")
+		prefix = readme[:i] + prefix
+	}
 	if !ok {
 		return append(problems, "README.md: no text block")
 	}
@@ -215,9 +220,13 @@ func TestDocsReadmeRejectsOutputDrift(t *testing.T) {
 // Given the guide files, when links are read, then each is relative to a file in go/ or starts with https://.
 func TestDocsLinksAreValid(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	code := regexp.MustCompile("(?s)```.*?```|`[^`\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocsFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(code.ReplaceAllString(readDocsFile(t, name), ""), -1) {
 			target := m[1]
+			if strings.HasPrefix(target, "#") {
+				continue
+			}
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
@@ -236,7 +245,7 @@ func TestDocsLinksAreValid(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	log := readDocsFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "go/v<version>") {

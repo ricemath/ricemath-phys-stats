@@ -1,0 +1,5 @@
+name = "ricemath_phys_stats"
+description = "Statistics for particle and nuclear physics counting experiments"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_phys_stats.gpr"]

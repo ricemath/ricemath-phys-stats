@@ -1,10 +1,112 @@
-# Excel Office.js add-in
+# PHYSSTATS, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
 
-The private `excel/` add-in exposes all 30 numerical functions through Office.js
-custom functions. Nothing is published to AppSource or npm. The native Excel XLL
-chain follows this Office.js chain; it is a separate binding.
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+
+In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names.
+
+## Install
+
+Nothing is in a package registry or in an add-in store. You build the add-in from a checkout. Choose one route. Do not load both at once, because the names would clash.
+
+| | Office add-in | XLL |
+|---|---|---|
+| What it is | A web add-in (Office.js) with a WebAssembly module. | A native Windows add-in file (`.xll`). |
+| Excel | Excel on the web, on Mac and on Windows, where custom functions work. | 64-bit Excel for Windows only. |
+| Needs | A local web server on `https://localhost:3000`. | No web server. |
+| Choose it when | You use a Mac or the web, or you cannot use an XLL. | You use Windows desktop Excel and want the fast route for large sheets. |
+| Install steps | Below. | The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md). |
+
+Supported inputs and results are numbers in double precision. The import line is the formula name `PHYSSTATS.<ID>`; Excel has no other import.
+
+### Install the Office add-in
+
+These are **owner steps**, not sideload operations run by the gate. Use an Excel
+host that supports custom functions and SharedRuntime 1.1. The manifest's
+`https://localhost:3000` URLs are placeholders for local development; no service
+is deployed by this repository.
+
+1. Install the Rust wasm target and build the module as described in
+   [docs/wasm.md](wasm.md). Copy the resulting module to
+   `target/wasm/ricemath_phys_stats_wasm.wasm` (the gate also builds and copies it).
+2. With `tsc` on PATH, run from the repository root:
+
+   ```sh
+   node excel/tools/addin.mjs build target/excel/dist
+   ```
+
+   The build checks metadata and the manifest, compiles TypeScript and preserves
+   the `excel/` and `wasm/js/` layout. Verify that
+   `target/excel/dist/excel/src/ricemath_phys_stats_wasm.wasm` exists: a build
+   without the input module prints a skip and cannot calculate in Excel.
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted
+   certificate, preserving those paths. Office.js loads from its hosted URL.
+4. In Excel, use **Insert > Add-ins > Upload My Add-in** and select
+   `target/excel/dist/excel/manifest.xml`. Host menus and sideload availability
+   depend on the Excel installation and organization policy.
+5. Enter `=PHYSSTATS.NORMAL_SF(3)` in a cell. Leave adjacent columns empty for
+   functions with spilled results.
+
+The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
+command is an additional owner check. The offline gate runs the repository's
+local manifest checker; it does not contact that online validator or sideload
+Excel. Publishing and deployment remain owner operations.
+
+### Install the XLL
+
+Build it with the steps on the [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md). Then copy `ricemath_physstats.xll` to a trusted folder on Windows, unblock the file, and add it in **File > Options > Add-ins > Excel Add-ins > Go > Browse**. The XLL page has every step. The XLL is not signed. Only unblock a file whose origin you trust.
+
+## Quick start
+
+From the repository root with Node 22 or later, run:
+
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_phys_stats_wasm.wasm
+```
+
+The first argument is the module path. This table shows five formulas from
+different modules with 12 significant digits, then two deliberate error cells.
+`|` separates adjacent spilled cells. Error text follows the cell code to show
+what the user reads on hover. Node uses the engine's default error factory to
+render that code and message; Excel installs `CustomFunctions.Error` instead.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
+=PHYSSTATS.DISCOVERY_P_VALUE(10,3.2) = 0.00176188786818 | 2.91791749451
+=PHYSSTATS.SIDAK_P_GLOBAL(0.01,5) = 0.0490099501000
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM! b: must be above 0
+=PHYSSTATS.POISSON_PMF(1.5,3.2) = #VALUE! bad_call: : count must be integral
+```
+
+The first five lines get results. The last two lines show errors. The cell shows `#NUM!` or `#VALUE!`. Hover over the cell to read the text after the code.
+
+## Words to know
+
+- **Event:** one thing that you count, such as a flash in a detector.
+- **Count:** how many events you saw. It is a whole number.
+- **Background:** events that happen without the effect you look for.
+- **Signal:** the events of the effect you look for.
+- **Mean:** the average number of events that you expect.
+- **Poisson distribution:** the rule for how a count of rare events varies around its mean.
+- **Probability:** a number from 0 (never) to 1 (always).
+- **p-value:** the probability that chance alone gives a result as extreme as yours. A small p-value means a surprising result.
+- **Significance:** a p-value written as a number of standard deviations. A larger number is stronger evidence.
+- **Standard deviation:** a measure of how far values spread around the average.
+- **Gaussian:** the bell-curve shape.
+- **Tail:** the part of a distribution far from the middle.
+- **Confidence level:** how sure the method is to contain the true value, such as 0.9 for 90 percent.
+- **Upper limit:** a value that the true signal is below, at a given confidence level.
+- **Test statistic:** one number, such as `q`, that measures how far the data is from a hypothesis.
+- **Likelihood ratio:** a comparison of how well two models fit the data.
+- **Profile likelihood:** a likelihood where the other unknown values are set to their best fit.
+- **Asimov data:** a made-up data set that equals the expected values. It replaces many trial experiments.
+- **CLs:** a limit method that does not claim too much when the data is low.
+- **Look-elsewhere effect:** a chance peak is more likely when you search in many places.
+- **NaN:** "not a number", a special value for a failed calculation.
 
 ## Functions
 
@@ -17,6 +119,734 @@ A Poisson mean is at most 10,000,000, including combined signal and background
 means where checked by the core. Signal and background inputs are expected
 counts, not measured rates. Ranges below include both endpoints when shown as
 `[a, b]`; parentheses exclude endpoints. Rust names are root crate exports.
+
+These are the 30 functions. Select a name to read its section.
+
+| Function | What it does |
+|---|---|
+| [`normal_sf`](#normal_sf) | Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. |
+| [`normal_cdf`](#normal_cdf) | Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. |
+| [`z_from_p`](#z_from_p) | Tells you how many standard deviations a p-value is worth. |
+| [`poisson_pmf`](#poisson_pmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
+| [`poisson_cdf`](#poisson_cdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
+| [`poisson_sf`](#poisson_sf) | Tells you how likely it is to count more than `n` events when you expect `mu`. |
+| [`upper_limit`](#upper_limit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
+| [`lower_limit`](#lower_limit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
+| [`central_interval`](#central_interval) | Gives you a low and a high value for the average that fit a count of `n` events. |
+| [`asimov_discovery_z`](#asimov_discovery_z) | Tells you how strong a signal of size `s` over a background `b` will look on average. |
+| [`asimov_discovery_z_unc`](#asimov_discovery_z_unc) | Does the same as `asimov_discovery_z`, and also counts the doubt about the background. |
+| [`asimov_exclusion_z`](#asimov_exclusion_z) | Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. |
+| [`discovery_p_value`](#discovery_p_value) | Tells you how likely it is that the background alone gives `n` events or more. |
+| [`lr_discovery_z`](#lr_discovery_z) | Tells you the significance of `n` events over a background `b` by the likelihood ratio. |
+| [`discovery_count`](#discovery_count) | Tells you the smallest count that would be a discovery at significance `z` over a background `b`. |
+| [`cls_values`](#cls_values) | Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. |
+| [`cls_upper_limit`](#cls_upper_limit) | Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. |
+| [`cls_expected_limits`](#cls_expected_limits) | Tells you the limits that you expect to get when only the background is present. |
+| [`fc_acceptance`](#fc_acceptance) | Tells you which counts the method accepts when the true signal is `mu`. |
+| [`fc_interval`](#fc_interval) | Gives you the range of signal values that fit your count `n` over a background `b`. |
+| [`p_value_from_q`](#p_value_from_q) | Turns a test statistic `q` into a p-value and a significance. |
+| [`p_value_q_tilde`](#p_value_q_tilde) | Does the same for the one-sided limit statistic, which cannot go below zero signal. |
+| [`cls_from_q`](#cls_from_q) | Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. |
+| [`expected_cls_limit`](#expected_cls_limit) | Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. |
+| [`li_ma_z`](#li_ma_z) | Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. |
+| [`onoff_profile_b`](#onoff_profile_b) | Tells you the best fit for the background when the signal is fixed to `s`. |
+| [`onoff_q`](#onoff_q) | Gives you the test statistic for a signal `s` in an on/off search. |
+| [`gross_vitells_p_global`](#gross_vitells_p_global) | Tells you the chance that a peak this high shows up anywhere in your search range. |
+| [`trials_factor`](#trials_factor) | Tells you how many times larger the global p-value is than the local one. |
+| [`sidak_p_global`](#sidak_p_global) | Tells you the chance that at least one of several independent trials gives a p-value this small. |
+
+**Gaussian tails and significance**
+
+### `normal_sf`
+
+- **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
+- **Call:** type `=PHYSSTATS.NORMAL_SF(z)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | number, from one cell or typed in | standard deviations | the distance from the middle, in standard deviations | Any number that is not NaN (not a number) |
+
+- **Result:** one number in one cell. The upper-tail probability, from 0 to 1.
+- **Errors:** it fails when `z` is NaN (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
+```
+
+- **Method:** It uses the complementary error function, so small tails stay exact.
+
+### `normal_cdf`
+
+- **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
+- **Call:** type `=PHYSSTATS.NORMAL_CDF(z)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `z` | number, from one cell or typed in | standard deviations | the distance from the middle, in standard deviations | Any number that is not NaN |
+
+- **Result:** one number in one cell. The lower-tail probability, from 0 to 1.
+- **Errors:** it fails when `z` is NaN (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.NORMAL_CDF(3) = 0.998650101968
+```
+
+- **Method:** It uses the error function.
+
+### `z_from_p`
+
+- **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
+- **Call:** type `=PHYSSTATS.Z_FROM_P(p)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number, from one cell or typed in | none | the p-value (a probability) | At least the smallest normal number of the type, and below 1 |
+
+- **Result:** one number in one cell. The significance `z`, in standard deviations.
+- **Errors:** it fails when `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.Z_FROM_P(0.05) = 1.64485362695
+```
+
+- **Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
+
+**Poisson probabilities**
+
+### `poisson_pmf`
+
+- **In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** type `=PHYSSTATS.POISSON_PMF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `mu` | number, from one cell or typed in | none (expected count) | the expected number of events | A finite number from 0 to 10,000,000 |
+
+- **Result:** one number in one cell. The probability of exactly `n` events, from 0 to 1.
+- **Errors:** it fails when `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
+```
+
+- **Method:** It works in logarithms, so large counts do not overflow.
+
+### `poisson_cdf`
+
+- **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** type `=PHYSSTATS.POISSON_CDF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `mu` | number, from one cell or typed in | none (expected count) | the expected number of events | A finite number from 0 to 10,000,000 |
+
+- **Result:** one number in one cell. The probability of `n` events or fewer, from 0 to 1.
+- **Errors:** it fails when `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.POISSON_CDF(10,3.2) = 0.999502832195
+```
+
+- **Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+
+### `poisson_sf`
+
+- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+- **Call:** type `=PHYSSTATS.POISSON_SF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `mu` | number, from one cell or typed in | none (expected count) | the expected number of events | A finite number from 0 to 10,000,000 |
+
+- **Result:** one number in one cell. The probability of more than `n` events, from 0 to 1.
+- **Errors:** it fails when `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.POISSON_SF(10,3.2) = 0.00176188786818
+```
+
+- **Method:** It uses the upper tail directly, so a small tail keeps its digits.
+
+**Classical Poisson limits**
+
+### `upper_limit`
+
+- **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
+- **Call:** type `=PHYSSTATS.UPPER_LIMIT(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one number in one cell. The upper limit of the mean, as an expected count.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.UPPER_LIMIT(5,0.9) = 9.27467389335
+```
+
+- **Method:** It solves for the mean whose lower tail equals `1 - cl`.
+
+### `lower_limit`
+
+- **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
+- **Call:** type `=PHYSSTATS.LOWER_LIMIT(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one number in one cell. The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.LOWER_LIMIT(5,0.9) = 2.43259102596
+```
+
+- **Method:** It solves for the mean whose upper tail equals `1 - cl`.
+
+### `central_interval`
+
+- **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
+- **Call:** type `=PHYSSTATS.CENTRAL_INTERVAL(n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: mu_min, mu_max. Leave the cells to the right empty. A pair `[low, high]` of expected counts.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CENTRAL_INTERVAL(5,0.9) = 1.97014956806 | 10.5130349087
+```
+
+- **Method:** It puts half of the missing probability in each tail.
+
+**Asimov significance**
+
+### `asimov_discovery_z`
+
+- **In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
+- **Call:** type `=PHYSSTATS.ASIMOV_DISCOVERY_Z(s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number, from one cell or typed in | none | the expected signal count | A finite number, 0 or more |
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0 |
+
+- **Result:** one number in one cell. The expected discovery significance, in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or `s / b` is not finite. Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### `asimov_discovery_z_unc`
+
+- **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
+- **Call:** type `=PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC(s, b, sigmaB)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number, from one cell or typed in | none | the expected signal count | A finite number, 0 or more |
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0 |
+| `sigmaB` | number, from one cell or typed in | none | the uncertainty of the background count | A finite number, 0 or more |
+
+- **Result:** one number in one cell. The expected discovery significance, in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC(10,100,10) = 0.690196063297
+```
+
+- **Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
+
+### `asimov_exclusion_z`
+
+- **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
+- **Call:** type `=PHYSSTATS.ASIMOV_EXCLUSION_Z(s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | number, from one cell or typed in | none | the expected signal count | A finite number, 0 or more |
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0 |
+
+- **Result:** one number in one cell. The expected exclusion significance, in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or `s / b` is not finite. Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ASIMOV_EXCLUSION_Z(10,100) = 0.968485435686
+```
+
+- **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+**Observed count significance**
+
+### `discovery_p_value`
+
+- **In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
+- **Call:** type `=PHYSSTATS.DISCOVERY_P_VALUE(n, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 1 to 1,000,000 |
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0, up to 10,000,000 |
+
+- **Result:** one row of cells, spilled from left to right: p, z. Leave the cells to the right empty. A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the p-value is too small for the type or is not below 1 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.DISCOVERY_P_VALUE(10,3.2) = 0.00176188786818 | 2.91791749451
+```
+
+- **Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
+
+### `lr_discovery_z`
+
+- **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
+- **Call:** type `=PHYSSTATS.LR_DISCOVERY_Z(n, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0, up to 10,000,000 |
+
+- **Result:** one number in one cell. The significance in standard deviations. It is negative when `n` is below `b`.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.LR_DISCOVERY_Z(10,3.2) = 3.03128449073
+```
+
+- **Method:** It uses the signed square root of the likelihood ratio test statistic.
+
+### `discovery_count`
+
+- **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
+- **Call:** type `=PHYSSTATS.DISCOVERY_COUNT(b, z)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0, up to 10,000,000 |
+| `z` | number, from one cell or typed in | standard deviations | the significance you want, in standard deviations | A finite number above 0 |
+
+- **Result:** one number in one cell. The smallest whole count that reaches the significance.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the count would pass 1,000,000 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.DISCOVERY_COUNT(3.2,5) = 17.0000000000
+```
+
+- **Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
+
+**CLs method and expected bands**
+
+### `cls_values`
+
+- **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
+- **Call:** type `=PHYSSTATS.CLS_VALUES(n, s, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `s` | number, from one cell or typed in | none | the expected signal count | A finite number, 0 or more |
+| `b` | number, from one cell or typed in | none (expected count) | the expected background count | A finite number from 0 to 10,000,000 |
+
+- **Result:** one row of cells, spilled from left to right: cls_sb, cls_b, cls. Leave the cells to the right empty. Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or `CLb` is too small for the type (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CLS_VALUES(5,3,2) = 0.615960654833 | 0.983436391519 | 0.626335022931
+```
+
+- **Method:** It takes Poisson lower-tail sums and divides them.
+
+### `cls_upper_limit`
+
+- **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
+- **Call:** type `=PHYSSTATS.CLS_UPPER_LIMIT(n, b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `b` | number, from one cell or typed in | none (expected count) | the expected background count | A finite number from 0 to 10,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one number in one cell. The upper limit of the signal, as an expected count.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the search for the root fails (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CLS_UPPER_LIMIT(5,2,0.95) = 8.54172183032
+```
+
+- **Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
+
+### `cls_expected_limits`
+
+- **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
+- **Call:** type `=PHYSSTATS.CLS_EXPECTED_LIMITS(b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | number, from one cell or typed in | none | the expected background count | A finite number above 0, up to 10,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: minus_2, minus_1, median, plus_1, plus_2. Leave the cells to the right empty. Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a quantile count passes 1,000,000 or the root search fails (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CLS_EXPECTED_LIMITS(3,0.95) = 2.99573227355 | 3.64326244622 | 5.39544954164 | 7.66305931497 | 10.1708927337
+```
+
+- **Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+
+**Feldman-Cousins Poisson intervals**
+
+### `fc_acceptance`
+
+- **In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
+- **Call:** type `=PHYSSTATS.FC_ACCEPTANCE(mu, b, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mu` | number, from one cell or typed in | none (expected count) | the signal mean you test | A finite number from 0 to 10,000,000 |
+| `b` | number, from one cell or typed in | none (expected count) | the expected background count | A finite number from 0 to 10,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: n_min, n_max. Leave the cells to the right empty. A pair `[low, high]` of whole counts. Counts between them are accepted.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). The sum `mu + b` must also be at most 10,000,000. Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FC_ACCEPTANCE(2,3,0.9) = 2.00000000000 | 9.00000000000
+```
+
+- **Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
+
+### `fc_interval`
+
+- **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
+- **Call:** type `=PHYSSTATS.FC_INTERVAL(n, b, cl, step, muMax)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
+| `b` | number, from one cell or typed in | none (expected count) | the expected background count | A finite number from 0 to 10,000,000 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+| `step` | number, from one cell or typed in | none | the spacing of the signal values to try | A finite number above 0 |
+| `muMax` | number, from one cell or typed in | none | the largest signal value to try | A finite number, 0 or more. `mu_max / step` must be at most 1,000,000 |
+
+- **Result:** one row of cells, spilled from left to right: mu_min, mu_max. Leave the cells to the right empty. A pair `[low, high]` of signal values on the grid.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FC_INTERVAL(5,3,0.9,0.05,15) = 0.00000000000 | 6.95000000000
+```
+
+- **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+
+**Asymptotic profile likelihood**
+
+### `p_value_from_q`
+
+- **In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
+- **Call:** type `=PHYSSTATS.P_VALUE_FROM_Q(q)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number, from one cell or typed in | none | the test statistic | A finite number, 0 or more |
+
+- **Result:** one row of cells, spilled from left to right: p, z. Leave the cells to the right empty. A pair `[p, z]`: the p-value and the significance in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.P_VALUE_FROM_Q(9) = 0.00134989803163 | 3.00000000000
+```
+
+- **Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
+
+### `p_value_q_tilde`
+
+- **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
+- **Call:** type `=PHYSSTATS.P_VALUE_Q_TILDE(q, muOverSigma)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number, from one cell or typed in | none | the test statistic | A finite number, 0 or more |
+| `muOverSigma` | number, from one cell or typed in | none | the tested signal divided by its spread | A finite number above 0 |
+
+- **Result:** one row of cells, spilled from left to right: p, z. Leave the cells to the right empty. A pair `[p, z]`: the p-value and the significance in standard deviations.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.P_VALUE_Q_TILDE(9,1.5) = 0.0000884172852008 | 3.75000000000
+```
+
+- **Method:** It uses the asymptotic formula with a boundary at zero signal.
+
+### `cls_from_q`
+
+- **In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
+- **Call:** type `=PHYSSTATS.CLS_FROM_Q(q, qAsimov)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number, from one cell or typed in | none | the test statistic of the data | A finite number, 0 or more |
+| `qAsimov` | number, from one cell or typed in | none | the test statistic of the Asimov data | A finite number, 0 or more |
+
+- **Result:** one number in one cell. CLs, a number from 0 to 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CLS_FROM_Q(4,9) = 0.0270402020747
+```
+
+- **Method:** It divides the two Gaussian tails of the asymptotic formulas.
+
+### `expected_cls_limit`
+
+- **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
+- **Call:** type `=PHYSSTATS.EXPECTED_CLS_LIMIT(sigma, cl, nSigma)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | number, from one cell or typed in | none | the spread of the signal estimate | A finite number above 0 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+| `nSigma` | number, from one cell or typed in | standard deviations | the band, in standard deviations from the median (0 is the median) | A finite number |
+
+- **Result:** one number in one cell. The expected limit, in the unit of `sigma`.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the p-value is outside the normal range (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.EXPECTED_CLS_LIMIT(1,0.95,0) = 1.95996398454
+```
+
+- **Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
+
+**On/off profile likelihood**
+
+### `li_ma_z`
+
+- **In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
+- **Call:** type `=PHYSSTATS.LI_MA_Z(nOn, nOff, alpha)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nOn` | number, from one cell or typed in | events (count) | the count in the signal region | A whole number, 0 to 1,000,000 |
+| `nOff` | number, from one cell or typed in | events (count) | the count in the control region | A whole number, 0 to 1,000,000 |
+| `alpha` | number, from one cell or typed in | none | the ratio of the exposure of the signal region to that of the control region | A finite number above 0 |
+
+- **Result:** one number in one cell. The significance in standard deviations. It is 0 when both counts are 0.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.LI_MA_Z(60,100,0.5) = 1.10736626789
+```
+
+- **Method:** It uses the signed square root of the likelihood ratio (the method of Li and Ma).
+
+### `onoff_profile_b`
+
+- **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
+- **Call:** type `=PHYSSTATS.ONOFF_PROFILE_B(nOn, nOff, tau, s)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nOn` | number, from one cell or typed in | events (count) | the count in the signal region | A whole number, 0 to 1,000,000 |
+| `nOff` | number, from one cell or typed in | events (count) | the count in the control region | A whole number, 0 to 1,000,000 |
+| `tau` | number, from one cell or typed in | none | the ratio of the control exposure to the signal exposure | A finite number above 0 |
+| `s` | number, from one cell or typed in | none | the fixed signal count | A finite number, 0 or more |
+
+- **Result:** one number in one cell. The fitted background in the signal region, as an expected count.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the result is not finite (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ONOFF_PROFILE_B(60,100,2,10) = 50.0000000000
+```
+
+- **Method:** It solves a quadratic equation in closed form.
+
+### `onoff_q`
+
+- **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
+- **Call:** type `=PHYSSTATS.ONOFF_Q(nOn, nOff, tau, s)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nOn` | number, from one cell or typed in | events (count) | the count in the signal region | A whole number, 0 to 1,000,000 |
+| `nOff` | number, from one cell or typed in | events (count) | the count in the control region | A whole number, 0 to 1,000,000 |
+| `tau` | number, from one cell or typed in | none | the ratio of the control exposure to the signal exposure | A finite number above 0 |
+| `s` | number, from one cell or typed in | none | the signal count to test | A finite number, 0 or more |
+
+- **Result:** one number in one cell. The test statistic `q`, 0 or more.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the result is not finite (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ONOFF_Q(60,100,2,10) = 0.00000000000
+```
+
+- **Method:** It compares the likelihood at the fitted background with the best fit.
+
+**Look-elsewhere corrections**
+
+### `gross_vitells_p_global`
+
+- **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
+- **Call:** type `=PHYSSTATS.GROSS_VITELLS_P_GLOBAL(q, nRef, qRef)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number, from one cell or typed in | none | the test statistic of the peak | A finite number, 0 or more |
+| `nRef` | number, from one cell or typed in | none | the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more | any value, as the meaning says |
+| `qRef` | number, from one cell or typed in | none | the reference level | A finite number, 0 or more |
+
+- **Result:** one number in one cell. The global p-value bound. It is not cut at 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the result is not finite (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.GROSS_VITELLS_P_GLOBAL(9,2,1) = 0.0379811758091
+```
+
+- **Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
+
+### `trials_factor`
+
+- **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
+- **Call:** type `=PHYSSTATS.TRIALS_FACTOR(q, nRef, qRef)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `q` | number, from one cell or typed in | none | the test statistic of the peak | A finite number, 0 or more |
+| `nRef` | number, from one cell or typed in | none | the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more | any value, as the meaning says |
+| `qRef` | number, from one cell or typed in | none | the reference level | A finite number, 0 or more |
+
+- **Result:** one number in one cell. The ratio of the global p-value to the local p-value.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the local p-value is too small for the type (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.TRIALS_FACTOR(9,2,1) = 28.1363294998
+```
+
+- **Method:** It divides `gross_vitells_p_global` by the local p-value.
+
+### `sidak_p_global`
+
+- **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
+- **Call:** type `=PHYSSTATS.SIDAK_P_GLOBAL(pLocal, trials)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pLocal` | number, from one cell or typed in | none | the local p-value | A finite number from 0 to 1 |
+| `trials` | number, from one cell or typed in | none | the number of independent trials | A finite number, 1 or more |
+
+- **Result:** one number in one cell. The global p-value, from 0 to 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.SIDAK_P_GLOBAL(0.01,5) = 0.0490099501000
+```
+
+- **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
+
+### Limits of all functions
 
 | Excel name (id) | Arguments, units and ranges | Rust function |
 |---|---|---|
@@ -85,7 +915,40 @@ JavaScript exceptions pass through, and initialization failures are reported to
 the runtime console. A missing engine or a failed wasm fetch is not a mapped
 numerical error.
 
-## How it works
+An input that is not a number, such as text, gives `#VALUE!` before the function runs. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) says how the XLL reports errors: it gives the same cell codes, without the hover text.
+
+## Number types
+
+- Every function uses double precision (`f64`). Excel has no single-precision call.
+- A count must be a whole number from 0 to 1,000,000. A fraction in a count gives `#VALUE!` or `#NUM!`.
+- `NORMAL_SF` and `NORMAL_CDF` accept plus or minus infinity. All other inputs must be finite.
+- A function with a spilled result writes several cells to the right. Leave them empty.
+
+## Accuracy
+
+A validation report covers all 30 functions in double and single precision. It holds 532 test rows for double precision.
+Each test row compares the result with a slow, exact calculation (mpmath, at 60 digits). Where scipy and numpy have the same function, it also compares with them in double precision.
+Each row has a bound: `|result - reference| <= k * eps * scale`. Here `eps` is the size of one rounding step of the number type, and `scale` and `k` are set for each row.
+The report lists the largest error of each function. For double precision, the largest value in the report is 3,095,000,000, for `onoff_q`, in the units of the report.
+These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
+
+## Release notes
+
+Newest first. This is what an Excel user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
+
+- Unreleased: the Excel add-in and the Excel XLL are in this repository, in no package registry. Build them from a checkout. They have all 30 functions in double precision.
+- Unreleased: the C library under the XLL has 60 numerical entry points and three utilities. [Build them from a checkout](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md).
+- Unreleased: a plain-language page for the library and for each function: [functions page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/functions.md).
+
+## Help
+
+If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-phys-stats/issues).
+
+## Technical notes
+
+These notes are for people who work on the add-in. The private `excel/` add-in exposes all 30 numerical functions through Office.js custom functions. Nothing is published to AppSource or npm. The native Excel XLL chain follows this Office.js chain; it is a separate binding. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) holds the XLL install and technical text.
+
+### How it works
 
 `excel/src/functions.html` is the shared runtime page. It loads Office.js and
 `register.js`, waits for Office readiness, fetches the wasm module, calls
@@ -100,40 +963,7 @@ all statistics run in the Rust wasm module, using the core crate's libm math.
 Structured wrapper results become one-row arrays. There is no JavaScript
 reimplementation of the statistics and no runtime npm dependency.
 
-## Build and sideload
-
-These are **owner steps**, not sideload operations run by the gate. Use an Excel
-host that supports custom functions and SharedRuntime 1.1. The manifest's
-`https://localhost:3000` URLs are placeholders for local development; no service
-is deployed by this repository.
-
-1. Install the Rust wasm target and build the module as described in
-   [docs/wasm.md](wasm.md). Copy the resulting module to
-   `target/wasm/ricemath_phys_stats_wasm.wasm` (the gate also builds and copies it).
-2. With `tsc` on PATH, run from the repository root:
-
-   ```sh
-   node excel/tools/addin.mjs build target/excel/dist
-   ```
-
-   The build checks metadata and the manifest, compiles TypeScript and preserves
-   the `excel/` and `wasm/js/` layout. Verify that
-   `target/excel/dist/excel/src/ricemath_phys_stats_wasm.wasm` exists: a build
-   without the input module prints a skip and cannot calculate in Excel.
-3. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted
-   certificate, preserving those paths. Office.js loads from its hosted URL.
-4. In Excel, use **Insert > Add-ins > Upload My Add-in** and select
-   `target/excel/dist/excel/manifest.xml`. Host menus and sideload availability
-   depend on the Excel installation and organization policy.
-5. Enter `=PHYSSTATS.NORMAL_SF(3)` in a cell. Leave adjacent columns empty for
-   functions with spilled results.
-
-The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-command is an additional owner check. The offline gate runs the repository's
-local manifest checker; it does not contact that online validator or sideload
-Excel. Publishing and deployment remain owner operations.
-
-## Lint and tests
+### Lint and tests
 
 Install the host tools outside the checkout (owner setup):
 
@@ -161,30 +991,7 @@ The TypeScript is erasable; no runtime package installation occurs in the gate.
 guide, verifies the source block and every function id, and proves that an edited
 output line fails with its document line number. Each new test runs under one minute.
 
-## Example
-
-From the repository root with Node 22 or later, run:
-
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_phys_stats_wasm.wasm
-```
-
-The first argument is the module path. This table shows five formulas from
-different modules with 12 significant digits, then two deliberate error cells.
-`|` separates adjacent spilled cells. Error text follows the cell code to show
-what the user reads on hover. Node uses the engine's default error factory to
-render that code and message; Excel installs `CustomFunctions.Error` instead.
-
-<!-- expected output of excel/examples/example.ts -->
-```text
-=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
-=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
-=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
-=PHYSSTATS.DISCOVERY_P_VALUE(10,3.2) = 0.00176188786818 | 2.91791749451
-=PHYSSTATS.SIDAK_P_GLOBAL(0.01,5) = 0.0490099501000
-=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM! b: must be above 0
-=PHYSSTATS.POISSON_PMF(1.5,3.2) = #VALUE! bad_call: : count must be integral
-```
+### Example source
 
 The complete checked source:
 
@@ -224,3 +1031,10 @@ cell("=PHYSSTATS.SIDAK_P_GLOBAL(0.01,5)", (): number => functions.sidakPGlobal(0
 cell("=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0)", (): number => functions.asimovDiscoveryZ(1, 0));
 cell("=PHYSSTATS.POISSON_PMF(1.5,3.2)", (): number => functions.poissonPmf(1.5, 3.2));
 ```
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

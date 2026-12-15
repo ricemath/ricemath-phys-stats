@@ -75,13 +75,15 @@ await test("Given the guide, when checked, then source and all function ids are 
     assert.ok(document.includes(`\`PHYSSTATS.${id}\``), `missing function ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }

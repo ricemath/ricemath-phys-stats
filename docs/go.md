@@ -102,7 +102,20 @@ The checked error example below shows the first error row of `cases.tsv`: `norma
 Go functions take the Rust code's steps, but Go's `math` transcendental algorithms differ from Rust's `libm`.
 Go computes `float32` transcendental operations in `float64` before rounding. Results can differ in the last bits:
 Go results are not bit-identical to Rust.
-The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
+Owner decision 2026-12-10: Go may differ from Rust by at most 1 ulp of the result, in the precision of that result.
+`float32` results are computed in `float64` and then rounded to `float32`; `float64` results are within 1 ulp of libm.
+The test `d5_cross_binding_bit_equality` in `tests/sverif.rs` holds this rule: a Go value 1 ulp from the Rust value passes,
+a value 2 ulp away fails.
+Full tolerance rule, the same in `tests/sverif.rs` (`go_ill_conditioned`, `go_accepts`):
+- A well-conditioned row: the Go value is within exactly 1 ulp of the Rust value, in the precision of that result
+  (`float32` ulp for `float32` results, `float64` ulp for `float64` results).
+- An ill-conditioned row: the Go value is within the TSV row tolerance `k * eps * scale` of the Rust value.
+- The rule that selects ill-conditioned rows: a row is ill-conditioned exactly when its function is one of
+  `z_from_p`, `poisson_pmf`, `poisson_cdf`, `central_interval`, `cls_values`, `cls_expected_limits`, `expected_cls_limit`.
+  These return a value from a root solve, an inverse of the normal tail, or terms that cancel, so a 1 ulp change in an
+  intermediate value moves the result by many ulps (for example `z_from_p` near 0.5, where the result is near 0).
+  Every other row is well-conditioned. Error kinds must match exactly.
+The Go unit tests hold every result within each fixture row's tolerance, using the same bounds as the Rust tests.
 Route O checks `|result - oracle| <= k * eps * scale`, with `eps = 2^-52` (`float64`) or `2^-23` (`float32`).
 Zero scale requires exact agreement; decision rows may use one-count or one-grid-step bounds.
 Route X adds the fixture's X-to-O difference. These checks do not guarantee accuracy for every input.

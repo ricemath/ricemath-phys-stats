@@ -1,5 +1,9 @@
 //! Executable README and guide examples, with checks against the published Markdown.
 
+use ricemath_phys_stats::Error;
+
+const BASE: &str = "https://github.com/ricemath/ricemath-phys-stats/blob/main/";
+
 #[test]
 fn guide_pages_have_sections_and_matching_executable_blocks() {
     // Given guide pages, when checked, then each Rust block matches its executable test.
@@ -64,60 +68,617 @@ fn guide_pages_have_sections_and_matching_executable_blocks() {
     }
 }
 
-#[test]
-fn readme_block_1() -> Result<(), ricemath_phys_stats::Error> {
-    use ricemath_phys_stats::{Error, discovery_p_value, normal_sf, upper_limit};
+// Each example of the README has a copy below. The copy writes what `println!` would print
+// into a `String`, so that the test can compare it with the output block of the README.
+fn ex_normal_sf() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_sf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let q = normal_sf(1.96_f64)?;
+    println!("{q:.6}");
+    Ok(out)
+}
 
-    let [p, z] = discovery_p_value(10, 3.2_f64)?;
-    assert!(p > 0.0 && p < 1.0);
-    assert!(z > 0.0);
-    let recovered = normal_sf(z)?;
-    assert!((recovered - p).abs() <= 32.0 * f64::EPSILON * p);
-    let limit = upper_limit(0, 0.9_f64)?;
-    assert!(limit > 0.0);
-    Ok::<(), Error>(())
+fn ex_normal_cdf() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_cdf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = normal_cdf(1.96_f64)?;
+    println!("{p:.6}");
+    Ok(out)
+}
+
+fn ex_z_from_p() -> Result<String, Error> {
+    use ricemath_phys_stats::z_from_p;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = z_from_p(0.025_f64)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_poisson_pmf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_pmf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = poisson_pmf(3, 2.5_f64)?;
+    println!("{p:.6}");
+    Ok(out)
+}
+
+fn ex_poisson_cdf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_cdf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = poisson_cdf(3, 2.5_f64)?;
+    println!("{p:.6}");
+    Ok(out)
+}
+
+fn ex_poisson_sf() -> Result<String, Error> {
+    use ricemath_phys_stats::poisson_sf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = poisson_sf(3, 2.5_f64)?;
+    println!("{p:.6}");
+    Ok(out)
+}
+
+fn ex_upper_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::upper_limit;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let limit = upper_limit(3, 0.9_f64)?;
+    println!("{limit:.4}");
+    Ok(out)
+}
+
+fn ex_lower_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::lower_limit;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let limit = lower_limit(3, 0.9_f64)?;
+    println!("{limit:.4}");
+    Ok(out)
+}
+
+fn ex_central_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::central_interval;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let range = central_interval(3, 0.9_f64)?;
+    println!("{range:.4?}");
+    Ok(out)
+}
+
+fn ex_asimov_discovery_z() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_discovery_z;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = asimov_discovery_z(10.0_f64, 100.0)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_asimov_discovery_z_unc() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_discovery_z_unc;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = asimov_discovery_z_unc(10.0_f64, 100.0, 10.0)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_asimov_exclusion_z() -> Result<String, Error> {
+    use ricemath_phys_stats::asimov_exclusion_z;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = asimov_exclusion_z(10.0_f64, 100.0)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_discovery_p_value() -> Result<String, Error> {
+    use ricemath_phys_stats::discovery_p_value;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [p, z] = discovery_p_value(12, 4.0_f64)?;
+    println!("p = {p:.6}, z = {z:.4}");
+    Ok(out)
+}
+
+fn ex_lr_discovery_z() -> Result<String, Error> {
+    use ricemath_phys_stats::lr_discovery_z;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = lr_discovery_z(12, 4.0_f64)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_discovery_count() -> Result<String, Error> {
+    use ricemath_phys_stats::discovery_count;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let n = discovery_count(4.0_f64, 3.0)?;
+    println!("{n}");
+    Ok(out)
+}
+
+fn ex_cls_values() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_values;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let values = cls_values(3, 2.0_f64, 3.0)?;
+    println!("{values:.4?}");
+    Ok(out)
+}
+
+fn ex_cls_upper_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_upper_limit;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let limit = cls_upper_limit(3, 2.0_f64, 0.9)?;
+    println!("{limit:.4}");
+    Ok(out)
+}
+
+fn ex_cls_expected_limits() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_expected_limits;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let limits = cls_expected_limits(2.0_f64, 0.9)?;
+    println!("{limits:.4?}");
+    Ok(out)
+}
+
+fn ex_fc_acceptance() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_acceptance;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let range = fc_acceptance(2.0_f64, 1.0, 0.9)?;
+    println!("{range:?}");
+    Ok(out)
+}
+
+fn ex_fc_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_interval;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let range = fc_interval(3, 1.0_f64, 0.9, 0.1, 15.0)?;
+    println!("{range:.4?}");
+    Ok(out)
+}
+
+fn ex_p_value_from_q() -> Result<String, Error> {
+    use ricemath_phys_stats::p_value_from_q;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [p, z] = p_value_from_q(4.0_f64)?;
+    println!("p = {p:.6}, z = {z:.4}");
+    Ok(out)
+}
+
+fn ex_p_value_q_tilde() -> Result<String, Error> {
+    use ricemath_phys_stats::p_value_q_tilde;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [p, z] = p_value_q_tilde(4.0_f64, 1.0)?;
+    println!("p = {p:.6}, z = {z:.4}");
+    Ok(out)
+}
+
+fn ex_cls_from_q() -> Result<String, Error> {
+    use ricemath_phys_stats::cls_from_q;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let cls = cls_from_q(4.0_f64, 4.0)?;
+    println!("{cls:.6}");
+    Ok(out)
+}
+
+fn ex_expected_cls_limit() -> Result<String, Error> {
+    use ricemath_phys_stats::expected_cls_limit;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let limit = expected_cls_limit(2.0_f64, 0.9, 0.0)?;
+    println!("{limit:.4}");
+    Ok(out)
+}
+
+fn ex_li_ma_z() -> Result<String, Error> {
+    use ricemath_phys_stats::li_ma_z;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let z = li_ma_z(15, 40, 0.25_f64)?;
+    println!("{z:.4}");
+    Ok(out)
+}
+
+fn ex_onoff_profile_b() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_profile_b;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let b = onoff_profile_b(15, 40, 4.0_f64, 2.0)?;
+    println!("{b:.4}");
+    Ok(out)
+}
+
+fn ex_onoff_q() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_q;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let q = onoff_q(15, 40, 4.0_f64, 2.0)?;
+    println!("{q:.4}");
+    Ok(out)
+}
+
+fn ex_gross_vitells_p_global() -> Result<String, Error> {
+    use ricemath_phys_stats::gross_vitells_p_global;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = gross_vitells_p_global(25.0_f64, 2.0, 1.0)?;
+    println!("{p:.8}");
+    Ok(out)
+}
+
+fn ex_trials_factor() -> Result<String, Error> {
+    use ricemath_phys_stats::trials_factor;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let t = trials_factor(25.0_f64, 2.0, 1.0)?;
+    println!("{t:.4}");
+    Ok(out)
+}
+
+fn ex_sidak_p_global() -> Result<String, Error> {
+    use ricemath_phys_stats::sidak_p_global;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let p = sidak_p_global(0.01_f64, 100.0)?;
+    println!("{p:.6}");
+    Ok(out)
+}
+
+fn ex_quick_start_1() -> Result<String, Error> {
+    use ricemath_phys_stats::{Error, discovery_p_value};
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [p, z] = discovery_p_value(12, 4.0_f64)?;
+    println!("p = {p:.6}, z = {z:.3}");
+    Ok(out)
+}
+
+fn ex_quick_start_2() -> Result<String, Error> {
+    use ricemath_phys_stats::normal_sf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    match normal_sf(f64::NAN) {
+        Ok(q) => println!("{q}"),
+        Err(e) => println!("error: {e}"),
+    }
+    Ok(out)
+}
+
+type Example = fn() -> Result<String, Error>;
+
+const EXAMPLES: [(&str, Example); 32] = [
+    ("normal_sf", ex_normal_sf),
+    ("normal_cdf", ex_normal_cdf),
+    ("z_from_p", ex_z_from_p),
+    ("poisson_pmf", ex_poisson_pmf),
+    ("poisson_cdf", ex_poisson_cdf),
+    ("poisson_sf", ex_poisson_sf),
+    ("upper_limit", ex_upper_limit),
+    ("lower_limit", ex_lower_limit),
+    ("central_interval", ex_central_interval),
+    ("asimov_discovery_z", ex_asimov_discovery_z),
+    ("asimov_discovery_z_unc", ex_asimov_discovery_z_unc),
+    ("asimov_exclusion_z", ex_asimov_exclusion_z),
+    ("discovery_p_value", ex_discovery_p_value),
+    ("lr_discovery_z", ex_lr_discovery_z),
+    ("discovery_count", ex_discovery_count),
+    ("cls_values", ex_cls_values),
+    ("cls_upper_limit", ex_cls_upper_limit),
+    ("cls_expected_limits", ex_cls_expected_limits),
+    ("fc_acceptance", ex_fc_acceptance),
+    ("fc_interval", ex_fc_interval),
+    ("p_value_from_q", ex_p_value_from_q),
+    ("p_value_q_tilde", ex_p_value_q_tilde),
+    ("cls_from_q", ex_cls_from_q),
+    ("expected_cls_limit", ex_expected_cls_limit),
+    ("li_ma_z", ex_li_ma_z),
+    ("onoff_profile_b", ex_onoff_profile_b),
+    ("onoff_q", ex_onoff_q),
+    ("gross_vitells_p_global", ex_gross_vitells_p_global),
+    ("trials_factor", ex_trials_factor),
+    ("sidak_p_global", ex_sidak_p_global),
+    ("quick_start_1", ex_quick_start_1),
+    ("quick_start_2", ex_quick_start_2),
+];
+
+/// Returns the fenced blocks of a text as (language, lines), with the list indent removed.
+fn fenced_blocks(text: &str) -> Vec<(String, Vec<String>)> {
+    let mut blocks = Vec::new();
+    let mut open: Option<(String, Vec<String>)> = None;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        if let Some(lang) = trimmed.strip_prefix("```") {
+            match open.take() {
+                Some(done) => blocks.push(done),
+                None => open = Some((lang.to_string(), Vec::new())),
+            }
+        } else if let Some((_, lines)) = open.as_mut() {
+            lines.push(trimmed.to_string());
+        }
+    }
+    blocks
+}
+
+/// Returns the (rust block, text block) pairs of a README part.
+fn example_pairs(part: &str) -> Vec<(Vec<String>, Vec<String>)> {
+    let blocks = fenced_blocks(part);
+    let mut pairs = Vec::new();
+    for window in blocks.windows(2) {
+        if let [(first, code), (second, printed)] = window {
+            if first == "rust" && second == "text" {
+                pairs.push((code.clone(), printed.clone()));
+            }
+        }
+    }
+    pairs
 }
 
 #[test]
-fn readme_lists_every_root_function_in_ordered_sections() {
-    // Given root re-exports, when the README is read, then every function has an index row.
+fn readme_examples_run_and_print_the_text_below_them() -> Result<(), Error> {
+    // Given each example block of the README, when its tested copy runs, then it prints the block after it.
     let readme = include_str!("../README.md");
-    let mut remaining = readme;
-    for heading in [
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
-        "## Citations and licence",
-    ] {
-        let (_, rest) = remaining.split_once(heading).unwrap_or_default();
-        assert!(!rest.is_empty(), "missing or misplaced heading: {heading}");
-        remaining = rest;
+    let source = include_str!("doc_examples.rs");
+    let quick = readme
+        .split_once("\n## Quick start")
+        .and_then(|(_, rest)| rest.split_once("\n## Functions"))
+        .map_or("", |(part, _)| part);
+    let quick_pairs = example_pairs(quick);
+    assert_eq!(quick_pairs.len(), 2, "two quick start programs");
+    for (name, run) in EXAMPLES {
+        let pair = if let Some(number) = name.strip_prefix("quick_start_") {
+            let index = number.parse::<usize>().unwrap_or(0).saturating_sub(1);
+            quick_pairs.get(index).cloned().unwrap_or_default()
+        } else {
+            let heading = format!("\n### `{name}`\n");
+            let part = readme
+                .split_once(heading.as_str())
+                .map_or("", |(_, rest)| rest.split("\n##").next().unwrap_or(""));
+            let mut pairs = example_pairs(part);
+            assert_eq!(pairs.len(), 1, "{name}: one example");
+            pairs.pop().unwrap_or_default()
+        };
+        let (code, printed) = pair;
+        assert!(
+            !code.is_empty() && !printed.is_empty(),
+            "{name}: empty example"
+        );
+        let (_, copy) = source
+            .split_once(format!("fn ex_{name}()").as_str())
+            .unwrap_or_default();
+        let copy = copy.split_once("\n}\n").map_or("", |(body, _)| body);
+        for line in code.iter().filter(|line| {
+            !line.is_empty() && !line.starts_with("fn main") && *line != "}" && *line != "Ok(())"
+        }) {
+            assert!(
+                copy.lines().any(|copy_line| copy_line.trim() == line),
+                "{name}: the tested copy lacks {line:?}"
+            );
+        }
+        let got = run()?;
+        assert_eq!(
+            got,
+            printed.join("\n") + "\n",
+            "{name}: printed text differs"
+        );
     }
+    Ok(())
+}
+
+#[test]
+fn readme_has_a_full_section_for_every_root_function() {
+    // Given the root re-exports, when the README is read, then each function has all the parts of a section.
+    let readme = include_str!("../README.md");
+    let mut count = 0;
     for line in include_str!("../src/lib.rs").lines() {
-        if line.starts_with("pub use ") && !line.contains("error::") {
+        if line.starts_with("pub use ") && !line.contains("error::") && !line.contains("float::") {
             if let Some((_, names)) = line.split_once('{') {
                 for name in names.trim_end_matches("};").split(',').map(str::trim) {
-                    assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                    count += 1;
+                    let heading = format!("\n### `{name}`\n");
+                    let (_, rest) = readme.split_once(heading.as_str()).unwrap_or_default();
+                    let section = rest.split("\n##").next().unwrap_or_default();
+                    assert!(!section.is_empty(), "missing section: {name}");
+                    assert!(
+                        readme.contains(&format!("](#{name})")),
+                        "{name}: no index link"
+                    );
+                    for label in [
+                        "- **In plain words:** ",
+                        "- **Call:**",
+                        "- **Inputs:**",
+                        "- **Inputs:**\n\n  - `",
+                        "- **Result:** type ",
+                        "- **Errors:**",
+                        "- **Example:**",
+                        "- **Method:** ",
+                    ] {
+                        assert!(section.contains(label), "{name}: no {label:?}");
+                    }
+                    assert!(
+                        section.contains(&format!("pub fn {name}")),
+                        "{name}: no signature"
+                    );
                 }
             }
         }
     }
-    // Given the README block, its test must retain the same statements as the published example.
-    let (_, blocks) = readme.split_once("```rust\n").unwrap_or_default();
-    let (body, _) = blocks.split_once("```").unwrap_or_default();
-    assert_ne!(body, "");
-    let test_source = include_str!("doc_examples.rs");
-    let (_, example) = test_source
-        .split_once("fn readme_block_1()")
-        .unwrap_or_default();
-    let (example, _) = example.split_once("\n}").unwrap_or_default();
-    for line in body.lines().filter(|line| !line.is_empty()) {
-        assert!(example.lines().any(|test_line| test_line.trim() == line));
-    }
-    assert_eq!(readme.matches("```rust\n").count(), 1);
+    assert_eq!(count, 30);
 }
 
 fn quoted_values(text: &str) -> impl Iterator<Item = &str> {
@@ -165,7 +726,7 @@ fn package_and_repository_metadata_fit_search_limits() {
 }
 
 #[test]
-fn gaussian_p_values_and_significances_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn gaussian_p_values_and_significances_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, normal_cdf, normal_sf, z_from_p};
 
     let z = 5.0_f64; // Gaussian standard deviations; one-sided.
@@ -179,7 +740,7 @@ fn gaussian_p_values_and_significances_block_1() -> Result<(), ricemath_phys_sta
 }
 
 #[test]
-fn poisson_probabilities_and_confidence_limits_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn poisson_probabilities_and_confidence_limits_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, central_interval, lower_limit, poisson_cdf};
     use ricemath_phys_stats::{poisson_pmf, poisson_sf, upper_limit};
 
@@ -200,7 +761,7 @@ fn poisson_probabilities_and_confidence_limits_block_1() -> Result<(), ricemath_
 }
 
 #[test]
-fn asimov_discovery_and_exclusion_significance_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn asimov_discovery_and_exclusion_significance_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::asimov_exclusion_z;
     use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
 
@@ -218,7 +779,7 @@ fn asimov_discovery_and_exclusion_significance_block_1() -> Result<(), ricemath_
 }
 
 #[test]
-fn observed_count_significance_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn observed_count_significance_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, discovery_count, discovery_p_value};
     use ricemath_phys_stats::{lr_discovery_z, normal_sf, poisson_sf};
 
@@ -237,7 +798,7 @@ fn observed_count_significance_block_1() -> Result<(), ricemath_phys_stats::Erro
 }
 
 #[test]
-fn guide_documented_edge_inputs() -> Result<(), ricemath_phys_stats::Error> {
+fn guide_documented_edge_inputs() -> Result<(), Error> {
     // Given documented edge inputs, when evaluated, then results and errors match the guides.
     use ricemath_phys_stats::{Error, asimov_discovery_z, asimov_discovery_z_unc};
     use ricemath_phys_stats::{discovery_p_value, lower_limit, lr_discovery_z};
@@ -286,9 +847,27 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
     }
     for path in pages {
         let page = std::fs::read_to_string(&path)?;
+        let is_readme = path.file_name().is_some_and(|name| name == "README.md");
         for tail in page.split("](").skip(1) {
             let (target, _) = tail.split_once(')').unwrap_or_default();
             assert!(!target.is_empty(), "empty link in {}", path.display());
+            if is_readme {
+                // The README is the crates.io page: its links are absolute or inside the page.
+                if target.starts_with('#') || target.starts_with("https://justanyone.com") {
+                    continue;
+                }
+                if target.ends_with("/issues") {
+                    continue;
+                }
+                let local = target.strip_prefix(BASE).unwrap_or_default();
+                assert!(!local.is_empty(), "README link is not absolute: {target}");
+                let (file, _) = local.split_once('#').unwrap_or((local, ""));
+                assert!(
+                    root.join(file).exists(),
+                    "README link target missing: {target}"
+                );
+                continue;
+            }
             assert!(!target.contains("://"), "external link: {target}");
             let (file, _) = target.split_once('#').unwrap_or((target, ""));
             let parent = path.parent().unwrap_or(root);
@@ -300,7 +879,7 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() -> Result<(), std::io
 }
 
 #[test]
-fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, cls_from_q, expected_cls_limit};
     use ricemath_phys_stats::{p_value_from_q, p_value_q_tilde};
     let (q, q_asimov) = (4.0_f64, 4.0); // Observed and Asimov statistics.
@@ -317,7 +896,7 @@ fn asymptotic_profile_likelihood_p_values_block_1() -> Result<(), ricemath_phys_
 }
 
 #[test]
-fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, cls_expected_limits, cls_upper_limit, cls_values};
     let (n, b, cl) = (3, 2.0_f64, 0.9); // Count, background mean, confidence level.
     let upper = cls_upper_limit(n, b, cl)?;
@@ -331,7 +910,7 @@ fn cls_signal_limits_and_expected_bands_block_1() -> Result<(), ricemath_phys_st
 }
 
 #[test]
-fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn feldman_cousins_poisson_intervals_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, fc_acceptance, fc_interval};
     let (n, b, cl) = (3, 1.0_f64, 0.9); // Count, background mean, confidence level.
     let (step, mu_max) = (0.1, 15.0); // Grid spacing and end in expected signal events.
@@ -343,7 +922,7 @@ fn feldman_cousins_poisson_intervals_block_1() -> Result<(), ricemath_phys_stats
 }
 
 #[test]
-fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, li_ma_z, onoff_profile_b, onoff_q};
     let (n_on, n_off) = (15, 40); // Observed source and background counts.
     let alpha = 0.25_f64; // Scales the off-region mean to on-region background.
@@ -359,7 +938,7 @@ fn li_ma_on_off_profile_likelihood_block_1() -> Result<(), ricemath_phys_stats::
 }
 
 #[test]
-fn look_elsewhere_global_p_values_block_1() -> Result<(), ricemath_phys_stats::Error> {
+fn look_elsewhere_global_p_values_block_1() -> Result<(), Error> {
     use ricemath_phys_stats::{Error, gross_vitells_p_global, p_value_from_q};
     use ricemath_phys_stats::{sidak_p_global, trials_factor};
     let q = 25.0_f64; // Dimensionless local test statistic, not Z.

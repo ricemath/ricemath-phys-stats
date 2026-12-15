@@ -1,12 +1,38 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user in each release. The newest release is first.
 
 ## Unreleased
 
-- `python/`: unpublished ctypes package with f64/f32 fixture replay, thread checks and a checked [guide and example](docs/python.md).
-- `wasm/`: unpublished WebAssembly module and private JavaScript wrapper with f64/f32 calls, fixture replay and a checked [guide and Node example](docs/wasm.md).
-- `capi/`: unpublished C library with 60 numerical entry points, three utilities, tests and a checked [C API document and example](docs/c-api.md).
+- Go: the Go module is in this repository. It is not released yet, so `go get` does not work. Build it from a checkout, as [docs/go.md](docs/go.md) shows.
+- C library: 60 numerical entry points and three utilities. They are in this repository, in no package registry. [docs/c-api.md](docs/c-api.md) shows how to build them.
+- Perl, MATLAB and Octave, and Excel: guides are in this repository, in no package registry. Build from a checkout.
 
-## 0.1.0 (not yet published)
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. See also [docs/pages/functions.md](docs/pages/functions.md).
+- No change to the functions or their results.
+
+## Python 0.1.1 (2026-12-11)
+
+- First release of the Python package `pyrmathphysstats` on PyPI.
+- It calls the same 30 functions as the Rust crate, with f64 and f32 values.
+- See the [Python guide](docs/python.md).
+
+## JavaScript 0.1.1 (2026-12-10)
+
+- First release of the npm package `@ricemath/phys-stats`.
+- It gives the same 30 functions as a WebAssembly module, with f64 and f32 calls.
+- See the [JavaScript guide](docs/wasm.md).
+
+## Rust 0.1.1 (2026-12-08)
+
+- A README for users of the crate on crates.io.
+- No change to the 30 functions.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the Rust crate `ricemath-phys-stats` on crates.io.
 
 - Gaussian tails and significance: `normal_sf`, `normal_cdf`, `z_from_p`.
 - Stable Poisson probabilities: `poisson_pmf`, `poisson_cdf`, `poisson_sf`.
@@ -15,15 +41,8 @@
 - Observed count significance: `discovery_p_value`, `lr_discovery_z`, `discovery_count`.
 - CLs method and expected bands: `cls_values`, `cls_upper_limit`, `cls_expected_limits`.
 - Feldman-Cousins Poisson intervals: `fc_acceptance`, `fc_interval`.
-- Asymptotic profile likelihood: `p_value_from_q`, `p_value_q_tilde`, `cls_from_q`,
-  `expected_cls_limit`.
+- Asymptotic profile likelihood: `p_value_from_q`, `p_value_q_tilde`, `cls_from_q`, `expected_cls_limit`.
 - On/off profile likelihood: `li_ma_z`, `onoff_profile_b`, `onoff_q`.
 - Look-elsewhere corrections: `gross_vitells_p_global`, `trials_factor`, `sidak_p_global`.
-- All 30 functions are re-exported at the crate root, support f32 and f64, allocate nothing,
-  and work without std. Shared API: sealed `Float` trait using libm, `Error` and input checks.
-- Generated fixtures use a 60-digit mpmath oracle, an independent mpmath route, scipy/numpy
-  comparisons and property tests; tolerance factors come from a float model of the stated operations.
-  The gate replays fixtures and compares [the validation report](docs/validation-report.json),
-  whose measured route O errors are listed in the README.
-- Offline gate, provenance records, specs and lint standard v1 in `tools/lint/`.
-  Publishing remains disabled until the owner performs the first publish.
+- All 30 functions work with f32 and f64, allocate no memory, and work without the standard library.
+- Bad input gives an `Error` and not a wrong number.

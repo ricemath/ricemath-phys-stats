@@ -4,7 +4,7 @@ All notable changes to the Go module follow the form of https://keepachangelog.c
 
 Each release is the git tag `go/v<version>`.
 
-## [0.1.1]
+## [0.1.2]
 
 - First Go release.
 - Normal tails: `NormalSf`, `NormalCdf`, `ZFromP`.

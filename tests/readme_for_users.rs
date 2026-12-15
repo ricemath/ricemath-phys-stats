@@ -18,23 +18,49 @@ fn position(heading: &str) -> usize {
 fn readme_starts_with_the_crate_name() {
     // Given the README, when its first line is read, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-phys-stats"));
-    // Then the next paragraph describes what the crate calculates.
-    let intro = README.lines().skip(1).find(|line| !line.trim().is_empty());
-    assert!(intro.is_some_and(|line| !line.starts_with('#') && line.contains("calculates")));
+    // Then the Languages line comes next, and a plain description comes before Install.
+    let mut lines = README
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty());
+    assert!(
+        lines
+            .next()
+            .is_some_and(|line| line.starts_with("**Languages:**"))
+    );
+    let description = lines.next();
+    assert!(description.is_some_and(|line| !line.starts_with('#') && line.contains("count")));
+    assert!(README.find("**Languages:**") < README.find("## Install"));
 }
 
 #[test]
 fn readme_sections_come_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations come in order.
-    let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install < example && example < citations);
-    assert!(README.contains("cargo add ricemath-phys-stats"));
-    assert!(README[install..example].contains("cargo add ricemath-phys-stats"));
-    if README.lines().any(|line| line == "## Other languages") {
-        assert!(example < position("## Other languages"));
+    // Given the README, when the headings are found, then they come in the order of the page plan.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let start = position(heading);
+        assert!(start > last, "{heading} is out of order");
+        last = start;
     }
+    assert!(
+        README[position("## Install")..position("## Quick start")]
+            .contains("cargo add ricemath-phys-stats")
+    );
+    assert!(README.contains("ricemath-phys-stats = \"0.1\""));
+    // Then the footer ends the page with the page-check line.
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(README.contains("justanyone.com"));
 }
 
 #[test]
@@ -50,49 +76,33 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "## Other languages",
+        "fixture",
+        "PLAN.md",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
 }
 
 #[test]
-fn readme_lists_each_language_with_status_and_document() {
-    // Given the README, when Other languages is read, then each language has a header, a status and a link.
-    let tail = &README[position("## Other languages")..position("## Citations and licence")];
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let start = position(header);
-        assert!(start > last, "{header} is out of order");
-        last = start;
-        let section = &README[start..];
-        let section = section[header.len()..]
-            .split("\n#")
-            .next()
-            .unwrap_or_default();
-        assert!(tail.contains(header));
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{header}: no status"
-        );
-        assert!(
-            section.contains(&format!("]({document})")),
-            "{header}: no link to {document}"
-        );
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/").to_string() + document;
-        assert!(
-            std::path::Path::new(&path).is_file(),
-            "{document} does not exist"
-        );
-    }
+fn readme_has_release_notes_with_dates_and_a_link_to_the_changelog() {
+    // Given the README, when the release notes are read, then each release has a date, newest first.
+    let notes = &README[position("## Release notes")..position("## Help")];
+    let newest = notes.find("### Rust 0.1.2 (2026-12-14)");
+    let middle = notes.find("### Rust 0.1.1 (2026-12-08)");
+    let oldest = notes.find("### Rust 0.1.0 (2026-12-08)");
+    assert!(newest.is_some() && middle.is_some() && oldest.is_some());
+    assert!(newest < middle && middle < oldest);
+    assert!(notes.contains("/blob/main/CHANGELOG.md"));
+}
+
+#[test]
+fn readme_sources_do_not_claim_a_read_source() {
+    // Given the README, when the sources are read, then it links to PROVENANCE.md and says none was read.
+    let sources = &README[position("## Sources")..position("## Release notes")];
+    assert!(sources.contains("/blob/main/PROVENANCE.md"));
+    assert!(sources.contains("did not read"));
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(provenance.contains("| Source | Spec | Read |"));
 }

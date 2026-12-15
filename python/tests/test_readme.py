@@ -14,12 +14,29 @@ PYPROJECT = ROOT / "python" / "pyproject.toml"
 FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/")
 SECTIONS = (
     "## Install",
-    "## Example",
-    "## What you can calculate",
-    "## Errors and number types",
+    "## Quick start",
+    "## Functions",
+    "## Errors",
+    "## Number types",
     "## Accuracy",
-    "## Rust core",
-    "## Licence",
+    "## Release notes",
+    "## Help",
+)
+LABELS = (
+    "**In plain words:**",
+    "- **Call:**",
+    "**Inputs:**",
+    "**Result:**",
+    "**Errors:**",
+    "**Example:**",
+    "**Method:**",
+)
+MAX_DESCRIPTION = 120
+FUNCTION_COUNT = 30
+MIN_EXAMPLES = 33
+PAIR = re.compile(
+    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```",
+    flags=re.DOTALL,
 )
 
 
@@ -28,19 +45,14 @@ def readme_text() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def example_blocks(text: str) -> tuple[str, str]:
-    """Return the first python block and the first text block after it."""
-    match = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", text, flags=re.DOTALL)
-    if match is None:
-        message = "README has no python block followed by a text block"
-        raise AssertionError(message)
-    return match.group(1), match.group(2)
+def example_pairs(text: str) -> list[tuple[str, str]]:
+    """Return each python block with the text block (its output) after it."""
+    return PAIR.findall(text)
 
 
-def test_readme_example_output() -> None:
-    """Given the README example, when it runs, then its output equals the README block."""
-    code, expected = example_blocks(readme_text())
-    result = subprocess.run(
+def run_example(code: str) -> subprocess.CompletedProcess[str]:
+    """Run one example block in a fresh interpreter."""
+    return subprocess.run(
         [sys.executable, "-"],
         input=code,
         cwd=ROOT,
@@ -49,8 +61,34 @@ def test_readme_example_output() -> None:
         check=True,
         timeout=20,
     )
-    require(result.stdout == expected, f"README example output differs: {result.stdout!r}")
-    require(not result.stderr, f"Unexpected README example stderr: {result.stderr}")
+
+
+def test_readme_example_output() -> None:
+    """Given the README examples, when each runs, then its output equals the block after it."""
+    pairs = example_pairs(readme_text())
+    require(len(pairs) >= MIN_EXAMPLES, f"README has too few example pairs: {len(pairs)}")
+    for code, expected in pairs:
+        result = run_example(code)
+        require(result.stdout == expected, f"README example output differs: {result.stdout!r}")
+        require(not result.stderr, f"Unexpected README example stderr: {result.stderr}")
+
+
+def test_readme_has_a_section_for_each_function() -> None:
+    """Given the README, when read, then each public function has a full section."""
+    text = readme_text()
+    stub = (ROOT / "python" / "pyrmathphysstats" / "__init__.pyi").read_text(encoding="utf-8")
+    defs = re.findall(r"^def (\w+)\(", stub, flags=re.MULTILINE)
+    names = [n for n in defs if not n.endswith("_f32")]
+    require(len(names) == FUNCTION_COUNT, f"Expected 30 functions in the stub: {len(names)}")
+    for name in names:
+        pattern = rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)"
+        match = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
+        require(match is not None, f"README has no section for {name}")
+        body = match.group(1) if match else ""
+        missing = [label for label in LABELS if label not in body]
+        require(not missing, f"Section {name} lacks {missing}")
+        require(f"`{name}_f32`" in body, f"Section {name} does not name its _f32 form")
+        require(f"](#{name})" in text, f"README index has no link to {name}")
 
 
 def test_readme_sections_and_install() -> None:
@@ -61,14 +99,15 @@ def test_readme_sections_and_install() -> None:
     require(all(position >= 0 for position in positions), f"Missing section: {positions}")
     require(positions == sorted(positions), "README sections are not in the expected order")
     require("pip install pyrmathphysstats" in text, "README has no pip install command")
-    require("MIT OR Apache-2.0" in text, "README has no licence expression")
+    require("<!-- user-page -->" in text, "README has no user-page line")
+    require("justanyone.com" in text, "README has no footer")
 
 
 def test_readme_links_are_absolute() -> None:
-    """Given the README, when its links are read, then each starts with https://."""
+    """Given the README, when its links are read, then each is absolute or in the page."""
     links = re.findall(r"\]\(([^)]*)\)", readme_text())
     require(bool(links), "README has no links")
-    relative = [link for link in links if not link.startswith("https://")]
+    relative = [link for link in links if not link.startswith(("https://", "#"))]
     require(not relative, f"README has links that are not absolute: {relative}")
 
 
@@ -84,5 +123,11 @@ def test_pyproject_uses_readme_file() -> None:
     text = PYPROJECT.read_text(encoding="utf-8")
     require('readme = "README.md"' in text, "pyproject.toml readme is not README.md")
     require("text = " not in text, "pyproject.toml still has inline readme text")
-    for key in ("Homepage", "Documentation", "Repository", "Issues"):
+    match = re.search(r'^description = "(.*)"$', text, flags=re.MULTILINE)
+    require(
+        match is not None and len(match.group(1)) <= MAX_DESCRIPTION,
+        "description is missing or too long",
+    )
+    require("\nkeywords = [" in text, "pyproject.toml has no keywords")
+    for key in ("Homepage", "Documentation", "Repository", "Issues", "Changelog"):
         require(f'\n{key} = "https://' in text, f"pyproject.toml has no project url {key}")

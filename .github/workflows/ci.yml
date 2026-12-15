@@ -15,5 +15,5 @@ jobs:
         with:
           node-version: 22
       - run: bash .github/workflows/gate-setup.sh
-      - run: node --test .github/workflows/gate-prerequisites.mjs
+      - run: node --test .github/workflows/gate-prerequisites.mjs .github/workflows/gate-setup.test.mjs
       - run: nice -n 10 tools/gate.sh

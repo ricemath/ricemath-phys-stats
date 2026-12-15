@@ -5,8 +5,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathphysstats"
-version = "0.1.1"
-description = "Statistics for Poisson counting experiments: p-values, significances, CLs limits and Feldman-Cousins intervals."
+version = "0.1.2"
+description = "Statistics for experiments that count rare events: p-values, significance and limits."
+keywords = ["statistics", "poisson", "p-value", "significance", "upper-limit", "cls", "feldman-cousins", "particle-physics", "astronomy", "counting-experiment"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
@@ -19,7 +20,13 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

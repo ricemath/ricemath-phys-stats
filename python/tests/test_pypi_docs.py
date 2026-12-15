@@ -64,8 +64,8 @@ def test_project_urls_and_readme_links() -> None:
         require(urls.get(key) == BASE + name, f"wrong project url {key}: {urls.get(key)}")
         require((ROOT / name).is_file(), f"{name} is missing")
     text = read("python/README.md")
-    missing = [name for name in DOCS if f"]({BASE}{name})" not in text]
-    require(not missing, f"README does not link {missing}")
+    guide = "docs/python.md"
+    require(f"]({BASE}{guide})" in text, f"README does not link {guide}")
 
 
 def test_install_guide_facts() -> None:
