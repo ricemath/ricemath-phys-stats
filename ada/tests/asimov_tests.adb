@@ -167,8 +167,16 @@ is
    package Long_API is new Ricemath_Phys_Stats.Asimov (Long_Float);
    use Long_API;
    type Reals is array (Positive range <>) of Long_Float;
-   procedure Check_Discovery_Above_Exclusion is
-      Signals : constant Reals := [1.0E-8, 1.0E-4, 0.1, 1.0, 10.0];
+   procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Signals       : constant Reals := [1.0E-8, 1.0E-4, 0.1, 1.0, 10.0];
+      Uncertainties : constant Reals := [0.1, 1.0, 3.0, 10.0];
+      Rising        : constant Reals := [0.5, 1.0, 2.0, 4.0];
+      Prev_Unc      : Long_Float := Long_Float'Last;
+      Prev_Signal   : Long_Float := 0.0;
+      Tiny          : constant Long_Float := 1.0E-12;
+      Want          : constant Long_Float := Tiny * (1.0 - Tiny / 6.0);
+      R             : constant Result := Asimov_Discovery_Z (Tiny, 1.0);
    begin
       for S of Signals loop
          declare
@@ -187,13 +195,6 @@ is
             end if;
          end;
       end loop;
-   end Check_Discovery_Above_Exclusion;
-   procedure Check_Monotonicity is
-      Uncertainties : constant Reals := [0.1, 1.0, 3.0, 10.0];
-      Rising        : constant Reals := [0.5, 1.0, 2.0, 4.0];
-      Prev_Unc      : Long_Float := Long_Float'Last;
-      Prev_Signal   : Long_Float := 0.0;
-   begin
       for I in Rising'Range loop
          declare
             U : constant Result :=
@@ -208,15 +209,6 @@ is
             Prev_Signal := S.Value;
          end;
       end loop;
-   end Check_Monotonicity;
-   procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      S    : constant Long_Float := 1.0E-12;
-      Want : constant Long_Float := S * (1.0 - S / 6.0);
-      R    : constant Result := Asimov_Discovery_Z (S, 1.0);
-   begin
-      Check_Discovery_Above_Exclusion;
-      Check_Monotonicity;
       Assert
         (R.Success
          and then abs (R.Value - Want)
