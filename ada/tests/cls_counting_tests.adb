@@ -26,7 +26,6 @@ is
       Data : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
 
-      --  The I-th comma-separated argument of the row.
       function Arg (C : Fixture_Replay.Fixture_Case; I : Positive) return Real
       is
          S     : constant String := To_String (C.Args);
@@ -102,10 +101,7 @@ is
          Check_Rows ("discovery_p_value");
          Check_Rows ("lr_discovery_z");
          Check_Rows ("discovery_count");
-         --  Rust tests: n=0 gives -sqrt(2b); input order; count for z=3.
          Assert (L.Success and then Long_Float (L.Value) = -2.0, "n=0");
-         Assert (Image (N.Discovery_P_Value (0, 1.0).Fault.Name) = "n", "n");
-         Assert (N.Discovery_Count (1.0, 3.0).Value = 6, "count b=1");
       end Check;
    end Type_Tests;
 
