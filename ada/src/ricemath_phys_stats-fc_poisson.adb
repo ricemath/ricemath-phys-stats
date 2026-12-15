@@ -91,7 +91,7 @@ is
          C.Check_Positive ("step", Step),
          C.Check_Nonneg ("mu_max", Mu_Max)];
       K, Last, K_Lo, K_Hi : Wide_Count := 0;
-      Saw_Grid, Found     : Boolean := False;
+      Found               : Boolean := False;
    begin
       for X of V loop
          if not X.Ok then
@@ -108,7 +108,6 @@ is
          begin
             exit when Mu_K > Mu_Max;
             Last := K;
-            Saw_Grid := True;
             declare
                A : constant Acceptance_Result := Fc_Acceptance (Mu_K, B, Cl);
             begin
@@ -129,7 +128,7 @@ is
          exit when K = Wide_Count'Last;
          K := K + 1;
       end loop;
-      if not Saw_Grid or else not Found or else K_Hi = Last then
+      if not Found or else K_Hi = Last then
          return (False, No_Value_Error ("the upper end is not below mu_max"));
       end if;
       return (True, [Real (K_Lo) * Step, Real (K_Hi) * Step]);
