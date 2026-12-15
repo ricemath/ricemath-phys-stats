@@ -46,3 +46,7 @@ Full gate continues with intact read-only command output; all completed checks p
 Full gate continues with intact read-only command output; all completed checks pass.
 Full gate continues with intact read-only command output; all completed checks pass.
 Every check through XLL static analysis passed. The last Wine harness failed because its default runtime directory is read-only; redirecting XDG_RUNTIME_DIR to a writable temporary directory.
+Wine still selects /run/user/1000/wine despite XDG_RUNTIME_DIR, TMPDIR and WINE_SERVER_DIR overrides. That runtime directory is read-only in this sandbox. No protected runtime path or gate check was changed.
+All implementation, documentation and tests are written. Every gate check before the final Wine harness passed, including Rust workspace/no_std tests, batch bit/error tests, report comparison, Go race/cross-build checks, Ada, C, WebAssembly, Python wheels, Perl, MATLAB, Excel and XLL static analysis.
+Factory testing must run excel-xll/tests/harness.c under Wine with writable runtime storage. The local gate exits at that environment restriction and does not print GATE GREEN.
+Completed code handoff: scalar onoff_profile_b_batch, BatchError, batch_kernel, tests, specs, validation report, user pages and the Go inventory exception are ready. Candidate-by-candidate commit rationale is recorded above for the launcher. No Git write, push, tag or publish was performed.
