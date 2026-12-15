@@ -38,9 +38,7 @@ is
          K0    : constant Wide_Count := Count_Floor (Mean);
          Above : constant Wide_Count := K0 + 1;
          Start : constant Wide_Count :=
-           (if Rank (K0, Mean, B) >= Rank (Above, Mean, B)
-            then K0
-            else Above);
+           (if Rank (K0, Mean, B) >= Rank (Above, Mean, B) then K0 else Above);
          Left  : Wide_Count := Start;
          Right : Wide_Count := Start;
          Sum   : Real := P.Pmf (Start, Mean);
@@ -82,7 +80,7 @@ is
    function Fc_Interval
      (N : Natural; B, Cl, Step, Mu_Max : Real) return Interval_Result
    is
-      V : constant array (1 .. 5) of C.Verdict :=
+      V                   : constant array (1 .. 5) of C.Verdict :=
         [C.Check_Count ("n", N),
          C.Check_Mean ("b", B),
          C.Check_Level ("cl", Cl),
@@ -95,8 +93,7 @@ is
          return (False, X.Fault);
       end loop;
       if Mu_Max / Step > Real (Max_Count) then
-         return
-           (False, Invalid ("step", "mu_max / step must be at most 1e6"));
+         return (False, Invalid ("step", "mu_max / step must be at most 1e6"));
       end if;
       loop
          declare

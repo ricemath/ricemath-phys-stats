@@ -19,8 +19,7 @@ is
 
    --  Root of a function that falls with its argument: the smallest probe
    --  with f <= 0 (double the upper end, then halve the bracket).
-   function Root (S : Side; N : Natural; Alpha, Start : Real) return Result
-   is
+   function Root (S : Side; N : Natural; Alpha, Start : Real) return Result is
       Lo : Real := 0.0;
       Hi : Real := Start;
       F0 : constant Real := Fn (S, N, Alpha, 0.0);
@@ -67,7 +66,8 @@ is
    end Root;
 
    function Limit_At (S : Side; N : Natural; Alpha : Real) return Result
-   is (if S = Lower and then N = 0 then (True, 0.0)
+   is (if S = Lower and then N = 0
+       then (True, 0.0)
        else Root (S, N, Alpha, Real (N) + (if S = Upper then 1.0 else 0.0)));
 
    function Check (N : Natural; Cl : Real) return C.Verdict is
