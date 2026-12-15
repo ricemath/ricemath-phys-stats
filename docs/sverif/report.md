@@ -236,3 +236,4 @@ all missing:
 | Garwood (1936), Fiducial limits for the Poisson distribution | limits | missing | not compared |
 
 The Cowan, Cranmer, Gross and Vitells paper is requested first; the other seven are still needed after it.
+`tools/gate.sh` on 2026-12-15 ended with `GATE GREEN`.
