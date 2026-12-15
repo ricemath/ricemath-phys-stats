@@ -23,3 +23,4 @@ Full gate rerun continues with writable external-tool caches; no further code ch
 Full gate rerun continues with writable external-tool caches; no further code changes.
 Full gate rerun continues with writable external-tool caches; no further code changes.
 Writable cache rerun passed Go linters but exposed a binding coverage test that expects every Rust function in Go. Updating that function inventory to recognize the explicitly Rust-only batch API, as authorized by the owner hint.
+Updated the Go export inventory test to exempt exactly the two documented Rust-only exports while retaining the 30 scalar port checks. Focused Go coverage and documentation tests pass; starting the final full gate.

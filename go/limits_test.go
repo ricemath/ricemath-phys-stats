@@ -100,7 +100,7 @@ func TestUpperLimitLowerLimitCentralIntervalInputRules(t *testing.T) {
 	}
 }
 
-// Given the Rust re-exports, when compared with callable Go ports, then both sets contain the same 30 functions.
+// Given the Rust re-exports, when compared with Go ports, then the 30 scalar functions match.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"asimov_discovery_z": AsimovDiscoveryZ[float64], "asimov_discovery_z_unc": AsimovDiscoveryZUnc[float64], "asimov_exclusion_z": AsimovExclusionZ[float64],
@@ -122,8 +122,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		// Public function identifiers are lowercase; types and constants are excluded.
 		for _, name := range names.FindAllString(export[1], -1) {
 			found[name] = true
+			// The batch API and kernel name are available only in Rust.
+			if name == "onoff_profile_b_batch" || name == "batch_kernel" {
+				continue
+			}
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 30 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 32 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }
