@@ -28,7 +28,7 @@ is
    function Rank (K : Wide_Count; Mean, B : Real) return Real
    is (P.Pmf (K, Mean) / P.Pmf (K, Real'Max (Real (K), B)));
 
-   function Accept (Mu, B, Cl : Real) return Count_Pair is
+   function Grow (Mu, B, Cl : Real) return Count_Pair is
       Mean : constant Real := Mu + B;
    begin
       if Mean <= 0.0 then
@@ -64,7 +64,7 @@ is
          end loop;
          return [Left, Right];
       end;
-   end Accept;
+   end Grow;
 
    function Fc_Acceptance (Mu, B, Cl : Real) return Acceptance_Result is
       V : constant array (1 .. 4) of C.Verdict :=
@@ -78,7 +78,7 @@ is
             return (False, X.Fault);
          end if;
       end loop;
-      return (True, Accept (Mu, B, Cl));
+      return (True, Grow (Mu, B, Cl));
    end Fc_Acceptance;
 
    function Fc_Interval

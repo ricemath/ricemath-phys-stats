@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Phys_Stats;
+with Ricemath_Phys_Stats.Float_Ops;
 with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Limits;
 --  SPARK_Mode is Off: tests compare IEEE float values.
@@ -25,6 +26,7 @@ is
    package body Type_Tests is
       package F is new Ricemath_Phys_Stats.Fc_Poisson (Real);
       package L is new Ricemath_Phys_Stats.Limits (Real);
+      package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
       Data : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
 
@@ -149,14 +151,15 @@ is
       --  Port of the Rust test input_rules.
       procedure Check_Inputs is
          A : constant L.Result := L.Upper_Limit (1_000_001, 0.9);
-         Nan : constant Real := Real'Last * 2.0;
+         Nan : constant Real := Ops.Not_A_Number;
+         Bads : constant array (1 .. 3) of Real := [0.0, 1.0, Nan];
       begin
          Assert
            (not A.Success
             and then A.Fault.Kind = Invalid_Input
             and then Image (A.Fault.Name) = "n",
             "n above Max_Count");
-         for Bad of [Real (0.0), Real (1.0), Nan] loop
+         for Bad of Bads loop
             declare
                R : constant L.Result := L.Lower_Limit (3, Bad);
             begin
