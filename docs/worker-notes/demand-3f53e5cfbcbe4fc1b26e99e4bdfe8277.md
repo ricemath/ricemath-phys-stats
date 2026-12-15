@@ -7,3 +7,4 @@ Refactored batch comparisons into one helper; all three focused tests pass in 0.
 Reduced repeated docs and comparisons; batch tests still pass, and the page checker now needs no batch-specific change.
 The task is below 400 net lines; keeping extra margin for the required work notes. Full gate is running.
 Kept every fixture/chunk test and every invalid-input case; removed a repeated README example already covered by rustdoc.
+Final batch source is 109 lines and tests are 132 lines; focused no_std and spec/page/rustdoc checks are running.
