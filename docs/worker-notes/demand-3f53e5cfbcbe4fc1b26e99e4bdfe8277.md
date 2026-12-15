@@ -39,3 +39,4 @@ The Perl list failure comes from the find shim truncating NUL-separated paths. U
 Read-only system text utilities are selected in the temporary gate PATH to preserve pipeline output. The gate command, lint settings, and test scope are unchanged.
 Full gate continues with intact read-only command output; all completed checks pass.
 Full gate continues with intact read-only command output; all completed checks pass.
+Full gate continues with intact read-only command output; all completed checks pass.
