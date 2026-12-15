@@ -7,3 +7,5 @@ Focused AUnit run passed all 11 tests, including Poisson f64/f32 fixtures and Ru
 The full gate has passed prerequisites, fixture integrity, specification checks, Rust formatting, clippy, and lint standard checks. It is continuing through the remaining language checks; no further source changes are needed so far.
 C lint completed successfully, followed by JavaScript, Python, and shell lint. The gate is now running the Rust test suite; the Ada formatting fix remains the only implementation change.
 Rust Poisson unit and integration tests passed, including both fixture types, recurrence, closure, boundary sums, and input errors. Waiting for the full gate to complete; no new failure has appeared.
+SIMD tests and documentation checks passed. The gate is building the no_std target before the Go and Ada steps; validation is still running without failures.
+The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. This is an environment failure; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing gate code.
