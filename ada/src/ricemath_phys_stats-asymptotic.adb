@@ -93,12 +93,9 @@ is
       if P < Real'Model_Small or else P >= 1.0 then
          return (False, No_Value_Error (Probability_Error));
       end if;
-      R := Gaussian.Z_From_P (P);
       return
-        (if R.Success
-         then
-           Finite_Or
-             (Sigma * (R.Value + N_Sigma), "the expected limit is not finite")
-         else R);
+        Finite_Or
+          (Sigma * (Gaussian.Z_From_P (P).Value + N_Sigma),
+           "the expected limit is not finite");
    end Expected_Cls_Limit;
 end Ricemath_Phys_Stats.Asymptotic;

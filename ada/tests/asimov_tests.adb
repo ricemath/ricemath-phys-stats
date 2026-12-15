@@ -101,14 +101,8 @@ is
          else
             R := Asimov_Discovery_Z_Unc (Arg (C, 1), Arg (C, 2), Arg (C, 3));
          end if;
-         if R.Success then
-            return
-              (Failed => False,
-               Count  => 1,
-               Values => [1 => Long_Float (R.Value), others => 0.0],
-               others => <>);
-         end if;
-         return (Failed => True, Error => R.Fault, others => <>);
+         return
+           Scalar ((if R.Success then (True, R.Value) else (False, R.Fault)));
       end Eval;
       function Replay is new
         Fixture_Replay.Replay (Long_Float (Real'Model_Epsilon), Eval);
@@ -202,6 +196,8 @@ is
       begin
          Assert (abs (X - Y) <= Bound, "numeric property");
       end Near;
+      function R64 (X : Long_Float) return Real
+      is (Real (X));
       procedure Normal_Properties is
          Last, P : Real := 1.0;
       begin
@@ -215,10 +211,7 @@ is
             end if;
          end loop;
          if Real'Digits <= 6 then
-            Near
-              (Zp (Real (Long_Float'(1.0E-30))).Value,
-               Real (Long_Float'(11.464024)),
-               1.0E-4);
+            Near (Zp (R64 (1.0E-30)).Value, R64 (11.464024), 1.0E-4);
          end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
             Near (Zp (P).Value, -Zp (1.0 - P).Value);
@@ -267,19 +260,14 @@ is
             Near (Limit (2.0, Cl, Real (Band)).Value, 2.0 * V);
             Last := V;
          end loop;
-         Near
-           (Limit (1.0, Cl, 0.0).Value,
-            Zp (Real (Long_Float'(0.025))).Value,
-            4.0 * Eps);
+         Near (Limit (1.0, Cl, 0.0).Value, Zp (R64 (0.025)).Value, 4.0 * Eps);
       end Asymptotic_Properties;
       procedure Bad (Fault : Error; Name : String := "") is
       begin
          Assert
-           ((if Name = ""
-             then Fault.Kind = No_Value
-             else
-               Fault.Kind = Invalid_Input and then Image (Fault.Name) = Name),
-            "error kind and input order");
+           (Fault.Kind = (if Name = "" then No_Value else Invalid_Input),
+            "error kind");
+         Assert (Name = "" or else Image (Fault.Name) = Name, "input order");
       end Bad;
       procedure Check is
       begin
