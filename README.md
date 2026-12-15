@@ -548,7 +548,11 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error>
+  pub fn cls_values<T: Float>(
+      n: u32,
+      s: T,
+      b: T,
+  ) -> Result<[T; 3], Error>
   ```
 
 - **Inputs:**
