@@ -319,7 +319,6 @@ is
       procedure Check_Lee is
          Last, V : Real;
       begin
-         --  Given both fixture tables, when replayed, then O/X and errors match.
          Check_Rows
            ("gross_vitells_p_global", (if Real'Digits > 6 then 10 else 9), 2);
          Check_Rows ("trials_factor", 8, 2);
