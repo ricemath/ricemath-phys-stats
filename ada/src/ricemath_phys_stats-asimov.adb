@@ -1,13 +1,10 @@
 with Ricemath_Phys_Stats.Float_Ops;
-
 --  SPARK_Mode is Off: IEEE float arithmetic includes nonfinite values.
 
 package body Ricemath_Phys_Stats.Asimov
   with SPARK_Mode => Off
 is
-
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
-
    function Check_Input
      (Name : String; X : Real; Positive_Only : Boolean := False) return Result
    is
@@ -21,7 +18,6 @@ is
       end if;
       return (True, X);
    end Check_Input;
-
    function Finite_Or (X : Real; Reason : String) return Result is
    begin
       if Ops.Is_Finite (X) then
@@ -29,7 +25,6 @@ is
       end if;
       return (False, No_Value_Error (Reason));
    end Finite_Or;
-
    --  ln(1+x)-x, with a series to avoid cancellation for small x.
    function G (X : Real) return Real is
       Q, Pw, Sum, Term : Real;
@@ -48,7 +43,6 @@ is
       end if;
       return Ops.Ln1p (X) - X;
    end G;
-
    --  (1+x)*ln(1+x)-x, stable for small x.
    function H (X : Real) return Real is
    begin
@@ -59,7 +53,6 @@ is
       end if;
       return (1.0 + X) * Ops.Ln1p (X) - X;
    end H;
-
    --  Share input checks and ratio validation for the known-background forms.
    function Known_Z (S, B : Real; Exclusion : Boolean) return Result is
       R : Result := Check_Input ("s", S);
@@ -76,14 +69,14 @@ is
       if not R.Success then
          return R;
       end if;
-      Q := (if Exclusion then -(2.0 * (B * G (R.Value)))
-            else 2.0 * (B * H (R.Value)));
+      Q :=
+        (if Exclusion
+         then -(2.0 * (B * G (R.Value)))
+         else 2.0 * (B * H (R.Value)));
       return Finite_Or (Ops.Sqrt (Q), "the significance is not finite");
    end Known_Z;
-
    function Asimov_Discovery_Z (S, B : Real) return Result
    is (Known_Z (S, B, Exclusion => False));
-
    function Asimov_Discovery_Z_Unc (S, B, Sigma_B : Real) return Result is
       R                                     : Result := Check_Input ("s", S);
       S2, Sb, D, A, C, Bb, Cc, Hh, Lead, Q2 : Real;
@@ -122,8 +115,6 @@ is
       end if;
       return Finite_Or (Ops.Sqrt (2.0 * Q2), "the significance is not finite");
    end Asimov_Discovery_Z_Unc;
-
    function Asimov_Exclusion_Z (S, B : Real) return Result
    is (Known_Z (S, B, Exclusion => True));
-
 end Ricemath_Phys_Stats.Asimov;
