@@ -1,6 +1,10 @@
 with AUnit.Test_Cases;
 
-package Asimov_Tests is
+--  SPARK_Mode is Off: tests compare IEEE float values and representations.
+
+package Asimov_Tests
+  with SPARK_Mode => Off
+is
 
    type Asimov_Case is new AUnit.Test_Cases.Test_Case with null record;
 
