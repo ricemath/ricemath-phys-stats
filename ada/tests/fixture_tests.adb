@@ -1,6 +1,7 @@
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
@@ -10,6 +11,7 @@ with Ricemath_Phys_Stats.Float_Ops;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Fixture_Replay;
+   use type Ada.Strings.Unbounded.Unbounded_String;
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
 
    --  Row counts of the Go reader: lines that are not comments, less the
@@ -50,7 +52,7 @@ package body Fixture_Tests is
       Assert (Fixture_Reader.Parse_Float ("1e-05") = 1.0E-5, "1e-05");
    end Test_Bad_Row;
 
-   function Echo (C : Fixture_Case) return Outcome is
+   function Echo (C : Fixture_Replay.Fixture_Case) return Outcome is
       Result : Outcome;
    begin
       if C.Error /= "-" then
@@ -63,10 +65,12 @@ package body Fixture_Tests is
       return Result;
    end Echo;
 
-   function Off (C : Fixture_Case) return Outcome is
+   function Off (C : Fixture_Replay.Fixture_Case) return Outcome is
       Result : Outcome := Echo (C);
    begin
-      Result.Values (Result.Count) := Result.Values (Result.Count) + 1.0;
+      if Result.Count > 0 then
+         Result.Values (Result.Count) := Result.Values (Result.Count) + 1.0;
+      end if;
       return Result;
    end Off;
 
