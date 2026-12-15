@@ -26,3 +26,4 @@ Writable cache rerun passed Go linters but exposed a binding coverage test that 
 Updated the Go export inventory test to exempt exactly the two documented Rust-only exports while retaining the 30 scalar port checks. Focused Go coverage and documentation tests pass; starting the final full gate.
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
+Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
