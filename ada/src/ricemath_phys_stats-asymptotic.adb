@@ -75,7 +75,7 @@ is
       return Finite_Or (Num / Den, "the CLs ratio is not finite");
    end Cls_From_Q;
    function Expected_Cls_Limit (Sigma, Cl, N_Sigma : Real) return Result is
-      R        : Result := Check ("sigma", Sigma, Positive => True);
+      R        : constant Result := Check ("sigma", Sigma, Positive => True);
       Alpha, P : Real;
    begin
       if not R.Success then
