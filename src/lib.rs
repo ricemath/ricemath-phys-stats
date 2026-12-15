@@ -62,6 +62,7 @@ mod solve;
 
 pub mod asimov;
 pub mod asymptotic;
+pub mod batch;
 pub mod cls;
 pub mod counting;
 pub mod fc_poisson;
@@ -77,6 +78,7 @@ pub use float::Float;
 // Root-level re-exports of every public function.
 pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_tilde};
+pub use batch::{BatchError, batch_kernel, onoff_profile_b_batch};
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
 pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
 pub use fc_poisson::{fc_acceptance, fc_interval};
