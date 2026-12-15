@@ -1550,6 +1550,9 @@ Each release has a file named `SHA256SUMS.txt`. Put it in the same folder as the
 sha256sum -c SHA256SUMS.txt
 ```
 
+The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
+Not in this language: onoff_profile_b_batch, batch_kernel
+
 ## Release notes
 
 Newest first. This list holds only what a C user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.

@@ -6,8 +6,9 @@
 //! the `CLs` method; Feldman-Cousins intervals for a Poisson count with background; the
 //! profile likelihood of the on/off problem (Li-Ma); the asymptotic p-values of
 //! profile-likelihood test statistics; and the look-elsewhere effect (Gross-Vitells, Sidak).
-//! Every function returns a value or an [`Error`]. The functions are generic over the sealed
+//! Scalar functions return a value or an [`Error`]. They are generic over the sealed
 //! trait [`Float`]; counts are `u32` up to [`MAX_COUNT`].
+//! The [`batch`] module accepts slices and reports length errors with [`BatchError`].
 //!
 //! Functions are available at the crate root and through their module paths,
 //! for example `ricemath_phys_stats::poisson_sf` or `ricemath_phys_stats::poisson::poisson_sf`.
@@ -62,6 +63,7 @@ mod solve;
 
 pub mod asimov;
 pub mod asymptotic;
+pub mod batch;
 pub mod cls;
 pub mod counting;
 pub mod fc_poisson;
@@ -77,6 +79,9 @@ pub use float::Float;
 // Root-level re-exports of every public function.
 pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_tilde};
+pub use batch::BatchError;
+pub use batch::batch_kernel;
+pub use batch::onoff_profile_b_batch;
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
 pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
 pub use fc_poisson::{fc_acceptance, fc_interval};

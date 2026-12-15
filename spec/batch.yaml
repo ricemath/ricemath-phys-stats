@@ -1,0 +1,27 @@
+name: batch
+module: batch
+status: implemented
+row: PHYSSTAT-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [onoff_profile_b_batch, batch_kernel]
+signatures: |
+  pub fn onoff_profile_b_batch<T: Float>(n_on: &[u32], n_off: &[u32], tau: &[T], s: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub const fn batch_kernel() -> &'static str
+summary: "Rust batch profile backgrounds with scalar lane results and typed length errors; batch_kernel returns scalar"
+fixture: cases.tsv onoff_profile_b
+formula: "Each lane is onoff_profile_b(n_on, n_off, tau, s), with identical operations and error checks. batch_kernel returns the static string scalar."
+range_note: "All slice lengths equal n_on.len(); empty slices accepted; lane domains match spec/onoff.yaml. Check n_off, tau, s, out in order before writing. Stack chunks hold at most 64 results; no allocation."
+citations:
+  - source: "No additional source text read; scalar mathematics and provenance are in spec/onoff.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Replay scalar onoff_profile_b oracle rows through the batch function for both types, with tests/common; batch_kernel is checked against scalar."
+    test: tests/batch.rs
+  - route: X
+    what: "Replay the existing independent x column through tests/common; no new numerical formula or fixture."
+    test: tests/batch.rs
+  - route: P
+    what: "Given fixture inputs, when batches of 0, 1, 63, 64, 65, 200 lanes run, then bits and errors match scalar (fixture_lanes_match_scalar_f64_and_f32). Given one invalid lane, when run, then all lanes match scalar (isolated_invalid_lanes_preserve_other_lanes). Given each wrong length, when run, then outputs are unchanged (wrong_lengths_write_nothing)."
+    test: tests/batch.rs
+types: [f32, f64]

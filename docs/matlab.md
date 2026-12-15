@@ -1103,6 +1103,9 @@ Each row has a bound: `|result - reference| <= k * eps * scale`. Here `eps` is t
 The report lists the largest error of each function. For double precision, the largest value in the report is 3,095,000,000, for `onoff_q`, in the units of the report.
 These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
+The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
+Not in this language: onoff_profile_b_batch, batch_kernel
+
 ## Release notes
 
 Newest first. This is what a MATLAB or Octave user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).

@@ -1120,6 +1120,9 @@ The tests compare the Go results with results of the Rust library and with value
 - For seven functions the result comes from a root solve, an inverse of the normal tail, or a sum of terms that cancel: `ZFromP`, `PoissonPmf`, `PoissonCdf`, `CentralInterval`, `ClsValues`, `ClsExpectedLimits` and `ExpectedClsLimit`. A tiny change in an inner value can move the result by more than 1 ulp. The tests hold these results to the stated tolerance of each test row.
 - The tests do not guarantee the accuracy for every input.
 
+The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
+Not in this language: onoff_profile_b_batch, batch_kernel
+
 ## Release notes
 
 Newest first. These are the changes that a Go user can see.

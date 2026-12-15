@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Rust: `onoff_profile_b_batch` writes scalar results for input slices. Length errors leave outputs unchanged. `batch_kernel` returns `"scalar"`.
+
 - Go: the Go module is in this repository. It is not released yet, so `go get` does not work. Build it from a checkout, as [docs/go.md](docs/go.md) shows.
 - C library: 60 numerical entry points and three utilities. They are in this repository, in no package registry. [docs/c-api.md](docs/c-api.md) shows how to build them.
 - Perl, MATLAB and Octave, and Excel: guides are in this repository, in no package registry. Build from a checkout.

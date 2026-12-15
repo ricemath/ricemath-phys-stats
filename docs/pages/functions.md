@@ -502,6 +502,23 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+## Rust batch functions
+
+### onoff_profile_b_batch
+
+**In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+
+**Inputs:** Slices `n_on`, `n_off`, `tau`, and `s`, plus a mutable output slice. All slices have the same length. Each lane follows the limits of `onoff_profile_b`.
+**Result:** Each output lane holds `Result<T, Error>`, for `f32` or `f64`. Empty slices are accepted. An invalid lane does not stop other lanes.
+**It fails when:** a length differs from `n_on.len()`. `BatchError::LengthMismatch` gives the parameter name, expected length, and found length. All outputs stay unchanged.
+**Method:** Calls the scalar function in stack chunks of at most 64 lanes.
+
+### batch_kernel
+
+**In plain words:** Names the kernel used by the Rust batch functions.
+
+**Result:** `batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
