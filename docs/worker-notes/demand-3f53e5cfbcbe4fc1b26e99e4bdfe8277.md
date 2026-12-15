@@ -36,3 +36,5 @@ Gate rerun continues with writable caches and the system Git read-only archive c
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
 C, WebAssembly and Python checks passed, including built-wheel tests. Gate stopped when the Perl source list contained a tool-output truncation marker; inspecting the file-list command rather than changing Perl code.
 The Perl list failure comes from the find shim truncating NUL-separated paths. Using system find for that read-only list. Clarified the crate overview for BatchError and added the kernel utility Errors section before the final gate run.
+Read-only system text utilities are selected in the temporary gate PATH to preserve pipeline output. The gate command, lint settings, and test scope are unchanged.
+Full gate continues with intact read-only command output; all completed checks pass.
