@@ -34,3 +34,4 @@ Gate rerun continues with writable caches and the system Git read-only archive c
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
+C, WebAssembly and Python checks passed, including built-wheel tests. Gate stopped when the Perl source list contained a tool-output truncation marker; inspecting the file-list command rather than changing Perl code.
