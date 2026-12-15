@@ -12,3 +12,4 @@ Focused no_std tests and all documentation/spec checks pass. Waiting for the ful
 Gate found the existing README test assumes 30 brace-group exports; restored separate batch exports and checker support. Clippy passed.
 Regression fixed: all 15 documentation tests and 3 batch tests pass; rerunning the complete gate.
 - 2026-12-15T04:43:35Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-3f53e5cfbcbe4fc1b26e99e4bdfe8277.md, examples/validation_report.rs, go/README.md, go/limits_test.go.
+All 34 doctests pass, including both batch examples. Full gate rerun is still active; no further code changes are needed.
