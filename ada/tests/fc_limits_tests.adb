@@ -57,31 +57,47 @@ is
          Acc  : constant Boolean := Name = "fc_acceptance";
          N    : constant Natural := (if Acc then 0 else Natural (Arg (C, 1)));
          A    : constant F.Acceptance_Result :=
-           (if Acc then F.Fc_Acceptance (Arg (C, 1), Arg (C, 2), Arg (C, 3))
+           (if Acc
+            then F.Fc_Acceptance (Arg (C, 1), Arg (C, 2), Arg (C, 3))
             else (Success => False, Fault => <>));
          I    : constant F.Interval_Result :=
            (if Name = "fc_interval"
-            then F.Fc_Interval
-                   (N, Arg (C, 2), Arg (C, 3), Arg (C, 4), Arg (C, 5))
+            then
+              F.Fc_Interval (N, Arg (C, 2), Arg (C, 3), Arg (C, 4), Arg (C, 5))
             elsif Name = "central_interval"
             then L.Central_Interval (N, Arg (C, 2))
             else (Success => False, Fault => <>));
          R    : constant L.Result :=
-           (if Name = "upper_limit" then L.Upper_Limit (N, Arg (C, 2))
-            elsif Name = "lower_limit" then L.Lower_Limit (N, Arg (C, 2))
+           (if Name = "upper_limit"
+            then L.Upper_Limit (N, Arg (C, 2))
+            elsif Name = "lower_limit"
+            then L.Lower_Limit (N, Arg (C, 2))
             else (Success => False, Fault => <>));
       begin
          if Acc then
-            return Out_Of (A.Success, A.Fault, 2,
-               (if A.Success then Long_Float (A.Value (1)) else 0.0),
-               (if A.Success then Long_Float (A.Value (2)) else 0.0));
+            return
+              Out_Of
+                (A.Success,
+                 A.Fault,
+                 2,
+                 (if A.Success then Long_Float (A.Value (1)) else 0.0),
+                 (if A.Success then Long_Float (A.Value (2)) else 0.0));
          elsif Name in "fc_interval" | "central_interval" then
-            return Out_Of (I.Success, I.Fault, 2,
-               (if I.Success then Long_Float (I.Value (1)) else 0.0),
-               (if I.Success then Long_Float (I.Value (2)) else 0.0));
+            return
+              Out_Of
+                (I.Success,
+                 I.Fault,
+                 2,
+                 (if I.Success then Long_Float (I.Value (1)) else 0.0),
+                 (if I.Success then Long_Float (I.Value (2)) else 0.0));
          end if;
-         return Out_Of (R.Success, R.Fault, 1,
-            (if R.Success then Long_Float (R.Value) else 0.0), 0.0);
+         return
+           Out_Of
+             (R.Success,
+              R.Fault,
+              1,
+              (if R.Success then Long_Float (R.Value) else 0.0),
+              0.0);
       end Eval;
 
       function Replay is new
@@ -107,10 +123,13 @@ is
                Lo : constant L.Result := L.Lower_Limit (N, 0.95);
             begin
                Assert (Up.Success and then Lo.Success, "limits succeed");
-               Assert (abs (Long_Float (L.P.Cdf (W, Up.Value)) - 0.05) <= Tol,
+               Assert
+                 (abs (Long_Float (L.P.Cdf (W, Up.Value)) - 0.05) <= Tol,
                   "cdf at the upper limit");
-               Assert (N = 0 or else abs
-                  (Long_Float (L.P.Sf (W, Lo.Value)) - 0.05) <= Tol,
+               Assert
+                 (N = 0
+                  or else abs (Long_Float (L.P.Sf (W, Lo.Value)) - 0.05)
+                          <= Tol,
                   "sf at the lower limit");
             end;
          end loop;
