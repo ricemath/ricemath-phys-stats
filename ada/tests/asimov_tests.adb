@@ -31,6 +31,7 @@ is
       use API;
       package A is new Ricemath_Phys_Stats.Asymptotic (Real);
       package N renames A.Gaussian;
+      use N;
       use type A.Pair_Result;
       Data    : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
@@ -57,7 +58,7 @@ is
         (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
       is
          F : constant String := To_String (C.Function_Name);
-         R : Result;
+         R : API.Result;
          P : A.Pair_Result;
          function Scalar (R : N.Result) return Fixture_Replay.Outcome
          is (if R.Success
@@ -81,11 +82,11 @@ is
                   others => <>)
                else (Failed => True, Error => P.Fault, others => <>));
          elsif F = "normal_sf" then
-            return Scalar (N.Normal_Sf (Arg (C, 1)));
+            return Scalar (Normal_Sf (Arg (C, 1)));
          elsif F = "normal_cdf" then
-            return Scalar (N.Normal_Cdf (Arg (C, 1)));
+            return Scalar (Normal_Cdf (Arg (C, 1)));
          elsif F = "z_from_p" then
-            return Scalar (N.Z_From_P (Arg (C, 1)));
+            return Scalar (Z_From_P (Arg (C, 1)));
          elsif F = "cls_from_q" then
             return Scalar (A.Cls_From_Q (Arg (C, 1), Arg (C, 2)));
          elsif F = "expected_cls_limit" then
@@ -122,7 +123,7 @@ is
          Assert (R.Rows = Rows and then Error_Rows = Errors, F & " coverage");
          Assert (R.Failures = 0, F & " " & To_String (R.Message));
       end Check_Rows;
-      procedure Check_Error (R : Result; Expected : Error) is
+      procedure Check_Error (R : API.Result; Expected : Error) is
       begin
          Assert (not R.Success, "expected " & Display (Expected));
          Assert (R.Fault = Expected, "error kind, input and reason");
@@ -148,8 +149,8 @@ is
          for P of Samples loop
             for Sigma of Reals'(0.0, Real'Model_Small) loop
                declare
-                  Plain : constant Result := Asimov_Discovery_Z (P.S, P.B);
-                  Unc   : constant Result :=
+                  Plain : constant API.Result := Asimov_Discovery_Z (P.S, P.B);
+                  Unc   : constant API.Result :=
                     Asimov_Discovery_Z_Unc (P.S, P.B, Sigma);
                begin
                   Assert
@@ -200,29 +201,28 @@ is
          Last, P : Real := 1.0;
       begin
          for Z of Reals'(0.0, 0.1, 0.5, 1.0, 1.96, 3.0, 6.0) loop
-            Near
-              (N.Normal_Sf (Z).Value + N.Normal_Sf (-Z).Value, 1.0, 2.0 * Eps);
-            Near (N.Normal_Cdf (Z).Value, N.Normal_Sf (-Z).Value, 0.0);
+            Near (Normal_Sf (Z).Value + Normal_Sf (-Z).Value, 1.0, 2.0 * Eps);
+            Near (Normal_Cdf (Z).Value, Normal_Sf (-Z).Value, 0.0);
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0, 20.0, 37.0) loop
             if Real'Digits > 6 or else Z <= 8.0 then
                Near
-                 (N.Z_From_P (N.Normal_Sf (Z).Value).Value,
+                 (Z_From_P (Normal_Sf (Z).Value).Value,
                   Z,
                   (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * Z);
             end if;
          end loop;
          if Real'Digits <= 6 then
             Near
-              (N.Z_From_P (Real (Long_Float'(1.0E-30))).Value,
+              (Z_From_P (Real (Long_Float'(1.0E-30))).Value,
                Real (Long_Float'(11.464024)),
                1.0E-4);
          end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
-            Near (N.Z_From_P (P).Value, -N.Z_From_P (1.0 - P).Value, 0.0);
+            Near (Z_From_P (P).Value, -Z_From_P (1.0 - P).Value, 0.0);
          end loop;
          for K in 0 .. (if Real'Digits > 6 then 75 else 24) loop
-            P := N.Normal_Sf (Real (K) * 0.5).Value;
+            P := Normal_Sf (Real (K) * 0.5).Value;
             Assert (P > 0.0 and then P < Last, "monotone tail");
             Last := P;
          end loop;
@@ -233,7 +233,7 @@ is
          Cl                    : constant Real := Real (Long_Float'(0.95));
       begin
          Near (A.P_Value_From_Q (25.0).Z, 5.0, 0.0);
-         Near (A.P_Value_From_Q (25.0).P, N.Normal_Sf (5.0).Value, 0.0);
+         Near (A.P_Value_From_Q (25.0).P, Normal_Sf (5.0).Value, 0.0);
          for Q of Reals'(0.0, 1.0, 4.0, 9.0, 25.0, 64.0) loop
             R := A.P_Value_From_Q (Q);
             Assert (R.P < Last, "q tail decreases");
@@ -251,7 +251,7 @@ is
             Near (Above.Z, At_Boundary.Z, 4.0 * Eps);
             R := A.P_Value_Q_Tilde (2.0 * (M * M), M);
             Near (R.Z, (3.0 * (M * M)) / (2.0 * M), 0.0);
-            Near (R.P, N.Normal_Sf (R.Z).Value, 0.0);
+            Near (R.P, Normal_Sf (R.Z).Value, 0.0);
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
@@ -271,11 +271,10 @@ is
          end loop;
          Near
            (A.Expected_Cls_Limit (1.0, Cl, 0.0).Value,
-            N.Z_From_P (Real (Long_Float'(0.025))).Value,
+            Z_From_P (Real (Long_Float'(0.025))).Value,
             4.0 * Eps);
       end Asymptotic_Properties;
       procedure Error_Properties is
-         use Ricemath_Phys_Stats;
          procedure Bad (Fault : Error; Name : String := "") is
          begin
             Assert

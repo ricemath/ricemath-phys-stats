@@ -15,11 +15,9 @@ is
       return
         (if X < Ops.Ln (Real'Model_Small) then Half * Half else Ops.Exp (X));
    end Tail_Exp;
-   --  erfc(x) = Gamma(1/2,x*x)/sqrt(pi) for x >= 0.
-   --  Below one, integrate exp(-t*t) by its convergent power series.
-   --  Above one, use the upper incomplete gamma continued fraction:
-   --  b_n = x*x+1/2+2*n, a_n = -n*(n-1/2).
-   --  Evaluate backwards to avoid a product of rounded convergents.
+   --  erfc(x) = Gamma(1/2,x*x)/sqrt(pi). Below one, integrate exp(-t*t)
+   --  by its power series; above one, evaluate the gamma fraction backwards
+   --  with b_n = x*x+1/2+2*n and a_n = -n*(n-1/2).
    function Erfc_Positive (X : Real) return Real is
       Y, Term, Sum, B, D, An : Real;
    begin
@@ -60,17 +58,12 @@ is
    begin
       return 0.5 * (if X < 0.0 then 2.0 - E else E);
    end Sf;
-   function Normal_Sf (Z : Real) return Result is
-   begin
-      if Ops.Is_NaN (Z) then
-         return (False, Invalid ("z", "must not be NaN"));
-      end if;
-      return (True, Sf (Z));
-   end Normal_Sf;
-   function Normal_Cdf (Z : Real) return Result is
-   begin
-      return Normal_Sf (-Z);
-   end Normal_Cdf;
+   function Normal_Sf (Z : Real) return Result
+   is (if Ops.Is_NaN (Z)
+       then (False, Invalid ("z", "must not be NaN"))
+       else (True, Sf (Z)));
+   function Normal_Cdf (Z : Real) return Result
+   is (Normal_Sf (-Z));
    function Z_From_P (P : Real) return Result is
       R, Lr, C, Z, Q, Phi, Next : Real;
       Negate                    : constant Boolean := P > 0.5;

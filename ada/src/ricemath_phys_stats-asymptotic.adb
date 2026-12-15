@@ -6,17 +6,14 @@ package body Ricemath_Phys_Stats.Asymptotic
 is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
    function Check
-     (Name : String; X : Real; Positive : Boolean := False) return Result is
-   begin
-      if not Ops.Is_Finite (X) then
-         return (False, Invalid (Name, "must be finite"));
-      elsif Positive and then X <= 0.0 then
-         return (False, Invalid (Name, "must be above 0"));
-      elsif X < 0.0 then
-         return (False, Invalid (Name, "must be at least 0"));
-      end if;
-      return (True, X);
-   end Check;
+     (Name : String; X : Real; Positive : Boolean := False) return Result
+   is (if not Ops.Is_Finite (X)
+       then (False, Invalid (Name, "must be finite"))
+       elsif Positive and then X <= 0.0
+       then (False, Invalid (Name, "must be above 0"))
+       elsif X < 0.0
+       then (False, Invalid (Name, "must be at least 0"))
+       else (True, X));
    function Finite_Or (X : Real; Reason : String) return Result
    is (if Ops.Is_Finite (X)
        then (True, X)
@@ -56,8 +53,8 @@ is
       return (True, Gaussian.Normal_Sf (Z).Value, Z);
    end P_Value_Q_Tilde;
    function Cls_From_Q (Q, Q_Asimov : Real) return Result is
-      R                         : Result := Check ("q", Q);
-      A, Numerator, Denominator : Real;
+      R           : Result := Check ("q", Q);
+      A, Num, Den : Real;
    begin
       if not R.Success then
          return R;
@@ -67,16 +64,15 @@ is
          return R;
       end if;
       A := Ops.Sqrt (Q);
-      Numerator := Gaussian.Normal_Sf (A).Value;
-      Denominator := Gaussian.Normal_Cdf (Ops.Sqrt (Q_Asimov) - A).Value;
-      if Denominator < Real'Model_Small then
+      Num := Gaussian.Normal_Sf (A).Value;
+      Den := Gaussian.Normal_Cdf (Ops.Sqrt (Q_Asimov) - A).Value;
+      if Den < Real'Model_Small then
          return
            (False,
             No_Value_Error
               ("the CLs denominator is below the smallest normal value"));
       end if;
-      return
-        Finite_Or (Numerator / Denominator, "the CLs ratio is not finite");
+      return Finite_Or (Num / Den, "the CLs ratio is not finite");
    end Cls_From_Q;
    function Expected_Cls_Limit (Sigma, Cl, N_Sigma : Real) return Result is
       R        : Result := Check ("sigma", Sigma, Positive => True);
@@ -101,11 +97,11 @@ is
               ("the expected-limit p-value is outside the normal range"));
       end if;
       R := Gaussian.Z_From_P (P);
-      if not R.Success then
-         return R;
-      end if;
       return
-        Finite_Or
-          (Sigma * (R.Value + N_Sigma), "the expected limit is not finite");
+        (if R.Success
+         then
+           Finite_Or
+             (Sigma * (R.Value + N_Sigma), "the expected limit is not finite")
+         else R);
    end Expected_Cls_Limit;
 end Ricemath_Phys_Stats.Asymptotic;
