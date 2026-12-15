@@ -115,7 +115,9 @@ package body Ricemath_Phys_Stats.Cls with SPARK_Mode => Off is
 
    function Cls_Upper_Limit (N : Natural; B, Cl : Real) return Result is
       V : constant array (1 .. 3) of C.Verdict :=
-        [C.Check_Count ("n", N), C.Check_Mean ("b", B), C.Check_Level ("cl", Cl)];
+        [C.Check_Count ("n", N),
+         C.Check_Mean ("b", B),
+         C.Check_Level ("cl", Cl)];
    begin
       for X of V loop
          if not X.Ok then
@@ -127,7 +129,9 @@ package body Ricemath_Phys_Stats.Cls with SPARK_Mode => Off is
 
    function Cls_Expected_Limits (B, Cl : Real) return Quintuple_Result is
       V : constant array (1 .. 3) of C.Verdict :=
-        [C.Check_Positive ("b", B), C.Check_Mean ("b", B), C.Check_Level ("cl", Cl)];
+        [C.Check_Positive ("b", B),
+         C.Check_Mean ("b", B),
+         C.Check_Level ("cl", Cl)];
       Alpha  : Real;
       Qs     : Quintuple;
       Limits : Quintuple;
