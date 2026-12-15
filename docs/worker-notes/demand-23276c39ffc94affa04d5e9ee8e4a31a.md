@@ -9,3 +9,4 @@ C lint completed successfully, followed by JavaScript, Python, and shell lint. T
 Rust Poisson unit and integration tests passed, including both fixture types, recurrence, closure, boundary sums, and input errors. Waiting for the full gate to complete; no new failure has appeared.
 SIMD tests and documentation checks passed. The gate is building the no_std target before the Go and Ada steps; validation is still running without failures.
 The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. This is an environment failure; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing gate code.
+The cache-adjusted gate rerun has passed its early checks and is repeating C lint. Keeping the source unchanged while validation completes.
