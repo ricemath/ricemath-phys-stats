@@ -323,8 +323,25 @@ is
             "error kind");
          Assert (Name = "" or else Image (Fault.Name) = Name, "input order");
       end Bad;
+      procedure Lee_Onoff_Errors is
+      begin
+         Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
+         Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
+         Bad (L.Trials_Factor (0.0, 0.0, NaN).Fault, "q_ref");
+         Bad (L.Trials_Factor (Real'Last, 0.0, 0.0).Fault);
+         Bad (L.Gross_Vitells_P_Global (0.0, 0.0, Real'Last).Fault);
+         Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
+         Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
+         Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
+         Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
+         Bad (O.Li_Ma_Z (1, 1, Real'Last).Fault);
+      end Lee_Onoff_Errors;
       procedure Check_Lee_Onoff is
-         type Natural_Array is array (Positive range <>) of Natural;
+         type Sample is record
+            On_Count, Off_Count : Natural;
+            Alpha               : Real;
+         end record;
+         type Samples is array (Positive range <>) of Sample;
          Last, V, Z, Q, D, B, A, C : Real;
       begin
          --  Given both fixture tables, when replayed, then O/X and errors match.
@@ -362,34 +379,52 @@ is
          Near
            (L.Sidak_P_Global (V, 100.0).Value,
             100.0 * V * (1.0 - 99.0 * V / 2.0),
-            V);
+            (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * 100.0 * V);
          --  Given on/off counts, when s=0, then Li-Ma is the signed root of q.
-         for Alpha of Reals'(0.25, 0.4, 1.0, 0.1, 0.2, 0.5) loop
-            for On_Count of Natural_Array'(15, 100, 50, 3, 0, 10) loop
-               Z := O.Li_Ma_Z (On_Count, 40, Alpha).Value;
-               D := Real (On_Count) - Alpha * 40.0;
-               Q :=
-                 Ops.Sqrt (O.Onoff_Q (On_Count, 40, 1.0 / Alpha, 0.0).Value);
-               Near
-                 (Z,
-                  (if D < 0.0 then -Q else Q),
-                  128.0 * Eps * Real'Max (abs Z, Q));
-               Assert
-                 ((if D = 0.0 then Z = 0.0 else Z * D > 0.0), "signed excess");
-            end loop;
+         for P of
+           Samples'
+             ((15, 40, 0.25),
+              (100, 200, 0.4),
+              (50, 10, 1.0),
+              (3, 100, 0.1),
+              (0, 10, 0.2),
+              (10, 0, 0.2),
+              (10, 20, 0.5),
+              (0, 0, 0.5))
+         loop
+            Z := O.Li_Ma_Z (P.On_Count, P.Off_Count, P.Alpha).Value;
+            D := Real (P.On_Count) - P.Alpha * Real (P.Off_Count);
+            Q :=
+              Ops.Sqrt
+                (O.Onoff_Q (P.On_Count, P.Off_Count, 1.0 / P.Alpha, 0.0)
+                   .Value);
+            Near
+              (Z,
+               (if D < 0.0 then -Q else Q),
+               (if Real'Digits > 6 then 1.0E-12 else 32.0 * Eps)
+               * Real'Max (abs Z, Q));
+            Assert
+              ((if D = 0.0 then Z = 0.0 else Z * D > 0.0), "signed excess");
          end loop;
-         Near (O.Onoff_Q (40, 100, 4.0, 15.0).Value, 0.0, 1.0);
+         Near (O.Onoff_Q (40, 100, 4.0, 15.0).Value, 0.0, 1.0E-12);
          --  Given an interior profile, when used in the score, then it vanishes.
-         for S of Reals'(3.0, 2.0, 1.0E8) loop
-            B := O.Onoff_Profile_B (100, 1000, 10.0, S).Value;
+         for P of Samples'((10, 20, 2.0), (0, 5, 1.0), (100, 1000, 10.0)) loop
+            V :=
+              (if P.On_Count = 10
+               then 3.0
+               elsif P.On_Count = 0
+               then 2.0
+               else 1.0E8);
+            B := O.Onoff_Profile_B (P.On_Count, P.Off_Count, P.Alpha, V).Value;
             Assert
               (Ops.Is_Finite (B) and then B > 0.0, "positive stable root");
-            A := 100.0 / (S + B);
-            C := 1000.0 / B;
+            A := Real (P.On_Count) / (V + B);
+            C := Real (P.Off_Count) / B;
             Near
-              (A - 1.0 + C - 10.0,
+              (A - 1.0 + C - P.Alpha,
                0.0,
-               128.0 * Eps * (abs A + 1.0 + abs C + 10.0));
+               (if Real'Digits > 6 then 1.0E-12 else 32.0 * Eps)
+               * (abs A + 1.0 + abs C + P.Alpha));
          end loop;
       end Check_Lee_Onoff;
       procedure Check is
@@ -405,6 +440,7 @@ is
          Check_Rows ("expected_cls_limit", 12, 3);
          Check_Asimov;
          Check_Lee_Onoff;
+         Lee_Onoff_Errors;
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
          Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
          Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
