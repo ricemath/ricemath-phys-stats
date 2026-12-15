@@ -22,3 +22,6 @@ The fourth full gate run is active with system git/find and writable caches. All
 The fourth run passed C lint and continues through the language checks. No implementation changes since the Ada formatter output.
 The fourth gate run again passed Ada format, proofs, and all AUnit tests. Continue through Python and Perl checks using the corrected runner commands.
 Python package and wheel tests passed again. System find resolved Perl enumeration; Perl syntax and perlcritic checks passed, and perltidy/tests are running.
+Perl repository and standalone tests passed. MATLAB lint, build, docs, and 1049-row fixture replay passed. The gate has reached Excel and XLL checks.
+All 20 Excel tests passed, and XLL cross compilation passed with warnings as errors. XLL lint and native harness checks are still running.
+The fourth run reached the final Wine harness after all previous checks passed, then Wine could not write runtime storage under /run/user/1000. Test the harness with XDG_RUNTIME_DIR under target, then rerun the full gate with that environment correction.
