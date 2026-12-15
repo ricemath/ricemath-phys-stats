@@ -30,10 +30,6 @@ is
       use API;
       package A is new Ricemath_Phys_Stats.Asymptotic (Real);
       package N renames A.Gaussian;
-      function A.P_Value_From_Q (Q : Real) return A.Pair_Result
-      renames A.P_Value_From_Q;
-      function A.P_Value_Q_Tilde (Q, M : Real) return A.Pair_Result
-      renames A.P_Value_Q_Tilde;
       function Sf (Z : Real) return N.Result renames N.Normal_Sf;
       function Cdf (Z : Real) return N.Result renames N.Normal_Cdf;
       function Zp (P : Real) return N.Result renames N.Z_From_P;
