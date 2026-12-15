@@ -1,7 +1,6 @@
 --  Test code: the replay helper, with the rules of the Rust replay:
 --    route O: |y - o| <= k * eps * scale;
 --    route X, where the row has an x: |y - x| <= k * eps * scale + |x - o|.
---  A row with a value in column error must give that error.
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Ricemath_Phys_Stats;
@@ -27,7 +26,6 @@ package Fixture_Replay is
       Message        : Unbounded_String;  --  One line for each failure.
    end record;
    function Cases (Path : String) return Case_Vectors.Vector;
-   --  Reads the rows and checks the column names.
    generic
       Epsilon : Long_Float;  --  Epsilon of the type under test.
       with function Eval (C : Fixture_Case) return Outcome;

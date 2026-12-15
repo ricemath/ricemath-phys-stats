@@ -9,7 +9,7 @@ package body Fixture_Replay is
       Result : Case_Vectors.Vector;
       Number : Natural := 0;
    begin
-      if Natural (Data.Columns.Length) /= 9 then
+      if Natural (Data.Columns.Length) /= 9 then  --  Nine columns.
          raise Fixture_Error with Path & ": bad columns";
       end if;
       for Row of Data.Rows loop

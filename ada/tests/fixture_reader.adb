@@ -43,12 +43,7 @@ package body Fixture_Reader is
       Result : Table;
       Number : Natural := 0;
    begin
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      exception
-         when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
-            raise Fixture_Error with Path & ": cannot open";
-      end;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line   : constant String := Ada.Text_IO.Get_Line (File);
@@ -71,5 +66,8 @@ package body Fixture_Reader is
       end loop;
       Ada.Text_IO.Close (File);
       return Result;
+   exception
+      when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
+         raise Fixture_Error with Path & ": cannot open";
    end Read;
 end Fixture_Reader;

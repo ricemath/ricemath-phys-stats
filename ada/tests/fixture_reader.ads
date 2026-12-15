@@ -1,6 +1,6 @@
 --  Test code: reads the tab-separated fixture files of tests/fixtures/.
 --  Lines that start with '#' are comments. The first other line holds the
---  columns. A field "-" is absent. Numbers may be nan, inf, +inf or -inf.
+--  columns. A field "-" is absent. Numbers may be nan or +-inf.
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 package Fixture_Reader is
