@@ -65,6 +65,14 @@ mod tests {
         assert!(readme.contains("features = [\"simd\"]"));
         assert!(readme.contains("same bits"));
         assert!(readme.contains("docs/benchmarks.md"));
+        let kernel_doc = readme
+            .split("### `batch_kernel`")
+            .nth(1)
+            .and_then(|section| section.split("## Release notes").next())
+            .ok_or_else(|| std::io::Error::other("missing batch_kernel documentation"))?;
+        for name in ["scalar", "avx2", "neon"] {
+            assert!(kernel_doc.contains(name), "missing kernel name: {name}");
+        }
         Ok(())
     }
 }
