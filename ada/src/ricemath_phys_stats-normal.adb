@@ -42,8 +42,8 @@ is
          D := (B + Real (2 * (K - 1))) + An / D;
       end loop;
       --  Retain the square residual in the exponential. It matters in a tail.
-      Residual := Real
-        (Long_Long_Float (X) * Long_Long_Float (X) - Long_Long_Float (Y));
+      Residual :=
+        Real (Long_Long_Float (X) * Long_Long_Float (X) - Long_Long_Float (Y));
       return
         ((Tail_Exp (-Y) * (1.0 - Residual)) * X * Real (Inv_Sqrt_Pi_64)) / D;
    end Erfc_Positive;

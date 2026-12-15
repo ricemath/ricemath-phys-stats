@@ -35,7 +35,7 @@ is
       function Zp (P : Real) return N.Result renames N.Z_From_P;
       use type A.Pair_Result;
       function Limit (S, C, B : Real) return N.Result
-        renames A.Expected_Cls_Limit;
+      renames A.Expected_Cls_Limit;
       Data    : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
       function Arg (C : Fixture_Replay.Fixture_Case; N : Positive) return Real
@@ -93,9 +93,7 @@ is
          elsif F = "cls_from_q" then
             return Scalar (A.Cls_From_Q (Arg (C, 1), Arg (C, 2)));
          elsif F = "expected_cls_limit" then
-            return
-              Scalar
-                (Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
+            return Scalar (Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
          elsif F = "asimov_discovery_z" then
             R := Asimov_Discovery_Z (Arg (C, 1), Arg (C, 2));
          elsif F = "asimov_exclusion_z" then
@@ -276,14 +274,13 @@ is
             4.0 * Eps);
       end Asymptotic_Properties;
       procedure Bad (Fault : Error; Name : String := "") is
-         begin
-            Assert
-              ((if Name = ""
-                then Fault.Kind = No_Value
-                else
-                  Fault.Kind = Invalid_Input
-                  and then Image (Fault.Name) = Name),
-               "error kind and input order");
+      begin
+         Assert
+           ((if Name = ""
+             then Fault.Kind = No_Value
+             else
+               Fault.Kind = Invalid_Input and then Image (Fault.Name) = Name),
+            "error kind and input order");
       end Bad;
       procedure Check is
       begin

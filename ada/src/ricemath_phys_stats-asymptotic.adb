@@ -5,7 +5,7 @@ package body Ricemath_Phys_Stats.Asymptotic
   with SPARK_Mode => Off
 is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
-   Boundary_Error : constant String :=
+   Boundary_Error    : constant String :=
      "the boundary-adjusted significance is not finite";
    Denominator_Error : constant String :=
      "the CLs denominator is below the smallest normal value";
