@@ -66,11 +66,9 @@ is
       return (True, Hi);
    end Root;
 
-   function Upper_At (N : Natural; Alpha : Real) return Result
-   is (Root (Upper, N, Alpha, Real (N) + 1.0));
-
-   function Lower_At (N : Natural; Alpha : Real) return Result
-   is (if N = 0 then (True, 0.0) else Root (Lower, N, Alpha, Real (N)));
+   function Limit_At (S : Side; N : Natural; Alpha : Real) return Result
+   is (if S = Lower and then N = 0 then (True, 0.0)
+       else Root (S, N, Alpha, Real (N) + (if S = Upper then 1.0 else 0.0)));
 
    function Check (N : Natural; Cl : Real) return C.Verdict is
       V : constant C.Verdict := C.Check_Count ("n", N);
@@ -81,10 +79,7 @@ is
    function Limit (S : Side; N : Natural; Cl : Real) return Result is
       V : constant C.Verdict := Check (N, Cl);
    begin
-      if not V.Ok then
-         return (False, V.Fault);
-      end if;
-      return (if S = Upper then Upper_At (N, 1.0 - Cl) else Lower_At (N, 1.0 - Cl));
+      return (if V.Ok then Limit_At (S, N, 1.0 - Cl) else (False, V.Fault));
    end Limit;
 
    function Upper_Limit (N : Natural; Cl : Real) return Result
@@ -97,9 +92,9 @@ is
       V     : constant C.Verdict := Check (N, Cl);
       Alpha : constant Real := (1.0 - Cl) * 0.5;
       Lo    : constant Result :=
-        (if V.Ok then Lower_At (N, Alpha) else (False, V.Fault));
+        (if V.Ok then Limit_At (Lower, N, Alpha) else (False, V.Fault));
       Up    : constant Result :=
-        (if Lo.Success then Upper_At (N, Alpha) else Lo);
+        (if Lo.Success then Limit_At (Upper, N, Alpha) else Lo);
    begin
       return
         (if Up.Success

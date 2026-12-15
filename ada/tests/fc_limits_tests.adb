@@ -94,10 +94,13 @@ is
       end Check_Rows;
 
       --  Port of the Rust test limits_solve_their_equations.
+      type Nat_Array is array (Positive range <>) of Natural;
+      type Real_Array is array (Positive range <>) of Real;
+
       procedure Check_Equations is
          Tol : constant Long_Float := 1.0E3 * Long_Float (Real'Model_Epsilon);
       begin
-         for N of [0, 1, 2, 5, 10, 100] loop
+         for N of Nat_Array'[0, 1, 2, 5, 10, 100] loop
             declare
                W  : constant L.P.Wide_Count := L.P.Wide_Count (N);
                Up : constant L.Result := L.Upper_Limit (N, 0.95);
@@ -117,7 +120,7 @@ is
       procedure Check_Inputs is
       begin
          Assert (Image (L.Upper_Limit (1_000_001, 0.9).Fault.Name) = "n", "n");
-         for Bad of [0.0, 1.0, 2.0] loop
+         for Bad of Real_Array'[0.0, 1.0, 2.0] loop
             Assert (Image (L.Lower_Limit (3, Bad).Fault.Name) = "cl", "cl");
          end loop;
       end Check_Inputs;
