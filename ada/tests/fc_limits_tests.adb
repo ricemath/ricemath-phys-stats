@@ -49,18 +49,20 @@ is
       function Fault (E : Error) return Fixture_Replay.Outcome
       is (Failed => True, Error => E, others => <>);
 
-      function One (V : Real) return Fixture_Replay.Outcome
-      is (Count  => 1,
-          Values => [1 => Long_Float (V), others => 0.0],
-          others => <>);
-
       function Two (A, B : Long_Float) return Fixture_Replay.Outcome
       is (Count => 2, Values => [A, B, others => 0.0], others => <>);
+
+      function Of_Pair (R : F.Interval_Result) return Fixture_Replay.Outcome
+      is (if R.Success
+          then Two (Long_Float (R.Value (1)), Long_Float (R.Value (2)))
+          else Fault (R.Fault));
 
       function Eval
         (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
       is
          Name : constant String := To_String (C.Function_Name);
+         N    : constant Natural :=
+           (if Name = "fc_acceptance" then 0 else Natural (Arg (C, 1)));
       begin
          if Name = "fc_acceptance" then
             declare
@@ -73,38 +75,24 @@ is
                   else Fault (R.Fault));
             end;
          elsif Name = "fc_interval" then
-            declare
-               R : constant F.Interval_Result :=
-                 F.Fc_Interval
-                   (Natural (Arg (C, 1)),
-                    Arg (C, 2),
-                    Arg (C, 3),
-                    Arg (C, 4),
-                    Arg (C, 5));
-            begin
-               return
-                 (if R.Success
-                  then Two (Long_Float (R.Value (1)), Long_Float (R.Value (2)))
-                  else Fault (R.Fault));
-            end;
+            return
+              Of_Pair
+                (F.Fc_Interval
+                   (N, Arg (C, 2), Arg (C, 3), Arg (C, 4), Arg (C, 5)));
          elsif Name = "central_interval" then
-            declare
-               R : constant L.Pair_Result :=
-                 L.Central_Interval (Natural (Arg (C, 1)), Arg (C, 2));
-            begin
-               return
-                 (if R.Success
-                  then Two (Long_Float (R.Value (1)), Long_Float (R.Value (2)))
-                  else Fault (R.Fault));
-            end;
+            return Of_Pair (L.Central_Interval (N, Arg (C, 2)));
          end if;
          declare
             R : constant L.Result :=
               (if Name = "upper_limit"
-               then L.Upper_Limit (Natural (Arg (C, 1)), Arg (C, 2))
-               else L.Lower_Limit (Natural (Arg (C, 1)), Arg (C, 2)));
+               then L.Upper_Limit (N, Arg (C, 2))
+               else L.Lower_Limit (N, Arg (C, 2)));
          begin
-            return (if R.Success then One (R.Value) else Fault (R.Fault));
+            return
+              (if R.Success
+               then (Count => 1, Values => [1 => Long_Float (R.Value),
+                                            others => 0.0], others => <>)
+               else Fault (R.Fault));
          end;
       end Eval;
 
@@ -119,31 +107,24 @@ is
 
       --  Port of the Rust test limits_solve_their_equations.
       procedure Check_Equations is
-         Ns : constant array (1 .. 6) of Natural := [0, 1, 2, 5, 10, 100];
+         Tol : constant Long_Float := 1.0E3 * Long_Float (Real'Model_Epsilon);
+         Ns  : constant array (1 .. 6) of Natural := [0, 1, 2, 5, 10, 100];
       begin
          for N of Ns loop
             declare
+               W  : constant L.P.Wide_Count := L.P.Wide_Count (N);
                Up : constant L.Result := L.Upper_Limit (N, 0.95);
+               Lo : constant L.Result := L.Lower_Limit (N, 0.95);
             begin
-               Assert (Up.Success, "upper limit succeeds");
+               Assert (Up.Success and then Lo.Success, "limits succeed");
                Assert
-                 (abs (Long_Float (L.P.Cdf (L.P.Wide_Count (N), Up.Value)) - 0.05)
-                  <= 1.0E3 * Long_Float (Real'Model_Epsilon),
+                 (abs (Long_Float (L.P.Cdf (W, Up.Value)) - 0.05) <= Tol,
                   "cdf at the upper limit");
-               if N > 0 then
-                  declare
-                     Lo : constant L.Result := L.Lower_Limit (N, 0.95);
-                     Ci : constant L.Pair_Result :=
-                       L.Central_Interval (N, 0.9);
-                  begin
-                     Assert (Lo.Success and then Ci.Success, "lower, central");
-                     Assert
-                       (abs (Long_Float (L.P.Sf (L.P.Wide_Count (N), Lo.Value))
-                             - 0.05)
-                        <= 1.0E3 * Long_Float (Real'Model_Epsilon),
-                        "sf at the lower limit");
-                  end;
-               end if;
+               Assert
+                 (N = 0
+                  or else abs (Long_Float (L.P.Sf (W, Lo.Value)) - 0.05)
+                          <= Tol,
+                  "sf at the lower limit");
             end;
          end loop;
       end Check_Equations;
