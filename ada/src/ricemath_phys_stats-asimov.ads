@@ -4,8 +4,7 @@
 generic
    type Real is digits <>;
 
-package Ricemath_Phys_Stats.Asimov
-  with SPARK_Mode => Off, Pure
+package Ricemath_Phys_Stats.Asimov with SPARK_Mode => Off, Pure
 is
 
    type Result (Success : Boolean := False) is record

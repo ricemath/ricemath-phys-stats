@@ -1,6 +1,7 @@
 with Ricemath_Phys_Stats.Float_Ops;
 
 --  SPARK_Mode is Off: IEEE float arithmetic includes nonfinite values.
+
 package body Ricemath_Phys_Stats.Asimov
   with SPARK_Mode => Off
 is
@@ -75,12 +76,13 @@ is
          return R;
       end if;
       X := R.Value;
-      return Finite_Or
-        (Ops.Sqrt (2.0 * (B * H (X))), "the significance is not finite");
+      return
+        Finite_Or
+          (Ops.Sqrt (2.0 * (B * H (X))), "the significance is not finite");
    end Asimov_Discovery_Z;
 
    function Asimov_Discovery_Z_Unc (S, B, Sigma_B : Real) return Result is
-      R : Result := Check_Input ("s", S);
+      R                                     : Result := Check_Input ("s", S);
       S2, Sb, D, A, C, Bb, Cc, Hh, Lead, Q2 : Real;
    begin
       if not R.Success then
@@ -115,8 +117,7 @@ is
       if Ops.Is_NaN (Q2) or else Q2 < 0.0 then
          Q2 := 0.0;
       end if;
-      return Finite_Or
-        (Ops.Sqrt (2.0 * Q2), "the significance is not finite");
+      return Finite_Or (Ops.Sqrt (2.0 * Q2), "the significance is not finite");
    end Asimov_Discovery_Z_Unc;
 
    function Asimov_Exclusion_Z (S, B : Real) return Result is
@@ -135,8 +136,9 @@ is
          return R;
       end if;
       X := R.Value;
-      return Finite_Or
-        (Ops.Sqrt (-(2.0 * (B * G (X)))), "the significance is not finite");
+      return
+        Finite_Or
+          (Ops.Sqrt (-(2.0 * (B * G (X)))), "the significance is not finite");
    end Asimov_Exclusion_Z;
 
 end Ricemath_Phys_Stats.Asimov;

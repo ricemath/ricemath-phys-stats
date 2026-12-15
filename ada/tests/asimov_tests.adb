@@ -21,6 +21,7 @@ package body Asimov_Tests is
       File_Name : String;
    package Type_Tests is
       procedure Check;
+      procedure Check_No_Value;
    end Type_Tests;
 
    package body Type_Tests is
@@ -114,9 +115,13 @@ package body Asimov_Tests is
          declare
             Plain : constant Result := Asimov_Discovery_Z (P.S, P.B);
             Unc : constant Result := Asimov_Discovery_Z_Unc (P.S, P.B, 0.0);
+            Tiny : constant Result := Asimov_Discovery_Z_Unc
+              (P.S, P.B, Real'Model_Small);
          begin
             Assert (Plain.Success and then Unc.Success, "zero uncertainty");
             Assert (Bits (Plain.Value) = Bits (Unc.Value), "zero uncertainty bits");
+            Assert (Tiny.Success and then Bits (Plain.Value) = Bits (Tiny.Value),
+                    "underflow uncertainty bits");
          end;
       end loop;
       Check_Error (Asimov_Discovery_Z_Unc (-1.0, 0.0, -1.0),
@@ -132,6 +137,24 @@ package body Asimov_Tests is
       Check_Error (Asimov_Discovery_Z_Unc (0.0, 1.0, Ops.Infinity),
                    "sigma_b", "must be finite");
       end Check;
+
+      procedure Check_No_Value is
+         procedure Verify (R : Result; Reason : String) is
+         begin
+            Assert (not R.Success and then R.Fault.Kind = No_Value,
+                    "No_Value kind");
+            Assert (Image (R.Fault.Reason) = Reason, "No_Value reason");
+         end Verify;
+      begin
+         Verify (Asimov_Discovery_Z (Real'Last, Real'Model_Small),
+                 "s / b is not finite");
+         Verify (Asimov_Exclusion_Z (Real'Last, Real'Model_Small),
+                 "s / b is not finite");
+         Verify (Asimov_Discovery_Z (Real'Last, 1.0),
+                 "the significance is not finite");
+         Verify (Asimov_Exclusion_Z (Real'Last, 1.0),
+                 "the significance is not finite");
+      end Check_No_Value;
    end Type_Tests;
 
    package Float_Tests is new Type_Tests
@@ -144,20 +167,16 @@ package body Asimov_Tests is
    begin
       Float_Tests.Check;
       Long_Tests.Check;
+      Float_Tests.Check_No_Value;
+      Long_Tests.Check_No_Value;
    end Test_Replay;
 
-   procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package API is new Ricemath_Phys_Stats.Asimov (Long_Float);
-      use API;
-      type Reals is array (Positive range <>) of Long_Float;
+   package Long_API is new Ricemath_Phys_Stats.Asimov (Long_Float);
+   use Long_API;
+   type Reals is array (Positive range <>) of Long_Float;
+
+   procedure Check_Discovery_Above_Exclusion is
       Signals : constant Reals := [1.0E-8, 1.0E-4, 0.1, 1.0, 10.0];
-      Uncertainties : constant Reals := [0.1, 1.0, 3.0, 10.0];
-      Rising : constant Reals := [0.5, 1.0, 2.0, 4.0];
-      Prev : Long_Float := Long_Float'Last;
-      function Bits is new Ada.Unchecked_Conversion
-        (Long_Float, Interfaces.Unsigned_64);
-      use type Interfaces.Unsigned_64;
    begin
       for S of Signals loop
          declare
@@ -174,6 +193,13 @@ package body Asimov_Tests is
             end if;
          end;
       end loop;
+   end Check_Discovery_Above_Exclusion;
+
+   procedure Check_Monotonicity is
+      Uncertainties : constant Reals := [0.1, 1.0, 3.0, 10.0];
+      Rising : constant Reals := [0.5, 1.0, 2.0, 4.0];
+      Prev : Long_Float := Long_Float'Last;
+   begin
       for Sigma of Uncertainties loop
          declare
             R : constant Result := Asimov_Discovery_Z_Unc (5.0, 10.0, Sigma);
@@ -191,18 +217,18 @@ package body Asimov_Tests is
             Prev := R.Value;
          end;
       end loop;
-      declare
-         S : constant Long_Float := 1.0E-12;
-         Want : constant Long_Float := S * (1.0 - S / 6.0);
-         R : constant Result := Asimov_Discovery_Z (S, 1.0);
-         Plain : constant Result := Asimov_Discovery_Z (5.0, 10.0);
-         Tiny : constant Result := Asimov_Discovery_Z_Unc (5.0, 10.0, 1.0E-200);
-      begin
-         Assert (R.Success and then abs (R.Value - Want)
-                 <= 4.0 * Long_Float'Model_Epsilon * Want, "tiny signal digits");
-         Assert (Plain.Success and then Tiny.Success, "underflow fallback");
-         Assert (Bits (Plain.Value) = Bits (Tiny.Value), "underflow same bits");
-      end;
+   end Check_Monotonicity;
+
+   procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      S : constant Long_Float := 1.0E-12;
+      Want : constant Long_Float := S * (1.0 - S / 6.0);
+      R : constant Result := Asimov_Discovery_Z (S, 1.0);
+   begin
+      Check_Discovery_Above_Exclusion;
+      Check_Monotonicity;
+      Assert (R.Success and then abs (R.Value - Want)
+              <= 4.0 * Long_Float'Model_Epsilon * Want, "tiny signal digits");
    end Test_Properties;
 
    overriding
