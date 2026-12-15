@@ -21,3 +21,5 @@ The gate continues through the full test matrix; all new batch tests and complet
 Rust workspace tests, no_std tests, cross-binding checks, report comparison and rustdoc all passed. Gate stopped at Go staticcheck because its default cache directory is read-only; rerunning with writable cache environment variables.
 Full gate rerun continues with writable external-tool caches; no further code changes.
 Full gate rerun continues with writable external-tool caches; no further code changes.
+Full gate rerun continues with writable external-tool caches; no further code changes.
+Writable cache rerun passed Go linters but exposed a binding coverage test that expects every Rust function in Go. Updating that function inventory to recognize the explicitly Rust-only batch API, as authorized by the owner hint.
