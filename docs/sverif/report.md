@@ -9,6 +9,7 @@ No wrong result was found: no finding of grade C, D or F, so no test is ignored 
 - F1 (grade B): SKIPPED statements, all grouped here: D1.3, D1.4, D1.8, D1.9, D1.10, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D3.7, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D4.7, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D5.2, D5.3, D5.4, D5.6, D5.7, D5.10, D5.11, D5.12, D5.15, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.5. Reason: no oracle packages (above) or no time in the session to write the test. These are not "yes".
 - F2 (grade B): edge and error tests cover a few functions only (D3.1 to D3.8, D3.10, D3.15 each checked for 1 to 4 functions, not all 30 and not f32). Missing: each range end and NaN per argument for each function; the NoValue causes of D3.9.
 - F3 (grade B): bindings (D5): `capi/tests/smoke.c` uses 4 `rm_physstats` names only; the replay tests name all 30 functions, but error variants (NULL_POINTER, PANIC, detail flags) and cross-binding bit equality (D5.15) have no test found by name search.
+Current state (Recheck 3, end of this file): F1 is open for D1.8 and D7.2 only; F2 and F3 are closed.
 ## Fix 2 (edge, error and property tests)
 - F2 is closed by `tests/sverif.rs`: `d3_nan_inf_negative_all_functions` (NaN, infinity and a negative value name the argument, 30 functions, f64 and f32), `d3_range_ends_all_functions` (each range end of `spec/*.yaml` and the value past it, counts and floats, f64 and f32), `d3_9_no_value_causes` (the five causes of `NoValue`), `d4_4_poisson_monotony` and `d4_prop_d4_*` (D4.7, D4.10 to D4.16 property runs).
 ## Statements
@@ -20,7 +21,7 @@ Statements with result SKIPPED are listed in F1 (no test or command run in this 
 | D1.5 | yes | `grep -L "status: implemented" spec/*.yaml` prints nothing |
 | D1.6 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` prints nothing |
 | D1.7 | yes | 30 `pub fn` in src/ equal the 30 names of the `pub use` lines |
-| D2.7 | yes | d4_asimov_limits: Z_unc(s,b,0) = Z (16 eps); tiny s/b not compared to mpmath (that part SKIPPED) |
+| D2.7 | yes | d4_asimov_limits: Z_unc(s,b,0) = Z (16 eps); tiny s/b compared to mpmath in Recheck 3 (closed) |
 | D3.1 | yes | d1_2_constants_and_count_end: n = 10^6 ok, 10^6+1 InvalidInput(n); mu = 10^7 ok, 10^7+1 error; other functions not checked (see F2) |
 | D3.2 | yes | d3_range_ends: cl 0 and 1, b = 0 rejected, s = 0 accepted (partial: see F2) |
 | D3.3 | yes | d3_nan_names_argument: NaN names z, s, b (partial: see F2) |
@@ -261,3 +262,43 @@ Papers whose source file is missing in `docs/sources/`:
 - Cowan, G. (2012), Discovery sensitivity for a counting experiment with background uncertainty (spec/asimov.yaml): file missing, not compared.
 - The textbook source of spec/lee.yaml (normal, Poisson, likelihood ratio): no named paper, no file.
 - Davies (1987) and Chernoff (1954), cited inside Gross-Vitells: not cited by the spec, no file, not compared.
+
+## Recheck 3 (PHYSSTAT-SVERIF-4-RECHECK-3)
+
+Base commit: ec20efc. Date: 2026-12-15. No code was changed.
+- `cargo test --offline --test sverif`: 47 passed, 0 failed, 0 ignored, before and after the new fresh points.
+  No `#[ignore]` exists in tests/sverif.rs, so no ignored test names an open finding.
+- Oracle: `python3 -I -c 'import mpmath, numpy, scipy'` gives 1.3.0, 2.3.5, 1.16.3.
+  `python3 -I tools/sverif/fresh_points.py` added points with s/b from 1e-12 to 1e-2 and sigma_b = 0 for
+  `asimov_discovery_z` and `asimov_discovery_z_unc` (D2.7) and rewrote the TSV.
+- `cargo public-api --version`: `no such command`. Still SKIPPED; D1.7 rests on the `pub use` comparison.
+  `cargo llvm-cov` was not run (coverage is not correctness evidence).
+
+| id | result | evidence |
+|---|---|---|
+| D2.7 | yes, closed | `fresh_points_f64` and `fresh_points_f32` pass on the new tiny s/b points against mpmath |
+| D3.13 | yes, closed | `d3_13_z_from_p_switch_at_half` and `d3_13_g_and_poisson_cdf_switches` pass |
+| D3.14 | yes, closed | `d3_14_fc_acceptance_zero` and `d3_14_fc_acceptance_tie` pass |
+| D4.17 | yes, closed | `d4_17_sidak_properties` and `d4_17_gross_vitells_and_trials_factor` pass |
+| D4.18 | yes, closed | `d4_18_determinism`, and `d4_18_f32_versus_f64_rounding` (three functions) pass; `fresh_points_f32` replays all 30 in f32 |
+| D5.15 | yes, closed | `d5_cross_binding_bit_equality` passes: C, Python and wasm bit equal; Go within the owner decision of 2026-12-10 (1 ulp, or the row tolerance for the seven functions named in docs/go.md) |
+| D7.2 | no, open (B) | `grep -nE "1e-4\|1e-5" tests/cls.rs`: line 101 still has 1e-4, wider than the spec bound 3.81e-6. The `2` to `64` eps literals of other tests were also not compared with the row bounds |
+| D1.8 | no, open (B) | scope part and paper part, below |
+
+D1.8 scope part (now checkable). `dir()` of `scipy.stats.poisson`, `norm` and `chi2` lists public methods that
+dod.md D1.8 names neither as in scope nor in the PLAN.md later list: `entropy`, `expect`, `freeze`,
+`generic_moment`, `interval`, `logcdf`, `logsf`, `mean`, `median`, `moment`, `nnlf`, `rvs`, `stats`, `std`,
+`support`, `var`, `vecentropy`; also `logpmf` and `isf` (poisson), `logpdf`, `pdf`, `ppf`, `fit` and
+`fit_loc_scale` (norm; chi2 is in scope as a whole). The general profile-likelihood fit is also not in the
+later list.
+
+D1.8 paper part. Unchanged from Fix R3 3: the first term of spec/lee.yaml differs from Gross-Vitells Eq. (3)
+and the spec does not state the one-sided convention; the CLs, mu_up, Z0 and Z1 formulas of the Cowan et al.
+paper were not compared; `docs/sources/` holds three papers, so Cowan (2012), Read (2002), Li and Ma (1983),
+Loader (2000) and Garwood (1936) were not compared.
+
+Findings after this recheck:
+- F1 (grade B): open for D1.8 and D7.2 only. Every other id of F1 is closed.
+- F2 and F3: closed (Fix 2; Recheck 1 and the D5.15 row above).
+
+SVERIF: B 2026-12-15 ec20efc

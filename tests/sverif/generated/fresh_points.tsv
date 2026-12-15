@@ -1,5 +1,5 @@
-# generator: tools/sverif/fresh_points.py 2.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-07
-# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-07
+# generator: tools/sverif/fresh_points.py 2.0; python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; date 2026-12-15
+# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-15
 # type: f64; eps = 2^-52; route O at 60 digits (30 digits for the decisions of fc_acceptance and fc_interval) from the inputs rounded to the type
 # route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row with o = 0 where the stated method gives a small value has scale 1 (absolute)
 # scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); for a decision with a margin below 1e-09 (fc_acceptance, fc_interval) the bound is one count or one grid step: scale 1 or step, k = 1.0625 / eps
@@ -7,8 +7,8 @@
 # largest error of the float model per function (eps * scale): asimov_discovery_z 0.83, asimov_discovery_z_unc 1.53, asimov_exclusion_z 0.77, central_interval 0.89, cls_expected_limits 6.17, cls_from_q 8.32, cls_upper_limit 2.21, cls_values 2.15, discovery_p_value 23.31, expected_cls_limit 0.56, gross_vitells_p_global 2.60, li_ma_z 2.90, lower_limit 1.42, lr_discovery_z 1.11, normal_cdf 171.72, normal_sf 171.72, onoff_profile_b 0.37, onoff_q 0.80, p_value_from_q 11.88, p_value_q_tilde 17.79, poisson_cdf 6.92, poisson_pmf 2.12, poisson_sf 32.44, sidak_p_global 0.45, trials_factor 13.00, upper_limit 0.81, z_from_p 7108.28
 # decisions with the one-step bound: 0
 # cases left out for this type (a result below the smallest normal value or above the largest value of the type, or a near tie of a count): none
-# route X: scipy.stats and numpy float64 of the textbook forms; check |y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| (fc_interval: one step): 2 dropped
-# route S: largest |o - s| / |o| = 4.91e-42 (limit 1e-25)
+# route X: scipy.stats and numpy float64 of the textbook forms; check |y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| (fc_interval: one step): 4 dropped
+# route S: largest |o - s| / |o| = 6.67e-38 (limit 1e-25)
 # error: InvalidInput:<name> (the first argument that fails its rule) or NoValue
 # fresh float model also evaluates lgamma at +/-2 ulps; k uses the largest error and the existing fourfold margin
 type	function	case	args	index	error	o	scale	k	x
@@ -55,9 +55,15 @@ f64	central_interval	0_0.6827	0,0.6827	1	-	1.8410547609529324	1.8410547609529324
 f64	asimov_discovery_z	3.3_2.9	3.3,2.9	0	-	1.6798803775051536	1.6798803775051536	16.0	1.6798803775051536
 f64	asimov_discovery_z	1e-09_5.0	1e-09,5.0	0	-	4.4721359548505084e-10	4.4721359548505084e-10	16.0	4.4721344390138115e-10
 f64	asimov_discovery_z	40.0_0.07	40.0,0.07	0	-	20.70941866014321	20.70941866014321	16.0	20.70941866014321
+f64	asimov_discovery_z	7e-12_7.0	7e-12,7.0	0	-	2.64575131106415e-12	2.64575131106415e-12	16.0	-
+f64	asimov_discovery_z	3e-06_30.0	3e-06,30.0	0	-	5.477225483764572e-07	5.477225483764572e-07	16.0	5.477225488331992e-07
+f64	asimov_discovery_z	0.05_5.0	0.05,5.0	0	-	0.022323566404085993	0.022323566404085993	16.0	0.022323566404085907
 f64	asimov_discovery_z_unc	3.3_2.9_0.4	3.3,2.9,0.4	0	-	1.621552205426102	1.621552205426102	16.0	1.6215522054261011
 f64	asimov_discovery_z_unc	1e-09_5.0_1.1	1e-09,5.0,1.1	0	-	4.012861769365815e-10	4.012861769365815e-10	16.0	-
 f64	asimov_discovery_z_unc	40.0_7.0_0.0	40.0,7.0,0.0	0	-	9.94978997514752	9.94978997514752	16.0	9.94978997514752
+f64	asimov_discovery_z_unc	7e-12_7.0_0.0	7e-12,7.0,0.0	0	-	2.64575131106415e-12	2.64575131106415e-12	16.0	-
+f64	asimov_discovery_z_unc	3e-06_30.0_0.0	3e-06,30.0,0.0	0	-	5.477225483764572e-07	5.477225483764572e-07	16.0	5.477225488331992e-07
+f64	asimov_discovery_z_unc	0.05_5.0_0.0	0.05,5.0,0.0	0	-	0.022323566404085993	0.022323566404085993	16.0	0.022323566404085907
 f64	asimov_exclusion_z	3.3_2.9	3.3,2.9	0	-	1.4808566374433476	1.4808566374433476	16.0	1.4808566374433474
 f64	asimov_exclusion_z	1e-09_5.0	1e-09,5.0	0	-	4.4721359547014375e-10	4.4721359547014375e-10	16.0	4.472139063093187e-10
 f64	asimov_exclusion_z	40.0_0.07	40.0,0.07	0	-	8.894437345070157	8.894437345070157	16.0	8.894437345070159
@@ -149,15 +155,15 @@ f64	fc_interval	0_0.4_0.93_0.125_10.1	0,0.4,0.93,0.125,10.1	1	-	2.375	2.375	16.0
 f64	expected_cls_limit	1.3_0.91_-1.3	1.3,0.91,-1.3	0	-	1.4009248500686229	1.4009248500686229	16.0	1.4009248500686216
 f64	expected_cls_limit	0.7_0.93_0.4	0.7,0.93,0.4	0	-	1.4603336018492434	1.4603336018492434	16.0	1.4603336018492428
 f64	expected_cls_limit	2.1_0.89_1.7	2.1,0.89,1.7	0	-	6.201358330645611	6.201358330645611	16.0	6.201358330645611
-# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-07
+# generator: tools/oracle/gen_fixtures.py 1.1; python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-15
 # type: f32; eps = 2^-23; route O at 60 digits (30 digits for the decisions of fc_acceptance and fc_interval) from the inputs rounded to the type
 # route O: |y - o| <= k * eps * scale; a row with scale 0 must give o exactly; a row with o = 0 where the stated method gives a small value has scale 1 (absolute)
 # scale: |o| (0 for o = 0 and for the counts of discovery_count and fc_acceptance); for a decision with a margin below 1e-04 (fc_acceptance, fc_interval) the bound is one count or one grid step: scale 1 or step, k = 1.0625 / eps
 # k: the smallest power of two >= 4 * (largest error of the float model of the stated operations, in units of eps * scale), at least 16
-# largest error of the float model per function (eps * scale): asimov_discovery_z 0.36, asimov_discovery_z_unc 0.90, asimov_exclusion_z 0.42, central_interval 0.91, cls_expected_limits 1.75, cls_from_q 2.26, cls_upper_limit 0.87, cls_values 2.68, discovery_p_value 82.67, expected_cls_limit 0.23, gross_vitells_p_global 3.35, li_ma_z 1.65, lower_limit 0.72, lr_discovery_z 1.19, normal_cdf 2.60, normal_sf 2.60, onoff_profile_b 0.41, onoff_q 0.90, p_value_from_q 12.34, p_value_q_tilde 0.90, poisson_cdf 3.57, poisson_pmf 4.45, poisson_sf 26.25, sidak_p_global 0.19, trials_factor 10.31, upper_limit 0.74, z_from_p 2457.90
+# largest error of the float model per function (eps * scale): asimov_discovery_z 0.36, asimov_discovery_z_unc 0.90, asimov_exclusion_z 0.42, central_interval 0.91, cls_expected_limits 1.75, cls_from_q 2.26, cls_upper_limit 0.87, cls_values 2.68, discovery_p_value 82.67, expected_cls_limit 0.23, gross_vitells_p_global 3.35, li_ma_z 1.65, lower_limit 0.72, lr_discovery_z 1.19, normal_cdf 2.60, normal_sf 2.60, onoff_profile_b 0.41, onoff_q 1.18, p_value_from_q 12.34, p_value_q_tilde 0.90, poisson_cdf 3.57, poisson_pmf 4.45, poisson_sf 26.25, sidak_p_global 0.42, trials_factor 10.31, upper_limit 0.74, z_from_p 2457.90
 # decisions with the one-step bound: 1
 # cases left out for this type (a result below the smallest normal value or above the largest value of the type, or a near tie of a count): normal_cdf 1, normal_sf 1
-# route X: scipy.stats and numpy float64 of the textbook forms; check |y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| (fc_interval: one step): 1 dropped
+# route X: scipy.stats and numpy float64 of the textbook forms; check |y - x| <= k * eps * scale + |x - o|; x dropped when |x - o| > 1e-06 |o| (fc_interval: one step): 3 dropped
 # route S: largest |o - s| / |o| = 8.31e-42 (limit 1e-25)
 # error: InvalidInput:<name> (the first argument that fails its rule) or NoValue
 # fresh float model also evaluates lgamma at +/-2 ulps; k uses the largest error and the existing fourfold margin
@@ -202,9 +208,15 @@ f32	central_interval	0_0.6827	0,0.682699978351593	1	-	1.8410546927259983	1.84105
 f32	asimov_discovery_z	3.3_2.9	3.299999952316284,2.9000000953674316	0	-	1.679880334472546	1.679880334472546	16.0	1.679880334472546
 f32	asimov_discovery_z	1e-09_5.0	9.999999717180685e-10,5.0	0	-	4.4721358283698654e-10	4.4721358283698654e-10	16.0	4.472139063093187e-10
 f32	asimov_discovery_z	40.0_0.07	40.0,0.07000000029802322	0	-	20.709418652011326	20.709418652011326	16.0	20.709418652011326
+f32	asimov_discovery_z	7e-12_7.0	6.99999997202938e-12,7.0	0	-	2.6457513004922493e-12	2.6457513004922493e-12	16.0	-
+f32	asimov_discovery_z	3e-06_30.0	3.000000106112566e-06,30.0	0	-	5.477225677498719e-07	5.477225677498719e-07	16.0	5.47722568163993e-07
+f32	asimov_discovery_z	0.05_5.0	0.05000000074505806,5.0	0	-	0.02232356673618231	0.02232356673618231	16.0	0.022323566736182333
 f32	asimov_discovery_z_unc	3.3_2.9_0.4	3.299999952316284,2.9000000953674316,0.4000000059604645	0	-	1.6215521646307303	1.6215521646307303	16.0	1.6215521646307305
 f32	asimov_discovery_z_unc	1e-09_5.0_1.1	9.999999717180685e-10,5.0,1.100000023841858	0	-	4.012861638927234e-10	4.012861638927234e-10	16.0	-
 f32	asimov_discovery_z_unc	40.0_7.0_0.0	40.0,7.0,0.0	0	-	9.94978997514752	9.94978997514752	16.0	9.94978997514752
+f32	asimov_discovery_z_unc	7e-12_7.0_0.0	6.99999997202938e-12,7.0,0.0	0	-	2.6457513004922493e-12	2.6457513004922493e-12	16.0	-
+f32	asimov_discovery_z_unc	3e-06_30.0_0.0	3.000000106112566e-06,30.0,0.0	0	-	5.477225677498719e-07	5.477225677498719e-07	16.0	5.47722568163993e-07
+f32	asimov_discovery_z_unc	0.05_5.0_0.0	0.05000000074505806,5.0,0.0	0	-	0.02232356673618231	0.02232356673618231	16.0	0.022323566736182333
 f32	asimov_exclusion_z	3.3_2.9	3.299999952316284,2.9000000953674316	0	-	1.4808566056483665	1.4808566056483665	16.0	1.4808566056483665
 f32	asimov_exclusion_z	1e-09_5.0	9.999999717180685e-10,5.0	0	-	4.4721358282207945e-10	4.4721358282207945e-10	16.0	4.4721344390138115e-10
 f32	asimov_exclusion_z	40.0_0.07	40.0,0.07000000029802322	0	-	8.894437344890843	8.894437344890843	16.0	8.894437344890843
