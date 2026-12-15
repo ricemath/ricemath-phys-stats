@@ -30,8 +30,9 @@ is
       use API;
       package A is new Ricemath_Phys_Stats.Asymptotic (Real);
       package N renames A.Gaussian;
-      function From_Q (Q : Real) return A.Pair_Result renames A.P_Value_From_Q;
-      function Tilde (Q, M : Real) return A.Pair_Result
+      function A.P_Value_From_Q (Q : Real) return A.Pair_Result
+      renames A.P_Value_From_Q;
+      function A.P_Value_Q_Tilde (Q, M : Real) return A.Pair_Result
       renames A.P_Value_Q_Tilde;
       function Sf (Z : Real) return N.Result renames N.Normal_Sf;
       function Cdf (Z : Real) return N.Result renames N.Normal_Cdf;
@@ -77,8 +78,8 @@ is
          if F = "p_value_from_q" or else F = "p_value_q_tilde" then
             P :=
               (if F = "p_value_from_q"
-               then From_Q (Arg (C, 1))
-               else Tilde (Arg (C, 1), Arg (C, 2)));
+               then A.P_Value_From_Q (Arg (C, 1))
+               else A.P_Value_Q_Tilde (Arg (C, 1), Arg (C, 2)));
             return
               (if P.Success
                then
@@ -94,7 +95,7 @@ is
          elsif F = "z_from_p" then
             return Scalar (Zp (Arg (C, 1)));
          elsif F = "cls_from_q" then
-            return Scalar (A.Cls_From_Q (Arg (C, 1), Arg (C, 2)));
+            return Scalar (A.Cls_A.P_Value_From_Q (Arg (C, 1), Arg (C, 2)));
          elsif F = "expected_cls_limit" then
             return Scalar (Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
          elsif F = "asimov_discovery_z" then
@@ -213,9 +214,7 @@ is
                Near (Zp (Sf (Z).Value).Value, Z, Tol * Z);
             end if;
          end loop;
-         if Real'Digits <= 6 then
-            Near (Zp (R64 (1.0E-30)).Value, R64 (11.464024), 1.0E-4);
-         end if;
+         Near (Zp (R64 (1.0E-30)).Value, R64 (11.464024), 1.0E-4);
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
             Near (Zp (P).Value, -Zp (1.0 - P).Value);
          end loop;
@@ -229,28 +228,30 @@ is
          Last, V               : Real := 1.0;
          R, At_Boundary, Above : A.Pair_Result;
       begin
-         Near (From_Q (25.0).Z, 5.0);
-         Near (From_Q (25.0).P, Sf (5.0).Value);
+         Near (A.P_Value_From_Q (25.0).Z, 5.0);
+         Near (A.P_Value_From_Q (25.0).P, Sf (5.0).Value);
          for Q of Reals'(0.0, 1.0, 4.0, 9.0, 25.0, 64.0) loop
-            R := From_Q (Q);
+            R := A.P_Value_From_Q (Q);
             Assert (R.P < Last, "q tail decreases");
             Last := R.P;
          end loop;
          for M of Reals'(0.5, 1.0, 2.0, 5.0) loop
             for Q of Reals'(0.0, M * M * 0.5, M * M) loop
-               Assert (Tilde (Q, M) = From_Q (Q), "lower boundary branch");
+               Assert
+                 (A.P_Value_Q_Tilde (Q, M) = A.P_Value_From_Q (Q),
+                  "lower boundary branch");
             end loop;
-            At_Boundary := Tilde (M * M, M);
-            Above := Tilde (M * M * (1.0 + Eps), M);
+            At_Boundary := A.P_Value_Q_Tilde (M * M, M);
+            Above := A.P_Value_Q_Tilde (M * M * (1.0 + Eps), M);
             Near (Above.P, At_Boundary.P, 4.0 * Eps);
             Near (Above.Z, At_Boundary.Z, 4.0 * Eps);
-            R := Tilde (2.0 * (M * M), M);
+            R := A.P_Value_Q_Tilde (2.0 * (M * M), M);
             Near (R.Z, (3.0 * (M * M)) / (2.0 * M));
             Near (R.P, Sf (R.Z).Value);
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
-            V := A.Cls_From_Q (4.0, Qa).Value;
+            V := A.Cls_A.P_Value_From_Q (4.0, Qa).Value;
             Assert (V > 0.0 and then V <= 1.0 and then V < Last, "CLs order");
             Last := V;
          end loop;
@@ -282,13 +283,13 @@ is
          Check_Rows ("cls_from_q", 12, 3);
          Check_Rows ("expected_cls_limit", 12, 3);
          Check_Asimov;
-         Bad (Tilde (-1.0, 0.0).Fault, "q");
-         Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
+         Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
+         Bad (A.Cls_A.P_Value_From_Q (-1.0, NaN).Fault, "q");
          Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
          Bad (Limit (1.0, 1.0, NaN).Fault, "cl");
          Bad (Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
-         Bad (Tilde (Real'Last, Real'Model_Small).Fault);
-         Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
+         Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
+         Bad (A.Cls_A.P_Value_From_Q (Real'Last, 0.0).Fault);
          Bad (Limit (1.0, 0.5, -100.0).Fault);
          Bad (Limit (Real'Last, Cl, 0.0).Fault);
          Normal_Properties;
