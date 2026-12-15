@@ -2,3 +2,4 @@ Continue the existing Ada Poisson implementation and preserve its acceptance cri
 Inspect the repository rules and retained formatting failure before changing code.
 Apply the smallest required Ada fix, then run focused validation and the declared gate.
 Record outcomes here; do not change the task plan or shared gate configuration.
+Reproduced the retained gnatformat failure and formatted the Poisson body; its expression now fits one line. The test-project check needs the gate's GPR_PROJECT_PATH for AUnit, which I will use for focused validation.
