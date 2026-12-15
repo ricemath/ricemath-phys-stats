@@ -3,6 +3,7 @@
 --  SPARK_Mode is Off: float arithmetic and NaN values are not provable.
 
 generic
+
    type Real is digits <>;
 package Ricemath_Phys_Stats.Float_Ops
   with SPARK_Mode => Off, Pure
