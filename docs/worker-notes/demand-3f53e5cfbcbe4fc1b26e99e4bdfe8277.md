@@ -14,3 +14,5 @@ First gate stopped at a Python line-length violation in the spec checker; fixed 
 Direct bit checks and mixed fixture batches pass. Fixed the remaining spec-checker line length; all Python changes now pass ruff.
 The gate now passes specs, user pages, rustdoc, formatting, clippy and lint standard v1. It is proceeding through C checks and the full repository test matrix.
 Final review: no allocation or unsafe code was added; all length checks precede writes, lane errors remain independent, and existing fixtures are unchanged. Full gate remains in progress.
+C static analysis is still running in the gate. No implementation changes are needed from the checks completed so far.
+The gate continues through the full test matrix; all new batch tests and completed checks pass.
