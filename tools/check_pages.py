@@ -27,7 +27,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         _lang("R (under construction)", UC + "r"),
         _lang("Perl", BASE + "docs/perl.md"),
         _lang("Java (under construction)", UC + "java"),
-        _lang("Ada (under construction)", UC + "ada"),
+        _lang("Ada", BASE + "docs/ada.md"),
         _lang("Kotlin (under construction)", UC + "kotlin"),
         _lang("Fortran (under construction)", UC + "fortran"),
         _lang("MATLAB and Octave", BASE + "docs/matlab.md"),
