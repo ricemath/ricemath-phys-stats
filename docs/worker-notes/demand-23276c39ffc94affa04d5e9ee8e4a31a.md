@@ -6,3 +6,4 @@ Reproduced the retained gnatformat failure and formatted the Poisson body; its e
 Focused AUnit run passed all 11 tests, including Poisson f64/f32 fixtures and Rust test ports. The test-project formatter also found Poisson tests and suite registration formatting; applied only formatter changes. Both project format checks now pass; running the full gate next.
 The full gate has passed prerequisites, fixture integrity, specification checks, Rust formatting, clippy, and lint standard checks. It is continuing through the remaining language checks; no further source changes are needed so far.
 C lint completed successfully, followed by JavaScript, Python, and shell lint. The gate is now running the Rust test suite; the Ada formatting fix remains the only implementation change.
+Rust Poisson unit and integration tests passed, including both fixture types, recurrence, closure, boundary sums, and input errors. Waiting for the full gate to complete; no new failure has appeared.
