@@ -99,7 +99,7 @@ is
       end Rows;
       use type A.Pair_Result;
       type Reals is array (Positive range <>) of Real;
-      Eps : constant Real := Real'Model_Epsilon;
+      Eps  : constant Real := Real'Model_Epsilon;
       procedure Near (X, Y, Bound : Real) is
       begin
          Assert (abs (X - Y) <= Bound, "numeric property");
@@ -108,18 +108,23 @@ is
          Last, P : Real := 1.0;
       begin
          for Z of Reals'(0.0, 0.1, 0.5, 1.0, 1.96, 3.0, 6.0) loop
-            Near (N.Normal_Sf (Z).Value + N.Normal_Sf (-Z).Value, 1.0, 2.0 * Eps);
+            Near
+              (N.Normal_Sf (Z).Value + N.Normal_Sf (-Z).Value, 1.0, 2.0 * Eps);
             Near (N.Normal_Cdf (Z).Value, N.Normal_Sf (-Z).Value, 0.0);
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0, 20.0, 37.0) loop
             if Real'Digits > 6 or else Z <= 8.0 then
-               Near (N.Z_From_P (N.Normal_Sf (Z).Value).Value, Z,
-                     (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * Z);
+               Near
+                 (N.Z_From_P (N.Normal_Sf (Z).Value).Value,
+                  Z,
+                  (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * Z);
             end if;
          end loop;
          if Real'Digits <= 6 then
-            Near (N.Z_From_P (Real (Long_Float'(1.0E-30))).Value,
-                  Real (Long_Float'(11.464024)), 1.0E-4);
+            Near
+              (N.Z_From_P (Real (Long_Float'(1.0E-30))).Value,
+               Real (Long_Float'(11.464024)),
+               1.0E-4);
          end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
             Near (N.Z_From_P (P).Value, -N.Z_From_P (1.0 - P).Value, 0.0);
@@ -131,9 +136,9 @@ is
          end loop;
       end Normal_Properties;
       procedure Asymptotic_Properties is
-         Last, V : Real := 1.0;
+         Last, V               : Real := 1.0;
          R, At_Boundary, Above : A.Pair_Result;
-         Cl : constant Real := Real (Long_Float'(0.95));
+         Cl                    : constant Real := Real (Long_Float'(0.95));
       begin
          Near (A.P_Value_From_Q (25.0).Z, 5.0, 0.0);
          Near (A.P_Value_From_Q (25.0).P, N.Normal_Sf (5.0).Value, 0.0);
@@ -144,8 +149,9 @@ is
          end loop;
          for M of Reals'(0.5, 1.0, 2.0, 5.0) loop
             for Q of Reals'(0.0, M * M * 0.5, M * M) loop
-               Assert (A.P_Value_Q_Tilde (Q, M) = A.P_Value_From_Q (Q),
-                       "lower boundary branch");
+               Assert
+                 (A.P_Value_Q_Tilde (Q, M) = A.P_Value_From_Q (Q),
+                  "lower boundary branch");
             end loop;
             At_Boundary := A.P_Value_Q_Tilde (M * M, M);
             Above := A.P_Value_Q_Tilde (M * M * (1.0 + Eps), M);
@@ -165,30 +171,44 @@ is
          for Band in -2 .. 2 loop
             V := A.Expected_Cls_Limit (1.0, Cl, Real (Band)).Value;
             Assert (V > Last, "ordered bands");
-            Near (A.Expected_Cls_Limit (2.0, Cl, Real (Band)).Value, 2.0 * V, 0.0);
+            Near
+              (A.Expected_Cls_Limit (2.0, Cl, Real (Band)).Value,
+               2.0 * V,
+               0.0);
             Last := V;
          end loop;
-         Near (A.Expected_Cls_Limit (1.0, Cl, 0.0).Value,
-               N.Z_From_P (Real (Long_Float'(0.025))).Value, 4.0 * Eps);
+         Near
+           (A.Expected_Cls_Limit (1.0, Cl, 0.0).Value,
+            N.Z_From_P (Real (Long_Float'(0.025))).Value,
+            4.0 * Eps);
       end Asymptotic_Properties;
       procedure Error_Properties is
          use Ricemath_Phys_Stats;
          procedure Bad (Fault : Error; Name : String := "") is
          begin
-            Assert ((if Name = "" then Fault.Kind = No_Value
-                     else Fault.Kind = Invalid_Input and then Image (Fault.Name) = Name),
-                    "error kind and input order");
+            Assert
+              ((if Name = ""
+                then Fault.Kind = No_Value
+                else
+                  Fault.Kind = Invalid_Input
+                  and then Image (Fault.Name) = Name),
+               "error kind and input order");
          end Bad;
       begin
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
          Bad (A.Cls_From_Q (-1.0, Ops.Not_A_Number).Fault, "q");
-         Bad (A.Expected_Cls_Limit (0.0, Ops.Not_A_Number, Ops.Not_A_Number).Fault, "sigma");
+         Bad
+           (A.Expected_Cls_Limit (0.0, Ops.Not_A_Number, Ops.Not_A_Number)
+              .Fault,
+            "sigma");
          Bad (A.Expected_Cls_Limit (1.0, 1.0, Ops.Not_A_Number).Fault, "cl");
          Bad (A.Expected_Cls_Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
          Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
          Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
          Bad (A.Expected_Cls_Limit (1.0, 0.5, -100.0).Fault);
-         Bad (A.Expected_Cls_Limit (Real'Last, Real (Long_Float'(0.95)), 0.0).Fault);
+         Bad
+           (A.Expected_Cls_Limit (Real'Last, Real (Long_Float'(0.95)), 0.0)
+              .Fault);
       end Error_Properties;
       procedure Check is
       begin
