@@ -21,7 +21,7 @@ package Ricemath_Phys_Stats.Onoff with SPARK_Mode => Off, Pure is
    function Li_Ma_Z (N_On, N_Off : Natural; Alpha : Real) return Result;
    --  Nonnegative root of (1+tau)*b*b+((1+tau)*s-N)*b-n_off*s=0.
    --  S and B are event means; tau=1/alpha is dimensionless.
-   --  Errors in order: counts > Max_Count, nonfinite tau/s, tau <= 0, s < 0.
+   --  Invalid_Input: counts <= Max_Count, finite tau > 0, then finite s >= 0.
    --  No_Value: nonfinite result.
    function Onoff_Profile_B
      (N_On, N_Off : Natural; Tau, S : Real) return Result;

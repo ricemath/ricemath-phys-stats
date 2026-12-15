@@ -72,11 +72,13 @@ is
       begin
          if F = "li_ma_z" then
             R := O.Li_Ma_Z (Count (1), Count (2), Arg (C, 3));
-         elsif F = "onoff_profile_b" then
+         elsif F = "onoff_profile_b" or else F = "onoff_q" then
             R :=
-              O.Onoff_Profile_B (Count (1), Count (2), Arg (C, 3), Arg (C, 4));
-         elsif F = "onoff_q" then
-            R := O.Onoff_Q (Count (1), Count (2), Arg (C, 3), Arg (C, 4));
+              (if F = "onoff_q"
+               then O.Onoff_Q (Count (1), Count (2), Arg (C, 3), Arg (C, 4))
+               else
+                 O.Onoff_Profile_B
+                   (Count (1), Count (2), Arg (C, 3), Arg (C, 4)));
          else
             V :=
               (if F = "sidak_p_global"
