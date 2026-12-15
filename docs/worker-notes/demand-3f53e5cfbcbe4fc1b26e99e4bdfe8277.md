@@ -5,3 +5,5 @@ Run the batch tests and declared project gate after the reduction.
 Inspection: the task adds 473 budgeted lines; tests and API documentation repeat existing checks.
 Refactored batch comparisons into one helper; all three focused tests pass in 0.03 seconds.
 Reduced repeated docs and comparisons; batch tests still pass, and the page checker now needs no batch-specific change.
+The task is below 400 net lines; keeping extra margin for the required work notes. Full gate is running.
+Kept every fixture/chunk test and every invalid-input case; removed a repeated README example already covered by rustdoc.

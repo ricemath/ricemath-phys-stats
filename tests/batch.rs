@@ -23,11 +23,8 @@ fn check<T: Float>(on: &[u32], off: &[u32], tau: &[T], signal: &[T]) {
 
 fn fixtures<T: Float>() {
     let (_, rows) = common::cases::<T>().unwrap();
-    let selected: Vec<_> = rows
-        .iter()
-        .filter(|r| r.function == "onoff_profile_b")
-        .collect();
-    for row in &selected {
+    let selected = rows.iter().filter(|r| r.function == "onoff_profile_b");
+    for row in selected.clone() {
         for len in [0, 1, 63, 64, 65, 200] {
             check(
                 &vec![row.count(0); len],
@@ -37,7 +34,7 @@ fn fixtures<T: Float>() {
             );
         }
     }
-    let mixed: Vec<_> = selected.iter().cycle().take(200).collect();
+    let mixed: Vec<_> = selected.cycle().take(200).collect();
     check::<T>(
         &mixed.iter().map(|r| r.count(0)).collect::<Vec<_>>(),
         &mixed.iter().map(|r| r.count(1)).collect::<Vec<_>>(),

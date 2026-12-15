@@ -1478,12 +1478,6 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 
 All slices must have the length of `n_on`. A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before writing any output. Lengths are checked in order: `n_off`, `tau`, `s`, `out`. Invalid inputs produce a scalar error in that lane; other lanes continue.
 
-```rust
-let mut out = [Ok(0.0_f64)];
-ricemath_phys_stats::onoff_profile_b_batch(&[10], &[20], &[2.0], &[3.0], &mut out)?;
-assert!(out[0].is_ok());
-```
-
 ### `batch_kernel`
 
 **In plain words:** Names the kernel used by the Rust batch functions.

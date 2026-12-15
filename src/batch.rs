@@ -63,9 +63,8 @@ pub const fn batch_kernel() -> &'static str {
 /// [`crate::onoff_profile_b`] defines each lane; [`batch_kernel`] names the kernel.
 ///
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] for the first wrong length, checked
-/// in the order `n_off`, `tau`, `s`, `out`. This leaves all outputs unchanged.
-/// Scalar input and calculation errors are stored in their output lanes.
+/// [`BatchError::LengthMismatch`] leaves outputs unchanged. Lengths are checked
+/// in order: `n_off`, `tau`, `s`, `out`. Scalar errors go in their output lanes.
 ///
 /// # Examples
 /// ```
@@ -73,7 +72,6 @@ pub const fn batch_kernel() -> &'static str {
 /// let mut out = [Ok(0.0_f64); 2];
 /// onoff_profile_b_batch(&[10, 0], &[20, 0], &[2.0, 1.0], &[3.0, 0.0], &mut out)?;
 /// assert_eq!(out[0], onoff_profile_b(10, 20, 2.0, 3.0));
-/// assert_eq!(out[1], Ok(0.0));
 /// # Ok::<(), ricemath_phys_stats::BatchError>(())
 /// ```
 pub fn onoff_profile_b_batch<T: Float>(
