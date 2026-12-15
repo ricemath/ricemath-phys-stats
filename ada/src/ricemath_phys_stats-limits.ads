@@ -1,21 +1,13 @@
-with Ricemath_Phys_Stats.Poisson;
+with Ricemath_Phys_Stats.Fc_Poisson;
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
 
 generic
    type Real is digits <>;
 package Ricemath_Phys_Stats.Limits with SPARK_Mode => Off, Pure is
-   package P is new Ricemath_Phys_Stats.Poisson (Real);
+   package F is new Ricemath_Phys_Stats.Fc_Poisson (Real);
+   package P renames F.P;
    subtype Result is P.Result;
-   type Pair is array (1 .. 2) of Real;
-   type Pair_Result (Success : Boolean := False) is record
-      case Success is
-         when True =>
-            Value : Pair;
-
-         when False =>
-            Fault : Error;
-      end case;
-   end record;
+   subtype Pair_Result is F.Interval_Result;
    --  Classical upper limit mu_up with P(N<=n; mu_up) = 1 - cl. N is events,
    --  Cl has no units, the result is in events. Invalid_Input: "n" above
    --  Max_Count, then "cl" not finite or outside (0, 1). No_Value: the root

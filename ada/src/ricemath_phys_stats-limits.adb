@@ -91,26 +91,16 @@ is
    end Lower_Limit;
 
    function Central_Interval (N : Natural; Cl : Real) return Pair_Result is
-      V : constant C.Verdict := Check (N, Cl);
+      V     : constant C.Verdict := Check (N, Cl);
+      Alpha : constant Real := (1.0 - Cl) * 0.5;
+      Lo    : constant Result :=
+        (if V.Ok then Lower_At (N, Alpha) else (False, V.Fault));
+      Up    : constant Result :=
+        (if Lo.Success then Upper_At (N, Alpha) else Lo);
    begin
-      if not V.Ok then
-         return (False, V.Fault);
-      end if;
-      declare
-         Alpha : constant Real := (1.0 - Cl) * 0.5;
-         Lo    : constant Result := Lower_At (N, Alpha);
-      begin
-         if not Lo.Success then
-            return (False, Lo.Fault);
-         end if;
-         declare
-            Up : constant Result := Upper_At (N, Alpha);
-         begin
-            return
-              (if Up.Success
-               then (True, [Lo.Value, Up.Value])
-               else (False, Up.Fault));
-         end;
-      end;
+      return
+        (if Up.Success
+         then (True, [Lo.Value, Up.Value])
+         else (False, Up.Fault));
    end Central_Interval;
 end Ricemath_Phys_Stats.Limits;
