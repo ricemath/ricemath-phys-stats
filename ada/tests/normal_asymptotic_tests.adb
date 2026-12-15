@@ -202,6 +202,72 @@ is
             <= 8.0 * Real'Model_Epsilon,
             "median normal quantile");
       end Asymptotic_Properties;
+      procedure Check_Error (R : N.Result; Want : Ricemath_Phys_Stats.Error) is
+         use type Ricemath_Phys_Stats.Error;
+      begin
+         Assert (not R.Success, "expected error");
+         Assert (R.Fault = Want, "error kind, input name and full reason");
+      end Check_Error;
+      procedure Error_Properties is
+         use Ricemath_Phys_Stats;
+         P : A.Pair_Result;
+      begin
+         Check_Error
+           (N.Normal_Sf (Ops.Not_A_Number), Invalid ("z", "must not be NaN"));
+         Check_Error
+           (N.Normal_Cdf (Ops.Not_A_Number), Invalid ("z", "must not be NaN"));
+         for Bad of Reals'(0.0, -0.5) loop
+            Check_Error (N.Z_From_P (Bad), Invalid ("p", "must be above 0"));
+         end loop;
+         Check_Error
+           (N.Z_From_P (Ops.Not_A_Number), Invalid ("p", "must be finite"));
+         Check_Error
+           (N.Z_From_P (1.0),
+            Invalid
+              ("p", "must be at least the smallest normal value and below 1"));
+         Check_Error
+           (N.Z_From_P (Real'Model_Small * 0.5),
+            Invalid
+              ("p", "must be at least the smallest normal value and below 1"));
+         P := A.P_Value_Q_Tilde (-1.0, 0.0);
+         Assert
+           (not P.Success
+            and then P.Fault = Invalid ("q", "must be at least 0"),
+            "q first");
+         Check_Error
+           (A.Cls_From_Q (-1.0, Ops.Not_A_Number),
+            Invalid ("q", "must be at least 0"));
+         Check_Error
+           (A.Expected_Cls_Limit (0.0, Ops.Not_A_Number, Ops.Not_A_Number),
+            Invalid ("sigma", "must be above 0"));
+         Check_Error
+           (A.Expected_Cls_Limit (1.0, 1.0, Ops.Not_A_Number),
+            Invalid ("cl", "must be above 0 and below 1"));
+         Check_Error
+           (A.Expected_Cls_Limit (1.0, Ops.Infinity, 0.0),
+            Invalid ("cl", "must be finite"));
+         Check_Error
+           (A.Expected_Cls_Limit (1.0, 0.5, Ops.Infinity),
+            Invalid ("n_sigma", "must be finite"));
+         P := A.P_Value_Q_Tilde (Real'Last, Real'Model_Small);
+         Assert
+           (not P.Success
+            and then P.Fault
+                     = No_Value_Error
+                         ("the boundary-adjusted significance is not finite"),
+            "overflow");
+         Check_Error
+           (A.Cls_From_Q (Real'Last, 0.0),
+            No_Value_Error
+              ("the CLs denominator is below the smallest normal value"));
+         Check_Error
+           (A.Expected_Cls_Limit (1.0, 0.5, -100.0),
+            No_Value_Error
+              ("the expected-limit p-value is outside the normal range"));
+         Check_Error
+           (A.Expected_Cls_Limit (Real'Last, Real (Long_Float'(0.95)), 0.0),
+            No_Value_Error ("the expected limit is not finite"));
+      end Error_Properties;
       procedure Check is
       begin
          Rows ("normal_sf", (if Real'Digits > 6 then 20 else 16), 1);
@@ -211,6 +277,7 @@ is
          Rows ("p_value_q_tilde", (if Real'Digits > 6 then 23 else 19), 3);
          Rows ("cls_from_q", 12, 3);
          Rows ("expected_cls_limit", 12, 3);
+         Error_Properties;
          Normal_Properties;
          Asymptotic_Properties;
       end Check;

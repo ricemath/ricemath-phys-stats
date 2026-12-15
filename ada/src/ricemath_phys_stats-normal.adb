@@ -12,8 +12,8 @@ is
    function Tail_Exp (X : Real) return Real is
       Half : constant Real := Ops.Exp (X * 0.5);
    begin
-      return (if X < Ops.Ln (Real'Model_Small) then Half * Half
-              else Ops.Exp (X));
+      return
+        (if X < Ops.Ln (Real'Model_Small) then Half * Half else Ops.Exp (X));
    end Tail_Exp;
    --  erfc(x) = Gamma(1/2,x*x)/sqrt(pi) for x >= 0.
    --  Below one, integrate exp(-t*t) by its convergent power series.
@@ -22,7 +22,6 @@ is
    --  Evaluate backwards to avoid a product of rounded convergents.
    function Erfc_Positive (X : Real) return Real is
       Y, Term, Sum, B, D, An : Real;
-        Real'Model_Small / Real'Model_Epsilon;
    begin
       if X > 28.0 then
          return 0.0;
@@ -47,11 +46,12 @@ is
       --  Retain the square residual in the exponential. It matters in a tail.
       declare
          Residual : constant Real :=
-           Real (Long_Long_Float (X) * Long_Long_Float (X)
-                 - Long_Long_Float (Y));
+           Real
+             (Long_Long_Float (X) * Long_Long_Float (X) - Long_Long_Float (Y));
       begin
-         return ((Tail_Exp (-Y) * (1.0 - Residual))
-                 * X * Real (Inv_Sqrt_Pi_64)) / D;
+         return
+           ((Tail_Exp (-Y) * (1.0 - Residual)) * X * Real (Inv_Sqrt_Pi_64))
+           / D;
       end;
    end Erfc_Positive;
    function Sf (Z : Real) return Real is
