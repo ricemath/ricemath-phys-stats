@@ -19,10 +19,9 @@ is
    --  Below one, integrate exp(-t*t) by its convergent power series.
    --  Above one, use the upper incomplete gamma continued fraction:
    --  b_n = x*x+1/2+2*n, a_n = -n*(n-1/2).
-   --  Modified Lentz iteration avoids large numerator/denominator pairs.
+   --  Evaluate backwards to avoid a product of rounded convergents.
    function Erfc_Positive (X : Real) return Real is
-      Y, Term, Sum, B, C, D, H, An, Delta_H : Real;
-      Tiny                                  : constant Real :=
+      Y, Term, Sum, B, D, An : Real;
         Real'Model_Small / Real'Model_Epsilon;
    begin
       if X > 28.0 then
@@ -40,18 +39,10 @@ is
          return 1.0 - (2.0 * Real (Inv_Sqrt_Pi_64)) * Sum;
       end if;
       B := Y + 0.5;
-      C := 1.0 / Tiny;
-      D := 1.0 / B;
-      H := D;
-      for K in 1 .. 1000 loop
+      D := B + 512.0;
+      for K in reverse 1 .. 256 loop
          An := -Real (K) * (Real (K) - 0.5);
-         B := B + 2.0;
-         D := An * D + B;
-         C := B + An / C;
-         D := 1.0 / D;
-         Delta_H := D * C;
-         H := H * Delta_H;
-         exit when abs (Delta_H - 1.0) <= Real'Model_Epsilon * 0.5;
+         D := (B + Real (2 * (K - 1))) + An / D;
       end loop;
       --  Retain the square residual in the exponential. It matters in a tail.
       declare
@@ -60,7 +51,7 @@ is
                  - Long_Long_Float (Y));
       begin
          return ((Tail_Exp (-Y) * (1.0 - Residual))
-                 * X * Real (Inv_Sqrt_Pi_64)) * H;
+                 * X * Real (Inv_Sqrt_Pi_64)) / D;
       end;
    end Erfc_Positive;
    function Sf (Z : Real) return Real is
