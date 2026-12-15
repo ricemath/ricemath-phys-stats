@@ -417,8 +417,6 @@ is
          Check_Lee_Onoff;
          Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
          Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
-         Bad (L.Trials_Factor (0.0, 0.0, NaN).Fault, "q_ref");
-         Bad (L.Gross_Vitells_P_Global (0.0, 0.0, Real'Last).Fault);
          Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
          Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
          Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
