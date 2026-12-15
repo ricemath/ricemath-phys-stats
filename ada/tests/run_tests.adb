@@ -77,8 +77,8 @@ procedure Run_Tests is
       return AUnit.Format ("Basic");
    end Name;
 
-   Test  : aliased Basic_Case;
-   Files : aliased Fixture_Tests.Fixture_Case;
+   Test   : aliased Basic_Case;
+   Files  : aliased Fixture_Tests.Fixture_Case;
    Asimov : aliased Asimov_Tests.Asimov_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
