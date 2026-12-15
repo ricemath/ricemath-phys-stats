@@ -3,7 +3,6 @@
 --  SPARK_Mode is Off: float arithmetic and NaN values are not provable.
 
 generic
-
    type Real is digits <>;
 package Ricemath_Phys_Stats.Float_Ops
   with SPARK_Mode => Off, Pure
@@ -20,18 +19,13 @@ is
    function Floor (X : Real) return Real;
 
    function Sqrt (X : Real) return Real;
-   --  NaN below 0, as Rust.
 
    function Exp (X : Real) return Real;
-   --  Inf on overflow, 0 on underflow.
 
    function Expm1 (X : Real) return Real;
-   --  Exact for small X.
 
    function Ln (X : Real) return Real;
-   --  NaN below 0, -Inf at 0.
 
    function Ln1p (X : Real) return Real;
-   --  Exact for small X.
 
 end Ricemath_Phys_Stats.Float_Ops;
