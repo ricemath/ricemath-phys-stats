@@ -8,10 +8,11 @@ with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Float_Ops;
 --  SPARK_Mode is Off: tests exercise IEEE arithmetic and nonfinite values.
 
-package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
+package body Normal_Asymptotic_Tests
+  with SPARK_Mode => Off
+is
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
-   use Ricemath_Phys_Stats;
    generic
       type Real is digits <>;
       File_Name : String;
@@ -51,16 +52,18 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
          P : A.Pair_Result;
       begin
          if F = "p_value_from_q" or else F = "p_value_q_tilde" then
-            P := (if F = "p_value_from_q"
-                  then A.P_Value_From_Q (Arg (C, 1))
-                  else A.P_Value_Q_Tilde (Arg (C, 1), Arg (C, 2)));
+            P :=
+              (if F = "p_value_from_q"
+               then A.P_Value_From_Q (Arg (C, 1))
+               else A.P_Value_Q_Tilde (Arg (C, 1), Arg (C, 2)));
             if not P.Success then
                return (Failed => True, Error => P.Fault, others => <>);
             end if;
-            return (Count => 2,
-                    Values => [1 => Long_Float (P.P),
-                               2 => Long_Float (P.Z), others => 0.0],
-                    others => <>);
+            return
+              (Count  => 2,
+               Values =>
+                 [1 => Long_Float (P.P), 2 => Long_Float (P.Z), others => 0.0],
+               others => <>);
          elsif F = "normal_sf" then
             R := N.Normal_Sf (Arg (C, 1));
          elsif F = "normal_cdf" then
@@ -75,14 +78,15 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
          if not R.Success then
             return (Failed => True, Error => R.Fault, others => <>);
          end if;
-         return (Count => 1,
-                 Values => [1 => Long_Float (R.Value), others => 0.0],
-                 others => <>);
+         return
+           (Count  => 1,
+            Values => [1 => Long_Float (R.Value), others => 0.0],
+            others => <>);
       end Eval;
       function Replay is new
         Fixture_Replay.Replay (Long_Float (Real'Model_Epsilon), Eval);
       procedure Rows (F : String; Count, Errors : Natural) is
-         R : constant Fixture_Replay.Report := Replay (Data, F);
+         R          : constant Fixture_Replay.Report := Replay (Data, F);
          Error_Rows : Natural := 0;
       begin
          for C of Data loop
@@ -99,18 +103,24 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
          Last : Real := 1.0;
       begin
          for Z of Reals'(0.0, 0.1, 0.5, 1.0, 1.96, 3.0, 6.0) loop
-            Assert (abs (N.Normal_Sf (Z).Value + N.Normal_Sf (-Z).Value - 1.0)
-                    <= 2.0 * Real'Model_Epsilon, "symmetry");
-            Assert (N.Normal_Cdf (Z).Value = N.Normal_Sf (-Z).Value,
-                    "cdf reflection");
+            Assert
+              (abs (N.Normal_Sf (Z).Value + N.Normal_Sf (-Z).Value - 1.0)
+               <= 2.0 * Real'Model_Epsilon,
+               "symmetry");
+            Assert
+              (N.Normal_Cdf (Z).Value = N.Normal_Sf (-Z).Value,
+               "cdf reflection");
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0) loop
-            Assert (abs (N.Z_From_P (N.Normal_Sf (Z).Value).Value - Z)
-                    <= 32.0 * Real'Model_Epsilon * Z, "round trip");
+            Assert
+              (abs (N.Z_From_P (N.Normal_Sf (Z).Value).Value - Z)
+               <= 32.0 * Real'Model_Epsilon * Z,
+               "round trip");
          end loop;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
-            Assert (N.Z_From_P (P).Value = -N.Z_From_P (1.0 - P).Value,
-                    "inverse reflection");
+            Assert
+              (N.Z_From_P (P).Value = -N.Z_From_P (1.0 - P).Value,
+               "inverse reflection");
          end loop;
          for K in 0 .. (if Real'Digits > 6 then 75 else 24) loop
             declare
@@ -126,12 +136,13 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
          Assert (N.Normal_Cdf (Ops.Infinity).Value = 1.0, "cdf infinity");
       end Normal_Properties;
       procedure Asymptotic_Properties is
-         Last : Real := 1.0;
+         Last                  : Real := 1.0;
          R, At_Boundary, Above : A.Pair_Result;
       begin
          Assert (A.P_Value_From_Q (25.0).Z = 5.0, "half chi square z");
-         Assert (A.P_Value_From_Q (25.0).P = N.Normal_Sf (5.0).Value,
-                 "half chi square p");
+         Assert
+           (A.P_Value_From_Q (25.0).P = N.Normal_Sf (5.0).Value,
+            "half chi square p");
          for Q of Reals'(0.0, 1.0, 4.0, 9.0, 25.0, 64.0) loop
             R := A.P_Value_From_Q (Q);
             Assert (R.P < Last, "q tail decreases");
@@ -144,20 +155,25 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
             end loop;
             At_Boundary := A.P_Value_Q_Tilde (M * M, M);
             Above := A.P_Value_Q_Tilde (M * M * (1.0 + Real'Model_Epsilon), M);
-            Assert (abs (Above.P - At_Boundary.P) <= 4.0 * Real'Model_Epsilon
-                    and then abs (Above.Z - At_Boundary.Z)
-                    <= 4.0 * Real'Model_Epsilon, "boundary continuity");
+            Assert
+              (abs (Above.P - At_Boundary.P) <= 4.0 * Real'Model_Epsilon
+               and then abs (Above.Z - At_Boundary.Z)
+                        <= 4.0 * Real'Model_Epsilon,
+               "boundary continuity");
             R := A.P_Value_Q_Tilde (2.0 * (M * M), M);
-            Assert (R.Z = (3.0 * (M * M)) / (2.0 * M)
-                    and then R.P = N.Normal_Sf (R.Z).Value, "upper branch");
+            Assert
+              (R.Z = (3.0 * (M * M)) / (2.0 * M)
+               and then R.P = N.Normal_Sf (R.Z).Value,
+               "upper branch");
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
             declare
                V : constant Real := A.Cls_From_Q (4.0, Qa).Value;
             begin
-               Assert (V > 0.0 and then V <= 1.0 and then V < Last,
-                       "CLs bounded and decreasing");
+               Assert
+                 (V > 0.0 and then V <= 1.0 and then V < Last,
+                  "CLs bounded and decreasing");
                Last := V;
             end;
          end loop;
@@ -165,20 +181,26 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
          for Band in -2 .. 2 loop
             declare
                V : constant Real :=
-                 A.Expected_Cls_Limit (1.0, Real (Long_Float'(0.95)),
-                                       Real (Band)).Value;
+                 A.Expected_Cls_Limit
+                   (1.0, Real (Long_Float'(0.95)), Real (Band))
+                   .Value;
             begin
                Assert (V > Last, "ordered bands");
-               Assert (A.Expected_Cls_Limit
-                         (3.0, Real (Long_Float'(0.95)), Real (Band)).Value
-                       = 3.0 * V, "sigma scaling");
+               Assert
+                 (A.Expected_Cls_Limit
+                    (3.0, Real (Long_Float'(0.95)), Real (Band))
+                    .Value
+                  = 3.0 * V,
+                  "sigma scaling");
                Last := V;
             end;
          end loop;
-         Assert (abs (A.Expected_Cls_Limit
-                       (1.0, Real (Long_Float'(0.95)), 0.0).Value
-                      - N.Z_From_P (Real (Long_Float'(0.025))).Value)
-                 <= 8.0 * Real'Model_Epsilon, "median normal quantile");
+         Assert
+           (abs (A.Expected_Cls_Limit (1.0, Real (Long_Float'(0.95)), 0.0)
+                   .Value
+                 - N.Z_From_P (Real (Long_Float'(0.025))).Value)
+            <= 8.0 * Real'Model_Epsilon,
+            "median normal quantile");
       end Asymptotic_Properties;
       procedure Check is
       begin
@@ -205,7 +227,8 @@ package body Normal_Asymptotic_Tests with SPARK_Mode => Off is
    procedure Register_Tests (T : in out Normal_Asymptotic_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_All'Access, "f64/f32 fixtures and Rust properties");
+      Register_Routine
+        (T, Test_All'Access, "f64/f32 fixtures and Rust properties");
    end Register_Tests;
    overriding
    function Name (T : Normal_Asymptotic_Case) return AUnit.Message_String is

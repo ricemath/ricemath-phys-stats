@@ -1,5 +1,6 @@
 --  Standard Gaussian probabilities and one-sided significances.
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
+
 generic
    type Real is digits <>;
 package Ricemath_Phys_Stats.Normal with SPARK_Mode => Off, Pure is
@@ -7,6 +8,7 @@ package Ricemath_Phys_Stats.Normal with SPARK_Mode => Off, Pure is
       case Success is
          when True =>
             Value : Real;
+
          when False =>
             Fault : Error;
       end case;

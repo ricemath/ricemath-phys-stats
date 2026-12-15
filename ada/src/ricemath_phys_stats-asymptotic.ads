@@ -1,6 +1,7 @@
 with Ricemath_Phys_Stats.Normal;
 --  Profile likelihood laws for one parameter in the large-sample limit.
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
+
 generic
    type Real is digits <>;
 package Ricemath_Phys_Stats.Asymptotic with SPARK_Mode => Off, Pure is
@@ -10,6 +11,7 @@ package Ricemath_Phys_Stats.Asymptotic with SPARK_Mode => Off, Pure is
       case Success is
          when True =>
             P, Z : Real;
+
          when False =>
             Fault : Error;
       end case;

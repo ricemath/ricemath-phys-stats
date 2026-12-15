@@ -1,10 +1,13 @@
 with Ricemath_Phys_Stats.Float_Ops;
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
-package body Ricemath_Phys_Stats.Normal with SPARK_Mode => Off is
+
+package body Ricemath_Phys_Stats.Normal
+  with SPARK_Mode => Off
+is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
    Inv_Sqrt_Two_64 : constant Long_Float := 0.70710678118654752440;
-   Tau_64 : constant Long_Float := 6.28318530717958647692;
-   Inv_Sqrt_Pi_64 : constant Long_Float := 0.56418958354775628695;
+   Tau_64          : constant Long_Float := 6.28318530717958647692;
+   Inv_Sqrt_Pi_64  : constant Long_Float := 0.56418958354775628695;
    --  erfc(x) = Gamma(1/2,x*x)/sqrt(pi) for x >= 0.
    --  Below one, integrate exp(-t*t) by its convergent power series.
    --  Above one, use the upper incomplete gamma continued fraction:
@@ -12,7 +15,8 @@ package body Ricemath_Phys_Stats.Normal with SPARK_Mode => Off is
    --  Modified Lentz iteration avoids large numerator/denominator pairs.
    function Erfc_Positive (X : Real) return Real is
       Y, Term, Sum, B, C, D, H, An, Delta_H : Real;
-      Tiny : constant Real := Real'Model_Small / Real'Model_Epsilon;
+      Tiny                                  : constant Real :=
+        Real'Model_Small / Real'Model_Epsilon;
    begin
       if X > 28.0 then
          return 0.0;
@@ -63,15 +67,17 @@ package body Ricemath_Phys_Stats.Normal with SPARK_Mode => Off is
    end Normal_Cdf;
    function Z_From_P (P : Real) return Result is
       R, Lr, C, Z, Q, Phi, Next : Real;
-      Negate : constant Boolean := P > 0.5;
+      Negate                    : constant Boolean := P > 0.5;
    begin
       if not Ops.Is_Finite (P) then
          return (False, Invalid ("p", "must be finite"));
       elsif P <= 0.0 then
          return (False, Invalid ("p", "must be above 0"));
       elsif P < Real'Model_Small or else P >= 1.0 then
-         return (False, Invalid
-           ("p", "must be at least the smallest normal value and below 1"));
+         return
+           (False,
+            Invalid
+              ("p", "must be at least the smallest normal value and below 1"));
       end if;
       R := (if Negate then 1.0 - P else P);
       if R >= 0.5 then
