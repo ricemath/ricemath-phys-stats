@@ -45,7 +45,8 @@ is
       function Fault (E : Error) return Fixture_Replay.Outcome
       is (Failed => True, Error => E, others => <>);
       function One (V : Real) return Fixture_Replay.Outcome
-      is (Count => 1, Values => [1 => Long_Float (V), others => 0.0],
+      is (Count  => 1,
+          Values => [1 => Long_Float (V), others => 0.0],
           others => <>);
 
       function Eval
@@ -61,8 +62,11 @@ is
                return
                  (if R.Success
                   then
-                    (Count => 2, Values => [Long_Float (R.Value (1)),
-                         Long_Float (R.Value (2)), others => 0.0],
+                    (Count  => 2,
+                     Values =>
+                       [Long_Float (R.Value (1)),
+                        Long_Float (R.Value (2)),
+                        others => 0.0],
                      others => <>)
                   else Fault (R.Fault));
             end;

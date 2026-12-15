@@ -1,7 +1,9 @@
 with Ricemath_Phys_Stats.Checks;
 with Ricemath_Phys_Stats.Float_Ops;
 
-package body Ricemath_Phys_Stats.Counting with SPARK_Mode => Off is
+package body Ricemath_Phys_Stats.Counting
+  with SPARK_Mode => Off
+is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
    package C is new Ricemath_Phys_Stats.Checks (Real);
 
@@ -63,9 +65,7 @@ package body Ricemath_Phys_Stats.Counting with SPARK_Mode => Off is
             Z : constant Result := P.Gaussian.Z_From_P (Pv);
          begin
             return
-              (if Z.Success
-               then (True, [Pv, Z.Value])
-               else (False, Z.Fault));
+              (if Z.Success then (True, [Pv, Z.Value]) else (False, Z.Fault));
          end;
       end;
    end Discovery_P_Value;
@@ -89,8 +89,7 @@ package body Ricemath_Phys_Stats.Counting with SPARK_Mode => Off is
          Z : Real;
       begin
          if not Ops.Is_Finite (X) then
-            return
-              (False, No_Value_Error ("the excess ratio is not finite"));
+            return (False, No_Value_Error ("the excess ratio is not finite"));
          end if;
          Z := Ops.Sqrt (2.0 * (B * H (X)));
          if not Ops.Is_Finite (Z) then

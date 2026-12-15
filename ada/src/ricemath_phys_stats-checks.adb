@@ -1,6 +1,8 @@
 with Ricemath_Phys_Stats.Float_Ops;
 
-package body Ricemath_Phys_Stats.Checks with SPARK_Mode => Off is
+package body Ricemath_Phys_Stats.Checks
+  with SPARK_Mode => Off
+is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
 
    function Bad (Name, Reason : String) return Verdict
