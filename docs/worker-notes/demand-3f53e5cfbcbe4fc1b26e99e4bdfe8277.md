@@ -14,3 +14,4 @@ Regression fixed: all 15 documentation tests and 3 batch tests pass; rerunning t
 - 2026-12-15T04:43:35Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-3f53e5cfbcbe4fc1b26e99e4bdfe8277.md, examples/validation_report.rs, go/README.md, go/limits_test.go.
 All 34 doctests pass, including both batch examples. Full gate rerun is still active; no further code changes are needed.
 Rust workspace, no_std, validation report, and docs pass. Gate stopped at Go static analysis; rerunning with full diagnostic output.
+Go staticcheck failed because its home cache is read-only. Retrying with a writable cache under target, without repository configuration changes.
