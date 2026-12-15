@@ -30,8 +30,7 @@ is
             F := F * Real (K);
          end loop;
          return
-           ((Ops.Ln (F) - (X + 0.5) * Ops.Ln (X)) + X)
-           - 0.5 * Ops.Ln (Tau);
+           ((Ops.Ln (F) - (X + 0.5) * Ops.Ln (X)) + X) - 0.5 * Ops.Ln (Tau);
       end if;
       declare
          S0 : constant Real := 1.0 / 12.0;
