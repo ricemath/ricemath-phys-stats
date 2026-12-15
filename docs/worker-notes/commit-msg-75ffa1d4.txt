@@ -1,0 +1,3 @@
+PHYSSTAT-RELEASE-PUBLISHES-WITH-THE-ORG-TOKEN: publish with CARGO_REGISTRY_TOKEN
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
