@@ -3,7 +3,7 @@
 //! goes through the scalar function, so errors are the same.
 use crate::{Error, Float, MAX_COUNT, onoff_profile_b};
 use core::arch::x86_64::{
-    _CMP_LE_OQ, __m256, __m256d, _mm_loadu_si128, _mm256_add_pd, _mm256_add_ps, _mm256_blendv_pd,
+    __m256, __m256d, _CMP_LE_OQ, _mm_loadu_si128, _mm256_add_pd, _mm256_add_ps, _mm256_blendv_pd,
     _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_cvtepi32_pd, _mm256_cvtepi32_ps,
     _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_loadu_si256,
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd, _mm256_sqrt_ps,
@@ -63,13 +63,15 @@ fn scalar_lanes<T: Float>(
 #[target_feature(enable = "avx2")]
 fn counts4(a: &[i32; 4]) -> __m256d {
     // SAFETY: `a` holds 4 `i32` (16 bytes); the load is unaligned.
-    unsafe { _mm256_cvtepi32_pd(_mm_loadu_si128(a.as_ptr().cast())) }
+    let v = unsafe { _mm_loadu_si128(a.as_ptr().cast()) };
+    _mm256_cvtepi32_pd(v)
 }
 
 #[target_feature(enable = "avx2")]
 fn counts8(a: &[i32; 8]) -> __m256 {
     // SAFETY: `a` holds 8 `i32` (32 bytes); the load is unaligned.
-    unsafe { _mm256_cvtepi32_ps(_mm256_loadu_si256(a.as_ptr().cast())) }
+    let v = unsafe { _mm256_loadu_si256(a.as_ptr().cast()) };
+    _mm256_cvtepi32_ps(v)
 }
 
 macro_rules! kernel {

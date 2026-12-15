@@ -26,8 +26,6 @@ name = "ricemath_phys_stats"
 [features]
 default = ["std"]
 std = []
-# AVX2 batch kernels. They need unsafe code, so the feature is off by default.
-simd = []
 # AVX2 batch kernels (needs unsafe code, so it is off by default).
 simd = []
 
