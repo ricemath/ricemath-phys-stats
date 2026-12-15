@@ -33,5 +33,4 @@ is
 
    function Ln1p (X : Real) return Real;
    --  Exact for small X.
-
 end Ricemath_Phys_Stats.Float_Ops;
