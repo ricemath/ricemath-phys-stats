@@ -3,3 +3,4 @@ Inspect the repository rules and retained formatting failure before changing cod
 Apply the smallest required Ada fix, then run focused validation and the declared gate.
 Record outcomes here; do not change the task plan or shared gate configuration.
 Reproduced the retained gnatformat failure and formatted the Poisson body; its expression now fits one line. The test-project check needs the gate's GPR_PROJECT_PATH for AUnit, which I will use for focused validation.
+Focused AUnit run passed all 11 tests, including Poisson f64/f32 fixtures and Rust test ports. The test-project formatter also found Poisson tests and suite registration formatting; applied only formatter changes. Both project format checks now pass; running the full gate next.
