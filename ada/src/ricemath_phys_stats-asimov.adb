@@ -18,13 +18,10 @@ is
       end if;
       return (True, X);
    end Check_Input;
-   function Finite_Or (X : Real; Reason : String) return Result is
-   begin
-      if Ops.Is_Finite (X) then
-         return (True, X);
-      end if;
-      return (False, No_Value_Error (Reason));
-   end Finite_Or;
+   function Finite_Or (X : Real; Reason : String) return Result
+   is (if Ops.Is_Finite (X)
+       then (True, X)
+       else (False, No_Value_Error (Reason)));
    --  ln(1+x)-x, with a series to avoid cancellation for small x.
    function G (X : Real) return Real is
       Q, Pw, Sum, Term : Real;
@@ -44,15 +41,12 @@ is
       return Ops.Ln1p (X) - X;
    end G;
    --  (1+x)*ln(1+x)-x, stable for small x.
-   function H (X : Real) return Real is
-   begin
-      if X <= -1.0 then
-         return 1.0;
-      elsif abs X <= 0.5 then
-         return X * X + (1.0 + X) * G (X);
-      end if;
-      return (1.0 + X) * Ops.Ln1p (X) - X;
-   end H;
+   function H (X : Real) return Real
+   is (if X <= -1.0
+       then 1.0
+       elsif abs X <= 0.5
+       then X * X + (1.0 + X) * G (X)
+       else (1.0 + X) * Ops.Ln1p (X) - X);
    --  Share input checks and ratio validation for the known-background forms.
    function Known_Z (S, B : Real; Exclusion : Boolean) return Result is
       R : Result := Check_Input ("s", S);
