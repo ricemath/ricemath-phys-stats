@@ -1,4 +1,5 @@
 with Ada.Characters.Handling;
+with Ada.Containers;
 with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -6,6 +7,8 @@ with Ada.Text_IO;
 with Ricemath_Phys_Stats.Float_Ops;
 
 package body Fixture_Reader is
+
+   use type Ada.Containers.Count_Type;
 
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
 

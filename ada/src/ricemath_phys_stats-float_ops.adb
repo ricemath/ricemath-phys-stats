@@ -13,7 +13,9 @@ is
    is (Real (C64));
 
    function Infinity return Real is
-      Big : constant Real := Real'Last;
+      Big : Real := Real'Last
+      with Volatile;
+      --  Volatile: the compiler must not fold the overflow.
    begin
       return Big * 2.0;
    end Infinity;
