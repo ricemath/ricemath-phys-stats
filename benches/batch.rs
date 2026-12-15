@@ -68,12 +68,13 @@ mod tests {
 #[cfg(feature = "simd")]
 mod timing {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_phys_stats::{
         Error, Float, batch::testing::force_scalar_kernel, batch_kernel, onoff_profile_b,
         onoff_profile_b_batch,
     };
     use std::io::Write;
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     fn measure(mut call: impl FnMut() -> Result<(), String>, size: u32) -> Result<f64, String> {
         call()?;
