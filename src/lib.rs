@@ -6,8 +6,9 @@
 //! the `CLs` method; Feldman-Cousins intervals for a Poisson count with background; the
 //! profile likelihood of the on/off problem (Li-Ma); the asymptotic p-values of
 //! profile-likelihood test statistics; and the look-elsewhere effect (Gross-Vitells, Sidak).
-//! Every function returns a value or an [`Error`]. The functions are generic over the sealed
+//! Scalar functions return a value or an [`Error`]. They are generic over the sealed
 //! trait [`Float`]; counts are `u32` up to [`MAX_COUNT`].
+//! The [`batch`] module accepts slices and reports length errors with [`BatchError`].
 //!
 //! Functions are available at the crate root and through their module paths,
 //! for example `ricemath_phys_stats::poisson_sf` or `ricemath_phys_stats::poisson::poisson_sf`.
