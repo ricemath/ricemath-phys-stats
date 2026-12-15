@@ -11,3 +11,5 @@ SIMD tests and documentation checks passed. The gate is building the no_std targ
 The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. This is an environment failure; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target, without changing gate code.
 The cache-adjusted gate rerun has passed its early checks and is repeating C lint. Keeping the source unchanged while validation completes.
 The rerun reached Go staticcheck with writable caches after passing Rust tests, docs, and no_std again. Waiting for Go lint and the subsequent Ada checks.
+Writable caches resolved the environment failure: Go lint reported zero issues and Go race tests passed. Cross builds are running before Ada validation.
+Go checks passed, but the module-alone archive step failed because the environment git shim produced invalid tar data. Retry the unchanged gate with the system git for its read-only operations and the writable caches retained.
