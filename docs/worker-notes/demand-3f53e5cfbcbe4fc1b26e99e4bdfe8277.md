@@ -9,3 +9,5 @@ The task is below 400 net lines; keeping extra margin for the required work note
 Kept every fixture/chunk test and every invalid-input case; removed a repeated README example already covered by rustdoc.
 Final batch source is 109 lines and tests are 132 lines; focused no_std and spec/page/rustdoc checks are running.
 Focused no_std tests and all documentation/spec checks pass. Waiting for the full gate and clippy to finish.
+Gate found the existing README test assumes 30 brace-group exports; restored separate batch exports and checker support. Clippy passed.
+Regression fixed: all 15 documentation tests and 3 batch tests pass; rerunning the complete gate.
