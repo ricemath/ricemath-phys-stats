@@ -67,25 +67,16 @@ is
          F : constant String := To_String (C.Function_Name);
          R : O.Result;
          V : L.Result;
+         function Count (N : Positive) return Natural
+         is (Natural (Arg (C, N)));
       begin
          if F = "li_ma_z" then
-            R :=
-              O.Li_Ma_Z
-                (Natural (Arg (C, 1)), Natural (Arg (C, 2)), Arg (C, 3));
+            R := O.Li_Ma_Z (Count (1), Count (2), Arg (C, 3));
          elsif F = "onoff_profile_b" then
             R :=
-              O.Onoff_Profile_B
-                (Natural (Arg (C, 1)),
-                 Natural (Arg (C, 2)),
-                 Arg (C, 3),
-                 Arg (C, 4));
+              O.Onoff_Profile_B (Count (1), Count (2), Arg (C, 3), Arg (C, 4));
          elsif F = "onoff_q" then
-            R :=
-              O.Onoff_Q
-                (Natural (Arg (C, 1)),
-                 Natural (Arg (C, 2)),
-                 Arg (C, 3),
-                 Arg (C, 4));
+            R := O.Onoff_Q (Count (1), Count (2), Arg (C, 3), Arg (C, 4));
          else
             V :=
               (if F = "sidak_p_global"
@@ -336,13 +327,8 @@ is
          Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
          Bad (O.Li_Ma_Z (1, 1, Real'Last).Fault);
       end Lee_Onoff_Errors;
-      procedure Check_Lee_Onoff is
-         type Sample is record
-            On_Count, Off_Count : Natural;
-            Alpha               : Real;
-         end record;
-         type Samples is array (Positive range <>) of Sample;
-         Last, V, Z, Q, D, B, A, C : Real;
+      procedure Check_Lee is
+         Last, V : Real;
       begin
          --  Given both fixture tables, when replayed, then O/X and errors match.
          Check_Rows
@@ -352,7 +338,6 @@ is
          Check_Rows ("li_ma_z", 15, 2);
          Check_Rows ("onoff_profile_b", 11, 2);
          Check_Rows ("onoff_q", 10, 1);
-         --  Given search levels, when up-crossings vanish, then the local tail remains.
          for X of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
             V := L.Gaussian.Normal_Sf (Ops.Sqrt (X)).Value;
             Assert
@@ -380,24 +365,30 @@ is
            (L.Sidak_P_Global (V, 100.0).Value,
             100.0 * V * (1.0 - 99.0 * V / 2.0),
             (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * 100.0 * V);
+      end Check_Lee;
+      procedure Check_Lee_Onoff is
+         type Sample is record
+            N, M     : Natural;
+            Alpha, S : Real;
+         end record;
+         type Samples is array (Positive range <>) of Sample;
+         Z, Q, D, B, A, C : Real;
+      begin
          --  Given on/off counts, when s=0, then Li-Ma is the signed root of q.
          for P of
            Samples'
-             ((15, 40, 0.25),
-              (100, 200, 0.4),
-              (50, 10, 1.0),
-              (3, 100, 0.1),
-              (0, 10, 0.2),
-              (10, 0, 0.2),
-              (10, 20, 0.5),
-              (0, 0, 0.5))
+             ((15, 40, 0.25, 0.0),
+              (100, 200, 0.4, 0.0),
+              (50, 10, 1.0, 0.0),
+              (3, 100, 0.1, 0.0),
+              (0, 10, 0.2, 0.0),
+              (10, 0, 0.2, 0.0),
+              (10, 20, 0.5, 0.0),
+              (0, 0, 0.5, 0.0))
          loop
-            Z := O.Li_Ma_Z (P.On_Count, P.Off_Count, P.Alpha).Value;
-            D := Real (P.On_Count) - P.Alpha * Real (P.Off_Count);
-            Q :=
-              Ops.Sqrt
-                (O.Onoff_Q (P.On_Count, P.Off_Count, 1.0 / P.Alpha, 0.0)
-                   .Value);
+            Z := O.Li_Ma_Z (P.N, P.M, P.Alpha).Value;
+            D := Real (P.N) - P.Alpha * Real (P.M);
+            Q := Ops.Sqrt (O.Onoff_Q (P.N, P.M, 1.0 / P.Alpha, 0.0).Value);
             Near
               (Z,
                (if D < 0.0 then -Q else Q),
@@ -407,19 +398,15 @@ is
               ((if D = 0.0 then Z = 0.0 else Z * D > 0.0), "signed excess");
          end loop;
          Near (O.Onoff_Q (40, 100, 4.0, 15.0).Value, 0.0, 1.0E-12);
-         --  Given an interior profile, when used in the score, then it vanishes.
-         for P of Samples'((10, 20, 2.0), (0, 5, 1.0), (100, 1000, 10.0)) loop
-            V :=
-              (if P.On_Count = 10
-               then 3.0
-               elsif P.On_Count = 0
-               then 2.0
-               else 1.0E8);
-            B := O.Onoff_Profile_B (P.On_Count, P.Off_Count, P.Alpha, V).Value;
+         for P of
+           Samples'
+             ((10, 20, 2.0, 3.0), (0, 5, 1.0, 2.0), (100, 1000, 10.0, 1.0E8))
+         loop
+            B := O.Onoff_Profile_B (P.N, P.M, P.Alpha, P.S).Value;
             Assert
               (Ops.Is_Finite (B) and then B > 0.0, "positive stable root");
-            A := Real (P.On_Count) / (V + B);
-            C := Real (P.Off_Count) / B;
+            A := Real (P.N) / (P.S + B);
+            C := Real (P.M) / B;
             Near
               (A - 1.0 + C - P.Alpha,
                0.0,
@@ -439,6 +426,7 @@ is
          Check_Rows ("cls_from_q", 12, 3);
          Check_Rows ("expected_cls_limit", 12, 3);
          Check_Asimov;
+         Check_Lee;
          Check_Lee_Onoff;
          Lee_Onoff_Errors;
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");

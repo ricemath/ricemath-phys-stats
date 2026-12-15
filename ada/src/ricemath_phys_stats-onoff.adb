@@ -44,19 +44,17 @@ is
        then X * X + (1.0 + X) * G (X)
        else (1.0 + X) * Ops.Ln1p (X) - X);
    function Li_Ma_Z (N_On, N_Off : Natural; Alpha : Real) return Result is
-      R                                     : Result :=
+      R                          : Result :=
         Check (N_On, N_Off, "alpha", Alpha);
-      Xon, Xoff, Nn, D, Den, E_On, E_Off, T : Real;
+      Nn, D, Den, E_On, E_Off, T : Real;
    begin
       if not R.Success then
          return R;
       elsif N_On + N_Off = 0 then
          return (True, 0.0);
       end if;
-      Xon := Real (N_On);
-      Xoff := Real (N_Off);
-      Nn := Xon + Xoff;
-      D := Xon - Alpha * Xoff;
+      Nn := Real (N_On) + Real (N_Off);
+      D := Real (N_On) - Alpha * Real (N_Off);
       Den := 1.0 + Alpha;
       E_On := (Alpha * Nn) / Den;
       E_Off := Nn / Den;
