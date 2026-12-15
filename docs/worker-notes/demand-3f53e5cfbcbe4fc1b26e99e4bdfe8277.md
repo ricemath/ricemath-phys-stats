@@ -8,3 +8,4 @@ Reduced repeated docs and comparisons; batch tests still pass, and the page chec
 The task is below 400 net lines; keeping extra margin for the required work notes. Full gate is running.
 Kept every fixture/chunk test and every invalid-input case; removed a repeated README example already covered by rustdoc.
 Final batch source is 109 lines and tests are 132 lines; focused no_std and spec/page/rustdoc checks are running.
+Focused no_std tests and all documentation/spec checks pass. Waiting for the full gate and clippy to finish.
