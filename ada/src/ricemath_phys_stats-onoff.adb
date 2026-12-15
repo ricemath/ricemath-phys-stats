@@ -59,10 +59,7 @@ is
       E_Off := Nn / Den;
       T := E_On * H (D / (Alpha * Nn)) + E_Off * H (-D / Nn);
       R := Finite (Ops.Sqrt (2.0 * T));
-      if R.Success and then D < 0.0 then
-         return (True, -R.Value);
-      end if;
-      return R;
+      return (if R.Success and then D < 0.0 then (True, -R.Value) else R);
    end Li_Ma_Z;
    function Onoff_Profile_B
      (N_On, N_Off : Natural; Tau, S : Real) return Result
@@ -108,9 +105,6 @@ is
          return T1;
       end if;
       T2 := Term (N_Off, Tau * B.Value);
-      if not T2.Success then
-         return T2;
-      end if;
-      return Finite (2.0 * (T1.Value + T2.Value));
+      return (if T2.Success then Finite (2.0 * (T1.Value + T2.Value)) else T2);
    end Onoff_Q;
 end Ricemath_Phys_Stats.Onoff;

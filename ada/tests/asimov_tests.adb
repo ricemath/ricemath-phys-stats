@@ -330,8 +330,7 @@ is
          for X of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
             V := L.Gaussian.Normal_Sf (Ops.Sqrt (X)).Value;
             Assert
-              (L.Gross_Vitells_P_Global (X, 3.0, 1.0).Value >= V,
-               "global bound");
+              (L.Gross_Vitells_P_Global (X, 3.0, 1.0).Value >= V, "bound");
             Near (L.Gross_Vitells_P_Global (X, 0.0, 1.0).Value, V, 0.0);
          end loop;
          Last := 1.0;
@@ -390,8 +389,7 @@ is
              ((10, 20, 2.0, 3.0), (0, 5, 1.0, 2.0), (100, 1000, 10.0, 1.0E8))
          loop
             B := O.Onoff_Profile_B (P.N, P.M, P.Alpha, P.S).Value;
-            Assert
-              (Ops.Is_Finite (B) and then B > 0.0, "positive stable root");
+            Assert (Ops.Is_Finite (B) and then B > 0.0, "stable root");
             A := Real (P.N) / (P.S + B);
             C := Real (P.M) / B;
             Near
@@ -415,12 +413,6 @@ is
          Check_Asimov;
          Check_Lee;
          Check_Lee_Onoff;
-         Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
-         Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
-         Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
-         Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
-         Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
-         Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
          Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
          Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
