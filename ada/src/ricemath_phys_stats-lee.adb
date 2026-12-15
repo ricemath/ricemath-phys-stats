@@ -1,6 +1,4 @@
 with Ricemath_Phys_Stats.Float_Ops;
---  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
-
 package body Ricemath_Phys_Stats.Lee
   with SPARK_Mode => Off
 is
