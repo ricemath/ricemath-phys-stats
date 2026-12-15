@@ -82,13 +82,13 @@ fn both_kernels() {
         }
     );
     assert!(fast == "avx2" || fast == "scalar");
-    ricemath_phys_stats::batch::force_scalar_kernel(true);
+    ricemath_phys_stats::batch::testing::force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     fixtures::<f64>();
     fixtures::<f32>();
     mixed_lanes::<f64>();
     mixed_lanes::<f32>();
-    ricemath_phys_stats::batch::force_scalar_kernel(false);
+    ricemath_phys_stats::batch::testing::force_scalar_kernel(false);
     assert_eq!(batch_kernel(), fast);
 }
 
