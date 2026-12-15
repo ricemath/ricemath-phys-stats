@@ -18,19 +18,19 @@ is
 
    function Floor (X : Real) return Real;
 
-   --  NaN below 0, as Rust.
    function Sqrt (X : Real) return Real;
+   --  NaN below 0, as Rust.
 
-   --  Inf on overflow, 0 on underflow.
    function Exp (X : Real) return Real;
+   --  Inf on overflow, 0 on underflow.
 
-   --  Exact for small X.
    function Expm1 (X : Real) return Real;
-
-   --  NaN below 0, -Inf at 0.
-   function Ln (X : Real) return Real;
-
    --  Exact for small X.
+
+   function Ln (X : Real) return Real;
+   --  NaN below 0, -Inf at 0.
+
    function Ln1p (X : Real) return Real;
+   --  Exact for small X.
 
 end Ricemath_Phys_Stats.Float_Ops;
