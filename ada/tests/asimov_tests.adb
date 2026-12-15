@@ -374,7 +374,6 @@ is
          type Samples is array (Positive range <>) of Sample;
          Z, Q, D, B, A, C : Real;
       begin
-         --  Given on/off counts, when s=0, then Li-Ma is the signed root of q.
          for P of
            Samples'
              ((15, 40, 0.25, 0.0),
