@@ -29,4 +29,6 @@ package Ricemath_Phys_Stats.Poisson with SPARK_Mode => Off, Pure is
    function Lower (N : Wide_Count; Mu : Real) return Real;
    --  Sum of p(k) for k=m up to the largest count; no checks.
    function Upper (M : Wide_Count; Mu : Real) return Real;
+   --  p(n;mu) without input checks, for the other packages.
+   function Pmf (N : Wide_Count; Mu : Real) return Real;
 end Ricemath_Phys_Stats.Poisson;
