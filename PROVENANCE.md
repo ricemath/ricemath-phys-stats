@@ -53,3 +53,4 @@ Poisson distributions and from likelihood ratios.
 | Garwood, F. (1936), Fiducial limits for the Poisson distribution | `spec/limits.yaml` | none |
 | mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause) | all specs (reference values) | none (called, source not read) |
 | https://arxiv.org/pdf/1007.1727 | 2026-12-15 | 618783cfea3355b83423609bde70a4b085762353ffc4386cda2621de295df6dd | docs/sources/cowan-2011-asymptotic.pdf |
+| https://arxiv.org/pdf/physics/9711021 | 2026-12-15 | be73bc5d702935aec2135ec5bb00be6a7113b9a17f2bed2b7753ad1ff9c42007 | docs/sources/feldman-cousins-1998.pdf |
