@@ -17,3 +17,4 @@ Rust workspace, no_std, validation report, and docs pass. Gate stopped at Go sta
 Go staticcheck failed because its home cache is read-only. Retrying with a writable cache under target, without repository configuration changes.
 Both Go linters pass with a writable cache. Budget is 382 net added lines excluding required worker notes; final gate uses writable cache and runtime directories.
 Final gate has passed Rust tests again; waiting on language bindings and platform harnesses. Diff whitespace checks are clean.
+Writable-cache gate passes Go race tests and cross builds, then fails while copying go/ with tar. Investigating this environment-only gate failure.
