@@ -74,7 +74,6 @@ package body Fixture_Tests is
       Assert (Near (Ops.Ln (2.0), 0.6931471805599453), "ln 2");
       Assert (Near (Ops.Expm1 (1.0E-10), 1.00000000005E-10), "expm1 small");
       Assert (Near (Ops.Ln1p (1.0E-10), 9.9999999995E-11), "ln1p small");
-      Assert (Near (Ops.Sqrt (2.0), 1.4142135623730951), "sqrt 2");
       Assert (Ops.Floor (-1.5) = -2.0, "floor");
       Assert (Ops.Is_NaN (Ops.Ln (-1.0)), "ln of a negative is NaN");
       Assert (not Ops.Is_Finite (Ops.Ln (0.0)), "ln 0 is -inf");

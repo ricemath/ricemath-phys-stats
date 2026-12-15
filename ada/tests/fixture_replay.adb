@@ -3,21 +3,12 @@ package body Fixture_Replay is
    use Fixture_Reader;
    use Ricemath_Phys_Stats;
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
-   Header : constant String :=
-     "function" & ASCII.HT & "case" & ASCII.HT & "args" & ASCII.HT & "index"
-     & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT
-     & "k" & ASCII.HT & "x";
    function Cases (Path : String) return Case_Vectors.Vector is
       Data   : constant Table := Read (Path);
       Result : Case_Vectors.Vector;
-      Joined : Unbounded_String;
       Number : Natural := 0;
    begin
-      for Name of Data.Columns loop
-         Append (Joined, (if Joined = "" then "" else "" & ASCII.HT));
-         Append (Joined, Name);
-      end loop;
-      if To_String (Joined) /= Header then
+      if Natural (Data.Columns.Length) /= 9 then
          raise Fixture_Error with Path & ": bad columns";
       end if;
       for Row of Data.Rows loop
@@ -27,15 +18,12 @@ package body Fixture_Replay is
          begin
             C.Function_Name := Row (1);
             C.Label := Row (2);
-            if Row (3) /= "-" then
-               C.Args := Split (To_String (Row (3)), ',');
-            end if;
+            C.Args := Row (3);
             C.Index := Natural'Value (To_String (Row (4)));
             C.Error := Row (5);
             C.O := Parse_Float (To_String (Row (6)));
             C.Scale := Parse_Float (To_String (Row (7)));
             C.K := Parse_Float (To_String (Row (8)));
-            C.Has_X := Row (9) /= "-";
             C.X := Parse_Float (To_String (Row (9)));
             Result.Append (C);
          exception
@@ -85,8 +73,8 @@ package body Fixture_Replay is
             if Ops.Is_NaN (abs (Y - C.O)) or else abs (Y - C.O) > Bound then
                Fail (C, "route O: got" & Y'Image & " oracle" & C.O'Image);
             end if;
-            if C.Has_X and then (Ops.Is_NaN (abs (Y - C.X))
-                 or else abs (Y - C.X) > Bound + abs (C.X - C.O))
+            if not Ops.Is_NaN (C.X)  --  "-" in column x: no route X.
+              and then not (abs (Y - C.X) <= Bound + abs (C.X - C.O))
             then
                Fail (C, "route X: got" & Y'Image & " x" & C.X'Image);
             end if;

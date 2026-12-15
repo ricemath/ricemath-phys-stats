@@ -16,6 +16,4 @@ is
    function Expm1 (X : Real) return Real;  --  Exact for small X.
    function Ln (X : Real) return Real;     --  NaN below 0, -Inf at 0.
    function Ln1p (X : Real) return Real;   --  Exact for small X.
-   function Fmin (X, Y : Real) return Real;  --  A tie or NaN gives Y.
-   function Fmax (X, Y : Real) return Real;
 end Ricemath_Phys_Stats.Float_Ops;

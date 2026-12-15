@@ -16,8 +16,6 @@ package Fixture_Reader is
    end record;
    function Fixture_Dir return String;  --  FIXTURE_DIR or tests/fixtures.
    function Read (Path : String) return Table;
-   function Split (Line : String; Separator : Character)
-     return Field_Vectors.Vector;
    function Parse_Float (Field : String) return Long_Float;
    --  "-" gives NaN. Raises Fixture_Error for a bad number.
 end Fixture_Reader;

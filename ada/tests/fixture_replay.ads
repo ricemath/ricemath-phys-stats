@@ -9,12 +9,10 @@ with Ricemath_Phys_Stats;
 package Fixture_Replay is
    use Ada.Strings.Unbounded;
    type Fixture_Case is record
-      Function_Name, Label, Error : Unbounded_String;
-      Args        : Fixture_Reader.Field_Vectors.Vector;
+      Function_Name, Label, Error, Args : Unbounded_String;
       Index       : Natural := 0;
       O, Scale, K : Long_Float := 0.0;
       X           : Long_Float := 0.0;
-      Has_X       : Boolean := False;
    end record;
    package Case_Vectors is new
      Ada.Containers.Vectors (Positive, Fixture_Case);
