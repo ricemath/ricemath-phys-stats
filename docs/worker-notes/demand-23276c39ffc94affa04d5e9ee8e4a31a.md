@@ -21,3 +21,4 @@ The third run passed Ada and Python (1031 package tests, 10 wheel tests), then f
 The fourth full gate run is active with system git/find and writable caches. All failures after the formatting fix have been runner shims or cache permissions, not source or test failures.
 The fourth run passed C lint and continues through the language checks. No implementation changes since the Ada formatter output.
 The fourth gate run again passed Ada format, proofs, and all AUnit tests. Continue through Python and Perl checks using the corrected runner commands.
+Python package and wheel tests passed again. System find resolved Perl enumeration; Perl syntax and perlcritic checks passed, and perltidy/tests are running.
