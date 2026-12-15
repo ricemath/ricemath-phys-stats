@@ -67,7 +67,9 @@ def module_functions(errors: list[str]) -> dict[str, str]:
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
+        for name in re.findall(
+            r"^pub (?:const )?fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE
+        ):
             fns[name] = mod
     return fns
 
