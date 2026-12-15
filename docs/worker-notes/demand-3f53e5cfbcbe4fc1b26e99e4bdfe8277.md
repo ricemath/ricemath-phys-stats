@@ -27,3 +27,4 @@ Updated the Go export inventory test to exempt exactly the two documented Rust-o
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
+Gate passed Rust, no_std, Go race tests, benchmarks and cross builds. It stopped when git archive produced no tar data for the standalone Go-module check; investigating the local git command environment.
