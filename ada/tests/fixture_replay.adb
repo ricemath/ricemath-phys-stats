@@ -1,9 +1,14 @@
 with Fixture_Reader;
 with Ricemath_Phys_Stats.Float_Ops;
+
 package body Fixture_Replay is
+
    use Fixture_Reader;
+
    use Ricemath_Phys_Stats;
+
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
+
    function Cases (Path : String) return Case_Vectors.Vector is
       Data   : constant Table := Read (Path);
       Result : Case_Vectors.Vector;
@@ -35,6 +40,7 @@ package body Fixture_Replay is
       end loop;
       return Result;
    end Cases;
+
    function Error_Matches (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin
@@ -47,6 +53,7 @@ package body Fixture_Replay is
            and then Image (Got.Error.Name)
                     = Want (Want'First + Prefix'Length .. Want'Last));
    end Error_Matches;
+
    function Replay
      (All_Cases : Case_Vectors.Vector; Function_Name : String) return Report
    is
@@ -104,4 +111,5 @@ package body Fixture_Replay is
       end if;
       return Result;
    end Replay;
+
 end Fixture_Replay;

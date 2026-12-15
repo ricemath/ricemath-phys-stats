@@ -4,13 +4,18 @@ with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Phys_Stats.Float_Ops;
+
 package body Fixture_Reader is
+
    use type Ada.Containers.Count_Type;
+
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
+
    function Fixture_Dir return String
    is (if Ada.Environment_Variables.Exists ("FIXTURE_DIR")
        then Ada.Environment_Variables.Value ("FIXTURE_DIR")
        else "tests/fixtures");
+
    function Split (Line : String; Separator : Character)
      return Field_Vectors.Vector
    is
@@ -26,6 +31,7 @@ package body Fixture_Reader is
       Result.Append (To_Unbounded_String (Line (Start .. Line'Last)));
       return Result;
    end Split;
+
    function Parse_Float (Field : String) return Long_Float is
       Text : constant String := Ada.Characters.Handling.To_Lower
         (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
@@ -38,6 +44,7 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
    end Parse_Float;
+
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -70,4 +77,5 @@ package body Fixture_Reader is
       when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error =>
          raise Fixture_Error with Path & ": cannot open";
    end Read;
+
 end Fixture_Reader;

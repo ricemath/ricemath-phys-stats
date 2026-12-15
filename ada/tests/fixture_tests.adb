@@ -6,17 +6,23 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Phys_Stats.Float_Ops;
+
 package body Fixture_Tests is
+
    use AUnit.Assertions;
+
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
+
    function Data (Name : String) return Fixture_Replay.Case_Vectors.Vector
    is (Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & Name));
+
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Assert (Natural (Data ("cases.tsv").Length) = 532, "f64 rows");
       Assert (Natural (Data ("cases_f32.tsv").Length) = 517, "f32 rows");
    end Test_Row_Counts;
+
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Name : constant String := "/tmp/ricemath_bad_fixture.tsv";
@@ -41,6 +47,7 @@ package body Fixture_Tests is
       Assert (Fixture_Reader.Parse_Float ("1e-05") = 1.0E-5, "1e-05");
    end Test_Bad_Row;
    Shift : Long_Float := 0.0;
+
    function Echo
      (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
    is
@@ -50,8 +57,10 @@ package body Fixture_Tests is
       Result.Values (C.Index + 1) := C.O + Shift;
       return Result;
    end Echo;
+
    function Replay_Echo is new
      Fixture_Replay.Replay (Long_Float'Epsilon, Echo);
+
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       All_Cases : constant Fixture_Replay.Case_Vectors.Vector :=
@@ -62,6 +71,7 @@ package body Fixture_Tests is
       Shift := 1.0;
       Assert (Replay_Echo (All_Cases, "normal_sf").Failures > 0, "wrong");
    end Test_Replay;
+
    procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Near (A, B : Long_Float) return Boolean
@@ -77,6 +87,7 @@ package body Fixture_Tests is
       Assert (Ops.Exp (1000.0) > Long_Float'Last, "exp overflow is inf");
       Assert (Ops.Exp (-1000.0) = 0.0, "exp underflow is 0");
    end Test_Float_Ops;
+
    procedure Register_Tests (T : in out Fixture_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -85,9 +96,11 @@ package body Fixture_Tests is
       Register_Routine (T, Test_Replay'Access, "Replay rules");
       Register_Routine (T, Test_Float_Ops'Access, "Float helpers");
    end Register_Tests;
+
    function Name (T : Fixture_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Fixtures");
    end Name;
+
 end Fixture_Tests;
