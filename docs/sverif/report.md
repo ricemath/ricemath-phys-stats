@@ -237,3 +237,27 @@ all missing:
 
 The Cowan, Cranmer, Gross and Vitells paper is requested first; the other seven are still needed after it.
 `tools/gate.sh` on 2026-12-15 ended with `GATE GREEN`.
+
+## Fix R3 3: upstream paper check (PHYSSTAT-SVERIF-FIX-R3-3-UPSTREAM-CITATIONS, finding F1: D1.8)
+
+The three papers were read from `docs/sources/` (page numbers are PDF page numbers). Result per formula: yes or no.
+No code or test was changed. D1.8 is closed only for what is listed "yes"; every "no" stays open (grade B).
+
+Papers compared:
+- `docs/sources/feldman-cousins-1998.pdf` (spec/fc_poisson.yaml), read pp. 4-10.
+  - yes: ordering ratio R = P(n; mu+b) / P(n; mu_best + b), mu_best = max(0, n-b) (Eq. 4.1, p. 7-8). The spec writes the denominator as P(n; max(n, b)), the same value. Counts are added in decreasing R until the sum is >= cl (p. 8).
+  - yes: the mu grid is a construction detail of the paper (steps of 0.005 on [0, 50]); the spec uses a user-given step.
+  - no (not compared): the Gaussian-with-boundary case (Eq. 4.2-4.4) has no function in the spec; the paper's monotone fix of mu_2 in b was not compared with the code.
+- `docs/sources/cowan-2011-asymptotic.pdf` (spec/asymptotic.yaml, asimov.yaml, counting.yaml), read pp. 12-18.
+  - yes: p = 1 - Phi(sqrt q) for q_mu and q_0 (Eq. 52, 53, 59, 60).
+  - yes: q~ p-value 1 - Phi((q + mu^2/sigma^2) / (2 mu / sigma)) above mu^2/sigma^2 (Eq. 66, 67).
+  - no (not compared in this row): CLs = (1 - Phi(sqrt q)) / Phi(sqrt qA - sqrt q), mu_up with Phi(N), Z0 = sqrt(2 b h(s/b)) and Z1 (Asimov, later pages, not read).
+- `docs/sources/gross-vitells-2010.pdf` (spec/lee.yaml), read pp. 1-7.
+  - no: spec `p_global = Q(sqrt q) + n_ref exp(-(q - q_ref)/2)` against Eq. (3) with s = 1, P(chi2_1 > c) + <N(c0)> (c/c0)^0 e^{-(c-c0)/2}. The exponential term has the same form. The first term differs: the paper writes P(chi2_1 > c) = 2 Q(sqrt c), the spec writes Q(sqrt q), one half. Footnote 2 (p. 2) allows halving the p-value for a one-sided test, but the paper does not say the second term is also halved or that n_ref is then the one-sided count. The spec must state this convention. Decision for the owner or SVERIF follow-up.
+  - yes: trials factor = P(q > c) / P(chi2_1 > c) as a ratio of global to local p-value (Eq. 8), as the spec `p_global / Q(sqrt q)` uses it.
+  - no paper: Sidak global p-value `-expm1(N ln(1 - p))` is not in the paper; no upstream source is cited for it.
+
+Papers whose source file is missing in `docs/sources/`:
+- Cowan, G. (2012), Discovery sensitivity for a counting experiment with background uncertainty (spec/asimov.yaml): file missing, not compared.
+- The textbook source of spec/lee.yaml (normal, Poisson, likelihood ratio): no named paper, no file.
+- Davies (1987) and Chernoff (1954), cited inside Gross-Vitells: not cited by the spec, no file, not compared.
