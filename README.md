@@ -1493,7 +1493,9 @@ All slices must have the length of `n_on`. A wrong length returns `BatchError::L
 
 **In plain words:** Names the kernel used by the Rust batch functions.
 
-`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail. Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
+`batch_kernel()` takes no inputs. It returns `"avx2"` or `"neon"` when the
+`simd` feature selects that kernel. Otherwise, it returns `"scalar"`. It cannot
+fail. Example: `assert!(["scalar", "avx2", "neon"].contains(&ricemath_phys_stats::batch_kernel()));`
 
 ## Release notes
 
