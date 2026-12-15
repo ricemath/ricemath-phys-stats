@@ -5,7 +5,6 @@ with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Float_Ops;
-with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Limits;
 --  SPARK_Mode is Off: tests compare IEEE float values.
 
@@ -24,8 +23,8 @@ is
    end Type_Tests;
 
    package body Type_Tests is
-      package F is new Ricemath_Phys_Stats.Fc_Poisson (Real);
       package L is new Ricemath_Phys_Stats.Limits (Real);
+      package F renames L.F;
       package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
       Data : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
