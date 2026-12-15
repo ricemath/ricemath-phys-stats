@@ -278,7 +278,7 @@ function checkRelease(workflow) {
     /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/,
   );
   assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
-  assert.equal((publish.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length, 1);
+  assert.equal((publish.match(/CARGO_REGISTRY_TOKEN:/g) ?? []).length, 1);
 }
 
 const releaseText = () => readFileSync(new URL('./release.yml', import.meta.url), 'utf8');

@@ -1,0 +1,3 @@
+- Switched release.yml publish-crate to secrets.CARGO_REGISTRY_TOKEN (no id-token, no auth action).
+- Refactored the release test in gate-prerequisites.mjs into checkRelease(); added two negative tests (job-level env, second step).
+- gate-prerequisites.mjs: 57 pass, 0 fail. Next: run tools/gate.sh.
