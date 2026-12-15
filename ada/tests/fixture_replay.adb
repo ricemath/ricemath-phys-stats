@@ -1,43 +1,14 @@
-with Ada.Strings.Fixed;
-
 with Ricemath_Phys_Stats.Float_Ops;
 
 package body Fixture_Replay is
-
    use Fixture_Reader;
    use Ricemath_Phys_Stats;
-
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
 
-   Columns : constant String :=
+   Header : constant String :=
      "function" & ASCII.HT & "case" & ASCII.HT & "args" & ASCII.HT & "index"
      & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT & "scale" & ASCII.HT
      & "k" & ASCII.HT & "x";
-
-   function Fixture_Name (Is_Float : Boolean) return String
-   is (if Is_Float then "cases_f32.tsv" else "cases.tsv");
-
-   function Arg (C : Fixture_Case; I : Positive) return Long_Float is
-   begin
-      if I <= Natural (C.Args.Length) then
-         return Parse_Float (To_String (C.Args (I)));
-      end if;
-      return Ops.Not_A_Number;
-   exception
-      when Fixture_Error =>
-         return Ops.Not_A_Number;
-   end Arg;
-
-   function Count (C : Fixture_Case; I : Positive) return Natural is
-   begin
-      if I <= Natural (C.Args.Length) then
-         return Natural'Value (To_String (C.Args (I)));
-      end if;
-      return Natural'Last;
-   exception
-      when Constraint_Error =>
-         return Natural'Last;
-   end Count;
 
    function Cases (Path : String) return Case_Vectors.Vector is
       Data   : constant Table := Read (Path);
@@ -46,12 +17,10 @@ package body Fixture_Replay is
       Number : Natural := 0;
    begin
       for Name of Data.Columns loop
-         if Joined /= Null_Unbounded_String then
-            Append (Joined, ASCII.HT);
-         end if;
+         Append (Joined, (if Joined = "" then "" else "" & ASCII.HT));
          Append (Joined, Name);
       end loop;
-      if To_String (Joined) /= Columns then
+      if To_String (Joined) /= Header then
          raise Fixture_Error with Path & ": bad columns";
       end if;
       for Row of Data.Rows loop
@@ -61,7 +30,7 @@ package body Fixture_Replay is
          begin
             C.Function_Name := Row (1);
             C.Label := Row (2);
-            if To_String (Row (3)) /= "-" then
+            if Row (3) /= "-" then
                C.Args := Split (To_String (Row (3)), ',');
             end if;
             C.Index := Natural'Value (To_String (Row (4)));
@@ -69,7 +38,7 @@ package body Fixture_Replay is
             C.O := Parse_Float (To_String (Row (6)));
             C.Scale := Parse_Float (To_String (Row (7)));
             C.K := Parse_Float (To_String (Row (8)));
-            C.Has_X := To_String (Row (9)) /= "-";
+            C.Has_X := Row (9) /= "-";
             C.X := Parse_Float (To_String (Row (9)));
             Result.Append (C);
          exception
@@ -89,8 +58,7 @@ package body Fixture_Replay is
       elsif Want'Length > Prefix'Length
         and then Want (Want'First .. Want'First + Prefix'Length - 1) = Prefix
       then
-         return
-           Got.Error.Kind = Invalid_Input
+         return Got.Error.Kind = Invalid_Input
            and then Image (Got.Error.Name)
                     = Want (Want'First + Prefix'Length .. Want'Last);
       end if;
@@ -103,56 +71,43 @@ package body Fixture_Replay is
       Result : Report;
       Last   : Unbounded_String;
       Got    : Outcome;
-      Fresh  : Boolean := True;
 
       procedure Fail (C : Fixture_Case; Why : String) is
       begin
          Result.Failures := Result.Failures + 1;
-         Append
-           (Result.Message,
-            To_String (C.Label) & " index=" & Ada.Strings.Fixed.Trim
-              (C.Index'Image, Ada.Strings.Left) & ": " & Why & ASCII.LF);
+         Append (Result.Message, To_String (C.Label) & C.Index'Image
+                 & ": " & Why & ASCII.LF);
       end Fail;
 
       procedure Check_Value (C : Fixture_Case) is
-         Unit  : constant Long_Float := Epsilon * C.Scale;
-         Bound : constant Long_Float := C.K * Unit;
+         Bound : constant Long_Float := C.K * Epsilon * C.Scale;
       begin
          if C.Index + 1 > Got.Count then
             Fail (C, "no value");
             return;
          end if;
          declare
-            Y   : constant Long_Float := Got.Values (C.Index + 1);
-            Err : constant Long_Float := abs (Y - C.O);
+            Y : constant Long_Float := Got.Values (C.Index + 1);
          begin
-            if Unit > 0.0 and then Err / Unit > Result.Worst then
-               Result.Worst := Err / Unit;
-            end if;
-            if Ops.Is_NaN (Err) or else Err > Bound then
+            if Ops.Is_NaN (abs (Y - C.O)) or else abs (Y - C.O) > Bound then
                Fail (C, "route O: got" & Y'Image & " oracle" & C.O'Image);
             end if;
-            if C.Has_X then
-               Result.X_Rows := Result.X_Rows + 1;
-               if Ops.Is_NaN (abs (Y - C.X))
-                 or else abs (Y - C.X) > Bound + abs (C.X - C.O)
-               then
-                  Fail (C, "route X: got" & Y'Image & " x" & C.X'Image);
-               end if;
+            if C.Has_X and then (Ops.Is_NaN (abs (Y - C.X))
+                 or else abs (Y - C.X) > Bound + abs (C.X - C.O))
+            then
+               Fail (C, "route X: got" & Y'Image & " x" & C.X'Image);
             end if;
          end;
       end Check_Value;
    begin
       for C of All_Cases loop
          if To_String (C.Function_Name) = Function_Name then
-            Result.Rows := Result.Rows + 1;
-            if Fresh or else Last /= C.Label then
+            if Result.Rows = 0 or else Last /= C.Label then
                Got := Eval (C);
                Last := C.Label;
-               Fresh := False;
             end if;
-            if To_String (C.Error) /= "-" then
-               Result.Error_Rows := Result.Error_Rows + 1;
+            Result.Rows := Result.Rows + 1;
+            if C.Error /= "-" then
                if not Error_Matches (To_String (C.Error), Got) then
                   Fail (C, "expected " & To_String (C.Error));
                end if;
@@ -169,5 +124,4 @@ package body Fixture_Replay is
       end if;
       return Result;
    end Replay;
-
 end Fixture_Replay;
