@@ -36,6 +36,12 @@ impl core::error::Error for BatchError {}
 
 /// Return the active batch kernel name.
 ///
+/// # Usage
+/// Use to identify the active implementation.
+///
+/// # See also
+/// [`onoff_profile_b_batch`] runs the kernel.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");
@@ -51,6 +57,12 @@ pub const fn batch_kernel() -> &'static str {
 /// Each output is the exact result of [`crate::onoff_profile_b`] for that lane,
 /// including its error. An invalid lane does not stop other lanes.
 /// The scalar kernel uses stack chunks of at most 64 lanes.
+///
+/// # Usage
+/// Use for many independent on/off inputs in caller-owned slices.
+///
+/// # See also
+/// [`crate::onoff_profile_b`] defines each lane; [`batch_kernel`] names the kernel.
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] for the first wrong length, checked

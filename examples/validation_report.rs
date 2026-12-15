@@ -7,9 +7,9 @@ use ricemath_phys_stats::{
     Float, asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z, central_interval,
     cls_expected_limits, cls_from_q, cls_upper_limit, cls_values, discovery_count,
     discovery_p_value, expected_cls_limit, fc_acceptance, fc_interval, gross_vitells_p_global,
-    li_ma_z, lower_limit, lr_discovery_z, normal_cdf, normal_sf, onoff_profile_b, onoff_q,
-    p_value_from_q, p_value_q_tilde, poisson_cdf, poisson_pmf, poisson_sf, sidak_p_global,
-    trials_factor, upper_limit, z_from_p,
+    li_ma_z, lower_limit, lr_discovery_z, normal_cdf, normal_sf, onoff_profile_b,
+    onoff_profile_b_batch, onoff_q, p_value_from_q, p_value_q_tilde, poisson_cdf, poisson_pmf,
+    poisson_sf, sidak_p_global, trials_factor, upper_limit, z_from_p,
 };
 
 use core::fmt::Write;
@@ -95,7 +95,7 @@ fn first_reports<T: Float>() -> Result<[(&'static str, common::Report); 15], Str
     ])
 }
 
-fn second_reports<T: Float>() -> Result<[(&'static str, common::Report); 15], String> {
+fn second_reports<T: Float>() -> Result<[(&'static str, common::Report); 16], String> {
     Ok([
         replay!(T, gross_vitells_p_global, |c| Ok(vec![
             gross_vitells_p_global(c.arg(0), c.arg(1), c.arg(2))?
@@ -136,6 +136,24 @@ fn second_reports<T: Float>() -> Result<[(&'static str, common::Report); 15], St
             c.arg(2),
             c.arg(3)
         )?])),
+        (
+            "onoff_profile_b_batch",
+            common::replay::<T, _>("onoff_profile_b", |c| {
+                let mut out = [Ok(T::ZERO)];
+                onoff_profile_b_batch(
+                    &[c.count(0)],
+                    &[c.count(1)],
+                    &[c.arg(2)],
+                    &[c.arg(3)],
+                    &mut out,
+                )
+                .map_err(|_| ricemath_phys_stats::Error::NoValue {
+                    reason: "batch length",
+                })?;
+                let [value] = out;
+                Ok(vec![value?])
+            })?,
+        ),
         replay!(T, onoff_q, |c| Ok(vec![onoff_q(
             c.count(0),
             c.count(1),
@@ -192,11 +210,11 @@ fn main() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn report_has_sixty_entries_in_type_pairs() -> Result<(), String> {
+    fn report_has_sixty_two_entries_in_type_pairs() -> Result<(), String> {
         // Given all fixture replays, rendering emits one f64/f32 pair per public function.
         let json = super::render_report()?;
         let mut entries = json.lines().filter(|line| line.contains("\"name\":"));
-        for _ in 0..30 {
+        for _ in 0..31 {
             assert!(
                 entries
                     .next()
