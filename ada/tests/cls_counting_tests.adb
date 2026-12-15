@@ -170,7 +170,10 @@ is
          Check_Rows ("discovery_count");
          --  Rust doc examples: zero signal gives CLs = 1; n=0 limit ln 2.
          Assert
-           (Z.Success and then Z.Value = [1.0, 1.0, 1.0], "cls_values zero");
+           (Z.Success and then Z.Value (1) = 1.0
+            and then Z.Value (2) = 1.0
+            and then Z.Value (3) = 1.0,
+            "cls_values zero");
          Assert
            (U.Success and then abs (Long_Float (U.Value) - 0.6931471805599453)
             <= (if Real'Digits > 6 then 1.0E-14 else 1.0E-6),
