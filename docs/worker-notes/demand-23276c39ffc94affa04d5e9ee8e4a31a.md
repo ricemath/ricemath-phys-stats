@@ -15,3 +15,4 @@ Writable caches resolved the environment failure: Go lint reported zero issues a
 Go checks passed, but the module-alone archive step failed because the environment git shim produced invalid tar data. Retry the unchanged gate with the system git for its read-only operations and the writable caches retained.
 The third gate run uses the system git and local caches. This addresses only runner restrictions; repository gate, source behavior, and fixtures remain unchanged.
 Gate rerun is progressing through repeated checks with no source failure. Continue until its final status so the retained review criterion has direct evidence.
+The gate passed Go module isolation, Ada build, both Ada format checks, and all 26 SPARK proof checks. gnatcheck is absent and skipped by the existing gate policy. AUnit and remaining wrapper checks are next.
