@@ -28,3 +28,5 @@ Final full gate is running after the Go inventory fix; checking every configured
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
 Final full gate is running after the Go inventory fix; checking every configured language and target with writable caches.
 Gate passed Rust, no_std, Go race tests, benchmarks and cross builds. It stopped when git archive produced no tar data for the standalone Go-module check; investigating the local git command environment.
+The system Git binary produces the read-only archive correctly. Using it for the gate through a temporary PATH entry; no repository Git write is performed.
+Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
