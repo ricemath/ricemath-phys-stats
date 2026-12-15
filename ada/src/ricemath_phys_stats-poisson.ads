@@ -22,6 +22,9 @@ package Ricemath_Phys_Stats.Poisson with SPARK_Mode => Off, Pure is
    --  Internal parts, exposed for the ports of the Rust unit tests.
    --  Bd0(x,mu)=x*ln(x/mu)+mu-x in events, by series near x=mu.
    function Bd0 (X, Mu : Real) return Real;
+   --  P(N<=n) and P(N>=n) without input checks, for the other packages.
+   function Cdf (N : Wide_Count; Mu : Real) return Real;
+   function Sf (N : Wide_Count; Mu : Real) return Real;
    --  Sum of p(k) for k=n down to 0; no checks.
    function Lower (N : Wide_Count; Mu : Real) return Real;
    --  Sum of p(k) for k=m up to the largest count; no checks.
