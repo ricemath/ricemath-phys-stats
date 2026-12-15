@@ -3,7 +3,6 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
-with Ricemath_Phys_Stats; use Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Lee;
 with Ricemath_Phys_Stats.Onoff;
 with Ricemath_Phys_Stats.Float_Ops;
