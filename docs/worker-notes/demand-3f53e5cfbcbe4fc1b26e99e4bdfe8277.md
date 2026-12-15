@@ -17,3 +17,5 @@ Final review: no allocation or unsafe code was added; all length checks precede 
 C static analysis is still running in the gate. No implementation changes are needed from the checks completed so far.
 The gate continues through the full test matrix; all new batch tests and completed checks pass.
 The gate continues through the full test matrix; all new batch tests and completed checks pass.
+The gate continues through the full test matrix; all new batch tests and completed checks pass.
+Rust workspace tests, no_std tests, cross-binding checks, report comparison and rustdoc all passed. Gate stopped at Go staticcheck because its default cache directory is read-only; rerunning with writable cache environment variables.
