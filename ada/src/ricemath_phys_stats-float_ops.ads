@@ -4,9 +4,11 @@
 
 generic
    type Real is digits <>;
+
 package Ricemath_Phys_Stats.Float_Ops
   with SPARK_Mode => Off, Pure
 is
+
    function Infinity return Real;
 
    function Not_A_Number return Real;
