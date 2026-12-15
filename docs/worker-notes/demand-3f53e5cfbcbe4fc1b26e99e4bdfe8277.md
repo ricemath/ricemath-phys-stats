@@ -33,3 +33,4 @@ Final rerun hit another truncated shim output in the Perl file list. Testing sys
 - 2026-12-15T04:57:45Z launcher: no commit for 60 s; 1214 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-3f53e5cfbcbe4fc1b26e99e4bdfe8277.md, examples/validation_report.rs, go/README.md, go/limits_test.go.
 With untruncated system utility output, the final gate has passed all Rust checks and reached Go tests without errors.
 Final gate passed Python wheels and all Perl suites with system utilities; MATLAB, Excel, and XLL checks are next.
+Final: budget reduced from 473 to 382 net lines, with all cases retained. All gate checks passed until the Wine harness, blocked by read-only /run/user/1000/wine; factory must run excel-xll/tests/harness.c.
