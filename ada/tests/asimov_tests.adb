@@ -23,7 +23,6 @@ is
       File_Name : String;
    package Type_Tests is
       procedure Check;
-      procedure Check_Normal_Asymptotic;
    end Type_Tests;
    package body Type_Tests is
       package API is new Ricemath_Phys_Stats.Asimov (Real);
@@ -31,7 +30,9 @@ is
       use API;
       package A is new Ricemath_Phys_Stats.Asymptotic (Real);
       package N renames A.Gaussian;
-      use N;
+      function Sf (Z : Real) return N.Result renames N.Normal_Sf;
+      function Cdf (Z : Real) return N.Result renames N.Normal_Cdf;
+      function Zp (P : Real) return N.Result renames N.Z_From_P;
       use type A.Pair_Result;
       Data    : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
@@ -82,11 +83,11 @@ is
                   others => <>)
                else (Failed => True, Error => P.Fault, others => <>));
          elsif F = "normal_sf" then
-            return Scalar (Normal_Sf (Arg (C, 1)));
+            return Scalar (Sf (Arg (C, 1)));
          elsif F = "normal_cdf" then
-            return Scalar (Normal_Cdf (Arg (C, 1)));
+            return Scalar (Cdf (Arg (C, 1)));
          elsif F = "z_from_p" then
-            return Scalar (Z_From_P (Arg (C, 1)));
+            return Scalar (Zp (Arg (C, 1)));
          elsif F = "cls_from_q" then
             return Scalar (A.Cls_From_Q (Arg (C, 1), Arg (C, 2)));
          elsif F = "expected_cls_limit" then
@@ -141,7 +142,7 @@ is
          (10.0, 3.0),
          (1.0E-4, 100.0)];
       function Bits is new Ada.Unchecked_Conversion (Real, Word);
-      procedure Check is
+      procedure Check_Asimov is
       begin
          Check_Rows ("asimov_discovery_z", 22, 7);
          Check_Rows ("asimov_discovery_z_unc", 19, 4);
@@ -191,8 +192,10 @@ is
          Check_Error
            (Asimov_Exclusion_Z (Real'Last, 1.0),
             No_Value_Error ("the significance is not finite"));
-      end Check;
+      end Check_Asimov;
       Eps     : constant Real := Real'Model_Epsilon;
+      Cl      : constant Real := Real (Long_Float'(0.95));
+      NaN     : constant Real := Ops.Not_A_Number;
       procedure Near (X, Y, Bound : Real) is
       begin
          Assert (abs (X - Y) <= Bound, "numeric property");
@@ -201,28 +204,28 @@ is
          Last, P : Real := 1.0;
       begin
          for Z of Reals'(0.0, 0.1, 0.5, 1.0, 1.96, 3.0, 6.0) loop
-            Near (Normal_Sf (Z).Value + Normal_Sf (-Z).Value, 1.0, 2.0 * Eps);
-            Near (Normal_Cdf (Z).Value, Normal_Sf (-Z).Value, 0.0);
+            Near (Sf (Z).Value + Sf (-Z).Value, 1.0, 2.0 * Eps);
+            Near (Cdf (Z).Value, Sf (-Z).Value, 0.0);
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0, 20.0, 37.0) loop
             if Real'Digits > 6 or else Z <= 8.0 then
                Near
-                 (Z_From_P (Normal_Sf (Z).Value).Value,
+                 (Zp (Sf (Z).Value).Value,
                   Z,
                   (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * Z);
             end if;
          end loop;
          if Real'Digits <= 6 then
             Near
-              (Z_From_P (Real (Long_Float'(1.0E-30))).Value,
+              (Zp (Real (Long_Float'(1.0E-30))).Value,
                Real (Long_Float'(11.464024)),
                1.0E-4);
          end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
-            Near (Z_From_P (P).Value, -Z_From_P (1.0 - P).Value, 0.0);
+            Near (Zp (P).Value, -Zp (1.0 - P).Value, 0.0);
          end loop;
          for K in 0 .. (if Real'Digits > 6 then 75 else 24) loop
-            P := Normal_Sf (Real (K) * 0.5).Value;
+            P := Sf (Real (K) * 0.5).Value;
             Assert (P > 0.0 and then P < Last, "monotone tail");
             Last := P;
          end loop;
@@ -230,10 +233,9 @@ is
       procedure Asymptotic_Properties is
          Last, V               : Real := 1.0;
          R, At_Boundary, Above : A.Pair_Result;
-         Cl                    : constant Real := Real (Long_Float'(0.95));
       begin
          Near (A.P_Value_From_Q (25.0).Z, 5.0, 0.0);
-         Near (A.P_Value_From_Q (25.0).P, Normal_Sf (5.0).Value, 0.0);
+         Near (A.P_Value_From_Q (25.0).P, Sf (5.0).Value, 0.0);
          for Q of Reals'(0.0, 1.0, 4.0, 9.0, 25.0, 64.0) loop
             R := A.P_Value_From_Q (Q);
             Assert (R.P < Last, "q tail decreases");
@@ -251,7 +253,7 @@ is
             Near (Above.Z, At_Boundary.Z, 4.0 * Eps);
             R := A.P_Value_Q_Tilde (2.0 * (M * M), M);
             Near (R.Z, (3.0 * (M * M)) / (2.0 * M), 0.0);
-            Near (R.P, Normal_Sf (R.Z).Value, 0.0);
+            Near (R.P, Sf (R.Z).Value, 0.0);
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
@@ -271,7 +273,7 @@ is
          end loop;
          Near
            (A.Expected_Cls_Limit (1.0, Cl, 0.0).Value,
-            Z_From_P (Real (Long_Float'(0.025))).Value,
+            Zp (Real (Long_Float'(0.025))).Value,
             4.0 * Eps);
       end Asymptotic_Properties;
       procedure Error_Properties is
@@ -287,21 +289,16 @@ is
          end Bad;
       begin
          Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
-         Bad (A.Cls_From_Q (-1.0, Ops.Not_A_Number).Fault, "q");
-         Bad
-           (A.Expected_Cls_Limit (0.0, Ops.Not_A_Number, Ops.Not_A_Number)
-              .Fault,
-            "sigma");
-         Bad (A.Expected_Cls_Limit (1.0, 1.0, Ops.Not_A_Number).Fault, "cl");
+         Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
+         Bad (A.Expected_Cls_Limit (0.0, NaN, NaN).Fault, "sigma");
+         Bad (A.Expected_Cls_Limit (1.0, 1.0, NaN).Fault, "cl");
          Bad (A.Expected_Cls_Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
          Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
          Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
          Bad (A.Expected_Cls_Limit (1.0, 0.5, -100.0).Fault);
-         Bad
-           (A.Expected_Cls_Limit (Real'Last, Real (Long_Float'(0.95)), 0.0)
-              .Fault);
+         Bad (A.Expected_Cls_Limit (Real'Last, Cl, 0.0).Fault);
       end Error_Properties;
-      procedure Check_Normal_Asymptotic is
+      procedure Check is
       begin
          Check_Rows ("normal_sf", (if Real'Digits > 6 then 20 else 16), 1);
          Check_Rows ("normal_cdf", (if Real'Digits > 6 then 13 else 11), 1);
@@ -312,10 +309,11 @@ is
            ("p_value_q_tilde", (if Real'Digits > 6 then 23 else 19), 3);
          Check_Rows ("cls_from_q", 12, 3);
          Check_Rows ("expected_cls_limit", 12, 3);
+         Check_Asimov;
          Error_Properties;
          Normal_Properties;
          Asymptotic_Properties;
-      end Check_Normal_Asymptotic;
+      end Check;
    end Type_Tests;
    package Float_Tests is new
      Type_Tests (Float, Interfaces.Unsigned_32, "cases_f32.tsv");
@@ -327,14 +325,6 @@ is
       Float_Tests.Check;
       Long_Tests.Check;
    end Test_Replay;
-   procedure Test_Normal_Asymptotic
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
-      pragma Unreferenced (T);
-   begin
-      Float_Tests.Check_Normal_Asymptotic;
-      Long_Tests.Check_Normal_Asymptotic;
-   end Test_Normal_Asymptotic;
    package Long_API is new Ricemath_Phys_Stats.Asimov (Long_Float);
    use Long_API;
    type Reals is array (Positive range <>) of Long_Float;
@@ -390,8 +380,6 @@ is
    procedure Register_Tests (T : in out Asimov_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine
-        (T, Test_Normal_Asymptotic'Access, "Normal/asymptotic Rust tests");
       Register_Routine (T, Test_Replay'Access, "f64/f32 replay and errors");
       Register_Routine (T, Test_Properties'Access, "Rust Asimov properties");
    end Register_Tests;
