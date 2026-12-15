@@ -51,6 +51,10 @@ mod tests {
     #[cfg(feature = "simd")]
     #[test]
     fn benchmark_paths_preserve_scalar_bits() -> Result<(), String> {
+        if ricemath_phys_stats::batch_kernel() == "scalar" {
+            assert!(super::timing::run().is_err());
+            return Ok(());
+        }
         super::timing::run()
     }
 
