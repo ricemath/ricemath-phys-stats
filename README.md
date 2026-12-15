@@ -191,10 +191,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
 
 - **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
 
@@ -226,16 +224,18 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error>
+  pub fn asimov_discovery_z_unc<T: Float>(
+      s: T,
+      b: T,
+      sigma_b: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
-  | `sigma_b` | `f64` or `f32` | events | the uncertainty of the background count | A finite number, 0 or more. |
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
+  - `sigma_b` (`f64` or `f32`, unit events): the uncertainty of the background count. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The expected discovery significance, in standard deviations.
 
@@ -272,10 +272,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0. |
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0.
 
 - **Result:** type `T` (`f64` or `f32`). The expected exclusion significance, in standard deviations.
 
@@ -312,10 +310,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic of the data | A finite number, 0 or more. |
-  | `q_asimov` | `f64` or `f32` | none | the test statistic of the Asimov data | A finite number, 0 or more. |
+  - `q` (`f64` or `f32`, no unit): the test statistic of the data. Limits: A finite number, 0 or more.
+  - `q_asimov` (`f64` or `f32`, no unit): the test statistic of the Asimov data. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). CLs, a number from 0 to 1.
 
@@ -347,16 +343,18 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error>
+  pub fn expected_cls_limit<T: Float>(
+      sigma: T,
+      cl: T,
+      n_sigma: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sigma` | `f64` or `f32` | none | the spread of the signal estimate | A finite number above 0. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
-  | `n_sigma` | `f64` or `f32` | standard deviations | the band, in standard deviations from the median (0 is the median) | A finite number. |
+  - `sigma` (`f64` or `f32`, no unit): the spread of the signal estimate. Limits: A finite number above 0.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `n_sigma` (`f64` or `f32`, unit standard deviations): the band, in standard deviations from the median (0 is the median). Limits: A finite number.
 
 - **Result:** type `T` (`f64` or `f32`). The expected limit, in the unit of `sigma`.
 
@@ -393,9 +391,7 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic | A finite number, 0 or more. |
+  - `q` (`f64` or `f32`, no unit): the test statistic. Limits: A finite number, 0 or more.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
 
@@ -427,15 +423,16 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error>
+  pub fn p_value_q_tilde<T: Float>(
+      q: T,
+      mu_over_sigma: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic | A finite number, 0 or more. |
-  | `mu_over_sigma` | `f64` or `f32` | none (ratio) | the tested signal divided by its spread | A finite number above 0. |
+  - `q` (`f64` or `f32`, no unit): the test statistic. Limits: A finite number, 0 or more.
+  - `mu_over_sigma` (`f64` or `f32`, unit none (ratio)): the tested signal divided by its spread. Limits: A finite number above 0.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
 
@@ -467,15 +464,16 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error>
+  pub fn cls_expected_limits<T: Float>(
+      b: T,
+      cl: T,
+  ) -> Result<[T; 5], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[T; 5]` (an array of 5 values of type `f64` or `f32`). Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
 
@@ -507,16 +505,18 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error>
+  pub fn cls_upper_limit<T: Float>(
+      n: u32,
+      b: T,
+      cl: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The upper limit of the signal, as an expected count.
 
@@ -553,11 +553,9 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `s` | `f64` or `f32` | events | the expected signal count | A finite number, 0 or more. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `s` (`f64` or `f32`, unit events): the expected signal count. Limits: A finite number, 0 or more.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
 
   The sum `s + b` must also be at most 10,000,000.
 
@@ -596,10 +594,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
-  | `z` | `f64` or `f32` | standard deviations | the significance you want, in standard deviations | A finite number above 0. |
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
+  - `z` (`f64` or `f32`, unit standard deviations): the significance you want, in standard deviations. Limits: A finite number above 0.
 
 - **Result:** type `u32`. The smallest whole count that reaches the significance.
 
@@ -631,15 +627,16 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error>
+  pub fn discovery_p_value<T: Float>(
+      n: u32,
+      b: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 1 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 1 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
 
@@ -676,10 +673,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number above 0, up to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
 
 - **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is negative when `n` is below `b`.
 
@@ -711,16 +706,18 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error>
+  pub fn fc_acceptance<T: Float>(
+      mu: T,
+      b: T,
+      cl: T,
+  ) -> Result<[u32; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `mu` | `f64` or `f32` | events | the signal mean you test | A finite number from 0 to 10,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `mu` (`f64` or `f32`, unit events): the signal mean you test. Limits: A finite number from 0 to 10,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[u32; 2]`. A pair `[low, high]` of whole counts. Counts between them are accepted.
 
@@ -752,18 +749,22 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error>
+  pub fn fc_interval<T: Float>(
+      n: u32,
+      b: T,
+      cl: T,
+      step: T,
+      mu_max: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `b` | `f64` or `f32` | events | the expected background count | A finite number from 0 to 10,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
-  | `step` | `f64` or `f32` | events | the spacing of the signal values to try | A finite number above 0. |
-  | `mu_max` | `f64` or `f32` | events | the largest signal value to try | A finite number, 0 or more. `mu_max / step` must be at most 1,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `step` (`f64` or `f32`, unit events): the spacing of the signal values to try. Limits: A finite number above 0.
+  - `mu_max` (`f64` or `f32`, unit events): the largest signal value to try. Limits: A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[low, high]` of signal values on the grid.
 
@@ -795,16 +796,18 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
+  pub fn gross_vitells_p_global<T: Float>(
+      q: T,
+      n_ref: T,
+      q_ref: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic of the peak | A finite number, 0 or more. |
-  | `n_ref` | `f64` or `f32` | none | the expected number of up-crossings at the level `q_ref` | A finite number, 0 or more. |
-  | `q_ref` | `f64` or `f32` | none | the reference level | A finite number, 0 or more. |
+  - `q` (`f64` or `f32`, no unit): the test statistic of the peak. Limits: A finite number, 0 or more.
+  - `n_ref` (`f64` or `f32`, no unit): the expected number of up-crossings at the level `q_ref`. Limits: A finite number, 0 or more.
+  - `q_ref` (`f64` or `f32`, no unit): the reference level. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The global p-value bound. It is not cut at 1.
 
@@ -836,15 +839,16 @@ Index of the functions:
 - **Call:**
 
   ```rust
-  pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error>
+  pub fn sidak_p_global<T: Float>(
+      p_local: T,
+      trials: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p_local` | `f64` or `f32` | none (fraction) | the local p-value | A finite number from 0 to 1. |
-  | `trials` | `f64` or `f32` | none (ratio) | the number of independent trials | A finite number, 1 or more. |
+  - `p_local` (`f64` or `f32`, unit none (fraction)): the local p-value. Limits: A finite number from 0 to 1.
+  - `trials` (`f64` or `f32`, unit none (ratio)): the number of independent trials. Limits: A finite number, 1 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The global p-value, from 0 to 1.
 
@@ -883,16 +887,18 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
   ```rust
-  pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
+  pub fn trials_factor<T: Float>(
+      q: T,
+      n_ref: T,
+      q_ref: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `f64` or `f32` | none | the test statistic of the peak | A finite number, 0 or more. |
-  | `n_ref` | `f64` or `f32` | none | the expected number of up-crossings at the level `q_ref` | A finite number, 0 or more. |
-  | `q_ref` | `f64` or `f32` | none | the reference level | A finite number, 0 or more. |
+  - `q` (`f64` or `f32`, no unit): the test statistic of the peak. Limits: A finite number, 0 or more.
+  - `n_ref` (`f64` or `f32`, no unit): the expected number of up-crossings at the level `q_ref`. Limits: A finite number, 0 or more.
+  - `q_ref` (`f64` or `f32`, no unit): the reference level. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The ratio of the global p-value to the local p-value.
 
@@ -924,15 +930,16 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
   ```rust
-  pub fn central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error>
+  pub fn central_interval<T: Float>(
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[low, high]` of expected counts.
 
@@ -969,10 +976,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
 
@@ -1009,10 +1014,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `cl` | `f64` or `f32` | none (fraction) | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The upper limit of the mean, as an expected count.
 
@@ -1049,9 +1052,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `z` | `f64` or `f32` | standard deviations | the distance from the middle, in standard deviations | Any number that is not NaN. |
+  - `z` (`f64` or `f32`, unit standard deviations): the distance from the middle, in standard deviations. Limits: Any number that is not NaN.
 
 - **Result:** type `T` (`f64` or `f32`). The lower-tail probability, from 0 to 1.
 
@@ -1088,9 +1089,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `z` | `f64` or `f32` | standard deviations | the distance from the middle, in standard deviations | Any number that is not NaN (not a number). |
+  - `z` (`f64` or `f32`, unit standard deviations): the distance from the middle, in standard deviations. Limits: Any number that is not NaN (not a number).
 
 - **Result:** type `T` (`f64` or `f32`). The upper-tail probability, from 0 to 1.
 
@@ -1127,9 +1126,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `f64` or `f32` | none (fraction) | the p-value (a probability) | At least the smallest normal number of the type, and below 1. |
+  - `p` (`f64` or `f32`, unit none (fraction)): the p-value (a probability). Limits: At least the smallest normal number of the type, and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The significance `z`, in standard deviations.
 
@@ -1161,16 +1158,18 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
   ```rust
-  pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error>
+  pub fn li_ma_z<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      alpha: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n_on` | `u32` | events | the count in the signal region | A whole number, 0 to 1,000,000. |
-  | `n_off` | `u32` | events | the count in the control region | A whole number, 0 to 1,000,000. |
-  | `alpha` | `f64` or `f32` | none (ratio) | the ratio of the exposure of the signal region to that of the control region | A finite number above 0. |
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `alpha` (`f64` or `f32`, unit none (ratio)): the ratio of the exposure of the signal region to that of the control region. Limits: A finite number above 0.
 
 - **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is 0 when both counts are 0.
 
@@ -1202,17 +1201,20 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
   ```rust
-  pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
+  pub fn onoff_profile_b<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+      s: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n_on` | `u32` | events | the count in the signal region | A whole number, 0 to 1,000,000. |
-  | `n_off` | `u32` | events | the count in the control region | A whole number, 0 to 1,000,000. |
-  | `tau` | `f64` or `f32` | none (ratio) | the ratio of the control exposure to the signal exposure | A finite number above 0. |
-  | `s` | `f64` or `f32` | events | the fixed signal count | A finite number, 0 or more. |
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `s` (`f64` or `f32`, unit events): the fixed signal count. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The fitted background in the signal region, as an expected count.
 
@@ -1244,17 +1246,20 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Call:**
 
   ```rust
-  pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
+  pub fn onoff_q<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+      s: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n_on` | `u32` | events | the count in the signal region | A whole number, 0 to 1,000,000. |
-  | `n_off` | `u32` | events | the count in the control region | A whole number, 0 to 1,000,000. |
-  | `tau` | `f64` or `f32` | none (ratio) | the ratio of the control exposure to the signal exposure | A finite number above 0. |
-  | `s` | `f64` or `f32` | events | the signal count to test | A finite number, 0 or more. |
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `s` (`f64` or `f32`, unit events): the signal count to test. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The test statistic `q`, 0 or more.
 
@@ -1291,10 +1296,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
 
 - **Result:** type `T` (`f64` or `f32`). The probability of `n` events or fewer, from 0 to 1.
 
@@ -1331,10 +1334,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
 
 - **Result:** type `T` (`f64` or `f32`). The probability of exactly `n` events, from 0 to 1.
 
@@ -1371,10 +1372,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | events | the number of events you counted | A whole number, 0 to 1,000,000. |
-  | `mu` | `f64` or `f32` | events | the expected number of events | A finite number from 0 to 10,000,000. |
+  - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
+  - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
 
 - **Result:** type `T` (`f64` or `f32`). The probability of more than `n` events, from 0 to 1.
 
