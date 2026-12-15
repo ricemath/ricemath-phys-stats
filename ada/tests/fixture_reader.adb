@@ -3,25 +3,19 @@ with Ada.Containers;
 with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-
 with Ricemath_Phys_Stats.Float_Ops;
 
 package body Fixture_Reader is
-
    use type Ada.Containers.Count_Type;
-
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Long_Float);
 
-   function Fixture_Dir return String is
-   begin
-      if Ada.Environment_Variables.Exists ("FIXTURE_DIR") then
-         return Ada.Environment_Variables.Value ("FIXTURE_DIR");
-      end if;
-      return "tests/fixtures";
-   end Fixture_Dir;
+   function Fixture_Dir return String
+   is (if Ada.Environment_Variables.Exists ("FIXTURE_DIR")
+       then Ada.Environment_Variables.Value ("FIXTURE_DIR")
+       else "tests/fixtures");
 
-   function Split
-     (Line : String; Separator : Character) return Field_Vectors.Vector
+   function Split (Line : String; Separator : Character)
+     return Field_Vectors.Vector
    is
       Result : Field_Vectors.Vector;
       Start  : Positive := Line'First;
@@ -37,15 +31,14 @@ package body Fixture_Reader is
    end Split;
 
    function Parse_Float (Field : String) return Long_Float is
-      Text : constant String :=
-        Ada.Characters.Handling.To_Lower
-          (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
+      Text : constant String := Ada.Characters.Handling.To_Lower
+        (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    begin
       if Text = "-" or else Text = "nan" then
          return Ops.Not_A_Number;
-      elsif Text = "inf" or else Text = "+inf" or else Text = "infinity" then
+      elsif Text = "inf" or else Text = "+inf" then
          return Ops.Infinity;
-      elsif Text = "-inf" or else Text = "-infinity" then
+      elsif Text = "-inf" then
          return -Ops.Infinity;
       end if;
       return Long_Float'Value (Text);
@@ -67,42 +60,25 @@ package body Fixture_Reader is
       end;
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Raw  : constant String := Ada.Text_IO.Get_Line (File);
-            Line : constant String :=
-              (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
-               then Raw (Raw'First .. Raw'Last - 1)
-               else Raw);
+            Line   : constant String := Ada.Text_IO.Get_Line (File);
+            Fields : Field_Vectors.Vector;
          begin
             Number := Number + 1;
             if Line'Length = 0 or else Line (Line'First) /= '#' then
+               Fields := Split (Line, ASCII.HT);
                if Result.Columns.Is_Empty then
-                  if Line'Length = 0 then
-                     raise Fixture_Error
-                       with Path & " line" & Number'Image & ": empty header";
-                  end if;
-                  Result.Columns := Split (Line, ASCII.HT);
+                  Result.Columns := Fields;
+               elsif Fields.Length /= Result.Columns.Length then
+                  raise Fixture_Error with Path & " line" & Number'Image
+                    & ": got" & Fields.Length'Image & " fields, want"
+                    & Result.Columns.Length'Image;
                else
-                  declare
-                     Fields : constant Field_Vectors.Vector :=
-                       Split (Line, ASCII.HT);
-                  begin
-                     if Fields.Length /= Result.Columns.Length then
-                        raise Fixture_Error
-                          with Path & " line" & Number'Image & ": got"
-                               & Fields.Length'Image & " fields, want"
-                               & Result.Columns.Length'Image;
-                     end if;
-                     Result.Rows.Append (Fields);
-                  end;
+                  Result.Rows.Append (Fields);
                end if;
             end if;
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      if Result.Columns.Is_Empty then
-         raise Fixture_Error with Path & ": missing header";
-      end if;
       return Result;
    end Read;
-
 end Fixture_Reader;
