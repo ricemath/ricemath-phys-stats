@@ -36,11 +36,4 @@ package body Ricemath_Phys_Stats.Checks with SPARK_Mode => Off is
        elsif V <= Real (Max_Mean)
        then (Ok => True)
        else Bad (Name, "must be at most 1e7"));
-
-   function Check_Level (Name : String; V : Real) return Verdict
-   is (if not Ops.Is_Finite (V)
-       then Check_Finite (Name, V)
-       elsif V > 0.0 and then V < 1.0
-       then (Ok => True)
-       else Bad (Name, "must be above 0 and below 1"));
 end Ricemath_Phys_Stats.Checks;

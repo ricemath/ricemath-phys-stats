@@ -42,11 +42,11 @@ is
              (Fixture_Reader.Parse_Float
                 (S (First .. (if Stop = 0 then S'Last else Stop - 1))));
       end Arg;
-
       function Fault (E : Error) return Fixture_Replay.Outcome
       is (Failed => True, Error => E, others => <>);
       function One (V : Real) return Fixture_Replay.Outcome
-      is (1, [1 => Long_Float (V), others => 0.0], others => <>);
+      is (Count => 1, Values => [1 => Long_Float (V), others => 0.0],
+          others => <>);
 
       function Eval
         (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
@@ -61,8 +61,9 @@ is
                return
                  (if R.Success
                   then
-                    (2, [Long_Float (R.Value (1)), Long_Float (R.Value (2)),
-                         others => 0.0], others => <>)
+                    (Count => 2, Values => [Long_Float (R.Value (1)),
+                         Long_Float (R.Value (2)), others => 0.0],
+                     others => <>)
                   else Fault (R.Fault));
             end;
          elsif F = "lr_discovery_z" then
