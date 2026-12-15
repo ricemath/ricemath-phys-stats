@@ -18,3 +18,4 @@ Gate rerun is progressing through repeated checks with no source failure. Contin
 The gate passed Go module isolation, Ada build, both Ada format checks, and all 26 SPARK proof checks. gnatcheck is absent and skipped by the existing gate policy. AUnit and remaining wrapper checks are next.
 All 11 AUnit tests passed in the full gate, including the two Poisson tests. C smoke tests and WebAssembly fixture replay passed; Python wrapper checks are running.
 The third run passed Ada and Python (1031 package tests, 10 wheel tests), then failed because the runner find shim truncated the null-delimited Perl file list. Retry with system find as well as system git; no task code or gate changes are needed.
+The fourth full gate run is active with system git/find and writable caches. All failures after the formatting fix have been runner shims or cache permissions, not source or test failures.
