@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
-  'nm', 'node', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'ruff',
+const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'nm', 'node', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff',
   'rustup', 'tsc'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function runGate(options = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));

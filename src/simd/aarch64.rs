@@ -47,12 +47,14 @@ fn scalar_lanes<T: Float>(
     }
 }
 
+#[target_feature(enable = "neon")]
 fn counts2(a: &[i32; 2]) -> float64x2_t {
     // SAFETY: `a` holds 2 `i32` (8 bytes).
     let v = unsafe { vld1_s32(a.as_ptr()) };
     vcvtq_f64_s64(vmovl_s32(v))
 }
 
+#[target_feature(enable = "neon")]
 fn counts4(a: &[i32; 4]) -> float32x4_t {
     // SAFETY: `a` holds 4 `i32` (16 bytes).
     let v = unsafe { vld1q_s32(a.as_ptr()) };
@@ -65,6 +67,7 @@ macro_rules! kernel {
         $set1:ident, $add:ident, $sub:ident, $mul:ident, $div:ident, $sqrt:ident,
         $cmp:ident, $blend:ident
     ) => {
+        #[target_feature(enable = "neon")]
         fn $lanes(on: &[i32; $n], off: &[i32; $n], tau: &[$f; $n], s: &[$f; $n]) -> [$f; $n] {
             // SAFETY: each array holds `$n` lanes of the loaded type.
             let t = unsafe { $load(tau.as_ptr()) };
@@ -121,7 +124,8 @@ macro_rules! kernel {
                     scalar_lanes(a, b, c, d, o);
                     continue;
                 };
-                let res = $lanes(&ia, &ib, &tf, &sf);
+                // SAFETY: NEON is part of the aarch64 base target.
+                let res = unsafe { $lanes(&ia, &ib, &tf, &sf) };
                 let wide: &[T] = cast(&res);
                 for ((((&n, &m), &t), &x), (&v, dst)) in
                     a.iter().zip(b).zip(c).zip(d).zip(wide.iter().zip(o))
