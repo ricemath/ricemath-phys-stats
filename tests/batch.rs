@@ -81,7 +81,9 @@ fn both_kernels() {
             "scalar"
         }
     );
-    assert!(fast == "avx2" || fast == "scalar");
+    #[cfg(target_arch = "aarch64")]
+    assert_eq!(fast, "neon");
+    assert!(["avx2", "neon", "scalar"].contains(&fast));
     ricemath_phys_stats::batch::testing::force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     fixtures::<f64>();
