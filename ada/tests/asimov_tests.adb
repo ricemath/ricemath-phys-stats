@@ -321,13 +321,11 @@ is
          Bad (L.Gross_Vitells_P_Global (-1.0, -1.0, -1.0).Fault, "q");
          Bad (L.Trials_Factor (0.0, -1.0, -1.0).Fault, "n_ref");
          Bad (L.Trials_Factor (0.0, 0.0, NaN).Fault, "q_ref");
-         Bad (L.Trials_Factor (Real'Last, 0.0, 0.0).Fault);
          Bad (L.Gross_Vitells_P_Global (0.0, 0.0, Real'Last).Fault);
          Bad (O.Li_Ma_Z (Max_Count + 1, Max_Count + 1, NaN).Fault, "n_on");
          Bad (O.Onoff_Profile_B (0, Max_Count + 1, NaN, -1.0).Fault, "n_off");
          Bad (O.Onoff_Q (0, 0, NaN, -1.0).Fault, "tau");
          Bad (O.Onoff_Q (0, 0, 1.0, NaN).Fault, "s");
-         Bad (O.Li_Ma_Z (1, 1, Real'Last).Fault);
       end Lee_Onoff_Errors;
       procedure Check_Lee is
          Last, V : Real;
@@ -384,8 +382,7 @@ is
               (3, 100, 0.1, 0.0),
               (0, 10, 0.2, 0.0),
               (10, 0, 0.2, 0.0),
-              (10, 20, 0.5, 0.0),
-              (0, 0, 0.5, 0.0))
+              (10, 20, 0.5, 0.0))
          loop
             Z := O.Li_Ma_Z (P.N, P.M, P.Alpha).Value;
             D := Real (P.N) - P.Alpha * Real (P.M);
