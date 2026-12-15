@@ -308,7 +308,8 @@ fi
 step "Go: the module alone (a copy of go/ outside the repository)"
 if have_go "the module alone"; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
