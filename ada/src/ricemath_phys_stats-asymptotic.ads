@@ -31,6 +31,6 @@ package Ricemath_Phys_Stats.Asymptotic with SPARK_Mode => Off, Pure is
    --  sigma*(Phi^-1(1-(1-cl)*Phi(n_sigma))+n_sigma), in units of Sigma.
    --  Cl is unitless; N_Sigma is in Gaussian standard deviations.
    --  Invalid_Input checks finite Sigma > 0, Cl in (0,1), then N_Sigma.
-   --  No_Value reports a p-value outside the normal range or a nonfinite limit.
+   --  No_Value: a p-value outside the normal range or a nonfinite limit.
    function Expected_Cls_Limit (Sigma, Cl, N_Sigma : Real) return Result;
 end Ricemath_Phys_Stats.Asymptotic;
