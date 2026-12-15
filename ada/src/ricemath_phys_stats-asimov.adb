@@ -60,9 +60,10 @@ is
       return (1.0 + X) * Ops.Ln1p (X) - X;
    end H;
 
-   function Asimov_Discovery_Z (S, B : Real) return Result is
+   --  Share input checks and ratio validation for the known-background forms.
+   function Known_Z (S, B : Real; Exclusion : Boolean) return Result is
       R : Result := Check_Input ("s", S);
-      X : Real;
+      Q : Real;
    begin
       if not R.Success then
          return R;
@@ -75,11 +76,13 @@ is
       if not R.Success then
          return R;
       end if;
-      X := R.Value;
-      return
-        Finite_Or
-          (Ops.Sqrt (2.0 * (B * H (X))), "the significance is not finite");
-   end Asimov_Discovery_Z;
+      Q := (if Exclusion then -(2.0 * (B * G (R.Value)))
+            else 2.0 * (B * H (R.Value)));
+      return Finite_Or (Ops.Sqrt (Q), "the significance is not finite");
+   end Known_Z;
+
+   function Asimov_Discovery_Z (S, B : Real) return Result
+   is (Known_Z (S, B, Exclusion => False));
 
    function Asimov_Discovery_Z_Unc (S, B, Sigma_B : Real) return Result is
       R                                     : Result := Check_Input ("s", S);
@@ -120,25 +123,7 @@ is
       return Finite_Or (Ops.Sqrt (2.0 * Q2), "the significance is not finite");
    end Asimov_Discovery_Z_Unc;
 
-   function Asimov_Exclusion_Z (S, B : Real) return Result is
-      R : Result := Check_Input ("s", S);
-      X : Real;
-   begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Check_Input ("b", B, Positive_Only => True);
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite_Or (S / B, "s / b is not finite");
-      if not R.Success then
-         return R;
-      end if;
-      X := R.Value;
-      return
-        Finite_Or
-          (Ops.Sqrt (-(2.0 * (B * G (X)))), "the significance is not finite");
-   end Asimov_Exclusion_Z;
+   function Asimov_Exclusion_Z (S, B : Real) return Result
+   is (Known_Z (S, B, Exclusion => True));
 
 end Ricemath_Phys_Stats.Asimov;

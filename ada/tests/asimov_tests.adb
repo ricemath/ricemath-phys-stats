@@ -23,12 +23,9 @@ is
       type Real is digits <>;
       type Word is mod <>;
       File_Name : String;
-   package Type_Tests is
-      procedure Check;
-      procedure Check_No_Value;
-   end Type_Tests;
+   procedure Check_Type;
 
-   package body Type_Tests is
+   procedure Check_Type is
       package API is new Ricemath_Phys_Stats.Asimov (Real);
       package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
       use API;
@@ -94,12 +91,10 @@ is
          Assert (R.Failures = 0, F & " " & To_String (R.Message));
       end Check_Rows;
 
-      procedure Check_Error (R : Result; Name, Reason : String) is
+      procedure Check_Error (R : Result; Expected : Error) is
       begin
-         Assert (not R.Success, "expected error: " & Name);
-         Assert (R.Fault.Kind = Invalid_Input, "error kind");
-         Assert (Image (R.Fault.Name) = Name, "error input order");
-         Assert (Image (R.Fault.Reason) = Reason, "error reason");
+         Assert (not R.Success, "expected " & Display (Expected));
+         Assert (R.Fault = Expected, "error kind, input and reason");
       end Check_Error;
 
       type Pair is record
@@ -115,8 +110,7 @@ is
          (1.0E-4, 100.0)];
       function Bits is new Ada.Unchecked_Conversion (Real, Word);
 
-      procedure Check is
-      begin
+   begin
          Check_Rows ("asimov_discovery_z", 22, 7);
          Check_Rows ("asimov_discovery_z_unc", 19, 4);
          Check_Rows ("asimov_exclusion_z", 15, 3);
@@ -139,60 +133,43 @@ is
          end loop;
          Check_Error
            (Asimov_Discovery_Z_Unc (-1.0, 0.0, -1.0),
-            "s",
-            "must be at least 0");
+            Invalid ("s", "must be at least 0"));
          Check_Error
-           (Asimov_Discovery_Z_Unc (0.0, 0.0, -1.0), "b", "must be above 0");
+           (Asimov_Discovery_Z_Unc (0.0, 0.0, -1.0), Invalid ("b", "must be above 0"));
          Check_Error
            (Asimov_Discovery_Z_Unc (0.0, 1.0, -1.0),
-            "sigma_b",
-            "must be at least 0");
+            Invalid ("sigma_b", "must be at least 0"));
          Check_Error
-           (Asimov_Discovery_Z (Ops.Not_A_Number, 0.0), "s", "must be finite");
+           (Asimov_Discovery_Z (Ops.Not_A_Number, 0.0), Invalid ("s", "must be finite"));
          Check_Error
-           (Asimov_Exclusion_Z (0.0, Ops.Infinity), "b", "must be finite");
+           (Asimov_Exclusion_Z (0.0, Ops.Infinity), Invalid ("b", "must be finite"));
          Check_Error
            (Asimov_Discovery_Z_Unc (0.0, 1.0, Ops.Infinity),
-            "sigma_b",
-            "must be finite");
-      end Check;
-
-      procedure Check_No_Value is
-         procedure Verify (R : Result; Reason : String) is
-         begin
-            Assert
-              (not R.Success and then R.Fault.Kind = No_Value,
-               "No_Value kind");
-            Assert (Image (R.Fault.Reason) = Reason, "No_Value reason");
-         end Verify;
-      begin
-         Verify
+            Invalid ("sigma_b", "must be finite"));
+         Check_Error
            (Asimov_Discovery_Z (Real'Last, Real'Model_Small),
-            "s / b is not finite");
-         Verify
+            No_Value_Error ("s / b is not finite"));
+         Check_Error
            (Asimov_Exclusion_Z (Real'Last, Real'Model_Small),
-            "s / b is not finite");
-         Verify
+            No_Value_Error ("s / b is not finite"));
+         Check_Error
            (Asimov_Discovery_Z (Real'Last, 1.0),
-            "the significance is not finite");
-         Verify
+            No_Value_Error ("the significance is not finite"));
+         Check_Error
            (Asimov_Exclusion_Z (Real'Last, 1.0),
-            "the significance is not finite");
-      end Check_No_Value;
-   end Type_Tests;
+            No_Value_Error ("the significance is not finite"));
+   end Check_Type;
 
-   package Float_Tests is new
-     Type_Tests (Float, Interfaces.Unsigned_32, "cases_f32.tsv");
-   package Long_Tests is new
-     Type_Tests (Long_Float, Interfaces.Unsigned_64, "cases.tsv");
+   procedure Check_Float is new
+     Check_Type (Float, Interfaces.Unsigned_32, "cases_f32.tsv");
+   procedure Check_Long is new
+     Check_Type (Long_Float, Interfaces.Unsigned_64, "cases.tsv");
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Float_Tests.Check;
-      Long_Tests.Check;
-      Float_Tests.Check_No_Value;
-      Long_Tests.Check_No_Value;
+      Check_Float;
+      Check_Long;
    end Test_Replay;
 
    package Long_API is new Ricemath_Phys_Stats.Asimov (Long_Float);
@@ -269,10 +246,7 @@ is
    end Register_Tests;
 
    overriding
-   function Name (T : Asimov_Case) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Asimov");
-   end Name;
+   function Name (T : Asimov_Case) return AUnit.Message_String
+   is (AUnit.Format ("Asimov"));
 
 end Asimov_Tests;
