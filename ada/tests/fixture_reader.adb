@@ -16,8 +16,8 @@ package body Fixture_Reader is
        then Ada.Environment_Variables.Value ("FIXTURE_DIR")
        else "tests/fixtures");
 
-   function Split (Line : String; Separator : Character)
-     return Field_Vectors.Vector
+   function Split
+     (Line : String; Separator : Character) return Field_Vectors.Vector
    is
       Result : Field_Vectors.Vector;
       Start  : Positive := Line'First;
@@ -33,13 +33,18 @@ package body Fixture_Reader is
    end Split;
 
    function Parse_Float (Field : String) return Long_Float is
-      Text : constant String := Ada.Characters.Handling.To_Lower
-        (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
+      Text : constant String :=
+        Ada.Characters.Handling.To_Lower
+          (Ada.Strings.Fixed.Trim (Field, Ada.Strings.Both));
    begin
-      return (if Text in "-" | "nan" then Ops.Not_A_Number
-              elsif Text in "inf" | "+inf" then Ops.Infinity
-              elsif Text = "-inf" then -Ops.Infinity
-              else Long_Float'Value (Text));
+      return
+        (if Text in "-" | "nan"
+         then Ops.Not_A_Number
+         elsif Text in "inf" | "+inf"
+         then Ops.Infinity
+         elsif Text = "-inf"
+         then -Ops.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Field & """";
@@ -62,9 +67,15 @@ package body Fixture_Reader is
                if Result.Columns.Is_Empty then
                   Result.Columns := Fields;
                elsif Fields.Length /= Result.Columns.Length then
-                  raise Fixture_Error with Path & " line" & Number'Image
-                    & ": got" & Fields.Length'Image & " fields, want"
-                    & Result.Columns.Length'Image;
+                  raise Fixture_Error
+                    with
+                      Path
+                      & " line"
+                      & Number'Image
+                      & ": got"
+                      & Fields.Length'Image
+                      & " fields, want"
+                      & Result.Columns.Length'Image;
                else
                   Result.Rows.Append (Fields);
                end if;

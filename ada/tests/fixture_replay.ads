@@ -11,17 +11,17 @@ package Fixture_Replay is
 
    type Fixture_Case is record
       Function_Name, Label, Error, Args : Unbounded_String;
-      Index       : Natural := 0;
-      O, Scale, K : Long_Float := 0.0;
-      X           : Long_Float := 0.0;
+      Index                             : Natural := 0;
+      O, Scale, K                       : Long_Float := 0.0;
+      X                                 : Long_Float := 0.0;
    end record;
 
-   package Case_Vectors is new
-     Ada.Containers.Vectors (Positive, Fixture_Case);
+   package Case_Vectors is new Ada.Containers.Vectors (Positive, Fixture_Case);
 
    type Value_Array is array (1 .. 8) of Long_Float;
 
-   type Outcome is record  --  What a function under test gives for a case.
+   type Outcome is record
+      --  What a function under test gives for a case.
       Failed : Boolean := False;
       Error  : Ricemath_Phys_Stats.Error;
       Count  : Natural := 0;
@@ -39,7 +39,7 @@ package Fixture_Replay is
       Epsilon : Long_Float;  --  Epsilon of the type under test.
       with function Eval (C : Fixture_Case) return Outcome;
 
-   function Replay
+     function Replay
      (All_Cases : Case_Vectors.Vector; Function_Name : String) return Report;
 
 end Fixture_Replay;

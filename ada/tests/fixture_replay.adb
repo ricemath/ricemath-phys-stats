@@ -14,7 +14,8 @@ package body Fixture_Replay is
       Result : Case_Vectors.Vector;
       Number : Natural := 0;
    begin
-      if Natural (Data.Columns.Length) /= 9 then  --  Nine columns.
+      if Natural (Data.Columns.Length) /= 9 then
+         --  Nine columns.
          raise Fixture_Error with Path & ": bad columns";
       end if;
       for Row of Data.Rows loop
@@ -44,14 +45,18 @@ package body Fixture_Replay is
    function Error_Matches (Want : String; Got : Outcome) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin
-      return Got.Failed and then
-        (if Want = "NoValue" then Got.Error.Kind = No_Value
-         else Want'Length > Prefix'Length
-           and then Want (Want'First .. Want'First + Prefix'Length - 1)
-                    = Prefix
-           and then Got.Error.Kind = Invalid_Input
-           and then Image (Got.Error.Name)
-                    = Want (Want'First + Prefix'Length .. Want'Last));
+      return
+        Got.Failed
+        and then (if Want = "NoValue"
+                  then Got.Error.Kind = No_Value
+                  else
+                    Want'Length > Prefix'Length
+                    and then Want
+                               (Want'First .. Want'First + Prefix'Length - 1)
+                             = Prefix
+                    and then Got.Error.Kind = Invalid_Input
+                    and then Image (Got.Error.Name)
+                             = Want (Want'First + Prefix'Length .. Want'Last));
    end Error_Matches;
 
    function Replay
@@ -63,8 +68,9 @@ package body Fixture_Replay is
       procedure Fail (C : Fixture_Case; Why : String) is
       begin
          Result.Failures := Result.Failures + 1;
-         Append (Result.Message, To_String (C.Label) & C.Index'Image
-                 & ": " & Why & ASCII.LF);
+         Append
+           (Result.Message,
+            To_String (C.Label) & C.Index'Image & ": " & Why & ASCII.LF);
       end Fail;
       procedure Check_Value (C : Fixture_Case) is
          Bound : constant Long_Float := C.K * Epsilon * C.Scale;

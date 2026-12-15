@@ -30,16 +30,28 @@ package body Fixture_Tests is
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Name);
       Ada.Text_IO.Put_Line
-        (File, "# comment" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF
-         & "1" & ASCII.HT & "2" & ASCII.LF & "3");
+        (File,
+         "# comment"
+         & ASCII.LF
+         & "a"
+         & ASCII.HT
+         & "b"
+         & ASCII.LF
+         & "1"
+         & ASCII.HT
+         & "2"
+         & ASCII.LF
+         & "3");
       Ada.Text_IO.Close (File);
       begin
          Assert (Fixture_Reader.Read (Name).Rows.Is_Empty, "must raise");
       exception
          when E : Fixture_Reader.Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index
-                      (Ada.Exceptions.Exception_Message (E), "line 4") > 0,
-                    "message names the line");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 4")
+               > 0,
+               "message names the line");
       end;
       Ada.Directories.Delete_File (Name);
       Assert (Ops.Is_NaN (Fixture_Reader.Parse_Float ("nan")), "nan");
