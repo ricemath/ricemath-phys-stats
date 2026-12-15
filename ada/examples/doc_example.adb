@@ -23,17 +23,17 @@ package body Doc_Example is
    end Num;
 
    function Run return String is
-      Z : constant Asimov.Result := Asimov.Asimov_Discovery_Z (5.0, 2.0);
-      U : constant Limits.Result := Limits.Upper_Limit (3, 0.9);
-      D : constant Counting.Pair_Result :=
+      Z    : constant Asimov.Result := Asimov.Asimov_Discovery_Z (5.0, 2.0);
+      U    : constant Limits.Result := Limits.Upper_Limit (3, 0.9);
+      D    : constant Counting.Pair_Result :=
         Counting.Discovery_P_Value (10, 3.0);
-      Bad : constant Normal.Result := Normal.Z_From_P (1.5);
+      Bad  : constant Normal.Result := Normal.Z_From_P (1.5);
       Text : constant String :=
-        (if Z.Success then "Z = " & Num (Z.Value) & LF else "") &
-        (if U.Success then "upper limit = " & Num (U.Value) & LF else "") &
-        (if D.Success
-         then "p = " & Num (D.Value (1)) & ", Z = " & Num (D.Value (2)) & LF
-         else "");
+        (if Z.Success then "Z = " & Num (Z.Value) & LF else "")
+        & (if U.Success then "upper limit = " & Num (U.Value) & LF else "")
+        & (if D.Success
+           then "p = " & Num (D.Value (1)) & ", Z = " & Num (D.Value (2)) & LF
+           else "");
    begin
       if Bad.Success then
          return Text;

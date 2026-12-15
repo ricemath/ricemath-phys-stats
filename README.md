@@ -12,6 +12,9 @@ This library does statistics for experiments that count rare events. You count e
 
 ## Install
 
+For Ada, run `alr with ricemath_phys_stats`. See the
+[Ada page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md).
+
 For Perl, install the C library and run `cpanm Math::RiceMath::PhysStats`. See the
 [Perl install guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md).
 
