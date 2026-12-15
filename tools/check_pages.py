@@ -74,8 +74,7 @@ def crate_functions(root: Path) -> list[str]:
     names = []
     for m in re.finditer(r"pub use \w+::\{([^}]*)\};", text):
         names += [n.strip() for n in m.group(1).split(",") if n.strip().islower()]
-    names += re.findall(r"pub use batch::(\w+);", text)
-    return [name for name in names if name.islower()]
+    return names
 
 
 def sections(text: str) -> dict[str, str]:
