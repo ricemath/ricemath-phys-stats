@@ -6,7 +6,7 @@ This library does statistics for experiments that count rare events. You count e
 
 - `no_std`: the library works without `std`.
 - No allocation: the library allocates nothing.
-- No unsafe code: the library forbids unsafe code.
+- The default build forbids unsafe code. The optional `simd` kernels use intrinsics.
 - `f32` and `f64`: every function works with both float types.
 - All transcendental operations use `libm`.
 
@@ -33,6 +33,17 @@ Supported versions and platforms:
 - The tests also build the crate for `thumbv7em-none-eabihf` (a small embedded chip) and for `wasm32-unknown-unknown` (WebAssembly), without `std`.
 
 For `no_std`, add `default-features = false` to the dependency entry. The same public functions stay available.
+
+Enable the optional `simd` feature for batch calls:
+
+```toml
+ricemath-phys-stats = { version = "0.1", features = ["simd"] }
+```
+
+`onoff_profile_b_batch` uses AVX2 on supported x86-64 processors and NEON on
+AArch64. Other processors use the scalar kernel. The feature is off by default.
+Each result has the same bits as its scalar call. The feature works without `std`.
+See the [measured batch timings](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/benchmarks.md) for speed and repeat commands.
 
 Import a function from the crate root:
 
@@ -1482,7 +1493,9 @@ All slices must have the length of `n_on`. A wrong length returns `BatchError::L
 
 **In plain words:** Names the kernel used by the Rust batch functions.
 
-`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail. Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
+`batch_kernel()` takes no inputs. It returns `"avx2"` or `"neon"` when the
+`simd` feature selects that kernel. Otherwise, it returns `"scalar"`. It cannot
+fail. Example: `assert!(["scalar", "avx2", "neon"].contains(&ricemath_phys_stats::batch_kernel()));`
 
 ## Release notes
 
