@@ -10,3 +10,4 @@ Exclude normal_sf and normal_cdf (erfc); z_from_p (iterative inverse and logs); 
 Exclude upper_limit, lower_limit, central_interval (root search); asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z (logs or convergent series); discovery_p_value (Poisson tail and inverse normal), lr_discovery_z (log or convergent series), discovery_count (search).
 Exclude cls_values (Poisson tails), cls_upper_limit and cls_expected_limits (root/quantile searches); fc_acceptance and fc_interval (ranking and grid searches).
 Exclude p_value_from_q, p_value_q_tilde and cls_from_q (normal tails); expected_cls_limit (inverse normal); li_ma_z and onoff_q (logs or convergent series); gross_vitells_p_global and trials_factor (exp and normal tail); sidak_p_global (log1p and expm1).
+First gate stopped at a Python line-length violation in the spec checker; fixed the line without lint exceptions. Added mixed fixture lanes and direct f32/f64 bit comparisons before the next gate run.

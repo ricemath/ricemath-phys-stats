@@ -5,14 +5,28 @@ use ricemath_phys_stats::{
     BatchError, Error, Float, batch_kernel, onoff_profile_b, onoff_profile_b_batch,
 };
 
-fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
         (a, b) => assert_eq!(a, b),
     }
 }
 
-fn fixtures<T: Float>() {
+fn fixtures<T: Bits>() {
     let (_, rows) = common::cases::<T>().unwrap();
     for row in rows.iter().filter(|r| r.function == "onoff_profile_b") {
         let (on, off, tau, signal) = (row.count(0), row.count(1), row.arg::<T>(2), row.arg::<T>(3));
@@ -30,6 +44,24 @@ fn fixtures<T: Float>() {
                 same(lane, onoff_profile_b(on, off, tau, signal));
             }
         }
+    }
+    let selected: Vec<_> = rows
+        .iter()
+        .filter(|r| r.function == "onoff_profile_b")
+        .cycle()
+        .take(200)
+        .collect();
+    let on: Vec<_> = selected.iter().map(|r| r.count(0)).collect();
+    let off: Vec<_> = selected.iter().map(|r| r.count(1)).collect();
+    let tau: Vec<T> = selected.iter().map(|r| r.arg(2)).collect();
+    let signal: Vec<T> = selected.iter().map(|r| r.arg(3)).collect();
+    let mut out = vec![Ok(T::ZERO); 200];
+    onoff_profile_b_batch(&on, &off, &tau, &signal, &mut out).unwrap();
+    for (result, row) in out.into_iter().zip(selected) {
+        same(
+            result,
+            onoff_profile_b(row.count(0), row.count(1), row.arg(2), row.arg(3)),
+        );
     }
     let report = common::replay::<T, _>("onoff_profile_b", |c| {
         let mut out = [Ok(T::ZERO)];
@@ -55,7 +87,7 @@ fn fixture_lanes_match_scalar_f64_and_f32() {
     assert_eq!(batch_kernel(), "scalar");
 }
 
-fn isolated<T: Float>() {
+fn isolated<T: Bits>() {
     for index in [0, 63, 64, 65, 199] {
         for (bad_tau, bad_signal) in [
             (T::NAN, T::ONE),
@@ -99,7 +131,7 @@ fn isolated_invalid_lanes_preserve_other_lanes() {
     isolated::<f32>();
 }
 
-fn lengths<T: Float>() {
+fn lengths<T: Bits>() {
     for len in [0, 1, 3] {
         for field in ["n_off", "tau", "s", "out"] {
             let on = [10; 2];
