@@ -27,9 +27,7 @@ package body Doc_Example is
       U : constant Limits.Result := Limits.Upper_Limit (3, 0.9);
       D : constant Counting.Pair_Result :=
         Counting.Discovery_P_Value (10, 3.0);
-      E : constant Normal.Result := Normal.Normal_Sf (Long_Float'Last * 10.0);
-      Bad : constant Normal.Result :=
-        Normal.Z_From_P (1.5);
+      Bad : constant Normal.Result := Normal.Z_From_P (1.5);
       Text : constant String :=
         (if Z.Success then "Z = " & Num (Z.Value) & LF else "") &
         (if U.Success then "upper limit = " & Num (U.Value) & LF else "") &
@@ -37,7 +35,6 @@ package body Doc_Example is
          then "p = " & Num (D.Value (1)) & ", Z = " & Num (D.Value (2)) & LF
          else "");
    begin
-      pragma Unreferenced (E);
       if Bad.Success then
          return Text;
       end if;
