@@ -217,3 +217,22 @@ The spec bound is `k * eps * scale` of the fixture rows (`k` is the largest of t
 - D4.17: `d4_17_gross_vitells_and_trials_factor` covers gross_vitells_p_global and trials_factor.
 - D4.18: `d4_18_f32_versus_f64_rounding` checks f32 against f64 within the fixture bound for poisson_cdf, z_from_p and sidak_p_global.
 - D7.2 is closed except for the cls.rs literal above (wider than the bound; follow-up: tighten it in tests/cls.rs).
+
+## Fix R3 3: upstream paper check (PHYSSTAT-SVERIF-FIX-R3-3-UPSTREAM-CITATIONS)
+
+Date: 2026-12-15. D1.8 stays SKIPPED and finding F1 stays open for this item. `docs/sources/` is absent, so
+no paper was compared (papers compared: none). The eight papers and notes that the spec citations name are
+all missing:
+
+| Paper or note | Specs to compare | Source file in docs/sources/ | Formula agrees (yes/no) |
+|---|---|---|---|
+| Cowan, Cranmer, Gross and Vitells (2011), Asymptotic formulae for likelihood-based tests of new physics | asymptotic, asimov, counting, onoff | missing | not compared |
+| Cowan (2012), Discovery sensitivity for a counting experiment with background uncertainty (a note) | asimov | missing | not compared |
+| Feldman and Cousins (1998), Unified approach to the classical statistical analysis of small signals | fc_poisson | missing | not compared |
+| Read (2002), Presentation of search results: the CLs technique | cls | missing | not compared |
+| Li and Ma (1983), Analysis methods for results in gamma-ray astronomy | onoff | missing | not compared |
+| Gross and Vitells (2010), Trial factors for the look elsewhere effect in high energy physics | lee | missing | not compared |
+| Loader (2000), Fast and accurate computation of binomial probabilities | poisson | missing | not compared |
+| Garwood (1936), Fiducial limits for the Poisson distribution | limits | missing | not compared |
+
+The Cowan, Cranmer, Gross and Vitells paper is requested first; the other seven are still needed after it.
