@@ -12,3 +12,4 @@ Exclude cls_values (Poisson tails), cls_upper_limit and cls_expected_limits (roo
 Exclude p_value_from_q, p_value_q_tilde and cls_from_q (normal tails); expected_cls_limit (inverse normal); li_ma_z and onoff_q (logs or convergent series); gross_vitells_p_global and trials_factor (exp and normal tail); sidak_p_global (log1p and expm1).
 First gate stopped at a Python line-length violation in the spec checker; fixed the line without lint exceptions. Added mixed fixture lanes and direct f32/f64 bit comparisons before the next gate run.
 Direct bit checks and mixed fixture batches pass. Fixed the remaining spec-checker line length; all Python changes now pass ruff.
+The gate now passes specs, user pages, rustdoc, formatting, clippy and lint standard v1. It is proceeding through C checks and the full repository test matrix.
