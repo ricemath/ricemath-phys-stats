@@ -1,17 +1,11 @@
+with Ricemath_Phys_Stats.Normal;
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
 
 generic
    type Real is digits <>;
 package Ricemath_Phys_Stats.Onoff with SPARK_Mode => Off, Pure is
-   type Result (Success : Boolean := False) is record
-      case Success is
-         when True =>
-            Value : Real;
-
-         when False =>
-            Fault : Error;
-      end case;
-   end record;
+   package Gaussian is new Ricemath_Phys_Stats.Normal (Real);
+   subtype Result is Gaussian.Result;
    --  sign(d)*sqrt(2*(e_on*h(d/(alpha*N))+e_off*h(-d/N))),
    --  d=n_on-alpha*n_off, N=n_on+n_off; e_on=alpha*N/(1+alpha),
    --  e_off=N/(1+alpha), h(x)=(1+x)*ln(1+x)-x. Zero counts give zero.
