@@ -34,6 +34,8 @@ is
       function Cdf (Z : Real) return N.Result renames N.Normal_Cdf;
       function Zp (P : Real) return N.Result renames N.Z_From_P;
       use type A.Pair_Result;
+      function Limit (S, C, B : Real) return N.Result
+        renames A.Expected_Cls_Limit;
       Data    : constant Fixture_Replay.Case_Vectors.Vector :=
         Fixture_Replay.Cases (Fixture_Reader.Fixture_Dir & "/" & File_Name);
       function Arg (C : Fixture_Replay.Fixture_Case; N : Positive) return Real
@@ -93,7 +95,7 @@ is
          elsif F = "expected_cls_limit" then
             return
               Scalar
-                (A.Expected_Cls_Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
+                (Limit (Arg (C, 1), Arg (C, 2), Arg (C, 3)));
          elsif F = "asimov_discovery_z" then
             R := Asimov_Discovery_Z (Arg (C, 1), Arg (C, 2));
          elsif F = "asimov_exclusion_z" then
@@ -196,7 +198,7 @@ is
       Eps     : constant Real := Real'Model_Epsilon;
       Cl      : constant Real := Real (Long_Float'(0.95));
       NaN     : constant Real := Ops.Not_A_Number;
-      procedure Near (X, Y, Bound : Real) is
+      procedure Near (X, Y : Real; Bound : Real := 0.0) is
       begin
          Assert (abs (X - Y) <= Bound, "numeric property");
       end Near;
@@ -205,7 +207,7 @@ is
       begin
          for Z of Reals'(0.0, 0.1, 0.5, 1.0, 1.96, 3.0, 6.0) loop
             Near (Sf (Z).Value + Sf (-Z).Value, 1.0, 2.0 * Eps);
-            Near (Cdf (Z).Value, Sf (-Z).Value, 0.0);
+            Near (Cdf (Z).Value, Sf (-Z).Value);
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0, 20.0, 37.0) loop
             if Real'Digits > 6 or else Z <= 8.0 then
@@ -222,7 +224,7 @@ is
                1.0E-4);
          end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
-            Near (Zp (P).Value, -Zp (1.0 - P).Value, 0.0);
+            Near (Zp (P).Value, -Zp (1.0 - P).Value);
          end loop;
          for K in 0 .. (if Real'Digits > 6 then 75 else 24) loop
             P := Sf (Real (K) * 0.5).Value;
@@ -234,8 +236,8 @@ is
          Last, V               : Real := 1.0;
          R, At_Boundary, Above : A.Pair_Result;
       begin
-         Near (A.P_Value_From_Q (25.0).Z, 5.0, 0.0);
-         Near (A.P_Value_From_Q (25.0).P, Sf (5.0).Value, 0.0);
+         Near (A.P_Value_From_Q (25.0).Z, 5.0);
+         Near (A.P_Value_From_Q (25.0).P, Sf (5.0).Value);
          for Q of Reals'(0.0, 1.0, 4.0, 9.0, 25.0, 64.0) loop
             R := A.P_Value_From_Q (Q);
             Assert (R.P < Last, "q tail decreases");
@@ -252,8 +254,8 @@ is
             Near (Above.P, At_Boundary.P, 4.0 * Eps);
             Near (Above.Z, At_Boundary.Z, 4.0 * Eps);
             R := A.P_Value_Q_Tilde (2.0 * (M * M), M);
-            Near (R.Z, (3.0 * (M * M)) / (2.0 * M), 0.0);
-            Near (R.P, Sf (R.Z).Value, 0.0);
+            Near (R.Z, (3.0 * (M * M)) / (2.0 * M));
+            Near (R.P, Sf (R.Z).Value);
          end loop;
          Last := 2.0;
          for Qa of Reals'(0.0, 1.0, 4.0, 9.0, 25.0) loop
@@ -263,21 +265,17 @@ is
          end loop;
          Last := 0.0;
          for Band in -2 .. 2 loop
-            V := A.Expected_Cls_Limit (1.0, Cl, Real (Band)).Value;
+            V := Limit (1.0, Cl, Real (Band)).Value;
             Assert (V > Last, "ordered bands");
-            Near
-              (A.Expected_Cls_Limit (2.0, Cl, Real (Band)).Value,
-               2.0 * V,
-               0.0);
+            Near (Limit (2.0, Cl, Real (Band)).Value, 2.0 * V);
             Last := V;
          end loop;
          Near
-           (A.Expected_Cls_Limit (1.0, Cl, 0.0).Value,
+           (Limit (1.0, Cl, 0.0).Value,
             Zp (Real (Long_Float'(0.025))).Value,
             4.0 * Eps);
       end Asymptotic_Properties;
-      procedure Error_Properties is
-         procedure Bad (Fault : Error; Name : String := "") is
+      procedure Bad (Fault : Error; Name : String := "") is
          begin
             Assert
               ((if Name = ""
@@ -286,18 +284,7 @@ is
                   Fault.Kind = Invalid_Input
                   and then Image (Fault.Name) = Name),
                "error kind and input order");
-         end Bad;
-      begin
-         Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
-         Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
-         Bad (A.Expected_Cls_Limit (0.0, NaN, NaN).Fault, "sigma");
-         Bad (A.Expected_Cls_Limit (1.0, 1.0, NaN).Fault, "cl");
-         Bad (A.Expected_Cls_Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
-         Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
-         Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
-         Bad (A.Expected_Cls_Limit (1.0, 0.5, -100.0).Fault);
-         Bad (A.Expected_Cls_Limit (Real'Last, Cl, 0.0).Fault);
-      end Error_Properties;
+      end Bad;
       procedure Check is
       begin
          Check_Rows ("normal_sf", (if Real'Digits > 6 then 20 else 16), 1);
@@ -310,7 +297,15 @@ is
          Check_Rows ("cls_from_q", 12, 3);
          Check_Rows ("expected_cls_limit", 12, 3);
          Check_Asimov;
-         Error_Properties;
+         Bad (A.P_Value_Q_Tilde (-1.0, 0.0).Fault, "q");
+         Bad (A.Cls_From_Q (-1.0, NaN).Fault, "q");
+         Bad (Limit (0.0, NaN, NaN).Fault, "sigma");
+         Bad (Limit (1.0, 1.0, NaN).Fault, "cl");
+         Bad (Limit (1.0, 0.5, Ops.Infinity).Fault, "n_sigma");
+         Bad (A.P_Value_Q_Tilde (Real'Last, Real'Model_Small).Fault);
+         Bad (A.Cls_From_Q (Real'Last, 0.0).Fault);
+         Bad (Limit (1.0, 0.5, -100.0).Fault);
+         Bad (Limit (Real'Last, Cl, 0.0).Fault);
          Normal_Properties;
          Asymptotic_Properties;
       end Check;

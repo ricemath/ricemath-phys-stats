@@ -19,7 +19,7 @@ is
    --  by its power series; above one, evaluate the gamma fraction backwards
    --  with b_n = x*x+1/2+2*n and a_n = -n*(n-1/2).
    function Erfc_Positive (X : Real) return Real is
-      Y, Term, Sum, B, D, An : Real;
+      Y, Term, Sum, B, D, An, Residual : Real;
    begin
       if X > 28.0 then
          return 0.0;
@@ -42,15 +42,10 @@ is
          D := (B + Real (2 * (K - 1))) + An / D;
       end loop;
       --  Retain the square residual in the exponential. It matters in a tail.
-      declare
-         Residual : constant Real :=
-           Real
-             (Long_Long_Float (X) * Long_Long_Float (X) - Long_Long_Float (Y));
-      begin
-         return
-           ((Tail_Exp (-Y) * (1.0 - Residual)) * X * Real (Inv_Sqrt_Pi_64))
-           / D;
-      end;
+      Residual := Real
+        (Long_Long_Float (X) * Long_Long_Float (X) - Long_Long_Float (Y));
+      return
+        ((Tail_Exp (-Y) * (1.0 - Residual)) * X * Real (Inv_Sqrt_Pi_64)) / D;
    end Erfc_Positive;
    function Sf (Z : Real) return Real is
       X : constant Real := Z * Real (Inv_Sqrt_Two_64);
