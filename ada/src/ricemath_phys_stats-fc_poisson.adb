@@ -73,10 +73,8 @@ is
          C.Check_Mean ("mu", Mu + B),
          C.Check_Level ("cl", Cl)];
    begin
-      for X of V loop
-         if not X.Ok then
-            return (False, X.Fault);
-         end if;
+      for X of V when not X.Ok loop
+         return (False, X.Fault);
       end loop;
       return (True, Grow (Mu, B, Cl));
    end Fc_Acceptance;
@@ -93,10 +91,8 @@ is
       K, Last, K_Lo, K_Hi : Wide_Count := 0;
       Found               : Boolean := False;
    begin
-      for X of V loop
-         if not X.Ok then
-            return (False, X.Fault);
-         end if;
+      for X of V when not X.Ok loop
+         return (False, X.Fault);
       end loop;
       if Mu_Max / Step > Real (Max_Count) then
          return

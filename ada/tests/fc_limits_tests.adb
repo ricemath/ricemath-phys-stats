@@ -96,22 +96,18 @@ is
       --  Port of the Rust test limits_solve_their_equations.
       procedure Check_Equations is
          Tol : constant Long_Float := 1.0E3 * Long_Float (Real'Model_Epsilon);
-         Ns  : constant array (1 .. 6) of Natural := [0, 1, 2, 5, 10, 100];
       begin
-         for N of Ns loop
+         for N of [0, 1, 2, 5, 10, 100] loop
             declare
                W  : constant L.P.Wide_Count := L.P.Wide_Count (N);
                Up : constant L.Result := L.Upper_Limit (N, 0.95);
                Lo : constant L.Result := L.Lower_Limit (N, 0.95);
             begin
                Assert (Up.Success and then Lo.Success, "limits succeed");
-               Assert
-                 (abs (Long_Float (L.P.Cdf (W, Up.Value)) - 0.05) <= Tol,
+               Assert (abs (Long_Float (L.P.Cdf (W, Up.Value)) - 0.05) <= Tol,
                   "cdf at the upper limit");
-               Assert
-                 (N = 0
-                  or else abs (Long_Float (L.P.Sf (W, Lo.Value)) - 0.05)
-                          <= Tol,
+               Assert (N = 0 or else abs
+                  (Long_Float (L.P.Sf (W, Lo.Value)) - 0.05) <= Tol,
                   "sf at the lower limit");
             end;
          end loop;
@@ -119,16 +115,10 @@ is
 
       --  Port of the Rust test input_rules.
       procedure Check_Inputs is
-         A    : constant L.Result := L.Upper_Limit (1_000_001, 0.9);
-         Bads : constant array (1 .. 3) of Real := [0.0, 1.0, 2.0];
       begin
-         Assert
-           (not A.Success and then Image (A.Fault.Name) = "n",
-            "n above Max_Count");
-         for Bad of Bads loop
-            Assert
-              (Image (L.Lower_Limit (3, Bad).Fault.Name) = "cl",
-               "cl out of range");
+         Assert (Image (L.Upper_Limit (1_000_001, 0.9).Fault.Name) = "n", "n");
+         for Bad of [0.0, 1.0, 2.0] loop
+            Assert (Image (L.Lower_Limit (3, Bad).Fault.Name) = "cl", "cl");
          end loop;
       end Check_Inputs;
 

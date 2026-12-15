@@ -78,17 +78,20 @@ is
       return (if V.Ok then C.Check_Level ("cl", Cl) else V);
    end Check;
 
-   function Upper_Limit (N : Natural; Cl : Real) return Result is
+   function Limit (S : Side; N : Natural; Cl : Real) return Result is
       V : constant C.Verdict := Check (N, Cl);
    begin
-      return (if V.Ok then Upper_At (N, 1.0 - Cl) else (False, V.Fault));
-   end Upper_Limit;
+      if not V.Ok then
+         return (False, V.Fault);
+      end if;
+      return (if S = Upper then Upper_At (N, 1.0 - Cl) else Lower_At (N, 1.0 - Cl));
+   end Limit;
 
-   function Lower_Limit (N : Natural; Cl : Real) return Result is
-      V : constant C.Verdict := Check (N, Cl);
-   begin
-      return (if V.Ok then Lower_At (N, 1.0 - Cl) else (False, V.Fault));
-   end Lower_Limit;
+   function Upper_Limit (N : Natural; Cl : Real) return Result
+   is (Limit (Upper, N, Cl));
+
+   function Lower_Limit (N : Natural; Cl : Real) return Result
+   is (Limit (Lower, N, Cl));
 
    function Central_Interval (N : Natural; Cl : Real) return Pair_Result is
       V     : constant C.Verdict := Check (N, Cl);
