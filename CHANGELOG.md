@@ -6,6 +6,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 - New cargo feature `simd` (off by default): AVX2 kernels for `onoff_profile_b_batch`, chosen at run time. Results have the same bits as the scalar kernel. `batch_kernel()` returns "avx2" or "scalar". `batch::force_scalar_kernel` forces the scalar kernel in tests.
 
+- With feature `simd` on ARM64, NEON kernels run `onoff_profile_b_batch`, and `batch_kernel()` returns "neon". Results have the same bits as the scalar kernel.
+
 - Rust: `onoff_profile_b_batch` writes scalar results for input slices. Length errors leave outputs unchanged. `batch_kernel` returns `"scalar"`.
 
 - Go: the Go module is in this repository. It is not released yet, so `go get` does not work. Build it from a checkout, as [docs/go.md](docs/go.md) shows.

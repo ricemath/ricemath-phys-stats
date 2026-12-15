@@ -1,6 +1,8 @@
 //! SIMD kernels of the batch functions. The scalar kernels are the reference.
 use crate::{Error, Float};
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -21,6 +23,10 @@ pub(crate) fn kernel_name() -> &'static str {
     if !forced() && x86_64::available() {
         return "avx2";
     }
+    #[cfg(target_arch = "aarch64")]
+    if !forced() {
+        return "neon";
+    }
     "scalar"
 }
 
@@ -36,6 +42,10 @@ pub(crate) fn profile<T: Float>(
     #[cfg(target_arch = "x86_64")]
     if !forced() && x86_64::available() {
         return x86_64::profile(on, off, tau, s, out);
+    }
+    #[cfg(target_arch = "aarch64")]
+    if !forced() {
+        return aarch64::profile(on, off, tau, s, out);
     }
     let _ = (on, off, tau, s, out);
     0
