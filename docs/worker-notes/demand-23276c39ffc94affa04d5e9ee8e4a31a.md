@@ -19,3 +19,4 @@ The gate passed Go module isolation, Ada build, both Ada format checks, and all 
 All 11 AUnit tests passed in the full gate, including the two Poisson tests. C smoke tests and WebAssembly fixture replay passed; Python wrapper checks are running.
 The third run passed Ada and Python (1031 package tests, 10 wheel tests), then failed because the runner find shim truncated the null-delimited Perl file list. Retry with system find as well as system git; no task code or gate changes are needed.
 The fourth full gate run is active with system git/find and writable caches. All failures after the formatting fix have been runner shims or cache permissions, not source or test failures.
+The fourth run passed C lint and continues through the language checks. No implementation changes since the Ada formatter output.
