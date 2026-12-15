@@ -8,6 +8,7 @@ with Fixture_Tests;
 with Asimov_Tests;
 with Poisson_Tests;
 with Cls_Counting_Tests;
+with Fc_Limits_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
@@ -84,6 +85,7 @@ procedure Run_Tests is
    Asimov  : aliased Asimov_Tests.Asimov_Case;
    Poisson : aliased Poisson_Tests.Poisson_Case;
    Cls     : aliased Cls_Counting_Tests.Cls_Counting_Case;
+   Fc      : aliased Fc_Limits_Tests.Fc_Limits_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -94,6 +96,7 @@ procedure Run_Tests is
       S.Add_Test (Asimov'Unchecked_Access);
       S.Add_Test (Poisson'Unchecked_Access);
       S.Add_Test (Cls'Unchecked_Access);
+      S.Add_Test (Fc'Unchecked_Access);
       return S;
    end Suite;
 

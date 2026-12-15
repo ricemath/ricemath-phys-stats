@@ -24,4 +24,6 @@ package Ricemath_Phys_Stats.Checks with SPARK_Mode => Off, Pure is
    function Check_Positive (Name : String; V : Real) return Verdict;
    --  Finite value in [0, Max_Mean].
    function Check_Mean (Name : String; V : Real) return Verdict;
+   --  Finite value in (0, 1).
+   function Check_Level (Name : String; V : Real) return Verdict;
 end Ricemath_Phys_Stats.Checks;
