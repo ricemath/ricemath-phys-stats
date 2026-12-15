@@ -43,54 +43,45 @@ is
                 (S (First .. (if Stop = 0 then S'Last else Stop - 1))));
       end Arg;
 
-      function Fault (E : Error) return Fixture_Replay.Outcome
-      is (Failed => True, Error => E, others => <>);
-
-      function Two (A, B : Long_Float) return Fixture_Replay.Outcome
-      is (Count => 2, Values => [A, B, others => 0.0], others => <>);
-
-      function Of_Pair (R : F.Interval_Result) return Fixture_Replay.Outcome
-      is (if R.Success
-          then Two (Long_Float (R.Value (1)), Long_Float (R.Value (2)))
-          else Fault (R.Fault));
+      function Out_Of
+        (Ok : Boolean; E : Error; Cnt : Natural; A, B : Long_Float)
+         return Fixture_Replay.Outcome
+      is (if Ok
+          then (Count => Cnt, Values => [A, B, others => 0.0], others => <>)
+          else (Failed => True, Error => E, others => <>));
 
       function Eval
         (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
       is
          Name : constant String := To_String (C.Function_Name);
-         N    : constant Natural :=
-           (if Name = "fc_acceptance" then 0 else Natural (Arg (C, 1)));
+         Acc  : constant Boolean := Name = "fc_acceptance";
+         N    : constant Natural := (if Acc then 0 else Natural (Arg (C, 1)));
+         A    : constant F.Acceptance_Result :=
+           (if Acc then F.Fc_Acceptance (Arg (C, 1), Arg (C, 2), Arg (C, 3))
+            else (Success => False, Fault => <>));
+         I    : constant F.Interval_Result :=
+           (if Name = "fc_interval"
+            then F.Fc_Interval
+                   (N, Arg (C, 2), Arg (C, 3), Arg (C, 4), Arg (C, 5))
+            elsif Name = "central_interval"
+            then L.Central_Interval (N, Arg (C, 2))
+            else (Success => False, Fault => <>));
+         R    : constant L.Result :=
+           (if Name = "upper_limit" then L.Upper_Limit (N, Arg (C, 2))
+            elsif Name = "lower_limit" then L.Lower_Limit (N, Arg (C, 2))
+            else (Success => False, Fault => <>));
       begin
-         if Name = "fc_acceptance" then
-            declare
-               R : constant F.Acceptance_Result :=
-                 F.Fc_Acceptance (Arg (C, 1), Arg (C, 2), Arg (C, 3));
-            begin
-               return
-                 (if R.Success
-                  then Two (Long_Float (R.Value (1)), Long_Float (R.Value (2)))
-                  else Fault (R.Fault));
-            end;
-         elsif Name = "fc_interval" then
-            return
-              Of_Pair
-                (F.Fc_Interval
-                   (N, Arg (C, 2), Arg (C, 3), Arg (C, 4), Arg (C, 5)));
-         elsif Name = "central_interval" then
-            return Of_Pair (L.Central_Interval (N, Arg (C, 2)));
+         if Acc then
+            return Out_Of (A.Success, A.Fault, 2,
+               (if A.Success then Long_Float (A.Value (1)) else 0.0),
+               (if A.Success then Long_Float (A.Value (2)) else 0.0));
+         elsif Name in "fc_interval" | "central_interval" then
+            return Out_Of (I.Success, I.Fault, 2,
+               (if I.Success then Long_Float (I.Value (1)) else 0.0),
+               (if I.Success then Long_Float (I.Value (2)) else 0.0));
          end if;
-         declare
-            R : constant L.Result :=
-              (if Name = "upper_limit"
-               then L.Upper_Limit (N, Arg (C, 2))
-               else L.Lower_Limit (N, Arg (C, 2)));
-         begin
-            return
-              (if R.Success
-               then (Count => 1, Values => [1 => Long_Float (R.Value),
-                                            others => 0.0], others => <>)
-               else Fault (R.Fault));
-         end;
+         return Out_Of (R.Success, R.Fault, 1,
+            (if R.Success then Long_Float (R.Value) else 0.0), 0.0);
       end Eval;
 
       function Replay is new
