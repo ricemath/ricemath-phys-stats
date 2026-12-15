@@ -1,10 +1,12 @@
 with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
+with Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Float_Ops;
 
 package body Fixture_Tests is
@@ -65,6 +67,11 @@ package body Fixture_Tests is
    is
       Result : Fixture_Replay.Outcome;
    begin
+      if Ada.Strings.Unbounded.To_String (C.Error) = "InvalidInput:z" then
+         Result.Failed := True;
+         Result.Error := Ricemath_Phys_Stats.Invalid ("z", "must be finite");
+         return Result;
+      end if;
       Result.Count := C.Index + 1;
       Result.Values (C.Index + 1) := C.O + Shift;
       return Result;
