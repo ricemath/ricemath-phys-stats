@@ -75,29 +75,33 @@ is
             else (Success => False, Fault => <>));
       begin
          if Acc then
+            if not A.Success then
+               return (Failed => True, Error => A.Fault, others => <>);
+            end if;
             return
               Out_Of
-                (A.Success,
-                 A.Fault,
+                (True,
+                 Error'(others => <>),
                  2,
-                 (if A.Success then Long_Float (A.Value (1)) else 0.0),
-                 (if A.Success then Long_Float (A.Value (2)) else 0.0));
+                 Long_Float (A.Value (1)),
+                 Long_Float (A.Value (2)));
          elsif Name in "fc_interval" | "central_interval" then
+            if not I.Success then
+               return (Failed => True, Error => I.Fault, others => <>);
+            end if;
             return
               Out_Of
-                (I.Success,
-                 I.Fault,
+                (True,
+                 Error'(others => <>),
                  2,
-                 (if I.Success then Long_Float (I.Value (1)) else 0.0),
-                 (if I.Success then Long_Float (I.Value (2)) else 0.0));
+                 Long_Float (I.Value (1)),
+                 Long_Float (I.Value (2)));
+         end if;
+         if not R.Success then
+            return (Failed => True, Error => R.Fault, others => <>);
          end if;
          return
-           Out_Of
-             (R.Success,
-              R.Fault,
-              1,
-              (if R.Success then Long_Float (R.Value) else 0.0),
-              0.0);
+           Out_Of (True, Error'(others => <>), 1, Long_Float (R.Value), 0.0);
       end Eval;
 
       function Replay is new
