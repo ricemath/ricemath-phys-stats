@@ -43,7 +43,7 @@ ricemath-phys-stats = { version = "0.1", features = ["simd"] }
 `onoff_profile_b_batch` uses AVX2 on supported x86-64 processors and NEON on
 AArch64. Other processors use the scalar kernel. The feature is off by default.
 Each result has the same bits as its scalar call. The feature works without `std`.
-See the [measured batch timings](docs/benchmarks.md) for speed and repeat commands.
+See the [measured batch timings](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/benchmarks.md) for speed and repeat commands.
 
 Import a function from the crate root:
 
