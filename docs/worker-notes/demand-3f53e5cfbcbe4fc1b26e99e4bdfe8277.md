@@ -16,3 +16,4 @@ The gate now passes specs, user pages, rustdoc, formatting, clippy and lint stan
 Final review: no allocation or unsafe code was added; all length checks precede writes, lane errors remain independent, and existing fixtures are unchanged. Full gate remains in progress.
 C static analysis is still running in the gate. No implementation changes are needed from the checks completed so far.
 The gate continues through the full test matrix; all new batch tests and completed checks pass.
+The gate continues through the full test matrix; all new batch tests and completed checks pass.
