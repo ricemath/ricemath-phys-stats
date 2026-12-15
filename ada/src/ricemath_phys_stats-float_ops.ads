@@ -1,9 +1,9 @@
 --  Float helpers of the Rust Float trait, built on
 --  Ada.Numerics.Generic_Elementary_Functions. No libm source is ported.
 --  SPARK_Mode is Off: float arithmetic and NaN values are not provable.
+
 generic
    type Real is digits <>;
-
 package Ricemath_Phys_Stats.Float_Ops
   with SPARK_Mode => Off, Pure
 is
