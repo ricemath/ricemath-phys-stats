@@ -117,6 +117,29 @@ is
                <= 32.0 * Real'Model_Epsilon * Z,
                "round trip");
          end loop;
+         for Z of Reals'(-1.5, -0.25, 0.0, 0.25, 1.5, 6.0) loop
+            Assert
+              (N.Normal_Sf (Z).Value = N.Normal_Cdf (-Z).Value,
+               "signed cdf symmetry");
+            Assert
+              (abs (N.Z_From_P (N.Normal_Sf (Z).Value).Value - Z)
+               <= 64.0 * Real'Model_Epsilon * abs Z,
+               "signed inverse round trip");
+         end loop;
+         if Real'Digits > 6 then
+            for Z of Reals'(20.0, 30.0, 37.0) loop
+               Assert
+                 (abs (N.Z_From_P (N.Normal_Sf (Z).Value).Value - Z)
+                  <= 1.0E-14 * Z,
+                  "deep inverse round trip");
+            end loop;
+         else
+            Assert
+              (abs (N.Z_From_P (Real (Long_Float'(1.0E-30))).Value
+                    - Real (Long_Float'(11.464024)))
+               < 1.0E-4,
+               "f32 tiny probability");
+         end if;
          for P of Reals'(0.6, 0.75, 0.9, 0.999) loop
             Assert
               (N.Z_From_P (P).Value = -N.Z_From_P (1.0 - P).Value,
@@ -188,9 +211,9 @@ is
                Assert (V > Last, "ordered bands");
                Assert
                  (A.Expected_Cls_Limit
-                    (3.0, Real (Long_Float'(0.95)), Real (Band))
+                    (2.0, Real (Long_Float'(0.95)), Real (Band))
                     .Value
-                  = 3.0 * V,
+                  = 2.0 * V,
                   "sigma scaling");
                Last := V;
             end;
