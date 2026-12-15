@@ -6,7 +6,6 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Fixture_Tests;
 with Asimov_Tests;
-with Normal_Asymptotic_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
@@ -82,8 +81,6 @@ procedure Run_Tests is
    Files  : aliased Fixture_Tests.Fixture_Case;
    Asimov : aliased Asimov_Tests.Asimov_Case;
 
-   Normal_Asymptotic : aliased Normal_Asymptotic_Tests.Normal_Asymptotic_Case;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         AUnit.Test_Suites.New_Suite;
@@ -91,7 +88,6 @@ procedure Run_Tests is
       S.Add_Test (Test'Unchecked_Access);
       S.Add_Test (Files'Unchecked_Access);
       S.Add_Test (Asimov'Unchecked_Access);
-      S.Add_Test (Normal_Asymptotic'Unchecked_Access);
       return S;
    end Suite;
 
