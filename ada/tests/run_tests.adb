@@ -79,9 +79,9 @@ procedure Run_Tests is
    end Name;
 
    Lee_Onoff : aliased Lee_Onoff_Tests.Test_Case;
-   Test   : aliased Basic_Case;
-   Files  : aliased Fixture_Tests.Fixture_Case;
-   Asimov : aliased Asimov_Tests.Asimov_Case;
+   Test      : aliased Basic_Case;
+   Files     : aliased Fixture_Tests.Fixture_Case;
+   Asimov    : aliased Asimov_Tests.Asimov_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=

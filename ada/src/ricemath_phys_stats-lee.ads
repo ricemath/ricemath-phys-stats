@@ -11,7 +11,7 @@ package Ricemath_Phys_Stats.Lee with SPARK_Mode => Off, Pure is
    --  No_Value: the global bound is not finite.
    function Gross_Vitells_P_Global (Q, N_Ref, Q_Ref : Real) return Result;
    --  Global bound / Q(sqrt(q)), a dimensionless trials factor.
-   --  Same input errors; No_Value: nonfinite bound or ratio, or local underflow.
+   --  Same input errors. No_Value: nonfinite bound or ratio, local underflow.
    function Trials_Factor (Q, N_Ref, Q_Ref : Real) return Result;
    --  -expm1(trials*ln1p(-p_local)), a dimensionless probability.
    --  Invalid_Input: finite p_local in [0,1], then finite trials >= 1.

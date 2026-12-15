@@ -8,9 +8,9 @@ is
    function Check
      (N_On, N_Off : Natural; Name : String; X : Real) return Result
    is (if N_On > Max_Count
-       then (False, Invalid ("n_on", "must be at most MAX_COUNT"))
+       then (False, Invalid ("n_on", "must be at most 1e6"))
        elsif N_Off > Max_Count
-       then (False, Invalid ("n_off", "must be at most MAX_COUNT"))
+       then (False, Invalid ("n_off", "must be at most 1e6"))
        elsif not Ops.Is_Finite (X)
        then (False, Invalid (Name, "must be finite"))
        elsif X <= 0.0
