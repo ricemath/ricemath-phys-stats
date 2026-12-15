@@ -1,6 +1,5 @@
 with Ada.Strings.Fixed;
 
-with Fixture_Reader;
 with Ricemath_Phys_Stats.Float_Ops;
 
 package body Fixture_Replay is

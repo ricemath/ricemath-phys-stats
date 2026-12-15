@@ -12,13 +12,13 @@ is
    function From_F64 (C64 : Long_Float) return Real
    is (Real (C64));
 
-   function Infinity return Real is
-      Big : Real := Real'Last
-      with Volatile;
-      --  Volatile: the compiler must not fold the overflow.
-   begin
-      return Big * 2.0;
-   end Infinity;
+   function Twice (X : Real) return Real
+   is (X * 2.0)
+   with No_Inline;
+   --  No_Inline: the compiler must not fold the overflow at compile time.
+
+   function Infinity return Real
+   is (Twice (Real'Last));
 
    function Not_A_Number return Real is
       Inf : constant Real := Infinity;
