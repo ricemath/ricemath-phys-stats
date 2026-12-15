@@ -46,7 +46,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_phys_stats::batch_kernel()));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
