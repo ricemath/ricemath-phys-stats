@@ -32,3 +32,4 @@ The system Git binary produces the read-only archive correctly. Using it for the
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
 Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
+Gate rerun continues with writable caches and the system Git read-only archive command; source code remains unchanged.
