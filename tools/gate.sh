@@ -229,6 +229,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "benchmark document and README regression tests"
+cargo test --offline --locked $J --bench batch
+
 step "cargo test --features simd (AVX2 kernels, forced scalar kernel)"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
