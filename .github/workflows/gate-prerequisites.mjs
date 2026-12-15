@@ -254,27 +254,52 @@ test('a failing cargo package fails the gate step', () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\): broken/);
 });
 
-test('release workflow publishes from a v tag with trusted publishing only', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkRelease(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\njobs:|^on:\n  push:\n    tags: \["v\*"\]\npermissions:/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches:/);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   const [, check, publish] = workflow.split(/^  (?:check|publish-crate):$/m);
   assert.ok(check !== undefined && publish !== undefined, 'jobs check and publish-crate');
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal((workflow.match(/id-token: write/g) ?? []).length, 1);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   for (const job of [check, publish]) assert.match(job, /^    runs-on: ubuntu-24.04$/m);
   const uses = workflow.split('\n').filter(line => /\buses:/.test(line));
   for (const line of uses) assert.match(line, /@[a-f0-9]{40} # v[0-9.]+$/);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-phys-stats/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.match(
+    publish,
+    /- if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/,
+  );
+  assert.equal((publish.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
+  assert.equal((publish.match(/CARGO_REGISTRY_TOKEN/g) ?? []).length, 1);
+}
+
+const releaseText = () => readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+const tokenLine = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+
+test('release workflow publishes from a v tag with the organisation token only', () => {
+  checkRelease(releaseText());
+});
+
+test('a release workflow with the token at job level fails the check', () => {
+  const workflow = releaseText().replace(
+    '    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
+  );
+  assert.throws(() => checkRelease(workflow));
+});
+
+test('a release workflow with the token in a second step fails the check', () => {
+  const workflow = releaseText().replace(
+    tokenLine,
+    tokenLine + '      - run: echo second\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n',
+  );
+  assert.throws(() => checkRelease(workflow));
 });
