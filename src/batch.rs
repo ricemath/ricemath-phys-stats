@@ -49,8 +49,33 @@ impl core::error::Error for BatchError {}
 /// assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");
 /// ```
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    return crate::simd::kernel_name();
+    #[cfg(not(feature = "simd"))]
     "scalar"
+}
+
+/// Force the scalar kernel (`true`) or allow the fastest kernel (`false`). For tests.
+///
+/// # Errors
+/// None.
+///
+/// # Usage
+/// Use in tests to compare kernels. The setting is global to the process.
+///
+/// # See also
+/// [`batch_kernel`] names the active kernel.
+///
+/// # Examples
+/// ```
+/// ricemath_phys_stats::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");
+/// ricemath_phys_stats::batch::force_scalar_kernel(false);
+/// ```
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(force: bool) {
+    crate::simd::force_scalar(force);
 }
 
 /// Profile the on/off background for each lane of the input slices.

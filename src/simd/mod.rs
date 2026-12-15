@@ -24,18 +24,19 @@ pub(crate) fn kernel_name() -> &'static str {
     "scalar"
 }
 
-/// Run the SIMD kernel on one chunk; false means nothing was written.
+/// Run the SIMD kernel on whole lane groups of one chunk; returns the lanes done.
+/// The caller does the rest with the scalar kernel.
 pub(crate) fn profile<T: Float>(
     on: &[u32],
     off: &[u32],
     tau: &[T],
     s: &[T],
     out: &mut [Result<T, Error>],
-) -> bool {
+) -> usize {
     #[cfg(target_arch = "x86_64")]
     if !forced() && x86_64::available() {
         return x86_64::profile(on, off, tau, s, out);
     }
     let _ = (on, off, tau, s, out);
-    false
+    0
 }
