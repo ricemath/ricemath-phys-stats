@@ -62,7 +62,72 @@ fn fixtures<T: Float>() {
 fn fixture_lanes_match_scalar_f64_and_f32() {
     fixtures::<f64>();
     fixtures::<f32>();
+    #[cfg(not(feature = "simd"))]
     assert_eq!(batch_kernel(), "scalar");
+    #[cfg(feature = "simd")]
+    both_kernels();
+}
+
+// Only this test reads the kernel name or sets the hook; other tests compare bits only.
+#[cfg(feature = "simd")]
+fn both_kernels() {
+    let fast = batch_kernel();
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(
+        fast,
+        if std::is_x86_feature_detected!("avx2") {
+            "avx2"
+        } else {
+            "scalar"
+        }
+    );
+    assert!(fast == "avx2" || fast == "scalar");
+    ricemath_phys_stats::batch::testing::force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    fixtures::<f64>();
+    fixtures::<f32>();
+    mixed_lanes::<f64>();
+    mixed_lanes::<f32>();
+    ricemath_phys_stats::batch::testing::force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), fast);
+}
+
+// Generated lanes: both branches of the solution, and some invalid lanes.
+fn mixed_lanes<T: Float>() {
+    let mut x = 12345_u64;
+    let mut next = move || {
+        x = x
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        x >> 33
+    };
+    for len in [5, 8, 9, 31, 64] {
+        let mut cols = (vec![], vec![], vec![], vec![]);
+        for _ in 0..len {
+            let bad = next() % 11 == 0;
+            cols.0.push(if bad {
+                2_000_000
+            } else {
+                u32::try_from(next() % 300).unwrap()
+            });
+            cols.1.push(u32::try_from(next() % 3000).unwrap());
+            cols.2.push(T::from_f64(
+                0.01 + f64::from(u32::try_from(next() % 4000).unwrap()) / 100.0,
+            ));
+            cols.3.push(match next() % 13 {
+                0 => T::NAN,
+                1 => T::from_f64(-1.0),
+                _ => T::from_f64(f64::from(u32::try_from(next() % 100_000).unwrap()) / 100.0),
+            });
+        }
+        check(&cols.0, &cols.1, &cols.2, &cols.3);
+    }
+}
+
+#[test]
+fn mixed_lanes_match_scalar() {
+    mixed_lanes::<f64>();
+    mixed_lanes::<f32>();
 }
 
 fn isolated<T: Float>() {
