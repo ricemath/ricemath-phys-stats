@@ -14,3 +14,4 @@ The rerun reached Go staticcheck with writable caches after passing Rust tests, 
 Writable caches resolved the environment failure: Go lint reported zero issues and Go race tests passed. Cross builds are running before Ada validation.
 Go checks passed, but the module-alone archive step failed because the environment git shim produced invalid tar data. Retry the unchanged gate with the system git for its read-only operations and the writable caches retained.
 The third gate run uses the system git and local caches. This addresses only runner restrictions; repository gate, source behavior, and fixtures remain unchanged.
+Gate rerun is progressing through repeated checks with no source failure. Continue until its final status so the retained review criterion has direct evidence.
