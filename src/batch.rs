@@ -22,13 +22,12 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                name,
-                expected,
-                found,
-            } => write!(f, "{name}: expected {expected} lanes, found {found}"),
-        }
+        let Self::LengthMismatch {
+            name,
+            expected,
+            found,
+        } = self;
+        write!(f, "{name}: expected {expected} lanes, found {found}")
     }
 }
 

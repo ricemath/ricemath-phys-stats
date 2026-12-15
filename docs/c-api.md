@@ -1551,7 +1551,6 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-
 Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Release notes

@@ -1470,8 +1470,6 @@ The authors did not read the text of these papers to get the formulas. The table
 The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
 
-## Rust batch functions
-
 ### `onoff_profile_b_batch`
 
 **In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
@@ -1486,14 +1484,11 @@ ricemath_phys_stats::onoff_profile_b_batch(&[10], &[20], &[2.0], &[3.0], &mut ou
 assert!(out[0].is_ok());
 ```
 
-The kernel calls `onoff_profile_b` in stack chunks of at most 64 lanes, with no heap storage.
-
 ### `batch_kernel`
 
 **In plain words:** Names the kernel used by the Rust batch functions.
 
-`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail.
-Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
+`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail. Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
 
 ## Release notes
 

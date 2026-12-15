@@ -5,28 +5,15 @@ use ricemath_phys_stats::{
     BatchError, Error, Float, batch_kernel, onoff_profile_b, onoff_profile_b_batch,
 };
 
-trait Bits: Float {
-    fn bits(self) -> u64;
-}
-impl Bits for f64 {
-    fn bits(self) -> u64 {
-        self.to_bits()
-    }
-}
-impl Bits for f32 {
-    fn bits(self) -> u64 {
-        u64::from(self.to_bits())
-    }
-}
-
-fn same<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
+// Widening f32 values to f64 is exact and preserves signed zero.
+fn same<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
         (a, b) => assert_eq!(a, b),
     }
 }
 
-fn check<T: Bits>(on: &[u32], off: &[u32], tau: &[T], signal: &[T]) {
+fn check<T: Float>(on: &[u32], off: &[u32], tau: &[T], signal: &[T]) {
     let mut out = vec![Ok(T::NAN); on.len()];
     onoff_profile_b_batch(on, off, tau, signal, &mut out).unwrap();
     for ((((result, &n), &m), &t), &s) in out.into_iter().zip(on).zip(off).zip(tau).zip(signal) {
@@ -34,7 +21,7 @@ fn check<T: Bits>(on: &[u32], off: &[u32], tau: &[T], signal: &[T]) {
     }
 }
 
-fn fixtures<T: Bits>() {
+fn fixtures<T: Float>() {
     let (_, rows) = common::cases::<T>().unwrap();
     let selected: Vec<_> = rows
         .iter()
@@ -81,7 +68,7 @@ fn fixture_lanes_match_scalar_f64_and_f32() {
     assert_eq!(batch_kernel(), "scalar");
 }
 
-fn isolated<T: Bits>() {
+fn isolated<T: Float>() {
     for index in [0, 63, 64, 65, 199] {
         for (n, m, t, s) in [
             (10, 20, T::NAN, T::ONE),
@@ -108,7 +95,7 @@ fn isolated_invalid_lanes_preserve_other_lanes() {
     isolated::<f32>();
 }
 
-fn lengths<T: Bits>() {
+fn lengths<T: Float>() {
     for len in [0, 1, 3] {
         for field in ["n_off", "tau", "s", "out"] {
             let on = [10; 2];
