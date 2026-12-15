@@ -9,7 +9,11 @@ with Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Float_Ops;
 
-package body Asimov_Tests is
+--  SPARK_Mode is Off: tests compare IEEE float values and representations.
+
+package body Asimov_Tests
+  with SPARK_Mode => Off
+is
 
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
