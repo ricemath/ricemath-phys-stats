@@ -4,7 +4,6 @@ with Ricemath_Phys_Stats.Float_Ops;
 package body Ricemath_Phys_Stats.Cls with SPARK_Mode => Off is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
    package C is new Ricemath_Phys_Stats.Checks (Real);
-   use type C.Verdict;
 
    function Fail (V : C.Verdict) return Result is (False, V.Fault);
 
