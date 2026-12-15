@@ -28,3 +28,4 @@ Python wheel tests and Perl repository/standalone suites pass. MATLAB checks are
 MATLAB and package tests pass. System PATH selected Node without TypeScript support; restoring the original tool PATH and using system Git only for archive handling.
 - 2026-12-15T04:54:13Z launcher: no commit for 60 s; 1002 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-3f53e5cfbcbe4fc1b26e99e4bdfe8277.md, examples/validation_report.rs, go/README.md, go/limits_test.go.
 The final gate rerun uses the TypeScript-capable Node path and system Git only; repository checks remain green so far.
+Final rerun passed Rust, Go, Ada, C, and WebAssembly checks and is rebuilding the Python binding with the original tool environment.
