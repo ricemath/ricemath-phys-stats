@@ -6,6 +6,7 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Fixture_Tests;
 with Asimov_Tests;
+with Poisson_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
@@ -77,9 +78,10 @@ procedure Run_Tests is
       return AUnit.Format ("Basic");
    end Name;
 
-   Test   : aliased Basic_Case;
-   Files  : aliased Fixture_Tests.Fixture_Case;
-   Asimov : aliased Asimov_Tests.Asimov_Case;
+   Test    : aliased Basic_Case;
+   Files   : aliased Fixture_Tests.Fixture_Case;
+   Asimov  : aliased Asimov_Tests.Asimov_Case;
+   Poisson : aliased Poisson_Tests.Poisson_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -88,6 +90,7 @@ procedure Run_Tests is
       S.Add_Test (Test'Unchecked_Access);
       S.Add_Test (Files'Unchecked_Access);
       S.Add_Test (Asimov'Unchecked_Access);
+      S.Add_Test (Poisson'Unchecked_Access);
       return S;
    end Suite;
 
