@@ -1470,6 +1470,20 @@ The authors did not read the text of these papers to get the formulas. The table
 The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
 
+### `onoff_profile_b_batch`
+
+**In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+
+`onoff_profile_b_batch(n_on, n_off, tau, s, out)` accepts input slices and a mutable slice of `Result<T, Error>`, for `f32` or `f64`. Each lane follows the input limits of `onoff_profile_b`. Empty slices are accepted.
+
+All slices must have the length of `n_on`. A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before writing any output. Lengths are checked in order: `n_off`, `tau`, `s`, `out`. Invalid inputs produce a scalar error in that lane; other lanes continue.
+
+### `batch_kernel`
+
+**In plain words:** Names the kernel used by the Rust batch functions.
+
+`batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail. Example: `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
+
 ## Release notes
 
 The newest release is first.

@@ -4,7 +4,8 @@ Run from anywhere: python3 -I tools/lint/check_lints.py [--self-test]
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every workspace
    Cargo.toml has `[lints]` `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   exactly the two `unsafe_code` crate lines of the SIMD policy, and one `expect(unsafe_code, ..)`
+   in src/ (on `mod simd;` after `#[cfg(feature = "simd")]` in src/lib.rs).
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts of
    the standard (blank and `#` lines ignored); the compilerOptions of tools/lint/tsconfig.lint.json
    are equal (JSON).
@@ -39,6 +40,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", "__pycache__"}
 G = {"level": "deny", "priority": -1}
+UNSAFE_HEADS = [
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+]
+UNSAFE_MOD = (
+    '#[cfg(feature = "simd")]'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+    'scalar kernels are the reference"))]'
+    "mod simd;"
+)
 RUST = [
     ("rust_2018_idioms", G),
     ("missing_docs", "deny"),
@@ -176,9 +188,24 @@ def check_cargo(root: Path, fault: list[str]) -> None:
         if data.get("package") is not None and data.get("lints") != {"workspace": True}:
             rel = path.relative_to(root).as_posix()
             fault.append(f"check_lints: {rel}: needs [lints] workspace = true and no [lints.*]")
-    lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        fault.append("check_lints: src/lib.rs: no #![forbid(unsafe_code)]")
+    check_unsafe_policy(root, fault)
+
+
+def check_unsafe_policy(root: Path, fault: list[str]) -> None:
+    """Rule R1: the two crate-level lines, and the one `expect(unsafe_code, ..)` on `mod simd;`."""
+    text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
+    lines = [ln.strip() for ln in text.splitlines()]
+    heads = [ln for ln in lines if ln.startswith("#![") and "unsafe_code" in ln]
+    if heads != UNSAFE_HEADS:
+        fault.append("check_lints: src/lib.rs: the unsafe_code lines differ from the SIMD policy")
+    if re.sub(r"\s+", "", text).count(re.sub(r"\s+", "", UNSAFE_MOD)) != 1:
+        fault.append("check_lints: src/lib.rs: no simd-gated expect(unsafe_code) on mod simd")
+    total = 0
+    for path in walk(root / "src"):
+        if path.suffix == ".rs":
+            total += len(re.findall(r"expect\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
+    if total != 1:
+        fault.append(f"check_lints: src: {total} expect(unsafe_code) attributes, want 1")
 
 
 def check_texts(root: Path, fault: list[str]) -> None:
@@ -338,6 +365,10 @@ def self_test() -> list[str]:
             ),
         ),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]' + probe),
+        ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]' + probe),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_HEADS[1], "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(', "#[cfg_attr(")),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_HEADS[1] + "\n", "")),
     ]
     with tempfile.TemporaryDirectory(prefix="check-lints-") as tmp:
         copy = Path(tmp) / "repo"

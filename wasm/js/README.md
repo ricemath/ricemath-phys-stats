@@ -1060,6 +1060,9 @@ The library was compared with trusted reference values. The check has 532 rows f
 - The largest error found is 3095000000.0 rounding steps for `f64` (function `onoff_q`) and 8389000.0 rounding steps for `f32` (function `onoff_q`). Every row is inside its bound.
 - This is a check against references. It is not a promise for every possible input.
 
+The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
+Not in this language: onoff_profile_b_batch, batch_kernel
+
 ## Release notes
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
