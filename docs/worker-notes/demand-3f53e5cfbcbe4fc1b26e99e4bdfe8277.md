@@ -4,3 +4,9 @@ Write failing lane-equivalence and length tests before implementing kernels.
 Update required specifications and user pages, then run the project gate.
 Tests first: batch imports failed as expected. Added one scalar batch function with shape errors and bounded stack chunks; now checking lane equivalence.
 Focused tests pass in both float types. Added batch spec and report replay using existing oracle rows; checking lint and documentation coverage next.
+All lane tests and clippy pass. Documented the Rust batch API and marked its absence on binding pages; report generator now replays batch outputs through existing oracle checks.
+Candidate rationale for the launcher commit message: choose onoff_profile_b, whose stable quadratic uses fixed arithmetic and sqrt. One function is sufficient under the owner answer.
+Exclude normal_sf and normal_cdf (erfc); z_from_p (iterative inverse and logs); poisson_pmf (exp, log and series), poisson_cdf and poisson_sf (tail sums with early stop).
+Exclude upper_limit, lower_limit, central_interval (root search); asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z (logs or convergent series); discovery_p_value (Poisson tail and inverse normal), lr_discovery_z (log or convergent series), discovery_count (search).
+Exclude cls_values (Poisson tails), cls_upper_limit and cls_expected_limits (root/quantile searches); fc_acceptance and fc_interval (ranking and grid searches).
+Exclude p_value_from_q, p_value_q_tilde and cls_from_q (normal tails); expected_cls_limit (inverse normal); li_ma_z and onoff_q (logs or convergent series); gross_vitells_p_global and trials_factor (exp and normal tail); sidak_p_global (log1p and expm1).

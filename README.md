@@ -1470,6 +1470,50 @@ The authors did not read the text of these papers to get the formulas. The table
 The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
 
+## Rust batch functions
+
+[`onoff_profile_b_batch`](#onoff_profile_b_batch) profiles many independent inputs.
+[`batch_kernel`](#batch_kernel) names the active kernel.
+
+### `onoff_profile_b_batch`
+
+- **In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+
+- **Call:** `pub fn onoff_profile_b_batch<T: Float>(n_on: &[u32], n_off: &[u32], tau: &[T], s: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n_on`, `n_off` | `&[u32]` | events | source and control counts | Each count is at most 1,000,000. |
+  | `tau` | `&[T]` | none | control exposure divided by source exposure | Each value is finite and above zero. |
+  | `s` | `&[T]` | events | fixed signal | Each value is finite and nonnegative. |
+  | `out` | `&mut [Result<T, Error>]` | events | lane results | All slices have the length of `n_on`. |
+
+- **Result:** type `Result<(), BatchError>`. Each output lane has the scalar value or scalar error. Empty inputs are accepted.
+- **Errors:** A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before any output is written. Lengths are checked in order: `n_off`, `tau`, `s`, `out`.
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::onoff_profile_b_batch;
+  let mut out = [Ok(0.0_f64)];
+  onoff_profile_b_batch(&[10], &[20], &[2.0], &[3.0], &mut out)?;
+  assert!(out[0].is_ok());
+  ```
+
+- **Method:** Calls `onoff_profile_b` in stack chunks of at most 64 lanes. It allocates no heap storage.
+
+### `batch_kernel`
+
+- **In plain words:** Names the kernel used by the Rust batch functions.
+
+- **Call:** `pub const fn batch_kernel() -> &'static str`
+- **Inputs:** None.
+- **Result:** type `&'static str`. Returns `"scalar"`.
+- **Errors:** None.
+- **Example:** `assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");`
+- **Method:** Returns the name of the active implementation.
+
 ## Release notes
 
 The newest release is first.
