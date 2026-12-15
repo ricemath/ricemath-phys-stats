@@ -61,7 +61,7 @@ is
         (C : Fixture_Replay.Fixture_Case) return Fixture_Replay.Outcome
       is
          F : constant String := To_String (C.Function_Name);
-         R : API.Result;
+         R : Result;
          P : A.Pair_Result;
          function Scalar (R : N.Result) return Fixture_Replay.Outcome
          is (if R.Success
@@ -124,7 +124,7 @@ is
          Assert (R.Rows = Rows and then Error_Rows = Errors, F & " coverage");
          Assert (R.Failures = 0, F & " " & To_String (R.Message));
       end Check_Rows;
-      procedure Check_Error (R : API.Result; Expected : Error) is
+      procedure Check_Error (R : Result; Expected : Error) is
       begin
          Assert (not R.Success, "expected " & Display (Expected));
          Assert (R.Fault = Expected, "error kind, input and reason");
@@ -150,8 +150,8 @@ is
          for P of Samples loop
             for Sigma of Reals'(0.0, Real'Model_Small) loop
                declare
-                  Plain : constant API.Result := Asimov_Discovery_Z (P.S, P.B);
-                  Unc   : constant API.Result :=
+                  Plain : constant Result := Asimov_Discovery_Z (P.S, P.B);
+                  Unc   : constant Result :=
                     Asimov_Discovery_Z_Unc (P.S, P.B, Sigma);
                begin
                   Assert
@@ -194,6 +194,8 @@ is
             No_Value_Error ("the significance is not finite"));
       end Check_Asimov;
       Eps     : constant Real := Real'Model_Epsilon;
+      Tol     : constant Real :=
+        (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps);
       Cl      : constant Real := Real (Long_Float'(0.95));
       NaN     : constant Real := Ops.Not_A_Number;
       procedure Near (X, Y : Real; Bound : Real := 0.0) is
@@ -209,10 +211,7 @@ is
          end loop;
          for Z of Reals'(0.25, 1.0, 2.5, 5.0, 8.0, 20.0, 37.0) loop
             if Real'Digits > 6 or else Z <= 8.0 then
-               Near
-                 (Zp (Sf (Z).Value).Value,
-                  Z,
-                  (if Real'Digits > 6 then 1.0E-14 else 32.0 * Eps) * Z);
+               Near (Zp (Sf (Z).Value).Value, Z, Tol * Z);
             end if;
          end loop;
          if Real'Digits <= 6 then

@@ -1,4 +1,3 @@
---  Standard Gaussian probabilities and one-sided significances.
 --  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
 
 generic
