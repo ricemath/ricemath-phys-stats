@@ -8,6 +8,7 @@ with Fixture_Tests;
 with Asimov_Tests;
 with Poisson_Tests;
 with Cls_Counting_Tests;
+with Fc_Limits_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
