@@ -1,0 +1,7 @@
+PHYSSTAT-ADA-6-POISSON: Ada port of src/poisson.rs with fixture replay and Rust test ports
+
+Adds the Poisson package (pmf, cdf, sf and the Bd0, Lower, Upper helpers),
+AUnit replay in f64 and f32, and ports of the Rust unit tests.
+The test project builds. The replay was not run here (run needs approval).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
