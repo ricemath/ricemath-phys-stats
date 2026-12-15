@@ -1,0 +1,13 @@
+with "../ricemath_phys_stats.gpr";
+
+project Ricemath_Phys_Stats_Examples is
+   Obj_Dir := external ("ADA_OBJ_DIR", "../../target/ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/examples";
+   for Exec_Dir use Obj_Dir & "/examples";
+   for Create_Missing_Dirs use "True";
+   for Main use ("example.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata");
+   end Compiler;
+end Ricemath_Phys_Stats_Examples;
