@@ -258,10 +258,6 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
-# Linter caches stay in the build tree, so the gate does not write a home cache.
-export STATICCHECK_CACHE="${PWD}/target/staticcheck"
-export GOLANGCI_LINT_CACHE="${PWD}/target/golangci-lint"
-mkdir -p "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
 
 step "Go: build, vet, standard library only (go/)"
