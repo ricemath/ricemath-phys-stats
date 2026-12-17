@@ -428,7 +428,7 @@ if [[ -z "$cobc_major" || "$cobc_major" -lt 3 ]]; then
 fi
 mkdir -p target/cobol
 COBOL_LIB="$PWD/target/release"
-cobc -x -free -fstatic-call -I cobol/copybooks \
+cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/test \
   cobol/test/replay.cob cobol/test/shim.c \
   -o target/cobol/replay \
   -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
