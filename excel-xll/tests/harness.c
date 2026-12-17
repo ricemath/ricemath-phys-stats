@@ -87,7 +87,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
     check(address != NULL, name); return address;
 }
 #include "replay.h"
-#include "docs.c" // NOLINT(bugprone-suspicious-include)
+#include "docs.h"
 static void test_replay_decimal(void) {
     long value = -1;
     check(parse_decimal("0", INT_MAX, &value) && value == 0, "decimal zero");
