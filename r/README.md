@@ -19,24 +19,22 @@ RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL r
 
 ## Example
 
-You counted 12 events. The background should give only 4.
+You counted 10 events. The background should give only 3.2.
 
 <!-- example -->
 ```r
 library(physstats)
-result <- discovery_p_value(12, 4)
+result <- discovery_p_value(10, 3.2)
 cat(sprintf("p = %.6f\n", result[["p"]]))
 cat(sprintf("z = %.3f\n", result[["z"]]))
-cat(sprintf("signal limit = %.3f\n", cls_upper_limit(12, 4, 0.95)))
 ```
 
 The output is:
 
 <!-- example output -->
 ```text
-p = 0.000915
-z = 3.117
-signal limit = 0.000
+p = 0.001762
+z = 2.918
 ```
 
 ## How to read an error

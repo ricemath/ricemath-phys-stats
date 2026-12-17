@@ -91,5 +91,5 @@ A number, or a named numeric vector. \code{physstats_version} gives a string.
 Rejected input gives an error of class \code{physstats_error}.
 }
 \examples{
-discovery_p_value(12, 4)
+discovery_p_value(10, 3.2)
 }

@@ -26,6 +26,7 @@ test_that("the example of the user page prints the documented output", {
     page[seq(start + 1L, min(end[end > start]) - 1L)]
   }
   code <- parse(text = block("<!-- example -->"))
-  output <- capture.output(for (line in code) eval(line, new.env(parent = globalEnv())))
+  env <- new.env(parent = globalenv())
+  output <- capture.output(for (line in code) eval(line, env))
   expect_identical(output, block("<!-- example output -->"))
 })
