@@ -4,20 +4,16 @@
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count, the strength of the evidence, and limits on the signal. The R package `physstats` gives you this in R.
 
 [Source folder](https://github.com/ricemath/ricemath-phys-stats/tree/main/r)
-
 ## Install
 The package is not on CRAN. Build it from a checkout of the repository. You need R, a C compiler, GNU make and Rust 1.85 or later. These steps are tested on Linux.
-
 ```sh
 git clone https://github.com/ricemath/ricemath-phys-stats.git
 cd ricemath-phys-stats
 cargo build --release -p ricemath-phys-stats-capi
 RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL r
 ```
-
 ## Example
 You counted 10 events. The background should give only 3.2.
-
 <!-- example -->
 ```r
 library(physstats)
@@ -25,24 +21,19 @@ result <- discovery_p_value(10, 3.2)
 cat(sprintf("p = %.6f\n", result[["p"]]))
 cat(sprintf("z = %.3f\n", result[["z"]]))
 ```
-
 The output is:
-
 <!-- example output -->
 ```text
 p = 0.001762
 z = 2.918
 ```
-
 ## How to read an error
 A function that cannot give a result stops with an R error. R keeps running. The class of the error is `physstats_invalid_input` (an input is not allowed; the `field` of the error is its name) or `physstats_no_value` (no result exists for these inputs). Each error also has the class `physstats_error`:
-
 ```r
 answer <- tryCatch(normal_sf(NaN), physstats_error = function(e) e)
 conditionMessage(answer)
 answer$field
 ```
-
 ## Functions
 Each input is one number. Counts are whole numbers. Each function also takes `single = TRUE`, which calculates with 32-bit numbers. `physstats_version()` gives the version. An input outside its range, or not a finite number, is not allowed.
 
