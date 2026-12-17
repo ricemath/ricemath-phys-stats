@@ -282,7 +282,7 @@ It prints:
 <!-- expected output of fortran/example/example.f90 -->
 ```text
 z = 0.983992
-INVALID_INPUT b: {reason}
+invalid_input b: {reason}
 ```
 
 To run it from the `fortran` folder:
