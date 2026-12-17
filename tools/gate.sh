@@ -26,7 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target aarch64-unknown-linux-gnu
@@ -399,6 +399,8 @@ step "Fortran: module and test dispatch are generated from the header (fortran/)
 python3 -I fortran/generate.py --check
 
 step "Fortran: build with warnings as errors, fixture replay, example output as in the README"
+require_tool gfortran
+require_tool fpm
 FORTRAN_FLAGS="-Wall -Wextra -Werror -Wno-compare-reals"
 FORTRAN_LINK="-L$PWD/target/release -Wl,-rpath,$PWD/target/release"
 (cd fortran && fpm test --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK")
