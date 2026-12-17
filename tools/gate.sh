@@ -416,6 +416,37 @@ awk '
 test -s target/fortran/expected.txt
 diff -u target/fortran/expected.txt target/fortran/output.txt
 
+step "COBOL: copybooks and the test dispatch are generated from the header (cobol/)"
+python3 -I cobol/generate.py --check
+
+step "COBOL: GnuCOBOL 3 or later, fixture replay, example output as in the README"
+require_tool cobc
+cobc_line=$(cobc --version | head -n 1)
+cobc_major=$(printf '%s\n' "$cobc_line" | sed -n 's/.*GnuCOBOL) \([0-9][0-9]*\).*/\1/p')
+if [[ -z "$cobc_major" || "$cobc_major" -lt 3 ]]; then
+  fail "cobc is not GnuCOBOL 3 or later (${cobc_line})"
+fi
+mkdir -p target/cobol
+COBOL_LIB="$PWD/target/release"
+cobc -x -free -fstatic-call -I cobol/copybooks \
+  cobol/test/replay.cob cobol/test/shim.c \
+  -o target/cobol/replay \
+  -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
+target/cobol/replay
+cobc -x -free -fstatic-call -I cobol/copybooks \
+  cobol/example/example.cob \
+  -o target/cobol/example \
+  -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
+target/cobol/example > target/cobol/example.txt
+awk '
+  $0 == "<!-- expected output of cobol/example/example.cob -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > target/cobol/expected.txt
+test -s target/cobol/expected.txt
+diff -u target/cobol/expected.txt target/cobol/example.txt
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
 mkdir -p target/wasm

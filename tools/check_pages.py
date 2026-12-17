@@ -60,7 +60,14 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md", "cobol/README.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "fortran/README.md",
+    "cobol/README.md",
+]
 SPECIAL = ("functions.md", "under-construction.md")
 
 
