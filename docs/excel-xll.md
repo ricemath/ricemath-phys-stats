@@ -170,9 +170,7 @@ double-promotion and variable-length-array warnings, plus `-fanalyzer`.
 It runs clang-tidy with `excel-xll/.clang-tidy` (warnings are errors), then
 cppcheck with the win64 platform, warning/style/performance/portability checks,
 C11 and `--error-exitcode=1`. Exceptions use only
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`;
-the single translation unit's authorized `docs.c` include uses
-`// NOLINT(bugprone-suspicious-include)` and its counted baseline entry.
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 The harness provides Excel's registration callback, loads the actual XLL and
 checks every registration, lifecycle, valid output bits, invalid inputs and
@@ -186,7 +184,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 Run from the checkout root so the document path `docs/excel-xll.md` resolves.
-`excel-xll/tests/docs.c` is included in the harness. It requires every registered
+`excel-xll/tests/docs.h` is included in the harness. It requires every registered
 Excel id exactly once in the function table, calls exported UDFs for the example,
 and compares the output block line by line. It reports the first differing line
 with expected and actual text. Self-tests cover changed lines, missing markers,
