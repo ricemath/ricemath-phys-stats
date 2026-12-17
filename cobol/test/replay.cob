@@ -23,8 +23,8 @@
        01 ROWS BINARY-LONG VALUE 0.
        01 AT-END PIC 9 VALUE 0.
        01 HEADER-SEEN PIC 9.
-       01 KEY-TEXT PIC X(80).
-       01 KEY PIC X(80).
+       01 FN-KEY-TEXT PIC X(80).
+       01 FN-KEY PIC X(80).
        01 FIELD-TABLE.
           05 FLD PIC X(400) OCCURS 9.
        01 ARG-TEXTS.
@@ -154,9 +154,9 @@
                FLD (6) FLD (7) FLD (8) FLD (9)
            UNSTRING FLD (3) DELIMITED BY "," INTO
                ARG-TEXT-1 ARG-TEXT-2 ARG-TEXT-3 ARG-TEXT-4 ARG-TEXT-5
-           MOVE SPACES TO KEY
+           MOVE SPACES TO FN-KEY
            STRING FUNCTION TRIM(FLD (1)) ":" BITS DELIMITED BY SIZE
-               INTO KEY
+               INTO FN-KEY
            MOVE SPACES TO WHAT
            STRING FUNCTION TRIM(FIXTURE-PATH) ": " FUNCTION TRIM(FLD (1))
                "(" FUNCTION TRIM(FLD (3)) ")" DELIMITED BY SIZE INTO WHAT

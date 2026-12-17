@@ -2,7 +2,7 @@
        CALL-FUNCTION.
            MOVE -1 TO RC
            MOVE 0 TO NVALUES
-           EVALUATE FUNCTION TRIM(KEY)
+           EVALUATE FUNCTION TRIM(FN-KEY)
              WHEN "asimov_discovery_z:64" PERFORM FN-asimov-discovery-z-64
              WHEN "asimov_discovery_z:32" PERFORM FN-asimov-discovery-z-32
              WHEN "asimov_discovery_z_unc:64" PERFORM FN-asimov-discovery-z-unc-64
