@@ -421,10 +421,12 @@ python3 -I cobol/generate.py --check
 
 step "COBOL: GnuCOBOL 3 or later, fixture replay, example output as in the README"
 require_tool cobc
-cobc_line=$(cobc --version | head -n 1)
-cobc_major=$(printf '%s\n' "$cobc_line" | sed -n 's/.*GnuCOBOL) \([0-9][0-9]*\).*/\1/p')
-if [[ -z "$cobc_major" || "$cobc_major" -lt 3 ]]; then
-  fail "cobc is not GnuCOBOL 3 or later (${cobc_line})"
+cobc_text=$(cobc --version)
+if [[ ! "$cobc_text" =~ GnuCOBOL\)\ ([0-9]+) ]]; then
+  fail "cobc is not GnuCOBOL 3 or later"
+fi
+if [[ "${BASH_REMATCH[1]}" -lt 3 ]]; then
+  fail "cobc is not GnuCOBOL 3 or later (${BASH_REMATCH[1]})"
 fi
 mkdir -p target/cobol
 COBOL_LIB="$PWD/target/release"
