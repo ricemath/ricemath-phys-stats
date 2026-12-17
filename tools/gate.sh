@@ -396,13 +396,14 @@ diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "R: build, install and test the package of r/"
-require_tool R
-require_tool Rscript
+gate_path="$PATH" PATH="$HOME/.local/rlang/bin:$PATH" # this R has testthat
+require_tool R && require_tool Rscript
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 mkdir -p target/r/lib
 (cd target/r && R CMD build ../../r)
 RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL --library=target/r/lib target/r/physstats_*.tar.gz
 R_LIBS="$PWD/target/r/lib" RICEMATH_PHYSSTATS_ROOT="$PWD" Rscript -e 'library(testthat); library(physstats); test_dir("r/tests/testthat", package = "physstats", load_package = "installed", stop_on_failure = TRUE)'
+PATH="$gate_path"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
