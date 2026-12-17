@@ -26,7 +26,7 @@
                MOVE 1 TO RETURN-CODE
                STOP RUN
            END-IF
-           MOVE Z TO Z-SHOWN
+           COMPUTE Z-SHOWN ROUNDED = Z
            DISPLAY "z = " Z-SHOWN
       *> A negative background is rejected: a status comes back and the
       *> program goes on.
