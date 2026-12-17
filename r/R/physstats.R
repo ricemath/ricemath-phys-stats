@@ -1,6 +1,6 @@
 .raise <- function(kind, field, reason, code = NA_integer_) {
-  class <- switch(kind, INVALID_INPUT = "physstats_invalid_input",
-                  NO_VALUE = "physstats_no_value", "physstats_internal_error")
+  class <- switch(kind, invalid_input = "physstats_invalid_input",
+                  no_value = "physstats_no_value", "physstats_internal_error")
   text <- paste0("physstats: ", kind, if (nzchar(field)) paste0(" (", field, ")"),
                  if (nzchar(reason)) paste0(": ", reason))
   stop(structure(class = c(class, "physstats_error", "error", "condition"),
@@ -9,7 +9,7 @@
 
 # Check one input. The arguments named n, n_on and n_off are whole counts.
 .input <- function(x, name) {
-  bad <- function(reason) .raise("INVALID_INPUT", name, reason)
+  bad <- function(reason) .raise("invalid_input", name, reason)
   if (length(x) != 1L || !(is.numeric(x) || identical(x, NA))) bad("must be one number")
   x <- as.double(x)
   if (name %in% c("n", "n_on", "n_off") &&
