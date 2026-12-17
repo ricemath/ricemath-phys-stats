@@ -29,7 +29,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         _lang("Java (under construction)", UC + "java"),
         _lang("Ada", BASE + "docs/ada.md"),
         _lang("Kotlin (under construction)", UC + "kotlin"),
-        _lang("Fortran (under construction)", UC + "fortran"),
+        _lang("Fortran", BASE + "fortran/README.md"),
         _lang("MATLAB and Octave", BASE + "docs/matlab.md"),
         _lang("C# and .NET (under construction)", UC + "csharp"),
         _lang("Excel", BASE + "docs/excel.md"),
@@ -59,7 +59,7 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md"]
 SPECIAL = ("functions.md", "under-construction.md")
 
 

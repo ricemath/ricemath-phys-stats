@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -26,7 +26,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
   require_tool "$tool"
 done
 require_target aarch64-unknown-linux-gnu
@@ -394,6 +394,25 @@ awk '
 test -s target/capi/example-expected.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "Fortran: module and test dispatch are generated from the header (fortran/)"
+python3 -I fortran/generate.py --check
+
+step "Fortran: build with warnings as errors, fixture replay, example output as in the README"
+FORTRAN_FLAGS="-Wall -Wextra -Werror -Wno-compare-reals"
+FORTRAN_LINK="-L$PWD/target/release -Wl,-rpath,$PWD/target/release"
+(cd fortran && fpm test --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK")
+mkdir -p target/fortran
+(cd fortran && fpm run --example example --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK") > target/fortran/run.txt
+sed -n '/^z = /p; /^INVALID_INPUT /p' target/fortran/run.txt > target/fortran/output.txt
+awk '
+  $0 == "<!-- expected output of fortran/example/example.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/fortran/expected.txt
+test -s target/fortran/expected.txt
+diff -u target/fortran/expected.txt target/fortran/output.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
