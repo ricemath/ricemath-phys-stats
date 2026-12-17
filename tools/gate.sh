@@ -422,7 +422,8 @@ python3 -I cobol/generate.py --check
 step "COBOL: GnuCOBOL 3 or later, fixture replay, example output as in the README"
 require_tool cobc
 cobc_text=$(cobc --version)
-if [[ ! "$cobc_text" =~ GnuCOBOL\)\ ([0-9]+) ]]; then
+cobc_re='GnuCOBOL\) ([0-9]+)'
+if [[ ! "$cobc_text" =~ $cobc_re ]]; then
   fail "cobc is not GnuCOBOL 3 or later"
 fi
 if [[ "${BASH_REMATCH[1]}" -lt 3 ]]; then
