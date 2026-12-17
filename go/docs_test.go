@@ -30,7 +30,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func docsExampleProblems(doc, source string) []string {
 	var problems []string
 	var outputs []string
-	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n(.*?)^\}`).FindAllStringSubmatch(source, -1)
+	examples := regexp.MustCompile(`(?ms)^func (Example\w+)\(\) \{\n(.*?\n)\}`).FindAllStringSubmatch(source, -1)
 	marked := 0
 	for _, example := range examples {
 		_, rest, ok := strings.Cut(example[2], "\t// docs:start\n")
