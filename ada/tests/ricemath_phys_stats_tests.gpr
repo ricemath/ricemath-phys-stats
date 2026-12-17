@@ -3,7 +3,7 @@ with "../ricemath_phys_stats.gpr";
 
 project Ricemath_Phys_Stats_Tests is
    Obj_Dir := external ("ADA_OBJ_DIR", "../../target/ada");
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use Obj_Dir & "/tests";
    for Exec_Dir use Obj_Dir & "/tests";
    for Create_Missing_Dirs use "True";

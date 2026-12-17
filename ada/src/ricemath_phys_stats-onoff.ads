@@ -1,0 +1,27 @@
+with Ricemath_Phys_Stats.Normal;
+--  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
+
+generic
+   type Real is digits <>;
+package Ricemath_Phys_Stats.Onoff with SPARK_Mode => Off, Pure is
+   package Gaussian is new Ricemath_Phys_Stats.Normal (Real);
+   subtype Result is Gaussian.Result;
+   --  sign(d)*sqrt(2*(e_on*h(d/(alpha*N))+e_off*h(-d/N))),
+   --  d=n_on-alpha*n_off, N=n_on+n_off; e_on=alpha*N/(1+alpha),
+   --  e_off=N/(1+alpha), h(x)=(1+x)*ln(1+x)-x. Zero counts give zero.
+   --  Counts are events; alpha has no units; Z is in standard deviations.
+   --  Invalid_Input: n_on, n_off <= Max_Count, then finite alpha > 0.
+   --  No_Value: the result is not finite.
+   function Li_Ma_Z (N_On, N_Off : Natural; Alpha : Real) return Result;
+   --  Nonnegative root of (1+tau)*b*b+((1+tau)*s-N)*b-n_off*s=0.
+   --  S and B are event means; tau=1/alpha is dimensionless.
+   --  Invalid_Input: counts <= Max_Count, finite tau > 0, then finite s >= 0.
+   --  No_Value: nonfinite result.
+   function Onoff_Profile_B
+     (N_On, N_Off : Natural; Tau, S : Real) return Result;
+   --  2*(e_on*h((n_on-e_on)/e_on)+e_off*h((n_off-e_off)/e_off)),
+   --  e_on=s+b, e_off=tau*b, b=profile(s). A zero count contributes e.
+   --  Q has no units. Input errors match Onoff_Profile_B. No_Value:
+   --  nonpositive mean for a positive count, or nonfinite result.
+   function Onoff_Q (N_On, N_Off : Natural; Tau, S : Real) return Result;
+end Ricemath_Phys_Stats.Onoff;

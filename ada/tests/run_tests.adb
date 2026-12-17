@@ -4,6 +4,12 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Tests;
+with Asimov_Tests;
+with Poisson_Tests;
+with Cls_Counting_Tests;
+with Fc_Limits_Tests;
+with Doc_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
@@ -35,7 +41,7 @@ procedure Run_Tests is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Version = "0.1.2", "Version differs from Cargo.toml");
+      Assert (Version = "0.1.1", "Version differs from Cargo.toml");
    end Test_Version;
 
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -75,13 +81,25 @@ procedure Run_Tests is
       return AUnit.Format ("Basic");
    end Name;
 
-   Test : aliased Basic_Case;
+   Test    : aliased Basic_Case;
+   Files   : aliased Fixture_Tests.Fixture_Case;
+   Asimov  : aliased Asimov_Tests.Asimov_Case;
+   Poisson : aliased Poisson_Tests.Poisson_Case;
+   Cls     : aliased Cls_Counting_Tests.Cls_Counting_Case;
+   Fc      : aliased Fc_Limits_Tests.Fc_Limits_Case;
+   Docs    : aliased Doc_Tests.Doc_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         AUnit.Test_Suites.New_Suite;
    begin
       S.Add_Test (Test'Unchecked_Access);
+      S.Add_Test (Files'Unchecked_Access);
+      S.Add_Test (Asimov'Unchecked_Access);
+      S.Add_Test (Poisson'Unchecked_Access);
+      S.Add_Test (Cls'Unchecked_Access);
+      S.Add_Test (Fc'Unchecked_Access);
+      S.Add_Test (Docs'Unchecked_Access);
       return S;
    end Suite;
 

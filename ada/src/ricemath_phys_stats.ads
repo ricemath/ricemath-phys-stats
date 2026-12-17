@@ -4,7 +4,7 @@ package Ricemath_Phys_Stats
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
    --  Equals the version in Cargo.toml.
 
    Max_Count : constant := 1_000_000;

@@ -1,0 +1,43 @@
+with Ricemath_Phys_Stats.Poisson;
+--  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
+
+generic
+   type Real is digits <>;
+package Ricemath_Phys_Stats.Counting with SPARK_Mode => Off, Pure is
+   package P is new Ricemath_Phys_Stats.Poisson (Real);
+   subtype Result is P.Result;
+   type Pair is array (1 .. 2) of Real;
+   type Pair_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Pair;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   type Count_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Natural;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   --  [p, Z] with p = P(N>=n; b) and Z = Phi^-1(1-p). N is events, B is the
+   --  background mean in events; p has no units, Z is in standard deviations.
+   --  Invalid_Input: n in 1 .. Max_Count, then finite b in (0, Max_Mean].
+   --  No_Value: p below the smallest normal value or not below 1.
+   function Discovery_P_Value (N : Natural; B : Real) return Pair_Result;
+   --  Z = sign(n-b) sqrt(2 b h((n-b)/b)), h(x)=(1+x)ln(1+x)-x; n=0 gives
+   --  -sqrt(2 b). N is events, B is in events, Z is in standard deviations.
+   --  Invalid_Input: n <= Max_Count, then b in (0, Max_Mean].
+   --  No_Value: (n-b)/b or Z is not finite.
+   function Lr_Discovery_Z (N : Natural; B : Real) return Result;
+   --  The smallest count n with P(N>=n; b) <= Q(z), found by doubling and
+   --  bisection. B is in events, Z in standard deviations, the result in
+   --  events. Invalid_Input: finite b in (0, Max_Mean], then finite z > 0.
+   --  No_Value: the count passes Max_Count.
+   function Discovery_Count (B, Z : Real) return Count_Result;
+end Ricemath_Phys_Stats.Counting;
