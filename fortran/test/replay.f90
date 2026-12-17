@@ -125,7 +125,7 @@ contains
     code = physstats_normal_sf(ieee_value(out, ieee_quiet_nan), out, detail)
     call expect(physstats_error_kind(code) == PHYSSTATS_INVALID_INPUT, 'NaN is rejected')
     call expect(physstats_text(detail%field) == 'z' .and. out == sentinel, 'NaN detail')
-    call expect(physstats_error_kind_name(code) == 'INVALID_INPUT', 'kind name')
+    call expect(physstats_error_kind_name(code) == 'invalid_input', 'kind name')
     ! Without the optional detail.
     code = physstats_normal_sf(ieee_value(out, ieee_quiet_nan), out)
     call expect(code /= PHYSSTATS_OK, 'rejection without detail')
