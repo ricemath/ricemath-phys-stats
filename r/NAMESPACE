@@ -1,0 +1,9 @@
+useDynLib(physstats, .registration = TRUE, .fixes = "C_")
+export(
+  physstats_version, normal_sf, normal_cdf, z_from_p, poisson_pmf, poisson_cdf, poisson_sf,
+  upper_limit, lower_limit, central_interval, asimov_discovery_z, asimov_discovery_z_unc,
+  asimov_exclusion_z, discovery_p_value, lr_discovery_z, discovery_count, cls_values,
+  cls_upper_limit, cls_expected_limits, fc_acceptance, fc_interval, p_value_from_q,
+  p_value_q_tilde, cls_from_q, expected_cls_limit, li_ma_z, onoff_profile_b, onoff_q,
+  gross_vitells_p_global, trials_factor, sidak_p_global
+)

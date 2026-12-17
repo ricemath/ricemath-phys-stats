@@ -1,0 +1,4 @@
+# RICEMATH_PHYSSTATS_ROOT is the repository folder, after a release build of the C library.
+RICEMATH_PHYSSTATS_ROOT ?= ../..
+PKG_CPPFLAGS = -I"$(RICEMATH_PHYSSTATS_ROOT)/capi/include"
+PKG_LIBS = "$(RICEMATH_PHYSSTATS_ROOT)/target/release/libricemath_phys_stats_capi.a" -lpthread -ldl -lm
