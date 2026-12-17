@@ -72,13 +72,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_discovery_z" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-asimov-discovery-z-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -87,13 +87,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_discovery_z_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-asimov-discovery-z-unc-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -105,13 +105,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-3
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_discovery_z_unc" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-asimov-discovery-z-unc-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -123,13 +123,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-3
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_discovery_z_unc_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-asimov-exclusion-z-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -138,13 +138,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_exclusion_z" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-asimov-exclusion-z-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -153,113 +153,113 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_asimov_exclusion_z_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-normal-sf-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_normal_sf" USING BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-normal-sf-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_normal_sf_f32" USING BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-normal-cdf-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_normal_cdf" USING BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-normal-cdf-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_normal_cdf_f32" USING BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-z-from-p-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_z_from_p" USING BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-z-from-p-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_z_from_p_f32" USING BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-p-value-from-q-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_p_value_from_q" USING BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
            .
        FN-p-value-from-q-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_p_value_from_q_f32" USING BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
            .
        FN-p-value-q-tilde-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -268,15 +268,15 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_p_value_q_tilde" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
            .
        FN-p-value-q-tilde-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -285,15 +285,15 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_p_value_q_tilde_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
            .
        FN-cls-from-q-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -302,13 +302,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_from_q" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-cls-from-q-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -317,13 +317,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_from_q_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-expected-cls-limit-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -335,13 +335,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-3
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_expected_cls_limit" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-expected-cls-limit-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -353,13 +353,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-3
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_expected_cls_limit_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-gross-vitells-p-global-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -371,13 +371,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-3
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_gross_vitells_p_global" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-gross-vitells-p-global-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -389,13 +389,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-3
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_gross_vitells_p_global_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-trials-factor-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -407,13 +407,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-3
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_trials_factor" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-trials-factor-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -425,13 +425,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-3
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_trials_factor_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-sidak-p-global-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -440,13 +440,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_sidak_p_global" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-sidak-p-global-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -455,13 +455,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_sidak_p_global_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-li-ma-z-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -473,13 +473,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_li_ma_z" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-li-ma-z-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -491,13 +491,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_li_ma_z_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-onoff-profile-b-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -512,13 +512,13 @@
            MOVE ARG-TEXT-4 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_onoff_profile_b" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-onoff-profile-b-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -533,13 +533,13 @@
            MOVE ARG-TEXT-4 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_onoff_profile_b_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-onoff-q-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -554,13 +554,13 @@
            MOVE ARG-TEXT-4 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_onoff_q" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-onoff-q-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -575,13 +575,13 @@
            MOVE ARG-TEXT-4 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_onoff_q_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-poisson-pmf-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -590,13 +590,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_pmf" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-poisson-pmf-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -605,13 +605,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_pmf_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-poisson-cdf-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -620,13 +620,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_cdf" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-poisson-cdf-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -635,13 +635,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_cdf_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-poisson-sf-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -650,13 +650,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_sf" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-poisson-sf-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -665,13 +665,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_poisson_sf_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-cls-values-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -683,17 +683,17 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
-           MOVE SENTINEL TO OUT-D-3
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           MOVE SENTINEL TO OUT-D (3)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_values" USING BY VALUE IN-U-1 BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 3 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
-           MOVE OUT-D-3 TO VAL-3
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           MOVE OUT-D (3) TO VAL (3)
            .
        FN-cls-values-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -705,17 +705,17 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
-           MOVE SENTINEL TO OUT-F-3
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           MOVE SENTINEL TO OUT-F (3)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_values_f32" USING BY VALUE IN-U-1 BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 3 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
-           MOVE OUT-F-3 TO VAL-3
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           MOVE OUT-F (3) TO VAL (3)
            .
        FN-cls-upper-limit-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -727,13 +727,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_upper_limit" USING BY VALUE IN-U-1 BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-cls-upper-limit-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -745,13 +745,13 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_upper_limit_f32" USING BY VALUE IN-U-1 BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-cls-expected-limits-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -760,21 +760,21 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
-           MOVE SENTINEL TO OUT-D-3
-           MOVE SENTINEL TO OUT-D-4
-           MOVE SENTINEL TO OUT-D-5
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           MOVE SENTINEL TO OUT-D (3)
+           MOVE SENTINEL TO OUT-D (4)
+           MOVE SENTINEL TO OUT-D (5)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_expected_limits" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 5 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
-           MOVE OUT-D-3 TO VAL-3
-           MOVE OUT-D-4 TO VAL-4
-           MOVE OUT-D-5 TO VAL-5
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           MOVE OUT-D (3) TO VAL (3)
+           MOVE OUT-D (4) TO VAL (4)
+           MOVE OUT-D (5) TO VAL (5)
            .
        FN-cls-expected-limits-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -783,21 +783,21 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
-           MOVE SENTINEL TO OUT-F-3
-           MOVE SENTINEL TO OUT-F-4
-           MOVE SENTINEL TO OUT-F-5
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           MOVE SENTINEL TO OUT-F (3)
+           MOVE SENTINEL TO OUT-F (4)
+           MOVE SENTINEL TO OUT-F (5)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_cls_expected_limits_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 5 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
-           MOVE OUT-F-3 TO VAL-3
-           MOVE OUT-F-4 TO VAL-4
-           MOVE OUT-F-5 TO VAL-5
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           MOVE OUT-F (3) TO VAL (3)
+           MOVE OUT-F (4) TO VAL (4)
+           MOVE OUT-F (5) TO VAL (5)
            .
        FN-discovery-p-value-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -806,15 +806,15 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_discovery_p_value" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
            .
        FN-discovery-p-value-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -823,15 +823,15 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_discovery_p_value_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
            .
        FN-lr-discovery-z-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -840,13 +840,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_lr_discovery_z" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-lr-discovery-z-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -855,13 +855,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_lr_discovery_z_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-discovery-count-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -870,13 +870,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-2
-           MOVE SENTINEL TO OUT-U-1
+           MOVE SENTINEL TO OUT-U (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_discovery_count" USING BY VALUE IN-D-1 BY VALUE IN-D-2
                BY REFERENCE OUT-U-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-U-1 TO VAL-1
+           MOVE OUT-U (1) TO VAL (1)
            .
        FN-discovery-count-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -885,13 +885,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-2
-           MOVE SENTINEL TO OUT-U-1
+           MOVE SENTINEL TO OUT-U (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_discovery_count_f32" USING BY VALUE FD-1 BY VALUE FD-2
                BY REFERENCE OUT-U-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-U-1 TO VAL-1
+           MOVE OUT-U (1) TO VAL (1)
            .
        FN-fc-acceptance-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -903,15 +903,15 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-3
-           MOVE SENTINEL TO OUT-U-1
-           MOVE SENTINEL TO OUT-U-2
+           MOVE SENTINEL TO OUT-U (1)
+           MOVE SENTINEL TO OUT-U (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_fc_acceptance" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
                BY REFERENCE OUT-U-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-U-1 TO VAL-1
-           MOVE OUT-U-2 TO VAL-2
+           MOVE OUT-U (1) TO VAL (1)
+           MOVE OUT-U (2) TO VAL (2)
            .
        FN-fc-acceptance-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -923,15 +923,15 @@
            MOVE ARG-TEXT-3 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-3
-           MOVE SENTINEL TO OUT-U-1
-           MOVE SENTINEL TO OUT-U-2
+           MOVE SENTINEL TO OUT-U (1)
+           MOVE SENTINEL TO OUT-U (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_fc_acceptance_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-U-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-U-1 TO VAL-1
-           MOVE OUT-U-2 TO VAL-2
+           MOVE OUT-U (1) TO VAL (1)
+           MOVE OUT-U (2) TO VAL (2)
            .
        FN-fc-interval-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -949,15 +949,15 @@
            MOVE ARG-TEXT-5 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-4
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_fc_interval" USING BY VALUE IN-U-1 BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3 BY VALUE IN-D-4
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
            .
        FN-fc-interval-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -975,15 +975,15 @@
            MOVE ARG-TEXT-5 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-4
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_fc_interval_f32" USING BY VALUE IN-U-1 BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3 BY VALUE FD-4
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
            .
        FN-upper-limit-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -992,13 +992,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_upper_limit" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-upper-limit-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -1007,13 +1007,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_upper_limit_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-lower-limit-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -1022,13 +1022,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
+           MOVE SENTINEL TO OUT-D (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_lower_limit" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
+           MOVE OUT-D (1) TO VAL (1)
            .
        FN-lower-limit-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -1037,13 +1037,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
+           MOVE SENTINEL TO OUT-F (1)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_lower_limit_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 1 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
+           MOVE OUT-F (1) TO VAL (1)
            .
        FN-central-interval-64.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -1052,15 +1052,15 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO IN-D-1
-           MOVE SENTINEL TO OUT-D-1
-           MOVE SENTINEL TO OUT-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_central_interval" USING BY VALUE IN-U-1 BY VALUE IN-D-1
                BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-D-1 TO VAL-1
-           MOVE OUT-D-2 TO VAL-2
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
            .
        FN-central-interval-32.
            MOVE ARG-TEXT-1 TO ARG-TEXT
@@ -1069,13 +1069,13 @@
            MOVE ARG-TEXT-2 TO ARG-TEXT
            PERFORM PARSE-ARG
            MOVE PARSED TO FV-1
-           MOVE SENTINEL TO OUT-F-1
-           MOVE SENTINEL TO OUT-F-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_central_interval_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
-           MOVE OUT-F-1 TO VAL-1
-           MOVE OUT-F-2 TO VAL-2
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
            .

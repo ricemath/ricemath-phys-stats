@@ -78,7 +78,7 @@ def paragraph(name: str, inputs: list, otype: str, size: int, bits: str) -> str:
     count = size or 1
     group = "OUT-U" if otype == "uint32_t" else ("OUT-F" if otype == "float" else "OUT-D")
     for i in range(1, count + 1):
-        text += f"           MOVE SENTINEL TO {group}-{i}\n"
+        text += f"           MOVE SENTINEL TO {group} ({i})\n"
     text += "           INITIALIZE RM-DETAIL\n"
     args = " ".join(f"BY VALUE {a}" for a in using)
     text += f'           CALL "rm_physstats_{name}" USING {args}\n'
@@ -86,7 +86,7 @@ def paragraph(name: str, inputs: list, otype: str, size: int, bits: str) -> str:
     text += "               RETURNING RC\n"
     text += f"           MOVE {count} TO NVALUES\n"
     for i in range(1, count + 1):
-        text += f"           MOVE {group}-{i} TO VAL-{i}\n"
+        text += f"           MOVE {group} ({i}) TO VAL ({i})\n"
     text += "           .\n"
     return text
 
