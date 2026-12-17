@@ -65,36 +65,66 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 | `trials_factor(q, n_ref, q_ref)` | as for `gross_vitells_p_global` | global over local p-value |
 | `sidak_p_global(p_local, trials)` | `p_local` 0 to 1; `trials` 1 or more | global p-value, 0 to 1 |
 
-- `normal_sf`: Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
-- `normal_cdf`: Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
-- `z_from_p`: Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
-- `poisson_pmf`: Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
-- `poisson_cdf`: Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
-- `poisson_sf`: Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
-- `upper_limit`: Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
-- `lower_limit`: Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
-- `central_interval`: Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
-- `asimov_discovery_z`: Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
-- `asimov_discovery_z_unc`: Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
-- `asimov_exclusion_z`: Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
-- `discovery_p_value`: Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
-- `lr_discovery_z`: Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
-- `discovery_count`: Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
-- `cls_values`: Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
-- `cls_upper_limit`: Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
-- `cls_expected_limits`: Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
-- `fc_acceptance`: Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
-- `fc_interval`: Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
-- `p_value_from_q`: Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
-- `p_value_q_tilde`: Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
-- `cls_from_q`: Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
-- `expected_cls_limit`: Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
-- `li_ma_z`: Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
-- `onoff_profile_b`: Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
-- `onoff_q`: Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
-- `gross_vitells_p_global`: Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
-- `trials_factor`: Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
-- `sidak_p_global`: Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+### normal_sf
+**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+### normal_cdf
+**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+### z_from_p
+**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+### poisson_pmf
+**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+### poisson_cdf
+**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+### poisson_sf
+**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+### upper_limit
+**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+### lower_limit
+**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+### central_interval
+**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+### asimov_discovery_z
+**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+### asimov_discovery_z_unc
+**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+### asimov_exclusion_z
+**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+### discovery_p_value
+**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+### lr_discovery_z
+**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+### discovery_count
+**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+### cls_values
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+### cls_upper_limit
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+### cls_expected_limits
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+### fc_acceptance
+**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+### fc_interval
+**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+### p_value_from_q
+**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+### p_value_q_tilde
+**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+### cls_from_q
+**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+### expected_cls_limit
+**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+### li_ma_z
+**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+### onoff_profile_b
+**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+### onoff_q
+**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+### gross_vitells_p_global
+**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+### trials_factor
+**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+### sidak_p_global
+**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
 
 Not in this language: onoff_profile_b_batch, batch_kernel
 
