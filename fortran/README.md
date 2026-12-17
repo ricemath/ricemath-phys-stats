@@ -62,7 +62,7 @@ It prints:
 <!-- expected output of fortran/example/example.f90 -->
 ```text
 z = 0.983992
-INVALID_INPUT b: must be above 0
+invalid_input b: must be above 0
 ```
 
 To run it from the `fortran` folder:

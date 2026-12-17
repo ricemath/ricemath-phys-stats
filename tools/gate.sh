@@ -406,7 +406,7 @@ FORTRAN_LINK="-L$PWD/target/release -Wl,-rpath,$PWD/target/release"
 (cd fortran && fpm test --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK")
 mkdir -p target/fortran
 (cd fortran && fpm run --example example --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK") > target/fortran/run.txt
-sed -n '/^z = /p; /^INVALID_INPUT /p' target/fortran/run.txt > target/fortran/output.txt
+sed -n '/^z = /p; /^invalid_input /p' target/fortran/run.txt > target/fortran/output.txt
 awk '
   $0 == "<!-- expected output of fortran/example/example.f90 -->" { marker = 1; next }
   marker && $0 == "```text" { block = 1; next }
