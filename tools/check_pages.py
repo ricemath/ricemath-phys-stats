@@ -27,7 +27,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         _lang("R (under construction)", UC + "r"),
         _lang("Perl", BASE + "docs/perl.md"),
         _lang("Java (under construction)", UC + "java"),
-        _lang("Ada (under construction)", UC + "ada"),
+        _lang("Ada", BASE + "docs/ada.md"),
         _lang("Kotlin (under construction)", UC + "kotlin"),
         _lang("Fortran (under construction)", UC + "fortran"),
         _lang("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -74,7 +74,8 @@ def crate_functions(root: Path) -> list[str]:
     names = []
     for m in re.finditer(r"pub use \w+::\{([^}]*)\};", text):
         names += [n.strip() for n in m.group(1).split(",") if n.strip().islower()]
-    return names
+    names += re.findall(r"pub use batch::(\w+);", text)
+    return [name for name in names if name.islower()]
 
 
 def sections(text: str) -> dict[str, str]:

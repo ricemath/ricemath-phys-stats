@@ -15,6 +15,36 @@ fn position(heading: &str) -> usize {
 }
 
 #[test]
+fn readme_tables_have_at_most_three_columns() {
+    // Given the README, when its tables are listed, then none has four or more columns.
+    for line in README.lines().map(str::trim) {
+        if line.starts_with('|') {
+            let pipes = line.matches('|').count() - line.matches("\\|").count();
+            assert!(pipes <= 4, "table is too wide: {line}");
+        }
+    }
+}
+
+#[test]
+fn readme_rust_code_lines_fit_the_crates_io_column() {
+    // Given the Rust blocks of the README, when their lines are measured, then none is above 72.
+    let mut language = None;
+    let mut measured = 0;
+    for line in README.lines() {
+        if let Some(rest) = line.trim_start().strip_prefix("```") {
+            language = match language {
+                Some(_) => None,
+                None => Some(rest),
+            };
+        } else if language == Some("rust") {
+            measured += 1;
+            assert!(line.chars().count() <= 72, "code line is too long: {line}");
+        }
+    }
+    assert!(measured > 0, "no Rust code was measured");
+}
+
+#[test]
 fn readme_starts_with_the_crate_name() {
     // Given the README, when its first line is read, then it is the crate name heading.
     assert_eq!(README.lines().next(), Some("# ricemath-phys-stats"));

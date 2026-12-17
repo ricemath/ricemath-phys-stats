@@ -16,6 +16,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "batch",
     "normal",
     "poisson",
     "limits",
@@ -66,7 +67,9 @@ def module_functions(errors: list[str]) -> dict[str, str]:
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
+        for name in re.findall(
+            r"^pub (?:const )?fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE
+        ):
             fns[name] = mod
     return fns
 
@@ -97,9 +100,15 @@ def check_spec(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if not re.search(rf"pub (?:const )?fn {f}(?:<|\()", text):
             errors.append(f"{where}: signatures do not name pub fn {f}")
-    errors += check_fixture(where, top["fixture"].split(), listed, fixture_functions)
+    fixture_names = listed
+    if mod == "batch":
+        # Batch functions reuse scalar oracle rows; the kernel name has no numeric result.
+        fixture_names = [f.removesuffix("_batch") for f in listed if f != "batch_kernel"]
+    errors += check_fixture(
+        where, top["fixture"].split(), fixture_names, fixture_functions
+    )
     errors += check_citations_and_routes(where, text)
     tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
     exist = [fns.get(f) == mod for f in listed]

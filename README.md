@@ -1,16 +1,19 @@
 # ricemath-phys-stats
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
 - `no_std`: the library works without `std`.
 - No allocation: the library allocates nothing.
-- No unsafe code: the library forbids unsafe code.
+- The default build forbids unsafe code. The optional `simd` kernels use intrinsics.
 - `f32` and `f64`: every function works with both float types.
 - All transcendental operations use `libm`.
 
 ## Install
+
+For Ada, run `alr with ricemath_phys_stats`. See the
+[Ada page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md).
 
 For Perl, install the C library and run `cpanm Math::RiceMath::PhysStats`. See the
 [Perl install guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md).
@@ -33,6 +36,17 @@ Supported versions and platforms:
 - The tests also build the crate for `thumbv7em-none-eabihf` (a small embedded chip) and for `wasm32-unknown-unknown` (WebAssembly), without `std`.
 
 For `no_std`, add `default-features = false` to the dependency entry. The same public functions stay available.
+
+Enable the optional `simd` feature for batch calls:
+
+```toml
+ricemath-phys-stats = { version = "0.1", features = ["simd"] }
+```
+
+`onoff_profile_b_batch` uses AVX2 on supported x86-64 processors and NEON on
+AArch64. Other processors use the scalar kernel. The feature is off by default.
+Each result has the same bits as its scalar call. The feature works without `std`.
+See the [measured batch timings](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/benchmarks.md) for speed and repeat commands.
 
 Import a function from the crate root:
 
@@ -339,7 +353,7 @@ Index of the functions:
 - **Inputs:**
 
   - `sigma` (`f64` or `f32`, no unit): the spread of the signal estimate. Limits: A finite number above 0.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
   - `n_sigma` (`f64` or `f32`, unit standard deviations): the band, in standard deviations from the median (0 is the median). Limits: A finite number.
 
 - **Result:** type `T` (`f64` or `f32`). The expected limit, in the unit of `sigma`.
@@ -418,7 +432,7 @@ Index of the functions:
 - **Inputs:**
 
   - `q` (`f64` or `f32`, no unit): the test statistic. Limits: A finite number, 0 or more.
-  - `mu_over_sigma` (`f64` or `f32`, no unit): the tested signal divided by its spread. Limits: A finite number above 0.
+  - `mu_over_sigma` (`f64` or `f32`, unit none (ratio)): the tested signal divided by its spread. Limits: A finite number above 0.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[p, z]`: the p-value and the significance in standard deviations.
 
@@ -459,7 +473,7 @@ Index of the functions:
 - **Inputs:**
 
   - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number above 0, up to 10,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[T; 5]` (an array of 5 values of type `f64` or `f32`). Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
 
@@ -502,7 +516,7 @@ Index of the functions:
 
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
   - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The upper limit of the signal, as an expected count.
 
@@ -707,7 +721,7 @@ Index of the functions:
 
   - `mu` (`f64` or `f32`, unit events): the signal mean you test. Limits: A finite number from 0 to 10,000,000.
   - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[u32; 2]`. A pair `[low, high]` of whole counts. Counts between them are accepted.
 
@@ -752,7 +766,7 @@ Index of the functions:
 
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
   - `b` (`f64` or `f32`, unit events): the expected background count. Limits: A finite number from 0 to 10,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
   - `step` (`f64` or `f32`, unit events): the spacing of the signal values to try. Limits: A finite number above 0.
   - `mu_max` (`f64` or `f32`, unit events): the largest signal value to try. Limits: A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
 
@@ -837,8 +851,8 @@ Index of the functions:
 
 - **Inputs:**
 
-  - `p_local` (`f64` or `f32`, no unit): the local p-value. Limits: A finite number from 0 to 1.
-  - `trials` (`f64` or `f32`, no unit): the number of independent trials. Limits: A finite number, 1 or more.
+  - `p_local` (`f64` or `f32`, unit none (fraction)): the local p-value. Limits: A finite number from 0 to 1.
+  - `trials` (`f64` or `f32`, unit none (ratio)): the number of independent trials. Limits: A finite number, 1 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The global p-value, from 0 to 1.
 
@@ -929,7 +943,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Inputs:**
 
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[low, high]` of expected counts.
 
@@ -967,7 +981,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Inputs:**
 
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
 
@@ -1005,7 +1019,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Inputs:**
 
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
-  - `cl` (`f64` or `f32`, no unit): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
+  - `cl` (`f64` or `f32`, unit none (fraction)): the confidence level, as a fraction (0.9 means 90 percent). Limits: A finite number above 0 and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The upper limit of the mean, as an expected count.
 
@@ -1116,7 +1130,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Inputs:**
 
-  - `p` (`f64` or `f32`, no unit): the p-value (a probability). Limits: At least the smallest normal number of the type, and below 1.
+  - `p` (`f64` or `f32`, unit none (fraction)): the p-value (a probability). Limits: At least the smallest normal number of the type, and below 1.
 
 - **Result:** type `T` (`f64` or `f32`). The significance `z`, in standard deviations.
 
@@ -1159,7 +1173,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
   - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
   - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
-  - `alpha` (`f64` or `f32`, no unit): the ratio of the exposure of the signal region to that of the control region. Limits: A finite number above 0.
+  - `alpha` (`f64` or `f32`, unit none (ratio)): the ratio of the exposure of the signal region to that of the control region. Limits: A finite number above 0.
 
 - **Result:** type `T` (`f64` or `f32`). The significance in standard deviations. It is 0 when both counts are 0.
 
@@ -1203,7 +1217,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
   - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
   - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
-  - `tau` (`f64` or `f32`, no unit): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
   - `s` (`f64` or `f32`, unit events): the fixed signal count. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The fitted background in the signal region, as an expected count.
@@ -1248,7 +1262,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
   - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
   - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
-  - `tau` (`f64` or `f32`, no unit): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
   - `s` (`f64` or `f32`, unit events): the signal count to test. Limits: A finite number, 0 or more.
 
 - **Result:** type `T` (`f64` or `f32`). The test statistic `q`, 0 or more.
@@ -1472,6 +1486,22 @@ The formulas come from the mathematics of the normal and Poisson distributions a
 The authors did not read the text of these papers to get the formulas. The table in PROVENANCE.md has a `Read` column that says `none` for each of them.
 The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
+
+### `onoff_profile_b_batch`
+
+**In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+
+`onoff_profile_b_batch(n_on, n_off, tau, s, out)` accepts input slices and a mutable slice of `Result<T, Error>`, for `f32` or `f64`. Each lane follows the input limits of `onoff_profile_b`. Empty slices are accepted.
+
+All slices must have the length of `n_on`. A wrong length returns `BatchError::LengthMismatch { name, expected, found }` before writing any output. Lengths are checked in order: `n_off`, `tau`, `s`, `out`. Invalid inputs produce a scalar error in that lane; other lanes continue.
+
+### `batch_kernel`
+
+**In plain words:** Names the kernel used by the Rust batch functions.
+
+`batch_kernel()` takes no inputs. It returns `"avx2"` or `"neon"` when the
+`simd` feature selects that kernel. Otherwise, it returns `"scalar"`. It cannot
+fail. Example: `assert!(["scalar", "avx2", "neon"].contains(&ricemath_phys_stats::batch_kernel()));`
 
 ## Release notes
 

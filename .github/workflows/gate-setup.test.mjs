@@ -23,6 +23,9 @@ const provided = {
   'FFI::Platypus': 'libffi-platypus-perl',
   'Test2::V0': 'libtest2-suite-perl',
   pytest: 'pytest==',
+  'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
+  'qemu-aarch64': 'qemu-user',
+  'aarch64-unknown-linux-gnu': 'aarch64-unknown-linux-gnu',
   'thumbv7em-none-eabihf': 'thumbv7em-none-eabihf',
   'wasm32-unknown-unknown': 'wasm32-unknown-unknown',
 };
