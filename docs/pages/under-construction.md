@@ -22,12 +22,6 @@ Under construction. The Java package will let Java programs call the same count 
 
 Under construction. The Kotlin package will let Kotlin programs use the same count statistics, limits and significances as the Rust crate. Use the [C page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) now.
 
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction. The Fortran package will give Fortran programs the same count statistics, limits and significances as the Rust crate. Use the [C page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) now.
-
 <a id="csharp"></a>
 
 ## C# and .NET
