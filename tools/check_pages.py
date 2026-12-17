@@ -24,7 +24,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         _lang("Python", BASE + "python/README.md"),
         _lang("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
         _lang("C", BASE + "docs/c-api.md"),
-        _lang("R (under construction)", UC + "r"),
+        _lang("R", BASE + "r/README.md"),
         _lang("Perl", BASE + "docs/perl.md"),
         _lang("Java (under construction)", UC + "java"),
         _lang("Ada", BASE + "docs/ada.md"),
@@ -67,6 +67,7 @@ PAGES = [
     "go/README.md",
     "fortran/README.md",
     "cobol/README.md",
+    "r/README.md",
 ]
 SPECIAL = ("functions.md", "under-construction.md")
 

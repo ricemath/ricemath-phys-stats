@@ -395,6 +395,16 @@ test -s target/capi/example-expected.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "R: build, install and test the package of r/"
+gate_path="$PATH" PATH="$HOME/.local/rlang/bin:$PATH" # this R has testthat
+require_tool R && require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+mkdir -p target/r/lib
+(cd target/r && R CMD build ../../r)
+RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL --library=target/r/lib target/r/physstats_*.tar.gz
+R_LIBS="$PWD/target/r/lib" RICEMATH_PHYSSTATS_ROOT="$PWD" Rscript -e 'library(testthat); library(physstats); test_dir("r/tests/testthat", package = "physstats", load_package = "installed", stop_on_failure = TRUE)'
+PATH="$gate_path"
+
 step "Fortran: module and test dispatch are generated from the header (fortran/)"
 python3 -I fortran/generate.py --check
 

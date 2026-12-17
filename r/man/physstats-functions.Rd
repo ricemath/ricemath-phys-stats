@@ -1,0 +1,21 @@
+\name{physstats-functions}
+\alias{physstats_version} \alias{normal_sf} \alias{normal_cdf} \alias{z_from_p}
+\alias{poisson_pmf} \alias{poisson_cdf} \alias{poisson_sf} \alias{upper_limit} \alias{lower_limit}
+\alias{central_interval} \alias{asimov_discovery_z} \alias{asimov_discovery_z_unc}
+\alias{asimov_exclusion_z} \alias{discovery_p_value} \alias{lr_discovery_z} \alias{discovery_count}
+\alias{cls_values} \alias{cls_upper_limit} \alias{cls_expected_limits} \alias{fc_acceptance}
+\alias{fc_interval} \alias{p_value_from_q} \alias{p_value_q_tilde} \alias{cls_from_q}
+\alias{expected_cls_limit} \alias{li_ma_z} \alias{onoff_profile_b} \alias{onoff_q}
+\alias{gross_vitells_p_global} \alias{trials_factor} \alias{sidak_p_global}
+\title{Statistics for counting experiments}
+\description{
+Probabilities, significances, limits and intervals for experiments that count rare events.
+The file README.md of the package gives the inputs, units and result of each function.
+}
+\value{
+A number, or a named numeric vector. \code{physstats_version} gives a string.
+Rejected input gives an error of class \code{physstats_error}.
+}
+\examples{
+discovery_p_value(10, 3.2)
+}

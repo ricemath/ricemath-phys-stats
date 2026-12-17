@@ -1,0 +1,139 @@
+# physstats, for R
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-phys-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-phys-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-phys-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count, the strength of the evidence, and limits on the signal. The R package `physstats` gives you this in R.
+
+[Source folder](https://github.com/ricemath/ricemath-phys-stats/tree/main/r)
+## Install
+The package is not on CRAN. Build it from a checkout of the repository. You need R, a C compiler, GNU make and Rust 1.85 or later. These steps are tested on Linux.
+```sh
+git clone https://github.com/ricemath/ricemath-phys-stats.git
+cd ricemath-phys-stats
+cargo build --release -p ricemath-phys-stats-capi
+RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL r
+```
+## Example
+You counted 10 events. The background should give only 3.2.
+<!-- example -->
+```r
+library(physstats)
+result <- discovery_p_value(10, 3.2)
+cat(sprintf("p = %.6f\n", result[["p"]]))
+cat(sprintf("z = %.3f\n", result[["z"]]))
+```
+The output is:
+<!-- example output -->
+```text
+p = 0.001762
+z = 2.918
+```
+## How to read an error
+A function that cannot give a result stops with an R error. R keeps running. The class of the error is `physstats_invalid_input` (an input is not allowed; the `field` of the error is its name) or `physstats_no_value` (no result exists for these inputs). Each error also has the class `physstats_error`:
+```r
+answer <- tryCatch(normal_sf(NaN), physstats_error = function(e) e)
+conditionMessage(answer)
+answer$field
+```
+## Functions
+Each input is one number. Counts are whole numbers. Each function also takes `single = TRUE`, which calculates with 32-bit numbers. `physstats_version()` gives the version. An input outside its range, or not a finite number, is not allowed.
+
+| Call | Inputs and units | Result |
+| --- | --- | --- |
+| `normal_sf(z)`, `normal_cdf(z)` | `z` in standard deviations, not NaN | upper-tail, lower-tail probability |
+| `z_from_p(p)` | probability above 0, below 1 | `z`, in standard deviations |
+| `poisson_pmf(n, mu)`, `poisson_cdf(n, mu)`, `poisson_sf(n, mu)` | count `n` 0 to 1,000,000; expected count `mu` 0 to 10,000,000 | probability of exactly `n`, `n` or fewer, more than `n` |
+| `upper_limit(n, cl)`, `lower_limit(n, cl)` | count `n` 0 to 1,000,000; confidence level `cl` above 0, below 1 | limit of the mean, expected count |
+| `central_interval(n, cl)` | as for `upper_limit` | `low`, `high`, expected counts |
+| `asimov_discovery_z(s, b)`, `asimov_exclusion_z(s, b)` | expected signal `s` 0 or more; expected background `b` above 0 | expected significance, standard deviations |
+| `asimov_discovery_z_unc(s, b, sigma_b)` | `sigma_b`, uncertainty of `b`, 0 or more | expected significance, standard deviations |
+| `discovery_p_value(n, b)` | count `n` 1 to 1,000,000; `b` above 0, up to 10,000,000 | `p`, and `z` in standard deviations |
+| `lr_discovery_z(n, b)` | count `n` 0 to 1,000,000; `b` above 0, up to 10,000,000 | `z`, negative when `n` is below `b` |
+| `discovery_count(b, z)` | `b` above 0, up to 10,000,000; `z` above 0, standard deviations | smallest whole count that reaches `z` |
+| `cls_values(n, s, b)` | count `n`; expected counts `s`, `b` with `s + b` up to 10,000,000 | `clsb` (CLs+b), `clb` (CLb), `cls` (CLs) |
+| `cls_upper_limit(n, b, cl)` | count `n`; `b` 0 to 10,000,000; `cl` above 0, below 1 | upper limit of the signal, expected count |
+| `cls_expected_limits(b, cl)` | `b` above 0, up to 10,000,000 | `minus2`, `minus1`, `median`, `plus1`, `plus2`, expected counts |
+| `fc_acceptance(mu, b, cl)` | expected counts, `mu + b` up to 10,000,000 | accepted counts from `low` to `high` |
+| `fc_interval(n, b, cl, step, mu_max)` | `step` above 0; `mu_max / step` up to 1,000,000 | signal values `low`, `high` |
+| `p_value_from_q(q)` | test statistic `q`, 0 or more | `p`, `z` |
+| `p_value_q_tilde(q, mu_over_sigma)` | `q` 0 or more; signal divided by its spread, above 0 | `p`, `z` |
+| `cls_from_q(q, q_asimov)` | test statistics, 0 or more | CLs, 0 to 1 |
+| `expected_cls_limit(sigma, cl, n_sigma)` | `sigma` above 0; `n_sigma`, band in standard deviations | expected limit, unit of `sigma` |
+| `li_ma_z(n_on, n_off, alpha)` | counts; signal exposure over control exposure, above 0 | significance, standard deviations |
+| `onoff_profile_b(n_on, n_off, tau, s)` | counts; control over signal exposure `tau` above 0; signal `s` 0 or more | fitted background, expected count |
+| `onoff_q(n_on, n_off, tau, s)` | as for `onoff_profile_b` | test statistic `q`, 0 or more |
+| `gross_vitells_p_global(q, n_ref, q_ref)` | peak statistic `q`; up-crossings `n_ref` at level `q_ref`; 0 or more | global p-value bound, not cut at 1 |
+| `trials_factor(q, n_ref, q_ref)` | as for `gross_vitells_p_global` | global over local p-value |
+| `sidak_p_global(p_local, trials)` | `p_local` 0 to 1; `trials` 1 or more | global p-value, 0 to 1 |
+
+### normal_sf
+**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+### normal_cdf
+**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+### z_from_p
+**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+### poisson_pmf
+**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+### poisson_cdf
+**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+### poisson_sf
+**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+### upper_limit
+**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+### lower_limit
+**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+### central_interval
+**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+### asimov_discovery_z
+**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+### asimov_discovery_z_unc
+**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+### asimov_exclusion_z
+**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+### discovery_p_value
+**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+### lr_discovery_z
+**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+### discovery_count
+**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+### cls_values
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+### cls_upper_limit
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+### cls_expected_limits
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+### fc_acceptance
+**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+### fc_interval
+**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+### p_value_from_q
+**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+### p_value_q_tilde
+**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+### cls_from_q
+**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+### expected_cls_limit
+**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+### li_ma_z
+**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+### onoff_profile_b
+**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+### onoff_q
+**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+### gross_vitells_p_global
+**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+### trials_factor
+**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+### sidak_p_global
+**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
+Not in this language: onoff_profile_b_batch, batch_kernel
+
+## Release notes
+- 0.1.1: first version of the R package.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1,0 +1,2 @@
+useDynLib(physstats)
+exportPattern("^[a-z]")
