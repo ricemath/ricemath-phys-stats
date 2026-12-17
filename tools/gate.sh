@@ -395,6 +395,7 @@ test -s target/capi/example-expected.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+<<<<<<< HEAD
 step "R: build, install and test the package of r/"
 gate_path="$PATH" PATH="$HOME/.local/rlang/bin:$PATH" # this R has testthat
 require_tool R && require_tool Rscript
@@ -404,6 +405,62 @@ mkdir -p target/r/lib
 RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL --library=target/r/lib target/r/physstats_*.tar.gz
 R_LIBS="$PWD/target/r/lib" RICEMATH_PHYSSTATS_ROOT="$PWD" Rscript -e 'library(testthat); library(physstats); test_dir("r/tests/testthat", package = "physstats", load_package = "installed", stop_on_failure = TRUE)'
 PATH="$gate_path"
+=======
+step "Fortran: module and test dispatch are generated from the header (fortran/)"
+python3 -I fortran/generate.py --check
+
+step "Fortran: build with warnings as errors, fixture replay, example output as in the README"
+require_tool gfortran
+require_tool fpm
+FORTRAN_FLAGS="-Wall -Wextra -Werror -Wno-compare-reals"
+FORTRAN_LINK="-L$PWD/target/release -Wl,-rpath,$PWD/target/release"
+(cd fortran && fpm test --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK")
+mkdir -p target/fortran
+(cd fortran && fpm run --example example --flag "$FORTRAN_FLAGS" --link-flag "$FORTRAN_LINK") > target/fortran/run.txt
+sed -n '/^z = /p; /^invalid_input /p' target/fortran/run.txt > target/fortran/output.txt
+awk '
+  $0 == "<!-- expected output of fortran/example/example.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/fortran/expected.txt
+test -s target/fortran/expected.txt
+diff -u target/fortran/expected.txt target/fortran/output.txt
+
+step "COBOL: copybooks and the test dispatch are generated from the header (cobol/)"
+python3 -I cobol/generate.py --check
+
+step "COBOL: GnuCOBOL 3 or later, fixture replay, example output as in the README"
+require_tool cobc
+cobc_text=$(cobc --version)
+cobc_re='GnuCOBOL\) ([0-9]+)'
+if [[ ! "$cobc_text" =~ $cobc_re ]]; then
+  fail "cobc is not GnuCOBOL 3 or later"
+fi
+if [[ "${BASH_REMATCH[1]}" -lt 3 ]]; then
+  fail "cobc is not GnuCOBOL 3 or later (${BASH_REMATCH[1]})"
+fi
+mkdir -p target/cobol
+COBOL_LIB="$PWD/target/release"
+cobc -x -free -fstatic-call -I cobol/copybooks -I cobol/test \
+  cobol/test/replay.cob cobol/test/shim.c \
+  -o target/cobol/replay \
+  -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
+target/cobol/replay
+cobc -x -free -fstatic-call -I cobol/copybooks \
+  cobol/example/example.cob \
+  -o target/cobol/example \
+  -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
+target/cobol/example > target/cobol/example.txt
+awk '
+  $0 == "<!-- expected output of cobol/example/example.cob -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > target/cobol/expected.txt
+test -s target/cobol/expected.txt
+diff -u target/cobol/expected.txt target/cobol/example.txt
+>>>>>>> 0a11706cb6bfa962d875779d5b825888019f7a12
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm

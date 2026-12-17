@@ -1,3 +1,5 @@
+#ifndef RICEMATH_XLL_TEST_DOCS_H
+#define RICEMATH_XLL_TEST_DOCS_H
 /* Included by harness.c: document checks use its registered rows and exported calls. */
 static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
 #define DOC_EXAMPLES 4
@@ -114,3 +116,4 @@ static void check_docs(HMODULE module) {
     check(compare_example(file, expected, stderr) == 0, "document example matches exported UDFs");
     (void)fclose(file);
 }
+#endif
