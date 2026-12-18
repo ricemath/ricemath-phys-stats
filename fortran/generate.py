@@ -3,13 +3,16 @@
 Run `python3 -I fortran/generate.py`, or add `--check` to fail when a file is out of date.
 """
 
+import importlib
 import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HEADER = HERE.parent / "capi/include/ricemath_physstats.h"
-PROTO = re.compile(r"^int32_t rm_physstats_(\w+)\((.*)RmPhysstatsErrorDetail \*detail\);$", re.M)
+PROTO = re.compile(
+    r"^int32_t rm_physstats_(\w+)\((.*)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
+)
 KINDS = {"double": "real(c_double)", "float": "real(c_float)", "uint32_t": "integer(c_int32_t)"}
 PREFIX = "physstats_"
 # The reason text of the rejected call in the example; the gate compares it with a real run.
@@ -200,7 +203,7 @@ def module(functions: list) -> str:
         if arg:
             text += "      integer(c_int32_t), value :: code\n"
         text += f"      {result} :: res\n    end function {f_name}\n"
-    text += "    function c_strlen(s) bind(c, name=\"strlen\") result(length)\n"
+    text += '    function c_strlen(s) bind(c, name="strlen") result(length)\n'
     text += "      import\n      type(c_ptr), value :: s\n"
     text += "      integer(c_size_t) :: length\n    end function c_strlen\n"
     text += "  end interface\n\ncontains\n"
@@ -219,7 +222,7 @@ def dispatch(functions: list) -> str:
         shape = f"({size})" if size else ""
         text += f"case ('{base}:{bits}')\n  block\n"
         call = []
-        for i, (ctype, arg) in enumerate(inputs, 1):
+        for i, (ctype, _arg) in enumerate(inputs, 1):
             text += f"    {KINDS[ctype]} :: a{i}\n"
             call.append(f"a{i}")
         text += f"    {out_kind} :: out{shape}\n"
@@ -326,14 +329,16 @@ First Fortran module: every function of the C library, in both precisions.
 def readme(functions: list) -> str:
     """Return the user page, with the words of docs/pages/functions.md."""
     sys.path.insert(0, str(HERE.parent / "tools"))
-    import check_pages as pages
+    pages = importlib.import_module("check_pages")
 
     ref = pages.sections((HERE.parent / "docs/pages/functions.md").read_text())
     example = (HERE / "example/example.f90").read_text()
     intro = INTRO.format(
         languages=pages.LANGUAGES, base=pages.BASE, example=example, reason=REASON
     )
-    text = intro.replace(pages.BASE + "tree-fortran", pages.BASE.replace("blob", "tree") + "fortran")
+    text = intro.replace(
+        pages.BASE + "tree-fortran", pages.BASE.replace("blob", "tree") + "fortran"
+    )
     done = set()
     for name, inputs, _, size in functions:
         if name.endswith("_f32"):
@@ -342,7 +347,7 @@ def readme(functions: list) -> str:
         body = ref[name]
         words = []
         for label in ("In plain words", "Inputs", "Result"):
-            found = re.search(rf"^\*\*{label}:\*\*.*?(?=\n\*\*|\Z)", body, re.M | re.S)
+            found = re.search(rf"^\*\*{label}:\*\*.*?(?=\n\*\*|\Z)", body, re.MULTILINE | re.DOTALL)
             words.append(found.group(0).strip())
         args = [n for _, n in inputs] + ["out", "detail"]
         shape = f"`out` has {size} elements." if size else "`out` is one value."

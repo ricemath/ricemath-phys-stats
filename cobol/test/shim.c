@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+int rmcob_parse(const char *text, int width, double *out);
 int rmcob_parse(const char *text, int width, double *out) {
     char buffer[128];
     char *end = 0;
