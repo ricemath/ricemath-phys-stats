@@ -333,9 +333,7 @@ def readme(functions: list) -> str:
 
     ref = pages.sections((HERE.parent / "docs/pages/functions.md").read_text())
     example = (HERE / "example/example.f90").read_text()
-    intro = INTRO.format(
-        languages=pages.LANGUAGES, base=pages.BASE, example=example, reason=REASON
-    )
+    intro = INTRO.format(languages=pages.LANGUAGES, base=pages.BASE, example=example, reason=REASON)
     text = intro.replace(
         pages.BASE + "tree-fortran", pages.BASE.replace("blob", "tree") + "fortran"
     )
