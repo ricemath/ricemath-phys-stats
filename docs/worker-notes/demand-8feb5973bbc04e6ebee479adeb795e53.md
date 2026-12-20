@@ -11,3 +11,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rust std,
 Gate retry uses writable caches under target. Release and version checks passed again; C lint is running. The requested release edits remain unchanged.
 Gate retry is still in the C smoke-test lint pass. No new failures or code changes; waiting for the declared gate to finish.
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. Go race tests are running; the release scope remains unchanged.
+Go race tests and benchmark check passed. Gate now runs Go cross-builds before the remaining language binding checks.
