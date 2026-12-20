@@ -13,3 +13,4 @@ Gate retry is still in the C smoke-test lint pass. No new failures or code chang
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. Go race tests are running; the release scope remains unchanged.
 Go race tests and benchmark check passed. Gate now runs Go cross-builds before the remaining language binding checks.
 Second gate attempt passed Go race tests and cross builds, then failed because the environment Git wrapper altered git archive binary output. Rerun with system Git selected through a target-local symlink on PATH, retaining writable caches; no source changes.
+Exact byte comparison through system Git now passes for every requested release file. Only the mandated worker note is additional. Full gate retry is repeating C lint with system Git and writable caches.
