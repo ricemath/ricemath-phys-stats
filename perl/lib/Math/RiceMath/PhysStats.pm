@@ -8,7 +8,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 my @TABLE = (
     [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
     [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
@@ -169,7 +169,7 @@ Math::RiceMath::PhysStats - Probabilities, significances, and limits for countin
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

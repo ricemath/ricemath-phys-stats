@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::PhysStats::Error;
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(ffi library_path check);
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';

@@ -511,7 +511,7 @@ if command -v maturin >/dev/null 2>&1; then
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathphysstats-*.whl' | sort)
   [[ ${#WHEELS[@]} -eq 1 ]] || fail "expected exactly one pyrmathphysstats wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
-  [[ "$(basename "$WHEEL")" == pyrmathphysstats-0.1.1-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
+  [[ "$(basename "$WHEEL")" == pyrmathphysstats-0.1.2-cp311-abi3-*.whl ]] || fail "unexpected wheel name: $WHEEL"
   python3 -m venv --without-pip --system-site-packages target/wheel-venv
   WHEEL_PY="$PWD/target/wheel-venv/bin/python"
   "$WHEEL_PY" -m pip install -q --no-deps --no-index "$WHEEL"
@@ -597,12 +597,12 @@ with tempfile.TemporaryDirectory(prefix="physstats-cpan-") as scratch:
     shutil.copytree("perl", source)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=source, env=env, check=True, timeout=50)
-    archive = source / "Math-RiceMath-PhysStats-v0.1.1.tar.gz"
+    archive = source / "Math-RiceMath-PhysStats-v0.1.2.tar.gz"
     unpacked = Path(scratch) / "unpacked"
     unpacked.mkdir()
     subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpacked)],
                    check=True, timeout=10)
-    dist = unpacked / "Math-RiceMath-PhysStats-v0.1.1"
+    dist = unpacked / "Math-RiceMath-PhysStats-v0.1.2"
     for command in (["perl", "Makefile.PL"], ["make", "test"]):
         subprocess.run(command, cwd=dist, env=env, check=True, timeout=50)
     bare_env = env.copy()

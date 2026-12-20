@@ -119,7 +119,7 @@ fn readme_has_no_repository_work_text() {
 fn readme_has_release_notes_with_dates_and_a_link_to_the_changelog() {
     // Given the README, when the release notes are read, then each release has a date, newest first.
     let notes = &README[position("## Release notes")..position("## Help")];
-    let newest = notes.find("### Rust 0.1.1 (2026-12-08)");
+    let newest = notes.find("### Rust 0.1.2 (2026-12-14)");
     let oldest = notes.find("### Rust 0.1.0 (2026-12-08)");
     assert!(newest.is_some() && oldest.is_some() && newest < oldest);
     assert!(notes.contains("/blob/main/CHANGELOG.md"));

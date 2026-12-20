@@ -43,13 +43,13 @@ is( system( $^X,   'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),   0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ),        0, 'make dist succeeds' );
 
-my $archive = 'Math-RiceMath-PhysStats-v0.1.1.tar.gz';
+my $archive = 'Math-RiceMath-PhysStats-v0.1.2.tar.gz';
 ok( -s $archive, 'distribution tarball exists' );
 my $tar     = Archive::Tar->new( $archive, 1 );
 my @members = $tar->list_files;
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields agree.
-my $data = decode_json( $tar->get_content('Math-RiceMath-PhysStats-v0.1.1/META.json') );
+my $data = decode_json( $tar->get_content('Math-RiceMath-PhysStats-v0.1.2/META.json') );
 ok( CPAN::Meta::Validator->new($data)->is_valid, 'metadata validates against its schema' );
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );

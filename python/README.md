@@ -1302,7 +1302,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel
 
 The newest release is first.
 
-### Unreleased
+### Python 0.1.2 (2026-12-14)
 
 - This page now explains each function, its inputs, its result and its errors.
 
