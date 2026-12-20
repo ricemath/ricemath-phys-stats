@@ -6,3 +6,4 @@ Applied requested edits and reviewed the diff; initial version assertion failed 
 Exact comparison against the original base passes for all 25 release files; the only additional file is the required worker note. The gate continues through C lint; focused Go version tests are running.
 Focused Go version and changelog tests pass (0.004 s). Exact comparison initially hit shortened git-show output; use git cat-file for full original bytes. Gate passed all lint stages and is compiling tests.
 Base-relative diff check is clean and its line counts match the requested release edits. Rust unit and integration tests are passing; full gate continues. Byte-comparison attempts were inconclusive because repository-object output is shortened by the environment; the reviewed diff is the scope evidence.
+SIMD tests and aarch64 NEON tests under qemu passed, as did the validation-report comparison. Gate is now checking no_std mode; no release-file changes were needed after testing.
