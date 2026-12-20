@@ -9,3 +9,4 @@ Base-relative diff check is clean and its line counts match the requested releas
 SIMD tests and aarch64 NEON tests under qemu passed, as did the validation-report comparison. Gate is now checking no_std mode; no release-file changes were needed after testing.
 Gate stopped at Go staticcheck because its default cache is read-only. Rust std, SIMD, no_std, docs and microcontroller checks passed. Rerun with cache directories under target; no repository code change is needed.
 Gate retry uses writable caches under target. Release and version checks passed again; C lint is running. The requested release edits remain unchanged.
+Gate retry is still in the C smoke-test lint pass. No new failures or code changes; waiting for the declared gate to finish.
