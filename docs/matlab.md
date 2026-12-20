@@ -44,7 +44,7 @@ pkg('load', 'ricemath-physstats');
 ricemath.physstats.normal_sf(3)
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-physstats-0.1.1.tar.gz` as an absolute path. It rejects checkout destinations and removes its temporary staging folder.
+`build_pkg(out_dir, mex_file)` returns `ricemath-physstats-0.1.2.tar.gz` as an absolute path. It rejects checkout destinations and removes its temporary staging folder.
 The archive contains `matlab/src`, generated `+ricemath`, the prebuilt MEX, `DESCRIPTION`, both licences, `COPYING`, and `INDEX` from `gen_mex.py --list` plus `version`.
 Installation uses the prebuilt MEX with its statically linked library. Run `pkg load` each session; remove with `pkg('unload', 'ricemath-physstats')`, then `pkg('uninstall', '-local', 'ricemath-physstats')`.
 
@@ -1058,7 +1058,7 @@ Printed result:
 
 - **Call:** `ricemath.physstats.version()`. It has one output and no error output.
 - **Inputs:** none.
-- **Result:** a char row vector, for example `0.1.1`.
+- **Result:** a char row vector, for example `0.1.2`.
 - **Errors:** none.
 - **Example:** `ricemath.physstats.version()` prints the version string of your build.
 - **Method:** It returns the version string of the C library.

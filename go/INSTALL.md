@@ -14,7 +14,7 @@ go get ricemath.com/phys-stats@latest
 For a fixed version, use `@v<version>`, for example:
 
 ```sh
-go get ricemath.com/phys-stats@v0.1.1
+go get ricemath.com/phys-stats@v0.1.2
 ```
 
 Import the package:

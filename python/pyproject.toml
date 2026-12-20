@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathphysstats"
-version = "0.1.1"
+version = "0.1.2"
 description = "Statistics for experiments that count rare events: p-values, significance and limits."
 keywords = ["statistics", "poisson", "p-value", "significance", "upper-limit", "cls", "feldman-cousins", "particle-physics", "astronomy", "counting-experiment"]
 readme = "README.md"

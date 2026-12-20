@@ -1507,6 +1507,11 @@ fail. Example: `assert!(["scalar", "avx2", "neon"].contains(&ricemath_phys_stats
 
 The newest release is first.
 
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Rust 0.1.1 (2026-12-08)
 
 - A README for users of the crate on crates.io.
