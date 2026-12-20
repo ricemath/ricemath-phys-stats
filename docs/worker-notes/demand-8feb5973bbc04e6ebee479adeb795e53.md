@@ -4,3 +4,4 @@ Preserve historical versions and publication guards in other manifests.
 Validate the exact diff, then run the repository gate without publishing.
 Applied requested edits and reviewed the diff; initial version assertion failed as expected, and release assertions now pass. Full gate is running; prerequisite, release metadata, version consistency, fixture, spec, page, and format checks passed.
 Exact comparison against the original base passes for all 25 release files; the only additional file is the required worker note. The gate continues through C lint; focused Go version tests are running.
+Focused Go version and changelog tests pass (0.004 s). Exact comparison initially hit shortened git-show output; use git cat-file for full original bytes. Gate passed all lint stages and is compiling tests.
