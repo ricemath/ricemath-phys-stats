@@ -15,3 +15,4 @@ Go race tests and benchmark check passed. Gate now runs Go cross-builds before t
 Second gate attempt passed Go race tests and cross builds, then failed because the environment Git wrapper altered git archive binary output. Rerun with system Git selected through a target-local symlink on PATH, retaining writable caches; no source changes.
 Exact byte comparison through system Git now passes for every requested release file. Only the mandated worker note is additional. Full gate retry is repeating C lint with system Git and writable caches.
 Third gate run passed lint and Rust/SIMD suites again; aarch64 and later stages are continuing. No changes beyond the requested release files and this required note.
+System Git fixed the standalone Go archive test, which now passes. Ada proof passed all 26 checks; optional gnatcheck is absent and skipped by the gate. Remaining binding tests continue.
