@@ -12,3 +12,4 @@ Gate retry uses writable caches under target. Release and version checks passed 
 Gate retry is still in the C smoke-test lint pass. No new failures or code changes; waiting for the declared gate to finish.
 Writable-cache retry passed Go staticcheck and golangci-lint with zero issues. Go race tests are running; the release scope remains unchanged.
 Go race tests and benchmark check passed. Gate now runs Go cross-builds before the remaining language binding checks.
+Second gate attempt passed Go race tests and cross builds, then failed because the environment Git wrapper altered git archive binary output. Rerun with system Git selected through a target-local symlink on PATH, retaining writable caches; no source changes.
