@@ -41,7 +41,7 @@ procedure Run_Tests is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Version = "0.1.1", "Version differs from Cargo.toml");
+      Assert (Version = "0.1.2", "Version differs from Cargo.toml");
    end Test_Version;
 
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
