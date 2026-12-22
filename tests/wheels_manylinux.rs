@@ -13,6 +13,38 @@ fn workflow(name: &str) -> Option<String> {
 }
 
 #[test]
+fn given_all_workflows_when_read_then_no_remote_workflow_or_retired_target_is_used() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let Ok(entries) = fs::read_dir(root) else {
+        eprintln!("SKIP: workflow files are absent from the packaged crate");
+        return;
+    };
+    for entry in entries {
+        let path = entry.unwrap().path();
+        if !matches!(
+            path.extension().and_then(|ext| ext.to_str()),
+            Some("yml" | "yaml")
+        ) {
+            continue;
+        }
+        let text = fs::read_to_string(&path).unwrap();
+        for line in text.lines() {
+            let line = line.trim_start().trim_start_matches("- ");
+            if line.starts_with("uses:") {
+                assert!(
+                    !line.contains("/.github/workflows/"),
+                    "{}: {line}",
+                    path.display()
+                );
+            }
+        }
+        for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+            assert!(!text.contains(forbidden), "{}: {forbidden}", path.display());
+        }
+    }
+}
+
+#[test]
 fn given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runners() {
     for name in ["release-ci.yml", "wheels.yml", "c-release.yml"] {
         let Some(text) = workflow(name) else { return };
