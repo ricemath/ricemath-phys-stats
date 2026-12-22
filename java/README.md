@@ -1,0 +1,804 @@
+# ricemath-phys-stats for Java
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-phys-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-phys-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-phys-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-phys-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+
+
+Java 22 or later calls the same native statistics library through the Foreign Function and Memory API.
+There is no JNI code and no third-party Java dependency.
+
+## Install
+
+Build from the [Java source directory](https://github.com/ricemath/ricemath-phys-stats/tree/main/java).
+You need a JDK 22 or later and the C shared library for your platform.
+To build both from a source checkout, run these commands from its root:
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-phys-stats-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/physstats/*.java
+jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
+```
+
+Put this jar on your class path. Set the native library path when you run Java:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.phys-stats.lib=/absolute/path/libricemath_phys_stats_capi.so \
+  -cp target/java/ricemath-phys-stats.jar:target/java/example Example
+```
+
+On macOS the file is `libricemath_phys_stats_capi.dylib`.
+On Windows it is `ricemath_phys_stats_capi.dll`; use `;` between class path entries.
+The native library must match the operating system and CPU architecture of the JDK.
+
+The loader uses the first configured source in this order:
+
+1. The system property `ricemath.phys-stats.lib`, as a file path.
+2. The environment variable `RICEMATH_PHYS_STATS_LIB`, as a file path.
+3. A jar resource `/native/<os>-<arch>/<filename>` or `/<filename>`.
+4. The system library path (`java.library.path`).
+
+Resource names use `windows`, `macos` or the lower-case `os.name`, and the lower-case
+`os.arch` reported by Java, for example `linux-amd64` or `macos-aarch64`.
+A packed resource is extracted to a temporary directory and removed when Java exits.
+If an explicit property or environment path is invalid, loading fails with that cause.
+If no library loads, the error names the property and the expected file name.
+
+## Complete example
+
+Save this as `Example.java`:
+
+```java
+import com.ricemath.physstats.PhysStats;
+import com.ricemath.physstats.PhysStatsException;
+
+/** Example of probabilities and recoverable errors. */
+public final class Example {
+    private Example() {}
+
+    /** Run the example.
+     * @param args unused
+     */
+    public static void main(String[] args) {
+        System.out.println("Normal upper tail at zero = " + PhysStats.normalSf(0.0));
+        var result = PhysStats.discoveryPValue(10, 3.2);
+        System.out.printf(java.util.Locale.ROOT, "p = %.6e%nZ = %.4f%n", result.p(), result.z());
+        try {
+            PhysStats.zFromP(-1.0);
+        } catch (PhysStatsException error) {
+            System.out.println(error.kind() + ": " + error.detail().field());
+        }
+    }
+}
+```
+
+Compile with:
+
+```sh
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-phys-stats.jar -d target/java/example java/examples/Example.java
+```
+
+Run with the command above. It prints:
+
+```output
+Normal upper tail at zero = 0.5
+p = 1.761887e-03
+Z = 2.9183
+INVALID_INPUT: p
+```
+
+## Errors
+
+Every numerical method either returns a value or throws `PhysStatsException`, an unchecked exception.
+The exception has `kind()` and `detail()`. The example catches an invalid p-value and prints its kind and field.
+`getMessage()` includes the kind and all detail fields. No numerical call returns a status code.
+
+`Kind` contains `OK`, `INVALID_INPUT`, `NO_VALUE`, `NULL_POINTER`, `PANIC` and `UNKNOWN_ERROR`.
+`Detail` contains `code`, `set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`,
+`field` and `reason`. These are copied Java values and survive later calls.
+`set` uses bits 1, 2, 4, 8 and 16 for the five numeric fields, in that order.
+Unsigned 64-bit fields use the bits of a Java `long`; use `Long.toUnsignedString` to display them.
+
+## Types, units and threads
+
+Use `double` inputs for f64. Use `float` inputs, such as `3.2f`, for the f32 overload.
+Counts use `int` and are restricted to 0 through 1,000,000. Negative Java counts are rejected by C.
+Means are expected event counts, limited to 10,000,000 where the individual function says so.
+Probabilities and ratios have no units. Significances are Gaussian standard deviations.
+Input names below follow the mathematical notation; Java changes underscores to camel case,
+for example `sigma_b` becomes `sigmaB` and `mu_max` becomes `muMax`.
+
+Scalar results use `double`, `float` or `int`.
+Multiple results use immutable records: `PValueZ(p, z)`, `Interval(lower, upper)`,
+`CountInterval(lower, upper)`, `ClsValues(clsb, clb, cls)` and
+`ExpectedLimits(minusTwoSigma, minusOneSigma, median, plusOneSigma, plusTwoSigma)`.
+The f32 records have the suffix `F32`, except `CountInterval`, which always holds integers.
+Each numerical call uses its own confined arena. No native memory remains after that call.
+Methods can be called by multiple threads wherever the C function permits it.
+
+No C functions are excluded. The current C header has no slice or callback functions.
+The Rust-only batch functions are not part of the C ABI.
+Not in this language: onoff_profile_b_batch, batch_kernel
+
+## Functions
+
+### normalSf
+
+```java
+double normalSf(double z)
+float normalSf(float z)
+```
+
+**In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
+
+**Inputs:**
+- `z`: the distance from the middle, in standard deviations. Any number that is not NaN (not a number).
+
+**Result:** The upper-tail probability, from 0 to 1.
+
+**It fails when:** `z` is NaN (`Error::InvalidInput`).
+
+**Method:** It uses the complementary error function, so small tails stay exact.
+
+### normalCdf
+
+```java
+double normalCdf(double z)
+float normalCdf(float z)
+```
+
+**In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
+
+**Inputs:**
+- `z`: the distance from the middle, in standard deviations. Any number that is not NaN.
+
+**Result:** The lower-tail probability, from 0 to 1.
+
+**It fails when:** `z` is NaN (`Error::InvalidInput`).
+
+**Method:** It uses the error function.
+
+### zFromP
+
+```java
+double zFromP(double p)
+float zFromP(float p)
+```
+
+**In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
+
+**Inputs:**
+- `p`: the p-value (a probability). No unit. At least the smallest normal number of the type, and below 1.
+
+**Result:** The significance `z`, in standard deviations.
+
+**It fails when:** `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`Error::InvalidInput`).
+
+**Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
+
+### poissonPmf
+
+```java
+double poissonPmf(int n, double mu)
+float poissonPmf(int n, float mu)
+```
+
+**In plain words:** Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
+
+**Result:** The probability of exactly `n` events, from 0 to 1.
+
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+
+**Method:** It works in logarithms, so large counts do not overflow.
+
+### poissonCdf
+
+```java
+double poissonCdf(int n, double mu)
+float poissonCdf(int n, float mu)
+```
+
+**In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
+
+**Result:** The probability of `n` events or fewer, from 0 to 1.
+
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+
+**Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+
+### poissonSf
+
+```java
+double poissonSf(int n, double mu)
+float poissonSf(int n, float mu)
+```
+
+**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
+
+**Result:** The probability of more than `n` events, from 0 to 1.
+
+**It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+
+**Method:** It uses the upper tail directly, so a small tail keeps its digits.
+
+### upperLimit
+
+```java
+double upperLimit(int n, double cl)
+float upperLimit(int n, float cl)
+```
+
+**In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** The upper limit of the mean, as an expected count.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It solves for the mean whose lower tail equals `1 - cl`.
+
+### lowerLimit
+
+```java
+double lowerLimit(int n, double cl)
+float lowerLimit(int n, float cl)
+```
+
+**In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** The lower limit of the mean, as an expected count. It is 0 when `n` is 0.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It solves for the mean whose upper tail equals `1 - cl`.
+
+### centralInterval
+
+```java
+Interval centralInterval(int n, double cl)
+IntervalF32 centralInterval(int n, float cl)
+```
+
+**In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** A pair `[low, high]` of expected counts.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It puts half of the missing probability in each tail.
+
+### asimovDiscoveryZ
+
+```java
+double asimovDiscoveryZ(double s, double b)
+float asimovDiscoveryZ(float s, float b)
+```
+
+**In plain words:** Tells you how strong a signal of size `s` over a background `b` will look on average. You need it to plan an experiment.
+
+**Inputs:**
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
+
+**Result:** The expected discovery significance, in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+
+**Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### asimovDiscoveryZUnc
+
+```java
+double asimovDiscoveryZUnc(double s, double b, double sigmaB)
+float asimovDiscoveryZUnc(float s, float b, float sigmaB)
+```
+
+**In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
+
+**Inputs:**
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
+- `sigma_b`: the uncertainty of the background count. No unit. A finite number, 0 or more.
+
+**Result:** The expected discovery significance, in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
+
+### asimovExclusionZ
+
+```java
+double asimovExclusionZ(double s, double b)
+float asimovExclusionZ(float s, float b)
+```
+
+**In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
+
+**Inputs:**
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. No unit. A finite number above 0.
+
+**Result:** The expected exclusion significance, in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+
+**Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+### discoveryPValue
+
+```java
+PValueZ discoveryPValue(int n, double b)
+PValueZF32 discoveryPValue(int n, float b)
+```
+
+**In plain words:** Tells you how likely it is that the background alone gives `n` events or more. You need it to say how surprising your count is.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 1 to 1,000,000.
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+
+**Result:** A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is too small for the type or is not below 1 (`Error::NoValue`).
+
+**Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
+
+### lrDiscoveryZ
+
+```java
+double lrDiscoveryZ(int n, double b)
+float lrDiscoveryZ(int n, float b)
+```
+
+**In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+
+**Result:** The significance in standard deviations. It is negative when `n` is below `b`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It uses the signed square root of the likelihood ratio test statistic.
+
+### discoveryCount
+
+```java
+int discoveryCount(double b, double z)
+int discoveryCount(float b, float z)
+```
+
+**In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
+
+**Inputs:**
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+- `z`: the significance you want, in standard deviations. A finite number above 0.
+
+**Result:** The smallest whole count that reaches the significance.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
+
+**Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
+
+### clsValues
+
+```java
+ClsValues clsValues(int n, double s, double b)
+ClsValuesF32 clsValues(int n, float s, float b)
+```
+
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- The sum `s + b` must also be at most 10,000,000.
+
+**Result:** Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
+
+**Method:** It takes Poisson lower-tail sums and divides them.
+
+### clsUpperLimit
+
+```java
+double clsUpperLimit(int n, double b, double cl)
+float clsUpperLimit(int n, float b, float cl)
+```
+
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** The upper limit of the signal, as an expected count.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the search for the root fails (`Error::NoValue`).
+
+**Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
+
+### clsExpectedLimits
+
+```java
+ExpectedLimits clsExpectedLimits(double b, double cl)
+ExpectedLimitsF32 clsExpectedLimits(float b, float cl)
+```
+
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
+
+**Inputs:**
+- `b`: the expected background count. No unit. A finite number above 0, up to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
+
+**Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+
+### fcAcceptance
+
+```java
+CountInterval fcAcceptance(double mu, double b, double cl)
+CountInterval fcAcceptance(float mu, float b, float cl)
+```
+
+**In plain words:** Tells you which counts the method accepts when the true signal is `mu`. You need it to build the acceptance band, one signal value at a time.
+
+**Inputs:**
+- `mu`: the signal mean you test. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+
+**Result:** A pair `[low, high]` of whole counts. Counts between them are accepted.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`). The sum `mu + b` must also be at most 10,000,000.
+
+**Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
+
+### fcInterval
+
+```java
+Interval fcInterval(int n, double b, double cl, double step, double muMax)
+IntervalF32 fcInterval(int n, float b, float cl, float step, float muMax)
+```
+
+**In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+- `step`: the spacing of the signal values to try. A finite number above 0.
+- `mu_max`: the largest signal value to try. A finite number, 0 or more. `mu_max / step` must be at most 1,000,000.
+
+**Result:** A pair `[low, high]` of signal values on the grid.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+
+### pValueFromQ
+
+```java
+PValueZ pValueFromQ(double q)
+PValueZF32 pValueFromQ(float q)
+```
+
+**In plain words:** Turns a test statistic `q` into a p-value and a significance. You need it when your fit program gives you `q`.
+
+**Inputs:**
+- `q`: the test statistic. No unit. A finite number, 0 or more.
+
+**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
+
+### pValueQTilde
+
+```java
+PValueZ pValueQTilde(double q, double muOverSigma)
+PValueZF32 pValueQTilde(float q, float muOverSigma)
+```
+
+**In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
+
+**Inputs:**
+- `q`: the test statistic. No unit. A finite number, 0 or more.
+- `mu_over_sigma`: the tested signal divided by its spread. No unit. A finite number above 0.
+
+**Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It uses the asymptotic formula with a boundary at zero signal.
+
+### clsFromQ
+
+```java
+double clsFromQ(double q, double qAsimov)
+float clsFromQ(float q, float qAsimov)
+```
+
+**In plain words:** Gives you CLs from the test statistic of your data and the test statistic of the Asimov data. You need it to set a limit without trial experiments.
+
+**Inputs:**
+- `q`: the test statistic of the data. A finite number, 0 or more.
+- `q_asimov`: the test statistic of the Asimov data. A finite number, 0 or more.
+
+**Result:** CLs, a number from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It divides the two Gaussian tails of the asymptotic formulas.
+
+### expectedClsLimit
+
+```java
+double expectedClsLimit(double sigma, double cl, double nSigma)
+float expectedClsLimit(float sigma, float cl, float nSigma)
+```
+
+**In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
+
+**Inputs:**
+- `sigma`: the spread of the signal estimate. A finite number above 0.
+- `cl`: the confidence level, as a fraction (0.9 means 90 percent). A finite number above 0 and below 1.
+- `n_sigma`: the band, in standard deviations from the median (0 is the median). A finite number.
+
+**Result:** The expected limit, in the unit of `sigma`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
+
+**Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
+
+### liMaZ
+
+```java
+double liMaZ(int nOn, int nOff, double alpha)
+float liMaZ(int nOn, int nOff, float alpha)
+```
+
+**In plain words:** Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `alpha`: the ratio of the exposure of the signal region to that of the control region. A finite number above 0.
+
+**Result:** The significance in standard deviations. It is 0 when both counts are 0.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
+
+### onoffProfileB
+
+```java
+double onoffProfileB(int nOn, int nOff, double tau, double s)
+float onoffProfileB(int nOn, int nOff, float tau, float s)
+```
+
+**In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+- `s`: the fixed signal count. No unit. A finite number, 0 or more.
+
+**Result:** The fitted background in the signal region, as an expected count.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Method:** It solves a quadratic equation in closed form.
+
+### onoffQ
+
+```java
+double onoffQ(int nOn, int nOff, double tau, double s)
+float onoffQ(int nOn, int nOff, float tau, float s)
+```
+
+**In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+- `s`: the signal count to test. No unit. A finite number, 0 or more.
+
+**Result:** The test statistic `q`, 0 or more.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Method:** It compares the likelihood at the fitted background with the best fit.
+
+### grossVitellsPGlobal
+
+```java
+double grossVitellsPGlobal(double q, double nRef, double qRef)
+float grossVitellsPGlobal(float q, float nRef, float qRef)
+```
+
+**In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
+
+**Inputs:**
+- `q`: the test statistic of the peak. A finite number, 0 or more.
+- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
+- `q_ref`: the reference level. A finite number, 0 or more.
+
+**Result:** The global p-value bound. It is not cut at 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
+
+### trialsFactor
+
+```java
+double trialsFactor(double q, double nRef, double qRef)
+float trialsFactor(float q, float nRef, float qRef)
+```
+
+**In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
+
+**Inputs:**
+- `q`: the test statistic of the peak. A finite number, 0 or more.
+- `n_ref`: the expected number of up-crossings at the level `q_ref`. A finite number, 0 or more.
+- `q_ref`: the reference level. A finite number, 0 or more.
+
+**Result:** The ratio of the global p-value to the local p-value.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the local p-value is too small for the type (`Error::NoValue`).
+
+**Method:** It divides `gross_vitells_p_global` by the local p-value.
+
+### sidakPGlobal
+
+```java
+double sidakPGlobal(double pLocal, double trials)
+float sidakPGlobal(float pLocal, float trials)
+```
+
+**In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+
+**Inputs:**
+- `p_local`: the local p-value. A finite number from 0 to 1.
+- `trials`: the number of independent trials. A finite number, 1 or more.
+
+**Result:** The global p-value, from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
+
+### version
+
+`String version()` returns the loaded C library version. It takes no arguments.
+
+### errorKind
+
+`PhysStatsException.Kind errorKind(int code)` returns the category of a native detail code.
+It takes the complete code stored in an exception detail. It has no units.
+
+### errorKindName
+
+`String errorKindName(int code)` returns the C category name of a native detail code.
+It takes the complete code stored in an exception detail. It has no units.
+
+## C function coverage
+
+Each `_f32` name maps to the overload with `float` inputs. This table lists every header function.
+
+| C function | Java method |
+|---|---|
+| `rm_physstats_error_kind` | `errorKind` |
+| `rm_physstats_error_kind_name` | `errorKindName` |
+| `rm_physstats_version` | `version` |
+| `rm_physstats_asimov_discovery_z` | `asimovDiscoveryZ` |
+| `rm_physstats_asimov_discovery_z_f32` | `asimovDiscoveryZ` |
+| `rm_physstats_asimov_discovery_z_unc` | `asimovDiscoveryZUnc` |
+| `rm_physstats_asimov_discovery_z_unc_f32` | `asimovDiscoveryZUnc` |
+| `rm_physstats_asimov_exclusion_z` | `asimovExclusionZ` |
+| `rm_physstats_asimov_exclusion_z_f32` | `asimovExclusionZ` |
+| `rm_physstats_normal_sf` | `normalSf` |
+| `rm_physstats_normal_sf_f32` | `normalSf` |
+| `rm_physstats_normal_cdf` | `normalCdf` |
+| `rm_physstats_normal_cdf_f32` | `normalCdf` |
+| `rm_physstats_z_from_p` | `zFromP` |
+| `rm_physstats_z_from_p_f32` | `zFromP` |
+| `rm_physstats_p_value_from_q` | `pValueFromQ` |
+| `rm_physstats_p_value_from_q_f32` | `pValueFromQ` |
+| `rm_physstats_p_value_q_tilde` | `pValueQTilde` |
+| `rm_physstats_p_value_q_tilde_f32` | `pValueQTilde` |
+| `rm_physstats_cls_from_q` | `clsFromQ` |
+| `rm_physstats_cls_from_q_f32` | `clsFromQ` |
+| `rm_physstats_expected_cls_limit` | `expectedClsLimit` |
+| `rm_physstats_expected_cls_limit_f32` | `expectedClsLimit` |
+| `rm_physstats_gross_vitells_p_global` | `grossVitellsPGlobal` |
+| `rm_physstats_gross_vitells_p_global_f32` | `grossVitellsPGlobal` |
+| `rm_physstats_trials_factor` | `trialsFactor` |
+| `rm_physstats_trials_factor_f32` | `trialsFactor` |
+| `rm_physstats_sidak_p_global` | `sidakPGlobal` |
+| `rm_physstats_sidak_p_global_f32` | `sidakPGlobal` |
+| `rm_physstats_li_ma_z` | `liMaZ` |
+| `rm_physstats_li_ma_z_f32` | `liMaZ` |
+| `rm_physstats_onoff_profile_b` | `onoffProfileB` |
+| `rm_physstats_onoff_profile_b_f32` | `onoffProfileB` |
+| `rm_physstats_onoff_q` | `onoffQ` |
+| `rm_physstats_onoff_q_f32` | `onoffQ` |
+| `rm_physstats_poisson_pmf` | `poissonPmf` |
+| `rm_physstats_poisson_pmf_f32` | `poissonPmf` |
+| `rm_physstats_poisson_cdf` | `poissonCdf` |
+| `rm_physstats_poisson_cdf_f32` | `poissonCdf` |
+| `rm_physstats_poisson_sf` | `poissonSf` |
+| `rm_physstats_poisson_sf_f32` | `poissonSf` |
+| `rm_physstats_cls_values` | `clsValues` |
+| `rm_physstats_cls_values_f32` | `clsValues` |
+| `rm_physstats_cls_upper_limit` | `clsUpperLimit` |
+| `rm_physstats_cls_upper_limit_f32` | `clsUpperLimit` |
+| `rm_physstats_cls_expected_limits` | `clsExpectedLimits` |
+| `rm_physstats_cls_expected_limits_f32` | `clsExpectedLimits` |
+| `rm_physstats_discovery_p_value` | `discoveryPValue` |
+| `rm_physstats_discovery_p_value_f32` | `discoveryPValue` |
+| `rm_physstats_lr_discovery_z` | `lrDiscoveryZ` |
+| `rm_physstats_lr_discovery_z_f32` | `lrDiscoveryZ` |
+| `rm_physstats_discovery_count` | `discoveryCount` |
+| `rm_physstats_discovery_count_f32` | `discoveryCount` |
+| `rm_physstats_fc_acceptance` | `fcAcceptance` |
+| `rm_physstats_fc_acceptance_f32` | `fcAcceptance` |
+| `rm_physstats_fc_interval` | `fcInterval` |
+| `rm_physstats_fc_interval_f32` | `fcInterval` |
+| `rm_physstats_upper_limit` | `upperLimit` |
+| `rm_physstats_upper_limit_f32` | `upperLimit` |
+| `rm_physstats_lower_limit` | `lowerLimit` |
+| `rm_physstats_lower_limit_f32` | `lowerLimit` |
+| `rm_physstats_central_interval` | `centralInterval` |
+| `rm_physstats_central_interval_f32` | `centralInterval` |
+
+## Release notes
+
+### 0.1.2
+
+Java 22 binding for all C functions, with f64 and f32 overloads, immutable result records and detailed exceptions.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
