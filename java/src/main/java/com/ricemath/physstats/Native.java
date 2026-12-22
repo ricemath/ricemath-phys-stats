@@ -71,6 +71,8 @@ final class Native {
         return error;
     }
 
+    // FFM downcalls are the required native boundary; descriptors match the C header.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             SYMBOLS.find("rm_physstats_" + key).orElseThrow(
@@ -118,6 +120,8 @@ final class Native {
         return out;
     }
 
+    // Only the ABI utilities' static NUL-terminated strings are reinterpreted.
+    @SuppressWarnings("restricted")
     static String string(String name, Object... args) {
         var descriptor = args.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
             : FunctionDescriptor.of(ValueLayout.ADDRESS, I);

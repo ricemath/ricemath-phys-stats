@@ -28,9 +28,11 @@ public final class PhysStatsException extends RuntimeException {
      * @param reason failure explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
-                         double expectedValue, double foundValue, String field, String reason) {}
+                         double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
+    /** Native error category. */
     private final Kind kind;
+    /** Complete copied native detail. */
     private final Detail detail;
 
     PhysStatsException(Kind kind, Detail detail) {
