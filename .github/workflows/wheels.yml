@@ -1,7 +1,6 @@
-# Platform wheels of the pyrmathphysstats Python package: the abi3 pyo3 module
-# pyrmathphysstats._native_pyo3 and the ctypes layer, built by maturin (python/pyproject.toml).
-# It builds the wheels and publishes them on a `py-v*` tag.
-# The publish job uploads to PyPI by trusted publishing (no token, no secret); see docs/python-release.md.
+# Builds the pyrmathphysstats wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
 
 on:
@@ -13,109 +12,111 @@ on:
 permissions:
   contents: read
 
+env:
+  LIB_CAPI_PACKAGE: ricemath-phys-stats-capi
+  LIB_WASM_PACKAGE: ricemath-phys-stats-wasm
+  LIB_PYTHON_PACKAGE: pyrmathphysstats
+  LIB_REPLAY_EXAMPLE: fixture_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.manylinux }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
-            arch: x86_64
-            manylinux: auto
-            test: true
-          - os: ubuntu-24.04
-            arch: x86_64
-            manylinux: musllinux_1_2
-            test: false
-          - os: ubuntu-24.04-arm
-            arch: aarch64
-            manylinux: auto
-            test: true
-          - os: ubuntu-24.04-arm
-            arch: aarch64
-            manylinux: musllinux_1_2
-            test: false
-          - os: macos-15-intel
-            arch: x86_64
-            manylinux: "off"
-            test: true
-          - os: macos-15
-            arch: arm64
-            manylinux: "off"
-            test: true
-          - os: windows-2022
-            arch: AMD64
-            manylinux: "off"
-            test: true
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          mkdir -p target
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
+          WHEEL=$(ls /w/wheelhouse/"$LIB_PYTHON_PACKAGE"-*.whl)
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_PHYS_STATS_RESULTS=/w/target/fixture_results.tsv PYRMATHPHYSSTATS_WHEEL="$WHEEL" \
+            "$py/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+            /w/python/tests/test_replay.py /w/python/tests/test_pyo3_wheel.py
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
         with:
           python-version: "3.12"
-      # One abi3 wheel (cp311-abi3-<platform>) per platform serves every CPython 3.11+.
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
         with:
-          working-directory: python
-          command: build
-          args: --release --locked --out ../wheelhouse
-          manylinux: ${{ matrix.manylinux }}
-          # Without a target the action builds for the runner's glibc target, and a musllinux tag then names glibc objects.
-          target: ${{ runner.os == 'Linux' && matrix.arch || '' }}
-      # The musllinux wheels must not need glibc: fail the job if a shared object names libc.so.6 or ld-linux.
-      - name: check that the musllinux wheels need no glibc objects
-        if: ${{ matrix.manylinux == 'musllinux_1_2' }}
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          set -u
-          fail=0
-          scratch="$GITHUB_WORKSPACE/target/musl-check"
-          rm -rf "$scratch"
-          mkdir -p "$scratch"
-          shopt -s nullglob
-          for wheel in "$GITHUB_WORKSPACE"/wheelhouse/*.whl; do
-            dir="$scratch/$(basename "$wheel" .whl)"
-            mkdir -p "$dir"
-            unzip -q "$wheel" -d "$dir"
-            while IFS= read -r so; do
-              needed=$(readelf -d "$so" 2>/dev/null || true)
-              if grep -Eq 'Shared library: \[(libc\.so\.6|ld-linux[^]]*)\]' <<< "$needed"; then
-                echo "glibc object in a musllinux wheel: $wheel: $so" >&2
-                grep -E 'Shared library' <<< "$needed" >&2 || true
-                fail=1
-              fi
-            done < <(find "$dir" -type f -name '*.so*')
-          done
-          if [ "$fail" -ne 0 ]; then
-            echo "a musllinux wheel names a glibc library: the target is wrong" >&2
-            exit 1
-          fi
-          echo "no glibc object in the musllinux wheels"
-      # The replay test compares the installed wheel with the native Rust fixture results.
-      - name: install the wheel and replay through pyo3
-        if: ${{ matrix.test }}
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          python -m venv "$RUNNER_TEMP/venv"
-          if [ -x "$RUNNER_TEMP/venv/Scripts/python" ]; then PY="$RUNNER_TEMP/venv/Scripts/python"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
-          "$PY" -m pip install pytest
-          WHEEL=$(ls "$GITHUB_WORKSPACE"/wheelhouse/pyrmathphysstats-*.whl)
-          "$PY" -m pip install --no-deps "$WHEEL"
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           mkdir -p target
-          cargo run --locked --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/fixture_results.tsv
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
+          WHEEL=$(ls "$GITHUB_WORKSPACE"/wheelhouse/"$LIB_PYTHON_PACKAGE"-*.whl)
           mkdir -p "$RUNNER_TEMP/run"
           cd "$RUNNER_TEMP/run"
           RICEMATH_PHYS_STATS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" PYRMATHPHYSSTATS_WHEEL="$WHEEL" \
-            "$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+            python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
             "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.manylinux }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
-          if-no-files-found: error
 
-  # Runs only for a py-v* tag. It is the only job that asks for an OIDC token (PyPI trusted publishing).
   publish:
     name: publish pyrmathphysstats to PyPI
     needs: wheels

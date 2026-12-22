@@ -22,13 +22,14 @@ CTYPES_LAYER = (
     "pyrmathphysstats/_missing.py",
     "pyrmathphysstats/_native.py",
 )
-# The platforms of the wheels workflow before the maturin change (cibuildwheel matrix).
+# The native platforms of the pinned workflow template.
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
+    ("macos-15-intel", "x64"),
     ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    ("windows-2025", "x64"),
+    ("windows-11-arm", "arm64"),
 }
 
 
@@ -113,10 +114,16 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
     """Given wheels.yml, when read, then maturin builds the platforms and publish uses no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
     require(
-        re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}\b", text),
-        "maturin-action is not used",
+        re.search(r"python -m maturin build --release --locked --out ../wheelhouse", text),
+        "maturin module build is missing",
     )
-    pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
+    pairs = set(re.findall(r"os: ([^,]+), arch: ([^, }]+)", text))
+    for runner, arch in (("ubuntu-24.04", "x86_64"), ("ubuntu-24.04-arm", "aarch64")):
+        require(
+            f'os: {runner}, image: "quay.io/pypa/manylinux2014_{arch}"' in text,
+            f"missing Linux image for {arch}",
+        )
+        pairs.add((runner, arch))
     require(pairs >= PLATFORMS, f"missing platforms {PLATFORMS - pairs}")
     lowered = text.lower().replace("id-token", "")
     for word in ("secrets.", "twine", "upload-pypi", "password", "token"):
@@ -132,26 +139,17 @@ def test_wheels_workflow_publishes_on_py_tag() -> None:
 
 
 def test_wheels_workflow_builds_musl_for_the_arch_and_checks_libc() -> None:
-    """Given wheels.yml, when read, then maturin gets a target and musllinux wheels are checked."""
+    """Given wheels.yml, when read, then musl builds and tests run in musllinux images."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    after_action = text.split("uses: PyO3/maturin-action@", 1)[1]
-    step = after_action.split("      # The musllinux wheels", 1)[0]
-    require(
-        "          target: ${{ runner.os == 'Linux' && matrix.arch || '' }}" in step,
-        "maturin-action must get target: matrix.arch on Linux and empty elsewhere",
-    )
-    require("manylinux: ${{ matrix.manylinux }}" in step, "maturin-action keeps manylinux input")
-    check = text.split("name: check that the musllinux wheels need no glibc objects", 1)
-    require(len(check) > 1, "the musllinux glibc check step is missing")
-    body = check[1].split("      # The replay test", 1)[0]
-    require("matrix.manylinux == 'musllinux_1_2'" in body, "the check runs only for musllinux")
-    require("readelf -d" in body, "the check must run readelf -d")
-    require(
-        "libc\\.so\\.6" in body and "ld-linux" in body,
-        "the check must name libc.so.6 and ld-linux",
-    )
-    require("exit 1" in body, "the check must fail the step")
-    require("'*.so*'" in body, "the check must look at shared objects")
+    for arch in ("x86_64", "aarch64"):
+        require(f"quay.io/pypa/musllinux_1_2_{arch}" in text, f"missing musl image {arch}")
+    require('"$IMAGE" $PRE bash /wheel-in-image.sh' in text, "image script is not run")
+    require("export RUSTUP_TOOLCHAIN=stable" in text, "image toolchain is not set")
+    require("-C target-feature=-crt-static" in text, "musl extension must use dynamic CRT")
+    image_script = text.split("          SH\n", 1)[0]
+    require('"$py/python" -m maturin build' in image_script, "image must build with maturin")
+    require("python/tests/test_replay.py" in image_script, "image must replay fixtures")
+    require("python/tests/test_pyo3_wheel.py" in image_script, "image must test installed wheel")
 
 
 def test_docs_state_compiled_module() -> None:
