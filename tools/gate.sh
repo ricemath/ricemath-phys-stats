@@ -308,7 +308,8 @@ fi
 step "Go: the module alone (a copy of go/ outside the repository)"
 if have_go "the module alone"; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar HEAD go > "$tmp/go.tar"
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
@@ -731,5 +732,31 @@ if xll_ready && xhave wine; then
 fi
 printf 'XLL wine harness: %s seconds\n' "$((SECONDS - XLL_PHASE))"
 printf 'XLL steps: %s seconds\n' "$((SECONDS - XLL_START))"
+
+JAVA_START=$SECONDS
+step "Java: required JDK tools, release 22 compilation and strict Javadoc"
+for tool in javac java javadoc jar; do require_tool "$tool"; done
+mkdir -p target/java/classes target/java/tests target/java/example
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/physstats/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/tests java/src/test/java/com/ricemath/physstats/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/physstats/*.java
+jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
+step "Java: header coverage, fixture replay, errors, threads and loader"
+java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.BindingTest
+java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.LoaderTest "$PWD/target/release/libricemath_phys_stats_capi.so"
+step "Java: user example matches the page"
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-phys-stats.jar -d target/java/example java/examples/Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/ricemath-phys-stats.jar:target/java/example Example > target/java/example-output.txt
+python3 - <<'PYJAVA'
+from pathlib import Path
+import re
+page = Path("java/README.md").read_text()
+example = Path("java/examples/Example.java").read_text().strip()
+assert example in page, "Java example source differs from the page"
+expected = re.search(r"```output\n(.*?)\n```", page, re.DOTALL)
+assert expected is not None, "Java example output missing"
+assert expected[1] + "\n" == Path("target/java/example-output.txt").read_text(), "Java example output differs from the page"
+PYJAVA
+printf 'Java steps: %s seconds\n' "$((SECONDS - JAVA_START))"
 
 printf '\nGATE GREEN\n'
