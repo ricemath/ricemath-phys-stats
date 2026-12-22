@@ -36,11 +36,24 @@ fn given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runn
 
 #[test]
 fn given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures() {
-    let Some(text) = workflow("wheels.yml") else { return };
-    for image in ["manylinux2014_x86_64", "manylinux2014_aarch64", "manylinux2014_i686", "musllinux_1_2_x86_64", "musllinux_1_2_aarch64"] {
+    let Some(text) = workflow("wheels.yml") else {
+        return;
+    };
+    for image in [
+        "manylinux2014_x86_64",
+        "manylinux2014_aarch64",
+        "manylinux2014_i686",
+        "musllinux_1_2_x86_64",
+        "musllinux_1_2_aarch64",
+    ] {
         assert!(text.contains(image), "{image}");
     }
-    for runner in ["macos-15-intel", "macos-15", "windows-2025", "windows-11-arm"] {
+    for runner in [
+        "macos-15-intel",
+        "macos-15",
+        "windows-2025",
+        "windows-11-arm",
+    ] {
         assert!(text.contains(runner), "{runner}");
     }
     assert!(text.contains("export RUSTUP_TOOLCHAIN=stable"));

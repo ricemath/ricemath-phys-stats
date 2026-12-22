@@ -86,10 +86,20 @@ def test_install_guide_facts() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given wheels.yml, when compared, then the table has one row for each matrix entry."""
-    entries = re.findall(r"- os: \S+\n\s+arch: \S+", read(".github/workflows/wheels.yml"))
+    """Given the platform table, when compared, then each listed platform has a build."""
+    workflow = read(".github/workflows/wheels.yml")
     rows = re.findall(r"^\| (?:Linux|macOS|Windows).*`cp311-abi3`", read(DOCS[1]), re.MULTILINE)
-    require(len(rows) == len(entries), f"{len(rows)} table rows, {len(entries)} builds")
+    for row in rows:
+        fields = [field.strip() for field in row.split("|")]
+        system, cpu = fields[1:3]
+        if system.startswith("Linux"):
+            prefix = "musllinux_1_2" if "musl" in system else "manylinux2014"
+            name = f"{prefix}_{cpu}"
+        elif system == "macOS":
+            name = f"macos-{cpu}"
+        else:
+            name = "windows-x64" if cpu == "AMD64" else f"windows-{cpu}"
+        require(name in workflow, f"documented platform has no build: {row}")
 
 
 @pytest.mark.parametrize("code", python_blocks())

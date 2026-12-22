@@ -1286,6 +1286,10 @@ fn compare_go(jobs: &[&Job], got: &str) -> (u64, usize) {
 #[test]
 fn d5_cross_binding_bit_equality() {
     use std::process::Command;
+    if let Err(error) = Command::new("python3").arg("--version").output() {
+        eprintln!("SKIP: python3 cannot start: {error}");
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("sverif-bindings");
     std::fs::create_dir_all(&dir).unwrap();
