@@ -1,0 +1,132 @@
+package com.ricemath.physstats;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
+
+final class Native {
+    static final ValueLayout.OfInt I = ValueLayout.JAVA_INT;
+    static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;
+    static final ValueLayout.OfDouble D = ValueLayout.JAVA_DOUBLE;
+    private static final String PROPERTY = "ricemath.phys-stats.lib";
+    private static final SymbolLookup SYMBOLS = load();
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    private Native() {}
+
+    private static SymbolLookup load() {
+        String filename = System.mapLibraryName("ricemath_phys_stats_capi");
+        String property = System.getProperty(PROPERTY);
+        String environment = System.getenv("RICEMATH_PHYS_STATS_LIB");
+        String explicit = property != null && !property.isBlank() ? property : environment;
+        if (explicit != null && !explicit.isBlank()) {
+            try {
+                System.load(Path.of(explicit).toAbsolutePath().toString());
+                return SymbolLookup.loaderLookup();
+            } catch (UnsatisfiedLinkError | RuntimeException error) {
+                throw missing(filename, error);
+            }
+        }
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        String[] resources = {"/native/" + os + "-" + arch + "/" + filename, "/" + filename};
+        for (String resource : resources) {
+            try (InputStream input = Native.class.getResourceAsStream(resource)) {
+                if (input == null) continue;
+                Path directory = Files.createTempDirectory("ricemath-physstats-");
+                directory.toFile().deleteOnExit();
+                Path library = directory.resolve(filename);
+                library.toFile().deleteOnExit();
+                Files.copy(input, library);
+                System.load(library.toAbsolutePath().toString());
+                return SymbolLookup.loaderLookup();
+            } catch (IOException | UnsatisfiedLinkError | RuntimeException error) {
+                // A packed library may be for a different platform; try the system path next.
+            }
+        }
+        try {
+            System.loadLibrary("ricemath_phys_stats_capi");
+            return SymbolLookup.loaderLookup();
+        } catch (UnsatisfiedLinkError | RuntimeException error) {
+            throw missing(filename, error);
+        }
+    }
+
+    private static UnsatisfiedLinkError missing(String filename, Throwable cause) {
+        var error = new UnsatisfiedLinkError("Cannot load " + filename + "; set -D" + PROPERTY
+            + "=/absolute/path/" + filename + " or RICEMATH_PHYS_STATS_LIB");
+        error.initCause(cause);
+        return error;
+    }
+
+    // FFM downcalls are the required native boundary; descriptors match the C header.
+    @SuppressWarnings("restricted")
+    static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
+        MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+            SYMBOLS.find("rm_physstats_" + key).orElseThrow(
+                () -> new UnsatisfiedLinkError("Missing C function rm_physstats_" + key)), descriptor));
+        try {
+            return handle.invokeWithArguments(args);
+        } catch (RuntimeException | Error error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new IllegalStateException("Cannot invoke " + name, error);
+        }
+    }
+
+    static PhysStatsException.Kind kind(int code) {
+        int kind = code & 255;
+        var kinds = PhysStatsException.Kind.values();
+        return kind < kinds.length ? kinds[kind] : PhysStatsException.Kind.UNKNOWN_ERROR;
+    }
+
+    static void check(int code, MemorySegment detail) {
+        if (code == 0) return;
+        throw new PhysStatsException(kind(code), new PhysStatsException.Detail(
+            detail.get(I, 0), detail.get(I, 4), detail.get(ValueLayout.JAVA_LONG, 8),
+            detail.get(ValueLayout.JAVA_LONG, 16), detail.get(ValueLayout.JAVA_LONG, 24),
+            detail.get(D, 32), detail.get(D, 40), detail.asSlice(48, 32).getString(0),
+            detail.asSlice(80, 128).getString(0)));
+    }
+
+    static MemorySegment call(Arena arena, String name, ValueLayout result, int length,
+                              Object... inputs) {
+        MemorySegment out = arena.allocate(result, length);
+        MemorySegment detail = arena.allocate(208, 8);
+        var layouts = new java.lang.foreign.MemoryLayout[inputs.length + 2];
+        Object[] args = new Object[inputs.length + 2];
+        for (int i = 0; i < inputs.length; i++) {
+            Object value = inputs[i];
+            layouts[i] = value instanceof Integer ? I : value instanceof Float ? F : D;
+            args[i] = value;
+        }
+        layouts[inputs.length] = ValueLayout.ADDRESS;
+        layouts[inputs.length + 1] = ValueLayout.ADDRESS;
+        args[inputs.length] = out;
+        args[inputs.length + 1] = detail;
+        check((int) invoke(name, FunctionDescriptor.of(I, layouts), args), detail);
+        return out;
+    }
+
+    // Only the ABI utilities' static NUL-terminated strings are reinterpreted.
+    @SuppressWarnings("restricted")
+    static String string(String name, Object... args) {
+        var descriptor = args.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
+            : FunctionDescriptor.of(ValueLayout.ADDRESS, I);
+        MemorySegment pointer = (MemorySegment) invoke(name, descriptor, args);
+        // These two ABI utilities return process-lifetime, zero-terminated static text.
+        return pointer.reinterpret(256).getString(0);
+    }
+}
