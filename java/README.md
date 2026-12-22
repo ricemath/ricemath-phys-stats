@@ -84,8 +84,8 @@ Run with the command above. It prints:
 
 ```output
 Normal upper tail at zero = 0.5
-p = 1.761887e-03
-Z = 2.9183
+p = 1.761888e-03
+Z = 2.9179
 INVALID_INPUT: p
 ```
 
