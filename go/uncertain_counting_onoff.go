@@ -1,6 +1,9 @@
 package physstats
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // This file holds the uncertainty forms of DiscoveryPValue, LrDiscoveryZ,
 // LiMaZ, OnoffProfileB and OnoffQ. The counts are exact; the other inputs are
@@ -26,11 +29,7 @@ func lostEvery[T Float](fs ...Field[T]) error {
 }
 
 func asUnavailable(err error, target **UnavailableError) bool {
-	if u, ok := err.(*UnavailableError); ok {
-		*target = u
-		return true
-	}
-	return false
+	return errors.As(err, target)
 }
 
 // DiscoveryPValueU returns DiscoveryPValue as [p, z] with their standard

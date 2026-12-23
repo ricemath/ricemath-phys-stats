@@ -162,27 +162,35 @@ func AsimovDiscoveryZUncPropagate[T Float](value, stdDev []T, corr [][]float64) 
 	case sf == 0 || float64(z) == 0:
 		grad = []float64{1 / math.Sqrt(bf+s2f), 0, 0}
 	default:
-		ds, db, dg := dualVar(sf, 0), dualVar(bf, 1), dualVar(gf, 2)
-		s2 := dg.mul(dg)
-		sb := ds.add(db)
-		d := db.mul(db).add(sb.mul(s2))
-		a := ds.mul(db).div(d)
-		c := db.add(s2)
-		bb := s2.mul(ds).div(db.mul(c))
-		cc := db.mul(db).div(s2)
-		var q2 dual
-		if sf <= 0.5*bf {
-			hh := ds.mul(db)
-			lead := hh.mul(hh).div(d.mul(c))
-			q2 = lead.add(sb.mul(a.g())).sub(cc.mul(bb.g()))
-		} else {
-			q2 = sb.mul(a.ln1p()).sub(cc.mul(bb.ln1p()))
+		var err error
+		if grad, err = asimovUncGradDual(sf, bf, gf); err != nil {
+			return Field[T]{}, err
 		}
-		if q2.v <= 0 {
-			return Field[T]{}, &UncertainError{Kind: ErrUnavailable, Reason: noSlope}
-		}
-		zf := math.Sqrt(2 * q2.v)
-		grad = []float64{q2.d[0] / zf, q2.d[1] / zf, q2.d[2] / zf}
 	}
 	return Propagate(z, names, grad, u, corr, w)
+}
+
+// asimovUncGradDual returns the gradient of the general case by dual numbers.
+func asimovUncGradDual(sf, bf, gf float64) ([]float64, error) {
+	ds, db, dg := dualVar(sf, 0), dualVar(bf, 1), dualVar(gf, 2)
+	s2 := dg.mul(dg)
+	sb := ds.add(db)
+	d := db.mul(db).add(sb.mul(s2))
+	a := ds.mul(db).div(d)
+	c := db.add(s2)
+	bb := s2.mul(ds).div(db.mul(c))
+	cc := db.mul(db).div(s2)
+	var q2 dual
+	if sf <= 0.5*bf {
+		hh := ds.mul(db)
+		lead := hh.mul(hh).div(d.mul(c))
+		q2 = lead.add(sb.mul(a.g())).sub(cc.mul(bb.g()))
+	} else {
+		q2 = sb.mul(a.ln1p()).sub(cc.mul(bb.ln1p()))
+	}
+	if q2.v <= 0 {
+		return nil, &UncertainError{Kind: ErrUnavailable, Reason: noSlope}
+	}
+	zf := math.Sqrt(2 * q2.v)
+	return []float64{q2.d[0] / zf, q2.d[1] / zf, q2.d[2] / zf}, nil
 }

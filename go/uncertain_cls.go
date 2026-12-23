@@ -165,36 +165,9 @@ func ClsExpectedLimitsPropagate[T Float](value, stdDev []T, corr [][]float64) ([
 		}
 		g0 := clsUpperSlopes(k0, bf, cf, s0)
 		bestSd, bestG := StdDevOf(g0, u, corr), g0
-		step, seam := 0.0, false
-		if u[0] > 0 {
-			for _, pb := range probes {
-				if !(pb > 0 && pb <= countingTop) {
-					continue
-				}
-				k1, ok := clsQuantileCount(pb, q)
-				if !ok || k1 == k0 {
-					continue
-				}
-				seam = true
-				s1, err := clsUpperAt(k1, bf, alpha)
-				if err != nil {
-					return [5]Field[T]{}, err
-				}
-				g1 := clsUpperSlopes(k1, bf, cf, s1)
-				if sd1 := StdDevOf(g1, u, corr); sd1 > bestSd {
-					bestSd, bestG = sd1, g1
-				}
-				edge := clsSeamAt(k0, q, bf, pb)
-				a, err := clsUpperAt(k0, edge, alpha)
-				if err != nil {
-					return [5]Field[T]{}, err
-				}
-				c, err := clsUpperAt(k1, edge, alpha)
-				if err != nil {
-					return [5]Field[T]{}, err
-				}
-				step = math.Max(step, math.Abs(a-c))
-			}
+		bestSd, bestG, step, seam, err := clsSeamProbe(k0, bf, cf, alpha, q, probes, u, corr, bestSd, bestG)
+		if err != nil {
+			return [5]Field[T]{}, err
 		}
 		switch {
 		case seam && step > SeamStepLimit*bestSd:
@@ -219,4 +192,43 @@ func ClsExpectedLimitsPropagate[T Float](value, stdDev []T, corr [][]float64) ([
 		return [5]Field[T]{}, err
 	}
 	return out, nil
+}
+
+// clsSeamProbe probes the quantile count at b +- 2 std_dev. It returns the
+// largest-deviation gradient, the largest output step and whether a seam lies
+// in range.
+func clsSeamProbe(k0 uint32, bf, cf, alpha, q float64, probes [2]float64, u []float64, corr [][]float64, bestSd float64, bestG []float64) (float64, []float64, float64, bool, error) {
+	step, seam := 0.0, false
+	if u[0] <= 0 {
+		return bestSd, bestG, step, seam, nil
+	}
+	for _, pb := range probes {
+		if !(pb > 0 && pb <= countingTop) {
+			continue
+		}
+		k1, ok := clsQuantileCount(pb, q)
+		if !ok || k1 == k0 {
+			continue
+		}
+		seam = true
+		s1, err := clsUpperAt(k1, bf, alpha)
+		if err != nil {
+			return 0, nil, 0, false, err
+		}
+		g1 := clsUpperSlopes(k1, bf, cf, s1)
+		if sd1 := StdDevOf(g1, u, corr); sd1 > bestSd {
+			bestSd, bestG = sd1, g1
+		}
+		edge := clsSeamAt(k0, q, bf, pb)
+		a, err := clsUpperAt(k0, edge, alpha)
+		if err != nil {
+			return 0, nil, 0, false, err
+		}
+		c, err := clsUpperAt(k1, edge, alpha)
+		if err != nil {
+			return 0, nil, 0, false, err
+		}
+		step = math.Max(step, math.Abs(a-c))
+	}
+	return bestSd, bestG, step, seam, nil
 }
