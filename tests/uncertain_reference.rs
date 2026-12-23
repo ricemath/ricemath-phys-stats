@@ -105,20 +105,20 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
 fn sample_sd(f: impl Fn(&mut Rng) -> f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 40_000;
+    let n: u32 = 40_000;
     let v: Vec<f64> = (0..n).map(|_| f(&mut rng)).collect();
-    let mean = v.iter().sum::<f64>() / n as f64;
-    (v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1) as f64).sqrt()
+    let mean = v.iter().sum::<f64>() / f64::from(n);
+    (v.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / f64::from(n - 1)).sqrt()
 }
 
 #[test]
