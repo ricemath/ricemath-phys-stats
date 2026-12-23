@@ -218,6 +218,54 @@ ROWS = {
         "MIN_POSITIVE <= p < 1",
         "R at p=0.5; gradient form of z_from_p_u",
     ),
+    "poisson_pmf_u": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; uncertain form of poisson_pmf",
+    ),
+    "poisson_pmf_propagate": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; gradient form of poisson_pmf_u",
+    ),
+    "poisson_cdf_u": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; uncertain form of poisson_cdf",
+    ),
+    "poisson_cdf_propagate": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; gradient form of poisson_cdf_u",
+    ),
+    "poisson_sf_u": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; uncertain form of poisson_sf",
+    ),
+    "poisson_sf_propagate": (
+        "integer n in [0,10^6]; mean mu in [0,10^7]",
+        "smooth; near_limit at the range edge; exact slope; gradient form of poisson_sf_u",
+    ),
+    "upper_limit_u": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of upper_limit",
+    ),
+    "upper_limit_propagate": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of upper_limit_u",
+    ),
+    "lower_limit_u": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of lower_limit",
+    ),
+    "lower_limit_propagate": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of lower_limit_u",
+    ),
+    "central_interval_u": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of central_interval",
+    ),
+    "central_interval_propagate": (
+        "integer n in [0,10^6]; 0 < cl < 1",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of central_interval_u",
+    ),
     "new": ("out of scope: constructor of Measured", "checks std_dev only"),
     "exact": ("out of scope: constructor of Measured", "std_dev 0"),
     "value": ("out of scope: reader of Measured", "no formula"),
