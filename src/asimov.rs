@@ -260,3 +260,5 @@ fn finite_or<T: Float>(v: T, reason: &'static str) -> Result<T, Error> {
         Err(no_value(reason))
     }
 }
+
+include!("asimov_u.rs");
