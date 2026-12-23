@@ -40,6 +40,9 @@
 use crate::error::{Error, check_nonneg, check_positive, no_value};
 use crate::float::Float;
 
+/// Tells you how strong a signal of size `s` over a background `b` will look on average. You need
+/// it to plan an experiment.
+///
 /// The median discovery significance of a signal `s` over a known background `b`:
 /// `Z0 = sqrt(2 b h(s / b))`, with `h(x) = (1 + x) ln(1 + x) - x`.
 ///
@@ -70,6 +73,12 @@ use crate::float::Float;
 /// assert!((z - 0.878_970_262_432_001_3).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`asimov_discovery_z_unc`] when the background is uncertain. Use [`asimov_exclusion_z`] to
+/// plan a limit. After you have data, use [`crate::discovery_p_value`]. To read more, see
+/// [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+///
 /// # See also
 ///
 /// [`asimov_discovery_z_unc`] includes background uncertainty;
@@ -84,6 +93,9 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     )
 }
 
+/// Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need
+/// it when you know `b` only roughly.
+///
 /// The median discovery significance of a signal `s` over a background `b` whose uncertainty
 /// is `sigma_b`.
 ///
@@ -121,6 +133,12 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
 /// assert!((z - 1.392_856_005_462_570_7).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// This function extends [`asimov_discovery_z`] to an uncertain background. Compare with
+/// [`asimov_exclusion_z`] for planning a limit. To read more, see [profile
+/// likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood).
+///
 /// # See also
 ///
 /// [`asimov_discovery_z`] assumes a known background;
@@ -150,6 +168,9 @@ pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Err
     finite_or((T::TWO * q2).sqrt(), "the significance is not finite")
 }
 
+/// Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`.
+/// You need it to plan a limit search.
+///
 /// The median exclusion significance of a signal `s` over a known background `b`:
 /// `Z1 = sqrt(-2 b g(s / b))`, with `g(x) = ln(1 + x) - x`.
 ///
@@ -179,6 +200,12 @@ pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Err
 /// let z = asimov_exclusion_z(0.5_f64, 1.0).unwrap();
 /// assert!((z - 0.434_821_553_954_804_8).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`asimov_discovery_z`] to plan a discovery instead. For the expected limit as a signal size,
+/// use [`crate::cls_expected_limits`]. To read more, see [likelihood-ratio
+/// test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
 ///
 /// # See also
 ///

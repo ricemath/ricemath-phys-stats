@@ -129,7 +129,7 @@ Index of the functions:
 
 - [`poisson_pmf`](#poisson_pmf): Tells you how likely it is to count exactly `n` events when you expect `mu`.
 - [`poisson_cdf`](#poisson_cdf): Tells you how likely it is to count `n` events or fewer when you expect `mu`.
-- [`poisson_sf`](#poisson_sf): Tells you how likely it is to count more than `n` events when you expect `mu`.
+- [`poisson_sf`](#poisson_sf): Tells you how likely it is to count `n` events or more when you expect `mu`.
 
 **Classical Poisson limits.** These functions turn a count into a range for the true average. They use the classical (Garwood) method.
 
@@ -1366,7 +1366,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### `poisson_sf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:**
 
@@ -1379,7 +1379,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   - `n` (`u32`, unit events): the number of events you counted. Limits: A whole number, 0 to 1,000,000.
   - `mu` (`f64` or `f32`, unit events): the expected number of events. Limits: A finite number from 0 to 10,000,000.
 
-- **Result:** type `T` (`f64` or `f32`). The probability of more than `n` events, from 0 to 1.
+- **Result:** type `T` (`f64` or `f32`). The probability of `n` events or more, from 0 to 1.
 
 - **Errors:**
 

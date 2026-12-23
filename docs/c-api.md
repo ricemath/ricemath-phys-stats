@@ -1419,7 +1419,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
 
 ### `poisson_sf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:**
 
@@ -1436,7 +1436,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `mu` | `double` (`float` in `_f32`) | events (expected count) | The expected number of events. | A finite number from 0 to 10,000,000. |
   | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. You need not set it before the call. |
-- **Result:** the output pointer is `double *out` (`float` in `_f32`). Pass `&out`. The probability of more than `n` events, from 0 to 1.
+- **Result:** the output pointer is `double *out` (`float` in `_f32`). Pass `&out`. The probability of `n` events or more, from 0 to 1.
   - The caller owns the output. The library allocates nothing. After an error the output has its old value. Read it only when the return code is `RM_PHYSSTATS_OK`.
 - **Errors:** the function returns a code that is not 0. `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`RM_PHYSSTATS_INVALID_INPUT`).
   - `RM_PHYSSTATS_INVALID_INPUT`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.

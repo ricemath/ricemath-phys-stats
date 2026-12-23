@@ -17,6 +17,9 @@ use crate::float::Float;
 use crate::poisson::{cdf, sf};
 use crate::solve::root_decreasing;
 
+/// Tells you the largest average that still fits a count of `n` events at your confidence level.
+/// You need it when you saw few events and want a ceiling.
+///
 /// The classical upper limit `mu_up` at confidence level `cl` for the mean of a Poisson
 /// count, when `n` events are observed: `P(N <= n; mu_up) = 1 - cl`.
 ///
@@ -43,6 +46,13 @@ use crate::solve::root_decreasing;
 /// assert!((up - 2.302_585_092_994_046).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`lower_limit`] for a floor and [`central_interval`] for both ends. With a known background,
+/// use [`crate::cls_upper_limit`] or [`crate::fc_interval`] instead. To read more, see [confidence
+/// interval for a Poisson
+/// mean](https://en.wikipedia.org/wiki/Poisson_distribution#Confidence_interval).
+///
 /// # See also
 ///
 /// [`lower_limit`] gives a one-sided lower bound;
@@ -54,6 +64,9 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     upper_at(n, T::ONE - cl)
 }
 
+/// Tells you the smallest average that still fits a count of `n` events at your confidence level.
+/// You need it when you want a floor.
+///
 /// The classical lower limit `mu_lo` at confidence level `cl` for the mean of a Poisson
 /// count, when `n` events are observed: `P(N >= n; mu_lo) = 1 - cl`, and 0 for `n = 0`.
 ///
@@ -81,6 +94,12 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 /// assert!((lo - 0.105_360_515_657_826_28).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`upper_limit`] for a ceiling and [`central_interval`] for both ends. With a known
+/// background, use [`crate::fc_interval`]. To read more, see [confidence interval for a Poisson
+/// mean](https://en.wikipedia.org/wiki/Poisson_distribution#Confidence_interval).
+///
 /// # See also
 ///
 /// [`upper_limit`] gives a one-sided upper bound;
@@ -91,6 +110,9 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     lower_at(n, T::ONE - cl)
 }
 
+/// Gives you a low and a high value for the average that fit a count of `n` events. You need it for
+/// a two-sided range.
+///
 /// The central confidence interval `[mu_lo, mu_up]` at confidence level `cl` for the mean of
 /// a Poisson count (Garwood): `(1 - cl) / 2` on each side.
 ///
@@ -118,6 +140,12 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 /// assert_eq!(lo, 0.0);
 /// assert!((up - 2.995_732_273_553_991).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`upper_limit`] or [`lower_limit`] when you need only one side. With a known background, use
+/// [`crate::fc_interval`]. To read more, see [confidence interval for a Poisson
+/// mean](https://en.wikipedia.org/wiki/Poisson_distribution#Confidence_interval).
 ///
 /// # See also
 ///

@@ -37,6 +37,9 @@ use crate::float::Float;
 use crate::normal::{sf as normal_sf, z_from_p};
 use crate::poisson::sf;
 
+/// Tells you how likely it is that the background alone gives `n` events or more. You need it to
+/// say how surprising your count is.
+///
 /// The Poisson p-value and significance of `n` events over a known background `b`:
 /// `p = P(N >= n; b)` and `Z = Phi^-1(1 - p)`.
 ///
@@ -69,6 +72,12 @@ use crate::poisson::sf;
 /// assert!((z - 2.918).abs() < 1e-3);
 /// ```
 ///
+/// # How it fits
+///
+/// This function calls [`crate::poisson_sf`] and [`crate::z_from_p`] for you. Use
+/// [`lr_discovery_z`] for a smooth likelihood-ratio significance, and [`discovery_count`] to plan
+/// how many events you need. To read more, see [p-value](https://en.wikipedia.org/wiki/P-value).
+///
 /// # See also
 ///
 /// [`lr_discovery_z`] gives the signed likelihood-ratio significance;
@@ -91,6 +100,9 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
     Ok([p, z_from_p(p)?])
 }
 
+/// Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need
+/// it for a quick, smooth significance.
+///
 /// The likelihood-ratio significance of `n` events over a known background `b`:
 /// `sign(n - b) * sqrt(2 (n ln(n / b) - n + b))`, and `-sqrt(2 b)` when `n` is 0.
 ///
@@ -126,6 +138,12 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 /// );
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`discovery_p_value`] for the exact Poisson tail. The expected value of this statistic for a
+/// planned signal is [`crate::asimov_discovery_z`]. To read more, see [likelihood-ratio
+/// test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+///
 /// # See also
 ///
 /// [`discovery_p_value`] uses the exact Poisson tail;
@@ -148,6 +166,9 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
     Ok(if x < T::ZERO { -z } else { z })
 }
 
+/// Tells you the smallest count that would be a discovery at significance `z` over a background
+/// `b`. You need it to know how many events you must see.
+///
 /// The smallest count `n >= 1` with `P(N >= n; b) <= Q(z)`: how many events a known
 /// background `b` needs to reach the one-sided significance `z`.
 ///
@@ -178,6 +199,13 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 ///     Ok(10)
 /// );
 /// ```
+///
+/// # How it fits
+///
+/// This is the planning counterpart of [`discovery_p_value`]: that function judges a count, and
+/// this one tells you the count you need. For a planned signal size, see
+/// [`crate::asimov_discovery_z`]. To read more, see [Poisson
+/// distribution](https://en.wikipedia.org/wiki/Poisson_distribution).
 ///
 /// # See also
 ///

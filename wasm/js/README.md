@@ -107,7 +107,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 | [`onoffQ`](#onoffq) | Gives you the test statistic for a signal `s` in an on/off search. |
 | [`poissonCdf`](#poissoncdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
 | [`poissonPmf`](#poissonpmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
-| [`poissonSf`](#poissonsf) | Tells you how likely it is to count more than `n` events when you expect `mu`. |
+| [`poissonSf`](#poissonsf) | Tells you how likely it is to count `n` events or more when you expect `mu`. |
 
 ### `asimovDiscoveryZ`
 
@@ -998,7 +998,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `poissonSf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:** `stats.f64.poissonSf(n, mu)` or `stats.f32.poissonSf(n, mu)`. Type: `poissonSf(n: number, mu: number): number`.
 - **Inputs:**
@@ -1007,7 +1007,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
   |---|---|---|---|---|
   | `n` | `number` (whole number) | events | The number of events you counted. | A whole number, 0 to 1,000,000. |
   | `mu` | `number` | events (expected count) | The expected number of events. | A finite number from 0 to 10,000,000. |
-- **Result:** `number`. The probability of more than `n` events, from 0 to 1.
+- **Result:** `number`. The probability of `n` events or more, from 0 to 1.
 - **Errors:** the call throws `PhysStatsError`. `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`invalid_input`).
   - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
   - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.

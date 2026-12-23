@@ -39,6 +39,9 @@
 use crate::error::{Error, check_count, check_nonneg, check_positive, no_value};
 use crate::float::Float;
 
+/// Tells you how strong a signal looks when you count `n_on` events in the signal region and
+/// `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
+///
 /// The Li-Ma significance of counts `n_on` in the source region and `n_off` in the
 /// background region, for the exposure ratio `alpha` (background over source).
 ///
@@ -73,6 +76,12 @@ use crate::float::Float;
 /// assert!((z - 1.296_083_895_729_438).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// To test a chosen signal size instead of zero, use [`onoff_q`], which needs `tau = 1 / alpha`.
+/// The fitted background comes from [`onoff_profile_b`]. To read more, see [likelihood-ratio
+/// test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+///
 /// # See also
 ///
 /// [`onoff_q`] tests a specified signal; [`onoff_profile_b`] estimates its background.
@@ -97,6 +106,9 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
     if d < T::ZERO { Ok(-z) } else { Ok(z) }
 }
 
+/// Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step
+/// in an on/off fit.
+///
 /// The profiled background `b` of the on/off model at a signal `s`.
 ///
 /// `n_on ~ Pois(s + b)` and `n_off ~ Pois(tau b)`. `b` is the non-negative root of
@@ -133,6 +145,11 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
 /// assert!((b - 9.178_908_345_800_274).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`onoff_q`] calls this function. For many inputs at once, use [`crate::onoff_profile_b_batch`].
+/// To read more, see [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula).
+///
 /// # See also
 ///
 /// [`onoff_q`] uses this background in a likelihood ratio; [`li_ma_z`] gives a signed significance.
@@ -155,6 +172,9 @@ pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<
     finite(b)
 }
 
+/// Gives you the test statistic for a signal `s` in an on/off search. You need it to test one
+/// signal value.
+///
 /// The profile likelihood-ratio statistic `q(s)` of the on/off model.
 ///
 /// With `b` the profiled background at `s`, `e_on = s + b` and `e_off = tau b`,
@@ -192,6 +212,12 @@ pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<
 /// let q = onoff_q(10, 20, 2.0_f64, 3.0).unwrap();
 /// assert!((q - 0.558_111_785_504_650_9).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// This function calls [`onoff_profile_b`]. Turn the result into a p-value with
+/// [`crate::p_value_from_q`]. At zero signal, [`li_ma_z`] gives the signed root. To read more, see
+/// [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
 ///
 /// # See also
 ///

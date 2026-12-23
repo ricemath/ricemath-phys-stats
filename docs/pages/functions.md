@@ -4,7 +4,42 @@
 
 ## In plain words
 
-This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+This library helps you decide if a count of rare events is real or only chance. You give it a count and the <abbr title="Events that happen without the effect you look for.">background</abbr> that you expect, and it gives you a probability, a measure of how strong the evidence is, or a limit.
+
+**What you can do with it:**
+- Turn a count into a [p-value](https://en.wikipedia.org/wiki/P-value) and a significance: [discovery_p_value](#discovery_p_value) and [lr_discovery_z](#lr_discovery_z).
+- Switch between a p-value and a number of standard deviations: [normal_sf](#normal_sf) and [z_from_p](#z_from_p).
+- Find the largest or smallest average that a count allows: [upper_limit](#upper_limit), [lower_limit](#lower_limit) and [central_interval](#central_interval).
+- Plan an experiment before you take data: [asimov_discovery_z](#asimov_discovery_z) and [discovery_count](#discovery_count).
+- Set a limit on a signal over a known background: [cls_upper_limit](#cls_upper_limit) and [fc_interval](#fc_interval).
+- Judge a source when you also count a background-only region: [li_ma_z](#li_ma_z) and [onoff_q](#onoff_q).
+- Correct a p-value when you searched in many places: [sidak_p_global](#sidak_p_global) and [gross_vitells_p_global](#gross_vitells_p_global).
+- Run many on/off inputs in one call: [onoff_profile_b_batch](#onoff_profile_b_batch).
+
+**Who uses it:**
+- Particle physicists decide if a bump in an event count is a new particle or a fluctuation. The [Higgs boson](https://en.wikipedia.org/wiki/Higgs_boson) was announced after a result passed five standard deviations.
+- Gamma-ray astronomers count photons from a source region and from a nearby empty region. The Li and Ma formula tells them how strong the source is.
+- Experiment planners ask how many events they need for a discovery, and how strong a limit they can expect, before they build the detector.
+- Analysts in any field that counts rare events (for example decays in a counter) report a count with an honest range or limit.
+
+**Main topics:**
+- [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution): how a count of rare events varies around its average.
+- [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution): the bell curve. Its tail turns a significance into a p-value.
+- [P-value](https://en.wikipedia.org/wiki/P-value) and [statistical significance](https://en.wikipedia.org/wiki/Statistical_significance): how surprising a result is, and how many standard deviations that is worth.
+- [Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval): a range for the true average, such as the classical limits and the <abbr title="A method that ranks counts by a likelihood ratio to build a confidence interval.">Feldman-Cousins</abbr> intervals of this library.
+- [Likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) and [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood): a test statistic that compares the best fit with a fixed hypothesis. The <abbr title="A made-up data set that equals the expected values. It replaces many trial experiments.">Asimov</abbr> method and the on/off problem use it.
+- [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)): a way to set a limit that does not claim too much when the data is low.
+- [Look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect): a chance peak is more likely when you search in many places.
+
+**A small example.** You count 10 events over a background of 3.2:
+
+```rust
+use ricemath_phys_stats::{poisson_sf, z_from_p};
+let p = poisson_sf(10, 3.2_f64).unwrap(); // about 0.001762
+let z = z_from_p(p).unwrap();              // about 2.918 standard deviations
+```
+
+A background alone gives 10 events or more only about 0.18 percent of the time. That is a significance of about 2.9 standard deviations. The library does this in Rust, and in other languages through the same code.
 
 ## Words to know
 
@@ -12,27 +47,54 @@ This library does statistics for experiments that count rare events. You count e
 - **Count:** how many events you saw. It is a whole number.
 - **Background:** events that happen without the effect you look for.
 - **Signal:** the events of the effect you look for.
-- **Mean:** the average number of events that you expect.
-- **Poisson distribution:** the rule for how a count of rare events varies around its mean.
-- **Probability:** a number from 0 (never) to 1 (always).
-- **p-value:** the probability that chance alone gives a result as extreme as yours. A small p-value means a surprising result.
-- **Significance:** a p-value written as a number of standard deviations. A larger number is stronger evidence.
-- **Standard deviation:** a measure of how far values spread around the average.
-- **Gaussian:** the bell-curve shape.
-- **Tail:** the part of a distribution far from the middle.
-- **Confidence level:** how sure the method is to contain the true value, such as 0.9 for 90 percent.
+- **Mean:** the average number of events that you expect. Statisticians call it the [expected value](https://en.wikipedia.org/wiki/Expected_value).
+- **[Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution):** the rule for how a count of rare events varies around its mean.
+- **[Probability](https://en.wikipedia.org/wiki/Probability):** a number from 0 (never) to 1 (always).
+- **[p-value](https://en.wikipedia.org/wiki/P-value):** the probability that chance alone gives a result as extreme as yours. A small p-value means a surprising result.
+- **[Significance](https://en.wikipedia.org/wiki/Statistical_significance):** a p-value written as a number of standard deviations. A larger number is stronger evidence. Physicists write it as `Z`, or as "sigma".
+- **[Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation):** a measure of how far values spread around the average.
+- **[Gaussian](https://en.wikipedia.org/wiki/Normal_distribution):** the bell-curve shape. Its other name is the normal distribution.
+- **Tail:** the part of a distribution far from the middle. The upper tail holds the large values.
+- **[Survival function](https://en.wikipedia.org/wiki/Survival_function):** the probability of a value above a point, that is the upper tail. The code calls it `sf`.
+- **[Distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function):** the probability of a value at or below a point, that is the lower tail. The code calls it `cdf`.
+- **[Quantile](https://en.wikipedia.org/wiki/Quantile):** the point below which a given share of the probability lies. The median is the quantile at 0.5.
+- **[Confidence level](https://en.wikipedia.org/wiki/Confidence_interval):** how sure the method is to contain the true value, such as 0.9 for 90 percent.
 - **Upper limit:** a value that the true signal is below, at a given confidence level.
-- **Test statistic:** one number, such as `q`, that measures how far the data is from a hypothesis.
-- **Likelihood ratio:** a comparison of how well two models fit the data.
-- **Profile likelihood:** a likelihood where the other unknown values are set to their best fit.
+- **[Test statistic](https://en.wikipedia.org/wiki/Test_statistic):** one number, such as `q`, that measures how far the data is from a hypothesis.
+- **[Likelihood ratio](https://en.wikipedia.org/wiki/Likelihood-ratio_test):** a comparison of how well two models fit the data.
+- **[Profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood):** a likelihood where the other unknown values are set to their best fit.
 - **Asimov data:** a made-up data set that equals the expected values. It replaces many trial experiments.
-- **CLs:** a limit method that does not claim too much when the data is low.
-- **Look-elsewhere effect:** a chance peak is more likely when you search in many places.
-- **NaN:** "not a number", a special value for a failed calculation.
+- **[CLs](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)):** a limit method that does not claim too much when the data is low.
+- **On region and off region:** the on region holds the source and the background. The off region holds the background only.
+- **Exposure:** the size of a region or the length of time that you count. In an on/off search, `alpha` is the on exposure divided by the off exposure, and `tau` is `1 / alpha`.
+- **Up-crossing:** a place where a curve rises through a level. The look-elsewhere formulas count them.
+- **Local and global p-value:** the local p-value is for one chosen place. The global p-value is for a peak anywhere in the search.
+- **[Look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect):** a chance peak is more likely when you search in many places.
+- **Lane and kernel:** in a batch call, a lane is one set of inputs. A kernel is the code that handles a chunk of lanes.
+- **[NaN](https://en.wikipedia.org/wiki/NaN):** "not a number", a special value for a failed calculation.
+
+## How the parts fit together
+
+The functions form a few groups. Most groups feed the Gaussian tail functions at the end of the chain.
+
+![A map of the function groups: counts and backgrounds go in on the left, p-values, significances and limits come out on the right.](../images/call-map.svg)
+
+- **Tails and conversions.** [normal_sf](#normal_sf), [normal_cdf](#normal_cdf) and [z_from_p](#z_from_p) switch between a significance and a p-value. The Poisson functions [poisson_pmf](#poisson_pmf), [poisson_cdf](#poisson_cdf) and [poisson_sf](#poisson_sf) give the probability of a count. All other groups use these two sets.
+- **After you have data, background known.** Start with [discovery_p_value](#discovery_p_value), which calls the Poisson tail and then [z_from_p](#z_from_p). Use [lr_discovery_z](#lr_discovery_z) for a smooth approximate significance.
+- **After you have data, no background.** Use [upper_limit](#upper_limit), [lower_limit](#lower_limit) or [central_interval](#central_interval). With a known background, use [cls_upper_limit](#cls_upper_limit) or [fc_interval](#fc_interval) instead.
+- **Before you take data.** [asimov_discovery_z](#asimov_discovery_z), [asimov_discovery_z_unc](#asimov_discovery_z_unc) and [asimov_exclusion_z](#asimov_exclusion_z) give the median significance of a planned search. [discovery_count](#discovery_count) gives the count that you must see. [cls_expected_limits](#cls_expected_limits) gives the limits that you expect.
+- **CLs and Feldman-Cousins.** [cls_values](#cls_values) tests one signal value, and [cls_upper_limit](#cls_upper_limit) solves for the limit. [fc_acceptance](#fc_acceptance) gives the accepted counts for one signal value, and [fc_interval](#fc_interval) scans a grid of signal values.
+- **You already have a test statistic.** [p_value_from_q](#p_value_from_q) and [p_value_q_tilde](#p_value_q_tilde) give a p-value. [cls_from_q](#cls_from_q) and [expected_cls_limit](#expected_cls_limit) give CLs and the expected limit.
+- **On/off counts.** [li_ma_z](#li_ma_z) gives a significance at zero signal. [onoff_profile_b](#onoff_profile_b) feeds [onoff_q](#onoff_q) for any signal value, and [onoff_profile_b_batch](#onoff_profile_b_batch) does many at once.
+- **Last step: many places.** If you searched many places, correct the p-value with [sidak_p_global](#sidak_p_global) for independent trials, or with [gross_vitells_p_global](#gross_vitells_p_global) and [trials_factor](#trials_factor) for a scan of one parameter.
+
+A usual order of calls for an observed count is: a p-value from the count, then a significance, then a look-elsewhere correction if you searched many places, and a limit if you saw no clear signal.
 
 ## Gaussian tails and significance
 
 A Gaussian (bell curve) tail tells how rare a result is.
+
+![A bell curve with its upper tail shaded. The shaded area is the p-value, and the distance z from the middle is the significance.](../images/normal-tail.svg)
 
 ### normal_sf
 
@@ -47,6 +109,10 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **Method:** It uses the complementary error function, so small tails stay exact.
 
+**More detail:** The result is `Q(z) = 1 - Phi(z)`: the area under the standard [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) curve to the right of `z`. In particle physics a one-sided p-value `p` and a significance `Z` are linked by `p = Q(Z)`. For example, `Z = 5` gives `p = 2.87e-7`, and `z = 0` gives 0.5. The code computes `0.5 * erfc(z / sqrt 2)` with the complementary [error function](https://en.wikipedia.org/wiki/Error_function), so a far tail keeps its relative accuracy. An infinite `z` is allowed: positive infinity gives 0 and negative infinity gives 1.
+
+**How it fits:** Use [normal_cdf](#normal_cdf) for the lower tail. Use [z_from_p](#z_from_p) to go back from a p-value to a significance. [p_value_from_q](#p_value_from_q) and [gross_vitells_p_global](#gross_vitells_p_global) use this tail.
+
 ### normal_cdf
 
 **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
@@ -59,6 +125,10 @@ A Gaussian (bell curve) tail tells how rare a result is.
 **It fails when:** `z` is NaN (`Error::InvalidInput`).
 
 **Method:** It uses the error function.
+
+**More detail:** The result is `Phi(z)`: the area under the standard [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) curve to the left of `z`. It is 0.5 at `z = 0`, and `normal_cdf(-1)` is about 0.1587. The code computes `0.5 * erfc(-z / sqrt 2)` with the [error function](https://en.wikipedia.org/wiki/Error_function), so neither tail loses digits to a subtraction. For a small upper tail, call [normal_sf](#normal_sf) directly: `1 - normal_cdf(z)` loses small values. An infinite `z` gives 0 or 1.
+
+**How it fits:** Use [normal_sf](#normal_sf) for the upper tail. Use [z_from_p](#z_from_p) to invert an upper-tail p-value. [cls_expected_limits](#cls_expected_limits) and [cls_from_q](#cls_from_q) use this function inside.
 
 ### z_from_p
 
@@ -73,9 +143,15 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
 
+**More detail:** The result is the significance `Z` that solves `Q(Z) = p`: the number of standard deviations that gives an upper-tail probability `p`. A p-value of 0.5 gives 0, and one above 0.5 gives a negative `Z` (not an error). For example, `p = 2.8665e-7` gives `Z = 5`. The code starts at `sqrt(-2 ln p)`, which is a bound from above, and then takes steps of [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) on `ln Q(z) - ln p`. Because `ln Q` is concave, the steps fall steadily to the root, and the loop stops when a step no longer lowers `z` (at most 100 steps). The input `p` must be at least the smallest normal number of the type, so use `f64` for a very small p-value.
+
+**How it fits:** This function inverts [normal_sf](#normal_sf). [discovery_p_value](#discovery_p_value) calls it to turn a Poisson p-value into a significance. Use [poisson_sf](#poisson_sf) first when you start from a count.
+
 ## Poisson probabilities
 
 A Poisson distribution describes how often rare events happen when you count them.
+
+![Bars for the Poisson probabilities of 0 to 14 events with a mean of 3.2. The bars for 10 events or more are shaded: their sum is the p-value 0.001762.](../images/poisson-tail.svg)
 
 ### poisson_pmf
 
@@ -91,6 +167,10 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **Method:** It works in logarithms, so large counts do not overflow.
 
+**More detail:** The result is `P(N = n) = mu^n exp(-mu) / n!`: the chance of exactly `n` events when the average is `mu`. For `n = 3` and `mu = 2` it is `8 exp(-2) / 6`, about 0.1804. At `mu = 0` only `n = 0` has a probability, and it is 1. The code does not use the textbook form, which loses digits for large counts. It uses a saddle-point form based on [Stirling's approximation](https://en.wikipedia.org/wiki/Stirling%27s_approximation) of the factorial, and its relative error stays near the rounding of one `exp`, also for `n = 10^6`. A probability below the smallest value of the type becomes 0 (not an error).
+
+**How it fits:** Use [poisson_cdf](#poisson_cdf) for `n` events or fewer and [poisson_sf](#poisson_sf) for `n` events or more. The other Poisson functions of this library build on the same probabilities, for example [upper_limit](#upper_limit) and [cls_values](#cls_values).
+
 ### poisson_cdf
 
 **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
@@ -103,21 +183,29 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
-**Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+**Method:** It sums the terms outward from the largest term. It uses the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise.
+
+**More detail:** The result is `P(N <= n)`: the chance of `n` events or fewer when the average is `mu`. The sum includes `n`. For `n = 2` and `mu = 3` it is `8.5 exp(-3)`, about 0.4232. The code adds terms outward from the largest term: the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise. At `mu = 0` it is 1.
+
+**How it fits:** Use [poisson_pmf](#poisson_pmf) for exactly `n` events and [poisson_sf](#poisson_sf) for the upper tail. [cls_values](#cls_values) uses this lower tail to build CLs.
 
 ### poisson_sf
 
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 **Inputs:**
 - `n`: the number of events you counted. A whole number, 0 to 1,000,000.
 - `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The probability of more than `n` events, from 0 to 1.
+**Result:** The probability of `n` events or more, from 0 to 1.
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
 **Method:** It uses the upper tail directly, so a small tail keeps its digits.
+
+**More detail:** The result is `P(N >= n)`: the chance of `n` events or more when the average is `mu`. The sum includes `n`, so it is the p-value of an observed count `n`, and it is not `1 - poisson_cdf(n, mu)`. At `n = 0` it is 1. For `n = 1` and `mu = 1e-9` it is about `1e-9`, with all its digits. When `n` is above `mu`, the code sums the upper tail directly. Otherwise it subtracts the lower tail from 1.
+
+**How it fits:** This is the p-value of a count. Use [z_from_p](#z_from_p) to turn it into a significance, or call [discovery_p_value](#discovery_p_value), which does both. Use [poisson_cdf](#poisson_cdf) for `n` events or fewer.
 
 ## Classical Poisson limits
 
@@ -137,6 +225,10 @@ These functions turn a count into a range for the true average. They use the cla
 
 **Method:** It solves for the mean whose lower tail equals `1 - cl`.
 
+**More detail:** The result is the largest average `mu` that the count still allows: the value where the chance of `n` events or fewer falls to `1 - cl`. For `n = 0` and `cl = 0.9` it is `ln 10`, about 2.303. This is the classical (Neyman) limit in the form of Garwood. It equals half of a [chi-squared](https://en.wikipedia.org/wiki/Chi-squared_distribution) quantile with `2n + 2` degrees of freedom. The code finds the root by doubling the upper end of a bracket and then halving the bracket. There is no background in this model, so do not subtract one from `n`.
+
+**How it fits:** Use [lower_limit](#lower_limit) for a floor and [central_interval](#central_interval) for both ends. With a known background, use [cls_upper_limit](#cls_upper_limit) or [fc_interval](#fc_interval) instead.
+
 ### lower_limit
 
 **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
@@ -151,6 +243,10 @@ These functions turn a count into a range for the true average. They use the cla
 
 **Method:** It solves for the mean whose upper tail equals `1 - cl`.
 
+**More detail:** The result is the smallest average `mu` that the count still allows: the value where the chance of `n` events or more falls to `1 - cl`. For `n = 1` and `cl = 0.9` it is `-ln 0.9`, about 0.1054. For `n = 0` the lower limit is 0. This is the classical lower limit of the Poisson mean, with no background. Give `cl` as a fraction, not a percentage.
+
+**How it fits:** Use [upper_limit](#upper_limit) for a ceiling and [central_interval](#central_interval) for both ends. With a known background, use [fc_interval](#fc_interval).
+
 ### central_interval
 
 **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
@@ -164,6 +260,10 @@ These functions turn a count into a range for the true average. They use the cla
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Method:** It puts half of the missing probability in each tail.
+
+**More detail:** The result `[low, high]` is the central [confidence interval](https://en.wikipedia.org/wiki/Confidence_interval) of the Poisson mean. It puts `(1 - cl) / 2` of the probability in each tail, so the two ends are not the one-sided limits at the same `cl`. For `n = 0` and `cl = 0.9` it is `[0, ln 20]`, with `ln 20` about 2.996. The two ends come from the same root search as [upper_limit](#upper_limit) and [lower_limit](#lower_limit), run at the smaller tail probability. There is no background in this model.
+
+**How it fits:** Use [upper_limit](#upper_limit) or [lower_limit](#lower_limit) when you need only one side. With a known background, use [fc_interval](#fc_interval).
 
 ## Asimov significance
 
@@ -183,6 +283,10 @@ The Asimov method gives the expected significance of a search without running ma
 
 **Method:** It uses the Asimov data set in the profile likelihood ratio.
 
+**More detail:** The result is the median significance that a search gives when the signal `s` is really there over a known background `b`. The formula is `Z0 = sqrt(2 b h(s / b))` with `h(x) = (1 + x) ln(1 + x) - x`. It comes from the [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) evaluated on the Asimov data set, so no trial experiments are needed. For `s = 1` and `b = 1` it is about 0.879, and for `s = 0` it is 0. The code uses a series for `h` when `s / b` is small, so the result keeps its digits.
+
+**How it fits:** Use [asimov_discovery_z_unc](#asimov_discovery_z_unc) when the background is uncertain. Use [asimov_exclusion_z](#asimov_exclusion_z) to plan a limit. After you have data, use [discovery_p_value](#discovery_p_value).
+
 ### asimov_discovery_z_unc
 
 **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
@@ -198,6 +302,10 @@ The Asimov method gives the expected significance of a search without running ma
 
 **Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
 
+**More detail:** The background is no longer known exactly: it has an uncertainty `sigma_b`, in event counts. The code treats it as a second, side measurement and profiles the likelihood, which gives `Z0 = sqrt(2 ((s + b) ln(1 + A) - C ln(1 + B)))`. Here `D = b^2 + (s + b) sigma_b^2`, `A = s b / D`, `B = sigma_b^2 s / (b (b + sigma_b^2))` and `C = b^2 / sigma_b^2`. For `s = 5`, `b = 10` and `sigma_b = 1` the result is about 1.393. When `sigma_b` is 0, the result equals [asimov_discovery_z](#asimov_discovery_z) bit for bit. Give the uncertainty itself, not its square and not a fraction of `b`.
+
+**How it fits:** This function extends [asimov_discovery_z](#asimov_discovery_z) to an uncertain background. Compare with [asimov_exclusion_z](#asimov_exclusion_z) for planning a limit.
+
 ### asimov_exclusion_z
 
 **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
@@ -211,6 +319,10 @@ The Asimov method gives the expected significance of a search without running ma
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
 
 **Method:** It uses the Asimov data set in the profile likelihood ratio.
+
+**More detail:** The result is the median significance with which the experiment would rule out the signal `s`, when only the background `b` is present. The formula is `Z1 = sqrt(-2 b g(s / b))` with `g(x) = ln(1 + x) - x`. It uses the Asimov data set, which is the data set that equals the expected counts, in place of many trial experiments. For `s = 0` the result is 0, and for `s = 0.5` and `b = 1` it is about 0.435. A larger value means that the experiment excludes `s` more strongly.
+
+**How it fits:** Use [asimov_discovery_z](#asimov_discovery_z) to plan a discovery instead. For the expected limit as a signal size, use [cls_expected_limits](#cls_expected_limits).
 
 ## Observed count significance
 
@@ -230,6 +342,10 @@ These functions judge a count that you really saw against a known background.
 
 **Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
 
+**More detail:** The p-value is `P(N >= n; b)`: the exact Poisson upper tail for the background `b`. The significance is `Z = Phi^-1(1 - p)`, the number of standard deviations with the same one-sided tail. For 10 events over a background of 3.2, the p-value is about 0.001762 and the significance is about 2.918. A count of 0 is not accepted here, so use [poisson_sf](#poisson_sf) for that tail. With `f32`, a tail below the smallest normal number gives `Error::NoValue` and not a significance; use `f64` for such tails.
+
+**How it fits:** This function calls [poisson_sf](#poisson_sf) and [z_from_p](#z_from_p) for you. Use [lr_discovery_z](#lr_discovery_z) for a smooth likelihood-ratio significance, and [discovery_count](#discovery_count) to plan how many events you need.
+
 ### lr_discovery_z
 
 **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
@@ -244,6 +360,10 @@ These functions judge a count that you really saw against a known background.
 
 **Method:** It uses the signed square root of the likelihood ratio test statistic.
 
+**More detail:** The result is the signed square root of the likelihood-ratio statistic `q0 = 2 (n ln(n / b) - n + b)`. It is positive for an excess (`n` above `b`), 0 when `n = b`, and negative for a deficit. For `n = 0` it is `-sqrt(2 b)`: for `b = 2` that is -2. It changes smoothly with `n`, but it is an approximation of the exact Poisson tail. For a small count, [discovery_p_value](#discovery_p_value) is the exact answer. The [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) compares the best fit with the background-only model.
+
+**How it fits:** Use [discovery_p_value](#discovery_p_value) for the exact Poisson tail. The expected value of this statistic for a planned signal is [asimov_discovery_z](#asimov_discovery_z).
+
 ### discovery_count
 
 **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
@@ -257,6 +377,10 @@ These functions judge a count that you really saw against a known background.
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
 
 **Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
+
+**More detail:** The result is the smallest whole count `n` of at least 1 with `P(N >= n; b) <= Q(z)`, where `Q(z)` is the upper tail of the [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution). For a background of 1 and a significance of 5, the answer is 10. The code finds it by doubling a bound and then halving the bracket, with whole numbers only. The function fails with `NoValue` when the count would pass 1,000,000.
+
+**How it fits:** This is the planning counterpart of [discovery_p_value](#discovery_p_value): that function judges a count, and this one tells you the count you need. For a planned signal size, see [asimov_discovery_z](#asimov_discovery_z).
 
 ## CLs method and expected bands
 
@@ -278,6 +402,10 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **Method:** It takes Poisson lower-tail sums and divides them.
 
+**More detail:** The three results are `CLs+b = P(N <= n; s + b)`, `CLb = P(N <= n; b)` and `CLs = CLs+b / CLb`. They are lower-tail probabilities of a [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution), and the ratio `CLs` is the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)). Dividing by `CLb` keeps you from excluding a signal only because the data fluctuated low. A small `CLs` means that the data does not fit the signal `s`. With zero signal, `CLs` is 1. The output order is `[CLs+b, CLb, CLs]`.
+
+**How it fits:** Use [cls_upper_limit](#cls_upper_limit) to solve for the signal that gives a chosen `CLs`. [discovery_p_value](#discovery_p_value) uses the upper tail and is for discovery, not exclusion.
+
 ### cls_upper_limit
 
 **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
@@ -293,6 +421,10 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
 
+**More detail:** The result is the signal `s_up` that solves `CLs(s_up) = 1 - cl`, that is `P(N <= n; s_up + b) / P(N <= n; b) = 1 - cl`. It is the upper limit of the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)) for a count `n` over a known background `b`. For `n = 0`, `b = 2` and `cl = 0.5` it is `ln 2`. The code finds the root with a bracketing search that doubles the upper end and then halves the bracket. Give `cl` as a fraction, not a percentage and not `1 - cl`.
+
+**How it fits:** Use [cls_values](#cls_values) to test one signal value. Use [cls_expected_limits](#cls_expected_limits) to see the limits that you expect with no signal. With no background in the model, [upper_limit](#upper_limit) is the classical choice.
+
 ### cls_expected_limits
 
 **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
@@ -306,6 +438,10 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
 
 **Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
+
+**More detail:** The five results are the limits that [cls_upper_limit](#cls_upper_limit) gives at five background-only counts. Those counts are the quantiles of the background-only Poisson distribution at the normal probabilities `Phi(-2)`, `Phi(-1)`, 0.5, `Phi(1)` and `Phi(2)`. So the five numbers run from the minus-two-sigma band to the plus-two-sigma band, and the median is third. Counts are whole numbers, so neighbouring limits can be equal. For `b = 0.001` and `cl = 0.5`, all five are `ln 2`. This is the usual "expected band" of a limit plot, from the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
+
+**How it fits:** Use [cls_upper_limit](#cls_upper_limit) when you have a real count. For the same bands from the large-sample formulas, use [expected_cls_limit](#expected_cls_limit).
 
 ## Feldman-Cousins Poisson intervals
 
@@ -326,6 +462,10 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 
 **Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
 
+**More detail:** For a true signal `mu` and a background `b`, the function picks the counts that you would accept. It ranks each count `n` by `R(n) = P(n; mu + b) / P(n; max(n, b))`, which is the ratio that Feldman and Cousins use. It starts at the best-ranked count and adds the neighbour with the higher rank until the probability reaches `cl`. A tie takes the lower count. For `mu = 4`, `b = 0` and `cl = 0.9` the interval is `[1, 8]`. The ends are counts, not limits on the signal; with `f32` a tie can move an end by one count.
+
+**How it fits:** [fc_interval](#fc_interval) calls this function for each signal value of a grid. Compare with [central_interval](#central_interval), which has no background.
+
 ### fc_interval
 
 **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
@@ -342,6 +482,10 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
+
+**More detail:** The result is the first and the last grid value `k * step` whose acceptance interval holds your count `n`. This is the <abbr title="A method that ranks counts by a likelihood ratio to build a confidence interval.">Feldman-Cousins</abbr> confidence interval for a signal over a known background. It is never empty and never negative. For `n = 0`, `b = 0`, `cl = 0.9`, `step = 0.01` and `mu_max = 10.005`, the upper end is 2.43, which is the 243rd step. The answer is a grid value, so it is only as fine as `step`: choose a small step. Choose `mu_max` above the interval, or the function gives `NoValue`.
+
+**How it fits:** This function calls [fc_acceptance](#fc_acceptance) at each grid value. The CLs choice for the same task is [cls_upper_limit](#cls_upper_limit). With no background, use [central_interval](#central_interval).
 
 ## Asymptotic profile likelihood
 
@@ -360,6 +504,10 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
 
+**More detail:** In the large-sample limit, the test statistic `q` for one parameter follows a half chi-squared law (see [Wilks' theorem](https://en.wikipedia.org/wiki/Wilks%27_theorem)). So the significance is `z = sqrt(q)` and the p-value is `p = 1 - Phi(z)`. For `q = 0` it gives `p = 0.5` and `z = 0`. A p-value that is too small for the type becomes 0 (not an error).
+
+**How it fits:** Take `q` from your fit program, or from [onoff_q](#onoff_q) for an on/off problem. For a limit with a boundary at zero signal use [p_value_q_tilde](#p_value_q_tilde). The Gaussian tail is [normal_sf](#normal_sf).
+
 ### p_value_q_tilde
 
 **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
@@ -373,6 +521,10 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Method:** It uses the asymptotic formula with a boundary at zero signal.
+
+**More detail:** The statistic `q~` is for a limit when the signal cannot be negative. With `m = mu_over_sigma`, the significance is `z = sqrt(q)` when `q <= m^2`, and `z = (q + m^2) / (2 m)` above that. The p-value is `p = 1 - Phi(z)`. For `q = 3` and `m = 1`, `z = 2`. The boundary at zero changes the shape of the distribution of the statistic, which is why the formula has two parts. It follows from the large-sample [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+
+**How it fits:** Use [p_value_from_q](#p_value_from_q) when there is no boundary. For CLs from these statistics, use [cls_from_q](#cls_from_q).
 
 ### cls_from_q
 
@@ -388,6 +540,10 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **Method:** It divides the two Gaussian tails of the asymptotic formulas.
 
+**More detail:** The result is `CLs = (1 - Phi(sqrt q)) / Phi(sqrt q_asimov - sqrt q)`: the upper tail for your data divided by the background-only part. The statistic `q_asimov` comes from the Asimov data set, which is the data set that equals the expected counts, so no trial experiments are needed. For `q = 0` and `q_asimov = 0` the result is 1. The function gives `NoValue` when the denominator is below the smallest normal number of the type. It uses the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)) in its large-sample form.
+
+**How it fits:** This is the large-sample counterpart of [cls_values](#cls_values), which works from counts. Use [expected_cls_limit](#expected_cls_limit) for the limit that you expect.
+
 ### expected_cls_limit
 
 **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
@@ -402,6 +558,10 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
 
 **Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
+
+**More detail:** The result is `sigma * (Phi^-1(1 - (1 - cl) * Phi(n_sigma)) + n_sigma)`. Here `sigma` is the spread of the signal estimate and `n_sigma` is the band: 0 for the median, and for example 1 or -1 for the one-sigma bands. For `sigma = 1`, `cl = 0.5` and `n_sigma = 0`, the result equals `z_from_p(0.25)`. The result has the unit of `sigma`. It is a closed formula, so it needs no root search.
+
+**How it fits:** This is the large-sample counterpart of [cls_expected_limits](#cls_expected_limits), which works from counts. For the observed ratio, use [cls_from_q](#cls_from_q). The inverse normal tail is [z_from_p](#z_from_p).
 
 ## On/off profile likelihood
 
@@ -422,6 +582,10 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
 
+**More detail:** The result is the signed significance of Li and Ma for an on/off measurement. You count `n_on` events in a region that holds the source and `n_off` events in a region of background only. The parameter `alpha` is the ratio of the on exposure to the off exposure, so the expected background in the on region is `alpha` times the off count. The result is the signed square root of a [likelihood-ratio](https://en.wikipedia.org/wiki/Likelihood-ratio_test) statistic. It is negative for a deficit, and 0 when both counts are 0. It was made for [gamma-ray astronomy](https://en.wikipedia.org/wiki/Gamma-ray_astronomy), and the formula keeps its digits for large counts.
+
+**How it fits:** To test a chosen signal size instead of zero, use [onoff_q](#onoff_q), which needs `tau = 1 / alpha`. The fitted background comes from [onoff_profile_b](#onoff_profile_b).
+
 ### onoff_profile_b
 
 **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
@@ -438,6 +602,10 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **Method:** It solves a quadratic equation in closed form.
 
+**More detail:** The model is `n_on ~ Poisson(s + b)` and `n_off ~ Poisson(tau b)`. For a fixed signal `s`, the best background `b` is the non-negative root of `(1 + tau) b^2 + ((1 + tau) s - N) b - n_off s = 0`, with `N = n_on + n_off`. The code uses the stable branch of the [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula), so neither branch loses digits to a subtraction. For `n_on = 10`, `n_off = 20`, `tau = 2` and `s = 0` the result is 10, which is `n_off / tau`. Do not pass `alpha` from [li_ma_z](#li_ma_z) here: `tau = 1 / alpha`. This step is the "profile" of a [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood).
+
+**How it fits:** [onoff_q](#onoff_q) calls this function. For many inputs at once, use [onoff_profile_b_batch](#onoff_profile_b_batch).
+
 ### onoff_q
 
 **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
@@ -453,6 +621,10 @@ An on/off search counts events in a signal region (on) and in a background-only 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
 **Method:** It compares the likelihood at the fitted background with the best fit.
+
+**More detail:** The result is the profile likelihood-ratio statistic `q(s) = 2 (e_on h(n_on / e_on - 1) + e_off h(n_off / e_off - 1))`, with `h(x) = (1 + x) ln(1 + x) - x`. Here `e_on = s + b` and `e_off = tau b`, and `b` is the fitted background of [onoff_profile_b](#onoff_profile_b). The statistic is 0 at the best-fit signal: for `n_on = 40`, `n_off = 100` and `tau = 4`, the value at `s = 15` is 0. The statistic is never negative, and it has no sign. A larger value means that the data fits `s` worse. It is the [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood) form of the [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+
+**How it fits:** This function calls [onoff_profile_b](#onoff_profile_b). Turn the result into a p-value with [p_value_from_q](#p_value_from_q). At zero signal, [li_ma_z](#li_ma_z) gives the signed root.
 
 ## Look-elsewhere corrections
 
@@ -473,6 +645,10 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
 
+**More detail:** The result is `Q(sqrt q) + n_ref exp(-(q - q_ref) / 2)`. The first term is the local p-value. The second term covers the other places in the search range where the statistic could cross the level `q`; `n_ref` is the expected number of up-crossings at the level `q_ref`. With `n_ref = 0` the bound is the local p-value: for `q = 1` it is 0.1587. The value is not cut at 1. This is the correction for the [look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect) by Gross and Vitells, for one parameter.
+
+**How it fits:** [trials_factor](#trials_factor) divides this bound by the local p-value. For a known number of independent trials, use [sidak_p_global](#sidak_p_global). Take `q` from a fit, or from [onoff_q](#onoff_q).
+
 ### trials_factor
 
 **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
@@ -488,6 +664,10 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **Method:** It divides `gross_vitells_p_global` by the local p-value.
 
+**More detail:** The result is `p_global / p_local`, with `p_global` from [gross_vitells_p_global](#gross_vitells_p_global). It tells you how much the search range inflates the p-value. It is 1 when `n_ref = 0`, and it is at least 1 for valid inputs. If the local p-value is below the smallest normal number of the type, the function gives `NoValue`: use `f64` then. The ratio is not a count of independent trials.
+
+**How it fits:** This function calls [gross_vitells_p_global](#gross_vitells_p_global). For independent trials, [sidak_p_global](#sidak_p_global) is the direct choice. See the [look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect).
+
 ### sidak_p_global
 
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
@@ -502,6 +682,10 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+**More detail:** The result is `1 - (1 - p_local)^trials`: the chance that at least one of `trials` independent tests gives a p-value as small as `p_local`. For `p_local = 1e-12` and 100 trials, the result is about `1e-10`. The code computes it as `-expm1(trials * ln(1 - p_local))`, so a small result keeps its digits. This is the [Sidak correction](https://en.wikipedia.org/wiki/%C5%A0id%C3%A1k_correction). It is right for independent trials only, not for correlated ones. The limits `p_local = 0` and `p_local = 1` are allowed, and `trials` is a number, not a count.
+
+**How it fits:** For a search over a continuous parameter, use [gross_vitells_p_global](#gross_vitells_p_global). Take `p_local` from [poisson_sf](#poisson_sf) or [discovery_p_value](#discovery_p_value).
+
 ## Rust batch functions
 
 ### onoff_profile_b_batch
@@ -509,15 +693,26 @@ A search that looks in many places finds a chance peak more easily. These functi
 **In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
 
 **Inputs:** Slices `n_on`, `n_off`, `tau`, and `s`, plus a mutable output slice. All slices have the same length. Each lane follows the limits of `onoff_profile_b`.
+
 **Result:** Each output lane holds `Result<T, Error>`, for `f32` or `f64`. Empty slices are accepted. An invalid lane does not stop other lanes.
+
 **It fails when:** a length differs from `n_on.len()`. `BatchError::LengthMismatch` gives the parameter name, expected length, and found length. All outputs stay unchanged.
+
 **Method:** Calls the scalar function in stack chunks of at most 64 lanes.
+
+**More detail:** Each lane `i` holds one on/off problem: `n_on[i]`, `n_off[i]`, `tau[i]` and `s[i]`. The function runs [onoff_profile_b](#onoff_profile_b) on each lane and stores the `Result` in `out[i]`, with the same bits as the scalar call. A bad lane does not stop the others. The outer `Result` reports only a length mismatch, checked in the order `n_off`, `tau`, `s`, `out`. The work runs in chunks of at most 64 lanes on the stack, and the function does not allocate. A kernel does the work of each chunk, and [batch_kernel](#batch_kernel) names the active one.
+
+**How it fits:** Use this function when you have many on/off inputs in slices. For one input, use [onoff_profile_b](#onoff_profile_b). Use [batch_kernel](#batch_kernel) to see the active kernel.
 
 ### batch_kernel
 
 **In plain words:** Names the kernel used by the Rust batch functions.
 
 **Result:** `batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail.
+
+**More detail:** The kernel is the code that runs one chunk of lanes. A plain build returns `"scalar"`. When the `simd` feature is on, the name can also be `"avx2"` or `"neon"` ([SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) code for two kinds of processor). The kernel does not change the results: each lane has the bits of the scalar function.
+
+**How it fits:** This function names the kernel that [onoff_profile_b_batch](#onoff_profile_b_batch) uses.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

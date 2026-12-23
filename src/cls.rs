@@ -39,6 +39,9 @@ use crate::normal::normal_cdf;
 use crate::poisson::cdf;
 use crate::solve::root_decreasing;
 
+/// Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`.
+/// You need it to test one proposed signal.
+///
 /// The values `[CLs+b, CLb, CLs]` for a Poisson count `n`, signal `s`, and background `b`:
 /// `CLs+b = P(N <= n; s + b)`, `CLb = P(N <= n; b)`, and `CLs = CLs+b / CLb`.
 ///
@@ -65,6 +68,12 @@ use crate::solve::root_decreasing;
 /// assert_eq!(cls_values(0, 0.0_f64, 0.0), Ok([1.0, 1.0, 1.0]));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`cls_upper_limit`] to solve for the signal that gives a chosen `CLs`.
+/// [`crate::discovery_p_value`] uses the upper tail and is for discovery, not exclusion. To read
+/// more, see [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
+///
 /// # See also
 ///
 /// [`cls_upper_limit`] solves for an upper bound;
@@ -83,6 +92,9 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
     ])
 }
 
+/// Tells you the largest signal that the data still allows, when you counted `n` events over a
+/// background `b`. You need it to publish a limit.
+///
 /// The upper signal limit `s_up` at confidence level `cl`, solving
 /// `P(N <= n; s_up + b) / P(N <= n; b) = 1 - cl`.
 ///
@@ -111,6 +123,13 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
 /// assert!((up - libm::log(2.0)).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`cls_values`] to test one signal value. Use [`cls_expected_limits`] to see the limits that
+/// you expect with no signal. With no background in the model, [`crate::upper_limit`] is the
+/// classical choice. To read more, see [CLs
+/// method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
+///
 /// # See also
 ///
 /// [`cls_values`] evaluates a proposed signal;
@@ -123,6 +142,9 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
     upper_at(n, b, T::ONE - cl)
 }
 
+/// Tells you the limits that you expect to get when only the background is present. You need it to
+/// plan a search or to draw the expected band.
+///
 /// Expected CLs signal limits at the background Poisson quantile counts for
 /// `Phi(-2), Phi(-1), 0.5, Phi(1), Phi(2)`, in that order.
 /// Each quantile count is the smallest `n` with `P(N <= n; b) >= q`; each limit solves
@@ -155,6 +177,12 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
 ///     assert!((up - libm::log(2.0)).abs() < 1e-14);
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// Use [`cls_upper_limit`] when you have a real count. For the same bands from the large-sample
+/// formulas, use [`crate::expected_cls_limit`]. To read more, see [CLs
+/// method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
 ///
 /// # See also
 ///

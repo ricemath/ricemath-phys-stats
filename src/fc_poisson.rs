@@ -98,6 +98,9 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
     [left, right]
 }
 
+/// Tells you which counts the method accepts when the true signal is `mu`. You need it to build the
+/// acceptance band, one signal value at a time.
+///
 /// The Feldman-Cousins acceptance interval `[n_low, n_high]` of a Poisson count for the
 /// signal mean `mu` with known background `b`, at confidence level `cl`.
 ///
@@ -132,6 +135,12 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 /// assert_eq!(fc_acceptance(4.0_f64, 0.0, 0.9).unwrap(), [1, 8]);
 /// ```
 ///
+/// # How it fits
+///
+/// [`fc_interval`] calls this function for each signal value of a grid. Compare with
+/// [`crate::central_interval`], which has no background. To read more, see [confidence
+/// interval](https://en.wikipedia.org/wiki/Confidence_interval).
+///
 /// # See also
 ///
 /// [`fc_interval`] inverts acceptance intervals on a signal grid;
@@ -144,6 +153,9 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
     Ok(accept(mu, b, cl))
 }
 
+/// Gives you the range of signal values that fit your count `n` over a background `b`. You need it
+/// to report a signal with a proper range.
+///
 /// The Feldman-Cousins confidence interval `[mu_lo, mu_hi]` of the signal mean for an
 /// observed count `n` and known background `b`, on the grid `k * step`.
 ///
@@ -182,6 +194,12 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 /// // 243 steps of 0.01; the absolute error stays within 16 machine epsilons times the value.
 /// assert!((up - 2.43).abs() <= 16.0 * f64::EPSILON * 2.43);
 /// ```
+///
+/// # How it fits
+///
+/// This function calls [`fc_acceptance`] at each grid value. The CLs choice for the same task is
+/// [`crate::cls_upper_limit`]. With no background, use [`crate::central_interval`]. To read more,
+/// see [confidence interval](https://en.wikipedia.org/wiki/Confidence_interval).
 ///
 /// # See also
 ///

@@ -306,7 +306,7 @@ Output:
 
 ### `poisson_sf`
 
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:** `poisson_sf(n: int, mu: float) -> float`
 - **Float32 form:** `poisson_sf_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -318,7 +318,7 @@ Output:
 | `n` | `int` | events | the number of events you counted. | A whole number, 0 to 1,000,000. |
 | `mu` | `float` | events | the expected number of events. | An expected count (no unit). A finite number from 0 to 10,000,000. |
 
-**Result:** Python type `float`. The probability of more than `n` events, from 0 to 1.
+**Result:** Python type `float`. The probability of `n` events or more, from 0 to 1.
 
 **Errors:**
 

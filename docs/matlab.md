@@ -137,7 +137,7 @@ These are the 30 functions. Select a name to read its section.
 | [`z_from_p`](#z_from_p) | Tells you how many standard deviations a p-value is worth. |
 | [`poisson_pmf`](#poisson_pmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
 | [`poisson_cdf`](#poisson_cdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
-| [`poisson_sf`](#poisson_sf) | Tells you how likely it is to count more than `n` events when you expect `mu`. |
+| [`poisson_sf`](#poisson_sf) | Tells you how likely it is to count `n` events or more when you expect `mu`. |
 | [`upper_limit`](#upper_limit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
 | [`lower_limit`](#lower_limit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
 | [`central_interval`](#central_interval) | Gives you a low and a high value for the average that fit a count of `n` events. |
@@ -306,7 +306,7 @@ Printed result:
 
 ### `poisson_sf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:** `ricemath.physstats.poisson_sf(n, mu)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -316,7 +316,7 @@ Printed result:
 | `n` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
 | `mu` | double or single, real, full array; scalar or array | none (expected count) | the expected number of events | A finite number from 0 to 10,000,000 |
 
-- **Result:** a `double` array (`single` when an input is `single`) with the size of the broadcast inputs. The probability of more than `n` events, from 0 to 1.
+- **Result:** a `double` array (`single` when an input is `single`) with the size of the broadcast inputs. The probability of `n` events or more, from 0 to 1.
 - **Errors:** it fails when `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
 - **Example:**
 

@@ -129,7 +129,7 @@ These are the 30 functions. Select a name to read its section.
 | [`z_from_p`](#z_from_p) | Tells you how many standard deviations a p-value is worth. |
 | [`poisson_pmf`](#poisson_pmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
 | [`poisson_cdf`](#poisson_cdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
-| [`poisson_sf`](#poisson_sf) | Tells you how likely it is to count more than `n` events when you expect `mu`. |
+| [`poisson_sf`](#poisson_sf) | Tells you how likely it is to count `n` events or more when you expect `mu`. |
 | [`upper_limit`](#upper_limit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
 | [`lower_limit`](#lower_limit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
 | [`central_interval`](#central_interval) | Gives you a low and a high value for the average that fit a count of `n` events. |
@@ -268,7 +268,7 @@ These are the 30 functions. Select a name to read its section.
 
 ### `poisson_sf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:** type `=PHYSSTATS.POISSON_SF(n, mu)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
@@ -278,7 +278,7 @@ These are the 30 functions. Select a name to read its section.
 | `n` | number, from one cell or typed in | events (count) | the number of events you counted | A whole number, 0 to 1,000,000 |
 | `mu` | number, from one cell or typed in | none (expected count) | the expected number of events | A finite number from 0 to 10,000,000 |
 
-- **Result:** one number in one cell. The probability of more than `n` events, from 0 to 1.
+- **Result:** one number in one cell. The probability of `n` events or more, from 0 to 1.
 - **Errors:** it fails when `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
 - **Example:** type this formula in a cell:
 
