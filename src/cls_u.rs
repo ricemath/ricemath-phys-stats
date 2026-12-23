@@ -1,7 +1,7 @@
 // The uncertain forms (`_u` and `_propagate`) of `cls_values`, `cls_upper_limit` and
 // `cls_expected_limits`. This file is included into `cls.rs`.
 
-use crate::error::{MAX_COUNT, MAX_MEAN};
+use crate::error::MAX_MEAN;
 use crate::poisson::pmf;
 use crate::uncertain::{
     self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
