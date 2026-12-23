@@ -191,3 +191,31 @@ invalid input: true
 argument: z; reason: must not be NaN
 error: invalid input z: must not be NaN
 ```
+
+## Optional uncertainty
+
+Every in-scope function also has a form that carries an uncertainty. The plain call above does not change: its
+signature, its result bits and its error messages stay the same, and it needs no new argument. Read this section
+only when your inputs have a standard deviation.
+
+For a function `F`, the form `FU` takes one `Measured` value per numeric input, in the order of the plain call. The
+form `FPropagate` takes a slice of values, a slice of standard deviations and an optional correlation matrix (`nil`
+means independent inputs). Counts such as `n` stay plain integers and are exact. Both forms return a `Field`: the
+value has the bits of the plain result, `StdDev` is the propagated standard deviation, and `Gradient` holds the
+partial derivatives.
+
+```go
+// The plain call and the call with an uncertainty, side by side.
+z, err := physstats.AsimovDiscoveryZ(10.0, 100.0)
+f, err := physstats.AsimovDiscoveryZU(
+	physstats.Measured[float64]{Value: 10, StdDev: 1},
+	physstats.Exact(100.0),
+)
+// f.Value has the bits of z; f.StdDev is about 0.097.
+```
+
+Near a formula seam the result has a `near_limit` warning (it shows in `String` and the error is nil). An output
+whose slope is not finite, or that jumps across a seam by more than 0.01 of its standard deviation, has `NaN` as
+`StdDev` and a non-nil `Err`. A function with several outputs returns an error only when every output is lost.
+Invalid inputs return the same `InvalidInputError` as the plain call, and a bad standard deviation or correlation
+matrix returns an `UncertainError` that works with `errors.Is` and `errors.As`.
