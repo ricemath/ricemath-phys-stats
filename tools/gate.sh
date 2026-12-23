@@ -740,10 +740,28 @@ mkdir -p target/java/classes target/java/tests target/java/example
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/physstats/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/tests java/src/test/java/com/ricemath/physstats/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/physstats/*.java
-jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
-step "Java: header coverage, fixture replay, errors, threads and loader"
-java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.BindingTest
-java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.LoaderTest "$PWD/target/release/libricemath_phys_stats_capi.so"
+step "Java: POM metadata, bundled jar and replay without a library override"
+java -cp target/java/tests com.ricemath.physstats.PackagingTest
+case "$(uname -s)" in
+  Linux) java_os=linux; java_file=libricemath_phys_stats_capi.so ;;
+  Darwin) java_os=macos; java_file=libricemath_phys_stats_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) java_os=windows; java_file=ricemath_phys_stats_capi.dll ;;
+  *) fail "unsupported Java jar platform: $(uname -s)" ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java jar architecture: $(uname -m)" ;;
+esac
+java_native="target/java/resources/native/$java_os-$java_arch"
+mkdir -p "$java_native" target/java/resources/META-INF
+cp "target/release/$java_file" "$java_native/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
+jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes . -C target/java/resources .
+# Class files alone keep the legacy loader failure probes independent of the bundled jar.
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/tests com.ricemath.physstats.LoaderTest "$PWD/target/release/$java_file"
+env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.BindingTest
+env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.LoaderTest --bundled
 step "Java: user example matches the page"
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-phys-stats.jar -d target/java/example java/examples/Example.java
 java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/ricemath-phys-stats.jar:target/java/example Example > target/java/example-output.txt
