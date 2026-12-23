@@ -41,29 +41,29 @@ static rm_measured_f32 mk32(float v, float s) { rm_measured_f32 m; m.value = v; 
   static int NAME##_q64(const uint32_t *c, const double *x, double *o, detail_t *d) { (void)c; return rm_physstats_##NAME(CA RA, o, d); } \
   static int NAME##_q32(const uint32_t *c, const float *x, float *o, detail_t *d) { (void)c; return rm_physstats_##NAME##_f32(CA RA, o, d); }
 #define ROW(NAME, NC, NR) {#NAME, NC, NR, NAME##_p64, NAME##_p32, NAME##_u64, NAME##_u32, NAME##_q64, NAME##_q32}
-#define MAPPED(NAME, CA, N) WRAP(NAME, CA, RA##N, MA##N)
+#define MAPPED(NAME, K, N) WRAP(NAME, CA##K, RA##N, MA##N)
 
-MAPPED(asimov_discovery_z, CA0, 2)
-MAPPED(asimov_discovery_z_unc, CA0, 3)
-MAPPED(asimov_exclusion_z, CA0, 2)
-MAPPED(normal_sf, CA0, 1)
-MAPPED(normal_cdf, CA0, 1)
-MAPPED(z_from_p, CA0, 1)
-MAPPED(cls_from_q, CA0, 2)
-MAPPED(expected_cls_limit, CA0, 3)
-MAPPED(gross_vitells_p_global, CA0, 3)
-MAPPED(trials_factor, CA0, 3)
-MAPPED(sidak_p_global, CA0, 2)
-MAPPED(li_ma_z, CA2, 1)
-MAPPED(onoff_profile_b, CA2, 2)
-MAPPED(onoff_q, CA2, 2)
-MAPPED(poisson_pmf, CA1, 1)
-MAPPED(poisson_cdf, CA1, 1)
-MAPPED(poisson_sf, CA1, 1)
-MAPPED(cls_upper_limit, CA1, 2)
-MAPPED(lr_discovery_z, CA1, 1)
-MAPPED(upper_limit, CA1, 1)
-MAPPED(lower_limit, CA1, 1)
+MAPPED(asimov_discovery_z, 0, 2)
+MAPPED(asimov_discovery_z_unc, 0, 3)
+MAPPED(asimov_exclusion_z, 0, 2)
+MAPPED(normal_sf, 0, 1)
+MAPPED(normal_cdf, 0, 1)
+MAPPED(z_from_p, 0, 1)
+MAPPED(cls_from_q, 0, 2)
+MAPPED(expected_cls_limit, 0, 3)
+MAPPED(gross_vitells_p_global, 0, 3)
+MAPPED(trials_factor, 0, 3)
+MAPPED(sidak_p_global, 0, 2)
+MAPPED(li_ma_z, 2, 1)
+MAPPED(onoff_profile_b, 2, 2)
+MAPPED(onoff_q, 2, 2)
+MAPPED(poisson_pmf, 1, 1)
+MAPPED(poisson_cdf, 1, 1)
+MAPPED(poisson_sf, 1, 1)
+MAPPED(cls_upper_limit, 1, 2)
+MAPPED(lr_discovery_z, 1, 1)
+MAPPED(upper_limit, 1, 1)
+MAPPED(lower_limit, 1, 1)
 
 static const fn_t FNS[] = {
   ROW(asimov_discovery_z, 0, 2), ROW(asimov_discovery_z_unc, 0, 3), ROW(asimov_exclusion_z, 0, 2),
@@ -232,7 +232,7 @@ static void *work(void *arg) {
     if (code != 0 || memcmp(&got, &want, sizeof got) != 0) j->ok = 0;
     code = rm_phys_stats_asimov_discovery_z_u(mk64(sv, -su), mk64(bv, 0.0), &got, &d);
     if (kind(code) != RM_PHYS_STATS_BAD_STD_DEV || position(code) != 1 || d.code != code) j->ok = 0;
-    code = rm_phys_stats_poisson_pmf_u((uint32_t)(j->id + 2), mk64(0.5 * (j->id + 1), 1.0), &got, &d);
+    code = rm_phys_stats_poisson_pmf_u((uint32_t)(j->id + 2), mk64(0.5 * (j->id + 1), 0.5 * (j->id + 1)), &got, &d);
     if (code != 0 || got.note != RM_PHYS_STATS_NOTE_NEAR_LIMIT + 256) j->ok = 0;
   }
   return 0;
