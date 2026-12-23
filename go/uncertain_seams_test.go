@@ -108,3 +108,129 @@ func TestAsimovDiagnostics(t *testing.T) {
 		t.Fatal("short slice")
 	}
 }
+
+func refCounts(s string) (uint32, uint32) {
+	p := strings.Split(s, ":")
+	a, _ := strconv.ParseUint(p[0], 10, 32)
+	b := uint64(0)
+	if len(p) > 1 {
+		b, _ = strconv.ParseUint(p[1], 10, 32)
+	}
+	return uint32(a), uint32(b)
+}
+
+// Scenario: Replay all Go references.
+func TestLeeCountingOnoffReferenceReplay(t *testing.T) {
+	for _, c := range refRows(t, "gross_vitells_p_global") {
+		x := floats(t, c[2])
+		f, err := GrossVitellsPGlobalPropagate(x, []float64{0, 0, 0}, nil)
+		p, _ := GrossVitellsPGlobal(x[0], x[1], x[2])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "trials_factor") {
+		x := floats(t, c[2])
+		f, err := TrialsFactorPropagate(x, []float64{0, 0, 0}, nil)
+		p, _ := TrialsFactor(x[0], x[1], x[2])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "li_ma_z") {
+		x := floats(t, c[2])
+		on, off := refCounts(c[1])
+		f, err := LiMaZPropagate(on, off, x, []float64{0}, nil)
+		p, _ := LiMaZ(on, off, x[0])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "lr_discovery_z") {
+		x := floats(t, c[2])
+		n, _ := refCounts(c[1])
+		f, err := LrDiscoveryZPropagate(n, x, []float64{0}, nil)
+		p, _ := LrDiscoveryZ(n, x[0])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "discovery_p_value") {
+		x := floats(t, c[2])
+		n, idx := refCounts(c[1])
+		f, err := DiscoveryPValuePropagate(n, x, []float64{0}, nil)
+		p, _ := DiscoveryPValue(n, x[0])
+		checkRow(t, c, f[idx], err, p[idx])
+	}
+	for _, c := range refRows(t, "onoff_profile_b") {
+		x := floats(t, c[2])
+		on, off := refCounts(c[1])
+		f, err := OnoffProfileBPropagate(on, off, x, []float64{0, 0}, nil)
+		p, _ := OnoffProfileB(on, off, x[0], x[1])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "onoff_q") {
+		x := floats(t, c[2])
+		on, off := refCounts(c[1])
+		f, err := OnoffQPropagate(on, off, x, []float64{0, 0}, nil)
+		p, _ := OnoffQ(on, off, x[0], x[1])
+		checkRow(t, c, f, err, p)
+	}
+}
+
+func meas(v, u float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: u} }
+
+// Scenario: Verify seam boundaries and linked inputs.
+func TestOnoffSeamAndLinkedInputs(t *testing.T) {
+	// nOff = 0: the seam is (1+tau) s = N. Far from it there is no warning.
+	far, err := OnoffProfileBU(7, 0, meas(0.8, 0.01), meas(1, 0.01))
+	if err != nil || far.Warning != nil || far.Gradient[1] != -1 {
+		t.Fatal(far, err)
+	}
+	far, _ = OnoffProfileBU(7, 0, meas(0.8, 0.01), meas(6, 0.01))
+	if far.Warning != nil || far.Gradient[0] != 0 || far.Gradient[1] != 0 {
+		t.Fatal(far)
+	}
+	// At the seam (s = 7/1.8) both sides join and the warning is set.
+	at, _ := OnoffProfileBU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	if at.Warning == nil || at.Warning.Input != "s" || at.Gradient[1] != -1 {
+		t.Fatal(at)
+	}
+	q, _ := OnoffQU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	if q.Warning == nil {
+		t.Fatal(q)
+	}
+	// A correlation changes the deviation.
+	cor := [][]float64{{1, -0.9}, {-0.9, 1}}
+	c1, err := OnoffProfileBPropagate(7, 0, []float64{0.8, 7 / 1.8}, []float64{0.1, 0.1}, cor)
+	if err != nil || c1.StdDev == at.StdDev {
+		t.Fatal(c1, at, err)
+	}
+	// q = 0 has an infinite slope: exact is fine, measured is unavailable.
+	e, err := GrossVitellsPGlobalU(Exact(0.0), Exact(1.0), Exact(1.0))
+	if err != nil || e.StdDev != 0 || e.Err != nil {
+		t.Fatal(e, err)
+	}
+	e, err = GrossVitellsPGlobalU(meas(0, 0.1), Exact(1.0), Exact(1.0))
+	var ue *UnavailableError
+	if err != nil || !errors.As(e.Err, &ue) || !math.IsNaN(e.StdDev) {
+		t.Fatal(e, err)
+	}
+}
+
+// Scenario: Match all Rust diagnostics.
+func TestLeeCountingOnoffDiagnostics(t *testing.T) {
+	var ie *InvalidInputError
+	if _, err := TrialsFactorU(Exact(-1.0), Exact(1.0), Exact(1.0)); !errors.As(err, &ie) || ie.Name != "q" {
+		t.Fatal(err)
+	}
+	f, err := LiMaZU(10, 20, meas(0.4, 0.3))
+	if err != nil || f.Warning == nil || f.Warning.Input != "alpha" {
+		t.Fatal(f, err)
+	}
+	r, err := DiscoveryPValueU(12, meas(9.99e6, 1e5))
+	if err == nil && (r[0].Warning == nil || r[0].Warning.String() != "near_limit: b") {
+		t.Fatal(r)
+	}
+	if _, err := LrDiscoveryZU(3, meas(1, -1)); !errors.Is(err, ErrBadStdDev) {
+		t.Fatal(err)
+	}
+	if _, err := OnoffQU(1, 1, Exact(0.0), Exact(1.0)); !errors.As(err, &ie) || ie.Name != "tau" {
+		t.Fatal(err)
+	}
+	if _, err := DiscoveryPValueU(0, meas(1, 0.1)); !errors.As(err, &ie) || ie.Name != "n" {
+		t.Fatal(err)
+	}
+}
