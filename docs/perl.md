@@ -311,7 +311,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   0.7575761331
   ```
 
-- **Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+- **Method:** It sums the terms outward from the largest term. It uses the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise.
 
 ### `poisson_sf`
 
