@@ -46,7 +46,7 @@ ROWS = [
 
 
 def rust_block() -> str:
-    """The macro invocations."""
+    """Return the macro invocations."""
     lines = [RUST_BEGIN]
     for module, name, counts, reals in ROWS:
         base = f"rm_phys_stats_{name}"
@@ -59,7 +59,7 @@ def rust_block() -> str:
 
 
 def c_block() -> str:
-    """The C99 declarations."""
+    """Return the C99 declarations."""
     lines = [C_BEGIN]
     for _, name, counts, reals in ROWS:
         base = f"rm_phys_stats_{name}"
@@ -100,7 +100,7 @@ def main() -> int:
     header = replace(header_text, C_BEGIN, C_END, c_block())
     if "--check" in sys.argv:
         same = rust == RUST.read_text() and header == HEADER.read_text()
-        print("capi uncertain declarations current" if same else "capi uncertain declarations differ")
+        print("current" if same else "capi uncertain declarations differ")
         return 0 if same else 1
     RUST.write_text(rust)
     HEADER.write_text(header)
