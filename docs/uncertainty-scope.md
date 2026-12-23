@@ -86,6 +86,14 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `asimov_discovery_z_unc_propagate` | in scope | same range as `asimov_discovery_z_unc`; near_limit at the range edge; exact slope | gradient form of asimov_discovery_z_unc_u; [source](../src/asimov_u.rs) |
 | `asimov_exclusion_z_u` | in scope | same range as `asimov_exclusion_z`; near_limit at the range edge; exact slope | seams as `asimov_exclusion_z`; uncertain form of asimov_exclusion_z; [source](../src/asimov_u.rs) |
 | `asimov_exclusion_z_propagate` | in scope | same range as `asimov_exclusion_z`; near_limit at the range edge; exact slope | gradient form of asimov_exclusion_z_u; [source](../src/asimov_u.rs) |
+| `p_value_from_q_u` | in scope | same range as `p_value_from_q`; near_limit at the range edge; exact slope | seams as `p_value_from_q`; uncertain form of p_value_from_q; [source](../src/asymptotic_u.rs) |
+| `p_value_from_q_propagate` | in scope | same range as `p_value_from_q`; near_limit at the range edge; exact slope | gradient form of p_value_from_q_u; [source](../src/asymptotic_u.rs) |
+| `p_value_q_tilde_u` | in scope | same range as `p_value_q_tilde`; near_limit at the range edge; exact slope | seams as `p_value_q_tilde`; uncertain form of p_value_q_tilde; [source](../src/asymptotic_u.rs) |
+| `p_value_q_tilde_propagate` | in scope | same range as `p_value_q_tilde`; near_limit at the range edge; exact slope | gradient form of p_value_q_tilde_u; [source](../src/asymptotic_u.rs) |
+| `cls_from_q_u` | in scope | same range as `cls_from_q`; near_limit at the range edge; exact slope | seams as `cls_from_q`; uncertain form of cls_from_q; [source](../src/asymptotic_u.rs) |
+| `cls_from_q_propagate` | in scope | same range as `cls_from_q`; near_limit at the range edge; exact slope | gradient form of cls_from_q_u; [source](../src/asymptotic_u.rs) |
+| `expected_cls_limit_u` | in scope | same range as `expected_cls_limit`; near_limit at the range edge; exact slope | seams as `expected_cls_limit`; uncertain form of expected_cls_limit; [source](../src/asymptotic_u.rs) |
+| `expected_cls_limit_propagate` | in scope | same range as `expected_cls_limit`; near_limit at the range edge; exact slope | gradient form of expected_cls_limit_u; [source](../src/asymptotic_u.rs) |
 | `gross_vitells_p_global_u` | in scope | same range as `gross_vitells_p_global`; near_limit at the range edge; exact slope | seams as `gross_vitells_p_global`; uncertain form of gross_vitells_p_global; [source](../src/lee_u.rs) |
 | `gross_vitells_p_global_propagate` | in scope | same range as `gross_vitells_p_global`; near_limit at the range edge; exact slope | gradient form of gross_vitells_p_global_u; [source](../src/lee_u.rs) |
 | `trials_factor_u` | in scope | same range as `trials_factor`; near_limit at the range edge; exact slope | seams as `trials_factor`; uncertain form of trials_factor; [source](../src/lee_u.rs) |
