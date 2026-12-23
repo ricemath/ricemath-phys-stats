@@ -31,8 +31,8 @@
 //!    `x > mu` gives `upper(n, mu)`, else `1 - lower(n - 1, mu)`.
 
 use crate::error::{Error, MAX_MEAN, check_count, check_mean};
-use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 use crate::float::Float;
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 
 /// Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to
 /// judge a count against a known average.

@@ -15,8 +15,8 @@
 use crate::error::{Error, check_count, check_level};
 use crate::float::Float;
 use crate::poisson::{cdf, pmf, sf};
-use crate::uncertain::{self, Field, Measured, Propagated, Uncertain, Unavailable, UncertainError};
 use crate::solve::root_decreasing;
+use crate::uncertain::{self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError};
 
 /// Tells you the largest average that still fits a count of `n` events at your confidence level.
 /// You need it when you saw few events and want a ceiling.
@@ -424,7 +424,10 @@ pub fn central_interval_propagate<T: Float>(
     let c = cl.to_f64();
     let g_lo = n.checked_sub(1).map_or(0.0, |k| -0.5 / pmf(k, lo.to_f64()));
     let g_up = 0.5 / pmf(n, up.to_f64());
-    let mut out = [Err(Unavailable { reason: "" }), Err(Unavailable { reason: "" })];
+    let mut out = [
+        Err(Unavailable { reason: "" }),
+        Err(Unavailable { reason: "" }),
+    ];
     for (slot, (v, g)) in out.iter_mut().zip([(lo, g_lo), (up, g_up)]) {
         *slot = match cl_result(v, [g], &std_dev, correlation, c) {
             Ok(p) => Ok(p),
