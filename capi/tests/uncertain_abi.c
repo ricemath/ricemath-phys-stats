@@ -21,17 +21,17 @@ typedef char off_note32[(offsetof(RmPhysStatsMeasuredOutF32, note) == 8) ? 1 : -
 
 int main(void) {
   int pos;
-  if (strcmp(rm_phys_stats_note_text(0), "no warning") != 0) return 1;
+  if (strcmp(rm_phys_stats_note_text(0), "no warning") != 0) { return 1; }
   for (pos = 0; pos < 5; pos++) {
     const char *n = rm_phys_stats_note_text(RM_PHYS_STATS_NOTE_NEAR_LIMIT + 256 * (pos + 1));
     const char *u = rm_phys_stats_note_text(RM_PHYS_STATS_NOTE_UNAVAILABLE + 256 * (pos + 1));
     char digit[16];
     digit[0] = (char)('1' + pos);
     digit[1] = 0;
-    if (strncmp(n, "near_limit", 10) != 0 || strstr(n, digit) == 0) return 2;
-    if (strncmp(u, "unavailable", 11) != 0 || strstr(u, digit) == 0) return 3;
+    if (strncmp(n, "near_limit", 10) != 0 || strstr(n, digit) == 0) { return 2; }
+    if (strncmp(u, "unavailable", 11) != 0 || strstr(u, digit) == 0) { return 3; }
   }
-  if (RM_PHYS_STATS_BAD_STD_DEV == RM_PHYS_STATS_BAD_CORRELATION) return 4;
-  if (RM_PHYS_STATS_UNAVAILABLE <= RM_PHYSSTATS_UNKNOWN_ERROR) return 5;
+  if (RM_PHYS_STATS_BAD_STD_DEV == RM_PHYS_STATS_BAD_CORRELATION) { return 4; }
+  if (RM_PHYS_STATS_UNAVAILABLE <= RM_PHYSSTATS_UNKNOWN_ERROR) { return 5; }
   return 0;
 }
