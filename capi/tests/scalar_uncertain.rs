@@ -25,7 +25,11 @@ fn declarations_are_current() {
         .current_dir(root())
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 #[test]
@@ -41,7 +45,15 @@ fn c99_replay_edges_and_threads() {
     std::fs::create_dir_all(&dir).expect("temporary folder");
     let exe = dir.join("scalar_uncertain");
     let build = Command::new("cc")
-        .args(["-std=c99", "-D_POSIX_C_SOURCE=200809L", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .args([
+            "-std=c99",
+            "-D_POSIX_C_SOURCE=200809L",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+        ])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/tests/scalar_uncertain.c"))
         .arg(&lib)
@@ -49,12 +61,20 @@ fn c99_replay_edges_and_threads() {
         .arg(&exe)
         .output()
         .expect("cc runs");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&exe)
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .output()
         .expect("program runs");
     let text = String::from_utf8_lossy(&run.stderr).to_string();
-    assert!(run.status.success(), "{text}{}", String::from_utf8_lossy(&run.stdout));
+    assert!(
+        run.status.success(),
+        "{text}{}",
+        String::from_utf8_lossy(&run.stdout)
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -38,6 +38,19 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+/* Scalar functions with one real output and only real measured inputs (counts stay plain).
+ * <name>_u / <name>_f32_u: counts first, then one rm_measured (value, std_dev) per real input
+ *   in plain order, then out and the optional detail.
+ * <name>_propagate / <name>_f32_propagate: counts first, then value[], std_dev[] (one entry per
+ *   real input), an optional row-major correlation matrix (NULL means independent), out, an
+ *   optional out_grad (the full gradient, also for exact inputs) and the optional detail.
+ * Success writes out (and out_grad), then zeroes detail. Failure writes no caller memory except
+ * detail. A bad std_dev gives BAD_STD_DEV with field "std_dev"; a bad correlation gives
+ * BAD_CORRELATION; a lost output gives UNAVAILABLE; a range error gives INVALID_INPUT.
+ * Notes: status 0 with out.note = NOTE_NEAR_LIMIT + 256 * k means the two-standard-deviation
+ * interval of real input k (one-based among the real inputs) leaves its range or lies near a
+ * corner; the result is complete and valid. Decode with rm_phys_stats_note_text.
+ */
 /* BEGIN GENERATED: tools/gen_capi_uncertain.py */
 /* asimov_discovery_z: measured form; reals s, b. */
 int32_t rm_phys_stats_asimov_discovery_z_u(rm_measured s, rm_measured b, rm_measured_out *out, RmPhysstatsErrorDetail *detail);
