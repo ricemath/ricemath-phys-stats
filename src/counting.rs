@@ -267,6 +267,8 @@ fn h<T: Float>(x: T) -> T {
     }
 }
 
+include!("counting_u.rs");
+
 #[cfg(test)]
 mod tests {
     use super::g;
