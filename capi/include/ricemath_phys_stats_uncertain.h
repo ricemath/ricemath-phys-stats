@@ -179,6 +179,50 @@ int32_t rm_phys_stats_lower_limit_propagate(uint32_t n, const double value[1], c
 int32_t rm_phys_stats_lower_limit_f32_u(uint32_t n, rm_measured_f32 cl, rm_measured_out_f32 *out, RmPhysstatsErrorDetail *detail);
 int32_t rm_phys_stats_lower_limit_f32_propagate(uint32_t n, const float value[1], const float std_dev[1], const float *corr, rm_measured_out_f32 *out, float *out_grad, RmPhysstatsErrorDetail *detail);
 /* END GENERATED */
+/* BEGIN GENERATED MULTI: tools/gen_capi_uncertain.py */
+/* p_value_from_q: 2 outputs; reals q; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_p_value_from_q_u(rm_measured q, rm_measured_out out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_p_value_from_q_propagate(const double value[1], const double std_dev[1], const double *corr, rm_measured_out out[2], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* p_value_from_q_f32: 2 outputs; reals q; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_p_value_from_q_f32_u(rm_measured_f32 q, rm_measured_out_f32 out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_p_value_from_q_f32_propagate(const float value[1], const float std_dev[1], const float *corr, rm_measured_out_f32 out[2], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* p_value_q_tilde: 2 outputs; reals q, mu_over_sigma; out_grad is 2 x 2, row-major. */
+int32_t rm_phys_stats_p_value_q_tilde_u(rm_measured q, rm_measured mu_over_sigma, rm_measured_out out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_p_value_q_tilde_propagate(const double value[2], const double std_dev[2], const double *corr, rm_measured_out out[2], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* p_value_q_tilde_f32: 2 outputs; reals q, mu_over_sigma; out_grad is 2 x 2, row-major. */
+int32_t rm_phys_stats_p_value_q_tilde_f32_u(rm_measured_f32 q, rm_measured_f32 mu_over_sigma, rm_measured_out_f32 out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_p_value_q_tilde_f32_propagate(const float value[2], const float std_dev[2], const float *corr, rm_measured_out_f32 out[2], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* discovery_p_value: 2 outputs; reals b; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_discovery_p_value_u(uint32_t n, rm_measured b, rm_measured_out out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_discovery_p_value_propagate(uint32_t n, const double value[1], const double std_dev[1], const double *corr, rm_measured_out out[2], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* discovery_p_value_f32: 2 outputs; reals b; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_discovery_p_value_f32_u(uint32_t n, rm_measured_f32 b, rm_measured_out_f32 out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_discovery_p_value_f32_propagate(uint32_t n, const float value[1], const float std_dev[1], const float *corr, rm_measured_out_f32 out[2], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* fc_interval: 2 outputs; reals b, cl, step, mu_max; out_grad is 2 x 4, row-major. */
+int32_t rm_phys_stats_fc_interval_u(uint32_t n, rm_measured b, rm_measured cl, rm_measured step, rm_measured mu_max, rm_measured_out out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_fc_interval_propagate(uint32_t n, const double value[4], const double std_dev[4], const double *corr, rm_measured_out out[2], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* fc_interval_f32: 2 outputs; reals b, cl, step, mu_max; out_grad is 2 x 4, row-major. */
+int32_t rm_phys_stats_fc_interval_f32_u(uint32_t n, rm_measured_f32 b, rm_measured_f32 cl, rm_measured_f32 step, rm_measured_f32 mu_max, rm_measured_out_f32 out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_fc_interval_f32_propagate(uint32_t n, const float value[4], const float std_dev[4], const float *corr, rm_measured_out_f32 out[2], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* central_interval: 2 outputs; reals cl; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_central_interval_u(uint32_t n, rm_measured cl, rm_measured_out out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_central_interval_propagate(uint32_t n, const double value[1], const double std_dev[1], const double *corr, rm_measured_out out[2], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* central_interval_f32: 2 outputs; reals cl; out_grad is 2 x 1, row-major. */
+int32_t rm_phys_stats_central_interval_f32_u(uint32_t n, rm_measured_f32 cl, rm_measured_out_f32 out[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_central_interval_f32_propagate(uint32_t n, const float value[1], const float std_dev[1], const float *corr, rm_measured_out_f32 out[2], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* cls_values: 3 outputs; reals s, b; out_grad is 3 x 2, row-major. */
+int32_t rm_phys_stats_cls_values_u(uint32_t n, rm_measured s, rm_measured b, rm_measured_out out[3], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_cls_values_propagate(uint32_t n, const double value[2], const double std_dev[2], const double *corr, rm_measured_out out[3], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* cls_values_f32: 3 outputs; reals s, b; out_grad is 3 x 2, row-major. */
+int32_t rm_phys_stats_cls_values_f32_u(uint32_t n, rm_measured_f32 s, rm_measured_f32 b, rm_measured_out_f32 out[3], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_cls_values_f32_propagate(uint32_t n, const float value[2], const float std_dev[2], const float *corr, rm_measured_out_f32 out[3], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* cls_expected_limits: 5 outputs; reals b, cl; out_grad is 5 x 2, row-major. */
+int32_t rm_phys_stats_cls_expected_limits_u(rm_measured b, rm_measured cl, rm_measured_out out[5], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_cls_expected_limits_propagate(const double value[2], const double std_dev[2], const double *corr, rm_measured_out out[5], double *out_grad, RmPhysstatsErrorDetail *detail);
+/* cls_expected_limits_f32: 5 outputs; reals b, cl; out_grad is 5 x 2, row-major. */
+int32_t rm_phys_stats_cls_expected_limits_f32_u(rm_measured_f32 b, rm_measured_f32 cl, rm_measured_out_f32 out[5], RmPhysstatsErrorDetail *detail);
+int32_t rm_phys_stats_cls_expected_limits_f32_propagate(const float value[2], const float std_dev[2], const float *corr, rm_measured_out_f32 out[5], float *out_grad, RmPhysstatsErrorDetail *detail);
+/* END GENERATED */
 /* Static zero-terminated text for a note; never null. */
 const char *rm_phys_stats_note_text(int32_t note);
 #ifdef __cplusplus

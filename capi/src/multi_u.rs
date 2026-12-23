@@ -119,4 +119,25 @@ macro_rules! multi {
     };
 }
 // BEGIN GENERATED: tools/gen_capi_uncertain.py
+multi!("p_value_from_q", asymptotic, p_value_from_q_u, p_value_from_q_propagate,
+    [rm_phys_stats_p_value_from_q_u, rm_phys_stats_p_value_from_q_f32_u, rm_phys_stats_p_value_from_q_propagate, rm_phys_stats_p_value_from_q_f32_propagate],
+    counts: [], reals: [q], outputs: 2);
+multi!("p_value_q_tilde", asymptotic, p_value_q_tilde_u, p_value_q_tilde_propagate,
+    [rm_phys_stats_p_value_q_tilde_u, rm_phys_stats_p_value_q_tilde_f32_u, rm_phys_stats_p_value_q_tilde_propagate, rm_phys_stats_p_value_q_tilde_f32_propagate],
+    counts: [], reals: [q, mu_over_sigma], outputs: 2);
+multi!("discovery_p_value", counting, discovery_p_value_u, discovery_p_value_propagate,
+    [rm_phys_stats_discovery_p_value_u, rm_phys_stats_discovery_p_value_f32_u, rm_phys_stats_discovery_p_value_propagate, rm_phys_stats_discovery_p_value_f32_propagate],
+    counts: [n], reals: [b], outputs: 2);
+multi!("fc_interval", fc_poisson, fc_interval_u, fc_interval_propagate,
+    [rm_phys_stats_fc_interval_u, rm_phys_stats_fc_interval_f32_u, rm_phys_stats_fc_interval_propagate, rm_phys_stats_fc_interval_f32_propagate],
+    counts: [n], reals: [b, cl, step, mu_max], outputs: 2);
+multi!("central_interval", limits, central_interval_u, central_interval_propagate,
+    [rm_phys_stats_central_interval_u, rm_phys_stats_central_interval_f32_u, rm_phys_stats_central_interval_propagate, rm_phys_stats_central_interval_f32_propagate],
+    counts: [n], reals: [cl], outputs: 2);
+multi!("cls_values", cls, cls_values_u, cls_values_propagate,
+    [rm_phys_stats_cls_values_u, rm_phys_stats_cls_values_f32_u, rm_phys_stats_cls_values_propagate, rm_phys_stats_cls_values_f32_propagate],
+    counts: [n], reals: [s, b], outputs: 3);
+multi!("cls_expected_limits", cls, cls_expected_limits_u, cls_expected_limits_propagate,
+    [rm_phys_stats_cls_expected_limits_u, rm_phys_stats_cls_expected_limits_f32_u, rm_phys_stats_cls_expected_limits_propagate, rm_phys_stats_cls_expected_limits_f32_propagate],
+    counts: [], reals: [b, cl], outputs: 5);
 // END GENERATED
