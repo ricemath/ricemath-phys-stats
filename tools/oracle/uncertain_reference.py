@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath
 from mpmath import mp, mpf
@@ -26,45 +26,46 @@ from mpmath import mp, mpf
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+Num = Any
 mp.dps = 50
 
 
-def sf(z: mpf) -> mpf:
+def sf(z: Num) -> Num:
     """Compute reference formula sf."""
     return mpmath.erfc(z / mpmath.sqrt(2)) / 2
 
 
-def cdf(z: mpf) -> mpf:
+def cdf(z: Num) -> Num:
     """Compute reference formula cdf."""
     return mpmath.erfc(-z / mpmath.sqrt(2)) / 2
 
 
-def zinv(p: mpf) -> mpf:
+def zinv(p: Num) -> Num:
     """Return z with sf(z) = p, by root search at full precision."""
     return mpmath.findroot(lambda z: sf(z) - p, mpmath.sqrt(2) * mpmath.erfinv(1 - 2 * p))
 
 
-def h(x: mpf) -> mpf:
+def h(x: Num) -> Num:
     """Compute reference formula h."""
     return (1 + x) * mpmath.log(1 + x) - x
 
 
-def g(x: mpf) -> mpf:
+def g(x: Num) -> Num:
     """Compute reference formula g."""
     return mpmath.log(1 + x) - x
 
 
-def disc(s: mpf, b: mpf) -> mpf:
+def disc(s: Num, b: Num) -> Num:
     """Compute reference formula disc."""
     return mpmath.sqrt(2 * b * h(s / b))
 
 
-def excl(s: mpf, b: mpf) -> mpf:
+def excl(s: Num, b: Num) -> Num:
     """Compute reference formula excl."""
     return mpmath.sqrt(-2 * b * g(s / b))
 
 
-def disc_unc(s: mpf, b: mpf, sg: mpf) -> mpf:
+def disc_unc(s: Num, b: Num, sg: Num) -> Num:
     """Compute reference formula disc_unc."""
     s2 = sg * sg
     d = b * b + (s + b) * s2
@@ -74,38 +75,38 @@ def disc_unc(s: mpf, b: mpf, sg: mpf) -> mpf:
     return mpmath.sqrt(2 * ((s + b) * mpmath.log(1 + a) - c * mpmath.log(1 + bb)))
 
 
-def qtilde_p(q: mpf, m: mpf) -> mpf:
+def qtilde_p(q: Num, m: Num) -> Num:
     """Compute reference formula qtilde_p."""
     z = mpmath.sqrt(q) if q <= m * m else (q + m * m) / (2 * m)
     return sf(z)
 
 
-def qtilde_z(q: mpf, m: mpf) -> mpf:
+def qtilde_z(q: Num, m: Num) -> Num:
     """Compute reference formula qtilde_z."""
     return mpmath.sqrt(q) if q <= m * m else (q + m * m) / (2 * m)
 
 
-def cls(q: mpf, qa: mpf) -> mpf:
+def cls(q: Num, qa: Num) -> Num:
     """Compute reference formula cls."""
     return sf(mpmath.sqrt(q)) / cdf(mpmath.sqrt(qa) - mpmath.sqrt(q))
 
 
-def exp_limit(sigma: mpf, cl: mpf, n: mpf) -> mpf:
+def exp_limit(sigma: Num, cl: Num, n: Num) -> Num:
     """Compute reference formula exp_limit."""
     return sigma * (zinv((1 - cl) * cdf(n)) + n)
 
 
-def gv(q: mpf, n_ref: mpf, q_ref: mpf) -> mpf:
+def gv(q: Num, n_ref: Num, q_ref: Num) -> Num:
     """Compute reference formula gv."""
     return sf(mpmath.sqrt(q)) + n_ref * mpmath.exp(-(q - q_ref) / 2)
 
 
-def tf(q: mpf, n_ref: mpf, q_ref: mpf) -> mpf:
+def tf(q: Num, n_ref: Num, q_ref: Num) -> Num:
     """Compute reference formula tf."""
     return gv(q, n_ref, q_ref) / sf(mpmath.sqrt(q))
 
 
-def sidak(p: mpf, n: mpf) -> mpf:
+def sidak(p: Num, n: Num) -> Num:
     """Compute reference formula sidak."""
     return 1 - (1 - p) ** n
 
@@ -113,7 +114,7 @@ def sidak(p: mpf, n: mpf) -> mpf:
 def lima(n_on: int, n_off: int) -> Callable[[mpf], mpf]:
     """Return Li-Ma Z as a function of alpha."""
 
-    def f(alpha: mpf) -> mpf:
+    def f(alpha: Num) -> Num:
         """Li-Ma Z."""
         n = n_on + n_off
         t = n_on * mpmath.log((1 + alpha) / alpha * n_on / n) if n_on else mpf(0)
@@ -124,12 +125,12 @@ def lima(n_on: int, n_off: int) -> Callable[[mpf], mpf]:
     return f
 
 
-def pq_p(q: mpf) -> mpf:
+def pq_p(q: Num) -> Num:
     """P value from q."""
     return sf(mpmath.sqrt(q))
 
 
-def pq_z(q: mpf) -> mpf:
+def pq_z(q: Num) -> Num:
     """Z from q."""
     return mpmath.sqrt(q)
 
@@ -168,24 +169,24 @@ CASES = [
 ]
 
 
-def line(name: str, idx: object, f: Callable[..., mpf], point: tuple) -> str:
+def line(name: str, idx: object, f: Callable[..., Num], point: tuple) -> str:
     """Format one reference row."""
     args = [mpf(str(x)) for x in point]
     value = f(*args)
     grad = []
     for i in range(len(args)):
 
-        def partial(x: mpf, i: int = i) -> mpf:
+        def partial(x: Num, i: int = i) -> Num:
             """Vary input i."""
-            a = list(args)
+            a = args.copy()
             a[i] = x
             return f(*a)
 
         grad.append(mpmath.diff(partial, args[i]))
 
-    def fmt(v: mpf) -> str:
+    def fmt(v: Num) -> str:
         """Format at 45 digits."""
-        return mpmath.nstr(v, 45, strip_zeros=False)
+        return str(mpmath.nstr(v, 45, strip_zeros=False))
 
     return "\t".join(
         [
