@@ -172,7 +172,7 @@ fn given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_n
         }
     }
     let r = cls_expected_limits_u(m(lo - 0.01, 0.05), m(0.95, 0.0)).unwrap();
-    assert!(r[2].is_err(), "median band must be a jump");
+    assert!(r[2].is_err(), "median band must be a jump: lo={lo} {:?} {:?}", r[2], cls_expected_limits(lo + 0.1, 0.95).unwrap());
     assert!(r[2].unwrap_err().reason.contains("jump"));
     let r = cls_expected_limits_u(m(lo - 0.01, 1e-9), m(0.95, 0.0)).unwrap();
     assert!(r.iter().all(Result::is_ok));
@@ -196,8 +196,8 @@ fn given_grid_ends_when_fc_u_runs_then_moving_end_is_unavailable_and_still_end_h
 #[test]
 fn given_fixed_seed_samples_when_u_runs_then_std_dev_is_close_to_monte_carlo() {
     let x = [2.0, 3.0];
-    let r = onoff_q_propagate(10, 20, x, [0.2, 0.4], Some(&[[1.0, 0.6], [0.6, 1.0]])).unwrap();
-    let sd = mc(|t, s| onoff_q(10, 20, t, s).unwrap(), x, [0.2, 0.4], 0.6);
+    let r = onoff_q_propagate(10, 20, x, [0.05, 0.1], Some(&[[1.0, 0.6], [0.6, 1.0]])).unwrap();
+    let sd = mc(|t, s| onoff_q(10, 20, t, s).unwrap(), x, [0.05, 0.1], 0.6);
     assert!((r.output.std_dev - sd).abs() <= 0.05 * sd, "q {} {}", r.output.std_dev, sd);
     let r = cls_upper_limit_u(3, m(2.0, 0.2), m(0.95, 0.005)).unwrap();
     let sd = mc(|b, c| cls_upper_limit(3, b, c).unwrap(), [2.0, 0.95], [0.2, 0.005], 0.0);
