@@ -128,7 +128,7 @@ func TestSmoothDiagnostics(t *testing.T) {
 
 func testSmoothEdges(t *testing.T) {
 	// p_local = 1 is valid; its slopes are finite.
-	f, err = SidakPGlobalU(Exact(1.0), Exact(3.0))
+	f, err := SidakPGlobalU(Exact(1.0), Exact(3.0))
 	if err != nil || f.Value != 1 || f.Gradient[0] != 0 {
 		t.Fatal(f, err)
 	}
@@ -145,8 +145,7 @@ func testSmoothEdges(t *testing.T) {
 
 // Scenario: Preserve plain Go behavior.
 func TestSmoothPlainUnchanged(t *testing.T) {
-	var plainSidak float32
-	plainSidak, _ = SidakPGlobal(float32(0.1), float32(2))
+	plainSidak, _ := SidakPGlobal(float32(0.1), float32(2))
 	if plainSidak == 0 {
 		t.Fatal(plainSidak)
 	}
