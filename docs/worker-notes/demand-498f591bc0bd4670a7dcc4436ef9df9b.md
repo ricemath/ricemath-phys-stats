@@ -25,3 +25,4 @@ Gate passed Perl tests but /usr/bin first selected a Node build without TypeScri
 Focused Excel tests passed all 20 cases with the TypeScript-capable Node, including generated metadata and fixture replay. Final full gate is running with the corrected PATH and writable caches.
 - 2026-12-23T07:05:55Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
 Final gate has passed native tests and reached Python packaging without a new failure. Documentation and generated help edits are finished; only full-gate validation remains.
+Final gate passed MATLAB replay with 1049 rows and zero differences. Excel generated metadata and TypeScript checks pass; waiting for the final binding steps.
