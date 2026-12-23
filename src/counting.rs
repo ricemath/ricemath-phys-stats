@@ -44,7 +44,7 @@ use crate::poisson::sf;
 /// `p = P(N >= n; b)` and `Z = Phi^-1(1 - p)`.
 ///
 /// `n` is at least 1 and at most [`MAX_COUNT`]. `b` is finite, above 0 and
-/// at most [`MAX_MEAN`](crate::MAX_MEAN).
+/// at most [`MAX_MEAN`].
 ///
 /// # Usage
 ///
@@ -60,7 +60,7 @@ use crate::poisson::sf;
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"` below 1 or above [`MAX_COUNT`]; `"b"` not
-/// finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when `p`
+/// finite, not above 0, or above [`MAX_MEAN`]. [`Error::NoValue`] when `p`
 /// is below the smallest positive normal value of the type or not below 1.
 ///
 /// # Examples
@@ -107,7 +107,7 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 /// `sign(n - b) * sqrt(2 (n ln(n / b) - n + b))`, and `-sqrt(2 b)` when `n` is 0.
 ///
 /// `n` is at most [`MAX_COUNT`]. `b` is finite, above 0 and at most
-/// [`MAX_MEAN`](crate::MAX_MEAN).
+/// [`MAX_MEAN`].
 ///
 /// # Usage
 ///
@@ -121,7 +121,7 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`]; `"b"` not finite,
-/// not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when the excess
+/// not above 0, or above [`MAX_MEAN`]. [`Error::NoValue`] when the excess
 /// ratio or the significance is not finite.
 ///
 /// # Examples
@@ -172,7 +172,7 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 /// The smallest count `n >= 1` with `P(N >= n; b) <= Q(z)`: how many events a known
 /// background `b` needs to reach the one-sided significance `z`.
 ///
-/// `b` is finite, above 0 and at most [`MAX_MEAN`](crate::MAX_MEAN). `z` is finite and
+/// `b` is finite, above 0 and at most [`MAX_MEAN`]. `z` is finite and
 /// above 0. The search counts with integers only.
 ///
 /// # Usage
@@ -186,7 +186,7 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"b"` not finite, not above 0, or above [`MAX_MEAN`](crate::MAX_MEAN);
+/// [`Error::InvalidInput`]: `"b"` not finite, not above 0, or above [`MAX_MEAN`];
 /// `"z"` not finite or not above 0. [`Error::NoValue`] when the count would pass
 /// [`MAX_COUNT`].
 ///
