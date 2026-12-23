@@ -234,3 +234,92 @@ func TestLeeCountingOnoffDiagnostics(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Scenario: Replay all Go references.
+func TestAsymptoticReferenceReplay(t *testing.T) {
+	for _, c := range refRows(t, "p_value_from_q") {
+		x := floats(t, c[2])
+		idx, _ := refCounts(c[1])
+		f, err := PValueFromQPropagate(x, []float64{0}, nil)
+		p, _ := PValueFromQ(x[0])
+		checkRow(t, c, f[idx], err, p[idx])
+	}
+	for _, c := range refRows(t, "p_value_q_tilde") {
+		x := floats(t, c[2])
+		idx, _ := refCounts(c[1])
+		f, err := PValueQTildePropagate(x, []float64{0, 0}, nil)
+		p, _ := PValueQTilde(x[0], x[1])
+		checkRow(t, c, f[idx], err, p[idx])
+	}
+	for _, c := range refRows(t, "cls_from_q") {
+		x := floats(t, c[2])
+		f, err := ClsFromQPropagate(x, []float64{0, 0}, nil)
+		p, _ := ClsFromQ(x[0], x[1])
+		checkRow(t, c, f, err, p)
+	}
+	for _, c := range refRows(t, "expected_cls_limit") {
+		x := floats(t, c[2])
+		f, err := ExpectedClsLimitPropagate(x, []float64{0, 0, 0}, nil)
+		p, _ := ExpectedClsLimit(x[0], x[1], x[2])
+		checkRow(t, c, f, err, p)
+	}
+}
+
+// Scenario: Verify seam boundaries and linked inputs.
+func TestQTildeCornerAndUnavailable(t *testing.T) {
+	// The corner is q = m^2 = 4. Far from it there is no seam warning.
+	far, err := PValueQTildeU(meas(9, 0.1), meas(2, 0.01))
+	if err != nil || far[1].Warning != nil || !closeTo(far[1].Gradient[0], 0.25) {
+		t.Fatal(far, err)
+	}
+	// At the corner both sides join: the warning is set for q and the side
+	// with the larger deviation (side B, 1/(2m) = 0.25 vs 1/(2 sqrt q) = 0.25).
+	at, err := PValueQTildeU(meas(4, 0.1), meas(2, 0.01))
+	if err != nil || at[1].Warning == nil || at[1].Warning.Input != "q" {
+		t.Fatal(at, err)
+	}
+	// Just outside two standard deviations of the corner (sd 0.1004): no seam.
+	out, _ := PValueQTildeU(meas(4.3, 0.1), meas(2, 0.01))
+	if out[1].Warning != nil {
+		t.Fatal(out)
+	}
+	// Correlation of q and m changes the seam deviation.
+	cor := [][]float64{{1, 0.9}, {0.9, 1}}
+	c1, err := PValueQTildePropagate([]float64{4.3, 2}, []float64{0.1, 0.05}, cor)
+	c2, _ := PValueQTildePropagate([]float64{4.3, 2}, []float64{0.1, 0.05}, nil)
+	if err != nil || c1[1].StdDev == c2[1].StdDev {
+		t.Fatal(c1, c2, err)
+	}
+	// q = 0: exact is fine; measured loses every output and is an error.
+	e, err := PValueFromQU(Exact(0.0))
+	if err != nil || e[0].StdDev != 0 || e[1].Err != nil {
+		t.Fatal(e, err)
+	}
+	if _, err := PValueFromQU(meas(0, 0.1)); !errors.Is(err, ErrUnavailable) {
+		t.Fatal(err)
+	}
+	// A sqrt endpoint of ClsFromQ with a positive deviation is unavailable.
+	f, err := ClsFromQU(meas(0, 0.1), Exact(4.0))
+	var ue *UnavailableError
+	if err != nil || !errors.As(f.Err, &ue) || !math.IsNaN(f.StdDev) {
+		t.Fatal(f, err)
+	}
+}
+
+// Scenario: Match all Rust diagnostics.
+func TestAsymptoticDiagnostics(t *testing.T) {
+	var ie *InvalidInputError
+	if _, err := PValueFromQU(Exact(-1.0)); !errors.As(err, &ie) || ie.Name != "q" {
+		t.Fatal(err)
+	}
+	if _, err := PValueQTildeU(Exact(1.0), Exact(0.0)); !errors.As(err, &ie) || ie.Name != "mu_over_sigma" {
+		t.Fatal(err)
+	}
+	f, err := ExpectedClsLimitU(Exact(1.0), meas(0.95, 0.04), Exact(0.0))
+	if err != nil || f.Warning == nil || f.Warning.Input != "cl" {
+		t.Fatal(f, err)
+	}
+	if _, err := ExpectedClsLimitU(Exact(1.0), Exact(1.0), Exact(0.0)); !errors.As(err, &ie) || ie.Name != "cl" {
+		t.Fatal(err)
+	}
+}
