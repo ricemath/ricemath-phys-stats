@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from mpmath import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -168,32 +169,32 @@ ROWS = {
 }
 
 
-def pmf(n: int, mu: mp.mpf) -> mp.mpf:
+def pmf(n: int, mu: mpf) -> mpf:
     """Poisson mass from its definition, independent of the Rust code."""
     return mp.exp(-mu) * mp.power(mu, n) / mp.factorial(n)
 
 
-def cdf(n: int, mu: mp.mpf) -> mp.mpf:
+def cdf(n: int, mu: mpf) -> mpf:
     """Finite Poisson sum."""
     return mp.fsum(pmf(k, mu) for k in range(n + 1))
 
 
-def sf(z: mp.mpf) -> mp.mpf:
+def sf(z: mpf) -> mpf:
     """One-sided Gaussian tail."""
     return mp.erfc(z / mp.sqrt(2)) / 2
 
 
-def h(x: mp.mpf) -> mp.mpf:
+def h(x: mpf) -> mpf:
     """Poisson deviance kernel, with its continuous zero-count extension."""
     return (1 + x) * mp.log1p(x) - x
 
 
-def profile(s: mp.mpf) -> mp.mpf:
+def profile(s: mpf) -> mpf:
     """On/off quadratic root for n_on=10, n_off=20, tau=2."""
     return (mp.sqrt((3 * s - 30) ** 2 + 240 * s) - (3 * s - 30)) / 6
 
 
-def unc_branch(s: mp.mpf, *, cancelled: bool) -> mp.mpf:
+def unc_branch(s: mpf, *, cancelled: bool) -> mpf:
     """Evaluate either uncertainty branch at b=10, sigma_b=2."""
     b, variance = mp.mpf(10), mp.mpf(4)
     sb = s + b
@@ -209,24 +210,24 @@ def unc_branch(s: mp.mpf, *, cancelled: bool) -> mp.mpf:
     return mp.sqrt(2 * q2)
 
 
-def upper(n: int, cl: mp.mpf) -> mp.mpf:
+def upper(n: int, cl: mpf) -> mpf:
     """Solve the exact Poisson upper-limit equation."""
     return mp.findroot(lambda u: cdf(n, u) - (1 - cl), (n + 1, n + 6))
 
 
-def lower(cl: mp.mpf) -> mp.mpf:
+def lower(cl: mpf) -> mpf:
     """Solve the exact count-three lower-limit equation."""
     return mp.findroot(lambda u: cdf(2, u) - cl, (mp.mpf("0.2"), 2))
 
 
-def cls_limit(background: mp.mpf, cl: mp.mpf) -> mp.mpf:
+def cls_limit(background: mpf, cl: mpf) -> mpf:
     """Exact count-three CLs root."""
     return mp.findroot(
         lambda s: cdf(3, s + background) / cdf(3, background) - (1 - cl), (2, 6)
     )
 
 
-def signed_lr(background: mp.mpf) -> mp.mpf:
+def signed_lr(background: mpf) -> mpf:
     """Signed deviance at count ten, with its removable zero."""
     if background == 10:
         return mp.mpf(0)
@@ -235,7 +236,7 @@ def signed_lr(background: mp.mpf) -> mp.mpf:
     )
 
 
-def li_ma(alpha: mp.mpf) -> mp.mpf:
+def li_ma(alpha: mpf) -> mpf:
     """Signed Li-Ma at counts ten and twenty."""
     if alpha == mp.mpf("0.5"):
         return mp.mpf(0)
@@ -246,9 +247,9 @@ def li_ma(alpha: mp.mpf) -> mp.mpf:
 
 def seam(
     label: str,
-    point: mp.mpf,
-    left: Callable[[mp.mpf], mp.mpf],
-    right: Callable[[mp.mpf], mp.mpf],
+    point: mpf,
+    left: Callable[[mpf], mpf],
+    right: Callable[[mpf], mpf],
     std_dev: str = "0.01",
 ) -> str:
     """Calculate the step and the two partial slopes at a specified surface point."""
@@ -312,14 +313,14 @@ def measurements() -> list[str]:
             "O: n_off=0,N=10,tau=1, vary s",
             mp.mpf(5),
             lambda s: 5 - s,
-            lambda _: mp.mpf(0),
+            lambda _: mpf(0),
             "0.1",
         ),
         seam(
             "S: p=1,trials=2, endpoint extension",
             mp.mpf(1),
             lambda p: 1 - (1 - p) ** 2,
-            lambda _: mp.mpf(1),
+            lambda _: mpf(1),
         ),
     ]
     q = mp.mpf(4)
@@ -329,14 +330,14 @@ def measurements() -> list[str]:
             "V: q=4,q_ref=2, vary n_ref",
             threshold,
             lambda n: sf(mp.sqrt(q)) + n * mp.exp(-1),
-            lambda _: mp.mpf(1),
+            lambda _: mpf(1),
         )
     )
     # Median quantile changes from count zero to count one at b=ln(2).
     b = mp.log(2)
     alpha = mp.mpf("0.1")
 
-    def limit1(background: mp.mpf) -> mp.mpf:
+    def limit1(background: mpf) -> mpf:
         return mp.findroot(
             lambda s: mp.exp(-s) * (1 + background + s) / (1 + background) - alpha,
             (2, 4),
@@ -349,8 +350,8 @@ def measurements() -> list[str]:
             seam(
                 "F: n=0,b=0,step=1, vary cl at coverage before n=0",
                 mp.mpf("1.5") * mp.exp(-1),
-                lambda _: mp.mpf(0),
-                lambda _: mp.mpf(1),
+                lambda _: mpf(0),
+                lambda _: mpf(1),
                 "0.1",
             ),
         )
