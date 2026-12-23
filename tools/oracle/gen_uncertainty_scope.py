@@ -244,27 +244,33 @@ ROWS = {
     ),
     "upper_limit_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of upper_limit",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "uncertain form of upper_limit",
     ),
     "upper_limit_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of upper_limit_u",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "gradient form of upper_limit_u",
     ),
     "lower_limit_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of lower_limit",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "uncertain form of lower_limit",
     ),
     "lower_limit_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of lower_limit_u",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "gradient form of lower_limit_u",
     ),
     "central_interval_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of central_interval",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "uncertain form of central_interval",
     ),
     "central_interval_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of central_interval_u",
+        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+        "gradient form of central_interval_u",
     ),
     "new": ("out of scope: constructor of Measured", "checks std_dev only"),
     "exact": ("out of scope: constructor of Measured", "std_dev 0"),
