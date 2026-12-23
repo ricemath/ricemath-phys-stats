@@ -1,11 +1,11 @@
-"""Generate the scalar uncertainty exports (Rust invocations) and their C99 declarations.
+"""Generate the scalar uncertainty exports and their C99 declarations.
 
 Usage: python3 -I tools/gen_capi_uncertain.py [--check]
 
-The table ROWS is the one list of in-scope single-output scalar functions. The script rewrites the
-invocation block at the end of capi/src/scalar_u.rs and the declaration block of
-capi/include/ricemath_phys_stats_uncertain.h, between the marker lines. With --check it only
-reports a difference.
+The table ROWS is the one list of in-scope single-output scalar functions.
+The script rewrites the invocation block at the end of capi/src/scalar_u.rs
+and the declaration block of capi/include/ricemath_phys_stats_uncertain.h,
+between the marker lines. With --check it only reports a difference.
 """
 
 import sys
@@ -44,7 +44,8 @@ ROWS = [
     ("limits", "lower_limit", ["n"], ["cl"]),
 ]
 
-# (module, name, count parameters, real inputs, number of output fields); outputs are one measured
+# (module, name, count parameters, real inputs, number of output fields);
+# outputs are one measured
 # result each, gradients are row-major outputs by inputs.
 MULTI = [
     ("asymptotic", "p_value_from_q", [], ["q"], 2),
@@ -69,7 +70,8 @@ def multi_rust_block() -> str:
             (
                 f'multi!("{name}", {module}, {name}_u, {name}_propagate,',
                 f"    [{symbols}],",
-                f"    counts: [{', '.join(counts)}], reals: [{', '.join(reals)}], outputs: {outs});",
+                f"    counts: [{', '.join(counts)}], "
+                f"reals: [{', '.join(reals)}], outputs: {outs});",
             )
         )
     lines.append(RUST_END)
@@ -130,7 +132,9 @@ def c_block() -> str:
             ("_f32", "float", "rm_measured_f32", "rm_measured_out_f32"),
         ):
             head = [f"uint32_t {c}" for c in counts]
-            lines.append(f"/* {name}{suffix}: measured form; reals {', '.join(reals)}. */")
+            lines.append(
+                f"/* {name}{suffix}: measured form; reals {', '.join(reals)}. */"
+            )
             args = [*head, *(f"{meas} {r}" for r in reals)]
             args += [f"{out} *out", "RmPhysstatsErrorDetail *detail"]
             lines.append(f"int32_t {base}{suffix}_u({', '.join(args)});")
@@ -162,7 +166,11 @@ def main() -> int:
     multi_text = MULTI_RUST.read_text()
     multi_rust = replace(multi_text, RUST_BEGIN, RUST_END, multi_rust_block())
     if C_MULTI_BEGIN not in header:
-        header = header.replace(C_END + "\n/* Static", C_END + "\n" + C_MULTI_BEGIN + C_END + "\n/* Static", 1)
+        header = header.replace(
+            C_END + "\n/* Static",
+            C_END + "\n" + C_MULTI_BEGIN + C_END + "\n/* Static",
+            1,
+        )
     header = replace(header, C_MULTI_BEGIN, C_END, multi_c_block())
     if "--check" in sys.argv:
         same = (
