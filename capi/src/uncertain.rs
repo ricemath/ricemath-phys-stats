@@ -226,7 +226,7 @@ pub fn check_correlation<const N: usize>(
         if d < -TOL {
             return bad("must be positive semidefinite");
         }
-        let root = if d <= TOL { 0.0 } else { libm::sqrt(d) };
+        let root = if d <= TOL { 0.0 } else { Float::sqrt(d) };
         if let Some(c) = l.get_mut(j).and_then(|row| row.get_mut(j)) {
             *c = root;
         }
@@ -263,7 +263,7 @@ pub fn std_dev_of<const N: usize>(g: &[f64; N], u: &[f64; N], r: Option<&[[f64; 
             var += term(i) * term(j) * c;
         }
     }
-    if var > 0.0 { libm::sqrt(var) } else { 0.0 }
+    if var > 0.0 { Float::sqrt(var) } else { 0.0 }
 }
 
 /// A propagated standard deviation with the unchanged full gradient. Exact inputs
