@@ -26,3 +26,5 @@ Focused Excel tests passed all 20 cases with the TypeScript-capable Node, includ
 - 2026-12-23T07:05:55Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
 Final gate has passed native tests and reached Python packaging without a new failure. Documentation and generated help edits are finished; only full-gate validation remains.
 Final gate passed MATLAB replay with 1049 rows and zero differences. Excel generated metadata and TypeScript checks pass; waiting for the final binding steps.
+Final gate passed with exit 0 and last line GATE GREEN: PATH=/usr/local/bin:/usr/bin:/bin:$PATH XDG_CACHE_HOME=$PWD/target/tool-cache GOLANGCI_LINT_CACHE=$PWD/target/golangci-lint-cache nice -n 10 tools/gate.sh.
+Final checks: check_pages passed; generated metadata matches; all Rust non-doc lines match the pre-documentation base; diff whitespace check passed. No remaining stale Poisson tail wording was found in the repository search. Finished with the Excel correction and shared-page definition/label improvements.
