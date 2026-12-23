@@ -1,6 +1,7 @@
 package physstats
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -26,9 +27,14 @@ func floats(t *testing.T, s string) []float64 {
 
 // Scenario: Replay smooth function references.
 func TestSmoothReferenceReplay(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
+	}
+	// The module alone has no repository around it; inside the repository the
+	// copy must be byte-identical to the source table.
+	if src, err := os.ReadFile("../tests/data/uncertain_reference.tsv"); err == nil && !bytes.Equal(src, data) {
+		t.Fatal("go/testdata/uncertain_reference.tsv differs from tests/data/uncertain_reference.tsv")
 	}
 	rows := 0
 	for _, l := range strings.Split(string(data), "\n") {
