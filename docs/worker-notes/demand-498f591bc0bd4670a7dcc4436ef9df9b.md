@@ -3,3 +3,4 @@ Check the repository rules and preserve the existing page and language correctio
 Correct the Excel inclusive Poisson tail help comment and regenerate its JSON.
 Run focused documentation validation and the declared project gate; record evidence.
 Confirmed both stale Excel descriptions with a failing assertion; corrected the comment, regenerated JSON, and passed the metadata assertion and page checks.
+Full gate is running. The broader audit found batch_kernel lacks explicit Inputs, It fails when and Method labels; its facts already appear in Result. Checking inherited Wikipedia links with HTTP HEAD requests.
