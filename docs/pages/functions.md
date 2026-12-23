@@ -4,30 +4,30 @@
 
 ## In plain words
 
-This library helps you decide if a count of rare events is real or only chance. You give it a count and the <abbr title="Events that happen without the effect you look for.">background</abbr> that you expect, and it gives you a probability, a measure of how strong the evidence is, or a limit.
+This library helps you decide if a <abbr title="The number of events that you observed.">count</abbr> of rare <abbr title="Individual things that you count, such as flashes in a detector.">events</abbr> is real or only chance. You give it a count and the <abbr title="Events that happen without the effect you look for.">background</abbr> that you expect, and it gives you a [probability](https://en.wikipedia.org/wiki/Probability), a measure of how strong the evidence is, or a <abbr title="An upper or lower bound for the average number of events at a given confidence level.">limit</abbr>.
 
 **What you can do with it:**
-- Turn a count into a [p-value](https://en.wikipedia.org/wiki/P-value) and a significance: [discovery_p_value](#discovery_p_value) and [lr_discovery_z](#lr_discovery_z).
-- Switch between a p-value and a number of standard deviations: [normal_sf](#normal_sf) and [z_from_p](#z_from_p).
+- Turn a count into a [p-value](https://en.wikipedia.org/wiki/P-value) and a [significance](https://en.wikipedia.org/wiki/Statistical_significance): [discovery_p_value](#discovery_p_value) and [lr_discovery_z](#lr_discovery_z).
+- Switch between a p-value and a number of [standard deviations](https://en.wikipedia.org/wiki/Standard_deviation): [normal_sf](#normal_sf) and [z_from_p](#z_from_p).
 - Find the largest or smallest average that a count allows: [upper_limit](#upper_limit), [lower_limit](#lower_limit) and [central_interval](#central_interval).
 - Plan an experiment before you take data: [asimov_discovery_z](#asimov_discovery_z) and [discovery_count](#discovery_count).
-- Set a limit on a signal over a known background: [cls_upper_limit](#cls_upper_limit) and [fc_interval](#fc_interval).
+- Set a limit on a <abbr title="Events caused by the effect that you look for.">signal</abbr> over a known background: [cls_upper_limit](#cls_upper_limit) and [fc_interval](#fc_interval).
 - Judge a source when you also count a background-only region: [li_ma_z](#li_ma_z) and [onoff_q](#onoff_q).
 - Correct a p-value when you searched in many places: [sidak_p_global](#sidak_p_global) and [gross_vitells_p_global](#gross_vitells_p_global).
-- Run many on/off inputs in one call: [onoff_profile_b_batch](#onoff_profile_b_batch).
+- Run many <abbr title="Paired counts from a region with a source and a region with background only.">on/off</abbr> inputs in one call: [onoff_profile_b_batch](#onoff_profile_b_batch).
 
 **Who uses it:**
 - Particle physicists decide if a bump in an event count is a new particle or a fluctuation. The [Higgs boson](https://en.wikipedia.org/wiki/Higgs_boson) was announced after a result passed five standard deviations.
-- Gamma-ray astronomers count photons from a source region and from a nearby empty region. The Li and Ma formula tells them how strong the source is.
+- Gamma-ray astronomers count photons from a source region and from a nearby empty region. The <abbr title="A formula that compares source-region and background-region counts to measure a source significance.">Li and Ma formula</abbr> tells them how strong the source is.
 - Experiment planners ask how many events they need for a discovery, and how strong a limit they can expect, before they build the detector.
 - Analysts in any field that counts rare events (for example decays in a counter) report a count with an honest range or limit.
 
 **Main topics:**
 - [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution): how a count of rare events varies around its average.
-- [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution): the bell curve. Its tail turns a significance into a p-value.
+- [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution): the bell curve. Its <abbr title="The part of a probability distribution beyond a chosen value.">tail</abbr> turns a significance into a p-value.
 - [P-value](https://en.wikipedia.org/wiki/P-value) and [statistical significance](https://en.wikipedia.org/wiki/Statistical_significance): how surprising a result is, and how many standard deviations that is worth.
 - [Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval): a range for the true average, such as the classical limits and the <abbr title="A method that ranks counts by a likelihood ratio to build a confidence interval.">Feldman-Cousins</abbr> intervals of this library.
-- [Likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) and [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood): a test statistic that compares the best fit with a fixed hypothesis. The <abbr title="A made-up data set that equals the expected values. It replaces many trial experiments.">Asimov</abbr> method and the on/off problem use it.
+- [Likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) and [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood): a [test statistic](https://en.wikipedia.org/wiki/Test_statistic) that compares the best fit with a fixed <abbr title="A proposed model for the counts, such as background alone.">hypothesis</abbr>. The <abbr title="A made-up data set that equals the expected values. It replaces many trial experiments.">Asimov</abbr> method and the on/off problem use it.
 - [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)): a way to set a limit that does not claim too much when the data is low.
 - [Look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect): a chance peak is more likely when you search in many places.
 
@@ -63,14 +63,14 @@ A background alone gives 10 events or more only about 0.18 percent of the time. 
 - **[Test statistic](https://en.wikipedia.org/wiki/Test_statistic):** one number, such as `q`, that measures how far the data is from a hypothesis.
 - **[Likelihood ratio](https://en.wikipedia.org/wiki/Likelihood-ratio_test):** a comparison of how well two models fit the data.
 - **[Profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood):** a likelihood where the other unknown values are set to their best fit.
-- **Asimov data:** a made-up data set that equals the expected values. It replaces many trial experiments.
+- **<abbr title="A made-up data set equal to the expected values.">Asimov data</abbr>:** a made-up data set that equals the expected values. It replaces many trial experiments.
 - **[CLs](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)):** a limit method that does not claim too much when the data is low.
 - **On region and off region:** the on region holds the source and the background. The off region holds the background only.
-- **Exposure:** the size of a region or the length of time that you count. In an on/off search, `alpha` is the on exposure divided by the off exposure, and `tau` is `1 / alpha`.
-- **Up-crossing:** a place where a curve rises through a level. The look-elsewhere formulas count them.
-- **Local and global p-value:** the local p-value is for one chosen place. The global p-value is for a peak anywhere in the search.
+- **<abbr title="The size of a region or the length of time that you count.">Exposure</abbr>:** the size of a region or the length of time that you count. In an on/off search, `alpha` is the on exposure divided by the off exposure, and `tau` is `1 / alpha`.
+- **<abbr title="A place where a curve rises through a chosen level.">Up-crossing</abbr>:** a place where a curve rises through a level. The look-elsewhere formulas count them.
+- **<abbr title="A local p-value tests one chosen place; a global p-value tests a peak anywhere in the search.">Local and global p-value</abbr>:** the local p-value is for one chosen place. The global p-value is for a peak anywhere in the search.
 - **[Look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect):** a chance peak is more likely when you search in many places.
-- **Lane and kernel:** in a batch call, a lane is one set of inputs. A kernel is the code that handles a chunk of lanes.
+- **<abbr title="A lane is one set of inputs; a kernel is code that handles a chunk of lanes.">Lane and kernel</abbr>:** in a batch call, a lane is one set of inputs. A kernel is the code that handles a chunk of lanes.
 - **[NaN](https://en.wikipedia.org/wiki/NaN):** "not a number", a special value for a failed calculation.
 
 ## How the parts fit together
@@ -708,7 +708,13 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **In plain words:** Names the kernel used by the Rust batch functions.
 
-**Result:** `batch_kernel()` takes no inputs and returns `"scalar"`. It cannot fail.
+**Inputs:** None.
+
+**Result:** `batch_kernel()` returns `"scalar"` in a plain build.
+
+**It fails when:** Never.
+
+**Method:** Returns the name of the active batch kernel.
 
 **More detail:** The kernel is the code that runs one chunk of lanes. A plain build returns `"scalar"`. When the `simd` feature is on, the name can also be `"avx2"` or `"neon"` ([SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) code for two kinds of processor). The kernel does not change the results: each lane has the bits of the scalar function.
 
