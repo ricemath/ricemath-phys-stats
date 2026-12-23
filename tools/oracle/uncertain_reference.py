@@ -111,7 +111,7 @@ def sidak(p: Num, n: Num) -> Num:
     return 1 - (1 - p) ** n
 
 
-def lima(n_on: int, n_off: int) -> Callable[[mpf], mpf]:
+def lima(n_on: int, n_off: int) -> Callable[[Num], Num]:
     """Return Li-Ma Z as a function of alpha."""
 
     def f(alpha: Num) -> Num:
