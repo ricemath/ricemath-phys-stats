@@ -7,7 +7,7 @@ use ricemath_phys_stats::normal::{
 use ricemath_phys_stats::uncertain::{Measured, UncertainError, WarningKind};
 
 fn pdf(z: f64) -> f64 {
-    (-0.5 * z * z).exp() / std::f64::consts::TAU.sqrt()
+    (-0.5 * z * z).exp() / core::f64::consts::TAU.sqrt()
 }
 
 #[test]
@@ -111,19 +111,19 @@ fn given_seeded_monte_carlo_when_compared_then_std_dev_agrees() {
         s ^= s << 13;
         s ^= s >> 7;
         s ^= s << 17;
-        (s >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(s >> 32).unwrap()) / 4_294_967_296.0
     };
-    let (z0, sd, n) = (1.5_f64, 0.05, 20_000);
+    let (z0, sd, n) = (1.5_f64, 0.05, 20_000_u32);
     let (mut sum, mut sum2) = (0.0, 0.0);
     for _ in 0..n {
         let (a, b) = (next().max(1e-300), next());
-        let g = (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos();
+        let g = (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos();
         let v = normal_sf(z0 + sd * g).unwrap();
         sum += v;
         sum2 += v * v;
     }
-    let mean = sum / n as f64;
-    let mc = (sum2 / n as f64 - mean * mean).sqrt();
+    let mean = sum / f64::from(n);
+    let mc = (sum2 / f64::from(n) - mean * mean).sqrt();
     let r = normal_sf_u(Measured::new(z0, sd).unwrap()).unwrap();
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
 }

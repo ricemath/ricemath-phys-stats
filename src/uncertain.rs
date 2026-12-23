@@ -201,7 +201,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -308,12 +308,15 @@ pub(crate) fn std_dev_of<const N: usize>(
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
 }
 
+/// The checked standard deviations and correlation matrix of a `_propagate` call, in `f64`.
+pub(crate) type Checked<const N: usize> = ([f64; N], Option<[[f64; N]; N]>);
+
 /// The inputs of a `_propagate` call as `f64`, checked.
 pub(crate) fn inputs<T: Float, const N: usize>(
     std_dev: &[T; N],
     names: &[&'static str; N],
     correlation: Option<&[[T; N]; N]>,
-) -> Result<([f64; N], Option<[[f64; N]; N]>), UncertainError> {
+) -> Result<Checked<N>, UncertainError> {
     let mut u = [0.0_f64; N];
     for ((slot, s), name) in u.iter_mut().zip(std_dev).zip(names) {
         if !(s.is_finite() && *s >= T::ZERO) {
