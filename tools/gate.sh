@@ -848,6 +848,25 @@ csharp_feed="$PWD/target/csharp/pack"
 dotnet restore --packages "$PWD/target/csharp/packages" -p:PackageFeed="$csharp_feed" -p:PackageVersion="$cargo_version" csharp/tests/RiceMath.PhysStats.Tests.csproj --verbosity quiet
 dotnet build --no-restore -warnaserror --nologo --verbosity quiet -p:PackageFeed="$csharp_feed" -p:PackageVersion="$cargo_version" csharp/tests/RiceMath.PhysStats.Tests.csproj
 env -u RICEMATH_PHYS_STATS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH dotnet target/csharp/bin/RiceMath.PhysStats.Tests-package/Debug/net10.0/RiceMath.PhysStats.Tests.dll
+step "C#: nuget.yml publishes only on a v* tag, pins every action and calls no workflow of another repository"
+python3 -I - <<'PYNUGET'
+import re
+from pathlib import Path
+
+text = Path(".github/workflows/nuget.yml").read_text()
+assert re.search(r"tags: \['v\*'\]", text), "nuget.yml must start on v* tags"
+assert text.count("tags:") == 1, "nuget.yml has more than one tag filter"
+assert "environment: nuget" in text, "nuget.yml must publish from the environment nuget"
+publish = text.split("\n  publish:", 1)[1]
+assert "startsWith(github.ref, 'refs/tags/v')" in publish, "the publish job must need a v* tag"
+assert "secrets.NUGET_API_KEY" in publish and "is not set" in publish, "the publish job must stop when its secret is not set"
+assert "already on NuGet" in publish, "the publish job must skip a version that is on NuGet"
+for number, line in enumerate(text.splitlines(), start=1):
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert "ricemath/" not in match[1] and ".github/workflows/" not in match[1], f"nuget.yml:{number}: workflow of another repository"
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", match[1]), f"nuget.yml:{number}: action is not pinned to a full commit id"
+PYNUGET
 printf 'C# steps: %s seconds\n' "$((SECONDS - CSHARP_START))"
 
 printf '\nGATE GREEN\n'
