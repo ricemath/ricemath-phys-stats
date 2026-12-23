@@ -6,7 +6,9 @@
 use ricemath_phys_stats::asimov::*;
 use ricemath_phys_stats::asymptotic::*;
 use ricemath_phys_stats::lee::*;
-use ricemath_phys_stats::onoff::li_ma_z_propagate;
+use ricemath_phys_stats::cls::{cls_upper_limit_propagate, cls_values_propagate};
+use ricemath_phys_stats::counting::{discovery_p_value_propagate, lr_discovery_z_propagate};
+use ricemath_phys_stats::onoff::{li_ma_z_propagate, onoff_profile_b_propagate, onoff_q_propagate};
 use ricemath_phys_stats::uncertain::{Measured, UncertainError};
 
 fn close(a: f64, b: f64, what: &str) {
@@ -84,6 +86,40 @@ fn given_reference_table_when_replayed_then_value_and_gradient_agree() {
                 let (a, b) = c[1].split_once(':').unwrap();
                 let (a, b) = (a.parse().unwrap(), b.parse().unwrap());
                 let p = li_ma_z_propagate(a, b, [x[0]], [0.0], None).unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            "onoff_profile_b" | "onoff_q" => {
+                let (a, b) = c[1].split_once(':').unwrap();
+                let (a, b) = (a.parse().unwrap(), b.parse().unwrap());
+                let p = if c[0] == "onoff_q" {
+                    onoff_q_propagate(a, b, [x[0], x[1]], [0.0; 2], None)
+                } else {
+                    onoff_profile_b_propagate(a, b, [x[0], x[1]], [0.0; 2], None)
+                }
+                .unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            "cls_values" => {
+                let (n, o) = c[1].split_once(':').unwrap();
+                let p = cls_values_propagate(n.parse().unwrap(), [x[0], x[1]], [0.0; 2], None)
+                    .unwrap()[o.parse::<usize>().unwrap()]
+                .unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            "cls_upper_limit" => {
+                let n = c[1].parse().unwrap();
+                let p = cls_upper_limit_propagate(n, [x[0], x[1]], [0.0; 2], None).unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            "discovery_p_value" => {
+                let (n, o) = c[1].split_once(':').unwrap();
+                let p = discovery_p_value_propagate(n.parse().unwrap(), [x[0]], [0.0], None)
+                    .unwrap()[o.parse::<usize>().unwrap()]
+                .unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            "lr_discovery_z" => {
+                let p = lr_discovery_z_propagate(c[1].parse().unwrap(), [x[0]], [0.0], None).unwrap();
                 (p.output.value, p.gradient.to_vec())
             }
             other => panic!("unknown function {other}"),

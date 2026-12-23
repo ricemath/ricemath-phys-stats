@@ -8,7 +8,8 @@ formula by mpmath at 50 digits, whose step error is far below the 1e-9 relative 
 the replay in tests/uncertain.rs. The functions: asimov_discovery_z, asimov_discovery_z_unc,
 asimov_exclusion_z, p_value_from_q, p_value_q_tilde, cls_from_q, expected_cls_limit,
 gross_vitells_p_global, trials_factor, sidak_p_global, li_ma_z (n_on, n_off fixed counts; the
-only real input is alpha).
+only real input is alpha), onoff_profile_b, onoff_q, cls_values, cls_upper_limit,
+discovery_p_value, lr_discovery_z (the counts are in column 2 as `n_on:n_off`, `n:output` or `n`).
 
 Line format (tab separated): function, output index, inputs (`;` separated), value, gradient
 (`;` separated). Inputs are the real inputs of the `_propagate` form, in its order.
@@ -135,6 +136,83 @@ def pq_z(q: Num) -> Num:
     return mpmath.sqrt(q)
 
 
+def cdfp(n: int, mu: Num) -> Num:
+    """Poisson P(N <= n) as a regularized incomplete gamma."""
+    return mpmath.gammainc(n + 1, mu, mpmath.inf, regularized=True)
+
+
+def onoff_b(n_on: int, n_off: int) -> Callable[[Num, Num], Num]:
+    """Profiled background (tau, s): positive root of the quadratic of the module header."""
+
+    def f(tau: Num, s: Num) -> Num:
+        """Profiled background."""
+        u = 1 + tau
+        bq = u * s - (n_on + n_off)
+        return (-bq + mpmath.sqrt(bq * bq + 4 * u * n_off * s)) / (2 * u)
+
+    return f
+
+
+def term(n: int, e: Num) -> Num:
+    """One deviance term: e h(n / e - 1), or e for n = 0."""
+    return e if n == 0 else n * mpmath.log(n / e) - n + e
+
+
+def onoff_q_ref(n_on: int, n_off: int) -> Callable[[Num, Num], Num]:
+    """Profile likelihood ratio q (tau, s)."""
+    fb = onoff_b(n_on, n_off)
+
+    def f(tau: Num, s: Num) -> Num:
+        """q."""
+        b = fb(tau, s)
+        return 2 * (term(n_on, s + b) + term(n_off, tau * b))
+
+    return f
+
+
+def cls_vals(n: int) -> list[Callable[[Num, Num], Num]]:
+    """CLs+b, CLb, CLs of (s, b)."""
+    return [
+        lambda s, b: cdfp(n, s + b),
+        lambda s, b: cdfp(n, b),
+        lambda s, b: cdfp(n, s + b) / cdfp(n, b),
+    ]
+
+
+def cls_up(n: int) -> Callable[[Num, Num], Num]:
+    """Upper limit (b, cl): root of CDF(n, s + b) / CDF(n, b) = 1 - cl."""
+
+    def f(b: Num, cl: Num) -> Num:
+        """Upper limit."""
+        return mpmath.findroot(
+            lambda s: cdfp(n, s + b) / cdfp(n, b) - (1 - cl),
+            n + 1,
+            tol=mpf(10) ** -45,
+        )
+
+    return f
+
+
+def disc_p(n: int) -> list[Callable[[Num], Num]]:
+    """P(N >= n; b) and its z."""
+    return [
+        lambda b: mpmath.gammainc(n, 0, b, regularized=True),
+        lambda b: zinv(mpmath.gammainc(n, 0, b, regularized=True)),
+    ]
+
+
+def lr_z(n: int) -> Callable[[Num], Num]:
+    """Likelihood-ratio significance of n over b."""
+
+    def f(b: Num) -> Num:
+        """Z."""
+        t = 2 * (n * mpmath.log(n / b) - n + b) if n else 2 * b
+        z = mpmath.sqrt(t)
+        return z if n > b else -z
+
+    return f
+
+
 CASES = [
     ("asimov_discovery_z", [disc], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
     ("asimov_exclusion_z", [excl], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
@@ -209,6 +287,24 @@ def main(out: Path) -> None:
     for n_on, n_off, alpha in [(10, 20, 0.4), (30, 10, 0.2), (5, 40, 0.25), (50, 50, 0.3)]:
         row = line("li_ma_z", 0, lima(n_on, n_off), (alpha,))
         rows.append(row.replace("li_ma_z\t0\t", f"li_ma_z\t{n_on}:{n_off}\t", 1))
+    for n_on, n_off, tau, s in [(10, 20, 2, 3), (4, 30, 0.5, 2), (25, 8, 1.5, 6), (0, 12, 2, 1.5), (7, 0, 0.8, 3)]:
+        for name, fn in (("onoff_profile_b", onoff_b), ("onoff_q", onoff_q_ref)):
+            row = line(name, 0, fn(n_on, n_off), (tau, s))
+            rows.append(row.replace(f"{name}\t0\t", f"{name}\t{n_on}:{n_off}\t", 1))
+    for n, s, b in [(5, 3, 4), (0, 1.5, 2), (12, 4, 9)]:
+        for idx, f in enumerate(cls_vals(n)):
+            row = line("cls_values", idx, f, (s, b))
+            rows.append(row.replace(f"cls_values\t{idx}\t", f"cls_values\t{n}:{idx}\t", 1))
+    for n, b, cl in [(3, 2, 0.95), (0, 1.5, 0.9), (10, 6, 0.95), (4, 0.5, 0.99)]:
+        row = line("cls_upper_limit", 0, cls_up(n), (b, cl))
+        rows.append(row.replace("cls_upper_limit\t0\t", f"cls_upper_limit\t{n}\t", 1))
+    for n, b in [(12, 4), (3, 1.5), (30, 22)]:
+        for idx, f in enumerate(disc_p(n)):
+            row = line("discovery_p_value", idx, f, (b,))
+            rows.append(row.replace(f"discovery_p_value\t{idx}\t", f"discovery_p_value\t{n}:{idx}\t", 1))
+    for n, b in [(12, 4), (0, 2), (5, 8), (20, 20.5)]:
+        row = line("lr_discovery_z", 0, lr_z(n), (b,))
+        rows.append(row.replace("lr_discovery_z\t0\t", f"lr_discovery_z\t{n}\t", 1))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(rows) + "\n")
 
