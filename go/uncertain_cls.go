@@ -151,10 +151,7 @@ func ClsExpectedLimitsPropagate[T Float](value, stdDev []T, corr [][]float64) ([
 	bf, cf := float64(value[0]), float64(value[1])
 	alpha := 1 - cf
 	qs := [5]float64{normalSf64(2), normalSf64(1), 0.5, normalSf64(-1), normalSf64(-2)}
-	rng := nearLimit("b", bf, u[0], 0, countingTop)
-	if rng == nil {
-		rng = nearLimit("cl", cf, u[1], 0, 1)
-	}
+	rng := clsNearLimit(bf, cf, u)
 	probes := [2]float64{bf - 2*u[0], bf + 2*u[0]}
 	var out [5]Field[T]
 	for i, q := range qs {
@@ -231,4 +228,12 @@ func clsSeamProbe(k0 uint32, bf, cf, alpha, q float64, probes [2]float64, u []fl
 		step = math.Max(step, math.Abs(a-c))
 	}
 	return bestSd, bestG, step, seam, nil
+}
+
+// clsNearLimit returns the near_limit warning of b or cl, or nil.
+func clsNearLimit(bf, cf float64, u []float64) *Warning {
+	if w := nearLimit("b", bf, u[0], 0, countingTop); w != nil {
+		return w
+	}
+	return nearLimit("cl", cf, u[1], 0, 1)
 }
