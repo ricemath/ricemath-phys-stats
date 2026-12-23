@@ -1,6 +1,6 @@
 //! Given / When / Then tests of the uncertain forms of `onoff_q`, `onoff_profile_b`, `cls_values`,
 //! `cls_upper_limit`, `cls_expected_limits`, `discovery_p_value`, `lr_discovery_z` and
-//! `fc_interval`: value bits, near_limit, seams (corner and jump), errors, f32 and fixed-seed
+//! `fc_interval`: value bits, `near_limit`, seams (corner and jump), errors, f32 and fixed-seed
 //! Monte Carlo (one run with correlated inputs).
 
 use ricemath_phys_stats::cls::*;
@@ -215,7 +215,7 @@ fn given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_n
     // The median band has count 3 while CDF(3; b) >= 1/2: bisect for that seam in b.
     let (mut lo, mut hi) = (3.0_f64, 4.5_f64);
     for _ in 0..60 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if ricemath_phys_stats::poisson::poisson_cdf(3, mid).unwrap() >= 0.5 {
             lo = mid;
         } else {

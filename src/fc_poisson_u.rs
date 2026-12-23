@@ -102,11 +102,13 @@ pub fn fc_interval_propagate<T: Float>(
         .or_else(|| uncertain::near_limit("step", x[2], u[2], 0.0, f64::INFINITY))
         .or_else(|| uncertain::near_limit("mu_max", x[3], u[3], 0.0, f64::INFINITY));
     let mut moved = [false; 2];
-    for i in 0..4 {
-        if u[i] > 0.0 {
+    for (i, &ui) in u.iter().enumerate() {
+        if ui > 0.0 {
             for sign in [-2.0_f64, 2.0] {
                 let mut y = x;
-                y[i] += sign * u[i];
+                if let Some(yi) = y.get_mut(i) {
+                    *yi += sign * ui;
+                }
                 let t = y.map(T::from_f64);
                 if let Ok(w) = fc_interval(n, t[0], t[1], t[2], t[3]) {
                     moved[0] |= w[0] != v[0];

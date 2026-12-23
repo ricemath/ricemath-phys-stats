@@ -225,7 +225,7 @@ fn quantile_count(b: f64, q: f64) -> Option<u32> {
 fn seam_at(k0: u32, q: f64, b0: f64, other: f64) -> f64 {
     let (mut near, mut far) = (b0, other);
     for _ in 0..50 {
-        let mid = 0.5 * (near + far);
+        let mid = f64::midpoint(near, far);
         if quantile_count(mid, q) == Some(k0) {
             near = mid;
         } else {
