@@ -1,11 +1,13 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.PhysStats;
 
 internal static class Loader
 {
+    private static readonly object Gate = new();
+    private static bool installed;
+
     internal const string Variable = "RICEMATH_PHYS_STATS_LIB";
 
     internal static string FileName =>
@@ -13,9 +15,17 @@ internal static class Loader
         RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "libricemath_phys_stats_capi.dylib" :
         "libricemath_phys_stats_capi.so";
 
-    [ModuleInitializer]
-    internal static void Install() =>
-        NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
+    internal static void Install()
+    {
+        lock (Gate)
+        {
+            if (!installed)
+            {
+                NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
+                installed = true;
+            }
+        }
+    }
 
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {

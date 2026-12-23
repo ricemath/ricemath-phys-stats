@@ -286,6 +286,8 @@ internal static partial class Native
 /// <summary>Statistics for counting experiments.</summary>
 public static class PhysStats
 {
+    static PhysStats() => Loader.Install();
+
     /// <summary>Return the version text of the native library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
 
