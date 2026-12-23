@@ -2207,3 +2207,38 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148133-280a8fc5172e48d695a7af8287d5573f/demand-97052eb09442424d95e06d02022e0ca4-20261223-020004/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathphysstats-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148133-280a8fc5172e48d695a7af8287d5573f/demand-97052eb09442424d95e06d02022e0ca4-20261223-020004/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 22.43s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking pyo3-ffi v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148133-280a8fc5172e48d695a7af8287d5573f/demand-97052eb09442424d95e06d02022e0ca4-20261223-020004/work)
+    Checking pyo3 v0.30.1
+    Checking pyrmathphysstats-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-148133-280a8fc5172e48d695a7af8287d5573f/demand-97052eb09442424d95e06d02022e0ca4-20261223-020004/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 5.20s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+.......................................................................s [ 97%]
+ss........................                                               [100%]
+1031 passed, 3 skipped in 5.94s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install, import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
