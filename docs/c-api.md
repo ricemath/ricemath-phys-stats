@@ -91,6 +91,10 @@ int main(void)
 code=513 kind=invalid_input input=b reason=must be above 0
 ```
 
+## Optional uncertainty calls
+
+The optional header `ricemath_phys_stats_uncertain.h` adds four calls for each of the 21 numerical functions that have one real output and only real inputs besides counts: `rm_phys_stats_<name>_u`, `rm_phys_stats_<name>_f32_u`, `rm_phys_stats_<name>_propagate` and `rm_phys_stats_<name>_f32_propagate`. The plain functions and the plain header do not change. Counts come first, as in the plain call. The `_u` call takes one `rm_measured` (value and `std_dev`) for each real input, then `rm_measured_out *out` and the optional `detail`. The `_propagate` call takes `value[]`, `std_dev[]`, an optional row-major `corr` (NULL means independent inputs), `out`, an optional `out_grad` (the full gradient, also for exact inputs) and the optional `detail`. A call writes no caller memory except `detail` when it fails. A bad `std_dev` returns kind 6 with the field `std_dev`; a bad `corr` returns kind 7; a lost output returns kind 8. When the two-standard-deviation interval of a real input leaves its range or is near a corner, the status is 0, the result is complete and `out->note` is `RM_PHYS_STATS_NOTE_NEAR_LIMIT + 256 * k` for the input `k` (one-based among the real inputs). `rm_phys_stats_note_text` decodes a note.
+
 ## Functions
 
 Each numerical function returns an `int32_t` status. Its last two arguments are the output pointer and the optional `RmPhysstatsErrorDetail *detail`. The `double` function has the name `rm_physstats_<name>`. The `float` twin has the suffix `_f32`. Counts are `uint32_t` in both. Each section describes both functions.
