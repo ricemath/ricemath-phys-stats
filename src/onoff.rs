@@ -281,6 +281,8 @@ fn finite<T: Float>(v: T) -> Result<T, Error> {
     }
 }
 
+include!("onoff_u.rs");
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -290,5 +292,3 @@ mod tests {
         assert!(super::g(1.0_f32) < 0.0);
     }
 }
-
-include!("onoff_u.rs");

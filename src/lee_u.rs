@@ -290,8 +290,8 @@ pub fn sidak_p_global_propagate<T: Float>(
     let warning = uncertain::near_limit("p_local", pf, u[0], 0.0, 1.0)
         .or_else(|| uncertain::near_limit("trials", nf, u[1], 1.0, f64::INFINITY));
     let l = libm::log1p(-pf);
-    let g = if pf == 1.0 {
-        [if nf == 1.0 { 1.0 } else { 0.0 }, 0.0]
+    let g = if pf >= 1.0 {
+        [if nf <= 1.0 { 1.0 } else { 0.0 }, 0.0]
     } else {
         [
             nf * libm::exp((nf - 1.0) * l),

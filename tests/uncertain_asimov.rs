@@ -1,6 +1,6 @@
 //! Tests of the `_u` and `_propagate` forms of the asimov functions: value bits, exact
 //! gradient against a central difference of the plain call (a check only, the code uses none),
-//! near_limit and exact inputs.
+//! `near_limit` and exact inputs.
 
 use ricemath_phys_stats::asimov::*;
 use ricemath_phys_stats::uncertain::Measured;

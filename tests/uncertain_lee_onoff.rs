@@ -1,5 +1,5 @@
 //! Tests of the `_u` and `_propagate` forms of the lee functions and `li_ma_z`: value bits,
-//! exact gradient against a central difference of the plain call (a check only), near_limit,
+//! exact gradient against a central difference of the plain call (a check only), `near_limit`,
 //! exact inputs and the q = 0 rule.
 
 use ricemath_phys_stats::lee::*;

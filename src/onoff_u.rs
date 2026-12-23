@@ -79,14 +79,14 @@ pub fn li_ma_z_propagate<T: Float>(
     let z = li_ma_z(n_on, n_off, alpha)?;
     let a = alpha.to_f64();
     let warning = uncertain::near_limit("alpha", a, u[0], 0.0, f64::INFINITY);
-    let (non, noff) = (f64::from(n_on), f64::from(n_off));
+    let (c_on, c_off) = (f64::from(n_on), f64::from(n_off));
     let zf = z.to_f64();
     let g = if n_on == 0 && n_off == 0 {
         0.0
-    } else if zf == 0.0 {
-        -libm::sqrt((non + noff) / a) / (1.0 + a)
+    } else if zf.abs() < f64::MIN_POSITIVE {
+        -libm::sqrt((c_on + c_off) / a) / (1.0 + a)
     } else {
-        -(non - a * noff).abs() / (a * (1.0 + a) * zf.abs())
+        -(c_on - a * c_off).abs() / (a * (1.0 + a) * zf.abs())
     };
     uncertain::finish(z, [g], &u, r.as_ref(), warning, "the slope is not finite")
 }
