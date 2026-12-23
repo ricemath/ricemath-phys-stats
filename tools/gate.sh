@@ -778,4 +778,35 @@ assert expected[1] + "\n" == Path("target/java/example-output.txt").read_text(),
 PYJAVA
 printf 'Java steps: %s seconds\n' "$((SECONDS - JAVA_START))"
 
+CSHARP_START=$SECONDS
+step "C#: required dotnet tool, strict build without a package source, format check"
+require_tool dotnet
+mkdir -p target/csharp/no-source
+for csharp_project in src/RiceMath.PhysStats.csproj tests/RiceMath.PhysStats.Tests.csproj examples/Example.csproj; do
+  dotnet restore --source "$PWD/target/csharp/no-source" "csharp/$csharp_project" --verbosity quiet
+  dotnet build --no-restore -warnaserror --nologo --verbosity quiet "csharp/$csharp_project"
+  dotnet format --verify-no-changes --no-restore "csharp/$csharp_project"
+done
+case "$(uname -s)" in
+  Linux) csharp_file=libricemath_phys_stats_capi.so ;;
+  Darwin) csharp_file=libricemath_phys_stats_capi.dylib ;;
+  MINGW*|MSYS*|CYGWIN*) csharp_file=ricemath_phys_stats_capi.dll ;;
+  *) fail "unsupported C# platform: $(uname -s)" ;;
+esac
+step "C#: replay, coverage, error, loader and thread tests"
+RICEMATH_PHYS_STATS_LIB="$PWD/target/release/$csharp_file" dotnet target/csharp/bin/RiceMath.PhysStats.Tests/Debug/net10.0/RiceMath.PhysStats.Tests.dll
+step "C#: user example matches the page"
+RICEMATH_PHYS_STATS_LIB="$PWD/target/release/$csharp_file" dotnet target/csharp/bin/Example/Debug/net10.0/Example.dll > target/csharp/example-output.txt
+python3 - <<'PYCS'
+from pathlib import Path
+import re
+page = Path("csharp/README.md").read_text()
+example = Path("csharp/examples/Example.cs").read_text().strip()
+assert example in page, "C# example source differs from the page"
+expected = re.search(r"```output\n(.*?)\n```", page, re.DOTALL)
+assert expected is not None, "C# example output missing"
+assert expected[1] + "\n" == Path("target/csharp/example-output.txt").read_text(), "C# example output differs from the page"
+PYCS
+printf 'C# steps: %s seconds\n' "$((SECONDS - CSHARP_START))"
+
 printf '\nGATE GREEN\n'

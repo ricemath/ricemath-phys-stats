@@ -113,6 +113,8 @@ or the lint tables.
 
 11. Java rows edit `java/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The binding uses the Java 22 Foreign Function and Memory API with no JNI or third-party package. Tests are plain Java programs; compile with `--release 22 -Xlint:all -Werror`, run with `--enable-native-access=ALL-UNNAMED`, and keep `javadoc -Xdoclint:all` warning-free.
 
+12. C# rows edit `csharp/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The assembly `RiceMath.PhysStats` uses `LibraryImport` with no third-party package. Tests are a console program that returns a non-zero exit code; the build uses no package source and warnings are errors.
+
 ## 7. Where things are
 
 | Path | Content |
