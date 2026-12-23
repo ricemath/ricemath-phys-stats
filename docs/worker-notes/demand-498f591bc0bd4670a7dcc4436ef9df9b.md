@@ -5,3 +5,4 @@ Run focused documentation validation and the declared project gate; record evide
 Confirmed both stale Excel descriptions with a failing assertion; corrected the comment, regenerated JSON, and passed the metadata assertion and page checks.
 Full gate is running. The broader audit found batch_kernel lacks explicit Inputs, It fails when and Method labels; its facts already appear in Result. Checking inherited Wikipedia links with HTTP HEAD requests.
 All 28 distinct Wikipedia URLs returned HTTP 200. Added first-use links or hover definitions and the missing batch_kernel labels; page checks still pass.
+Overview, all 32 function sections, call map, and three SVG safety/reference checks pass. The comment-only comparison found an inherited blank separator in poisson.rs; checking that diff before final validation.
