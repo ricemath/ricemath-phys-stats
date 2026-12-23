@@ -249,7 +249,7 @@ def seam(
 ) -> str:
     """Calculate the step and the two partial slopes at a specified surface point."""
     jump = right(point) - left(point)
-    dl, dr = mp.diff(left, point), mp.diff(right, point)
+    dl, dr = mp.diff(left, point, addprec=150), mp.diff(right, point, addprec=150)
     kind = "corner" if abs(jump) <= mp.mpf(std_dev) / 100 else "jump"
     values = [mp.nstr(x, 15) for x in (point, jump, dl, dr)]
     return "| " + " | ".join([label, *values, std_dev, kind]) + " |"

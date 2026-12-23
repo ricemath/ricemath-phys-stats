@@ -88,8 +88,8 @@ The table gives right minus left value and partial slopes with respect to the na
 | N: SF, vary z at zero | 0.0 | 0.0 | -0.398942280401433 | -0.398942280401433 | 0.01 | corner |
 | N: CDF, vary z at zero | 0.0 | 0.0 | 0.398942280401433 | 0.398942280401433 | 0.01 | corner |
 | U: b=10,sigma_b=2, vary s | 5.0 | 2.6727647100922e-51 | 0.223419334828637 | 0.223419334828637 | 0.01 | corner |
-| D: LR n=10, vary b | 10.0 | 0.0 | -0.316213289006697 | -0.316213289006697 | 0.01 | corner |
-| D: Li-Ma n_on=10,n_off=20, vary alpha | 0.5 | 0.0 | -5.16398025731913 | -5.16398025731913 | 0.01 | corner |
+| D: LR n=10, vary b | 10.0 | 0.0 | -0.316227766016838 | -0.316227766016838 | 0.01 | corner |
+| D: Li-Ma n_on=10,n_off=20, vary alpha | 0.5 | 0.0 | -5.16397779494322 | -5.16397779494322 | 0.01 | corner |
 | L: upper n=3, vary cl at mu=3 | 0.352768111217769 | 0.0 | 4.46345264959726 | 4.46345264959726 | 0.1 | corner |
 | L: lower n=3, vary cl at mu=3 | 0.423190081126844 | 0.0 | -4.46345264959726 | -4.46345264959726 | 0.1 | corner |
 | L: central n=3 lower component, vary cl at B | 0.111049543010549 | 0.0 | -1.93220583145074 | -1.93220583145074 | 0.1 | corner |
