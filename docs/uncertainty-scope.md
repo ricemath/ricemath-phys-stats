@@ -60,6 +60,7 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `is_finite` | out of scope: sealed Float implementation helper | trait contract | [source](../src/float.rs) |
 
 ## Seams
+Generated with mpmath 1.3.0; precision 50 decimal digits.
 
 A seam is a change of formula, sign, clamp, integer row or numerical regime. The labels in the inventory refer to the families below. Smooth formula switches still use the requested label corner. A jump means the absolute step exceeds 1% of the stated typical output std_dev. The illustrative std_dev is 0.01 for dimensionless results, 0.1 for means; callers must compare against their own output uncertainty. These choices do not promise an experimental uncertainty.
 
@@ -84,6 +85,15 @@ The table gives right minus left value and partial slopes with respect to the na
 | V: q=4,q_ref=2, vary n_ref | 2.65644055818926 | 0.0 | 0.367879441171442 | 0.0 | 0.01 | corner |
 | Q: median CLs,cl=0.9, vary b | 0.693147180559945 | 1.10225720870068 | 0.0 | -0.490717392322013 | 0.1 | jump |
 | F: n=0,b=0,step=1, vary cl at coverage before n=0 | 0.551819161757163 | 1.0 | 0.0 | 0.0 | 0.1 | jump |
+| N: SF, vary z at zero | 0.0 | 0.0 | -0.398942280401433 | -0.398942280401433 | 0.01 | corner |
+| N: CDF, vary z at zero | 0.0 | 0.0 | 0.398942280401433 | 0.398942280401433 | 0.01 | corner |
+| U: b=10,sigma_b=2, vary s | 5.0 | 2.6727647100922e-51 | 0.223419334828637 | 0.223419334828637 | 0.01 | corner |
+| D: LR n=10, vary b | 10.0 | 0.0 | -0.316213289006697 | -0.316213289006697 | 0.01 | corner |
+| D: Li-Ma n_on=10,n_off=20, vary alpha | 0.5 | 0.0 | -5.16398025731913 | -5.16398025731913 | 0.01 | corner |
+| L: upper n=3, vary cl at mu=3 | 0.352768111217769 | 0.0 | 4.46345264959726 | 4.46345264959726 | 0.1 | corner |
+| L: lower n=3, vary cl at mu=3 | 0.423190081126844 | 0.0 | -4.46345264959726 | -4.46345264959726 | 0.1 | corner |
+| L: central n=3 lower component, vary cl at B | 0.111049543010549 | 0.0 | -1.93220583145074 | -1.93220583145074 | 0.1 | corner |
+| L: CLs n=3,b=1, vary cl at s+b=3 | 0.340240494221513 | 0.0 | 4.37869991047742 | 4.37869991047742 | 0.1 | corner |
 
 ### Surface families and endpoint limits
 

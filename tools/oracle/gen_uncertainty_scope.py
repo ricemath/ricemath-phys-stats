@@ -193,6 +193,57 @@ def profile(s: object) -> object:
     return (mp.sqrt((3 * s - 30) ** 2 + 240 * s) - (3 * s - 30)) / 6
 
 
+def unc_branch(s: object, *, cancelled: bool) -> object:
+    """Evaluate either uncertainty branch at b=10, sigma_b=2."""
+    b, variance = mp.mpf(10), mp.mpf(4)
+    sb = s + b
+    d = b * b + sb * variance
+    a = s * b / d
+    bb = variance * s / (b * (b + variance))
+    cc = b * b / variance
+    if cancelled:
+        g_a, g_b = mp.log1p(a) - a, mp.log1p(bb) - bb
+        q2 = (s * b) ** 2 / (d * (b + variance)) + sb * g_a - cc * g_b
+    else:
+        q2 = sb * mp.log1p(a) - cc * mp.log1p(bb)
+    return mp.sqrt(2 * q2)
+
+
+def upper(n: int, cl: object) -> object:
+    """Solve the exact Poisson upper-limit equation."""
+    return mp.findroot(lambda u: cdf(n, u) - (1 - cl), (n + 1, n + 6))
+
+
+def lower(cl: object) -> object:
+    """Solve the exact count-three lower-limit equation."""
+    return mp.findroot(lambda u: cdf(2, u) - cl, (mp.mpf("0.2"), 2))
+
+
+def cls_limit(background: object, cl: object) -> object:
+    """Exact count-three CLs root."""
+    return mp.findroot(
+        lambda s: cdf(3, s + background) / cdf(3, background) - (1 - cl), (2, 6)
+    )
+
+
+def signed_lr(background: object) -> object:
+    """Signed deviance at count ten, with its removable zero."""
+    if background == 10:
+        return mp.mpf(0)
+    return mp.sign(10 - background) * mp.sqrt(
+        2 * (10 * mp.log(10 / background) - 10 + background)
+    )
+
+
+def li_ma(alpha: object) -> object:
+    """Signed Li-Ma at counts ten and twenty."""
+    if alpha == mp.mpf("0.5"):
+        return mp.mpf(0)
+    deviance = 10 * mp.log(10 * (1 + alpha) / (alpha * 30))
+    deviance += 20 * mp.log(20 * (1 + alpha) / 30)
+    return mp.sign(10 - 20 * alpha) * mp.sqrt(2 * deviance)
+
+
 def seam(
     label: str, point: object, left: object, right: object, std_dev: str = "0.01"
 ) -> str:
@@ -291,13 +342,61 @@ def measurements() -> list[str]:
         seam("Q: median CLs,cl=0.9, vary b", b, lambda _: -mp.log(alpha), limit1, "0.1")
     )
     # A concrete FC grid membership change for n=0,b=0,grid mu=1.
-    # At mu=1 the first ranked count is 1; adding count 0 crosses cl=1.5*exp(-1).
+    # At mu=1 the first ranked counts are 1 and 2; their mass is 1.5*exp(-1).
     rows.append(
         seam(
             "F: n=0,b=0,step=1, vary cl at coverage before n=0",
             mp.mpf("1.5") * mp.exp(-1),
             lambda _: mp.mpf(0),
             lambda _: mp.mpf(1),
+            "0.1",
+        )
+    )
+    rows += [
+        seam("N: SF, vary z at zero", mp.mpf(0), sf, sf),
+        seam(
+            "N: CDF, vary z at zero",
+            mp.mpf(0),
+            lambda z: 1 - sf(z),
+            lambda z: 1 - sf(z),
+        ),
+        seam(
+            "U: b=10,sigma_b=2, vary s",
+            mp.mpf(5),
+            lambda x: unc_branch(x, cancelled=True),
+            lambda x: unc_branch(x, cancelled=False),
+        ),
+        seam("D: LR n=10, vary b", mp.mpf(10), signed_lr, signed_lr),
+        seam("D: Li-Ma n_on=10,n_off=20, vary alpha", half, li_ma, li_ma),
+    ]
+    # At n=3 the tail summation switches at mean=3. Compose each exact inverse
+    # with this confidence level to measure the propagated seam rather than a probe.
+    cl_upper = 1 - cdf(3, mp.mpf(3))
+    cl_lower = cdf(2, mp.mpf(3))
+    rows += [
+        seam(
+            "L: upper n=3, vary cl at mu=3",
+            cl_upper,
+            lambda c: upper(3, c),
+            lambda c: upper(3, c),
+            "0.1",
+        ),
+        seam("L: lower n=3, vary cl at mu=3", cl_lower, lower, lower, "0.1"),
+        seam(
+            "L: central n=3 lower component, vary cl at B",
+            2 * cdf(2, mp.mpf(27) / 11) - 1,
+            lambda c: lower((1 + c) / 2),
+            lambda c: lower((1 + c) / 2),
+            "0.1",
+        ),
+    ]
+    cl_cls = 1 - cdf(3, mp.mpf(3)) / cdf(3, mp.mpf(1))
+    rows.append(
+        seam(
+            "L: CLs n=3,b=1, vary cl at s+b=3",
+            cl_cls,
+            lambda c: cls_limit(mp.mpf(1), c),
+            lambda c: cls_limit(mp.mpf(1), c),
             "0.1",
         )
     )
@@ -358,6 +457,7 @@ def generate() -> str:
     text += [
         "",
         "## Seams",
+        f"Generated with mpmath {mp.__version__}; precision 50 decimal digits.",
         "",
         (
             "A seam is a change of formula, sign, clamp, integer row or "
