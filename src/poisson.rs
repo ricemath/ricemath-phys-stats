@@ -30,7 +30,7 @@
 //!    `1 - upper(n + 1, mu)`. `poisson_sf(n, mu)`: `n = 0` gives 1; `mu = 0` gives 0;
 //!    `x > mu` gives `upper(n, mu)`, else `1 - lower(n - 1, mu)`.
 
-use crate::error::{Error, MAX_MEAN, check_count, check_mean};
+use crate::error::{Error, check_count, check_mean};
 use crate::float::Float;
 use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 
@@ -286,7 +286,7 @@ fn mu_result<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let (u, r) = uncertain::inputs(std_dev, &["mu"], correlation)?;
     let sd = u.first().copied().unwrap_or(0.0);
-    let top = f64::from(MAX_MEAN) * (1.0 + f64::EPSILON);
+    let top = f64::from(crate::error::MAX_MEAN) * (1.0 + f64::EPSILON);
     let warning = uncertain::near_limit("mu", m, sd, 0.0, top);
     uncertain::finish(v, g, &u, r.as_ref(), warning, "the slope is not finite")
 }
