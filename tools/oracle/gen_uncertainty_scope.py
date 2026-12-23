@@ -60,6 +60,7 @@ class Real(Protocol):
         """Compare with a real or integer."""
         ...
 
+
 ROOT = Path(__file__).resolve().parents[2]
 
 # Input rules and branch surfaces transcribed from the named local modules.
@@ -212,8 +213,14 @@ ROWS = {
         "MIN_POSITIVE <= p < 1",
         "R at p=0.5; near_limit at the range edge; uncertain form of z_from_p",
     ),
-    "normal_sf_propagate": ("z may be infinite, never NaN", "N; gradient form of normal_sf_u"),
-    "normal_cdf_propagate": ("z may be infinite, never NaN", "N; gradient form of normal_cdf_u"),
+    "normal_sf_propagate": (
+        "z may be infinite, never NaN",
+        "N; gradient form of normal_sf_u",
+    ),
+    "normal_cdf_propagate": (
+        "z may be infinite, never NaN",
+        "N; gradient form of normal_cdf_u",
+    ),
     "z_from_p_propagate": (
         "MIN_POSITIVE <= p < 1",
         "R at p=0.5; gradient form of z_from_p_u",
@@ -244,33 +251,45 @@ ROWS = {
     ),
     "upper_limit_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "uncertain form of upper_limit",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "uncertain form of upper_limit"
+        ),
     ),
     "upper_limit_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "gradient form of upper_limit_u",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "gradient form of upper_limit_u"
+        ),
     ),
     "lower_limit_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "uncertain form of lower_limit",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "uncertain form of lower_limit"
+        ),
     ),
     "lower_limit_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "gradient form of lower_limit_u",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "gradient form of lower_limit_u"
+        ),
     ),
     "central_interval_u": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "uncertain form of central_interval",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "uncertain form of central_interval"
+        ),
     ),
     "central_interval_propagate": (
         "integer n in [0,10^6]; 0 < cl < 1",
-        "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
-        "gradient form of central_interval_u",
+        (
+            "smooth; near_limit at the range edge; exact slope; implicit derivative of the root; "
+            "gradient form of central_interval_u"
+        ),
     ),
     "new": ("out of scope: constructor of Measured", "checks std_dev only"),
     "exact": ("out of scope: constructor of Measured", "std_dev 0"),
@@ -468,7 +487,13 @@ def measurements() -> list[str]:
     # At mu=1 the first ranked counts are 1 and 2; their mass is 1.5*exp(-1).
     rows.extend(
         (
-            seam("Q: median CLs,cl=0.9, vary b", b, lambda _: -mp.log(alpha), limit1, "0.1"),
+            seam(
+                "Q: median CLs,cl=0.9, vary b",
+                b,
+                lambda _: -mp.log(alpha),
+                limit1,
+                "0.1",
+            ),
             seam(
                 "F: n=0,b=0,step=1, vary cl at coverage before n=0",
                 mp.mpf("1.5") * mp.exp(-1),
