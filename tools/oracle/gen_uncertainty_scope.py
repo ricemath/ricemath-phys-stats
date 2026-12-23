@@ -1,4 +1,4 @@
-"Generate the uncertainty inventory and 50-digit seam calculations from local mathematics."
+"""Generate the uncertainty inventory and 50-digit seam calculations from local mathematics."""
 
 import re
 import runpy
@@ -196,7 +196,7 @@ def profile(s: object) -> object:
 def seam(
     label: str, point: object, left: object, right: object, std_dev: str = "0.01"
 ) -> str:
-    "Calculate the step and the two partial slopes at a specified surface point."
+    """Calculate the step and the two partial slopes at a specified surface point."""
     jump = right(point) - left(point)
     dl, dr = mp.diff(left, point), mp.diff(right, point)
     kind = "corner" if abs(jump) <= mp.mpf(std_dev) / 100 else "jump"
@@ -205,7 +205,7 @@ def seam(
 
 
 def measurements() -> list[str]:
-    "Measure representative surfaces; catalogue text defines the whole surface families."
+    """Measure representative surfaces; catalogue text defines the whole surface families."""
     half = mp.mpf("0.5")
     rows = [
         seam(
@@ -227,12 +227,11 @@ def measurements() -> list[str]:
             lambda s: mp.sqrt(-20 * (mp.log1p(s / 10) - s / 10)),
         ),
     ]
-    for x in [half, -half]:
-        rows.append(seam("G: helper h, vary x", x, h, h))
-    for mu in [mp.mpf(90) / 11, mp.mpf(110) / 9]:
-        rows.append(
-            seam("B: PMF n=10, vary mu", mu, lambda m: pmf(10, m), lambda m: pmf(10, m))
-        )
+    rows.extend(seam("G: helper h, vary x", x, h, h) for x in [half, -half])
+    rows.extend(
+        seam("B: PMF n=10, vary mu", mu, lambda m: pmf(10, m), lambda m: pmf(10, m))
+        for mu in [mp.mpf(90) / 11, mp.mpf(110) / 9]
+    )
     rows += [
         seam(
             "C: CDF n=10, vary mu",
@@ -258,14 +257,14 @@ def measurements() -> list[str]:
             "O: n_off=0,N=10,tau=1, vary s",
             mp.mpf(5),
             lambda s: 5 - s,
-            lambda s: mp.mpf(0),
+            lambda _: mp.mpf(0),
             "0.1",
         ),
         seam(
             "S: p=1,trials=2, endpoint extension",
             mp.mpf(1),
             lambda p: 1 - (1 - p) ** 2,
-            lambda p: mp.mpf(1),
+            lambda _: mp.mpf(1),
         ),
     ]
     q = mp.mpf(4)
@@ -275,7 +274,7 @@ def measurements() -> list[str]:
             "V: q=4,q_ref=2, vary n_ref",
             threshold,
             lambda n: sf(mp.sqrt(q)) + n * mp.exp(-1),
-            lambda n: mp.mpf(1),
+            lambda _: mp.mpf(1),
         )
     )
     # Median quantile changes from count zero to count one at b=ln(2).
@@ -351,10 +350,11 @@ def generate() -> str:
         .split("pub trait Float", 1)[1]
         .split("\n}", 1)[0]
     )
-    for name in re.findall(r"fn (\w+)\(", float_source):
-        text.append(
-            f"| `{name}` | out of scope: sealed Float implementation helper | trait contract | [source](../src/float.rs) |"
-        )
+    text.extend(
+        f"| `{name}` | out of scope: sealed Float implementation helper "
+        "| trait contract | [source](../src/float.rs) |"
+        for name in re.findall(r"fn (\w+)\(", float_source)
+    )
     text += [
         "",
         "## Seams",
