@@ -39,6 +39,16 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `gross_vitells_p_global` | in scope | finite q,n_ref,q_ref>=0; finite up-crossing term | V at Q(sqrt(q))+n_ref*exp(-(q-q_ref)/2)=1; T endpoint q=0; E; [source](../src/lee.rs) |
 | `trials_factor` | in scope | same as gross_vitells_p_global; Q(sqrt(q))>=MIN_POSITIVE; finite ratio | V inherited with division by local tail; T endpoint q=0; E; [source](../src/lee.rs) |
 | `sidak_p_global` | in scope | finite p_local in [0,1]; finite trials>=1 | S endpoints p_local=0,1; no interior formula switch; E; [source](../src/lee.rs) |
+| `normal_sf_u` | in scope | z may be infinite, never NaN | N; uncertain form of normal_sf; [source](../src/normal.rs) |
+| `normal_cdf_u` | in scope | z may be infinite, never NaN | N; uncertain form of normal_cdf; [source](../src/normal.rs) |
+| `z_from_p_u` | in scope | MIN_POSITIVE <= p < 1 | R at p=0.5; near_limit at the range edge; uncertain form of z_from_p; [source](../src/normal.rs) |
+| `normal_sf_propagate` | in scope | z may be infinite, never NaN | N; gradient form of normal_sf_u; [source](../src/normal.rs) |
+| `normal_cdf_propagate` | in scope | z may be infinite, never NaN | N; gradient form of normal_cdf_u; [source](../src/normal.rs) |
+| `z_from_p_propagate` | in scope | MIN_POSITIVE <= p < 1 | R at p=0.5; gradient form of z_from_p_u; [source](../src/normal.rs) |
+| `new` | out of scope: constructor of Measured | not applicable | checks std_dev only; [source](../src/uncertain.rs) |
+| `exact` | out of scope: constructor of Measured | not applicable | std_dev 0; [source](../src/uncertain.rs) |
+| `value` | out of scope: reader of Measured | not applicable | no formula; [source](../src/uncertain.rs) |
+| `std_dev` | out of scope: reader of Measured | not applicable | no formula; [source](../src/uncertain.rs) |
 | `batch_kernel` | out of scope: helper returning a kernel name | not applicable | feature and hardware dispatch; [source](../src/batch.rs) |
 | `onoff_profile_b_batch` | out of scope: batch function taking slices | not applicable | scalar or SIMD dispatch; scalar lane behavior is O; [source](../src/batch.rs) |
 | `force_scalar_kernel` | out of scope: SIMD testing helper with boolean input | not applicable | global kernel override; [source](../src/batch.rs) |

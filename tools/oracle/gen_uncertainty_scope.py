@@ -206,6 +206,22 @@ ROWS = {
         "finite p_local in [0,1]; finite trials>=1",
         "S endpoints p_local=0,1; no interior formula switch; E",
     ),
+    "normal_sf_u": ("z may be infinite, never NaN", "N; uncertain form of normal_sf"),
+    "normal_cdf_u": ("z may be infinite, never NaN", "N; uncertain form of normal_cdf"),
+    "z_from_p_u": (
+        "MIN_POSITIVE <= p < 1",
+        "R at p=0.5; near_limit at the range edge; uncertain form of z_from_p",
+    ),
+    "normal_sf_propagate": ("z may be infinite, never NaN", "N; gradient form of normal_sf_u"),
+    "normal_cdf_propagate": ("z may be infinite, never NaN", "N; gradient form of normal_cdf_u"),
+    "z_from_p_propagate": (
+        "MIN_POSITIVE <= p < 1",
+        "R at p=0.5; gradient form of z_from_p_u",
+    ),
+    "new": ("out of scope: constructor of Measured", "checks std_dev only"),
+    "exact": ("out of scope: constructor of Measured", "std_dev 0"),
+    "value": ("out of scope: reader of Measured", "no formula"),
+    "std_dev": ("out of scope: reader of Measured", "no formula"),
     "batch_kernel": (
         "out of scope: helper returning a kernel name",
         "feature and hardware dispatch",
