@@ -33,6 +33,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Names the kernel used by the Rust batch functions.
+///
 /// Return the active batch kernel name.
 ///
 /// # Errors
@@ -40,6 +42,10 @@ impl core::error::Error for BatchError {}
 ///
 /// # Usage
 /// Use to identify the active implementation.
+///
+/// # How it fits
+/// This function names the kernel that [`onoff_profile_b_batch`] uses. To read more, see [Single
+/// instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 /// # See also
 /// [`onoff_profile_b_batch`] runs the kernel.
@@ -82,6 +88,9 @@ pub mod testing {
     }
 }
 
+/// Profiles the background for each set of on/off inputs. Each result has the same bits or error as
+/// the scalar function.
+///
 /// Profile the on/off background for each lane of the input slices.
 ///
 /// All slices have the length of `n_on`; empty slices are accepted.
@@ -90,6 +99,12 @@ pub mod testing {
 ///
 /// # Usage
 /// Use for many independent on/off inputs in caller-owned slices.
+///
+/// # How it fits
+/// Use this function when you have many on/off inputs in slices. For one input, use
+/// [`crate::onoff_profile_b`]. Use [`batch_kernel`] to see the active kernel. To read more, see
+/// [Single instruction, multiple
+/// data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 /// # See also
 /// [`crate::onoff_profile_b`] defines each lane; [`batch_kernel`] names the kernel.

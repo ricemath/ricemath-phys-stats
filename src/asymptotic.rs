@@ -35,6 +35,9 @@ use crate::error::{Error, check_finite, check_level, check_nonneg, check_positiv
 use crate::float::Float;
 use crate::normal::{normal_cdf, sf, z_from_p};
 
+/// Turns a test statistic `q` into a p-value and a significance. You need it when your fit program
+/// gives you `q`.
+///
 /// The half-chi-square p-value and significance `[p, z]` of `q0` or `q_mu`:
 /// `z = sqrt(q)` and `p = 1 - Phi(z)`.
 ///
@@ -58,6 +61,13 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 /// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Take `q` from your fit program, or from [`crate::onoff_q`] for an on/off problem. For a limit
+/// with a boundary at zero signal use [`p_value_q_tilde`]. The Gaussian tail is
+/// [`crate::normal_sf`]. To read more, see [Wilks'
+/// theorem](https://en.wikipedia.org/wiki/Wilks%27_theorem).
+///
 /// # See also
 ///
 /// [`p_value_q_tilde`] for the boundary-adjusted statistic; [`cls_from_q`] for
@@ -68,6 +78,9 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
     Ok([sf(z), z])
 }
 
+/// Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it
+/// when the signal must be positive.
+///
 /// The boundary-adjusted p-value and significance `[p, z]` of `q~_mu`.
 /// With `m = mu_over_sigma`, `z = sqrt(q)` for `q <= m * m`, otherwise
 /// `z = (q + m * m) / (2 * m)`; `p = 1 - Phi(z)`.
@@ -93,6 +106,12 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 /// assert_eq!(z.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`p_value_from_q`] when there is no boundary. For CLs from these statistics, use
+/// [`cls_from_q`]. To read more, see [likelihood-ratio
+/// test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
+///
 /// # See also
 ///
 /// [`p_value_from_q`] for the half-chi-square statistic; [`cls_from_q`] for
@@ -112,6 +131,9 @@ pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error
     Ok([sf(z), z])
 }
 
+/// Gives you CLs from the test statistic of your data and the test statistic of the Asimov data.
+/// You need it to set a limit without trial experiments.
+///
 /// The asymptotic `CLs = (1 - Phi(sqrt(q))) / Phi(sqrt(q_asimov) - sqrt(q))`.
 /// Both statistics must be finite and nonnegative.
 ///
@@ -133,6 +155,12 @@ pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error
 /// use ricemath_phys_stats::asymptotic::cls_from_q;
 /// assert_eq!(cls_from_q(0.0_f64, 0.0).unwrap().to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// This is the large-sample counterpart of [`crate::cls_values`], which works from counts. Use
+/// [`expected_cls_limit`] for the limit that you expect. To read more, see [CLs
+/// method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
 ///
 /// # See also
 ///
@@ -156,6 +184,9 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
     Ok(result)
 }
 
+/// Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate.
+/// You need it to draw the expected band of a limit.
+///
 /// The expected `CLs` upper limit in the band `n_sigma`:
 /// `sigma * (Phi^-1(1 - (1 - cl) * Phi(n_sigma)) + n_sigma)`.
 /// `sigma` must be finite and positive, `cl` finite in `(0, 1)`, and `n_sigma` finite.
@@ -181,6 +212,12 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
 /// let limit = expected_cls_limit(1.0_f64, 0.5, 0.0).unwrap();
 /// assert!((limit - z_from_p(0.25_f64).unwrap()).abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// This is the large-sample counterpart of [`crate::cls_expected_limits`], which works from counts.
+/// For the observed ratio, use [`cls_from_q`]. The inverse normal tail is [`crate::z_from_p`]. To
+/// read more, see [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
 ///
 /// # See also
 ///

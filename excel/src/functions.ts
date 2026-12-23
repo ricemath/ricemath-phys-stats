@@ -185,7 +185,7 @@ export const poissonCdf = (n: number, mu: number): number =>
   call(() => engine().f64.poissonCdf(n, mu));
 
 /**
- * Probability of more than n events for a Poisson mean.
+ * Probability of n or more events for a Poisson mean.
  * @customfunction POISSON_SF
  * @param n Event count, whole number, at least 0.
  * @param mu Poisson mean in events, finite and at least 0.

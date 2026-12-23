@@ -33,6 +33,9 @@
 use crate::error::{Error, check_count, check_mean};
 use crate::float::Float;
 
+/// Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to
+/// judge a count against a known average.
+///
 /// The Poisson probability `P(N = n) = mu^n exp(-mu) / n!` of `n` events for the mean `mu`.
 ///
 /// # Usage
@@ -59,6 +62,13 @@ use crate::float::Float;
 /// assert!((p - 0.180_447_044_315_483_6).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`poisson_cdf`] for `n` events or fewer and [`poisson_sf`] for `n` events or more. The other
+/// Poisson functions of this library build on the same probabilities, for example
+/// [`crate::upper_limit`] and [`crate::cls_values`]. To read more, see [Poisson
+/// distribution](https://en.wikipedia.org/wiki/Poisson_distribution).
+///
 /// # See also
 ///
 /// [`poisson_cdf`] sums through `n`; [`poisson_sf`] sums from `n` upward.
@@ -68,6 +78,9 @@ pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     Ok(pmf(n, mu))
 }
 
+/// Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to
+/// judge a count against a known average.
+///
 /// The Poisson distribution function `P(N <= n)` for the mean `mu`.
 ///
 /// # Usage
@@ -92,6 +105,12 @@ pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 /// assert!((p - 0.423_190_081_126_843_5).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`poisson_pmf`] for exactly `n` events and [`poisson_sf`] for the upper tail.
+/// [`crate::cls_values`] uses this lower tail to build CLs. To read more, see [Cumulative
+/// distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
+///
 /// # See also
 ///
 /// [`poisson_pmf`] gives exactly `n`; [`poisson_sf`] gives at least `n`.
@@ -101,6 +120,9 @@ pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     Ok(cdf(n, mu))
 }
 
+/// Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to
+/// judge a count against a known average.
+///
 /// The Poisson survival function `P(N >= n)` for the mean `mu` (note: `>=`, so it is the
 /// p-value of an observed count `n`).
 ///
@@ -127,6 +149,12 @@ pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 /// let p = poisson_sf(1, 1e-9_f64).unwrap(); // 1 - exp(-1e-9)
 /// assert!((p - 9.999_999_995e-10).abs() < 1e-23);
 /// ```
+///
+/// # How it fits
+///
+/// This is the p-value of a count. Use [`crate::z_from_p`] to turn it into a significance, or call
+/// [`crate::discovery_p_value`], which does both. Use [`poisson_cdf`] for `n` events or fewer. To
+/// read more, see [survival function](https://en.wikipedia.org/wiki/Survival_function).
 ///
 /// # See also
 ///

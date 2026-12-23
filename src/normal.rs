@@ -18,6 +18,9 @@
 use crate::error::{Error, check_positive, invalid};
 use crate::float::Float;
 
+/// Tells you how likely it is to land at least `z` standard deviations above the middle of a bell
+/// curve. You need it to turn a significance into a p-value.
+///
 /// The standard normal survival function `Q(z) = 1 - Phi(z) = erfc(z / sqrt 2) / 2`: the
 /// one-sided p-value of the significance `z`.
 ///
@@ -42,6 +45,12 @@ use crate::float::Float;
 /// assert!((p - 2.866_515_718_791_939e-7).abs() < 1e-21);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`normal_cdf`] for the lower tail. Use [`z_from_p`] to go back from a p-value to a
+/// significance. [`crate::p_value_from_q`] and [`crate::gross_vitells_p_global`] use this tail. To
+/// read more, see [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 ///
 /// [`normal_cdf`] gives the lower tail; [`z_from_p`] inverts this upper tail.
@@ -52,6 +61,9 @@ pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
     Ok(sf(z))
 }
 
+/// Tells you how likely it is to land at most `z` standard deviations above the middle of a bell
+/// curve. You need it when you want the lower tail.
+///
 /// The standard normal distribution function `Phi(z) = erfc(-z / sqrt 2) / 2`.
 ///
 /// # Usage
@@ -75,6 +87,12 @@ pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
 /// assert!((p - 0.158_655_253_931_457_05).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`normal_sf`] for the upper tail. Use [`z_from_p`] to invert an upper-tail p-value.
+/// [`crate::cls_expected_limits`] and [`crate::cls_from_q`] use this function inside. To read more,
+/// see [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 ///
 /// [`normal_sf`] gives the upper tail; [`z_from_p`] inverts an upper-tail p-value.
@@ -85,6 +103,9 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     Ok(T::HALF * (-z * T::FRAC_1_SQRT_2).erfc())
 }
 
+/// Tells you how many standard deviations a p-value is worth. You need it to report a rare result
+/// as a significance.
+///
 /// The one-sided significance `Z` of the p-value `p`: the solution of `Q(Z) = p`, that is
 /// `Z = Phi^-1(1 - p)`. A p-value above 0.5 gives a negative `Z`.
 ///
@@ -110,6 +131,12 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// let z = z_from_p(2.866_515_718_791_939e-7_f64).unwrap();
 /// assert!((z - 5.0).abs() < 1e-13);
 /// ```
+///
+/// # How it fits
+///
+/// This function inverts [`normal_sf`]. [`crate::discovery_p_value`] calls it to turn a Poisson
+/// p-value into a significance. Use [`crate::poisson_sf`] first when you start from a count. To
+/// read more, see [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # See also
 ///

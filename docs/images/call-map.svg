@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 606" width="1000" height="606" role="img" font-family="sans-serif">
+<title>Map of the function groups of ricemath-phys-stats</title>
+<desc>Eight rows. Each row shows what you have, the functions that you call, and what you get. Rows cover counts with a background, counts without a background, limits, planning, on/off counts, a test statistic, conversion between a p-value and a significance, and the look-elsewhere correction.</desc>
+<defs><marker id="h" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+<text x="20" y="34" font-size="16" font-weight="bold" fill="currentColor">You have</text>
+<text x="360" y="34" font-size="16" font-weight="bold" fill="currentColor">You call</text>
+<text x="770" y="34" font-size="16" font-weight="bold" fill="currentColor">You get</text>
+<rect x="10" y="70" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="100" font-size="14" fill="currentColor">A count n and a background b</text>
+<line x1="300" y1="95.0" x2="340" y2="95.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="70" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="100" font-size="14" font-family="monospace" fill="currentColor">discovery_p_value, lr_discovery_z</text>
+<line x1="725" y1="95.0" x2="765" y2="95.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="70" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="100" font-size="14" fill="currentColor">p-value and significance</text>
+<rect x="10" y="132" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="162" font-size="14" fill="currentColor">A count n, no background</text>
+<line x1="300" y1="157.0" x2="340" y2="157.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="132" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="162" font-size="14" font-family="monospace" fill="currentColor">upper_limit, lower_limit, central_interval</text>
+<line x1="725" y1="157.0" x2="765" y2="157.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="132" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="154" font-size="14" fill="currentColor">a limit or range for the</text>
+<text x="780" y="170" font-size="14" fill="currentColor">mean</text>
+<rect x="10" y="194" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="216" font-size="14" fill="currentColor">A count n and a background b, for</text>
+<text x="20" y="232" font-size="14" fill="currentColor">a limit</text>
+<line x1="300" y1="219.0" x2="340" y2="219.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="194" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="224" font-size="14" font-family="monospace" fill="currentColor">cls_upper_limit, fc_interval</text>
+<line x1="725" y1="219.0" x2="765" y2="219.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="194" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="224" font-size="14" fill="currentColor">a limit on the signal</text>
+<rect x="10" y="256" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="278" font-size="14" fill="currentColor">A planned signal s and background</text>
+<text x="20" y="294" font-size="14" fill="currentColor">b</text>
+<line x1="300" y1="281.0" x2="340" y2="281.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="256" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="278" font-size="14" font-family="monospace" fill="currentColor">asimov_discovery_z, discovery_count,</text>
+<text x="355" y="294" font-size="14" font-family="monospace" fill="currentColor">cls_expected_limits</text>
+<line x1="725" y1="281.0" x2="765" y2="281.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="256" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="278" font-size="14" fill="currentColor">expected significance or</text>
+<text x="780" y="294" font-size="14" fill="currentColor">limit</text>
+<rect x="10" y="318" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="340" font-size="14" fill="currentColor">On and off counts and an exposure</text>
+<text x="20" y="356" font-size="14" fill="currentColor">ratio</text>
+<line x1="300" y1="343.0" x2="340" y2="343.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="318" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="348" font-size="14" font-family="monospace" fill="currentColor">li_ma_z, onoff_profile_b, onoff_q</text>
+<line x1="725" y1="343.0" x2="765" y2="343.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="318" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="340" font-size="14" fill="currentColor">significance, or test</text>
+<text x="780" y="356" font-size="14" fill="currentColor">statistic q</text>
+<rect x="10" y="380" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="402" font-size="14" fill="currentColor">A test statistic q from your own</text>
+<text x="20" y="418" font-size="14" fill="currentColor">fit</text>
+<line x1="300" y1="405.0" x2="340" y2="405.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="380" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="410" font-size="14" font-family="monospace" fill="currentColor">p_value_from_q, cls_from_q</text>
+<line x1="725" y1="405.0" x2="765" y2="405.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="380" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="402" font-size="14" fill="currentColor">p-value, significance,</text>
+<text x="780" y="418" font-size="14" fill="currentColor">CLs</text>
+<rect x="10" y="442" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="472" font-size="14" fill="currentColor">A p-value or a significance</text>
+<line x1="300" y1="467.0" x2="340" y2="467.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="442" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="472" font-size="14" font-family="monospace" fill="currentColor">z_from_p, normal_sf, normal_cdf</text>
+<line x1="725" y1="467.0" x2="765" y2="467.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="442" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="472" font-size="14" fill="currentColor">the other one of the two</text>
+<rect x="10" y="504" width="290" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="20" y="526" font-size="14" fill="currentColor">A local p-value, many places</text>
+<text x="20" y="542" font-size="14" fill="currentColor">searched</text>
+<line x1="300" y1="529.0" x2="340" y2="529.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="345" y="504" width="380" height="50" rx="6" fill="#4a86c5" fill-opacity="0.18" stroke="#4a86c5" stroke-width="1.5"/>
+<text x="355" y="534" font-size="14" font-family="monospace" fill="currentColor">sidak_p_global, gross_vitells_p_global</text>
+<line x1="725" y1="529.0" x2="765" y2="529.0" stroke="currentColor" stroke-width="2" marker-end="url(#h)"/>
+<rect x="770" y="504" width="220" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="780" y="534" font-size="14" fill="currentColor">a global p-value</text>
+<text x="20" y="590" font-size="14" fill="currentColor">Read each row from left to right. A result of one row can be the input of the next row, for example a p-value goes to the last row.</text>
+</svg>

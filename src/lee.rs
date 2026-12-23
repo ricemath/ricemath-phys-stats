@@ -46,6 +46,9 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
     }
 }
 
+/// Tells you the chance that a peak this high shows up anywhere in your search range. You need it
+/// when you scan one parameter, such as a mass.
+///
 /// The global p-value of a search over one parameter, by the up-crossing bound of Gross and
 /// Vitells for one degree of freedom: `Q(sqrt q) + n_ref exp(-(q - q_ref) / 2)`.
 ///
@@ -73,6 +76,12 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
 /// assert!((p - 0.158_655_253_931_457_05).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// [`trials_factor`] divides this bound by the local p-value. For a known number of independent
+/// trials, use [`sidak_p_global`]. Take `q` from a fit, or from [`crate::onoff_q`]. To read more,
+/// see [look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect).
+///
 /// # See also
 ///
 /// [`trials_factor`] divides this bound by the local p-value;
@@ -81,6 +90,9 @@ pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, E
     global_and_local(q, n_ref, q_ref).map(|(g, _)| g)
 }
 
+/// Tells you how many times larger the global p-value is than the local one. You need it to say how
+/// big the look-elsewhere effect is.
+///
 /// The trials factor `p_global / p_local` of [`gross_vitells_p_global`].
 ///
 /// # Usage
@@ -106,6 +118,13 @@ pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, E
 /// assert_eq!(trials_factor(4.0_f64, 0.0, 1.0), Ok(1.0));
 /// ```
 ///
+/// # How it fits
+///
+/// This function calls [`gross_vitells_p_global`]. For independent trials, [`sidak_p_global`] is
+/// the direct choice. See the [look-elsewhere
+/// effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect). To read more, see [look-elsewhere
+/// effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect).
+///
 /// # See also
 ///
 /// [`gross_vitells_p_global`] returns the global bound;
@@ -123,6 +142,9 @@ pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the chance that at least one of several independent trials gives a p-value this small.
+/// You need it when you ran a known number of separate tests.
+///
 /// The global p-value of `trials` independent trials (Sidak):
 /// `1 - (1 - p_local)^trials`, computed as `-expm1(trials * ln(1 - p_local))`.
 ///
@@ -147,6 +169,12 @@ pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
 /// let p = sidak_p_global(1e-12_f64, 100.0).unwrap();
 /// assert!(((p - 1e-10) / 1e-10).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// For a search over a continuous parameter, use [`gross_vitells_p_global`]. Take `p_local` from
+/// [`crate::poisson_sf`] or [`crate::discovery_p_value`]. To read more, see [Sidak
+/// correction](https://en.wikipedia.org/wiki/%C5%A0id%C3%A1k_correction).
 ///
 /// # See also
 ///

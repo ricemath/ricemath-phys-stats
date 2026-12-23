@@ -630,7 +630,7 @@ R : constant Poisson.Result := Poisson.Poisson_Pmf (3, 2.5);
 
 ### poisson_sf
 
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 **Ada call:** `Poisson.Poisson_Sf (N : Natural; Mu : Real) return Poisson.Result`
 
@@ -638,7 +638,7 @@ R : constant Poisson.Result := Poisson.Poisson_Pmf (3, 2.5);
 - `n`: the number of events you counted. A whole number, 0 to 1,000,000.
 - `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The probability of more than `n` events, from 0 to 1.
+**Result:** The probability of `n` events or more, from 0 to 1.
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 

@@ -421,13 +421,13 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 `CALL "rm_physstats_poisson_sf" USING BY VALUE n BY VALUE mu BY REFERENCE out BY REFERENCE detail RETURNING code`
 
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 **Inputs:**
 - `n`: the number of events you counted. A whole number, 0 to 1,000,000.
 - `mu`: the expected number of events. An expected count (no unit). A finite number from 0 to 10,000,000.
 
-**Result:** The probability of more than `n` events, from 0 to 1.
+**Result:** The probability of `n` events or more, from 0 to 1.
 
 `out` is one value.
 

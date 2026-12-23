@@ -41,7 +41,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 | --- | --- | --- |
 | `normal_sf(z)`, `normal_cdf(z)` | `z` in standard deviations, not NaN | upper-tail, lower-tail probability |
 | `z_from_p(p)` | probability above 0, below 1 | `z`, in standard deviations |
-| `poisson_pmf(n, mu)`, `poisson_cdf(n, mu)`, `poisson_sf(n, mu)` | count `n` 0 to 1,000,000; expected count `mu` 0 to 10,000,000 | probability of exactly `n`, `n` or fewer, more than `n` |
+| `poisson_pmf(n, mu)`, `poisson_cdf(n, mu)`, `poisson_sf(n, mu)` | count `n` 0 to 1,000,000; expected count `mu` 0 to 10,000,000 | probability of exactly `n`, `n` or fewer, `n` or more |
 | `upper_limit(n, cl)`, `lower_limit(n, cl)` | count `n` 0 to 1,000,000; confidence level `cl` above 0, below 1 | limit of the mean, expected count |
 | `central_interval(n, cl)` | as for `upper_limit` | `low`, `high`, expected counts |
 | `asimov_discovery_z(s, b)`, `asimov_exclusion_z(s, b)` | expected signal `s` 0 or more; expected background `b` above 0 | expected significance, standard deviations |
@@ -76,7 +76,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### poisson_cdf
 **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
 ### poisson_sf
-**In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+**In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 ### upper_limit
 **In plain words:** Tells you the largest average that still fits a count of `n` events at your confidence level. You need it when you saw few events and want a ceiling.
 ### lower_limit

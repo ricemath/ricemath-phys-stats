@@ -285,7 +285,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `PoissonSf`
 
-- **In plain words:** Tells you how likely it is to count more than `n` events when you expect `mu`. You need it to judge a count against a known average.
+- **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
 
 - **Call:** `PoissonSf(n, mu)`. Signature: `func PoissonSf[T Float](n uint32, mu T) (T, error)`. Single precision: pass `float32` values, for example `PoissonSf[float32](...)`. Then `T` is `float32` and so is the result. Counts stay `uint32`.
 - **Inputs:**
@@ -295,7 +295,7 @@ Each function returns `(value, error)`. Check the error before you use the value
   | `n` | `uint32` | none | the number of events you counted | A whole number, 0 to 1,000,000. |
   | `mu` | `T` | expected count | the expected number of events | A finite number from 0 to 10,000,000. |
 
-- **Result:** Type: `T`. The probability of more than `n` events, from 0 to 1.
+- **Result:** Type: `T`. The probability of `n` events or more, from 0 to 1.
 - **Errors:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (it gives an `*physstats.InvalidInputError`. Test it with `errors.Is(err, physstats.ErrInvalidInput)`. `errors.As` gives `Name` and `Reason`). To correct it, change the argument so that it is inside the limits in the Inputs table.
 - **Example:**
 

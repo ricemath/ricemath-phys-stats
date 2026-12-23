@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" width="700" height="360" role="img" font-family="sans-serif">
+<title>Poisson probabilities for a mean of 3.2 events</title>
+<desc>Bars show the Poisson probability of 0 to 14 events when the mean is 3.2. The bars for 10 events or more are orange and inside a dashed box. Their sum is the p-value 0.001762. Illustration; bar heights follow the Poisson formula.</desc>
+<line x1="70" y1="300" x2="680" y2="300" stroke="currentColor" stroke-width="2"/>
+<line x1="70" y1="300" x2="70" y2="60" stroke="currentColor" stroke-width="2"/>
+<rect x="470" y="70" width="200" height="230" fill="#d9822b" fill-opacity="0.15" stroke="#d9822b" stroke-dasharray="5 4"/>
+<rect x="76" y="259.7" width="28" height="40.3" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="116" y="171.1" width="28" height="128.9" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="156" y="93.8" width="28" height="206.2" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="196" y="80.0" width="28" height="220.0" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="236" y="124.0" width="28" height="176.0" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="276" y="187.4" width="28" height="112.6" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="316" y="239.9" width="28" height="60.1" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="356" y="272.5" width="28" height="27.5" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="396" y="289.0" width="28" height="11.0" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="436" y="296.1" width="28" height="3.9" fill="#4a86c5" stroke="#4a86c5"/>
+<rect x="476" y="298.8" width="28" height="1.2" fill="#d9822b" stroke="#d9822b"/>
+<rect x="516" y="299.6" width="28" height="1.0" fill="#d9822b" stroke="#d9822b"/>
+<rect x="556" y="299.9" width="28" height="1.0" fill="#d9822b" stroke="#d9822b"/>
+<rect x="596" y="300.0" width="28" height="1.0" fill="#d9822b" stroke="#d9822b"/>
+<rect x="636" y="300.0" width="28" height="1.0" fill="#d9822b" stroke="#d9822b"/>
+<text x="90.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">0</text>
+<text x="130.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">1</text>
+<text x="170.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">2</text>
+<text x="210.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">3</text>
+<text x="250.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">4</text>
+<text x="290.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">5</text>
+<text x="330.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">6</text>
+<text x="370.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">7</text>
+<text x="410.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">8</text>
+<text x="450.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">9</text>
+<text x="490.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">10</text>
+<text x="530.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">11</text>
+<text x="570.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">12</text>
+<text x="610.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">13</text>
+<text x="650.0" y="320" text-anchor="middle" font-size="14" fill="currentColor">14</text>
+<text x="370.0" y="346" text-anchor="middle" font-size="14" fill="currentColor">count n (number of events)</text>
+<text x="20" y="180" font-size="14" fill="currentColor" transform="rotate(-90 20 180)" text-anchor="middle">probability of exactly n events</text>
+<text x="478" y="100" font-size="14" fill="currentColor">10 events or more:</text>
+<text x="478" y="120" font-size="14" fill="currentColor">p = 0.001762</text>
+<text x="478" y="140" font-size="14" fill="currentColor">(poisson_sf).</text>
+<text x="478" y="170" font-size="14" fill="currentColor">These bars are too</text>
+<text x="478" y="190" font-size="14" fill="currentColor">short to see.</text>
+<text x="158.0" y="72" font-size="14" fill="currentColor">mean = 3.2 (the background)</text>
+</svg>
