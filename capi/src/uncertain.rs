@@ -99,7 +99,7 @@ pub extern "C" fn rm_phys_stats_note_text(note: i32) -> *const c_char {
         return c"unknown note".as_ptr();
     }
     let position = usize::try_from(note >> 8).unwrap_or(0);
-    let (table, none, other) = match note & 255 {
+    let (table, bare, other) = match note & 255 {
         NOTE_NEAR_LIMIT => (
             &NEAR,
             c"near_limit: an input is within two standard deviations of a limit",
@@ -113,7 +113,7 @@ pub extern "C" fn rm_phys_stats_note_text(note: i32) -> *const c_char {
         _ => return c"unknown note".as_ptr(),
     };
     if position == 0 {
-        return none.as_ptr();
+        return bare.as_ptr();
     }
     position
         .checked_sub(1)

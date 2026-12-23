@@ -159,7 +159,10 @@ fn outputs_are_marked_or_fail() {
         value: f64::NAN,
         ..ok
     };
-    assert!(resolve([Slot::Ready(ok), Slot::Ready(nan)]).unwrap()[1].note & 255 == 2);
+    assert_eq!(
+        resolve([Slot::Ready(ok), Slot::Ready(nan)]).unwrap()[1].note & 255,
+        2
+    );
     let e = resolve([Slot::Lost(None), Slot::Ready(nan)]).unwrap_err();
     assert_eq!(e.detail().code & 255, RM_PHYS_STATS_UNAVAILABLE);
     let o = out_f32(ok);
