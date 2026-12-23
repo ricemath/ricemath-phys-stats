@@ -70,8 +70,10 @@ def multi_rust_block() -> str:
             (
                 f'multi!("{name}", {module}, {name}_u, {name}_propagate,',
                 f"    [{symbols}],",
-                f"    counts: [{', '.join(counts)}], "
-                f"reals: [{', '.join(reals)}], outputs: {outs});",
+                (
+                    f"    counts: [{', '.join(counts)}], "
+                    f"reals: [{', '.join(reals)}], outputs: {outs});"
+                ),
             )
         )
     lines.append(RUST_END)
