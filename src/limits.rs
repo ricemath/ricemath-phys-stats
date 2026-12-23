@@ -14,8 +14,9 @@
 
 use crate::error::{Error, check_count, check_level};
 use crate::float::Float;
-use crate::poisson::{cdf, sf};
+use crate::poisson::{cdf, pmf, sf};
 use crate::solve::root_decreasing;
+use crate::uncertain::{self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError};
 
 /// Tells you the largest average that still fits a count of `n` events at your confidence level.
 /// You need it when you saw few events and want a ceiling.
@@ -171,6 +172,270 @@ fn lower_at<T: Float>(n: u32, alpha: T) -> Result<T, Error> {
         return Ok(T::ZERO);
     }
     root_decreasing(|mu| Ok(alpha - sf(n, mu)), T::ZERO, T::from_u32(n))
+}
+
+/// The result of a `_propagate` call with the one input `cl` (crate-internal).
+fn cl_result<T: Float>(
+    v: T,
+    g: [f64; 1],
+    std_dev: &[T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+    c: f64,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (u, r) = uncertain::inputs(std_dev, &["cl"], correlation)?;
+    let sd = u.first().copied().unwrap_or(0.0);
+    let warning = uncertain::near_limit("cl", c, sd, 0.0, 1.0);
+    uncertain::finish(v, g, &u, r.as_ref(), warning, "the slope is not finite")
+}
+
+/// The uncertain form of [`upper_limit`]: `cl` is a [`Measured`], `n` stays a plain count.
+///
+/// The limit solves an equation in `mu`, so the slope is the implicit derivative
+/// `1 / P(n; mu_up)`. The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `cl` as a [`Measured`] (dimensionless, in `(0, 1)`). When `cl` +/- 2 standard
+/// deviations leaves `(0, 1)` the result has the `near_limit` warning for `cl`. There is no
+/// seam. A result whose standard deviation is not finite is an error.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::{upper_limit, upper_limit_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = upper_limit_u(3, Measured::new(0.9_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), upper_limit(3, 0.9_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`upper_limit_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`lower_limit_u`] for the other limit.
+pub fn upper_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    upper_limit_propagate(n, [cl.value()], [cl.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`upper_limit_u`]: arrays, optional correlation matrix, full gradient.
+///
+/// # Usage
+///
+/// The gradient holds the slope `1 / P(n; mu_up)`, also when `cl` is exact.
+///
+/// # Errors
+///
+/// Same errors as [`upper_limit_u`], and [`UncertainError::BadStdDev`] and
+/// [`UncertainError::BadCorrelation`] for bad inputs.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::upper_limit_propagate;
+/// let p = upper_limit_propagate(3, [0.9_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # How it fits
+///
+/// [`upper_limit_u`] calls this function.
+///
+/// # See also
+///
+/// [`lower_limit_u`] for the other limit.
+pub fn upper_limit_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [cl] = value;
+    let v = upper_limit(n, cl)?;
+    let mu = v.to_f64();
+    let g = [1.0 / pmf(n, mu)];
+    cl_result(v, g, &std_dev, correlation, cl.to_f64())
+}
+
+/// The uncertain form of [`lower_limit`]: `cl` is a [`Measured`], `n` stays a plain count.
+///
+/// The limit solves an equation in `mu`, so the slope is the implicit derivative
+/// `-1 / P(n-1; mu_lo)` (0 for `n = 0`). The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `cl` as a [`Measured`] (dimensionless, in `(0, 1)`). When `cl` +/- 2 standard
+/// deviations leaves `(0, 1)` the result has the `near_limit` warning for `cl`. There is no
+/// seam. A result whose standard deviation is not finite is an error.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::{lower_limit, lower_limit_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = lower_limit_u(3, Measured::new(0.9_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), lower_limit(3, 0.9_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`lower_limit_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`upper_limit_u`] for the other limit.
+pub fn lower_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    lower_limit_propagate(n, [cl.value()], [cl.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`lower_limit_u`]: arrays, optional correlation matrix, full gradient.
+///
+/// # Usage
+///
+/// The gradient holds the slope `-1 / P(n-1; mu_lo)` (0 for `n = 0`), also when `cl` is exact.
+///
+/// # Errors
+///
+/// Same errors as [`lower_limit_u`], and [`UncertainError::BadStdDev`] and
+/// [`UncertainError::BadCorrelation`] for bad inputs.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::lower_limit_propagate;
+/// let p = lower_limit_propagate(3, [0.9_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # How it fits
+///
+/// [`lower_limit_u`] calls this function.
+///
+/// # See also
+///
+/// [`upper_limit_u`] for the other limit.
+pub fn lower_limit_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [cl] = value;
+    let v = lower_limit(n, cl)?;
+    let mu = v.to_f64();
+    let g = [n.checked_sub(1).map_or(0.0, |k| -1.0 / pmf(k, mu))];
+    cl_result(v, g, &std_dev, correlation, cl.to_f64())
+}
+
+/// The uncertain form of [`central_interval`]: `[lower, upper]`, each end a [`Field`].
+///
+/// With `alpha = (1 - cl) / 2` on each side, the slopes are `-1 / (2 P(n-1; mu_lo))` and
+/// `1 / (2 P(n; mu_up))`. The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `cl` as a [`Measured`]. An end whose standard deviation is not finite is unavailable
+/// with a reason, and the other end is normal. The `near_limit` warning is as for
+/// [`upper_limit_u`].
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// both ends are unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::{central_interval, central_interval_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = central_interval_u(3, Measured::new(0.9_f64, 0.01).unwrap()).unwrap();
+/// let plain = central_interval(3, 0.9_f64).unwrap();
+/// assert_eq!(r[0].unwrap().value.to_bits(), plain[0].to_bits());
+/// assert_eq!(r[1].unwrap().value.to_bits(), plain[1].to_bits());
+/// ```
+///
+/// # How it fits
+///
+/// [`central_interval_propagate`] gives the gradients too.
+///
+/// # See also
+///
+/// [`upper_limit_u`] for one side.
+pub fn central_interval_u<T: Float>(
+    n: u32,
+    cl: Measured<T>,
+) -> Result<[Field<T>; 2], UncertainError> {
+    let [lo, up] = central_interval_propagate(n, [cl.value()], [cl.std_dev()], None)?;
+    match (lo, up) {
+        (Err(a), Err(_)) => Err(UncertainError::Unavailable(a)),
+        (lo, up) => Ok([lo.map(|p| p.output), up.map(|p| p.output)]),
+    }
+}
+
+/// The lower-level form of [`central_interval_u`]: one [`Propagated`] (or the reason) for each end.
+///
+/// # Usage
+///
+/// Each gradient holds the slope of that end, also when `cl` is exact.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`] and
+/// [`UncertainError::Plain`]; an end with no finite slope is `Err(Unavailable)` in the array.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::limits::central_interval_propagate;
+/// let [lo, up] = central_interval_propagate(3, [0.9_f64], [0.0], None).unwrap();
+/// assert!(lo.unwrap().gradient[0] < 0.0 && up.unwrap().gradient[0] > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`central_interval_u`] calls this function.
+///
+/// # See also
+///
+/// [`upper_limit_propagate`] for one side.
+pub fn central_interval_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<[Result<Propagated<T, 1>, Unavailable>; 2], UncertainError> {
+    let [cl] = value;
+    let [lo, up] = central_interval(n, cl)?;
+    let c = cl.to_f64();
+    let g_lo = n.checked_sub(1).map_or(0.0, |k| -0.5 / pmf(k, lo.to_f64()));
+    let g_up = 0.5 / pmf(n, up.to_f64());
+    let mut out = [
+        Err(Unavailable { reason: "" }),
+        Err(Unavailable { reason: "" }),
+    ];
+    for (slot, (v, g)) in out.iter_mut().zip([(lo, g_lo), (up, g_up)]) {
+        *slot = match cl_result(v, [g], &std_dev, correlation, c) {
+            Ok(p) => Ok(p),
+            Err(UncertainError::Unavailable(u)) => Err(u),
+            Err(e) => return Err(e),
+        };
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
