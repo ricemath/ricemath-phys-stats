@@ -147,6 +147,14 @@ func CheckCorrelation(r [][]float64, n int) error {
 			}
 		}
 	}
+	return checkPSD(r, n)
+}
+
+// checkPSD runs a Cholesky pass that accepts positive semidefinite matrices.
+func checkPSD(r [][]float64, n int) error {
+	bad := func(reason string) error {
+		return &UncertainError{Kind: ErrBadCorrelation, Reason: reason}
+	}
 	l := make([][]float64, n)
 	for i := range l {
 		l[i] = make([]float64, n)
@@ -265,6 +273,36 @@ func CheckRange(input string, value, stdDev, lo, hi float64) (*Warning, error) {
 	return nil, nil
 }
 
+// widestSide returns the side with the largest propagated deviation, using
+// complete gradients. A side with a slope that is not finite for an input with
+// u > 0 is skipped. It returns -1 when no side is usable.
+func widestSide(sides [][]float64, u []float64, r [][]float64) (int, float64, error) {
+	best, bestU := -1, -1.0
+	for i, g := range sides {
+		if len(g) != len(u) {
+			return -1, 0, &UncertainError{Kind: ErrUnavailable, Reason: "gradient and std_dev lengths differ"}
+		}
+		finite := true
+		used := make([]float64, len(g))
+		for k, v := range g {
+			if u[k] == 0 {
+				continue
+			}
+			if math.IsNaN(v) || math.IsInf(v, 0) {
+				finite = false
+			}
+			used[k] = v
+		}
+		if !finite {
+			continue
+		}
+		if s := StdDevOf(used, u, r); s > bestU {
+			best, bestU = i, s
+		}
+	}
+	return best, bestU, nil
+}
+
 // SeamStepLimit is the largest runtime output step, as a fraction of the
 // largest propagated standard deviation, that seam handling accepts.
 const SeamStepLimit = 0.01
@@ -286,28 +324,9 @@ func ResolveSeam[T Float](value T, input string, sides [][]float64, u []float64,
 			return Field[T]{}, err
 		}
 	}
-	best, bestU := -1, -1.0
-	for i, g := range sides {
-		if len(g) != len(u) {
-			return Field[T]{}, &UncertainError{Kind: ErrUnavailable, Reason: "gradient and std_dev lengths differ"}
-		}
-		finite := true
-		used := make([]float64, len(g))
-		for k, v := range g {
-			if u[k] == 0 {
-				continue
-			}
-			if math.IsNaN(v) || math.IsInf(v, 0) {
-				finite = false
-			}
-			used[k] = v
-		}
-		if !finite {
-			continue
-		}
-		if s := StdDevOf(used, u, r); s > bestU {
-			best, bestU = i, s
-		}
+	best, bestU, err := widestSide(sides, u, r)
+	if err != nil {
+		return Field[T]{}, err
 	}
 	if best < 0 || math.IsNaN(step) || math.IsInf(step, 0) || step < 0 {
 		return unavailable(value, "no finite slope near the seam"), nil
