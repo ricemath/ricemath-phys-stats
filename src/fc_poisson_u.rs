@@ -1,7 +1,6 @@
 // The uncertain forms (`_u` and `_propagate`) of `fc_interval`. This file is included into
 // `fc_poisson.rs`.
 
-use crate::error::MAX_MEAN;
 use crate::uncertain::{
     self, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable,
 };
