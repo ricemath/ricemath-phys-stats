@@ -245,32 +245,22 @@ c::rm_physstats_upper_limit_f32	int32_t rm_physstats_upper_limit_f32(uint32_t n,
 c::rm_physstats_version	const char *rm_physstats_version(void);
 c::rm_physstats_z_from_p	int32_t rm_physstats_z_from_p(double p, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_z_from_p_f32	int32_t rm_physstats_z_from_p_f32(float p, float *out, RmPhysstatsErrorDetail *detail);
-rust::Float::abs	fn abs(self) -> Self {
-rust::Float::constants_and_flags	fn constants_and_flags() {
-rust::Float::conversion_extremes_and_nan_payloads	fn conversion_extremes_and_nan_payloads() {
-rust::Float::conversion_rounding_boundaries	fn conversion_rounding_boundaries() {
-rust::Float::conversions	fn conversions() {
-rust::Float::erfc	fn erfc(self) -> Self {
-rust::Float::exp	fn exp(self) -> Self {
-rust::Float::exp_m1	fn exp_m1(self) -> Self {
-rust::Float::f32_to_f64	fn f32_to_f64(v: f32) -> f64 {
-rust::Float::f64_to_f32	fn f64_to_f32(v: f64) -> f32 {
-rust::Float::floor	fn floor(self) -> Self {
-rust::Float::from_f64	fn from_f64(v: f64) -> Self {
-rust::Float::from_u32	fn from_u32(n: u32) -> Self {
-rust::Float::is_finite	fn is_finite(self) -> bool {
-rust::Float::is_nan	fn is_nan(self) -> bool {
-rust::Float::libm_functions_are_used	fn libm_functions_are_used() {
-rust::Float::ln	fn ln(self) -> Self {
-rust::Float::ln_1p	fn ln_1p(self) -> Self {
-rust::Float::ln_gamma	fn ln_gamma(self) -> Self {
-rust::Float::max	fn max(self, other: Self) -> Self {
-rust::Float::min	fn min(self, other: Self) -> Self {
-rust::Float::round_significand	fn round_significand(significand: u64, shift: u64) -> u64 {
-rust::Float::same<T: Float>	fn same<T: Float>(a: T, b: T) -> bool {
-rust::Float::sqrt	fn sqrt(self) -> Self {
-rust::Float::to_f64	fn to_f64(self) -> f64 {
-rust::Float::widening_nan_payloads	fn widening_nan_payloads() {
+rust::Float::abs	fn abs(self) -> Self;
+rust::Float::erfc	fn erfc(self) -> Self;
+rust::Float::exp	fn exp(self) -> Self;
+rust::Float::exp_m1	fn exp_m1(self) -> Self;
+rust::Float::floor	fn floor(self) -> Self;
+rust::Float::from_f64	fn from_f64(v: f64) -> Self;
+rust::Float::from_u32	fn from_u32(n: u32) -> Self;
+rust::Float::is_finite	fn is_finite(self) -> bool;
+rust::Float::is_nan	fn is_nan(self) -> bool;
+rust::Float::ln	fn ln(self) -> Self;
+rust::Float::ln_1p	fn ln_1p(self) -> Self;
+rust::Float::ln_gamma	fn ln_gamma(self) -> Self;
+rust::Float::max	fn max(self, other: Self) -> Self;
+rust::Float::min	fn min(self, other: Self) -> Self;
+rust::Float::sqrt	fn sqrt(self) -> Self;
+rust::Float::to_f64	fn to_f64(self) -> f64;
 rust::asimov::asimov_discovery_z	asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error>
 rust::asimov::asimov_discovery_z_unc	asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error>
 rust::asimov::asimov_exclusion_z	asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error>
