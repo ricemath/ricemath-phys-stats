@@ -136,12 +136,19 @@ fn given_bits_when_u_runs_then_value_equals_plain_and_exact_gives_zero() {
     );
     let r = cls_from_q_u(Measured::exact(2.0_f64), Measured::exact(6.0)).unwrap();
     assert_eq!(r.std_dev, 0.0);
-    let r = expected_cls_limit_u(Measured::exact(1.0_f64), Measured::exact(0.95), Measured::exact(1.0))
-        .unwrap();
+    let r = expected_cls_limit_u(
+        Measured::exact(1.0_f64),
+        Measured::exact(0.95),
+        Measured::exact(1.0),
+    )
+    .unwrap();
     assert_eq!(r.std_dev, 0.0);
     let r = Measured::new(2.0_f32, 0.1).unwrap();
     let f = cls_from_q_u(r, Measured::exact(6.0_f32)).unwrap();
-    assert_eq!(f.value.to_bits(), cls_from_q(2.0_f32, 6.0).unwrap().to_bits());
+    assert_eq!(
+        f.value.to_bits(),
+        cls_from_q(2.0_f32, 6.0).unwrap().to_bits()
+    );
 }
 
 #[test]
@@ -189,7 +196,11 @@ fn given_q_tilde_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_ca
 #[test]
 fn given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo() {
     let (q0, a0, uq, ua) = (2.0_f64, 6.0_f64, 0.1_f64, 0.3_f64);
-    let r = cls_from_q_u(Measured::new(q0, uq).unwrap(), Measured::new(a0, ua).unwrap()).unwrap();
+    let r = cls_from_q_u(
+        Measured::new(q0, uq).unwrap(),
+        Measured::new(a0, ua).unwrap(),
+    )
+    .unwrap();
     let mc = sample_sd(|g| cls_from_q(q0 + uq * g.normal(), a0 + ua * g.normal()).unwrap());
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
     let e = expected_cls_limit_u(
@@ -199,8 +210,12 @@ fn given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo() {
     )
     .unwrap();
     let mc = sample_sd(|g| {
-        expected_cls_limit(1.0 + 0.05 * g.normal(), 0.95 + 0.01 * g.normal(), 1.0 + 0.1 * g.normal())
-            .unwrap()
+        expected_cls_limit(
+            1.0 + 0.05 * g.normal(),
+            0.95 + 0.01 * g.normal(),
+            1.0 + 0.1 * g.normal(),
+        )
+        .unwrap()
     });
     assert!((e.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", e.std_dev);
     // near the limit of cl: warning, not a failure.
