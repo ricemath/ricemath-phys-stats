@@ -159,20 +159,18 @@ fn given_n_off_zero_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte
 
 #[test]
 fn given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_normal() {
-    // Find b where the median quantile count changes, by bisection on the plain function.
-    let med = |b: f64| cls_expected_limits(b, 0.95).unwrap()[2];
-    let (mut lo, mut hi) = (3.0_f64, 5.0_f64);
-    assert!(med(lo) != med(hi));
+    // The median band has count 3 while CDF(3; b) >= 1/2: bisect for that seam in b.
+    let (mut lo, mut hi) = (3.0_f64, 4.5_f64);
     for _ in 0..60 {
         let mid = 0.5 * (lo + hi);
-        if med(mid) == med(lo) {
+        if ricemath_phys_stats::poisson::poisson_cdf(3, mid).unwrap() >= 0.5 {
             lo = mid;
         } else {
             hi = mid;
         }
     }
     let r = cls_expected_limits_u(m(lo - 0.01, 0.05), m(0.95, 0.0)).unwrap();
-    assert!(r[2].is_err(), "median band must be a jump: lo={lo} {:?} {:?}", r[2], cls_expected_limits(lo + 0.1, 0.95).unwrap());
+    assert!(r[2].is_err(), "median band must be a jump: {:?}", r[2]);
     assert!(r[2].unwrap_err().reason.contains("jump"));
     let r = cls_expected_limits_u(m(lo - 0.01, 1e-9), m(0.95, 0.0)).unwrap();
     assert!(r.iter().all(Result::is_ok));
