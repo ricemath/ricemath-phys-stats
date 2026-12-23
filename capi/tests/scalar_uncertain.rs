@@ -55,7 +55,7 @@ fn c99_replay_edges_and_threads() {
             "-I",
         ])
         .arg(root().join("capi/include"))
-        .arg(root().join("capi/tests/scalar_uncertain.c"))
+        .arg(root().join("tests/c/scalar_uncertain.c"))
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
