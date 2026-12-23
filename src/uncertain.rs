@@ -18,10 +18,27 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// A measured number.
     ///
+    /// # Usage
+    ///
+    /// Give the value and its standard deviation (same unit as the value).
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or `NaN`. The value is
     /// not checked here: the function that receives it checks its range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_phys_stats::uncertain::Measured;
+    /// let m = Measured::new(2.0_f64, 0.1).unwrap();
+    /// assert_eq!(m.value(), 2.0);
+    /// assert!(Measured::new(2.0_f64, -1.0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] for a number without uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -31,6 +48,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (`std_dev` 0).
+    ///
+    /// # Usage
+    ///
+    /// Use for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_phys_stats::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`].
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -40,12 +72,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_phys_stats::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5_f64).value(), 1.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_phys_stats::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.5_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

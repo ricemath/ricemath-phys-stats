@@ -82,6 +82,7 @@ pub mod limits;
 pub mod normal;
 pub mod onoff;
 pub mod poisson;
+pub mod uncertain;
 
 pub use error::{Error, MAX_COUNT, MAX_MEAN};
 pub use float::Float;
