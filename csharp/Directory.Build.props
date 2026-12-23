@@ -1,8 +1,10 @@
 <Project>
   <PropertyGroup>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <Variant Condition="'$(PackageFeed)' != ''">-package</Variant>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/obj/$(MSBuildProjectName)$(Variant)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/bin/$(MSBuildProjectName)$(Variant)/</BaseOutputPath>
     <RestoreSources>$(MSBuildThisFileDirectory)../target/csharp/no-source</RestoreSources>
+    <RestoreSources Condition="'$(PackageFeed)' != ''">$(PackageFeed)</RestoreSources>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

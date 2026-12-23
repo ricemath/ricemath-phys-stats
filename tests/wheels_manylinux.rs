@@ -46,7 +46,7 @@ fn given_all_workflows_when_read_then_no_remote_workflow_or_retired_target_is_us
 
 #[test]
 fn given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runners() {
-    for name in ["release-ci.yml", "wheels.yml", "c-release.yml"] {
+    for name in ["release-ci.yml", "wheels.yml", "c-release.yml", "nuget.yml"] {
         let Some(text) = workflow(name) else { return };
         for line in text.lines() {
             if line.trim_start().starts_with("uses:") || line.trim_start().starts_with("- uses:") {

@@ -807,6 +807,66 @@ expected = re.search(r"```output\n(.*?)\n```", page, re.DOTALL)
 assert expected is not None, "C# example output missing"
 assert expected[1] + "\n" == Path("target/csharp/example-output.txt").read_text(), "C# example output differs from the page"
 PYCS
+step "C#: pack the NuGet package for this platform and replay it from a local folder"
+case "$(uname -m)" in
+  x86_64|AMD64) csharp_arch=x64 ;;
+  aarch64|arm64) csharp_arch=arm64 ;;
+  *) fail "unsupported C# architecture: $(uname -m)" ;;
+esac
+case "$(uname -s)" in
+  Linux) csharp_rid="linux-$csharp_arch" ;;
+  Darwin) csharp_rid="osx-$csharp_arch" ;;
+  *) csharp_rid="win-$csharp_arch" ;;
+esac
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/pack target/csharp/native target/csharp/packages
+mkdir -p "target/csharp/native/$csharp_rid/native"
+cp "target/release/$csharp_file" "target/csharp/native/$csharp_rid/native/$csharp_file"
+dotnet pack --no-restore --nologo --verbosity quiet -p:NativeDir="$PWD/target/csharp/native" csharp/src/RiceMath.PhysStats.csproj
+csharp_package="target/csharp/pack/RiceMath.PhysStats.$cargo_version.nupkg"
+test -f "$csharp_package" || fail "C# package version differs from Cargo.toml: $csharp_package is missing"
+python3 -I - "$csharp_package" "$csharp_rid" "$csharp_file" "$cargo_version" <<'PYPACK'
+import re
+import sys
+import zipfile
+
+package, rid, native, version = sys.argv[1:5]
+with zipfile.ZipFile(package) as nupkg:
+    names = nupkg.namelist()
+    nuspec = nupkg.read("RiceMath.PhysStats.nuspec").decode()
+    assert f"runtimes/{rid}/native/{native}" in names, "native library missing from the package"
+    assert "README.md" in names, "readme missing from the package"
+    assert "lib/net10.0/RiceMath.PhysStats.xml" in names, "XML documentation missing from the package"
+for tag, want in [("version", version), ("id", "RiceMath.PhysStats"), ("readme", "README.md")]:
+    got = re.search(rf"<{tag}>([^<]*)</{tag}>", nuspec)
+    assert got and got[1] == want, f"nuspec {tag} is not {want}"
+assert re.search(r'<license type="expression">MIT OR Apache-2.0</license>', nuspec), "licence missing"
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/ricemath-phys-stats"', nuspec), "repository missing"
+assert "<dependency " not in nuspec, "the package has a dependency"
+PYPACK
+csharp_feed="$PWD/target/csharp/pack"
+dotnet restore --packages "$PWD/target/csharp/packages" -p:PackageFeed="$csharp_feed" -p:PackageVersion="$cargo_version" csharp/tests/RiceMath.PhysStats.Tests.csproj --verbosity quiet
+dotnet build --no-restore -warnaserror --nologo --verbosity quiet -p:PackageFeed="$csharp_feed" -p:PackageVersion="$cargo_version" csharp/tests/RiceMath.PhysStats.Tests.csproj
+env -u RICEMATH_PHYS_STATS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH dotnet target/csharp/bin/RiceMath.PhysStats.Tests-package/Debug/net10.0/RiceMath.PhysStats.Tests.dll
+step "C#: nuget.yml publishes only on a v* tag, pins every action and calls no workflow of another repository"
+python3 -I - <<'PYNUGET'
+import re
+from pathlib import Path
+
+text = Path(".github/workflows/nuget.yml").read_text()
+assert re.search(r"tags: \['v\*'\]", text), "nuget.yml must start on v* tags"
+assert text.count("tags:") == 1, "nuget.yml has more than one tag filter"
+assert "environment: nuget" in text, "nuget.yml must publish from the environment nuget"
+publish = text.split("\n  publish:", 1)[1]
+assert "startsWith(github.ref, 'refs/tags/v')" in publish, "the publish job must need a v* tag"
+assert "secrets.NUGET_API_KEY" in publish and "is not set" in publish, "the publish job must stop when its secret is not set"
+assert "already on NuGet" in publish, "the publish job must skip a version that is on NuGet"
+for number, line in enumerate(text.splitlines(), start=1):
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert "ricemath/" not in match[1] and ".github/workflows/" not in match[1], f"nuget.yml:{number}: workflow of another repository"
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", match[1]), f"nuget.yml:{number}: action is not pinned to a full commit id"
+PYNUGET
 printf 'C# steps: %s seconds\n' "$((SECONDS - CSHARP_START))"
 
 printf '\nGATE GREEN\n'

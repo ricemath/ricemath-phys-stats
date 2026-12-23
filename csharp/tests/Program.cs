@@ -173,6 +173,7 @@ void Coverage()
 void Loader()
 {
     string self = Assembly.GetExecutingAssembly().Location;
+    bool packaged = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes"));
     foreach (string? value in new[] { "/nonexistent/libricemath_phys_stats_capi.so", null })
     {
         var info = new ProcessStartInfo(Environment.ProcessPath!) { RedirectStandardOutput = true, UseShellExecute = false };
@@ -188,6 +189,12 @@ void Loader()
         using var process = Process.Start(info)!;
         string text = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
+        if (packaged && value is null)
+        {
+            Check(process.ExitCode == 0 && text.Contains("loaded", StringComparison.Ordinal), "packaged library not found: " + text);
+            continue;
+        }
+
         Check(process.ExitCode == 3, "loader probe exit " + process.ExitCode + " " + text);
         Check(text.Contains("RICEMATH_PHYS_STATS_LIB", StringComparison.Ordinal) && text.Contains("ricemath_phys_stats_capi", StringComparison.Ordinal), "loader message: " + text);
     }
