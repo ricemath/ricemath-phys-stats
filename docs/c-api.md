@@ -1372,7 +1372,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   code=0 out=0.9995028
   ```
 
-- **Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+- **Method:** It sums the terms outward from the largest term. It uses the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise.
 
 ### `poisson_pmf`
 
