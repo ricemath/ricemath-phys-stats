@@ -39,6 +39,11 @@ public final class LoaderTest {
         String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
         os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os;
         String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
         pack(packed, "native/" + os + "-" + arch + "/" + library.getFileName(), library);
         run(null, null, directory.toAbsolutePath().toString(), packed.toString(), true);
         Path rootPacked = directory.resolve("root-packed.jar");

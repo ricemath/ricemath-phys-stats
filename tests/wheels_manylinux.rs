@@ -102,10 +102,14 @@ fn given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures() {
 
 #[test]
 fn given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jobs() {
-    let Some(text) = workflow("maven.yml") else { return };
+    let Some(text) = workflow("maven.yml") else {
+        return;
+    };
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
-    assert!(text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        text.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(text.contains("environment: maven-central"));
     assert!(text.contains("needs: replay"));
     assert!(text.contains("Maven Central secrets are not set"));
@@ -119,7 +123,10 @@ fn given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jo
         assert!(hash.bytes().all(|byte| byte.is_ascii_hexdigit()));
     }
     let c = workflow("c-release.yml").unwrap();
-    for line in c.lines().filter(|line| line.contains("- target:") || line.contains("os:")) {
+    for line in c
+        .lines()
+        .filter(|line| line.contains("- target:") || line.contains("os:"))
+    {
         assert!(text.contains(line.trim()), "Missing C matrix entry: {line}");
     }
     assert!(text.contains("com.ricemath.physstats.BindingTest"));
