@@ -45,6 +45,18 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `normal_sf_propagate` | in scope | z may be infinite, never NaN | N; gradient form of normal_sf_u; [source](../src/normal.rs) |
 | `normal_cdf_propagate` | in scope | z may be infinite, never NaN | N; gradient form of normal_cdf_u; [source](../src/normal.rs) |
 | `z_from_p_propagate` | in scope | MIN_POSITIVE <= p < 1 | R at p=0.5; gradient form of z_from_p_u; [source](../src/normal.rs) |
+| `poisson_pmf_u` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; uncertain form of poisson_pmf; [source](../src/poisson.rs) |
+| `poisson_pmf_propagate` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; gradient form of poisson_pmf_u; [source](../src/poisson.rs) |
+| `poisson_cdf_u` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; uncertain form of poisson_cdf; [source](../src/poisson.rs) |
+| `poisson_cdf_propagate` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; gradient form of poisson_cdf_u; [source](../src/poisson.rs) |
+| `poisson_sf_u` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; uncertain form of poisson_sf; [source](../src/poisson.rs) |
+| `poisson_sf_propagate` | in scope | integer n in [0,10^6]; mean mu in [0,10^7] | smooth; near_limit at the range edge; exact slope; gradient form of poisson_sf_u; [source](../src/poisson.rs) |
+| `upper_limit_u` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of upper_limit; [source](../src/limits.rs) |
+| `upper_limit_propagate` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of upper_limit_u; [source](../src/limits.rs) |
+| `lower_limit_u` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of lower_limit; [source](../src/limits.rs) |
+| `lower_limit_propagate` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of lower_limit_u; [source](../src/limits.rs) |
+| `central_interval_u` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; uncertain form of central_interval; [source](../src/limits.rs) |
+| `central_interval_propagate` | in scope | integer n in [0,10^6]; 0 < cl < 1 | smooth; near_limit at the range edge; exact slope; implicit derivative of the root; gradient form of central_interval_u; [source](../src/limits.rs) |
 | `new` | out of scope: constructor of Measured | not applicable | checks std_dev only; [source](../src/uncertain.rs) |
 | `exact` | out of scope: constructor of Measured | not applicable | std_dev 0; [source](../src/uncertain.rs) |
 | `value` | out of scope: reader of Measured | not applicable | no formula; [source](../src/uncertain.rs) |
