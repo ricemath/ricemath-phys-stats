@@ -1,6 +1,6 @@
 //! Plain-call compatibility pins, independent of the accuracy oracle.
-//! Regenerate deliberately: python3 -I tools/oracle/gen_plain_api.py
-//! The generator writes tests/data/plain_api.txt; these tests never write it.
+//! Regenerate deliberately: `python3 -I tools/oracle/gen_plain_api.py`
+//! The generator writes `tests/data/plain_api.txt`; these tests never write it.
 
 use core::fmt::Write;
 use ricemath_phys_stats::*;
