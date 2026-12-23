@@ -189,3 +189,5 @@ pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error> {
     }
     Ok(-(trials * (-p_local).ln_1p()).exp_m1())
 }
+
+include!("lee_u.rs");

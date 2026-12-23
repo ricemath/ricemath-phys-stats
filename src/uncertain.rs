@@ -432,13 +432,3 @@ pub(crate) fn finish_masked<T: Float, const N: usize>(
         gradient,
     })
 }
-
-/// Turns the error of one output of a many-output function into an unavailable field.
-pub(crate) fn field_of<T>(r: Result<Propagated<T, 1>, UncertainError>) -> Result<Propagated<T, 1>, Unavailable> {
-    r.map_err(|e| match e {
-        UncertainError::Unavailable(u) => u,
-        _ => Unavailable {
-            reason: "the output has no valid uncertainty",
-        },
-    })
-}
