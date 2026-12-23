@@ -188,6 +188,8 @@ fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::
 fn changed_or_missing_pin_names_the_function_and_additions_are_allowed() {
     let pinned = Pins::from([
         ("rust::normal::normal_sf".into(), "original".into()),
+        ("c::normal_sf".into(), "original".into()),
+        ("bits::f64::normal_sf::1".into(), "1234".into()),
         ("bits::f32::normal_sf::1".into(), "1234".into()),
     ]);
     for key in pinned.keys() {
@@ -219,5 +221,49 @@ fn uncertainty_table_covers_public_functions() -> Result<(), Box<dyn core::error
             "{key}: scope or exclusion reason missing"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn pinned_scalar_functions_have_three_points_in_both_types()
+-> Result<(), Box<dyn core::error::Error>> {
+    let pins = parse(&std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/plain_api.txt"),
+    )?)?;
+    for (key, signature) in pins.iter().filter(|(key, signature)| {
+        key.starts_with("rust::") && signature.contains("<T: Float>") && !key.ends_with("_batch")
+    }) {
+        let name = key.rsplit("::").next().ok_or("function name")?;
+        for (typ, width) in [("f32", 8), ("f64", 16)] {
+            for point in 1..=3 {
+                let key = format!("bits::{typ}::{name}::{point}");
+                let bits = pins
+                    .get(&key)
+                    .ok_or_else(|| format!("missing {key}: {signature}"))?;
+                for component in bits.split(',') {
+                    assert_eq!(component.len(), width, "{key}: result bit width");
+                    assert!(
+                        u64::from_str_radix(component, 16).is_ok(),
+                        "{key}: hex result bits"
+                    );
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn documented_discrete_seams_are_observable() -> Result<(), Error> {
+    // Given the median quantile threshold, crossing it changes the chosen count and limit.
+    let threshold = libm::log(2.0);
+    let [_, _, below, _, _] = cls_expected_limits(threshold - 1e-6, 0.9)?;
+    let [_, _, above, _, _] = cls_expected_limits(threshold + 1e-6, 0.9)?;
+    assert!(above - below > 0.1);
+    // Given the FC coverage threshold at grid mu=1, crossing it admits n=0 there.
+    let coverage = 1.5 * libm::exp(-1.0);
+    let [_, below] = fc_interval(0, 0.0, coverage - 1e-6, 1.0, 20.0)?;
+    let [_, above] = fc_interval(0, 0.0, coverage + 1e-6, 1.0, 20.0)?;
+    assert_eq!((above - below).to_bits(), 1.0_f64.to_bits());
     Ok(())
 }

@@ -60,7 +60,7 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `is_finite` | out of scope: sealed Float implementation helper | trait contract | [source](../src/float.rs) |
 
 ## Seams
-Generated with mpmath 1.3.0; precision 50 decimal digits.
+Generated with mpmath 1.3.0; precision 50 decimal digits (extra guard precision for numerical differentiation).
 
 A seam is a change of formula, sign, clamp, integer row or numerical regime. The labels in the inventory refer to the families below. Smooth formula switches still use the requested label corner. A jump means the absolute step exceeds 1% of the stated typical output std_dev. The illustrative std_dev is 0.01 for dimensionless results, 0.1 for means; callers must compare against their own output uncertainty. These choices do not promise an experimental uncertainty.
 

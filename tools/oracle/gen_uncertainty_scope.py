@@ -457,7 +457,8 @@ def generate() -> str:
     text += [
         "",
         "## Seams",
-        f"Generated with mpmath {mp.__version__}; precision 50 decimal digits.",
+        f"Generated with mpmath {mp.__version__}; precision 50 decimal digits "
+        "(extra guard precision for numerical differentiation).",
         "",
         (
             "A seam is a change of formula, sign, clamp, integer row or "
