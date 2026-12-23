@@ -51,9 +51,13 @@ def rust_block() -> str:
     for module, name, counts, reals in ROWS:
         base = f"rm_phys_stats_{name}"
         symbols = f"{base}_u, {base}_f32_u, {base}_propagate, {base}_f32_propagate"
-        lines.append(f'scalar!("{name}", {module}, {name}_u, {name}_propagate,')
-        lines.append(f"    [{symbols}],")
-        lines.append(f"    counts: [{', '.join(counts)}], reals: [{', '.join(reals)}]);")
+        lines.extend(
+            (
+                f'scalar!("{name}", {module}, {name}_u, {name}_propagate,',
+                f"    [{symbols}],",
+                f"    counts: [{', '.join(counts)}], reals: [{', '.join(reals)}]);",
+            )
+        )
     lines.append(RUST_END)
     return "\n".join(lines) + "\n"
 
