@@ -4,6 +4,10 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Plain Rust and C signatures and scalar result bits have a generated compatibility baseline.
+  [Uncertainty scope](docs/uncertainty-scope.md) lists real-input limits and formula seams;
+  [scalar benchmarks](docs/benchmarks.md#plain-scalar-calls) record plain-call timings.
+
 - New cargo feature `simd` (off by default): AVX2 kernels for `onoff_profile_b_batch`, chosen at run time. Results have the same bits as the scalar kernel. `batch_kernel()` returns "avx2" or "scalar". `batch::force_scalar_kernel` forces the scalar kernel in tests.
 
 - With feature `simd` on ARM64, NEON kernels run `onoff_profile_b_batch`, and `batch_kernel()` returns "neon". Results have the same bits as the scalar kernel.

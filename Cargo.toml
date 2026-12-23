@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository (documents, tools, other language folders), not of the crate.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs",
+    "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
 ]
 
 [lib]
