@@ -21,3 +21,4 @@ The gate with standard system tools has passed documentation checks, Rust tests,
 - 2026-12-23T07:02:23Z launcher: no commit for 60 s; 694 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
 Using system find resolved the Perl filename failure. Perl syntax and critic checks pass; the rerun also passed Ada, C, R, Python, and wheel checks.
 Gate passed Perl tests but /usr/bin first selected a Node build without TypeScript support. Restore the normal Node binary while bypassing only the truncating find/git commands.
+- 2026-12-23T07:04:24Z launcher: no commit for 60 s; 815 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
