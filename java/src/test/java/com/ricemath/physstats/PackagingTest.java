@@ -33,7 +33,21 @@ public final class PackagingTest {
         }
         require(value(project, "url").equals("https://ricemath.com"), "project URL");
         require(project.getElementsByTagName("dependency").getLength() == 0, "No dependencies");
-        require(project.getElementsByTagName("license").getLength() == 2, "Two licenses");
+        var licenses = project.getElementsByTagName("license");
+        require(licenses.getLength() == 2, "Two licenses");
+        var names = new java.util.HashSet<String>();
+        for (int i = 0; i < licenses.getLength(); i++) {
+            var license = (Element) licenses.item(i);
+            names.add(value(license, "name"));
+            require(value(license, "url").startsWith("https://"), "License URL");
+        }
+        require(names.equals(java.util.Set.of("MIT", "Apache-2.0")), "License names");
+        var developer = (Element) project.getElementsByTagName("developer").item(0);
+        require(developer != null && !value(developer, "name").isBlank(), "Developer name");
+        var scm = (Element) project.getElementsByTagName("scm").item(0);
+        for (String field : List.of("connection", "developerConnection", "url")) {
+            require(!value(scm, field).isBlank(), "SCM " + field);
+        }
         String xml = Files.readString(Path.of("java/pom.xml"));
         for (String field : List.of("MIT", "Apache-2.0", "connection", "developerConnection",
                 "maven-source-plugin", "jar-no-fork", "maven-javadoc-plugin")) {

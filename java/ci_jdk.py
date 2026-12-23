@@ -6,10 +6,10 @@ Used only by the online Maven workflow; the offline gate uses its installed JDK.
 import hashlib
 import json
 import os
-from pathlib import Path
 import tarfile
 import urllib.request
 import zipfile
+from pathlib import Path
 
 arch = "aarch64" if os.environ["RUNNER_ARCH"] == "ARM64" else "x64"
 os_name = {"Linux": "linux", "macOS": "mac", "Windows": "windows"}[os.environ["RUNNER_OS"]]
@@ -23,12 +23,18 @@ else:
     root = Path(os.environ["RUNNER_TEMP"]) / "physstats-jdk"
     root.mkdir()
     archive = root / package["name"]
-    urllib.request.urlretrieve(package["link"], archive)
+    link = package["link"]
+    if not link.startswith("https://"):
+        message = "Temurin download must use HTTPS"
+        raise SystemExit(message)
+    with urllib.request.urlopen(f"https://{link[8:]}", timeout=60) as response:
+        archive.write_bytes(response.read())
     if hashlib.sha256(archive.read_bytes()).hexdigest() != package["checksum"]:
-        raise SystemExit("Temurin JDK checksum mismatch")
+        message = "Temurin JDK checksum mismatch"
+        raise SystemExit(message)
     if archive.suffix == ".zip":
-        with zipfile.ZipFile(archive) as packed:
-            packed.extractall(root)
+        with zipfile.ZipFile(archive) as zipped:
+            zipped.extractall(root)
     else:
         with tarfile.open(archive) as packed:
             packed.extractall(root, filter="data")
