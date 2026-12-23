@@ -11,7 +11,7 @@ use crate::uncertain::{
     Item, RmPhysStatsMeasured, RmPhysStatsMeasuredF32, RmPhysStatsMeasuredOut,
     RmPhysStatsMeasuredOutF32, Slot, check_pointers, out_f32, out_f64, resolve,
 };
-use crate::{RmPhysstatsErrorDetail, fault_of};
+use crate::RmPhysstatsErrorDetail;
 use ricemath_phys_stats::Float;
 use ricemath_phys_stats::uncertain::{Measured, UncertainError};
 use ricemath_phys_stats::{asymptotic, cls, counting, fc_poisson, limits};
