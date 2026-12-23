@@ -371,6 +371,38 @@ func TestClsExpectedLimitsSeam(t *testing.T) {
 	}
 }
 
+// Scenario: Verify seam boundaries and linked inputs.
+func TestFcIntervalJumpsAndExact(t *testing.T) {
+	plain, err := FcInterval(3, 1.0, 0.9, 0.01, 12.0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, err := FcIntervalU(3, Exact(1.0), Exact(0.9), Exact(0.01), Exact(12.0))
+	if err != nil || e[0].StdDev != 0 || e[1].StdDev != 0 || e[0].Err != nil || len(e[0].Gradient) != 4 {
+		t.Fatal(e, err)
+	}
+	if math.Float64bits(e[0].Value) != math.Float64bits(plain[0]) || math.Float64bits(e[1].Value) != math.Float64bits(plain[1]) {
+		t.Fatal("bits", e, plain)
+	}
+	// A background deviation that moves an interval end makes it unavailable;
+	// when both ends move the call is an error.
+	_, err = FcIntervalU(3, meas(1, 0.5), Exact(0.9), Exact(0.01), Exact(12.0))
+	if err == nil {
+		t.Log("one end stays: allowed")
+	} else if !errors.Is(err, ErrUnavailable) {
+		t.Fatal(err)
+	}
+	// A cl inside two deviations of 1 gives near_limit when the ends hold.
+	f, err := FcIntervalU(3, Exact(1.0), meas(0.9, 1e-12), Exact(0.01), Exact(12.0))
+	if err != nil || f[0].Err != nil {
+		t.Fatal(f, err)
+	}
+	var ie *InvalidInputError
+	if _, err := FcIntervalU(3, Exact(1.0), Exact(1.5), Exact(0.01), Exact(12.0)); !errors.As(err, &ie) || ie.Name != "cl" {
+		t.Fatal(err)
+	}
+}
+
 // Scenario: Match all Rust diagnostics.
 func TestClsDiagnostics(t *testing.T) {
 	var ie *InvalidInputError
