@@ -15,44 +15,57 @@ Line format (tab separated): function, output index, inputs (`;` separated), val
 """
 
 from __future__ import annotations
+
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
 import mpmath
 from mpmath import mp, mpf
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp.dps = 50
 
 
-def sf(z):
+def sf(z: mpf) -> mpf:
+    """Compute reference formula sf."""
     return mpmath.erfc(z / mpmath.sqrt(2)) / 2
 
 
-def cdf(z):
+def cdf(z: mpf) -> mpf:
+    """Compute reference formula cdf."""
     return mpmath.erfc(-z / mpmath.sqrt(2)) / 2
 
 
-def zinv(p):
-    """z with sf(z) = p, by root search at full precision."""
+def zinv(p: mpf) -> mpf:
+    """Return z with sf(z) = p, by root search at full precision."""
     return mpmath.findroot(lambda z: sf(z) - p, mpmath.sqrt(2) * mpmath.erfinv(1 - 2 * p))
 
 
-def h(x):
+def h(x: mpf) -> mpf:
+    """Compute reference formula h."""
     return (1 + x) * mpmath.log(1 + x) - x
 
 
-def g(x):
+def g(x: mpf) -> mpf:
+    """Compute reference formula g."""
     return mpmath.log(1 + x) - x
 
 
-def disc(s, b):
+def disc(s: mpf, b: mpf) -> mpf:
+    """Compute reference formula disc."""
     return mpmath.sqrt(2 * b * h(s / b))
 
 
-def excl(s, b):
+def excl(s: mpf, b: mpf) -> mpf:
+    """Compute reference formula excl."""
     return mpmath.sqrt(-2 * b * g(s / b))
 
 
-def disc_unc(s, b, sg):
+def disc_unc(s: mpf, b: mpf, sg: mpf) -> mpf:
+    """Compute reference formula disc_unc."""
     s2 = sg * sg
     d = b * b + (s + b) * s2
     a = s * b / d
@@ -61,37 +74,47 @@ def disc_unc(s, b, sg):
     return mpmath.sqrt(2 * ((s + b) * mpmath.log(1 + a) - c * mpmath.log(1 + bb)))
 
 
-def qtilde_p(q, m):
+def qtilde_p(q: mpf, m: mpf) -> mpf:
+    """Compute reference formula qtilde_p."""
     z = mpmath.sqrt(q) if q <= m * m else (q + m * m) / (2 * m)
     return sf(z)
 
 
-def qtilde_z(q, m):
+def qtilde_z(q: mpf, m: mpf) -> mpf:
+    """Compute reference formula qtilde_z."""
     return mpmath.sqrt(q) if q <= m * m else (q + m * m) / (2 * m)
 
 
-def cls(q, qa):
+def cls(q: mpf, qa: mpf) -> mpf:
+    """Compute reference formula cls."""
     return sf(mpmath.sqrt(q)) / cdf(mpmath.sqrt(qa) - mpmath.sqrt(q))
 
 
-def exp_limit(sigma, cl, n):
+def exp_limit(sigma: mpf, cl: mpf, n: mpf) -> mpf:
+    """Compute reference formula exp_limit."""
     return sigma * (zinv((1 - cl) * cdf(n)) + n)
 
 
-def gv(q, n_ref, q_ref):
+def gv(q: mpf, n_ref: mpf, q_ref: mpf) -> mpf:
+    """Compute reference formula gv."""
     return sf(mpmath.sqrt(q)) + n_ref * mpmath.exp(-(q - q_ref) / 2)
 
 
-def tf(q, n_ref, q_ref):
+def tf(q: mpf, n_ref: mpf, q_ref: mpf) -> mpf:
+    """Compute reference formula tf."""
     return gv(q, n_ref, q_ref) / sf(mpmath.sqrt(q))
 
 
-def sidak(p, n):
+def sidak(p: mpf, n: mpf) -> mpf:
+    """Compute reference formula sidak."""
     return 1 - (1 - p) ** n
 
 
-def lima(n_on, n_off):
-    def f(alpha):
+def lima(n_on: int, n_off: int) -> Callable[[mpf], mpf]:
+    """Return Li-Ma Z as a function of alpha."""
+
+    def f(alpha: mpf) -> mpf:
+        """Li-Ma Z."""
         n = n_on + n_off
         t = n_on * mpmath.log((1 + alpha) / alpha * n_on / n) if n_on else mpf(0)
         t += n_off * mpmath.log((1 + alpha) * n_off / n) if n_off else mpf(0)
@@ -101,17 +124,27 @@ def lima(n_on, n_off):
     return f
 
 
+def pq_p(q: mpf) -> mpf:
+    """P value from q."""
+    return sf(mpmath.sqrt(q))
+
+
+def pq_z(q: mpf) -> mpf:
+    """Z from q."""
+    return mpmath.sqrt(q)
+
+
 CASES = [
-    ("asimov_discovery_z", [lambda *a: disc(*a)], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
-    ("asimov_exclusion_z", [lambda *a: excl(*a)], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
+    ("asimov_discovery_z", [disc], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
+    ("asimov_exclusion_z", [excl], [(10, 100), (0.3, 1), (5, 2), (100, 4)]),
     (
         "asimov_discovery_z_unc",
-        [lambda *a: disc_unc(*a)],
+        [disc_unc],
         [(10, 100, 5), (3, 4, 1), (30, 20, 8), (50, 40, 2)],
     ),
     (
         "p_value_from_q",
-        [lambda q: sf(mpmath.sqrt(q)), lambda q: mpmath.sqrt(q)],
+        [pq_p, pq_z],
         [(0.5,), (4,), (9,), (25,)],
     ),
     (
@@ -135,19 +168,25 @@ CASES = [
 ]
 
 
-def line(name, idx, f, point):
+def line(name: str, idx: object, f: Callable[..., mpf], point: tuple) -> str:
+    """Format one reference row."""
     args = [mpf(str(x)) for x in point]
     value = f(*args)
     grad = []
     for i in range(len(args)):
 
-        def partial(x, i=i):
+        def partial(x: mpf, i: int = i) -> mpf:
+            """Vary input i."""
             a = list(args)
             a[i] = x
             return f(*a)
 
         grad.append(mpmath.diff(partial, args[i]))
-    fmt = lambda v: mpmath.nstr(v, 45, strip_zeros=False)
+
+    def fmt(v: mpf) -> str:
+        """Format at 45 digits."""
+        return mpmath.nstr(v, 45, strip_zeros=False)
+
     return "\t".join(
         [
             name,
@@ -160,13 +199,15 @@ def line(name, idx, f, point):
 
 
 def main(out: Path) -> None:
+    """Write the reference table to out."""
     rows = ["# Generated by tools/oracle/uncertain_reference.py; do not edit."]
     for name, outs, points in CASES:
         for point in points:
             for idx, f in enumerate(outs):
                 rows.append(line(name, idx, f, point))
     for n_on, n_off, alpha in [(10, 20, 0.4), (30, 10, 0.2), (5, 40, 0.25), (50, 50, 0.3)]:
-        rows.append(line("li_ma_z", 0, lima(n_on, n_off), (alpha,)).replace("li_ma_z\t0\t", f"li_ma_z\t{n_on}:{n_off}\t", 1))
+        row = line("li_ma_z", 0, lima(n_on, n_off), (alpha,))
+        rows.append(row.replace("li_ma_z\t0\t", f"li_ma_z\t{n_on}:{n_off}\t", 1))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(rows) + "\n")
 
