@@ -2615,3 +2615,110 @@ XLL C lint: 15 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-148133-280a8fc5172e48d695a7af8287d5573f/demand-97052eb09442424d95e06d02022e0ca4-20261223-020004/work/target/xll/wine'
+=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM!
+XLL replay: 532 f64 lines replayed, 517 f32 lines skipped, 0 lines of unregistered functions, 0 differences
+XLL: 30 registrations, valid bits and invalid inputs; 0 failures
+XLL wine harness: 12 seconds
+XLL steps: 38 seconds
+
+== Java: required JDK tools, release 22 compilation and strict Javadoc
+
+== Java: POM metadata, bundled jar and replay without a library override
+Java POM: Maven Central metadata and Cargo version passed
+TAP version 13
+# Subtest: POM validation: valid POM
+ok 1 - POM validation: valid POM
+  ---
+  duration_ms: 125.355005
+  type: 'test'
+  ...
+# Subtest: POM validation: malformed XML
+ok 2 - POM validation: malformed XML
+  ---
+  duration_ms: 150.711818
+  type: 'test'
+  ...
+# Subtest: POM validation: wrong version
+ok 3 - POM validation: wrong version
+  ---
+  duration_ms: 117.952586
+  type: 'test'
+  ...
+# Subtest: POM validation: missing developer
+ok 4 - POM validation: missing developer
+  ---
+  duration_ms: 119.569482
+  type: 'test'
+  ...
+# Subtest: POM validation: missing license URL
+ok 5 - POM validation: missing license URL
+  ---
+  duration_ms: 121.764022
+  type: 'test'
+  ...
+# Subtest: POM validation: missing SCM connection
+ok 6 - POM validation: missing SCM connection
+  ---
+  duration_ms: 103.773761
+  type: 'test'
+  ...
+# Subtest: POM validation: missing sources
+ok 7 - POM validation: missing sources
+  ---
+  duration_ms: 122.508665
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: installed
+ok 8 - workflow JDK selector: installed
+  ---
+  duration_ms: 195.620365
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: tar
+ok 9 - workflow JDK selector: tar
+  ---
+  duration_ms: 177.863262
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: zip
+ok 10 - workflow JDK selector: zip
+  ---
+  duration_ms: 200.70436
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: checksum
+ok 11 - workflow JDK selector: checksum
+  ---
+  duration_ms: 174.121686
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: http
+ok 12 - workflow JDK selector: http
+  ---
+  duration_ms: 170.778847
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1928.674954
+Java loader: property, environment, packed jar, system and failures passed
+Java coverage: 63 C signatures
+Java f64 replay: 532 rows (O and X)
+Java f32 replay: 517 rows (O and X)
+Java concurrency: 4 threads passed
+Java binding tests passed
+Java bundled jar: load, cleanup and unsupported platform passed
+
+== Java: user example matches the page
+Java steps: 12 seconds
+
+GATE GREEN
