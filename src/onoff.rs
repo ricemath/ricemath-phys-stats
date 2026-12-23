@@ -290,3 +290,5 @@ mod tests {
         assert!(super::g(1.0_f32) < 0.0);
     }
 }
+
+include!("onoff_u.rs");
