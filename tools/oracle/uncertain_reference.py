@@ -296,12 +296,12 @@ def rest_rows() -> list[str]:
         for idx, f in enumerate(cls_vals(n)):
             rows.append(tagged("cls_values", idx, f, (s, b), f"{n}:{idx}"))
     for n, b, cl in [(3, 2, 0.95), (0, 1.5, 0.9), (10, 6, 0.95), (4, 0.5, 0.99)]:
-        rows.append(tagged("cls_upper_limit", 0, cls_up(n), (b, cl), f"{n}"))
+        rows.append(tagged("cls_upper_limit", 0, cls_up(n), (b, cl), str(n)))
     for n, b in [(12, 4), (3, 1.5), (30, 22)]:
         for idx, f in enumerate(disc_p(n)):
             rows.append(tagged("discovery_p_value", idx, f, (b,), f"{n}:{idx}"))
     for n, b in [(12, 4), (0, 2), (5, 8), (20, 20.5)]:
-        rows.append(tagged("lr_discovery_z", 0, lr_z(n), (b,), f"{n}"))
+        rows.append(tagged("lr_discovery_z", 0, lr_z(n), (b,), str(n)))
     return rows
 
 
