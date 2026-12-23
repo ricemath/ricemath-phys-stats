@@ -143,17 +143,18 @@ fn given_fixed_seed_samples_when_u_runs_then_std_dev_matches_monte_carlo() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(state >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     };
     let (mu0, s) = (6.0_f64, 0.3_f64);
-    let n = 20_000;
-    let mut vals = Vec::with_capacity(n);
+    let n: u32 = 20_000;
+    let nf = f64::from(n);
+    let mut vals = Vec::new();
     for _ in 0..n {
         let z = (-2.0 * next().ln()).sqrt() * (core::f64::consts::TAU * next()).cos();
         vals.push(poisson_cdf(4, mu0 + s * z).unwrap());
     }
-    let mean = vals.iter().sum::<f64>() / n as f64;
-    let sd = (vals.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / n as f64).sqrt();
+    let mean = vals.iter().sum::<f64>() / nf;
+    let sd = (vals.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / nf).sqrt();
     let r = poisson_cdf_u(4, Measured::new(mu0, s).unwrap()).unwrap();
     assert!((r.std_dev - sd).abs() <= 0.03 * sd, "{} {}", r.std_dev, sd);
 }
