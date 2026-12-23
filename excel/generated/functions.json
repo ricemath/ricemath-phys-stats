@@ -447,7 +447,7 @@
     {
       "id": "POISSON_SF",
       "name": "POISSON_SF",
-      "description": "Probability of more than n events for a Poisson mean.",
+      "description": "Probability of n or more events for a Poisson mean.",
       "parameters": [
         {
           "name": "n",
