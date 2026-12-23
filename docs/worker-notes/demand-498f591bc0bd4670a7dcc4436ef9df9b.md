@@ -10,3 +10,4 @@ The full-source comparison encountered truncated command output with both git-sh
 Used zero-context per-file diffs to avoid source-read truncation: every changed Rust line is a doc comment in all 11 modules. This is the verified source-only result.
 Gate stopped at Go staticcheck because its default cache is outside the writable checkout. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 Restarted gate passed page checks and Rust lint checks with the final documentation edits. No runtime source or test files changed; waiting for binding validation.
+- 2026-12-23T06:56:51Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
