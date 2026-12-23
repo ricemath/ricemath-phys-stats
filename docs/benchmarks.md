@@ -53,3 +53,42 @@ Given this document, when `benchmark_table_has_three_paths_at_each_size` in
 and a SIMD kernel name. Given the README, when `readme_explains_simd_and_equal_bits`
 reads it, then it finds the feature syntax, the bits promise, and this document.
 Run the document tests with `cargo test --offline --locked -j 2 --bench batch`.
+
+## Plain scalar calls
+
+Measured on 2026-12-23 at library head
+`8fb25247233881ee79d17bf2db41a9385477c6b5`, with
+`rustc 1.100.1 (20ddd0171 2026-11-25)`, release optimization, default features.
+No library source changed for these measurements. Each entry is nanoseconds per
+call, the median of seven samples of at least 15 ms each, in blocks of 256 calls.
+Inputs and returned `Result` values pass through `core::hint::black_box`.
+The scalar functions run without a new dependency or timing assertion.
+
+There is no caller-usage telemetry. These three representative common calls cover
+Gaussian tails (`normal_sf(2.5)`), counting tails (`poisson_sf(10,3.2)`) and median
+sensitivity (`asimov_discovery_z(5,10)`). They are the baseline choices for future
+comparison, rather than a measured popularity ranking. Each runs in f64 and f32.
+The measurements include input validation. Shared CPU load can change timings.
+
+| Function | Type | Plain (ns/call) |
+|---|---|---|
+| normal_sf | f64 | 81.47 |
+| poisson_sf | f64 | 288.71 |
+| asimov_discovery_z | f64 | 147.13 |
+| normal_sf | f32 | 42.65 |
+| poisson_sf | f32 | 240.67 |
+| asimov_discovery_z | f32 | 107.92 |
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release
+libm_path=$(find target/release -name 'liblibm-*.rlib' -print -quit)
+nice -n 10 rustc --edition=2024 -O benches/plain_calls.rs \
+  --extern ricemath_phys_stats=target/release/libricemath_phys_stats.rlib \
+  -L "dependency=$(dirname "$libm_path")" -o target/plain-calls-benchmark
+nice -n 10 target/plain-calls-benchmark
+```
+
+Use a target directory with a single libm build. Given this document, when
+`plain_benchmark_has_six_positive_timings` runs in `benches/plain_calls.rs`, then
+all three functions have a positive finite time for each float type. Run it with
+`cargo test --offline --locked -j 2 --bench plain_calls`.

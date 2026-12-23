@@ -291,11 +291,11 @@ def measurements() -> list[str]:
         seam("Q: median CLs,cl=0.9, vary b", b, lambda _: -mp.log(alpha), limit1, "0.1")
     )
     # A concrete FC grid membership change for n=0,b=0,grid mu=1.
-    # At mu=1 the first ranked count is 1; adding count 0 crosses cl=exp(-1).
+    # At mu=1 the first ranked count is 1; adding count 0 crosses cl=1.5*exp(-1).
     rows.append(
         seam(
-            "F: n=0,b=0,step=1, vary cl at first coverage",
-            mp.exp(-1),
+            "F: n=0,b=0,step=1, vary cl at coverage before n=0",
+            mp.mpf("1.5") * mp.exp(-1),
             lambda _: mp.mpf(0),
             lambda _: mp.mpf(1),
             "0.1",
@@ -501,8 +501,8 @@ def generate() -> str:
             " step=1. mu_max=k*step changes the scanned grid; reaching the "
             "last selected grid point returns an error rather than a finite "
             "two-sided result. The coverage example above uses mu=1, where "
-            "count 1 ranks first and count 0 ranks second; the zero "
-            "observation enters above cl=exp(-1). These families describe all"
+            "count 1 ranks first and count 2 ranks second and count 0 ranks third; the zero "
+            "observation enters above cl=1.5*exp(-1). These families describe all"
             " grid points, rather than a finite list of data-dependent "
             "thresholds."
         ),
