@@ -175,7 +175,7 @@ pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// The standard normal density in `f64`.
-fn pdf64(z: f64) -> f64 {
+pub(crate) fn pdf64(z: f64) -> f64 {
     libm::exp(-0.5 * z * z) / libm::sqrt(core::f64::consts::TAU)
 }
 
