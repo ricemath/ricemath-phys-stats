@@ -1,5 +1,6 @@
 //! Stateless C bindings for physics counting statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
+pub mod uncertain;
 use core::ffi::c_char;
 use ricemath_phys_stats::Error;
 #[cfg(all(not(feature = "std"), target_os = "none"))]

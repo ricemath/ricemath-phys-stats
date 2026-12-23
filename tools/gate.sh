@@ -375,6 +375,21 @@ printf '#include "ricemath_physstats.h"\n' > target/capi/header.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header.c
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header.c
 
+step "C library: optional uncertainty header names equal the exported symbols"
+nm -D --defined-only target/release/libricemath_phys_stats_capi.so | awk '$3 ~ /^rm_phys_stats_/ {print $3}' | sort > target/capi/exported-u.txt
+sed -nE 's/^[^#]* (\*?)(rm_phys_stats_[a-zA-Z0-9_]+)\(.*/\2/p' capi/include/ricemath_phys_stats_uncertain.h | sort > target/capi/declared-u.txt
+diff -u target/capi/declared-u.txt target/capi/exported-u.txt
+
+step "C library: optional header is valid C99 and C++11 in either order, layout and notes"
+printf '#include "ricemath_phys_stats_uncertain.h"\n' > target/capi/header-u.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -fsyntax-only target/capi/header-u.c
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only target/capi/header-u.c
+for order in "" "-DSECOND_FIRST"; do
+  cc -std=c99 -Wall -Wextra -Werror -pedantic $order -I capi/include -I capi/tests capi/tests/uncertain_abi.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/uncertain-abi
+  target/capi/uncertain-abi
+  c++ -std=c++11 -Wall -Wextra -Werror -pedantic $order -I capi/include -I capi/tests -x c++ -fsyntax-only capi/tests/uncertain_abi.c
+done
+
 step "C library: C99 smoke test, static and shared library"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
