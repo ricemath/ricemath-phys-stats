@@ -14,3 +14,5 @@ Restarted gate passed page checks and Rust lint checks with the final documentat
 Cache redirection resolved Go staticcheck: zero issues, race tests pass. Full gate continues through cross-builds and bindings; all final page changes have passed check_pages.
 - 2026-12-23T06:58:22Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-498f591bc0bd4670a7dcc4436ef9df9b.md, excel/generated/functions.json, excel/src/functions.ts.
 Go cross-builds and standalone module tests pass. Ada proof passed all 26 checks; the gate is running Ada tests before the remaining bindings.
+Ada tests and C smoke checks passed. Python ctypes suite passed 1031 tests with 3 skips; the gate continues through packaging and remaining bindings.
+Gate passed wheel build and its 10 tests, then stopped in Perl syntax checks because command output was truncated into a filename. Investigating the tool-output wrapper without changing project code.
