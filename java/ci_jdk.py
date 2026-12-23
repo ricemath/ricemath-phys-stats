@@ -6,6 +6,7 @@ Used only by the online Maven workflow; the offline gate uses its installed JDK.
 import hashlib
 import json
 import os
+import shutil
 import tarfile
 import urllib.request
 import zipfile
@@ -34,7 +35,15 @@ else:
         raise SystemExit(message)
     if archive.suffix == ".zip":
         with zipfile.ZipFile(archive) as zipped:
-            zipped.extractall(root)
+            for entry in zipped.infolist():
+                destination = (root / entry.filename).resolve()
+                destination.relative_to(root.resolve())
+                if entry.is_dir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                else:
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    with zipped.open(entry) as source, destination.open("wb") as output:
+                        shutil.copyfileobj(source, output)
     else:
         with tarfile.open(archive) as packed:
             packed.extractall(root, filter="data")
