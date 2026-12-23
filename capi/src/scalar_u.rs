@@ -16,7 +16,7 @@ use ricemath_phys_stats::uncertain::{Measured, Uncertain, UncertainError, Warnin
 use ricemath_phys_stats::{asimov, asymptotic, cls, counting, lee, limits, normal, onoff, poisson};
 
 /// Note of a warning: `near_limit` and the one-based position among the real inputs.
-fn note_of(warning: Option<Warning>, names: &[&str]) -> i32 {
+pub(crate) fn note_of(warning: Option<Warning>, names: &[&str]) -> i32 {
     warning.map_or(0, |w| {
         encode_note(NOTE_NEAR_LIMIT, names.iter().position(|n| *n == w.input))
     })
@@ -34,7 +34,7 @@ fn at(kind: i32, position: usize, field: &'static str, reason: &'static str) -> 
 /// Map an uncertain error to a fault. `plain` lists the argument names of each C parameter;
 /// `std_dev_position` is the one-based position that reports a bad deviation (zero: the
 /// position of the named input in `plain`).
-fn to_fault(
+pub(crate) fn to_fault(
     e: UncertainError,
     plain: &[&[&str]],
     std_dev_position: usize,
@@ -76,7 +76,7 @@ fn to_fault(
 }
 
 /// Run a call and turn a panic into a fault (std builds).
-fn guard<R>(call: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
+pub(crate) fn guard<R>(call: impl FnOnce() -> Result<R, Fault>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
     let result =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or(Err(Fault {
