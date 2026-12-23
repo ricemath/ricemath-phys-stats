@@ -5,5 +5,20 @@
     <Version>0.1.2</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.PhysStats</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Poisson counting statistics for physics: Gaussian and Asimov significance, CLs limits, Feldman-Cousins intervals, Li-Ma on/off and look-elsewhere corrections. The package holds the C library for each built platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-phys-stats</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../target/csharp/pack</PackageOutputPath>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- NativeDir holds <rid>/native/<file> folders staged by the gate or by nuget.yml. -->
+    <None Include="$(NativeDir)/**/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes" />
+  </ItemGroup>
 </Project>

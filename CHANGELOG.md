@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- C#: the NuGet package `RiceMath.PhysStats` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, so `dotnet add package RiceMath.PhysStats` needs no C library. The package is not published yet; the workflow `nuget.yml` builds it and publishes on a `v*` tag.
+
 - Plain Rust and C signatures and scalar result bits have a generated compatibility baseline.
   [Uncertainty scope](docs/uncertainty-scope.md) lists real-input limits and formula seams;
   [scalar benchmarks](docs/benchmarks.md#plain-scalar-calls) record plain-call timings.

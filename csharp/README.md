@@ -9,7 +9,17 @@ The assembly is `RiceMath.PhysStats`. It has no third-party package.
 
 ## Install
 
-Build the assembly and the native library from this repository:
+Add the NuGet package. It holds the native library, so you install no C library:
+
+```sh
+dotnet add package RiceMath.PhysStats
+```
+
+The package has the native library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built, so the package has no library for it. On win-arm64, build the
+library from this repository and set `RICEMATH_PHYS_STATS_LIB`.
+
+To build the assembly and the native library from this repository instead:
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi
