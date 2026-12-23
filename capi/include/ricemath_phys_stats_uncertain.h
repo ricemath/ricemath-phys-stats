@@ -17,18 +17,26 @@ extern "C" {
 #define RM_PHYS_STATS_NOTE_NONE 0
 #define RM_PHYS_STATS_NOTE_NEAR_LIMIT 1
 #define RM_PHYS_STATS_NOTE_UNAVAILABLE 2
-/* Frozen measured types. Another header may define the same types under the
- * same guard; the first definition wins. Layout (double): input value 0, std_dev 8,
- * size 16; output value 0, std_dev 8, note 16, reserved 20, size 24.
- * Layout (float): input value 0, std_dev 4, size 8; output value 0, std_dev 4,
- * note 8, size 12. reserved is always zero.
+/* Frozen measured types, each in its own guard; the guard name is defined inside it.
+ * Layout (double): input value 0, std_dev 8, size 16; output value 0, std_dev 8,
+ * note 16, size 24. Layout (float): input value 0, std_dev 4, size 8; output
+ * value 0, std_dev 4, note 8, size 12.
  */
-#ifndef RM_PHYS_STATS_MEASURED_TYPES
-#define RM_PHYS_STATS_MEASURED_TYPES
-typedef struct RmPhysStatsMeasured { double value; double std_dev; } RmPhysStatsMeasured;
-typedef struct RmPhysStatsMeasuredF32 { float value; float std_dev; } RmPhysStatsMeasuredF32;
-typedef struct RmPhysStatsMeasuredOut { double value; double std_dev; int32_t note; int32_t reserved; } RmPhysStatsMeasuredOut;
-typedef struct RmPhysStatsMeasuredOutF32 { float value; float std_dev; int32_t note; } RmPhysStatsMeasuredOutF32;
+#ifndef RM_MEASURED_DEFINED
+#define RM_MEASURED_DEFINED
+typedef struct { double value, std_dev; } rm_measured;
+#endif
+#ifndef RM_MEASURED_OUT_DEFINED
+#define RM_MEASURED_OUT_DEFINED
+typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
+#endif
+#ifndef RM_MEASURED_F32_DEFINED
+#define RM_MEASURED_F32_DEFINED
+typedef struct { float value, std_dev; } rm_measured_f32;
+#endif
+#ifndef RM_MEASURED_OUT_F32_DEFINED
+#define RM_MEASURED_OUT_F32_DEFINED
+typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
 /* Static zero-terminated text for a note; never null. */
 const char *rm_phys_stats_note_text(int32_t note);

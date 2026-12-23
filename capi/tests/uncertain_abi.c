@@ -10,14 +10,14 @@
 #include <stddef.h>
 #include <string.h>
 
-typedef char sz_in[(sizeof(RmPhysStatsMeasured) == 16) ? 1 : -1];
-typedef char sz_in32[(sizeof(RmPhysStatsMeasuredF32) == 8) ? 1 : -1];
-typedef char sz_out[(sizeof(RmPhysStatsMeasuredOut) == 24) ? 1 : -1];
-typedef char sz_out32[(sizeof(RmPhysStatsMeasuredOutF32) == 12) ? 1 : -1];
-typedef char off_sd[(offsetof(RmPhysStatsMeasuredOut, std_dev) == 8) ? 1 : -1];
-typedef char off_note[(offsetof(RmPhysStatsMeasuredOut, note) == 16) ? 1 : -1];
-typedef char off_sd32[(offsetof(RmPhysStatsMeasuredOutF32, std_dev) == 4) ? 1 : -1];
-typedef char off_note32[(offsetof(RmPhysStatsMeasuredOutF32, note) == 8) ? 1 : -1];
+typedef char sz_in[(sizeof(rm_measured) == 16) ? 1 : -1];
+typedef char sz_in32[(sizeof(rm_measured_f32) == 8) ? 1 : -1];
+typedef char sz_out[(sizeof(rm_measured_out) == 24) ? 1 : -1];
+typedef char sz_out32[(sizeof(rm_measured_out_f32) == 12) ? 1 : -1];
+typedef char off_sd[(offsetof(rm_measured_out, std_dev) == 8) ? 1 : -1];
+typedef char off_note[(offsetof(rm_measured_out, note) == 16) ? 1 : -1];
+typedef char off_sd32[(offsetof(rm_measured_out_f32, std_dev) == 4) ? 1 : -1];
+typedef char off_note32[(offsetof(rm_measured_out_f32, note) == 8) ? 1 : -1];
 
 int main(void) {
   int pos;
