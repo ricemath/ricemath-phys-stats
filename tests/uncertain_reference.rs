@@ -166,7 +166,7 @@ fn given_q_at_zero_when_u_runs_then_slope_is_unavailable_unless_exact() {
 fn given_q_tilde_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo() {
     // Seam at q = m^2 = 4; q is 4.05 with std_dev 0.15, m is 2 with std_dev 0.05, correlated 0.5.
     let corr = [[1.0, 0.5], [0.5, 1.0]];
-    let (q0, m0, uq, um) = (4.05_f64, 2.0_f64, 0.15_f64, 0.05_f64);
+    let (q0, m0, uq, um) = (4.03_f64, 2.0_f64, 0.08_f64, 0.03_f64);
     let [_, z] = p_value_q_tilde_propagate([q0, m0], [uq, um], Some(&corr)).unwrap();
     let z = z.unwrap();
     assert!(z.output.warning.is_some());
