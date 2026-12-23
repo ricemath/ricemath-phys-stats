@@ -1,4 +1,4 @@
-//! Proves: each language page carries the poisson_cdf / poisson_sf Method text of
+//! Proves: each language page carries the `poisson_cdf` and `poisson_sf` Method text of
 //! docs/pages/functions.md and does not name the incomplete gamma function there.
 
 use std::fs;
