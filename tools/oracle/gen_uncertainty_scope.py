@@ -2,12 +2,12 @@
 
 import re
 import runpy
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
 
 # Input rules and branch surfaces transcribed from the named local modules.
 ROWS = {
@@ -168,32 +168,32 @@ ROWS = {
 }
 
 
-def pmf(n: int, mu: object) -> object:
+def pmf(n: int, mu: mp.mpf) -> mp.mpf:
     """Poisson mass from its definition, independent of the Rust code."""
     return mp.exp(-mu) * mp.power(mu, n) / mp.factorial(n)
 
 
-def cdf(n: int, mu: object) -> object:
+def cdf(n: int, mu: mp.mpf) -> mp.mpf:
     """Finite Poisson sum."""
     return mp.fsum(pmf(k, mu) for k in range(n + 1))
 
 
-def sf(z: object) -> object:
+def sf(z: mp.mpf) -> mp.mpf:
     """One-sided Gaussian tail."""
     return mp.erfc(z / mp.sqrt(2)) / 2
 
 
-def h(x: object) -> object:
+def h(x: mp.mpf) -> mp.mpf:
     """Poisson deviance kernel, with its continuous zero-count extension."""
     return (1 + x) * mp.log1p(x) - x
 
 
-def profile(s: object) -> object:
+def profile(s: mp.mpf) -> mp.mpf:
     """On/off quadratic root for n_on=10, n_off=20, tau=2."""
     return (mp.sqrt((3 * s - 30) ** 2 + 240 * s) - (3 * s - 30)) / 6
 
 
-def unc_branch(s: object, *, cancelled: bool) -> object:
+def unc_branch(s: mp.mpf, *, cancelled: bool) -> mp.mpf:
     """Evaluate either uncertainty branch at b=10, sigma_b=2."""
     b, variance = mp.mpf(10), mp.mpf(4)
     sb = s + b
@@ -209,24 +209,24 @@ def unc_branch(s: object, *, cancelled: bool) -> object:
     return mp.sqrt(2 * q2)
 
 
-def upper(n: int, cl: object) -> object:
+def upper(n: int, cl: mp.mpf) -> mp.mpf:
     """Solve the exact Poisson upper-limit equation."""
     return mp.findroot(lambda u: cdf(n, u) - (1 - cl), (n + 1, n + 6))
 
 
-def lower(cl: object) -> object:
+def lower(cl: mp.mpf) -> mp.mpf:
     """Solve the exact count-three lower-limit equation."""
     return mp.findroot(lambda u: cdf(2, u) - cl, (mp.mpf("0.2"), 2))
 
 
-def cls_limit(background: object, cl: object) -> object:
+def cls_limit(background: mp.mpf, cl: mp.mpf) -> mp.mpf:
     """Exact count-three CLs root."""
     return mp.findroot(
         lambda s: cdf(3, s + background) / cdf(3, background) - (1 - cl), (2, 6)
     )
 
 
-def signed_lr(background: object) -> object:
+def signed_lr(background: mp.mpf) -> mp.mpf:
     """Signed deviance at count ten, with its removable zero."""
     if background == 10:
         return mp.mpf(0)
@@ -235,7 +235,7 @@ def signed_lr(background: object) -> object:
     )
 
 
-def li_ma(alpha: object) -> object:
+def li_ma(alpha: mp.mpf) -> mp.mpf:
     """Signed Li-Ma at counts ten and twenty."""
     if alpha == mp.mpf("0.5"):
         return mp.mpf(0)
@@ -245,13 +245,17 @@ def li_ma(alpha: object) -> object:
 
 
 def seam(
-    label: str, point: object, left: object, right: object, std_dev: str = "0.01"
+    label: str,
+    point: mp.mpf,
+    left: Callable[[mp.mpf], mp.mpf],
+    right: Callable[[mp.mpf], mp.mpf],
+    std_dev: str = "0.01",
 ) -> str:
     """Calculate the step and the two partial slopes at a specified surface point."""
     jump = right(point) - left(point)
     dl, dr = mp.diff(left, point, addprec=150), mp.diff(right, point, addprec=150)
     kind = "corner" if abs(jump) <= mp.mpf(std_dev) / 100 else "jump"
-    values = [mp.nstr(x, 15) for x in (point, jump, dl, dr)]
+    values = [str(mp.nstr(x, 15)) for x in (point, jump, dl, dr)]
     return "| " + " | ".join([label, *values, std_dev, kind]) + " |"
 
 
@@ -278,10 +282,10 @@ def measurements() -> list[str]:
             lambda s: mp.sqrt(-20 * (mp.log1p(s / 10) - s / 10)),
         ),
     ]
-    rows.extend(seam("G: helper h, vary x", x, h, h) for x in [half, -half])
+    rows.extend(seam("G: helper h, vary x", x, h, h) for x in (half, -half))
     rows.extend(
         seam("B: PMF n=10, vary mu", mu, lambda m: pmf(10, m), lambda m: pmf(10, m))
-        for mu in [mp.mpf(90) / 11, mp.mpf(110) / 9]
+        for mu in (mp.mpf(90) / 11, mp.mpf(110) / 9)
     )
     rows += [
         seam(
@@ -332,24 +336,23 @@ def measurements() -> list[str]:
     b = mp.log(2)
     alpha = mp.mpf("0.1")
 
-    def limit1(background: object) -> object:
+    def limit1(background: mp.mpf) -> mp.mpf:
         return mp.findroot(
             lambda s: mp.exp(-s) * (1 + background + s) / (1 + background) - alpha,
             (2, 4),
         )
 
-    rows.append(
-        seam("Q: median CLs,cl=0.9, vary b", b, lambda _: -mp.log(alpha), limit1, "0.1")
-    )
-    # A concrete FC grid membership change for n=0,b=0,grid mu=1.
     # At mu=1 the first ranked counts are 1 and 2; their mass is 1.5*exp(-1).
-    rows.append(
-        seam(
-            "F: n=0,b=0,step=1, vary cl at coverage before n=0",
-            mp.mpf("1.5") * mp.exp(-1),
-            lambda _: mp.mpf(0),
-            lambda _: mp.mpf(1),
-            "0.1",
+    rows.extend(
+        (
+            seam("Q: median CLs,cl=0.9, vary b", b, lambda _: -mp.log(alpha), limit1, "0.1"),
+            seam(
+                "F: n=0,b=0,step=1, vary cl at coverage before n=0",
+                mp.mpf("1.5") * mp.exp(-1),
+                lambda _: mp.mpf(0),
+                lambda _: mp.mpf(1),
+                "0.1",
+            ),
         )
     )
     rows += [
@@ -490,7 +493,8 @@ def generate() -> str:
         ),
         "|---|---|---|---|---|---|---|",
     ]
-    text += measurements()
+    with mp.workdps(50):
+        text += measurements()
     text += [
         "",
         "### Surface families and endpoint limits",
