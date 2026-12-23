@@ -3,7 +3,7 @@
     <AssemblyName>RiceMath.PhysStats</AssemblyName>
     <RootNamespace>RiceMath.PhysStats</RootNamespace>
     <Version>0.1.2</Version>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
   </PropertyGroup>
 </Project>
