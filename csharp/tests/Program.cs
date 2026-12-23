@@ -160,7 +160,7 @@ void Coverage()
     {
         string baseName = Regex.Replace(name["rm_physstats_".Length..], "_f32$", string.Empty);
         string method = string.Concat(baseName.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
-        bool has = typeof(PhysStats).GetMethod(method, BindingFlags.Public | BindingFlags.Static) is not null;
+        bool has = typeof(PhysStats).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(m => m.Name == method);
         Check(has || listed.Contains(name), $"{name}: no method {method} and no reason in csharp/README.md");
     }
 
