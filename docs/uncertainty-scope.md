@@ -102,6 +102,22 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `sidak_p_global_propagate` | in scope | same range as `sidak_p_global`; near_limit at the range edge; exact slope | gradient form of sidak_p_global_u; [source](../src/lee_u.rs) |
 | `li_ma_z_u` | in scope | same range as `li_ma_z`; near_limit at the range edge; exact slope | seams as `li_ma_z`; uncertain form of li_ma_z; [source](../src/onoff_u.rs) |
 | `li_ma_z_propagate` | in scope | same range as `li_ma_z`; near_limit at the range edge; exact slope | gradient form of li_ma_z_u; [source](../src/onoff_u.rs) |
+| `cls_values_u` | in scope | same range as `cls_values`; near_limit at the range edge; exact slope | seams as `cls_values`; uncertain form of cls_values; [source](../src/cls_u.rs) |
+| `cls_values_propagate` | in scope | same range as `cls_values`; near_limit at the range edge; exact slope | gradient form of cls_values_u; [source](../src/cls_u.rs) |
+| `cls_upper_limit_u` | in scope | same range as `cls_upper_limit`; near_limit at the range edge; exact slope | seams as `cls_upper_limit`; uncertain form of cls_upper_limit; [source](../src/cls_u.rs) |
+| `cls_upper_limit_propagate` | in scope | same range as `cls_upper_limit`; near_limit at the range edge; exact slope | gradient form of cls_upper_limit_u; [source](../src/cls_u.rs) |
+| `cls_expected_limits_u` | in scope | same range as `cls_expected_limits`; near_limit at the range edge; exact slope | seams as `cls_expected_limits`; uncertain form of cls_expected_limits; [source](../src/cls_u.rs) |
+| `cls_expected_limits_propagate` | in scope | same range as `cls_expected_limits`; near_limit at the range edge; exact slope | gradient form of cls_expected_limits_u; [source](../src/cls_u.rs) |
+| `discovery_p_value_u` | in scope | same range as `discovery_p_value`; near_limit at the range edge; exact slope | seams as `discovery_p_value`; uncertain form of discovery_p_value; [source](../src/counting_u.rs) |
+| `discovery_p_value_propagate` | in scope | same range as `discovery_p_value`; near_limit at the range edge; exact slope | gradient form of discovery_p_value_u; [source](../src/counting_u.rs) |
+| `lr_discovery_z_u` | in scope | same range as `lr_discovery_z`; near_limit at the range edge; exact slope | seams as `lr_discovery_z`; uncertain form of lr_discovery_z; [source](../src/counting_u.rs) |
+| `lr_discovery_z_propagate` | in scope | same range as `lr_discovery_z`; near_limit at the range edge; exact slope | gradient form of lr_discovery_z_u; [source](../src/counting_u.rs) |
+| `fc_interval_u` | in scope | same range as `fc_interval`; near_limit at the range edge; exact slope | seams as `fc_interval`; uncertain form of fc_interval; [source](../src/fc_poisson_u.rs) |
+| `fc_interval_propagate` | in scope | same range as `fc_interval`; near_limit at the range edge; exact slope | gradient form of fc_interval_u; [source](../src/fc_poisson_u.rs) |
+| `onoff_profile_b_u` | in scope | same range as `onoff_profile_b`; near_limit at the range edge; exact slope | seams as `onoff_profile_b`; uncertain form of onoff_profile_b; [source](../src/onoff_u.rs) |
+| `onoff_profile_b_propagate` | in scope | same range as `onoff_profile_b`; near_limit at the range edge; exact slope | gradient form of onoff_profile_b_u; [source](../src/onoff_u.rs) |
+| `onoff_q_u` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | seams as `onoff_q`; uncertain form of onoff_q; [source](../src/onoff_u.rs) |
+| `onoff_q_propagate` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | gradient form of onoff_q_u; [source](../src/onoff_u.rs) |
 
 ## Seams
 Generated with mpmath 1.3.0; precision 50 decimal digits (extra guard precision for numerical differentiation).

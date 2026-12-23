@@ -234,6 +234,8 @@ fn upper_at<T: Float>(n: u32, b: T, alpha: T) -> Result<T, Error> {
     )
 }
 
+include!("cls_u.rs");
+
 #[cfg(test)]
 mod tests {
     #[test]
