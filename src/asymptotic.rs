@@ -240,3 +240,4 @@ pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Er
     }
     Ok(result)
 }
+include!("asymptotic_u.rs");

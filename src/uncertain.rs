@@ -388,3 +388,47 @@ pub(crate) fn near_limit(
         None
     }
 }
+
+/// Like [`finish`], with the rule for exact inputs: when `mask` is true (a `_u` call) the slope
+/// of an input with standard deviation 0 is not used, so an infinite slope of an exact input
+/// does not matter. A slope that is not finite for an input that is used gives
+/// [`UncertainError::Unavailable`] with `reason`. When `mask` is false (a `_propagate` call)
+/// every slope must be finite.
+pub(crate) fn finish_masked<T: Float, const N: usize>(
+    value: T,
+    g: [f64; N],
+    u: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+    warning: Option<Warning>,
+    reason: &'static str,
+    mask: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let mut used = g;
+    for (slot, s) in used.iter_mut().zip(u) {
+        if (mask && *s == 0.0) || (*slot).is_finite() {
+            if mask && *s == 0.0 {
+                *slot = 0.0;
+            }
+        } else {
+            return Err(UncertainError::Unavailable(Unavailable { reason }));
+        }
+    }
+    let std_dev = T::from_f64(std_dev_of(&used, u, r));
+    let mut gradient = [T::ZERO; N];
+    let mut ok = std_dev.is_finite();
+    for (o, v) in gradient.iter_mut().zip(&g) {
+        *o = T::from_f64(*v);
+        ok &= mask || o.is_finite();
+    }
+    if !ok {
+        return Err(UncertainError::Unavailable(Unavailable { reason }));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev,
+            warning,
+        },
+        gradient,
+    })
+}

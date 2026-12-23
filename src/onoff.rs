@@ -281,6 +281,8 @@ fn finite<T: Float>(v: T) -> Result<T, Error> {
     }
 }
 
+include!("onoff_u.rs");
+
 #[cfg(test)]
 mod tests {
     #[test]
