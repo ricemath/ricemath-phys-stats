@@ -200,11 +200,15 @@ const TOL: f64 = 1e-9;
 ///
 /// # Errors
 /// A bad-correlation fault at `position` (the one-based parameter position).
-pub fn check_correlation<const N: usize>(
-    r: &[[f64; N]; N],
-    position: usize,
-) -> Result<(), Fault> {
-    let bad = |reason| Err(fault(RM_PHYS_STATS_BAD_CORRELATION, position, "correlation", reason));
+pub fn check_correlation<const N: usize>(r: &[[f64; N]; N], position: usize) -> Result<(), Fault> {
+    let bad = |reason| {
+        Err(fault(
+            RM_PHYS_STATS_BAD_CORRELATION,
+            position,
+            "correlation",
+            reason,
+        ))
+    };
     for i in 0..N {
         let d = at(r, i, i);
         if !(d.is_finite() && (d - 1.0).abs() <= TOL) {

@@ -21,7 +21,10 @@ fn notes_decode() {
         assert!(near.starts_with("near_limit"), "{near}");
         assert!(unav.starts_with("unavailable"), "{unav}");
         if pos < 8 {
-            assert!(near.ends_with(&format!("input {} is within two standard deviations of a limit", pos + 1)));
+            assert!(near.ends_with(&format!(
+                "input {} is within two standard deviations of a limit",
+                pos + 1
+            )));
             assert!(unav.ends_with(&format!("input {}", pos + 1)));
         }
     }
@@ -78,7 +81,10 @@ fn bad_inputs_are_named() {
     assert!(check_std_devs(&[f64::INFINITY], &["a"]).is_err());
     assert!(check_std_devs(&[0.0, 2.0], &["a", "b"]).is_ok());
     let bad = [[1.0, 0.5], [0.4, 1.0]];
-    assert_eq!(check_correlation(&bad, 3).unwrap_err().detail().code, RM_PHYS_STATS_BAD_CORRELATION + 768);
+    assert_eq!(
+        check_correlation(&bad, 3).unwrap_err().detail().code,
+        RM_PHYS_STATS_BAD_CORRELATION + 768
+    );
     let not_psd = [[1.0, 2.0], [2.0, 1.0]];
     assert!(check_correlation(&not_psd, 3).is_err());
     let diag = [[2.0, 0.0], [0.0, 1.0]];
@@ -89,19 +95,30 @@ fn bad_inputs_are_named() {
     let e = check_pointers(&[(false, "a"), (true, "out")]).unwrap_err();
     assert_eq!(e.detail().code, 3 + 512);
     assert!(
-        [RM_PHYS_STATS_BAD_STD_DEV, RM_PHYS_STATS_BAD_CORRELATION, RM_PHYS_STATS_UNAVAILABLE]
-            .iter()
-            .all(|n| *n > 5)
+        [
+            RM_PHYS_STATS_BAD_STD_DEV,
+            RM_PHYS_STATS_BAD_CORRELATION,
+            RM_PHYS_STATS_UNAVAILABLE
+        ]
+        .iter()
+        .all(|n| *n > 5)
     );
 }
 
 #[test]
 fn corners_and_jumps() {
     let u = [1.0, 0.0];
-    let side = |value, g0| Side { value, gradient: [g0, 1.0] };
+    let side = |value, g0| Side {
+        value,
+        gradient: [g0, 1.0],
+    };
     // Corner: step 0.005 <= 0.01 * 2 -> near_limit with u + s.
     match classify_seam(&[side(1.0, 2.0), side(1.005, 1.0)], &u, None) {
-        Seam::Near { std_dev, gradient, step } => {
+        Seam::Near {
+            std_dev,
+            gradient,
+            step,
+        } => {
             assert!((step - 0.005).abs() < 1e-12);
             assert!((std_dev - 2.005).abs() < 1e-12);
             assert!((std_dev_of(&gradient, &u, None) - std_dev).abs() < 1e-12);
@@ -109,31 +126,50 @@ fn corners_and_jumps() {
         other => panic!("{other:?}"),
     }
     // A larger step is a jump.
-    assert_eq!(classify_seam(&[side(1.0, 2.0), side(1.5, 1.0)], &u, None), Seam::Jump);
+    assert_eq!(
+        classify_seam(&[side(1.0, 2.0), side(1.5, 1.0)], &u, None),
+        Seam::Jump
+    );
     // Zero uncertainty is safe.
     let zero = [0.0, 0.0];
     match classify_seam(&[side(1.0, 2.0), side(1.0, 1.0)], &zero, None) {
         Seam::Near { std_dev, step, .. } => assert_eq!((std_dev, step), (0.0, 0.0)),
         other => panic!("{other:?}"),
     }
-    assert_eq!(classify_seam(&[side(1.0, 2.0), side(1.1, 1.0)], &zero, None), Seam::Jump);
+    assert_eq!(
+        classify_seam(&[side(1.0, 2.0), side(1.1, 1.0)], &zero, None),
+        Seam::Jump
+    );
     assert_eq!(classify_seam(&[side(1.0, 2.0)], &u, None), Seam::Clear);
     assert!(near_seam(1.9, 1.0) && !near_seam(2.1, 1.0));
 }
 
 #[test]
 fn outputs_are_marked_or_fail() {
-    let ok = Item { value: 1.0, std_dev: 0.1, note: encode_note(NOTE_NEAR_LIMIT, Some(0)) };
+    let ok = Item {
+        value: 1.0,
+        std_dev: 0.1,
+        note: encode_note(NOTE_NEAR_LIMIT, Some(0)),
+    };
     let items = resolve([Slot::Ready(ok), Slot::Lost(Some(1))]).unwrap();
     assert_eq!(items[0], ok);
     assert!(items[1].value.is_nan() && items[1].std_dev.is_nan());
     assert_eq!(items[1].note, 2 + 256 * 2);
-    let nan = Item { value: f64::NAN, ..ok };
+    let nan = Item {
+        value: f64::NAN,
+        ..ok
+    };
     assert!(resolve([Slot::Ready(ok), Slot::Ready(nan)]).unwrap()[1].note & 255 == 2);
     let e = resolve([Slot::Lost(None), Slot::Ready(nan)]).unwrap_err();
     assert_eq!(e.detail().code & 255, RM_PHYS_STATS_UNAVAILABLE);
     let o = out_f32(ok);
     assert_eq!((o.value, o.note), (1.0, ok.note));
     assert_eq!(out_f64(ok).reserved, 0);
-    assert_eq!(in_f32(RmPhysStatsMeasuredF32 { value: 0.5, std_dev: 0.25 }), (0.5, 0.25));
+    assert_eq!(
+        in_f32(RmPhysStatsMeasuredF32 {
+            value: 0.5,
+            std_dev: 0.25
+        }),
+        (0.5, 0.25)
+    );
 }
