@@ -17,3 +17,4 @@ Go cross-builds and standalone module tests pass. Ada proof passed all 26 checks
 Ada tests and C smoke checks passed. Python ctypes suite passed 1031 tests with 3 skips; the gate continues through packaging and remaining bindings.
 Gate passed wheel build and its 10 tests, then stopped in Perl syntax checks because command output was truncated into a filename. Investigating the tool-output wrapper without changing project code.
 The environment supplies truncating find/git shims. Rerunning the unchanged gate with /usr/bin first in PATH, plus writable caches, so internal file lists stay intact.
+The gate with standard system tools has passed documentation checks, Rust tests, rustdoc, no_std, and Go lint again. Waiting for the remaining binding checks.
