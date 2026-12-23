@@ -20,44 +20,42 @@ PAGES = [
     "wasm/js/README.md",
 ]
 OLD_SENTENCE = "It sums the terms or uses the incomplete gamma function"
+METHOD_PREFIX = "It sums the terms outward from the largest term."
 
 
-def _method_after_heading(lines, name):
-    """Return the **Method:** line that follows the heading naming `name`."""
-    start = None
+def method_after_heading(lines: list[str], name: str) -> str:
+    """Return the Method line under the heading that names `name`."""
+    start = -1
     for i, line in enumerate(lines):
         if line.startswith("#") and re.search(r"\b" + name + r"\b", line):
             start = i
             break
-    assert start is not None, f"no heading for {name}"
+    assert start >= 0
     for line in lines[start + 1:]:
         if line.startswith("#"):
             break
         if "Method:**" in line:
-            return line.strip()
-    raise AssertionError(f"no Method line under {name}")
+            return re.sub(r"^[-\s]*\*\*Method:\*\*\s*", "", line).strip()
+    return ""
 
 
-def _functions_method(name):
-    lines = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8").splitlines()
-    return _method_after_heading(lines, name)
+def read_page(page: str) -> str:
+    """Return the text of one page."""
+    return (ROOT / page).read_text(encoding="utf-8")
 
 
-def _method_text(line):
-    """Strip list bullets and the bold label, keep the sentence text."""
-    return re.sub(r"^[-\s]*\*\*Method:\*\*\s*", "", line).strip()
-
-
-def test_poisson_cdf_method_text_matches_functions_page():
-    expected = _method_text(_functions_method("poisson_cdf"))
-    assert expected.startswith("It sums the terms outward from the largest term.")
+def test_poisson_cdf_method_text_matches_functions_page() -> None:
+    """Each page carries the poisson_cdf Method sentence of the functions page."""
+    lines = read_page("docs/pages/functions.md").splitlines()
+    expected = method_after_heading(lines, "poisson_cdf")
+    assert expected.startswith(METHOD_PREFIX)
     for page in PAGES:
-        text = (ROOT / page).read_text(encoding="utf-8")
-        assert expected in text, f"{page} lacks the poisson_cdf Method text"
+        assert expected in read_page(page)
 
 
-def test_no_page_names_the_incomplete_gamma_function_for_poisson():
+def test_no_page_names_the_incomplete_gamma_function_for_poisson() -> None:
+    """No page keeps the old Method sentence or names the incomplete gamma function."""
     for page in PAGES:
-        text = (ROOT / page).read_text(encoding="utf-8")
-        assert OLD_SENTENCE not in text, f"{page} still has the old Method sentence"
-        assert "incomplete gamma" not in text, f"{page} names the incomplete gamma function"
+        text = read_page(page)
+        assert OLD_SENTENCE not in text
+        assert "incomplete gamma" not in text
