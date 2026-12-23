@@ -58,6 +58,14 @@ def keys_of(fixture_file: str) -> set[str] | None:
     }
 
 
+def plain_name(name: str, owner: dict[str, pathlib.Path]) -> str | None:
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, if it has a spec."""
+    for suffix in ("_u_f32", "_propagate", "_u"):
+        if name.endswith(suffix) and name[: -len(suffix)] in owner:
+            return name[: -len(suffix)]
+    return None
+
+
 def module_functions(errors: list[str]) -> dict[str, str]:
     """Return the map `pub fn` name -> module, for the function modules."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
@@ -174,7 +182,9 @@ def main() -> int:
     for spec in specs:
         errors += check_spec(spec, fns, owner, fixture_functions)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and plain_name(n, owner) is None
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"

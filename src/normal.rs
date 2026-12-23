@@ -17,6 +17,7 @@
 
 use crate::error::{Error, check_positive, invalid};
 use crate::float::Float;
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 
 /// Tells you how likely it is to land at least `z` standard deviations above the middle of a bell
 /// curve. You need it to turn a significance into a p-value.
@@ -171,6 +172,242 @@ pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
         }
     }
     Ok(if negate { -z } else { z })
+}
+
+/// The standard normal density in `f64`.
+fn pdf64(z: f64) -> f64 {
+    libm::exp(-0.5 * z * z) / libm::sqrt(core::f64::consts::TAU)
+}
+
+/// Shared part of the tail `_propagate` forms: `slope` is -1 for the upper tail, +1 for the lower.
+fn tail_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+    plain: fn(T) -> Result<T, Error>,
+    slope: f64,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (u, r) = uncertain::inputs(&std_dev, &["z"], correlation)?;
+    let [z] = value;
+    let v = plain(z)?;
+    let g = [slope * pdf64(z.to_f64())];
+    uncertain::finish(v, g, &u, r.as_ref(), None, "the slope is not finite")
+}
+
+/// Tells you how a tail probability moves when `z` is uncertain, for the upper tail
+/// [`normal_sf`].
+///
+/// The value is the plain result. The standard deviation is `phi(z)` times that of `z`, where
+/// `phi` is the standard normal density (the slope of the tail is `-phi(z)`).
+///
+/// # Usage
+///
+/// Give `z` as a [`Measured`] (value and standard deviation, both in standard deviations of the
+/// normal). There is no range limit for `z`, so there is no warning. An exact `z` gives
+/// standard deviation 0.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails (`z` is `NaN`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::{normal_sf, normal_sf_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = normal_sf_u(Measured::new(2.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), normal_sf(2.0_f64).unwrap().to_bits());
+/// assert!((r.std_dev - 0.005_399_096_651_318_806).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// This is the uncertain form of [`normal_sf`]; [`normal_sf_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`normal_cdf_u`] for the lower tail; [`z_from_p_u`] for the inverse.
+pub fn normal_sf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    normal_sf_propagate([z.value()], [z.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-tail form of [`normal_sf_u`], for [`normal_cdf`]. The slope is `+phi(z)`.
+///
+/// # Usage
+///
+/// Give `z` as a [`Measured`]. There is no range limit for `z`, so there is no warning.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails (`z` is `NaN`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::{normal_cdf, normal_cdf_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = normal_cdf_u(Measured::new(0.0_f64, 1.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), normal_cdf(0.0_f64).unwrap().to_bits());
+/// assert!((r.std_dev - 0.398_942_280_401_432_7).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// This is the uncertain form of [`normal_cdf`]; [`normal_cdf_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`normal_sf_u`] for the upper tail.
+pub fn normal_cdf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    normal_cdf_propagate([z.value()], [z.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`normal_sf_u`]: arrays of value and standard deviation, an optional
+/// correlation matrix, and the full gradient in the result.
+///
+/// # Usage
+///
+/// The gradient holds the partial derivative `-phi(z)`, also when `z` is exact.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`] for a bad standard deviation, [`UncertainError::BadCorrelation`]
+/// for a bad matrix, [`UncertainError::Plain`] when the plain call fails.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::normal_sf_propagate;
+/// let p = normal_sf_propagate([0.0_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!((p.gradient[0] + 0.398_942_280_401_432_7).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// [`normal_sf_u`] calls this function.
+///
+/// # See also
+///
+/// [`normal_cdf_propagate`] for the lower tail.
+pub fn normal_sf_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    tail_propagate::<T>(value, std_dev, correlation, normal_sf::<T>, -1.0)
+}
+
+/// The lower-level form of [`normal_cdf_u`]: the gradient is `+phi(z)`.
+///
+/// # Usage
+///
+/// Same inputs as [`normal_sf_propagate`].
+///
+/// # Errors
+///
+/// Same errors as [`normal_sf_propagate`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::normal_cdf_propagate;
+/// let p = normal_cdf_propagate([0.0_f64], [1.0], None).unwrap();
+/// assert!((p.gradient[0] - 0.398_942_280_401_432_7).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// [`normal_cdf_u`] calls this function.
+///
+/// # See also
+///
+/// [`normal_sf_propagate`] for the upper tail.
+pub fn normal_cdf_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    tail_propagate::<T>(value, std_dev, correlation, normal_cdf::<T>, 1.0)
+}
+
+/// The uncertain form of [`z_from_p`].
+///
+/// The slope is `-1 / phi(z)`. It is infinite only at the edges `p = 0` and `p = 1`, which are
+/// outside the range. A nominal `p` inside the range with `p` +/- 2 standard deviations outside
+/// `[MIN_POSITIVE, 1)` gives the result with the `near_limit` warning for `p`.
+///
+/// # Usage
+///
+/// Give `p` as a [`Measured`] (dimensionless). The result is in standard deviations. When the
+/// standard deviation would be infinite (a huge slope times the standard deviation), the call
+/// gives an error and never an infinite number.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when `p` is outside the range of the plain call;
+/// [`UncertainError::Unavailable`] when the result has no finite standard deviation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::z_from_p_u;
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = z_from_p_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+/// assert_eq!(r.value, 0.0);
+/// assert!((r.std_dev - 0.025_066_282_746_310_002).abs() < 1e-15);
+/// assert!(r.warning.is_none());
+/// ```
+///
+/// # How it fits
+///
+/// This is the uncertain form of [`z_from_p`]; [`z_from_p_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`normal_sf_u`] maps `z` back to a p-value.
+pub fn z_from_p_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    z_from_p_propagate([p.value()], [p.std_dev()], None).map(|r| r.output)
+}
+
+/// The lower-level form of [`z_from_p_u`]: arrays, optional correlation matrix, full gradient.
+///
+/// # Usage
+///
+/// The gradient is `-1 / phi(z)`, also for an exact `p`.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`]
+/// and [`UncertainError::Unavailable`] as for [`z_from_p_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::normal::z_from_p_propagate;
+/// let r = z_from_p_propagate([0.5_f64], [0.0], None).unwrap();
+/// assert!((r.gradient[0] + 2.506_628_274_631_000_5).abs() < 1e-14);
+/// ```
+///
+/// # How it fits
+///
+/// [`z_from_p_u`] calls this function.
+///
+/// # See also
+///
+/// [`normal_sf_propagate`] for the forward map.
+pub fn z_from_p_propagate<T: Float>(
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (u, r) = uncertain::inputs(&std_dev, &["p"], correlation)?;
+    let [p] = value;
+    let z = z_from_p(p)?;
+    let g = [-1.0 / pdf64(z.to_f64())];
+    let sd = u.first().copied().unwrap_or(0.0);
+    let warning = uncertain::near_limit("p", p.to_f64(), sd, T::MIN_POSITIVE.to_f64(), 1.0);
+    uncertain::finish(z, g, &u, r.as_ref(), warning, "the slope is not finite")
 }
 
 /// `Q(z)` without the input check (crate-internal).
