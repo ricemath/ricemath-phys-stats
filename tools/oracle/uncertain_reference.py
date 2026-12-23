@@ -292,15 +292,15 @@ def rest_rows() -> list[str]:
     for n_on, n_off, tau, s in ONOFF:
         for name, fn in (("onoff_profile_b", onoff_b), ("onoff_q", onoff_q_ref)):
             rows.append(tagged(name, 0, fn(n_on, n_off), (tau, s), f"{n_on}:{n_off}"))
-    for n, s, b in [(5, 3, 4), (0, 1.5, 2), (12, 4, 9)]:
+    for n, s, b in ((5, 3, 4), (0, 1.5, 2), (12, 4, 9)):
         for idx, f in enumerate(cls_vals(n)):
             rows.append(tagged("cls_values", idx, f, (s, b), f"{n}:{idx}"))
-    for n, b, cl in [(3, 2, 0.95), (0, 1.5, 0.9), (10, 6, 0.95), (4, 0.5, 0.99)]:
+    for n, b, cl in ((3, 2, 0.95), (0, 1.5, 0.9), (10, 6, 0.95), (4, 0.5, 0.99)):
         rows.append(tagged("cls_upper_limit", 0, cls_up(n), (b, cl), str(n)))
-    for n, b in [(12, 4), (3, 1.5), (30, 22)]:
+    for n, b in ((12, 4), (3, 1.5), (30, 22)):
         for idx, f in enumerate(disc_p(n)):
             rows.append(tagged("discovery_p_value", idx, f, (b,), f"{n}:{idx}"))
-    for n, b in [(12, 4), (0, 2), (5, 8), (20, 20.5)]:
+    for n, b in ((12, 4), (0, 2), (5, 8), (20, 20.5)):
         rows.append(tagged("lr_discovery_z", 0, lr_z(n), (b,), str(n)))
     return rows
 
