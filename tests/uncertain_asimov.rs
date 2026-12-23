@@ -13,7 +13,13 @@ fn fd2(f: impl Fn(f64, f64) -> f64, s: f64, b: f64) -> [f64; 2] {
     ]
 }
 
-const POINTS: [(f64, f64); 5] = [(10.0, 100.0), (0.3, 1.0), (5.0, 2.0), (100.0, 4.0), (1e-3, 7.0)];
+const POINTS: [(f64, f64); 5] = [
+    (10.0, 100.0),
+    (0.3, 1.0),
+    (5.0, 2.0),
+    (100.0, 4.0),
+    (1e-3, 7.0),
+];
 
 #[test]
 fn discovery_and_exclusion_gradients() {
@@ -21,14 +27,23 @@ fn discovery_and_exclusion_gradients() {
         let p = asimov_discovery_z_propagate([s, b], [0.0; 2], None).unwrap();
         let fd = fd2(|s, b| asimov_discovery_z(s, b).unwrap(), s, b);
         for i in 0..2 {
-            assert!((p.gradient[i] - fd[i]).abs() <= 1e-6 * fd[i].abs().max(1e-3), "{s} {b}");
+            assert!(
+                (p.gradient[i] - fd[i]).abs() <= 1e-6 * fd[i].abs().max(1e-3),
+                "{s} {b}"
+            );
         }
-        assert_eq!(p.output.value.to_bits(), asimov_discovery_z(s, b).unwrap().to_bits());
+        assert_eq!(
+            p.output.value.to_bits(),
+            asimov_discovery_z(s, b).unwrap().to_bits()
+        );
         assert_eq!(p.output.std_dev, 0.0);
         let p = asimov_exclusion_z_propagate([s, b], [0.0; 2], None).unwrap();
         let fd = fd2(|s, b| asimov_exclusion_z(s, b).unwrap(), s, b);
         for i in 0..2 {
-            assert!((p.gradient[i] - fd[i]).abs() <= 1e-6 * fd[i].abs().max(1e-3), "{s} {b}");
+            assert!(
+                (p.gradient[i] - fd[i]).abs() <= 1e-6 * fd[i].abs().max(1e-3),
+                "{s} {b}"
+            );
         }
     }
 }
@@ -77,9 +92,17 @@ fn exact_inputs_and_zero_signal() {
     let e = Measured::<f64>::exact;
     assert_eq!(asimov_discovery_z_u(e(0.0), e(4.0)).unwrap().std_dev, 0.0);
     assert_eq!(asimov_exclusion_z_u(e(3.0), e(4.0)).unwrap().std_dev, 0.0);
-    assert_eq!(asimov_discovery_z_unc_u(e(3.0), e(4.0), e(1.0)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        asimov_discovery_z_unc_u(e(3.0), e(4.0), e(1.0))
+            .unwrap()
+            .std_dev,
+        0.0
+    );
     let z = asimov_discovery_z_unc_u(e(3.0), e(4.0), e(0.0)).unwrap();
-    assert_eq!(z.value.to_bits(), asimov_discovery_z(3.0_f64, 4.0).unwrap().to_bits());
+    assert_eq!(
+        z.value.to_bits(),
+        asimov_discovery_z(3.0_f64, 4.0).unwrap().to_bits()
+    );
 }
 
 #[test]
@@ -101,6 +124,13 @@ fn errors_and_f32() {
     assert!(Measured::new(1.0_f64, -1.0).is_err());
     assert!(asimov_discovery_z_u(m(-1.0, 0.1), m(1.0, 0.1)).is_err());
     assert!(asimov_exclusion_z_u(m(1.0, 0.1), m(0.0, 0.1)).is_err());
-    let r = asimov_discovery_z_u(Measured::new(10.0_f32, 1.0).unwrap(), Measured::exact(100.0_f32)).unwrap();
-    assert_eq!(r.value.to_bits(), asimov_discovery_z(10.0_f32, 100.0).unwrap().to_bits());
+    let r = asimov_discovery_z_u(
+        Measured::new(10.0_f32, 1.0).unwrap(),
+        Measured::exact(100.0_f32),
+    )
+    .unwrap();
+    assert_eq!(
+        r.value.to_bits(),
+        asimov_discovery_z(10.0_f32, 100.0).unwrap().to_bits()
+    );
 }

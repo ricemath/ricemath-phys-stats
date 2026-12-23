@@ -37,7 +37,10 @@ fn lee_gradients_match_differences() {
                 },
                 x[i],
             );
-            assert!((p.gradient[i] - fd).abs() <= 1e-6 * fd.abs().max(1e-9), "{trials} {i}");
+            assert!(
+                (p.gradient[i] - fd).abs() <= 1e-6 * fd.abs().max(1e-9),
+                "{trials} {i}"
+            );
         }
     }
 }
@@ -72,10 +75,18 @@ fn q_zero_rule() {
 
 #[test]
 fn li_ma_gradient_sign_zero_and_limit() {
-    for (non, noff, a) in [(20_u32, 30_u32, 0.5_f64), (5, 100, 0.2), (0, 7, 0.4), (9, 0, 1.3)] {
+    for (non, noff, a) in [
+        (20_u32, 30_u32, 0.5_f64),
+        (5, 100, 0.2),
+        (0, 7, 0.4),
+        (9, 0, 1.3),
+    ] {
         let p = li_ma_z_propagate(non, noff, [a], [0.0], None).unwrap();
         let fd = cd(|t| li_ma_z(non, noff, t).unwrap(), a);
-        assert!((p.gradient[0] - fd).abs() <= 1e-5 * fd.abs(), "{non} {noff} {a}");
+        assert!(
+            (p.gradient[0] - fd).abs() <= 1e-5 * fd.abs(),
+            "{non} {noff} {a}"
+        );
     }
     // d = 0: Z = 0, the limit slope.
     let p = li_ma_z_propagate(10, 20, [0.5_f64], [0.0], None).unwrap();
