@@ -3,7 +3,10 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>RiceMath.PhysStats.Tests</AssemblyName>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(PackageFeed)' == ''">
     <ProjectReference Include="../src/RiceMath.PhysStats.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PackageFeed)' != ''">
+    <PackageReference Include="RiceMath.PhysStats" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>
