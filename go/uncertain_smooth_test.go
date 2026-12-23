@@ -12,8 +12,9 @@ import (
 func closeTo(a, b float64) bool { return math.Abs(a-b) <= 1e-9*math.Abs(b)+1e-15 }
 
 func floats(t *testing.T, s string) []float64 {
-	var out []float64
-	for _, f := range strings.Split(s, ";") {
+	parts := strings.Split(s, ";")
+	out := make([]float64, 0, len(parts))
+	for _, f := range parts {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -122,6 +123,10 @@ func TestSmoothDiagnostics(t *testing.T) {
 	if err != nil || f.Warning == nil || f.Warning.Input != "trials" {
 		t.Fatal(f, err)
 	}
+	testSmoothEdges(t)
+}
+
+func testSmoothEdges(t *testing.T) {
 	// p_local = 1 is valid; its slopes are finite.
 	f, err = SidakPGlobalU(Exact(1.0), Exact(3.0))
 	if err != nil || f.Value != 1 || f.Gradient[0] != 0 {
@@ -140,8 +145,11 @@ func TestSmoothDiagnostics(t *testing.T) {
 
 // Scenario: Preserve plain Go behavior.
 func TestSmoothPlainUnchanged(t *testing.T) {
-	var _ func(float64) (float64, error) = NormalSf[float64]
-	var _ func(float32, float32) (float32, error) = SidakPGlobal[float32]
+	var plainSidak float32
+	plainSidak, _ = SidakPGlobal(float32(0.1), float32(2))
+	if plainSidak == 0 {
+		t.Fatal(plainSidak)
+	}
 	f, err := NormalSfU(Measured[float32]{Value: 1, StdDev: 0.5})
 	p, _ := NormalSf(float32(1))
 	if err != nil || math.Float32bits(f.Value) != math.Float32bits(p) {
