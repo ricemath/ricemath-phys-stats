@@ -64,7 +64,10 @@ fn given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero() {
     }
     let cl = m(0.95, 0.01);
     assert_eq!(
-        cls_upper_limit_u(3, m(2.0, 0.2), cl).unwrap().value.to_bits(),
+        cls_upper_limit_u(3, m(2.0, 0.2), cl)
+            .unwrap()
+            .value
+            .to_bits(),
         cls_upper_limit(3, 2.0_f64, 0.95).unwrap().to_bits()
     );
     let e = cls_expected_limits_u(m(5.0, 0.0), cl).unwrap();
@@ -83,7 +86,10 @@ fn given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero() {
     let ex = Measured::<f64>::exact;
     assert_eq!(onoff_q_u(10, 20, ex(2.0), ex(3.0)).unwrap().std_dev, 0.0);
     assert_eq!(lr_discovery_z_u(12, ex(4.0)).unwrap().std_dev, 0.0);
-    assert_eq!(cls_upper_limit_u(3, ex(2.0), ex(0.95)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        cls_upper_limit_u(3, ex(2.0), ex(0.95)).unwrap().std_dev,
+        0.0
+    );
     let f = fc_interval_u(3, ex(1.0), ex(0.9), ex(0.05), ex(12.0)).unwrap();
     let pf = fc_interval(3, 1.0_f64, 0.9, 0.05, 12.0).unwrap();
     assert_eq!(f[0].unwrap().value.to_bits(), pf[0].to_bits());
@@ -92,7 +98,10 @@ fn given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero() {
 
 #[test]
 fn given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32() {
-    let (t, s) = (Measured::new(2.0_f32, 0.1).unwrap(), Measured::new(3.0_f32, 0.3).unwrap());
+    let (t, s) = (
+        Measured::new(2.0_f32, 0.1).unwrap(),
+        Measured::new(3.0_f32, 0.3).unwrap(),
+    );
     assert_eq!(
         onoff_q_u(10, 20, t, s).unwrap().value.to_bits(),
         onoff_q(10, 20, 2.0_f32, 3.0).unwrap().to_bits()
@@ -108,14 +117,48 @@ fn given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32() {
 fn given_inputs_near_their_range_when_u_runs_then_near_limit_names_the_input() {
     let w = |r: Option<ricemath_phys_stats::uncertain::Warning>| r.map(|w| (w.kind, w.input));
     let near = |i| Some((WarningKind::NearLimit, i));
-    assert_eq!(w(onoff_q_u(10, 20, m(0.1, 0.1), m(3.0, 0.1)).unwrap().warning), near("tau"));
-    assert_eq!(w(onoff_q_u(10, 20, m(2.0, 0.1), m(0.1, 0.1)).unwrap().warning), near("s"));
-    assert_eq!(w(onoff_profile_b_u(10, 20, m(2.0, 0.1), m(3.0, 0.1)).unwrap().warning), None);
-    assert_eq!(w(cls_values_u(5, m(0.1, 0.1), m(4.0, 0.1)).unwrap()[2].unwrap().warning), near("s"));
-    assert_eq!(w(cls_upper_limit_u(3, m(0.1, 0.1), m(0.9, 0.01)).unwrap().warning), near("b"));
-    assert_eq!(w(cls_upper_limit_u(3, m(2.0, 0.1), m(0.99, 0.01)).unwrap().warning), near("cl"));
-    assert_eq!(w(discovery_p_value_u(12, m(0.1, 0.1)).unwrap()[0].unwrap().warning), near("b"));
-    assert_eq!(w(lr_discovery_z_u(12, m(0.1, 0.1)).unwrap().warning), near("b"));
+    assert_eq!(
+        w(onoff_q_u(10, 20, m(0.1, 0.1), m(3.0, 0.1)).unwrap().warning),
+        near("tau")
+    );
+    assert_eq!(
+        w(onoff_q_u(10, 20, m(2.0, 0.1), m(0.1, 0.1)).unwrap().warning),
+        near("s")
+    );
+    assert_eq!(
+        w(onoff_profile_b_u(10, 20, m(2.0, 0.1), m(3.0, 0.1))
+            .unwrap()
+            .warning),
+        None
+    );
+    assert_eq!(
+        w(cls_values_u(5, m(0.1, 0.1), m(4.0, 0.1)).unwrap()[2]
+            .unwrap()
+            .warning),
+        near("s")
+    );
+    assert_eq!(
+        w(cls_upper_limit_u(3, m(0.1, 0.1), m(0.9, 0.01))
+            .unwrap()
+            .warning),
+        near("b")
+    );
+    assert_eq!(
+        w(cls_upper_limit_u(3, m(2.0, 0.1), m(0.99, 0.01))
+            .unwrap()
+            .warning),
+        near("cl")
+    );
+    assert_eq!(
+        w(discovery_p_value_u(12, m(0.1, 0.1)).unwrap()[0]
+            .unwrap()
+            .warning),
+        near("b")
+    );
+    assert_eq!(
+        w(lr_discovery_z_u(12, m(0.1, 0.1)).unwrap().warning),
+        near("b")
+    );
     assert_eq!(w(lr_discovery_z_u(12, m(4.0, 0.1)).unwrap().warning), None);
 }
 
@@ -153,8 +196,18 @@ fn given_n_off_zero_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte
     let g = |t: f64, s: f64| onoff_profile_b(10, 0, t, s).unwrap();
     assert!(r.std_dev >= 0.99 * mc(g, [1.0, 5.0], [0.05, 0.1], 0.0));
     // From both sides far from the seam there is no warning.
-    assert!(onoff_q_u(10, 0, m(1.0, 0.05), m(2.0, 0.1)).unwrap().warning.is_none());
-    assert!(onoff_q_u(10, 0, m(1.0, 0.05), m(8.0, 0.1)).unwrap().warning.is_none());
+    assert!(
+        onoff_q_u(10, 0, m(1.0, 0.05), m(2.0, 0.1))
+            .unwrap()
+            .warning
+            .is_none()
+    );
+    assert!(
+        onoff_q_u(10, 0, m(1.0, 0.05), m(8.0, 0.1))
+            .unwrap()
+            .warning
+            .is_none()
+    );
 }
 
 #[test]
@@ -196,17 +249,62 @@ fn given_fixed_seed_samples_when_u_runs_then_std_dev_is_close_to_monte_carlo() {
     let x = [2.0, 3.0];
     let r = onoff_q_propagate(10, 20, x, [0.05, 0.1], Some(&[[1.0, 0.6], [0.6, 1.0]])).unwrap();
     let sd = mc(|t, s| onoff_q(10, 20, t, s).unwrap(), x, [0.05, 0.1], 0.6);
-    assert!((r.output.std_dev - sd).abs() <= 0.05 * sd, "q {} {}", r.output.std_dev, sd);
+    assert!(
+        (r.output.std_dev - sd).abs() <= 0.05 * sd,
+        "q {} {}",
+        r.output.std_dev,
+        sd
+    );
     let r = cls_upper_limit_u(3, m(2.0, 0.2), m(0.95, 0.005)).unwrap();
-    let sd = mc(|b, c| cls_upper_limit(3, b, c).unwrap(), [2.0, 0.95], [0.2, 0.005], 0.0);
-    assert!((r.std_dev - sd).abs() <= 0.05 * sd, "cls_up {} {}", r.std_dev, sd);
+    let sd = mc(
+        |b, c| cls_upper_limit(3, b, c).unwrap(),
+        [2.0, 0.95],
+        [0.2, 0.005],
+        0.0,
+    );
+    assert!(
+        (r.std_dev - sd).abs() <= 0.05 * sd,
+        "cls_up {} {}",
+        r.std_dev,
+        sd
+    );
     let r = cls_values_u(5, m(3.0, 0.3), m(4.0, 0.4)).unwrap()[2].unwrap();
-    let sd = mc(|s, b| cls_values(5, s, b).unwrap()[2], [3.0, 4.0], [0.3, 0.4], 0.0);
-    assert!((r.std_dev - sd).abs() <= 0.05 * sd, "cls {} {}", r.std_dev, sd);
+    let sd = mc(
+        |s, b| cls_values(5, s, b).unwrap()[2],
+        [3.0, 4.0],
+        [0.3, 0.4],
+        0.0,
+    );
+    assert!(
+        (r.std_dev - sd).abs() <= 0.05 * sd,
+        "cls {} {}",
+        r.std_dev,
+        sd
+    );
     let r = lr_discovery_z_u(12, m(4.0, 0.4)).unwrap();
-    let sd = mc(|b, _| lr_discovery_z(12, b).unwrap(), [4.0, 0.0], [0.4, 0.0], 0.0);
-    assert!((r.std_dev - sd).abs() <= 0.05 * sd, "lr {} {}", r.std_dev, sd);
+    let sd = mc(
+        |b, _| lr_discovery_z(12, b).unwrap(),
+        [4.0, 0.0],
+        [0.4, 0.0],
+        0.0,
+    );
+    assert!(
+        (r.std_dev - sd).abs() <= 0.05 * sd,
+        "lr {} {}",
+        r.std_dev,
+        sd
+    );
     let r = discovery_p_value_u(12, m(4.0, 0.4)).unwrap()[1].unwrap();
-    let sd = mc(|b, _| discovery_p_value(12, b).unwrap()[1], [4.0, 0.0], [0.4, 0.0], 0.0);
-    assert!((r.std_dev - sd).abs() <= 0.05 * sd, "p {} {}", r.std_dev, sd);
+    let sd = mc(
+        |b, _| discovery_p_value(12, b).unwrap()[1],
+        [4.0, 0.0],
+        [0.4, 0.0],
+        0.0,
+    );
+    assert!(
+        (r.std_dev - sd).abs() <= 0.05 * sd,
+        "p {} {}",
+        r.std_dev,
+        sd
+    );
 }

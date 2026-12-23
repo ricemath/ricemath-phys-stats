@@ -5,9 +5,9 @@
 
 use ricemath_phys_stats::asimov::*;
 use ricemath_phys_stats::asymptotic::*;
-use ricemath_phys_stats::lee::*;
 use ricemath_phys_stats::cls::{cls_upper_limit_propagate, cls_values_propagate};
 use ricemath_phys_stats::counting::{discovery_p_value_propagate, lr_discovery_z_propagate};
+use ricemath_phys_stats::lee::*;
 use ricemath_phys_stats::onoff::{li_ma_z_propagate, onoff_profile_b_propagate, onoff_q_propagate};
 use ricemath_phys_stats::uncertain::{Measured, UncertainError};
 
@@ -119,7 +119,8 @@ fn given_reference_table_when_replayed_then_value_and_gradient_agree() {
                 (p.output.value, p.gradient.to_vec())
             }
             "lr_discovery_z" => {
-                let p = lr_discovery_z_propagate(c[1].parse().unwrap(), [x[0]], [0.0], None).unwrap();
+                let p =
+                    lr_discovery_z_propagate(c[1].parse().unwrap(), [x[0]], [0.0], None).unwrap();
                 (p.output.value, p.gradient.to_vec())
             }
             other => panic!("unknown function {other}"),
