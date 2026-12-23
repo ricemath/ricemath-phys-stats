@@ -26,6 +26,7 @@ final class Native {
     private Native() {}
 
     private static SymbolLookup load() {
+        String platform = platform();
         String filename = System.mapLibraryName("ricemath_phys_stats_capi");
         String property = System.getProperty(PROPERTY);
         String environment = System.getenv("RICEMATH_PHYS_STATS_LIB");
@@ -35,23 +36,29 @@ final class Native {
                 System.load(Path.of(explicit).toAbsolutePath().toString());
                 return SymbolLookup.loaderLookup();
             } catch (UnsatisfiedLinkError | RuntimeException error) {
-                throw missing(filename, error);
+                throw missing(platform, filename, error);
             }
         }
-        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os;
-        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
-        String[] resources = {"/native/" + os + "-" + arch + "/" + filename, "/" + filename};
+        String[] resources = {"/native/" + platform + "/" + filename, "/" + filename};
         for (String resource : resources) {
             try (InputStream input = Native.class.getResourceAsStream(resource)) {
                 if (input == null) continue;
                 Path directory = Files.createTempDirectory("ricemath-physstats-");
-                directory.toFile().deleteOnExit();
                 Path library = directory.resolve(filename);
-                library.toFile().deleteOnExit();
-                Files.copy(input, library);
-                System.load(library.toAbsolutePath().toString());
-                return SymbolLookup.loaderLookup();
+                Arena arena = Arena.ofShared();
+                try {
+                    Files.copy(input, library);
+                    SymbolLookup lookup = bundledLookup(library, arena);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        arena.close();
+                        cleanup(library, directory);
+                    }, "ricemath-native-cleanup"));
+                    return lookup;
+                } catch (IOException | RuntimeException | UnsatisfiedLinkError error) {
+                    arena.close();
+                    cleanup(library, directory);
+                    throw error;
+                }
             } catch (IOException | UnsatisfiedLinkError | RuntimeException error) {
                 // A packed library may be for a different platform; try the system path next.
             }
@@ -60,12 +67,42 @@ final class Native {
             System.loadLibrary("ricemath_phys_stats_capi");
             return SymbolLookup.loaderLookup();
         } catch (UnsatisfiedLinkError | RuntimeException error) {
-            throw missing(filename, error);
+            throw missing(platform, filename, error);
         }
     }
 
-    private static UnsatisfiedLinkError missing(String filename, Throwable cause) {
-        var error = new UnsatisfiedLinkError("Cannot load " + filename + "; set -D" + PROPERTY
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        os = os.contains("mac") || os.contains("darwin") ? "macos"
+            : os.contains("win") ? "windows" : os.contains("linux") ? "linux" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    // A shared arena keeps downcalls valid across threads and allows unloading at shutdown.
+    @SuppressWarnings("restricted")
+    private static SymbolLookup bundledLookup(Path library, Arena arena) {
+        return SymbolLookup.libraryLookup(library, arena);
+    }
+
+    private static void cleanup(Path library, Path directory) {
+        try {
+            Files.deleteIfExists(library);
+            Files.deleteIfExists(directory);
+        } catch (IOException error) {
+            directory.toFile().deleteOnExit();
+            library.toFile().deleteOnExit();
+        }
+    }
+
+    private static UnsatisfiedLinkError missing(String platform, String filename, Throwable cause) {
+        var error = new UnsatisfiedLinkError("Cannot load native library for " + platform
+            + " (" + filename + "); set -D" + PROPERTY
             + "=/absolute/path/" + filename + " or RICEMATH_PHYS_STATS_LIB");
         error.initCause(cause);
         return error;

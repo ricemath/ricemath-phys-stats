@@ -22,6 +22,10 @@ public final class LoaderTest {
             System.out.println("loaded " + PhysStats.version());
             return;
         }
+        if (args.length == 1 && args[0].equals("--bundled")) {
+            bundled();
+            return;
+        }
         Path library = Path.of(args[0]).toAbsolutePath();
         Path directory = Files.createTempDirectory(Path.of("target/java"), "loader-");
         Path absent = directory.resolve("absent-" + library.getFileName()).toAbsolutePath();
@@ -35,6 +39,11 @@ public final class LoaderTest {
         String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
         os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os;
         String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
         pack(packed, "native/" + os + "-" + arch + "/" + library.getFileName(), library);
         run(null, null, directory.toAbsolutePath().toString(), packed.toString(), true);
         Path rootPacked = directory.resolve("root-packed.jar");
@@ -48,6 +57,44 @@ public final class LoaderTest {
         }
         run(null, null, library.getParent().toString(), broken.toString(), true);
         System.out.println("Java loader: property, environment, packed jar, system and failures passed");
+    }
+
+    private static void bundled() throws Exception {
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "bundled-").toAbsolutePath();
+        for (boolean unsupported : new boolean[] {false, true}) {
+            List<String> command = new ArrayList<>(List.of(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=",
+                "-Djava.io.tmpdir=" + temporary));
+            if (unsupported) command.add("-Dos.arch=unsupported-test-cpu");
+            command.addAll(List.of("-cp", System.getProperty("java.class.path"),
+                LoaderTest.class.getName(), "--probe"));
+            var builder = new ProcessBuilder(command).redirectErrorStream(true);
+            for (String key : List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS",
+                    "RICEMATH_PHYS_STATS_LIB", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")) {
+                builder.environment().remove(key);
+            }
+            var child = builder.start();
+            if (!child.waitFor(5, TimeUnit.SECONDS)) {
+                child.destroyForcibly();
+                throw new AssertionError("Bundled loader timed out");
+            }
+            String output = new String(child.getInputStream().readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8);
+            if (unsupported) {
+                if (child.exitValue() == 0 || !output.contains("unsupported-test-cpu")
+                        || !output.contains("ricemath.phys-stats.lib")) {
+                    throw new AssertionError("Missing platform diagnostic: " + output);
+                }
+            } else if (child.exitValue() != 0 || !output.contains("loaded ")) {
+                throw new AssertionError("Bundled jar failed: " + output);
+            }
+            try (var files = Files.list(temporary)) {
+                if (files.findAny().isPresent()) throw new AssertionError("Native extraction was not removed");
+            }
+        }
+        Files.delete(temporary);
+        System.out.println("Java bundled jar: load, cleanup and unsupported platform passed");
     }
 
     private static void pack(Path jarPath, String resource, Path library) throws Exception {

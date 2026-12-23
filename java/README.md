@@ -10,18 +10,52 @@ There is no JNI code and no third-party Java dependency.
 
 ## Install
 
-Build from the [Java source directory](https://github.com/ricemath/ricemath-phys-stats/tree/main/java).
-You need a JDK 22 or later and the C shared library for your platform.
-To build both from a source checkout, run these commands from its root:
+Add the Maven Central dependency (Java 22 or later):
 
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-phys-stats-capi
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/physstats/*.java
-jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-phys-stats</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put this jar on your class path. Set the native library path when you run Java:
+For Gradle:
+
+```groovy
+repositories { mavenCentral() }
+dependencies { implementation 'com.ricemath:ricemath-phys-stats:0.1.2' }
+```
+
+Enable native access when running your application:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -cp 'your-classpath' Example
+```
+
+The jar includes the C shared library for these platforms. No separate native installation is needed:
+
+| Operating system | CPU architectures | Resource directories |
+| --- | --- | --- |
+| Linux (glibc) | x86_64, aarch64 | `native/linux-x86_64`, `native/linux-aarch64` |
+| macOS | x86_64, aarch64 | `native/macos-x86_64`, `native/macos-aarch64` |
+| Windows | x86_64 | `native/windows-x86_64` |
+
+Java's `amd64` and `arm64` architecture names map to `x86_64` and `aarch64`.
+Windows ARM64 is not included in the current C release matrix.
+The library must match the operating system and architecture of the JDK.
+The loader extracts the resource into a private process temporary directory, unloads it and
+removes the directory when Java exits normally. Abrupt termination can leave temporary files.
+
+The loader checks these sources in order:
+
+1. The property `ricemath.phys-stats.lib`, as an absolute or relative file path.
+2. The environment variable `RICEMATH_PHYS_STATS_LIB`, as a file path.
+3. A jar resource `native/<os>-<arch>/<filename>` (then a legacy root resource).
+4. The system library path (`java.library.path`).
+
+An invalid explicit path fails immediately. If loading fails, the error names the platform,
+expected file and `ricemath.phys-stats.lib` property. To use a separately built library:
 
 ```sh
 java --enable-native-access=ALL-UNNAMED \
@@ -29,22 +63,17 @@ java --enable-native-access=ALL-UNNAMED \
   -cp target/java/ricemath-phys-stats.jar:target/java/example Example
 ```
 
-On macOS the file is `libricemath_phys_stats_capi.dylib`.
-On Windows it is `ricemath_phys_stats_capi.dll`; use `;` between class path entries.
-The native library must match the operating system and CPU architecture of the JDK.
+On macOS use `libricemath_phys_stats_capi.dylib`; on Windows use
+`ricemath_phys_stats_capi.dll` and `;` between class path entries.
+From a checkout, `tools/gate.sh` builds and tests a jar for the current platform offline in
+`target/java/ricemath-phys-stats.jar`.
 
-The loader uses the first configured source in this order:
-
-1. The system property `ricemath.phys-stats.lib`, as a file path.
-2. The environment variable `RICEMATH_PHYS_STATS_LIB`, as a file path.
-3. A jar resource `/native/<os>-<arch>/<filename>` or `/<filename>`.
-4. The system library path (`java.library.path`).
-
-Resource names use `windows`, `macos` or the lower-case `os.name`, and the lower-case
-`os.arch` reported by Java, for example `linux-amd64` or `macos-aarch64`.
-A packed resource is extracted to a temporary directory and removed when Java exits.
-If an explicit property or environment path is invalid, loading fails with that cause.
-If no library loads, the error names the property and the expected file name.
+The `Maven jar` workflow builds one jar containing every platform above and replays it on
+each native runner. Manual runs build and test only. A pushed `v*` tag matching the POM and
+Cargo version can publish through the protected `maven-central` environment, using the existing
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored signing key) and
+`MAVEN_GPG_PASSPHRASE` secrets. An existing Maven Central version is skipped. The workflow also
+attaches source and Javadoc jars and signs the publication. No account or secret is created by it.
 
 ## Complete example
 
