@@ -5,8 +5,10 @@
 
 use ricemath_phys_stats::asimov::*;
 use ricemath_phys_stats::asymptotic::*;
+use ricemath_phys_stats::cls::{cls_upper_limit_propagate, cls_values_propagate};
+use ricemath_phys_stats::counting::{discovery_p_value_propagate, lr_discovery_z_propagate};
 use ricemath_phys_stats::lee::*;
-use ricemath_phys_stats::onoff::li_ma_z_propagate;
+use ricemath_phys_stats::onoff::{li_ma_z_propagate, onoff_profile_b_propagate, onoff_q_propagate};
 use ricemath_phys_stats::uncertain::{Measured, UncertainError};
 
 fn close(a: f64, b: f64, what: &str) {
@@ -23,6 +25,103 @@ fn row(l: &str) -> (f64, Vec<f64>, Vec<f64>, Vec<&str>) {
     (c[3].parse().unwrap(), x, g, c)
 }
 
+fn replay_a(c: &[&str], x: &[f64], out: usize) -> Option<(f64, Vec<f64>)> {
+    Some(match c[0] {
+        "asimov_discovery_z" => {
+            let p = asimov_discovery_z_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "asimov_exclusion_z" => {
+            let p = asimov_exclusion_z_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "asimov_discovery_z_unc" => {
+            let a = [x[0], x[1], x[2]];
+            let p = asimov_discovery_z_unc_propagate(a, [0.0; 3], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "p_value_from_q" => {
+            let p = p_value_from_q_propagate([x[0]], [0.0], None).unwrap()[out].unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "p_value_q_tilde" => {
+            let o = p_value_q_tilde_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            let p = o[out].unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "cls_from_q" => {
+            let p = cls_from_q_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "expected_cls_limit" => {
+            let a = [x[0], x[1], x[2]];
+            let p = expected_cls_limit_propagate(a, [0.0; 3], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "gross_vitells_p_global" => {
+            let a = [x[0], x[1], x[2]];
+            let p = gross_vitells_p_global_propagate(a, [0.0; 3], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "trials_factor" => {
+            let a = [x[0], x[1], x[2]];
+            let p = trials_factor_propagate(a, [0.0; 3], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "sidak_p_global" => {
+            let p = sidak_p_global_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        _ => return None,
+    })
+}
+
+fn replay_b(c: &[&str], x: &[f64]) -> (f64, Vec<f64>) {
+    match c[0] {
+        "li_ma_z" => {
+            let (a, b) = c[1].split_once(':').unwrap();
+            let (a, b) = (a.parse().unwrap(), b.parse().unwrap());
+            let p = li_ma_z_propagate(a, b, [x[0]], [0.0], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "onoff_profile_b" | "onoff_q" => {
+            let (a, b) = c[1].split_once(':').unwrap();
+            let (a, b) = (a.parse().unwrap(), b.parse().unwrap());
+            let p = if c[0] == "onoff_q" {
+                onoff_q_propagate(a, b, [x[0], x[1]], [0.0; 2], None)
+            } else {
+                onoff_profile_b_propagate(a, b, [x[0], x[1]], [0.0; 2], None)
+            }
+            .unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "cls_values" => {
+            let (n, o) = c[1].split_once(':').unwrap();
+            let p = cls_values_propagate(n.parse().unwrap(), [x[0], x[1]], [0.0; 2], None).unwrap()
+                [o.parse::<usize>().unwrap()]
+            .unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "cls_upper_limit" => {
+            let n = c[1].parse().unwrap();
+            let p = cls_upper_limit_propagate(n, [x[0], x[1]], [0.0; 2], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "discovery_p_value" => {
+            let (n, o) = c[1].split_once(':').unwrap();
+            let p = discovery_p_value_propagate(n.parse().unwrap(), [x[0]], [0.0], None).unwrap()
+                [o.parse::<usize>().unwrap()]
+            .unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        "lr_discovery_z" => {
+            let p = lr_discovery_z_propagate(c[1].parse().unwrap(), [x[0]], [0.0], None).unwrap();
+            (p.output.value, p.gradient.to_vec())
+        }
+        other => panic!("unknown function {other}"),
+    }
+}
+
 #[test]
 fn given_reference_table_when_replayed_then_value_and_gradient_agree() {
     let text = std::fs::read_to_string(concat!(
@@ -34,60 +133,7 @@ fn given_reference_table_when_replayed_then_value_and_gradient_agree() {
     for l in text.lines().filter(|l| !l.starts_with('#')) {
         let (value, x, grad, c) = row(l);
         let out = c[1].parse::<usize>().unwrap_or(0);
-        let (v, g): (f64, Vec<f64>) = match c[0] {
-            "asimov_discovery_z" => {
-                let p = asimov_discovery_z_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "asimov_exclusion_z" => {
-                let p = asimov_exclusion_z_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "asimov_discovery_z_unc" => {
-                let a = [x[0], x[1], x[2]];
-                let p = asimov_discovery_z_unc_propagate(a, [0.0; 3], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "p_value_from_q" => {
-                let p = p_value_from_q_propagate([x[0]], [0.0], None).unwrap()[out].unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "p_value_q_tilde" => {
-                let o = p_value_q_tilde_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
-                let p = o[out].unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "cls_from_q" => {
-                let p = cls_from_q_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "expected_cls_limit" => {
-                let a = [x[0], x[1], x[2]];
-                let p = expected_cls_limit_propagate(a, [0.0; 3], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "gross_vitells_p_global" => {
-                let a = [x[0], x[1], x[2]];
-                let p = gross_vitells_p_global_propagate(a, [0.0; 3], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "trials_factor" => {
-                let a = [x[0], x[1], x[2]];
-                let p = trials_factor_propagate(a, [0.0; 3], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "sidak_p_global" => {
-                let p = sidak_p_global_propagate([x[0], x[1]], [0.0; 2], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            "li_ma_z" => {
-                let (a, b) = c[1].split_once(':').unwrap();
-                let (a, b) = (a.parse().unwrap(), b.parse().unwrap());
-                let p = li_ma_z_propagate(a, b, [x[0]], [0.0], None).unwrap();
-                (p.output.value, p.gradient.to_vec())
-            }
-            other => panic!("unknown function {other}"),
-        };
+        let (v, g) = replay_a(&c, &x, out).unwrap_or_else(|| replay_b(&c, &x));
         close(v, value, &format!("{} value", c[0]));
         assert_eq!(g.len(), grad.len());
         for (i, (a, b)) in g.iter().zip(&grad).enumerate() {

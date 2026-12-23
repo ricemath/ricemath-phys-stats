@@ -432,3 +432,32 @@ pub(crate) fn finish_masked<T: Float, const N: usize>(
         gradient,
     })
 }
+
+/// One output of a multi-output `_propagate` call: the [`Unavailable`] reason replaces an error
+/// that says only that this output has no finite slope.
+pub(crate) fn out<T: Float, const N: usize>(
+    value: T,
+    g: [f64; N],
+    u: &[f64; N],
+    r: Option<&[[f64; N]; N]>,
+    warning: Option<Warning>,
+    reason: &'static str,
+) -> Result<Propagated<T, N>, Unavailable> {
+    finish(value, g, u, r, warning, reason).map_err(|e| match e {
+        UncertainError::Unavailable(x) => x,
+        _ => Unavailable { reason },
+    })
+}
+
+/// The `_u` outputs of a multi-output call; when every output is unavailable, the first reason
+/// is the error.
+pub(crate) fn fields<T: Float, const N: usize, const M: usize>(
+    a: [Result<Propagated<T, N>, Unavailable>; M],
+) -> Result<[Field<T>; M], UncertainError> {
+    if let Some(Err(first)) = a.first() {
+        if a.iter().all(Result::is_err) {
+            return Err(UncertainError::Unavailable(*first));
+        }
+    }
+    Ok(a.map(|r| r.map(|p| p.output)))
+}

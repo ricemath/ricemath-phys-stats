@@ -246,3 +246,5 @@ pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<
     }
     Ok([T::from_u32(k_lo) * step, T::from_u32(k_hi) * step])
 }
+
+include!("fc_poisson_u.rs");
