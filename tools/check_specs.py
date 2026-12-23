@@ -59,7 +59,7 @@ def keys_of(fixture_file: str) -> set[str] | None:
 
 
 def plain_name(name: str, owner: dict[str, pathlib.Path]) -> str | None:
-    """Return the plain function of `<name>_u`, `<name>_u_f32` or `<name>_propagate`, if it has a spec."""
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, if it has a spec."""
     for suffix in ("_u_f32", "_propagate", "_u"):
         if name.endswith(suffix) and name[: -len(suffix)] in owner:
             return name[: -len(suffix)]
