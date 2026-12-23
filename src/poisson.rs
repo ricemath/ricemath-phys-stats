@@ -32,6 +32,7 @@
 
 use crate::error::{Error, check_count, check_mean};
 use crate::float::Float;
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 
 /// Tells you how likely it is to count exactly `n` events when you expect `mu`. You need it to
 /// judge a count against a known average.
@@ -273,6 +274,252 @@ fn upper<T: Float>(m: u32, mu: T) -> T {
         }
     }
     s
+}
+
+/// The result of a `_propagate` call with the one input `mu` (crate-internal).
+fn mu_result<T: Float>(
+    v: T,
+    g: [f64; 1],
+    std_dev: &[T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+    m: f64,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let (u, r) = uncertain::inputs(std_dev, &["mu"], correlation)?;
+    let sd = u.first().copied().unwrap_or(0.0);
+    let top = f64::from(crate::error::MAX_MEAN) * (1.0 + f64::EPSILON);
+    let warning = uncertain::near_limit("mu", m, sd, 0.0, top);
+    uncertain::finish(v, g, &u, r.as_ref(), warning, "the slope is not finite")
+}
+
+/// The uncertain form of [`poisson_pmf`]: `mu` is a [`Measured`], `n` stays a plain count.
+///
+/// The slope with respect to `mu` is `P(n-1) - P(n)`. The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `mu` as a [`Measured`] (expected count). The standard deviation is `|slope|` times that
+/// of `mu`. When `mu` +/- 2 standard deviations leaves `[0, 1e7]` the result has the
+/// `near_limit` warning for `mu`. The function has no seam and no point without a slope.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::{poisson_pmf, poisson_pmf_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = poisson_pmf_u(3, Measured::new(2.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), poisson_pmf(3, 2.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_pmf_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`poisson_cdf_u`] for a neighbouring form.
+pub fn poisson_pmf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    poisson_pmf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`poisson_pmf_u`]: arrays of value and standard deviation, an optional
+/// correlation matrix and the full gradient.
+///
+/// # Usage
+///
+/// The gradient holds the slope `P(n-1) - P(n)`, also when `mu` is exact.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`]
+/// and [`UncertainError::Unavailable`] as for [`poisson_pmf_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_pmf_propagate;
+/// let p = poisson_pmf_propagate(3, [2.0_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_pmf_u`] calls this function.
+///
+/// # See also
+///
+/// [`poisson_cdf_u`] for a neighbouring form.
+pub fn poisson_pmf_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [mu] = value;
+    let v = poisson_pmf(n, mu)?;
+    let m = mu.to_f64();
+    let g = [n.checked_sub(1).map_or(0.0, |k| pmf(k, m)) - pmf(n, m)];
+    mu_result(v, g, &std_dev, correlation, m)
+}
+
+/// The uncertain form of [`poisson_cdf`]: `mu` is a [`Measured`], `n` stays a plain count.
+///
+/// The slope with respect to `mu` is `-P(n)`. The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `mu` as a [`Measured`] (expected count). The standard deviation is `|slope|` times that
+/// of `mu`. When `mu` +/- 2 standard deviations leaves `[0, 1e7]` the result has the
+/// `near_limit` warning for `mu`. The function has no seam and no point without a slope.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::{poisson_cdf, poisson_cdf_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = poisson_cdf_u(2, Measured::new(2.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), poisson_cdf(2, 2.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_cdf_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`poisson_sf_u`] for a neighbouring form.
+pub fn poisson_cdf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    poisson_cdf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`poisson_cdf_u`]: arrays of value and standard deviation, an optional
+/// correlation matrix and the full gradient.
+///
+/// # Usage
+///
+/// The gradient holds the slope `-P(n)`, also when `mu` is exact.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`]
+/// and [`UncertainError::Unavailable`] as for [`poisson_cdf_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_cdf_propagate;
+/// let p = poisson_cdf_propagate(2, [2.0_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_cdf_u`] calls this function.
+///
+/// # See also
+///
+/// [`poisson_sf_u`] for a neighbouring form.
+pub fn poisson_cdf_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [mu] = value;
+    let v = poisson_cdf(n, mu)?;
+    let m = mu.to_f64();
+    let g = [-pmf(n, m)];
+    mu_result(v, g, &std_dev, correlation, m)
+}
+
+/// The uncertain form of [`poisson_sf`]: `mu` is a [`Measured`], `n` stays a plain count.
+///
+/// The slope with respect to `mu` is `+P(n-1)` (0 for `n = 0`). The value has the bits of the plain call.
+///
+/// # Usage
+///
+/// Give `mu` as a [`Measured`] (expected count). The standard deviation is `|slope|` times that
+/// of `mu`. When `mu` +/- 2 standard deviations leaves `[0, 1e7]` the result has the
+/// `near_limit` warning for `mu`. The function has no seam and no point without a slope.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when the plain call fails; [`UncertainError::Unavailable`] when
+/// the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};
+/// use ricemath_phys_stats::uncertain::Measured;
+/// let r = poisson_sf_u(2, Measured::new(2.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), poisson_sf(2, 2.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_sf_propagate`] gives the gradient too.
+///
+/// # See also
+///
+/// [`poisson_cdf_u`] for a neighbouring form.
+pub fn poisson_sf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    poisson_sf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
+}
+
+/// The lower-level form of [`poisson_sf_u`]: arrays of value and standard deviation, an optional
+/// correlation matrix and the full gradient.
+///
+/// # Usage
+///
+/// The gradient holds the slope `+P(n-1)` (0 for `n = 0`), also when `mu` is exact.
+///
+/// # Errors
+///
+/// [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`], [`UncertainError::Plain`]
+/// and [`UncertainError::Unavailable`] as for [`poisson_sf_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::poisson::poisson_sf_propagate;
+/// let p = poisson_sf_propagate(2, [2.0_f64], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # How it fits
+///
+/// [`poisson_sf_u`] calls this function.
+///
+/// # See also
+///
+/// [`poisson_cdf_u`] for a neighbouring form.
+pub fn poisson_sf_propagate<T: Float>(
+    n: u32,
+    value: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [mu] = value;
+    let v = poisson_sf(n, mu)?;
+    let m = mu.to_f64();
+    let g = [n.checked_sub(1).map_or(0.0, |k| pmf(k, m))];
+    mu_result(v, g, &std_dev, correlation, m)
 }
 
 #[cfg(test)]
