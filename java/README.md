@@ -243,7 +243,7 @@ float poissonCdf(int n, float mu)
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
-**Method:** It sums the terms or uses the incomplete gamma function, as the size of `mu` needs.
+**Method:** It sums the terms outward from the largest term. It uses the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise.
 
 ### poissonSf
 
