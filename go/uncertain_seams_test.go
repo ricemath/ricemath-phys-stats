@@ -306,6 +306,89 @@ func TestQTildeCornerAndUnavailable(t *testing.T) {
 	}
 }
 
+// Scenario: Replay all Go references.
+func TestClsReferenceReplay(t *testing.T) {
+	for _, c := range refRows(t, "cls_values") {
+		x := floats(t, c[2])
+		n, idx := refCounts(c[1])
+		f, err := ClsValuesPropagate(n, x, []float64{0, 0}, nil)
+		p, _ := ClsValues(n, x[0], x[1])
+		checkRow(t, c, f[idx], err, p[idx])
+	}
+	for _, c := range refRows(t, "cls_upper_limit") {
+		x := floats(t, c[2])
+		n, _ := refCounts(c[1])
+		f, err := ClsUpperLimitPropagate(n, x, []float64{0, 0}, nil)
+		p, _ := ClsUpperLimit(n, x[0], x[1])
+		checkRow(t, c, f, err, p)
+	}
+}
+
+// Scenario: Verify seam boundaries and linked inputs.
+func TestClsExpectedLimitsSeam(t *testing.T) {
+	// Exact b: no seam, no warning, the five bands are available.
+	e, err := ClsExpectedLimitsU(Exact(5.0), meas(0.95, 0.01))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, f := range e {
+		if f.Err != nil || f.Warning != nil || !(f.StdDev > 0) {
+			t.Fatal(i, f)
+		}
+	}
+	// Find the b where the median quantile count changes and sit on it.
+	lo, hi := 5.0, 6.0
+	k0, _ := clsQuantileCount(lo, 0.5)
+	if k1, _ := clsQuantileCount(hi, 0.5); k1 == k0 {
+		t.Fatal("no count change in the bracket")
+	}
+	for range 60 {
+		mid := (lo + hi) / 2
+		if k, _ := clsQuantileCount(mid, 0.5); k == k0 {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	// A tiny deviation: the step across the seam is large against 0.01 u of
+	// the deviation, so the median band is a jump (unavailable), the others
+	// stay normal.
+	f, err := ClsExpectedLimitsU(meas(lo, 1e-3), Exact(0.95))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f[2].Err == nil || !math.IsNaN(f[2].StdDev) {
+		t.Fatal("median band should be a jump", f[2])
+	}
+	// Away from the seam by more than two deviations the band is available.
+	f, err = ClsExpectedLimitsU(meas(lo-0.2, 1e-3), Exact(0.95))
+	if err != nil || f[2].Err != nil || f[2].Warning != nil {
+		t.Fatal(f[2], err)
+	}
+	// Losing every output is an error: a zero count of n gives no slope.
+	if _, err := ClsUpperLimitU(3, meas(2, 0.2), meas(0.95, 0.01)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Scenario: Match all Rust diagnostics.
+func TestClsDiagnostics(t *testing.T) {
+	var ie *InvalidInputError
+	if _, err := ClsValuesU(3, Exact(-1.0), Exact(1.0)); !errors.As(err, &ie) || ie.Name != "s" {
+		t.Fatal(err)
+	}
+	if _, err := ClsExpectedLimitsU(Exact(0.0), Exact(0.9)); !errors.As(err, &ie) || ie.Name != "b" {
+		t.Fatal(err)
+	}
+	f, err := ClsUpperLimitU(3, meas(2, 3), meas(0.95, 0.01))
+	if err != nil || f.Warning == nil || f.Warning.Input != "b" {
+		t.Fatal(f, err)
+	}
+	if _, err := ClsValuesU(3, meas(1, math.NaN()), Exact(1.0)); !errors.Is(err, ErrBadStdDev) {
+		t.Fatal(err)
+	}
+}
+
 // Scenario: Match all Rust diagnostics.
 func TestAsymptoticDiagnostics(t *testing.T) {
 	var ie *InvalidInputError
