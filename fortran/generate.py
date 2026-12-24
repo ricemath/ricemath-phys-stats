@@ -567,7 +567,13 @@ def readme(functions: list) -> str:
     missing = [f for f in pages.crate_functions(HERE.parent) if pages.norm(f) not in done]
     if missing:
         text += "\nNot in this language: " + ", ".join(missing) + "\n"
-    return text + "\n" + RELEASE + "\n" + pages.FOOTER + "\n" + pages.MARK + "\n"
+    guide = (
+        "\n## Numbers with an uncertainty\n\n"
+        "Read the [guide on numbers with an uncertainty](" + pages.BASE + pages.GUIDE + ") "
+        "when an input is a measured number with a standard deviation (`std_dev`). "
+        "Plain calls do not change.\n"
+    )
+    return text + guide + "\n" + RELEASE + "\n" + pages.FOOTER + "\n" + pages.MARK + "\n"
 
 
 def main() -> int:
