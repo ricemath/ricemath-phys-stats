@@ -68,7 +68,8 @@ fn replay_oracle_rows() {
         let v = &r.vals;
         match r.kind.as_str() {
             "beta_cdf" => {
-                let got = beta_cdf(num(&a[0]), num(&a[1]), num(&a[2])).unwrap_or_else(|e| panic!("{a:?} {e}"));
+                let got = beta_cdf(num(&a[0]), num(&a[1]), num(&a[2]))
+                    .unwrap_or_else(|e| panic!("{a:?} {e}"));
                 assert!(close(got, v[0], 1e-9, 1e-14), "{a:?} {got} {}", v[0]);
             }
             "beta_quantile" => {

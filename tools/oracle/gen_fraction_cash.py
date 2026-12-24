@@ -1,6 +1,6 @@
 """Reference values for the beta, fraction and Cash functions (mpmath at 60 digits).
 
-Run: python3 -I tools/oracle/gen_fraction_cash.py > tests/data/fraction_cash.tsv
+Run: python3 -I tools/oracle/gen_fraction_cash.py > tests/data/fraction_cash.tsv (arguments separated by |)
 
 The file shares no code with the crate. Each row is `kind<TAB>args<TAB>values`, the numbers
 separated by spaces. The definitions are the ones of the function docs: the regularized
@@ -24,7 +24,7 @@ def fmt(v: object) -> str:
 
 def row(kind: str, args: list, vals: list) -> None:
     """Print one row."""
-    print(kind + "\t" + " ".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
+    print(kind + "\t" + "|".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
 
 
 def binom_tail(x, a, b):

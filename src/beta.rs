@@ -9,8 +9,8 @@
 //! Method of `beta_cdf`: `I_x(a,b) = x^a (1-x)^b / (a B(a,b)) / (1 + d_1/(1 + d_2/(1 + ...)))`
 //! with `d_(2m+1) = -(a+m)(a+b+m) x / ((a+2m)(a+2m+1))` and
 //! `d_(2m) = m (b-m) x / ((a+2m-1)(a+2m))`. It is used for `x <= (a+1)/(a+b+2)`; else
-//! `I_x(a,b) = 1 - I_(1-x)(b,a)`. The convergents are formed by the forward recurrence of the
-//! numerators and denominators (rescaled when large). The loop stops when one more term changes
+//! `I_x(a,b) = 1 - I_(1-x)(b,a)`. The convergents are formed by the
+//! ratios of successive convergents (the form with a guard against a zero denominator). The loop stops when one more term changes
 //! the value by less than the epsilon of the type; after 100000 terms the result is
 //! [`Error::NoValue`].
 //!
@@ -88,46 +88,44 @@ fn density_factor<T: Float>(x: T, y: T, a: T, b: T) -> T {
     lead * (corr - dev).exp()
 }
 
-/// `1 / (1 + d_1 / (1 + d_2 / ...))` by the forward recurrence of the convergents.
+/// `1 / (1 + d_1 / (1 + d_2 / ...))` by the ratio form of the continued fraction with the
+/// guard against a zero denominator: `f = f * C * D`, `D = 1 / (1 + a D)`, `C = 1 + a / C`.
 fn fraction_tail<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
-    let big = T::from_f64(1.8e19);
-    let small = T::ONE / big;
-    let (mut p_prev, mut p) = (T::ZERO, T::ONE);
-    let (mut q_prev, mut q) = (T::ONE, T::ONE);
-    let mut f = T::ONE;
-    for i in 1..=MAX_TERMS {
-        let m = i / 2;
-        let xm = T::from_u32(m);
-        let d = if i % 2 == 1 {
-            let den = (a + T::TWO * xm) * (a + T::TWO * xm + T::ONE);
-            -(((a + xm) * (a + b + xm)) * x) / den
+    let tiny = T::from_f64(1e-30);
+    let mut f = tiny;
+    let mut c = tiny;
+    let mut dd = T::ZERO;
+    for j in 1..=MAX_TERMS {
+        let num = if j == 1 {
+            T::ONE
         } else {
-            let den = (a + T::TWO * xm - T::ONE) * (a + T::TWO * xm);
-            ((xm * (b - xm)) * x) / den
+            let i = j - 1;
+            let xm = T::from_u32(i / 2);
+            if i % 2 == 1 {
+                let den = (a + T::TWO * xm) * (a + T::TWO * xm + T::ONE);
+                -(((a + xm) * (a + b + xm)) * x) / den
+            } else {
+                let den = (a + T::TWO * xm - T::ONE) * (a + T::TWO * xm);
+                ((xm * (b - xm)) * x) / den
+            }
         };
-        let p_new = p + d * p_prev;
-        let q_new = q + d * q_prev;
-        p_prev = p;
-        q_prev = q;
-        p = p_new;
-        q = q_new;
-        if q.abs() > big {
-            p = p * small;
-            p_prev = p_prev * small;
-            q = q * small;
-            q_prev = q_prev * small;
+        dd = T::ONE + num * dd;
+        if dd.abs() < tiny {
+            dd = tiny;
         }
-        if q.abs() <= T::ZERO {
-            return Err(no_value("the continued fraction has a zero denominator"));
+        c = T::ONE + num / c;
+        if c.abs() < tiny {
+            c = tiny;
         }
-        let f_new = p / q;
-        if !f_new.is_finite() {
+        dd = T::ONE / dd;
+        let delta = c * dd;
+        f = f * delta;
+        if !f.is_finite() {
             return Err(no_value("the continued fraction is not finite"));
         }
-        if i > 1 && (f_new - f).abs() <= T::EPSILON * f_new.abs() {
-            return Ok(f_new);
+        if (delta - T::ONE).abs() <= T::EPSILON {
+            return Ok(f);
         }
-        f = f_new;
     }
     Err(no_value("the continued fraction did not converge"))
 }
