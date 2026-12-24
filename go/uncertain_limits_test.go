@@ -26,7 +26,10 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 	}
 	rustRe := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)_u<`)
 	var goSrc strings.Builder
-	goFiles, _ := filepath.Glob("*.go")
+	goFiles, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, f := range goFiles {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
@@ -60,8 +63,11 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 // slope is a central finite difference of a plain function, independent of
 // the analytic gradient.
 func slope(f func(float64) (float64, error), x, h float64) float64 {
-	a, _ := f(x + h)
-	b, _ := f(x - h)
+	a, errA := f(x + h)
+	b, errB := f(x - h)
+	if errA != nil || errB != nil {
+		return math.NaN()
+	}
 	return (a - b) / (2 * h)
 }
 
@@ -157,7 +163,10 @@ func TestLimitsDiagnostics(t *testing.T) {
 // Scenario: The central interval gives both ends.
 func TestCentralIntervalU(t *testing.T) {
 	iv, err := CentralIntervalU(3, meas(0.9, 0.01))
-	plain, _ := CentralInterval(3, 0.9)
+	plain, perr := CentralInterval(3, 0.9)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if err != nil || math.Float64bits(iv[0].Value) != math.Float64bits(plain[0]) ||
 		math.Float64bits(iv[1].Value) != math.Float64bits(plain[1]) ||
 		iv[0].Gradient[0] >= 0 || iv[1].Gradient[0] <= 0 || iv[0].StdDev <= 0 {

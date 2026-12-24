@@ -15,7 +15,8 @@ PROTO = re.compile(
 )
 UHEADER = HERE.parent / "capi/include/ricemath_phys_stats_uncertain.h"
 PROP = re.compile(
-    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*), RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
+    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*), RmPhysstatsErrorDetail \*detail\);$",
+    re.MULTILINE,
 )
 KINDS = {"double": "real(c_double)", "float": "real(c_float)", "uint32_t": "integer(c_int32_t)"}
 PREFIX = "physstats_"
@@ -261,7 +262,7 @@ def prop_interface(name: str, counts: int, reals: int, outs: int) -> str:
     _, kind, cname = prop_names(name)
     out_t = "c_out32" if name.endswith("_f32") else "c_out64"
     cargs = [f"n{i}" for i in range(1, counts + 1)]
-    args = cargs + ["value", "std_dev", "corr", "out", "out_grad", "detail"]
+    args = [*cargs, "value", "std_dev", "corr", "out", "out_grad", "detail"]
     text = f"    function {cname}({join(args, '        ')}) &\n"
     text += f'        bind(c, name="rm_phys_stats_{name}_propagate") result(code)\n      import\n'
     for a in cargs:
@@ -282,7 +283,7 @@ def prop_wrapper(name: str, plain: list, reals: int, outs: int) -> str:
     mt = "physstats_measured_f32" if f32 else "physstats_measured"
     rt = "physstats_uresult_f32" if f32 else "physstats_uresult"
     names = [n for _, n in plain]
-    args = names + ["res", "detail", "corr"]
+    args = [*names, "res", "detail", "corr"]
     text = f"\n  function {fname}({join(args, '      ')}) result(code)\n"
     for ctype, arg in plain:
         text += (f"    integer(c_int32_t), intent(in) :: {arg}\n" if ctype == "uint32_t"
@@ -309,11 +310,12 @@ def prop_wrapper(name: str, plain: list, reals: int, outs: int) -> str:
     text += "    if (present(corr)) then\n"
     text += f"      if (size(corr, 1) /= {reals} .or. size(corr, 2) /= {reals}) then\n"
     text += "        code = PHYSSTATS_BAD_CORRELATION\n"
-    text += "        call reject(code, 'corr', 'must be a square matrix of the number of real inputs', detail)\n"
+    text += "        call reject(code, 'corr', "
+    text += "'must be a square matrix of the number of real inputs', detail)\n"
     text += "        return\n      end if\n"
     text += "      cm = transpose(corr)\n      cp = c_loc(cm)\n    end if\n"
     counts = [n for c, n in plain if c == "uint32_t"]
-    call = counts + ["v", "u", "cp", "o", "g", "detail"]
+    call = [*counts, "v", "u", "cp", "o", "g", "detail"]
     text += f"    code = {cname}({join(call, '        ')})\n"
     text += "    if (code /= PHYSSTATS_OK) return\n"
     text += f"    call {'fill32' if f32 else 'fill64'}(res, o, g, {outs}, {reals})\n"
