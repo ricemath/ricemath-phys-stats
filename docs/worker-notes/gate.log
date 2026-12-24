@@ -2954,3 +2954,58 @@ MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 31 file(s) e
 MATLAB miss_hit: 2 seconds
 
 == MATLAB: MEX gateway C lint
+4485 warnings generated.
+MATLAB C lint: 8 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/matlab/tests/test_docs.m
+***** test
+ test_docs();
+***** test
+ root = fileparts(fileparts(fileparts(which('test_docs'))));
+ document = fileread(fullfile(root, 'docs', 'matlab.md'));
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ document = regexprep(document, [marker, '\s*```text\n[^\n]*'], ...
+                      [marker, sprintf('\n```text\nchanged output')]);
+ fail('test_docs(document)', 'Example output line 1');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/matlab/tests/test_errors.m
+***** test
+ test_errors();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/matlab/tests/test_part1.m
+***** test
+ test_part1();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_physstats_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>install_package at line 69 column 5
+    test_pkg at line 5 column 9
+
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/matlab/tests/test_replay.m
+***** test
+ test_replay();
+MATLAB replay: 532 f64 + 517 f32 = 1049 rows, 0 differences
+***** test
+ saved = getenv('RICEMATH_PHYS_STATS_RESULTS');
+ cleanup = onCleanup(@() setenv('RICEMATH_PHYS_STATS_RESULTS', saved));
+ setenv('RICEMATH_PHYS_STATS_RESULTS', '');
+ fail('test_replay()', 'RICEMATH_PHYS_STATS_RESULTS');
+MATLAB build/tests: 15 seconds
+MATLAB steps: 25 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
