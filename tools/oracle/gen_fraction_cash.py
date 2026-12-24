@@ -1,0 +1,117 @@
+"""Reference values for the beta, fraction and Cash functions (mpmath at 60 digits).
+
+Run: python3 -I tools/oracle/gen_fraction_cash.py > tests/data/fraction_cash.tsv
+
+The file shares no code with the crate. Each row is `kind<TAB>args<TAB>values`, the numbers
+separated by spaces. The definitions are the ones of the function docs: the regularized
+incomplete beta function by mpmath `betainc`, quantiles by bisection of it, the Poisson
+likelihood terms by their sums, the profiled background by the root of the score equation.
+"""
+
+from __future__ import annotations
+
+import mpmath as mp
+
+mp.mp.dps = 60
+
+
+def fmt(v: object) -> str:
+    """Write a number with 40 digits."""
+    return mp.nstr(v, 40) if not isinstance(v, int) else str(v)
+
+
+def row(kind: str, args: list, vals: list) -> None:
+    """Print one row."""
+    print(kind + "\t" + " ".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
+
+
+def cdf(x, a, b):
+    """The regularized incomplete beta function."""
+    return mp.betainc(a, b, 0, x, regularized=True)
+
+
+def quantile(p, a, b):
+    """The p quantile of the beta law by bisection."""
+    lo, hi = mp.mpf(0), mp.mpf(1)
+    for _ in range(220):
+        mid = (lo + hi) / 2
+        if cdf(mid, a, b) >= p:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+
+def h(n, m):
+    """The deviance term 2 (m - n + n ln(n / m)) of one bin."""
+    if n == 0:
+        return 2 * m
+    return 2 * (m - n + n * mp.log(mp.mpf(n) / m))
+
+
+def profile_b(n_on, n_off, tau, s):
+    """The best background: the positive root of the score equation."""
+    u = 1 + tau
+    big_n = n_on + n_off
+    bq = u * s - big_n
+    return (-bq + mp.sqrt(bq * bq + 4 * u * n_off * s)) / (2 * u)
+
+
+def wterm(n_on, n_off, tau, s):
+    """The onoff deviance of one bin."""
+    b = profile_b(n_on, n_off, tau, s)
+    e_on, e_off = s + b, tau * b
+    return h(n_on, e_on) + h(n_off, e_off)
+
+
+def expected(m):
+    """The mean and the variance of the C statistic term of one bin."""
+    width = 12 * mp.sqrt(m)
+    ns = [n for n in range(0, int(m + width + 41)) if n >= m - width]
+    pm = {n: mp.exp(-m + n * mp.log(m) - mp.loggamma(n + 1)) for n in ns}
+    mean = sum(pm[n] * h(n, m) for n in ns)
+    var = sum(pm[n] * (h(n, m) - mean) ** 2 for n in ns)
+    return mean, var
+
+
+def main() -> None:
+    """Print the rows."""
+    print("# generator: tools/oracle/gen_fraction_cash.py mpmath " + mp.__version__ + " dps 60")
+    for x, a, b in [
+        ("0.3", 1, 1), ("0.5", "2.5", "3.5"), ("0.01", "0.5", 200), ("0.9", 50, 5),
+        ("0.5", 500000, 500001), ("0.4985", 500000, 500001), ("0.0012", 2, 1000),
+        ("0.3333", 700000, 1400000), ("0.7", "0.001", "0.001"), ("0.999", 30, "0.7"),
+    ]:
+        row("beta_cdf", [x, a, b], [cdf(mp.mpf(x), mp.mpf(a), mp.mpf(b))])
+    for p, a, b in [("0.1587", 3, 7), ("0.5", 1, 1), ("0.975", "0.5", "10.5"), ("0.025", 20, 5)]:
+        row("beta_quantile", [p, a, b], [quantile(mp.mpf(p), mp.mpf(a), mp.mpf(b))])
+    for k, n, cl in [(0, 5, "0.683"), (3, 10, "0.9"), (10, 10, "0.95"), (7, 30, "0.683"), (1, 2, "0.99")]:
+        al = 1 - mp.mpf(cl)
+        for pa, pb in [(1, 1), ("0.5", "0.5")]:
+            a, b = k + mp.mpf(pa), n - k + mp.mpf(pb)
+            row("bayes", [k, n, cl, pa, pb], [quantile(al / 2, a, b), quantile(1 - al / 2, a, b)])
+        a, b = k + 1, n - k + 1
+        row("median", [k, n, 1, 1], [quantile(mp.mpf(1) / 2, a, b)])
+        lo = mp.mpf(0) if k == 0 else quantile(al / 2, k, n - k + 1)
+        hi = mp.mpf(1) if k == n else quantile(1 - al / 2, k + 1, n - k)
+        row("exact", [k, n, cl], [lo, hi])
+        z = mp.sqrt(2) * mp.erfinv(1 - al)
+        hi_w = (k + z * z / 2 + z * mp.sqrt(mp.mpf(k) * (n - k) / n + z * z / 4)) / (n + z * z)
+        lo_w = (k + z * z / 2 - z * mp.sqrt(mp.mpf(k) * (n - k) / n + z * z / 4)) / (n + z * z)
+        row("wilson", [k, n, cl], [max(lo_w, mp.mpf(0)), min(hi_w, mp.mpf(1))])
+    counts, model = [3, 0, 12, 5], ["2.5", "1.25", "9", "6.5"]
+    mm = [mp.mpf(m) for m in model]
+    row("cash", [" ".join(map(str, counts)), " ".join(model)],
+        [2 * sum(m - n * mp.log(m) for n, m in zip(counts, mm))])
+    row("cstat", [" ".join(map(str, counts)), " ".join(model)],
+        [sum(h(n, m) for n, m in zip(counts, mm))])
+    for m in ["0.3", "4", "55", "10000"]:
+        row("cstat_expected", [m], list(expected(mp.mpf(m))))
+    on, off, sig = [10, 3, 0, 7], [20, 4, 5, 0], ["3", "1", "0", "2.5"]
+    tau = mp.mpf("2")
+    row("wstat", [" ".join(map(str, on)), " ".join(map(str, off)), 2, " ".join(sig)],
+        [sum(wterm(a, c, tau, mp.mpf(s)) for a, c, s in zip(on, off, sig))])
+
+
+if __name__ == "__main__":
+    main()
