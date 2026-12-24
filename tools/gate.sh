@@ -788,6 +788,7 @@ cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
 jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes . -C target/java/resources .
 # Class files alone keep the legacy loader failure probes independent of the bundled jar.
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/tests com.ricemath.physstats.LoaderTest "$PWD/target/release/$java_file"
+java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/$java_file" -cp target/java/classes:target/java/tests com.ricemath.physstats.UncertainTest tests/data/uncertain_reference.tsv
 env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.BindingTest
 env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.LoaderTest --bundled
 step "Java: user example matches the page"

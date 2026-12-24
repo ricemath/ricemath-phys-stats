@@ -162,6 +162,20 @@ public final class UncertainTest {
             rows++;
         }
         require(rows > 50, "reference rows replayed: " + rows);
+        String[] scoped = {"asimovDiscoveryZ", "asimovDiscoveryZUnc", "asimovExclusionZ", "normalSf", "normalCdf",
+            "zFromP", "clsFromQ", "expectedClsLimit", "grossVitellsPGlobal", "trialsFactor", "sidakPGlobal", "liMaZ",
+            "onoffProfileB", "onoffQ", "poissonPmf", "poissonCdf", "poissonSf", "clsUpperLimit", "lrDiscoveryZ",
+            "upperLimit", "lowerLimit", "pValueFromQ", "pValueQTilde", "discoveryPValue", "fcInterval",
+            "centralInterval", "clsValues", "clsExpectedLimits"};
+        for (String name : scoped) {
+            int overloads = 0;
+            int propagates = 0;
+            for (Method m : PhysStats.class.getMethods()) {
+                if (m.getName().equals(name) && m.getParameterTypes()[m.getParameterCount() - 1] == Measured.class) overloads++;
+                if (m.getName().equals(name + "Propagate") && m.getParameterTypes()[m.getParameterCount() - 1] == double[][].class) propagates++;
+            }
+            require(overloads == 1 && propagates == 1, "scoped method bound: " + name);
+        }
         System.out.println("covered " + covered.size() + " functions, " + rows + " rows");
     }
 
