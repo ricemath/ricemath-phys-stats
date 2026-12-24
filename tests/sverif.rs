@@ -1142,7 +1142,7 @@ const NODE_DRIVER: &str = r"import { readFile } from 'node:fs/promises';
 import { load } from '%JS%';
 const m = await load(await readFile(process.argv[2]));
 const types = await readFile('%DTS%', 'utf8');
-const members = (name) => [...types.match(new RegExp(`export interface ${name}[^\\{]*\\{([^}]+)\\}`))[1].matchAll(/^\s*(\w+)\(/gm)].map((x) => x[1]);
+const members = (name) => [...new Set([...types.match(new RegExp(`export interface ${name}[^\\{]*\\{([^}]+)\\}`))[1].matchAll(/^\s*(\w+)\(/gm)].map((x) => x[1]))];
 const declared = [...members('Functions'), ...members('Precision')].sort();
 const actual = Object.keys(m.f64).sort();
 const same = JSON.stringify(declared) === JSON.stringify(actual) && JSON.stringify(Object.keys(m.f32).sort()) === JSON.stringify(actual);
