@@ -23,7 +23,7 @@ def fmt(v: object) -> str:
     """Write a number with 40 digits."""
     if isinstance(v, (int, str)):
         return str(v)
-    return mp.nstr(v, 40)
+    return str(mp.nstr(v, 40))
 
 
 def row(kind: str, args: list, vals: list) -> None:
