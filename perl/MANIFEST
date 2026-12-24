@@ -5,6 +5,7 @@ MANIFEST
 lib/Math/RiceMath/PhysStats.pm
 lib/Math/RiceMath/PhysStats/Error.pm
 lib/Math/RiceMath/PhysStats/FFI.pm
+lib/Math/RiceMath/PhysStats/Uncertain.pm
 t/00-dist.t
 t/02-part2.t
 t/03-part3.t
@@ -17,4 +18,5 @@ Changes
 LICENSE
 README.md
 t/01-smoke.t
+t/04-uncertain.t
 t/22-pod.t
