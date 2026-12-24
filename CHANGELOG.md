@@ -6,6 +6,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 - MATLAB and Octave: the functions with a C `_propagate` entry accept scalar structs `struct('value', ..., 'std_dev', ...)` mixed with plain numbers and return `value`, `std_dev`, `gradient` and `unavailable`. A warning with identifier `ricemath:physstats:near_limit` names an input near its limit. Plain calls do not change. See [the guide](docs/matlab.md#measured-inputs).
 
+- Java: a compatibility test runs plain `double` and `float` calls of every method with a `Measured` overload without casts and checks the result bits, signatures and error messages. The Java README shows plain and measured calls side by side; plain calls do not change.
+
 - Perl: the functions with a C `_propagate` entry accept `{ value => ..., std_dev => ... }` records mixed with plain numbers and return `value`, `std_dev` and `gradient`. `carp` emits `near_limit`; lost outputs are `undef` with a reason in `unavailable`. Plain calls do not change.
 
 - Python: the functions with a C `_propagate` entry accept uncertain scalars (objects with `nominal` and `std_dev`) mixed with plain numbers, emit `NearLimitWarning`, and return `None` fields with a reason in `unavailable` for outputs lost at a jump. The ctypes layer only; the pyo3 module is unchanged.

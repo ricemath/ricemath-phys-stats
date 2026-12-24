@@ -28,12 +28,16 @@ function check_reference(path)
         assert(exact.value(output) == pick(plain, output), [name, ': nominal bits']);
         assert(exact.std_dev(output), 0, [name, ': exact inputs give zero deviation']);
         assert(abs(exact.value(output) - expected) <= 1e-9 * max(abs(expected), 1e-300), name);
-        assert(max(abs(exact.gradient(output, :) - slope)) <= 1e-8 * max(abs(slope)) + 1e-300, sprintf('%s row %d: gradient', name, index));
+        gap = max(abs(exact.gradient(output, :) - slope));
+        assert(gap <= 1e-8 * max(abs(slope)) + 1e-300, ...
+               sprintf('%s row %d: gradient', name, index));
         dev = 1e-6 * max(abs(x), 1e-3);
         mixed = num2cell(x);
         mixed{1} = struct('value', x(1), 'std_dev', dev(1));
         got = call_with(name, counts, mixed);
-        assert(abs(got.std_dev(output) - abs(slope(1)) * dev(1)) <= 1e-6 * abs(slope(1)) * dev(1) + 1e-9 * dev(1) * max(abs(slope)), ...
+        want = abs(slope(1)) * dev(1);
+        assert(abs(got.std_dev(output) - want) <= ...
+               1e-6 * want + 1e-9 * dev(1) * max(abs(slope)), ...
                [name, ': deviation from the gradient']);
     end
 end
@@ -129,13 +133,15 @@ end
 
 function check_coverage(root)
     % Every function with a measured form accepts a record, and none is missed.
-    [status, listed] = system(['python3 -I "', fullfile(root, 'tools', 'matlab', 'gen_mex.py'), '" --list']);
+    generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+    [status, listed] = system(['python3 -I "', generator, '" --list']);
     assert(status, 0);
     names = strsplit(strtrim(listed), '\n');
     scope = fileread(fullfile(root, 'docs', 'uncertainty-scope.md'));
     for name = names
         wanted = ~isempty(strfind(scope, ['| `', name{1}, '_propagate` | in scope']));
-        args = repmat({struct('value', 1, 'std_dev', 0)}, 1, nargin(['ricemath.physstats.', name{1}]));
+        count = nargin(['ricemath.physstats.', name{1}]);
+        args = repmat({struct('value', 1, 'std_dev', 0)}, 1, count);
         message = '';
         try
             ricemath.physstats.(name{1})(args{:});

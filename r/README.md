@@ -128,6 +128,35 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 
 Not in this language: onoff_profile_b_batch, batch_kernel
 
+## Numbers with uncertainty
+The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:
+<!-- uncertain example -->
+```r
+library(physstats)
+measured <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "uncertain")
+nominal <- function(x) x$nominal
+std_dev <- function(x) abs(x$std_dev)
+Ops.uncertain <- function(e1, e2) {
+  a <- if (inherits(e1, "uncertain")) e1 else measured(e1, 0)
+  b <- if (inherits(e2, "uncertain")) e2 else measured(e2, 0)
+  v <- get(.Generic)(a$nominal, b$nominal)
+  s <- switch(.Generic, "+" = a$std_dev + b$std_dev, "-" = a$std_dev - b$std_dev,
+              "*" = a$nominal * b$std_dev + b$nominal * a$std_dev)
+  measured(v, s)
+}
+plain <- asimov_discovery_z(10, 100)
+uncertain <- asimov_discovery_z(measured(10, 0.5), 100)
+cat(sprintf("plain     z = %.6f\n", plain))
+cat(sprintf("uncertain z = %.6f +/- %.6f\n", nominal(uncertain), std_dev(uncertain)))
+```
+The output is:
+<!-- uncertain example output -->
+```text
+plain     z = 0.983992
+uncertain z = 0.983992 +/- 0.048430
+```
+The nominal value has the bits of the plain result. One uncertain input used in two calls keeps its correlation, so the difference of the results has the combined derivative's deviation. An error names `std_dev` or the input, and near a corner or an input limit the call gives the full result with a warning of class `near_limit`. Counts and batch lists must stay plain. The functions in scope are on [the scope page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/uncertainty-scope.md).
+
 ## Release notes
 - 0.1.1: first version of the R package.
 
