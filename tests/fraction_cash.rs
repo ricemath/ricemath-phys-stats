@@ -169,11 +169,17 @@ fn beta_identities() {
             assert!((s - 1.0).abs() < 1e-13, "{x} {a} {b}");
         }
     }
-    assert!(beta_cdf(0.0_f64, 2.0, 3.0).unwrap().to_bits() == 0.0_f64.to_bits());
-    assert!(beta_cdf(1.0_f64, 2.0, 3.0).unwrap().to_bits() == 1.0_f64.to_bits());
+    assert_eq!(
+        beta_cdf(0.0_f64, 2.0, 3.0).unwrap().to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        beta_cdf(1.0_f64, 2.0, 3.0).unwrap().to_bits(),
+        1.0_f64.to_bits()
+    );
 }
 
-/// For whole a and b, I_x(a, b) is the binomial tail P(K >= a) of a + b - 1 trials.
+/// For whole `a` and `b`, `I_x(a, b)` is the binomial tail P(K >= a) of a + b - 1 trials.
 #[test]
 fn beta_equals_binomial_tail() {
     for &(a, b) in &[(1_u32, 1_u32), (2, 5), (7, 3), (10, 10), (25, 4)] {
@@ -287,10 +293,10 @@ fn wilson_properties() {
         }
     }
     let [lo, hi] = fraction_interval_wilson(0, 10, cl).unwrap();
-    assert!(lo.to_bits() == 0.0_f64.to_bits());
+    assert_eq!(lo.to_bits(), 0.0_f64.to_bits());
     assert!((hi - z * z / (10.0 + z * z)).abs() < 1e-14);
     let [_, hi] = fraction_interval_wilson(10, 10, cl).unwrap();
-    assert!(hi.to_bits() == 1.0_f64.to_bits());
+    assert_eq!(hi.to_bits(), 1.0_f64.to_bits());
 }
 
 #[test]
@@ -359,7 +365,7 @@ fn invalid_name<T: core::fmt::Debug>(r: Result<T, Error>) -> &'static str {
 }
 
 #[test]
-fn invalid_inputs_name_the_argument() {
+fn invalid_beta_inputs() {
     assert_eq!(invalid_name(beta_cdf(1.5_f64, 1.0, 1.0)), "x");
     assert_eq!(invalid_name(beta_cdf(0.5_f64, 0.0, 1.0)), "a");
     assert_eq!(invalid_name(beta_cdf(0.5_f64, 1.0, 2_000_001.0)), "b");
@@ -397,6 +403,10 @@ fn invalid_inputs_name_the_argument() {
     );
     assert_eq!(invalid_name(fraction_interval_exact(1, 4, 0.0_f64)), "cl");
     assert_eq!(invalid_name(fraction_interval_wilson(9, 4, 0.5_f64)), "k");
+}
+
+#[test]
+fn invalid_cash_inputs() {
     assert_eq!(invalid_name(cash(&[1_000_001], &[1.0_f64])), "counts");
     assert_eq!(invalid_name(cash(&[1, 2], &[1.0_f64])), "model");
     assert_eq!(invalid_name(cash::<f64>(&[], &[])), "counts");
