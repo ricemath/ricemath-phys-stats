@@ -17,7 +17,9 @@ mp.mp.dps = 60
 
 def fmt(v: object) -> str:
     """Write a number with 40 digits."""
-    return mp.nstr(v, 40) if not isinstance(v, int) else str(v)
+    if isinstance(v, (int, str)):
+        return str(v)
+    return mp.nstr(v, 40)
 
 
 def row(kind: str, args: list, vals: list) -> None:
@@ -27,7 +29,9 @@ def row(kind: str, args: list, vals: list) -> None:
 
 def cdf(x, a, b):
     """The regularized incomplete beta function."""
-    return mp.betainc(a, b, 0, x, regularized=True)
+    if x > (a + 1) / (a + b + 2):
+        return 1 - mp.betainc(b, a, 0, 1 - x, regularized=True, maxterms=10**7)
+    return mp.betainc(a, b, 0, x, regularized=True, maxterms=10**7)
 
 
 def quantile(p, a, b):
