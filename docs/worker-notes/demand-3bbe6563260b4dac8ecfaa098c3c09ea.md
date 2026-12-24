@@ -7,3 +7,4 @@ docs: added uncertainty-scope entries; fixing ruff lint in tools/oracle/gen_frac
 gate: fixing README long lines, lib.rs pub use, scope rows
 - 2026-12-24T18:35:48Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: README.md, docs/uncertainty-scope.md, docs/worker-notes/demand-3bbe6563260b4dac8ecfaa098c3c09ea.md, src/lib.rs, tests/doc_examples.rs, tools/oracle/gen_fraction_cash.py.
 - 2026-12-24T18:37:49Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: README.md, docs/uncertainty-scope.md, docs/worker-notes/demand-3bbe6563260b4dac8ecfaa098c3c09ea.md, src/fraction.rs, src/lib.rs, tests/doc_examples.rs, tools/oracle/gen_fraction_cash.py.
+- 2026-12-24T18:38:50Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: README.md, docs/uncertainty-scope.md, docs/worker-notes/demand-3bbe6563260b4dac8ecfaa098c3c09ea.md, src/fraction.rs, src/lib.rs, tests/doc_examples.rs, tools/oracle/gen_fraction_cash.py.
