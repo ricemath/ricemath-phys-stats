@@ -6,8 +6,8 @@
 
 use ricemath_phys_stats::{
     Error, beta_cdf, beta_quantile, cash, cstat, cstat_expected, fraction_interval_bayes,
-    fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, lr_discovery_z,
-    li_ma_z, onoff_q, wstat, z_from_p,
+    fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, li_ma_z,
+    lr_discovery_z, onoff_q, wstat, z_from_p,
 };
 
 struct Row {
@@ -17,15 +17,28 @@ struct Row {
 }
 
 fn rows() -> Vec<Row> {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/fraction_cash.tsv"))
-        .unwrap();
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/fraction_cash.tsv"
+    ))
+    .unwrap();
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
         .map(|l| {
             let mut parts = l.split('\t');
             let kind = parts.next().unwrap().to_string();
-            let args = parts.next().unwrap().split(' ').map(str::to_string).collect();
-            let vals = parts.next().unwrap().split(' ').map(|v| v.parse().unwrap()).collect();
+            let args = parts
+                .next()
+                .unwrap()
+                .split(' ')
+                .map(str::to_string)
+                .collect();
+            let vals = parts
+                .next()
+                .unwrap()
+                .split(' ')
+                .map(|v| v.parse().unwrap())
+                .collect();
             Row { kind, args, vals }
         })
         .collect()
@@ -71,7 +84,10 @@ fn replay_oracle_rows() {
                     num(&a[4]),
                 )
                 .unwrap();
-                assert!(close(lo, v[0], 1e-11, 1e-14) && close(hi, v[1], 1e-11, 1e-14), "{a:?}");
+                assert!(
+                    close(lo, v[0], 1e-11, 1e-14) && close(hi, v[1], 1e-11, 1e-14),
+                    "{a:?}"
+                );
             }
             "median" => {
                 let got = fraction_median_bayes(
@@ -90,7 +106,10 @@ fn replay_oracle_rows() {
                 } else {
                     fraction_interval_wilson(k, n, cl).unwrap()
                 };
-                assert!(close(lo, v[0], 1e-10, 1e-14) && close(hi, v[1], 1e-10, 1e-14), "{a:?} {lo} {hi}");
+                assert!(
+                    close(lo, v[0], 1e-10, 1e-14) && close(hi, v[1], 1e-10, 1e-14),
+                    "{a:?} {lo} {hi}"
+                );
             }
             "cash" => {
                 let got = cash(&counts(&a[0]), &reals(&a[1])).unwrap();
@@ -102,7 +121,10 @@ fn replay_oracle_rows() {
             }
             "cstat_expected" => {
                 let [m, var] = cstat_expected(&[num(&a[0])]).unwrap();
-                assert!(close(m, v[0], 1e-9, 1e-12) && close(var, v[1], 1e-9, 1e-12), "{a:?} {m} {var}");
+                assert!(
+                    close(m, v[0], 1e-9, 1e-12) && close(var, v[1], 1e-9, 1e-12),
+                    "{a:?} {m} {var}"
+                );
             }
             "wstat" => {
                 let got = wstat(&counts(&a[0]), &counts(&a[1]), num(&a[2]), &reals(&a[3])).unwrap();
@@ -118,8 +140,12 @@ fn replay_oracle_rows() {
 /// Cameron (2011), Table 1, row n = 10 (`read: direct`), within 0.0006.
 #[test]
 fn cameron_table_1_row_10() {
-    let lows = [0.016, 0.065, 0.128, 0.199, 0.275, 0.356, 0.441, 0.531, 0.627, 0.730, 0.846];
-    let highs = [0.154, 0.270, 0.373, 0.469, 0.559, 0.644, 0.725, 0.801, 0.872, 0.935, 0.984];
+    let lows = [
+        0.016, 0.065, 0.128, 0.199, 0.275, 0.356, 0.441, 0.531, 0.627, 0.730, 0.846,
+    ];
+    let highs = [
+        0.154, 0.270, 0.373, 0.469, 0.559, 0.644, 0.725, 0.801, 0.872, 0.935, 0.984,
+    ];
     for k in 0_u32..=10 {
         let [lo, hi] = fraction_interval_bayes(k, 10, 0.683_f64, 1.0, 1.0).unwrap();
         let i = usize::try_from(k).unwrap();
@@ -134,7 +160,10 @@ fn beta_identities() {
         assert!((beta_cdf(x, 1.0, 1.0).unwrap() - x).abs() < 1e-14);
         for &(a, b) in &[(2.0_f64, 3.0_f64), (0.5, 7.5), (40.0, 12.0)] {
             let v = beta_cdf(x, a, 1.0).unwrap();
-            assert!((v - x.powf(a)).abs() <= 1e-13 * x.powf(a) + 1e-300, "{x} {a}");
+            assert!(
+                (v - x.powf(a)).abs() <= 1e-13 * x.powf(a) + 1e-300,
+                "{x} {a}"
+            );
             let s = beta_cdf(x, a, b).unwrap() + beta_cdf(1.0 - x, b, a).unwrap();
             assert!((s - 1.0).abs() < 1e-13, "{x} {a} {b}");
         }
@@ -153,7 +182,9 @@ fn beta_equals_binomial_tail() {
             let mut coef = 1.0_f64; // C(n, 0)
             for j in 0..=n {
                 if j >= a {
-                    tail += coef * x.powi(i32::try_from(j).unwrap()) * (1.0 - x).powi(i32::try_from(n - j).unwrap());
+                    tail += coef
+                        * x.powi(i32::try_from(j).unwrap())
+                        * (1.0 - x).powi(i32::try_from(n - j).unwrap());
                 }
                 coef = coef * f64::from(n - j) / f64::from(j + 1);
             }
@@ -179,7 +210,10 @@ fn quantile_inverts_cdf() {
 
 #[test]
 fn quantile_below_smallest_normal_is_no_value() {
-    assert!(matches!(beta_quantile(1e-300_f64, 400.0, 1.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        beta_quantile(1e-300_f64, 400.0, 1.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -217,13 +251,17 @@ fn exact_contains_uniform_bayes() {
 fn exact_coverage_is_at_least_cl() {
     let cl = 0.683_f64;
     for n in 1_u32..=12 {
-        let ints: Vec<[f64; 2]> = (0..=n).map(|k| fraction_interval_exact(k, n, cl).unwrap()).collect();
+        let ints: Vec<[f64; 2]> = (0..=n)
+            .map(|k| fraction_interval_exact(k, n, cl).unwrap())
+            .collect();
         for step in 1_u32..100 {
             let p = f64::from(step) / 100.0;
             let mut cover = 0.0_f64;
             let mut coef = 1.0_f64;
             for k in 0..=n {
-                let pk = coef * p.powi(i32::try_from(k).unwrap()) * (1.0 - p).powi(i32::try_from(n - k).unwrap());
+                let pk = coef
+                    * p.powi(i32::try_from(k).unwrap())
+                    * (1.0 - p).powi(i32::try_from(n - k).unwrap());
                 let iv = ints[usize::try_from(k).unwrap()];
                 if iv[0] <= p && p <= iv[1] {
                     cover += pk;
@@ -276,7 +314,10 @@ fn cash_relations() {
     assert!((cstat(&[0, 0], &[1.0_f64, 0.5]).unwrap() - 3.0).abs() < 1e-15);
     assert!((cash(&[0], &[2.0_f64]).unwrap() - 4.0).abs() < 1e-15);
     assert!(matches!(cash(&[1], &[0.0_f64]), Err(Error::NoValue { .. })));
-    assert!(matches!(cstat(&[1], &[0.0_f64]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        cstat(&[1], &[0.0_f64]),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -323,13 +364,36 @@ fn invalid_inputs_name_the_argument() {
     assert_eq!(invalid_name(beta_cdf(0.5_f64, 1.0, 2_000_001.0)), "b");
     assert_eq!(invalid_name(beta_quantile(1.0_f64, 1.0, 1.0)), "p");
     assert_eq!(invalid_name(beta_quantile(0.5_f64, f64::NAN, 1.0)), "a");
-    assert_eq!(invalid_name(fraction_interval_bayes(1, 0, 0.9_f64, 1.0, 1.0)), "n");
-    assert_eq!(invalid_name(fraction_interval_bayes(1_000_001, 1_000_001, 0.9_f64, 1.0, 1.0)), "n");
-    assert_eq!(invalid_name(fraction_interval_bayes(5, 4, 0.9_f64, 1.0, 1.0)), "k");
-    assert_eq!(invalid_name(fraction_interval_bayes(1, 4, 1.0_f64, 1.0, 1.0)), "cl");
-    assert_eq!(invalid_name(fraction_interval_bayes(1, 4, 0.9_f64, 0.0, 1.0)), "prior_a");
-    assert_eq!(invalid_name(fraction_interval_bayes(1, 4, 0.9_f64, 1.0, 1_000_001.0)), "prior_b");
-    assert_eq!(invalid_name(fraction_median_bayes(1, 4, -1.0_f64, 1.0)), "prior_a");
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(1, 0, 0.9_f64, 1.0, 1.0)),
+        "n"
+    );
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(
+            1_000_001, 1_000_001, 0.9_f64, 1.0, 1.0
+        )),
+        "n"
+    );
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(5, 4, 0.9_f64, 1.0, 1.0)),
+        "k"
+    );
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(1, 4, 1.0_f64, 1.0, 1.0)),
+        "cl"
+    );
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(1, 4, 0.9_f64, 0.0, 1.0)),
+        "prior_a"
+    );
+    assert_eq!(
+        invalid_name(fraction_interval_bayes(1, 4, 0.9_f64, 1.0, 1_000_001.0)),
+        "prior_b"
+    );
+    assert_eq!(
+        invalid_name(fraction_median_bayes(1, 4, -1.0_f64, 1.0)),
+        "prior_a"
+    );
     assert_eq!(invalid_name(fraction_interval_exact(1, 4, 0.0_f64)), "cl");
     assert_eq!(invalid_name(fraction_interval_wilson(9, 4, 0.5_f64)), "k");
     assert_eq!(invalid_name(cash(&[1_000_001], &[1.0_f64])), "counts");
@@ -340,8 +404,14 @@ fn invalid_inputs_name_the_argument() {
     assert_eq!(invalid_name(cstat_expected(&[0.0_f64])), "model");
     assert_eq!(invalid_name(cstat_expected(&[900_001.0_f64])), "model");
     assert_eq!(invalid_name(cstat_expected::<f64>(&[])), "model");
-    assert_eq!(invalid_name(wstat(&[1], &[1, 2], 1.0_f64, &[0.0])), "off_counts");
+    assert_eq!(
+        invalid_name(wstat(&[1], &[1, 2], 1.0_f64, &[0.0])),
+        "off_counts"
+    );
     assert_eq!(invalid_name(wstat(&[1], &[1], 0.0_f64, &[0.0])), "tau");
     assert_eq!(invalid_name(wstat(&[1], &[1], 1.0_f64, &[-0.5])), "s");
-    assert_eq!(invalid_name(wstat(&[1], &[1], 1.0_f64, &[0.0, 1.0])), "model_signal");
+    assert_eq!(
+        invalid_name(wstat(&[1], &[1], 1.0_f64, &[0.0, 1.0])),
+        "model_signal"
+    );
 }
