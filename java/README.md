@@ -749,6 +749,22 @@ It takes the complete code stored in an exception detail. It has no units.
 `String errorKindName(int code)` returns the C category name of a native detail code.
 It takes the complete code stored in an exception detail. It has no units.
 
+## Plain and measured calls side by side
+
+Plain calls do not change. Every `double` and `float` call above compiles without a cast,
+returns the same bits and throws the same exceptions as before. The measured overloads are an
+addition: pass `Measured` values when your inputs have a standard deviation. A `Measured.exact(x)`
+input has zero standard deviation, so its `value()` equals the plain result.
+
+```java
+double plain = PhysStats.normalSf(0.5);
+UncertainResult measured = PhysStats.normalSf(new Measured(0.5, 0.1));
+double same = PhysStats.normalSf(Measured.exact(0.5)).value(); // same bits as plain
+
+double limit = PhysStats.upperLimit(4, 0.9);
+UncertainResult limitMeasured = PhysStats.upperLimit(4, new Measured(0.9, 0.01));
+```
+
 ## Uncertainty propagation
 
 Each in-scope function has a same-name overload that takes one `Measured` per real input in plain order, and a lower-level method that ends in `Propagate`. Integer counts stay plain `int` arguments and come first. The `Propagate` method takes `double[] values`, `double[] stdDevs` and a `double[][] correlation` (null means independent inputs). The C library does the maths. A one-output function returns `UncertainResult`; other functions return `List<UncertainOutput>`. Units do not change. A temperature input has its uncertainty written as a temperature difference. A `near_limit` result carries a warning that names the input, and one `System.Logger` WARNING is written for each such input. An output lost at a jump is unavailable with its reason; if no output is left, the call throws `PhysStatsException` with kind `UNAVAILABLE`. A bad standard deviation gives `BAD_STD_DEV`, a bad correlation matrix gives `BAD_CORRELATION`, and an out-of-range nominal value gives `INVALID_INPUT`.

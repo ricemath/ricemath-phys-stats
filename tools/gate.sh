@@ -789,7 +789,7 @@ jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
 # Class files alone keep the legacy loader failure probes independent of the bundled jar.
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes:target/java/tests com.ricemath.physstats.LoaderTest "$PWD/target/release/$java_file"
 java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/$java_file" -cp target/java/classes:target/java/tests com.ricemath.physstats.UncertainTest tests/data/uncertain_reference.tsv
-java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/classes:target/java/tests com.ricemath.physstats.CompatibilityTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/$java_file" -cp target/java/classes:target/java/tests com.ricemath.physstats.CompatibilityTest
 PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tests/test_bdd_physstats_java_compatibility.py
 env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.BindingTest
 env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u RICEMATH_PHYS_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-phys-stats.jar:target/java/tests com.ricemath.physstats.LoaderTest --bundled
