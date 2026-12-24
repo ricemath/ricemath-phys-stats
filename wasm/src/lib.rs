@@ -120,8 +120,15 @@ use stats::uncertain::{Propagated, Unavailable, UncertainError};
 fn uerr(e: UncertainError, plain: &[&[&str]]) -> Fault {
     match e {
         UncertainError::BadStdDev { input } => {
-            let pos = plain.iter().position(|n| n.contains(&input)).map_or(0, |p| p + 1);
-            Fault::Uncertain(6 + 256 * i32::try_from(pos).unwrap_or(0), "std_dev", "std_dev is negative, infinite or NaN")
+            let pos = plain
+                .iter()
+                .position(|n| n.contains(&input))
+                .map_or(0, |p| p + 1);
+            Fault::Uncertain(
+                6 + 256 * i32::try_from(pos).unwrap_or(0),
+                "std_dev",
+                "std_dev is negative, infinite or NaN",
+            )
         }
         UncertainError::BadCorrelation { reason } => Fault::Uncertain(7, "correlation", reason),
         UncertainError::Unavailable(u) => Fault::Uncertain(8, "", u.reason),
@@ -140,9 +147,14 @@ fn emit<T: Float, const N: usize>(
     let mut any = false;
     for f in fields {
         match f {
-            Ok(p) if p.output.value.to_f64().is_finite() && p.output.std_dev.to_f64().is_finite() => {
+            Ok(p)
+                if p.output.value.to_f64().is_finite() && p.output.std_dev.to_f64().is_finite() =>
+            {
                 any = true;
-                let note = p.output.warning.and_then(|w| names.iter().position(|n| *n == w.input));
+                let note = p
+                    .output
+                    .warning
+                    .and_then(|w| names.iter().position(|n| *n == w.input));
                 out.push(p.output.value.to_f64());
                 out.push(p.output.std_dev.to_f64());
                 out.push(note.map_or(-1.0, |i| f64::from(u32::try_from(i).unwrap_or(0))));
@@ -150,14 +162,21 @@ fn emit<T: Float, const N: usize>(
                 reasons.push("");
             }
             other => {
-                let reason = other.as_ref().err().map_or("the output is not finite", |u| u.reason);
+                let reason = other
+                    .as_ref()
+                    .err()
+                    .map_or("the output is not finite", |u| u.reason);
                 out.extend([f64::NAN, f64::NAN, -2.0]);
                 out.extend([f64::NAN; N]);
                 reasons.push(reason);
             }
         }
     }
-    if any { Ok(()) } else { Err(Fault::Uncertain(8, "", "every output is unavailable")) }
+    if any {
+        Ok(())
+    } else {
+        Err(Fault::Uncertain(8, "", "every output is unavailable"))
+    }
 }
 macro_rules! fields {
     (single, $m:ident, $f:ident, ($($c:ident),*), $v:ident, $s:ident, $plain:ident) => {
@@ -232,7 +251,7 @@ ufunctions! {
     28: limits::lower_limit_propagate [n] [cl] => single;
     29: limits::central_interval_propagate [n] [cl] => multi;
 }
-fn zero_detail() ->RmPhysstatsErrorDetail {
+fn zero_detail() -> RmPhysstatsErrorDetail {
     RmPhysstatsErrorDetail {
         code: 0,
         set: 0,
@@ -298,7 +317,8 @@ fn run_u<T: Float>(function: u32) -> i32 {
             reasons,
             detail,
         } = &mut *s;
-        *detail = call_u::<T>(function, args, result, reasons).map_or_else(failure, |()| zero_detail());
+        *detail =
+            call_u::<T>(function, args, result, reasons).map_or_else(failure, |()| zero_detail());
         detail.code
     })
 }
@@ -457,15 +477,27 @@ mod tests {
             assert!(matches!(e, Err(Fault::Uncertain(c, "std_dev", _)) if c == 6 + 256 * 2));
             assert!(out.is_empty());
         }
-        assert!(matches!(call_u::<f64>(16, &[3.5, 2.3, 0.0], &mut out, &mut reasons), Err(Fault::BadCall(_))));
-        assert!(matches!(call_u::<f64>(16, &[3.0, 2.3], &mut out, &mut reasons), Err(Fault::BadCall(_))));
-        assert!(matches!(call_u::<f64>(16, &[3.0, f64::NAN, 0.0], &mut out, &mut reasons), Err(Fault::Core(_))));
+        assert!(matches!(
+            call_u::<f64>(16, &[3.5, 2.3, 0.0], &mut out, &mut reasons),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call_u::<f64>(16, &[3.0, 2.3], &mut out, &mut reasons),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call_u::<f64>(16, &[3.0, f64::NAN, 0.0], &mut out, &mut reasons),
+            Err(Fault::Core(_))
+        ));
         // Multi-output call: three outputs, each with value, deviation, note and two gradients.
         call_u::<f64>(19, &[3.0, 1.1, 0.1, 2.2, 0.2], &mut out, &mut reasons).unwrap();
         assert_eq!((out.len(), reasons.len()), (3 * 5, 3));
         // No measured form for the integer outputs.
         for f in [24, 25, 30] {
-            assert!(matches!(call_u::<f64>(f, &[], &mut out, &mut reasons), Err(Fault::BadCall(_))));
+            assert!(matches!(
+                call_u::<f64>(f, &[], &mut out, &mut reasons),
+                Err(Fault::BadCall(_))
+            ));
         }
         STATE.with(|s| s.borrow_mut().args = vec![3.0, 2.3, 0.1]);
         assert_eq!(rm_physstats_wasm_call_u(16), 0);
