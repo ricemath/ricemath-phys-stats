@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: cash
+module: cash
+status: implemented
+row: PHYSSTAT-FRACTION-INTERVALS-AND-CASH-RS
+functions: [cash, cstat, cstat_expected, wstat]
+signatures: |
+  pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+  pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+  pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error>
+  pub fn wstat<T: Float>(on_counts: &[u32], off_counts: &[u32], tau: T, model_signal: &[T]) -> Result<T, Error>
+summary: "the Cash, C and W statistics of binned Poisson data, and the mean and variance of the C statistic"
+fixture: tests/data/fraction_cash.tsv
+formula: "C = 2 sum (m - n ln m); cstat = 2 sum m h(n/m - 1); W = sum of onoff_q over the bins"
+range_note: "counts <= 1e6; model in [0, 1e7]; cstat_expected model in (0, 9e5]; tau > 0; signal >= 0; equal lengths, at least 1"
+citations:
+  - source: "Cash statistic, C statistic and W statistic (method names, derived from the Poisson likelihood)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O values (mpmath at 60 digits) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath sums at 60 digits (cash, cstat, cstat_expected, wstat rows)"
+    test: tests/fraction_cash.rs
+  - route: X
+    what: "identities that do not use the oracle (exact binomial sums in float64)"
+    test: tests/fraction_cash.rs
+  - route: P
+    what: "cstat - cash = 2 sum (n ln n - n); one bin of cstat = lr_discovery_z^2; one bin of wstat in the closed forms and li_ma_z^2 at s = 0; mean 1 and variance 2 for m = 10000"
+    test: tests/fraction_cash.rs
+types: [f32, f64]

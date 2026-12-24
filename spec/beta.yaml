@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: beta
+module: beta
+status: implemented
+row: PHYSSTAT-FRACTION-INTERVALS-AND-CASH-RS
+functions: [beta_cdf, beta_quantile]
+signatures: |
+  pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error>
+  pub fn beta_quantile<T: Float>(p: T, a: T, b: T) -> Result<T, Error>
+summary: "the regularized incomplete beta function and its quantile"
+fixture: tests/data/fraction_cash.tsv
+formula: "I_x(a,b) = x^a (1-x)^b / (a B(a,b)) / (1 + d_1/(1 + d_2/(1 + ...))), flipped for x above (a+1)/(a+b+2); quantile by bisection"
+range_note: "x in [0, 1]; a, b finite, above 0, at most 2e6; p in (0, 1)"
+citations:
+  - source: "continued fraction of the incomplete beta function (method name, derived from the definition)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O values (mpmath at 60 digits) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath betainc at 60 digits and the exact binomial tail for whole a and b (a = 500000, b = 500001 included); relative error below 1e-9 in the test"
+    test: tests/fraction_cash.rs
+  - route: X
+    what: "identities that do not use the oracle (exact binomial sums in float64)"
+    test: tests/fraction_cash.rs
+  - route: P
+    what: "a = b = 1 gives x; I_x(a,1) = x^a; I_x(a,b) + I_(1-x)(b,a) = 1; beta_cdf(beta_quantile(p)) = p; NoValue below the smallest normal number"
+    test: tests/fraction_cash.rs
+types: [f32, f64]
