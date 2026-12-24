@@ -190,6 +190,23 @@ C build catches unwinding Rust panics as `PanicError`.
 Only mask-selected numeric attributes exist. Current core errors carry text only.
 Exceptions copy their detail fields, so later calls cannot overwrite them.
 
+## Numbers with uncertainty
+
+The sections above describe plain calls. They keep their signatures, errors and result bits, and
+`pyrmathuncertain` is not imported for them. In the uncertain call, an object with `nominal` and
+`std_dev` takes the place of a real input; the function name and the order of the inputs stay the same:
+
+| Plain call | Uncertain call |
+|---|---|
+| `stats.asimov_discovery_z(10, 100)` | `stats.asimov_discovery_z(Measured(10, 0.5), 100)` |
+
+Every in-scope function of [the scope page](uncertainty-scope.md) accepts it in both precisions; counts
+stay plain. The nominal value has the bits of the plain result. Two calls that use one uncertain input
+give a difference with the combined derivative's `std_dev`. Errors name the input or `std_dev`, and
+`NearLimitWarning` names the input near a corner or limit. The runnable example with the `Measured` class is
+in [the Python README](../python/README.md#numbers-with-uncertainty). The test
+[`tests/test_bdd_physstats_delivery.py`](../tests/test_bdd_physstats_delivery.py) runs it.
+
 ## Threads
 
 The C library has no stored state. Every Python call creates its own output and

@@ -1233,6 +1233,62 @@ Output:
 
 **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
 
+## Numbers with uncertainty
+
+The calls above take plain numbers and give plain numbers. This section shows the same
+functions with a number that has an uncertainty. Plain calls do not change: they keep their
+signatures, errors and result bits, and the package does not import any uncertainty package for them.
+
+An uncertain input is any object with a `nominal` and a `std_dev` attribute. You can take it from
+the `pyrmathuncertain` package or write your own. The function name and the order of the inputs are the same.
+The result is built with the arithmetic of your object, so its `std_dev` carries the propagated uncertainty.
+This program shows both calls side by side. Here `Measured` is a small object with one independent source.
+
+```python
+import pyrmathphysstats as stats
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def _lift(self, other):
+        return other if isinstance(other, Measured) else Measured(other, 0.0)
+
+    def __add__(self, other):
+        other = self._lift(other)
+        return Measured(self.nominal + other.nominal, self.std_dev + other.std_dev)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        other = self._lift(other)
+        return Measured(self.nominal - other.nominal, self.std_dev - other.std_dev)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, factor * self.std_dev)
+
+
+plain = stats.asimov_discovery_z(10, 100)
+uncertain = stats.asimov_discovery_z(Measured(10, 0.5), 100)
+print(f"plain     Z = {plain:.6f}")
+print(f"uncertain Z = {uncertain.nominal:.6f} +/- {abs(uncertain.std_dev):.6f}")
+```
+
+Output:
+
+```text
+plain     Z = 0.983992
+uncertain Z = 0.983992 +/- 0.048430
+```
+
+The nominal value of the uncertain call has the same bits as the plain call. If you use one uncertain
+input in two calls and subtract the results, the `std_dev` is that of the combined derivative, not that of two
+independent values. Where the C function gives an error, the call raises the same error classes as above
+with the name of the input or `std_dev`. Near a corner or an input limit it gives the full result and emits
+`NearLimitWarning`, with the name of the input. Counts must stay plain numbers. The in-scope functions are
+listed on [the scope page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/uncertainty-scope.md).
+
 ## Errors
 
 Each numerical failure raises a subclass of `PhysStatsError`.
