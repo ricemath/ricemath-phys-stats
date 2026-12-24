@@ -34,8 +34,13 @@ def binom_tail(x: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
     ratio = x / (1 - x)
 
     def logp(k: int) -> mp.mpf:
-        return (mp.loggamma(big_n + 1) - mp.loggamma(k + 1) - mp.loggamma(big_n - k + 1)
-                + k * mp.log(x) + (big_n - k) * mp.log(1 - x))
+        return (
+            mp.loggamma(big_n + 1)
+            - mp.loggamma(k + 1)
+            - mp.loggamma(big_n - k + 1)
+            + k * mp.log(x)
+            + (big_n - k) * mp.log(1 - x)
+        )
 
     if k0 > big_n * x:
         k, term, total = k0, mp.exp(logp(k0)), mp.mpf(0)
@@ -112,9 +117,16 @@ def main() -> None:
     """Print the rows."""
     print("# generator: tools/oracle/gen_fraction_cash.py mpmath " + mp.__version__ + " dps 60")
     for x, a, b in [
-        ("0.3", 1, 1), ("0.5", "2.5", "3.5"), ("0.01", "0.5", 200), ("0.9", 50, 5),
-        ("0.5", 500000, 500001), ("0.4985", 500000, 500001), ("0.0012", 2, 1000),
-        ("0.3333", 700000, 1400000), ("0.7", "0.001", "0.001"), ("0.999", 30, "0.7"),
+        ("0.3", 1, 1),
+        ("0.5", "2.5", "3.5"),
+        ("0.01", "0.5", 200),
+        ("0.9", 50, 5),
+        ("0.5", 500000, 500001),
+        ("0.4985", 500000, 500001),
+        ("0.0012", 2, 1000),
+        ("0.3333", 700000, 1400000),
+        ("0.7", "0.001", "0.001"),
+        ("0.999", 30, "0.7"),
     ]:
         row("beta_cdf", [x, a, b], [cdf(mp.mpf(x), mp.mpf(a), mp.mpf(b))])
     for p, a, b in [("0.1587", 3, 7), ("0.5", 1, 1), ("0.975", "0.5", "10.5"), ("0.025", 20, 5)]:
@@ -136,16 +148,25 @@ def main() -> None:
         row("wilson", [k, n, cl], [max(lo_w, mp.mpf(0)), min(hi_w, mp.mpf(1))])
     counts, model = [3, 0, 12, 5], ["2.5", "1.25", "9", "6.5"]
     mm = [mp.mpf(m) for m in model]
-    row("cash", [" ".join(map(str, counts)), " ".join(model)],
-        [2 * sum(m - n * mp.log(m) for n, m in zip(counts, mm, strict=True))])
-    row("cstat", [" ".join(map(str, counts)), " ".join(model)],
-        [sum(h(n, m) for n, m in zip(counts, mm, strict=True))])
+    row(
+        "cash",
+        [" ".join(map(str, counts)), " ".join(model)],
+        [2 * sum(m - n * mp.log(m) for n, m in zip(counts, mm, strict=True))],
+    )
+    row(
+        "cstat",
+        [" ".join(map(str, counts)), " ".join(model)],
+        [sum(h(n, m) for n, m in zip(counts, mm, strict=True))],
+    )
     for m in ["0.3", "4", "55", "10000"]:
         row("cstat_expected", [m], list(expected(mp.mpf(m))))
     on, off, sig = [10, 3, 0, 7], [20, 4, 5, 0], ["3", "1", "0", "2.5"]
     tau = mp.mpf("2")
-    row("wstat", [" ".join(map(str, on)), " ".join(map(str, off)), 2, " ".join(sig)],
-        [sum(wterm(a, c, tau, mp.mpf(s)) for a, c, s in zip(on, off, sig, strict=True))])
+    row(
+        "wstat",
+        [" ".join(map(str, on)), " ".join(map(str, off)), 2, " ".join(sig)],
+        [sum(wterm(a, c, tau, mp.mpf(s)) for a, c, s in zip(on, off, sig, strict=True))],
+    )
 
 
 if __name__ == "__main__":
