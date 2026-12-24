@@ -31,7 +31,7 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, err := os.ReadFile(f)
+		b, err := os.ReadFile(filepath.Clean(f))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -39,7 +39,7 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 	}
 	seen := 0
 	for _, f := range files {
-		b, err := os.ReadFile(f)
+		b, err := os.ReadFile(filepath.Clean(f))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -152,6 +152,10 @@ func TestLimitsDiagnostics(t *testing.T) {
 	if err != nil || f.Warning == nil || f.Warning.Input != "mu" {
 		t.Errorf("want near_limit for mu: %v %v", f.Warning, err)
 	}
+}
+
+// Scenario: The central interval gives both ends.
+func TestCentralIntervalU(t *testing.T) {
 	iv, err := CentralIntervalU(3, meas(0.9, 0.01))
 	plain, _ := CentralInterval(3, 0.9)
 	if err != nil || math.Float64bits(iv[0].Value) != math.Float64bits(plain[0]) ||
