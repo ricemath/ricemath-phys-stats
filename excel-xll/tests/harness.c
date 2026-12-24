@@ -17,7 +17,12 @@
 #define UDF(fn, id, args, out, help) UDF_REF(fn, args, out)
 #include "udf_list.h"
 #undef UDF
+#include "udf_u_shapes.h"
+#define UDFU(fn, id, nc, nr, nt, nout, help) UDFU_REF(fn, nc, nr, nout)
+#include "udf_u_list.h"
+#undef UDFU
 typedef int32_t (*reference_fn)(const double *, double *);
+typedef int32_t (*reference_u_fn)(const double *, const double *, rm_measured_out *);
 static const struct {
     const char *proc; const char *type; const char *name;
     size_t nargs; unsigned counts; int outputs; reference_fn reference; const char *c_name;
@@ -26,6 +31,15 @@ static const struct {
     {"xll_" #fn, CAT(TYPE_, CAT(N_, args)), "PHYSSTATS." #id, CAT(N_, args), CAT(M_, args), CAT(OUTN_, out), ref_##fn, #fn},
 #include "udf_list.h"
 #undef UDF
+};
+static const struct {
+    const char *proc; const char *type; const char *name;
+    size_t nt; size_t nc; int outputs; reference_u_fn reference; const char *c_name;
+} urows[] = {
+#define UDFU(fn, id, nc, nr, nt, nout, help) \
+    {"xll_" #fn "_u", CAT(TYPEU_, nt), "PHYSSTATS." #id, nt, nc, nout, refu_##fn, #fn},
+#include "udf_u_list.h"
+#undef UDFU
 };
 /* One valid input per UDF, by C name. */
 static const struct { const char *name; double a[5]; } samples[] = {
@@ -41,6 +55,7 @@ static const struct { const char *name; double a[5]; } samples[] = {
     {"upper_limit", {3, 0.9}}, {"lower_limit", {3, 0.9}}, {"central_interval", {3, 0.9}},
 };
 static unsigned seen[sizeof(rows) / sizeof(rows[0])];
+static unsigned seen_u[sizeof(urows) / sizeof(urows[0])];
 static int failures;
 static int free_calls;
 static int reject_registration;
@@ -79,6 +94,15 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
             check(args[9] != NULL && args[9]->xltype == xltypeStr, "function help");
         }
     }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+        if (text_is(args[1], urows[i].proc) != 0) {
+            ++seen_u[i]; found = 1;
+            check(text_is(args[0], "test.xll"), "module name");
+            check(text_is(args[2], urows[i].type), "thread safe type text of a _U UDF");
+            check(text_is(args[3], urows[i].name), "Excel name of a _U UDF");
+            check(args[9] != NULL && args[9]->xltype == xltypeStr, "function help of a _U UDF");
+        }
+    }
     check(found, "known registration");
     result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
 }
@@ -88,6 +112,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
 }
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 static void test_replay_decimal(void) {
     long value = -1;
     check(parse_decimal("0", INT_MAX, &value) && value == 0, "decimal zero");
@@ -180,8 +205,13 @@ int main(int argc, char **argv) {
         reject_registration = 0; check(open_addin() == 1, "xlAutoOpen");
     }
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(seen[i] == 1, "registered once"); }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { check(seen_u[i] == 1, "_U registered once"); }
     check(free_calls == 2, "free module name on success and failure");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { test_row(module, i); }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { test_u_row(module, i); }
+    char reference[4096];
+    check(snprintf(reference, sizeof(reference), "%s/../../tests/data/uncertain_reference.tsv", argv[3]) < (int)sizeof(reference), "reference path");
+    test_u_reference(module, reference);
     check_exports(header);
     check_docs(module);
     failures += replay(module, argv[2]);
