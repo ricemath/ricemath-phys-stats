@@ -3,168 +3,196 @@ static int32_t call_asimov_discovery_z_measured(const double *c, const double *v
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_asimov_discovery_z_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_asimov_discovery_z_unc_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_asimov_discovery_z_unc_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_asimov_exclusion_z_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_asimov_exclusion_z_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_normal_sf_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_normal_sf_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_normal_cdf_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_normal_cdf_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_z_from_p_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_z_from_p_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_cls_from_q_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_cls_from_q_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_expected_cls_limit_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_expected_cls_limit_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_gross_vitells_p_global_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_gross_vitells_p_global_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_trials_factor_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_trials_factor_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_sidak_p_global_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_sidak_p_global_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_li_ma_z_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_li_ma_z_propagate((uint32_t)c[0], (uint32_t)c[1], v, s, NULL, out, grad, detail);
 }
 static int32_t call_onoff_profile_b_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_onoff_profile_b_propagate((uint32_t)c[0], (uint32_t)c[1], v, s, NULL, out, grad, detail);
 }
 static int32_t call_onoff_q_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_onoff_q_propagate((uint32_t)c[0], (uint32_t)c[1], v, s, NULL, out, grad, detail);
 }
 static int32_t call_poisson_pmf_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_poisson_pmf_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_poisson_cdf_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_poisson_cdf_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_poisson_sf_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_poisson_sf_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_cls_upper_limit_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_cls_upper_limit_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_lr_discovery_z_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_lr_discovery_z_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_upper_limit_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_upper_limit_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_lower_limit_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_lower_limit_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_p_value_from_q_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_p_value_from_q_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_p_value_q_tilde_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_p_value_q_tilde_propagate(v, s, NULL, out, grad, detail);
 }
 static int32_t call_discovery_p_value_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_discovery_p_value_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_fc_interval_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_fc_interval_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_central_interval_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_central_interval_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_cls_values_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_cls_values_propagate((uint32_t)c[0], v, s, NULL, out, grad, detail);
 }
 static int32_t call_cls_expected_limits_measured(const double *c, const double *v,
     const double *s, rm_measured_out *out, double *grad,
     RmPhysstatsErrorDetail *detail)
 {
+    (void)c;
     return rm_phys_stats_cls_expected_limits_propagate(v, s, NULL, out, grad, detail);
 }
 static const MeasuredBinding measured_bindings[] = {

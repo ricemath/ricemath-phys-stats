@@ -56,7 +56,7 @@ def measured_bindings() -> tuple[str, str]:
                          + ["v", "s", "NULL", "out", "grad", "detail"])
         bodies.append(f"static int32_t call_{name}_measured(const double *c, const double *v,\n"
                       "    const double *s, rm_measured_out *out, double *grad,\n"
-                      "    RmPhysstatsErrorDetail *detail)\n{\n"
+                      "    RmPhysstatsErrorDetail *detail)\n{\n    (void)c;\n"
                       f"    return rm_phys_stats_{name}_propagate({call});\n}}")
         names = ", ".join(f'"{n}"' for n in counts + reals)
         entries.append(f'    {{"{name}", {len(counts)}, {len(reals)}, {outs}, '

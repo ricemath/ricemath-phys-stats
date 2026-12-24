@@ -5,6 +5,16 @@ function [result, err] = ricemath_physstats_call(name, varargin)
     use_single = false;
     for index = 1:numel(varargin)
         value = varargin{index};
+        if isstruct(value)
+            % A plain call never reaches this branch; the gateway reads the records.
+            if nargout > 1
+                [result, err] = ricemath_physstats_mex(name, false, varargin{:});
+            else
+                result = ricemath_physstats_mex(name, false, varargin{:});
+                err = [];
+            end
+            return
+        end
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
             error('ricemath:physstats:invalid_input', 'Inputs must be full real numeric arrays');
         end
