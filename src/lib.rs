@@ -94,17 +94,17 @@ pub use float::Float;
 pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_tilde};
 pub use batch::BatchError;
+pub use batch::batch_kernel;
+pub use batch::onoff_profile_b_batch;
 pub use beta::{beta_cdf, beta_quantile};
 pub use cash::{cash, cstat, cstat_expected, wstat};
+pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
+pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
+pub use fc_poisson::{fc_acceptance, fc_interval};
 pub use fraction::{
     fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson,
     fraction_median_bayes,
 };
-pub use batch::batch_kernel;
-pub use batch::onoff_profile_b_batch;
-pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
-pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
-pub use fc_poisson::{fc_acceptance, fc_interval};
 pub use lee::{gross_vitells_p_global, sidak_p_global, trials_factor};
 pub use limits::{central_interval, lower_limit, upper_limit};
 pub use normal::{normal_cdf, normal_sf, z_from_p};

@@ -14,7 +14,7 @@
 //! The quantiles come from [`crate::beta_quantile`].
 
 use crate::beta::quantile_unchecked;
-use crate::error::{Error, MAX_COUNT, check_count, check_level, check_positive, invalid};
+use crate::error::{Error, check_count, check_level, check_positive, invalid};
 use crate::float::Float;
 use crate::normal::z_from_p;
 
@@ -63,7 +63,7 @@ fn order<T: Float>(low: T, high: T) -> [T; 2] {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`] or 0; `"k"` above `n`; `"cl"` not in
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT) or 0; `"k"` above `n`; `"cl"` not in
 /// `(0, 1)`; `"prior_a"` or `"prior_b"` not finite, not above 0, or above 1e6.
 /// [`Error::NoValue`] when a quantile is below the smallest normal number or
 /// [`crate::beta_cdf`] gives no value.
@@ -119,7 +119,7 @@ pub fn fraction_interval_bayes<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`] or 0; `"k"` above `n`; `"prior_a"` or
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT) or 0; `"k"` above `n`; `"prior_a"` or
 /// `"prior_b"` not finite, not above 0, or above 1e6. [`Error::NoValue`] as for
 /// [`fraction_interval_bayes`].
 ///
@@ -140,12 +140,7 @@ pub fn fraction_interval_bayes<T: Float>(
 /// # See also
 ///
 /// [`fraction_interval_bayes`] gives the interval of the same posterior.
-pub fn fraction_median_bayes<T: Float>(
-    k: u32,
-    n: u32,
-    prior_a: T,
-    prior_b: T,
-) -> Result<T, Error> {
+pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error> {
     check_fraction(k, n)?;
     check_prior("prior_a", prior_a)?;
     check_prior("prior_b", prior_b)?;
@@ -170,7 +165,7 @@ pub fn fraction_median_bayes<T: Float>(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`] or 0; `"k"` above `n`; `"cl"` not in
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT) or 0; `"k"` above `n`; `"cl"` not in
 /// `(0, 1)`. [`Error::NoValue`] as for [`fraction_interval_bayes`].
 ///
 /// # Examples
@@ -232,7 +227,7 @@ pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2]
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`] or 0; `"k"` above `n`; `"cl"` not in
+/// [`Error::InvalidInput`]: `"n"` above [`MAX_COUNT`](crate::MAX_COUNT) or 0; `"k"` above `n`; `"cl"` not in
 /// `(0, 1)`. [`Error::NoValue`] when `z` is not available.
 ///
 /// # Examples
@@ -284,6 +279,6 @@ mod tests {
 
     #[test]
     fn max_count_is_the_limit() {
-        assert!(fraction_interval_exact(1, MAX_COUNT + 1, 0.9_f64).is_err());
+        assert!(fraction_interval_exact(1, crate::MAX_COUNT + 1, 0.9_f64).is_err());
     }
 }

@@ -3,8 +3,8 @@
 //! All four are derived from the Poisson likelihood; no paper is a source (method names: Cash
 //! statistic, C statistic, W statistic, `read: none`, `locator: missing`).
 //!
-//! `counts` is a slice of `u32` (each at most [`MAX_COUNT`]), `model` a slice of expected counts
-//! (each from 0 to [`MAX_MEAN`]); both have the same length, at least 1. A bin with `n = 0`
+//! `counts` is a slice of `u32` (each at most [`MAX_COUNT`](crate::MAX_COUNT)), `model` a slice of expected counts
+//! (each from 0 to [`MAX_MEAN`](crate::MAX_MEAN)); both have the same length, at least 1. A bin with `n = 0`
 //! adds `2 m`. A bin with `m = 0` and `n > 0` gives [`Error::NoValue`].
 //!
 //! * `cash`: `C = 2 sum_i (m_i - n_i ln m_i)`, which is -2 ln of the Poisson likelihood
@@ -14,9 +14,7 @@
 //! * `cstat_expected`: the mean and the variance of `cstat` when the counts follow the model.
 //! * `wstat`: the sum of [`crate::onoff_q`] over the bins.
 
-use crate::error::{
-    Error, MAX_COUNT, MAX_MEAN, check_count, check_mean, check_positive, invalid, no_value,
-};
+use crate::error::{Error, check_count, check_mean, check_positive, invalid, no_value};
 use crate::float::Float;
 use crate::onoff::onoff_q;
 use crate::poisson::pmf;
@@ -95,8 +93,8 @@ fn cstat_term<T: Float>(n: u32, m: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: `"counts"` empty or a count above [`MAX_COUNT`]; `"model"` of
-/// another length, not finite, below 0, or above [`MAX_MEAN`]. [`Error::NoValue`] when a bin
+/// [`Error::InvalidInput`]: `"counts"` empty or a count above [`MAX_COUNT`](crate::MAX_COUNT); `"model"` of
+/// another length, not finite, below 0, or above [`MAX_MEAN`](crate::MAX_MEAN). [`Error::NoValue`] when a bin
 /// has a model of 0 and a positive count, or the sum is not finite.
 ///
 /// # Examples
@@ -232,7 +230,7 @@ pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
         let hi = (m + width) + T::from(40);
         let mut mean = T::ZERO;
         let mut n = 0_u32;
-        while T::from_u32(n) <= hi && n <= MAX_COUNT {
+        while T::from_u32(n) <= hi && n <= crate::MAX_COUNT {
             if T::from_u32(n) >= lo {
                 mean = mean + pmf(n, m) * cstat_term(n, m)?;
             }
@@ -240,7 +238,7 @@ pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
         }
         let mut var = T::ZERO;
         n = 0;
-        while T::from_u32(n) <= hi && n <= MAX_COUNT {
+        while T::from_u32(n) <= hi && n <= crate::MAX_COUNT {
             if T::from_u32(n) >= lo {
                 let dev = cstat_term(n, m)? - mean;
                 var = var + pmf(n, m) * (dev * dev);
@@ -272,7 +270,7 @@ pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`]: a slice empty or of another length; a count above [`MAX_COUNT`];
+/// [`Error::InvalidInput`]: a slice empty or of another length; a count above [`MAX_COUNT`](crate::MAX_COUNT);
 /// `"tau"` not finite or not above 0; `"s"` not finite or below 0. [`Error::NoValue`] as for
 /// [`crate::onoff_q`].
 ///
@@ -310,7 +308,11 @@ pub fn wstat<T: Float>(
         return Err(invalid("model_signal", "must have the length of on_counts"));
     }
     let mut sum = T::ZERO;
-    for ((&n_on, &n_off), &s) in on_counts.iter().zip(off_counts.iter()).zip(model_signal.iter()) {
+    for ((&n_on, &n_off), &s) in on_counts
+        .iter()
+        .zip(off_counts.iter())
+        .zip(model_signal.iter())
+    {
         sum = sum + onoff_q(n_on, n_off, tau, s)?;
     }
     finite(sum)
