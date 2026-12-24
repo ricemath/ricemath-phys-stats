@@ -878,6 +878,13 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Calls [onoff_profile_b](#onoff_profile_b) through [onoff_q](#onoff_q).
 
+## Exact numbers
+
+An exact number of a formula (a fraction such as 4/405, or a constant such as pi) is kept exact in the
+new functions: it is two integers and one division, rounded to `f32` or `f64` one time only. It is never
+rounded decimal text. A number that a paper measured or fitted is written as the paper prints it, with a
+citation. The gate checks this rule for the files that the new functions live in.
+
 ## Rust batch functions
 
 ### onoff_profile_b_batch
