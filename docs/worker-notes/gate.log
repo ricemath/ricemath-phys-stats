@@ -418,3 +418,6 @@ lint standard v1: ok, self-test, 1 baseline exceptions
 
 == C lint v1
     Finished `release` profile [optimized] target(s) in 0.11s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/capi/examples/example.c.
+1756 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/capi/tests/smoke.c.
