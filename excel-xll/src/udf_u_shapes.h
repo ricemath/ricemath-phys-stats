@@ -35,7 +35,7 @@
 #define UDFU_REF(fn, nc, nr, out) \
     static int32_t refu_##fn(const double *a, const double *s, rm_measured_out *res) { \
         const size_t cn = (size_t)(nc); const size_t rn = (size_t)(nr); uint32_t u[2] = {0}; rm_measured meas[4] = {{0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}}; \
-        for (size_t i = 0; i < cn; ++i) { \
+        for (size_t i = 0; i != cn; ++i) { \
             if (count_arg(a[i], &u[i]) == 0) { return RM_PHYSSTATS_INVALID_INPUT; } \
             if (s[i] != 0.0) { return RM_PHYS_STATS_BAD_STD_DEV; } \
         } \
