@@ -594,6 +594,45 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 Not in this language: batch_kernel, onoff_profile_b_batch
 
+## Optional: inputs that are known only to a range
+
+The calls above do not change. Every plain call keeps its arguments, its status codes and
+its result. This section is for the case where an input has a standard deviation and you want
+the standard deviation of the result too.
+
+Two more copybooks hold the optional calls: `RMPHYS-UNCERTAIN-DATA.cpy` (put it in
+`WORKING-STORAGE` after `RMPHYS-DETAIL.cpy`) and `RMPHYS-UNCERTAIN.cpy` (put it in the
+procedure division). Each function has one paragraph, `RM-U-<NAME>` (for example
+`RM-U-NORMAL-SF`) and `RM-U-<NAME>-32` for 32-bit floats. A paragraph calls the C function
+`rm_phys_stats_<name>_propagate`. The arrays go by reference, in plain argument order, real
+inputs only:
+
+- `RM-U-N` and `RM-U-N-OFF` hold the counts of a function (a count has no standard deviation).
+- `RM-U-VALUE (i)` and `RM-U-STD-DEV (i)` hold the value and the standard deviation of real input `i`.
+  A standard deviation of 0 means the input is exact.
+- `RM-U-HAS-CORR` is 0 for independent inputs. Set it to 1 and fill `RM-U-CORR` (row-major,
+  one row per real input) for correlated inputs.
+- After the call, `RM-U-RC` is the status, `RM-U-OUT-VALUE (k)`, `RM-U-OUT-STD-DEV (k)` and
+  `RM-U-OUT-NOTE (k)` hold output `k`, and `RM-U-GRAD` holds the gradient (row-major,
+  one row per output). A failed call leaves the output unchanged and fills `RM-DETAIL`.
+- A note is zero when there is no warning. Move it to `RM-U-NOTE-IN` and `PERFORM
+  RM-U-NOTE-TEXT-OF`: `RM-U-NOTE-TEXT` is the text and `RM-U-NOTE-INPUT` is the real input
+  that caused it. The text `near_limit` means the result is valid but an input is within two
+  standard deviations of a limit or a corner.
+
+The file `cobol/example/uncertain.cob` shows independent, correlated and exact inputs, a note
+and a rejected standard deviation. Compile it as shown above.
+
+<!-- expected output of cobol/example/uncertain.cob -->
+```text
+value  0.983992 std_dev  0.107952 gradient  0.096861
+value  0.983992 std_dev  0.083887 gradient  0.096861
+value  0.983992 std_dev  0.000000 gradient  0.096861
+value  2.326348 std_dev  0.750409 gradient -7.520436
+note input 1: near_limit: input 1 is within two standard deviations of a limit
+failed on std_dev
+```
+
 ## Release notes
 
 ### 0.1.0
