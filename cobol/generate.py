@@ -179,7 +179,7 @@ def uparse() -> list[tuple[str, int, int, int, bool]]:
     return out
 
 
-def uparagraph(name: str, counts: int, reals: int, outs: int, f32: bool) -> str:
+def uparagraph(name: str, counts: int, _reals: int, outs: int, f32: bool) -> str:
     """Return the paragraph of one -U call."""
     base = name[:-4] if f32 else name
     sfx = "-32" if f32 else ""
