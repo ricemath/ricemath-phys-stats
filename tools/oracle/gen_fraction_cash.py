@@ -27,11 +27,38 @@ def row(kind: str, args: list, vals: list) -> None:
     print(kind + "\t" + " ".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
 
 
+def binom_tail(x, a, b):
+    """I_x(a, b) for whole a and b as the binomial tail P(K >= a), K ~ Bin(a + b - 1, x)."""
+    big_n = int(a + b - 1)
+    k0 = int(a)
+    ratio = x / (1 - x)
+    logp = lambda k: (mp.loggamma(big_n + 1) - mp.loggamma(k + 1) - mp.loggamma(big_n - k + 1)
+                      + k * mp.log(x) + (big_n - k) * mp.log(1 - x))
+    if k0 > big_n * x:
+        k, term, total = k0, mp.exp(logp(k0)), mp.mpf(0)
+        while True:
+            total += term
+            term = term * (big_n - k) / (k + 1) * ratio
+            k += 1
+            if term < total * mp.mpf(10) ** -65 and k > big_n * x:
+                return total
+    k, term, total = k0 - 1, mp.exp(logp(k0 - 1)), mp.mpf(0)
+    while k >= 0:
+        total += term
+        term = term * k / (big_n - k + 1) / ratio
+        k -= 1
+        if term < total * mp.mpf(10) ** -65 and k < big_n * x:
+            break
+    return 1 - total
+
+
 def cdf(x, a, b):
     """The regularized incomplete beta function."""
+    if a == int(a) and b == int(b) and a + b > 3000:
+        return binom_tail(x, a, b)
     if x > (a + 1) / (a + b + 2):
-        return 1 - mp.betainc(b, a, 0, 1 - x, regularized=True, maxterms=10**7)
-    return mp.betainc(a, b, 0, x, regularized=True, maxterms=10**7)
+        return 1 - mp.betainc(b, a, 0, 1 - x, regularized=True)
+    return mp.betainc(a, b, 0, x, regularized=True)
 
 
 def quantile(p, a, b):
