@@ -74,9 +74,12 @@ mod solve;
 pub mod asimov;
 pub mod asymptotic;
 pub mod batch;
+pub mod beta;
+pub mod cash;
 pub mod cls;
 pub mod counting;
 pub mod fc_poisson;
+pub mod fraction;
 pub mod lee;
 pub mod limits;
 pub mod normal;
@@ -91,6 +94,12 @@ pub use float::Float;
 pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
 pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_tilde};
 pub use batch::BatchError;
+pub use beta::{beta_cdf, beta_quantile};
+pub use cash::{cash, cstat, cstat_expected, wstat};
+pub use fraction::{
+    fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson,
+    fraction_median_bayes,
+};
 pub use batch::batch_kernel;
 pub use batch::onoff_profile_b_batch;
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
