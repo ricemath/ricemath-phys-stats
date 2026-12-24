@@ -13,6 +13,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <winnt.h>
+#include "ricemath_phys_stats_uncertain.h"
 
 #define UDF(fn, id, args, out, help) UDF_REF(fn, args, out)
 #include "udf_list.h"

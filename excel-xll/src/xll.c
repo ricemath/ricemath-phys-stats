@@ -2,8 +2,8 @@
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
 #include <string.h>
-#include <math.h>
 #include <stdint.h>
+#include "ricemath_phys_stats_uncertain.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 
@@ -49,19 +49,24 @@ static _Thread_local XLOPER12 ucells[15];
 static _Thread_local XCHAR unotes[5][64];
 /* One row of three cells for each output: value, std_dev, note. An output that is not available
  * has #N/A in the first two cells and the reason in the note cell. Without an output: an error. */
-static XLOPER12 *finish_u(int32_t code, const rm_measured_out *o, int32_t count) {
+static int32_t error_u(int32_t code) {
     int32_t kind = code & 255;
+    if (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE || kind == RM_PHYS_STATS_BAD_STD_DEV) { return xlerrNum; }
+    if (kind == RM_PHYS_STATS_UNAVAILABLE || code == 0) { return xlerrNA; }
+    return xlerrValue;
+}
+static int32_t shown_u(const rm_measured_out *o, int32_t count) {
     int32_t shown = 0;
-    if (code == RM_PHYSSTATS_OK) {
-        for (int32_t i = 0; i < count; ++i) { shown += (o[i].note & 255) != RM_PHYS_STATS_NOTE_UNAVAILABLE; }
-    }
-    if (code != RM_PHYSSTATS_OK || shown == 0) {
+    for (int32_t i = 0; i < count; ++i) { shown += (o[i].note & 255) != RM_PHYS_STATS_NOTE_UNAVAILABLE; }
+    return shown;
+}
+static XLOPER12 *finish_u(int32_t code, const rm_measured_out *o, int32_t count) {
+    if (code != RM_PHYSSTATS_OK || shown_u(o, count) == 0) {
         output = (XLOPER12){.xltype = xltypeErr};
-        output.val.err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE ||
-            kind == RM_PHYS_STATS_BAD_STD_DEV) ? xlerrNum : (kind == RM_PHYS_STATS_UNAVAILABLE || code == 0) ? xlerrNA : xlerrValue;
+        output.val.err = error_u(code);
         return &output;
     }
-    for (int32_t i = 0; i < count; ++i) {
+    for (size_t i = 0; i < (size_t)count; ++i) {
         const char *text = o[i].note == 0 ? "" : rm_phys_stats_note_text(o[i].note);
         size_t length = strlen(text);
         if (length > 63) { length = 63; }
