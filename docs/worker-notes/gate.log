@@ -3300,3 +3300,21 @@ Java f64 replay: 532 rows (O and X)
 Java f32 replay: 517 rows (O and X)
 Java concurrency: 4 threads passed
 Java binding tests passed
+Java bundled jar: load, cleanup and unsupported platform passed
+
+== Java: user example matches the page
+Java steps: 15 seconds
+
+== C#: required dotnet tool, strict build without a package source, format check
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.20
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.41
