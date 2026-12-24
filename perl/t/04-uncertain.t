@@ -25,8 +25,10 @@ like( dies { asimov_discovery_z( 1, 0 ) }, qr/invalid_input/xms, 'plain error is
 
 # Given the reference file, when records give each input, then value and gradient agree.
 open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv";
+my @lines = <$fh>;
+close $fh;
 my $checked = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     next if $line =~ /\A\#/xms;
     chomp $line;
     my ( $name, $output, $inputs, $value, $gradient ) = split /\t/xms, $line;
@@ -41,7 +43,6 @@ while ( my $line = <$fh> ) {
     }
     $checked++;
 }
-close $fh;
 ok( $checked > 0, 'reference rows were checked' );
 
 # Given exact records, when the function runs, then the deviation is zero and bits equal plain.
@@ -51,25 +52,22 @@ is( $exact->{value},   $plain, 'nominal equals the plain result' );
 
 # Given bad input, when the function runs, then the error names the reason.
 for my $bad ( -1, 9**9**9, 'nan' ) {
-    my ( undef, $err ) = caught( sub { asimov_discovery_z( 10, { value => 100, std_dev => $bad } ) } );
+    my ( undef, $err ) =
+        caught( sub { asimov_discovery_z( 10, { value => 100, std_dev => $bad } ) } );
     is( $err->field, 'std_dev', "std_dev $bad names std_dev" );
 }
-{
-
-    package RiceMath::Uncertain;
-    sub new     { return bless {}, shift }
-    sub nominal { return 1 }
-}
-my ( undef, $oops ) = caught( sub { asimov_discovery_z( 10, RiceMath::Uncertain->new ) } );
+my $fake = bless {}, 'RiceMath::Uncertain';
+my ( undef, $oops ) = caught( sub { asimov_discovery_z( 10, $fake ) } );
 like( $oops->reason, qr/correlation/xms, 'Uncertain object is rejected for lost correlation' );
 
 # Given an interval outside the range, then the result is complete and carp emits near_limit.
-my ( $near, undef, $warn ) = caught( sub { asimov_discovery_z( 10, { value => 1, std_dev => 0.8 } ) } );
+my ( $near, undef, $warn ) =
+    caught( sub { asimov_discovery_z( 10, { value => 1, std_dev => 0.8 } ) } );
 ok( defined $near, 'full result returned' );
 like( "@{$warn}", qr/near_limit: b/xms, 'near_limit names the input' );
 
 # Given a function with a count output, then it has no measured form.
-ok( !eval { discovery_count( 10, { value => 3, std_dev => 1 } ); 1 },
+ok( dies { discovery_count( 10, { value => 3, std_dev => 1 } ) },
     'discovery_count has no measured form' );
 
 # Given a function with two outputs, then the outputs are array references.
@@ -78,3 +76,4 @@ is( scalar @{ $pair->{value} }, 2, 'two outputs' );
 my $tail = normal_sf( { value => 1, std_dev => 0.1 } );
 ok( defined $tail->{std_dev}, 'one-input function gives std_dev' );
 done_testing();
+1;
