@@ -1010,6 +1010,43 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 
 - **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+## Numbers with uncertainty
+
+Plain calls do not change. Every call above keeps its arguments, errors, return values and result bits. This section is for a measured input, a number with a standard deviation.
+
+Give a measured input as a hash reference `{ value => ..., std_dev => ... }` in the place of a number. You can mix records and plain numbers in the argument order of the function. The function keeps its name. A plain number counts as exact. Counts such as `n` stay plain numbers. The Perl module looks for records only after a plain call meets an argument that is not a number.
+
+The function returns a hash reference with `value`, `std_dev` and `gradient`. `gradient` is an array reference with the derivative for each real input, in argument order. A function with several outputs (for example `discovery_p_value`) gives array references in output order. An output that cannot be found is `undef`; `unavailable` maps its index to the reason. If every output is lost, the call dies.
+
+The pair below shows the plain call first and then the call with a measured background:
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::PhysStats qw(asimov_discovery_z);
+
+my $plain    = asimov_discovery_z( 10, 100 );
+my $measured = asimov_discovery_z( 10, { value => 100, std_dev => 5 } );
+printf "z = %.6g, with the background measured: z = %.6g +- %.6g\n",
+    $plain, $measured->{value}, $measured->{std_dev};
+```
+
+The inputs of one call are independent. The result `std_dev` adds the variances of the inputs and ignores any link between them. The `value` equals the plain result bit for bit. An input with `std_dev` 0 adds no variance.
+
+Use the gradient when two inputs are linked. For a covariance matrix `$cov` of the inputs, the variance is the sum of `g[i] * g[j] * cov[i][j]` over all pairs:
+
+```perl
+my $r   = asimov_discovery_z( { value => 10, std_dev => 1 }, { value => 100, std_dev => 5 } );
+my $g   = $r->{gradient};
+my $cov = [ [ 1, 2.5 ], [ 2.5, 25 ] ];    # variances on the diagonal, linked inputs
+my $var = 0;
+for my $i ( 0 .. 1 ) { for my $j ( 0 .. 1 ) { $var += $g->[$i] * $g->[$j] * $cov->[$i][$j] } }
+printf "correlated std_dev = %.6g\n", sqrt $var;
+```
+
+Errors name the reason. A negative, infinite or NaN `std_dev` gives `InvalidInput` with the field `std_dev`. A RiceMath `Uncertain` object is rejected with `InvalidInput`, because its correlation would be lost: pass records and use the gradient. A two-standard-deviation interval that leaves the range of an input, or comes near a point where the formula changes, gives a warning from `carp` that starts with `near_limit` and names the input; the result is complete. Measured forms exist for every function except `discovery_count` and `fc_acceptance`, which return counts. The `_f32` forms accept records too.
+
 ## Errors
 
 A call that the C library refuses throws an exception object. The class of the object tells the kind of error. All classes are below `Math::RiceMath::PhysStats::Error`:
