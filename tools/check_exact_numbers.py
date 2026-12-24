@@ -102,6 +102,14 @@ def strip_source(text: str) -> tuple[str, dict[int, list[str]]]:
     return "".join(code), comments
 
 
+def must_match(pattern: re.Pattern[str], row: str, pos: int) -> re.Match[str]:
+    """Match a pattern at pos; the scanner guarantees that it matches."""
+    found = pattern.match(row, pos)
+    if found is None:
+        raise ValueError(f"no token at column {pos}")
+    return found
+
+
 def scan_row(row: str, lineno: int) -> list[tuple[int, str]]:
     """Return (line, text) of each decimal literal in one blanked row."""
     found: list[tuple[int, str]] = []
@@ -116,11 +124,11 @@ def scan_row(row: str, lineno: int) -> list[tuple[int, str]]:
             or prev == "_"
             or row.startswith(("0x", "0o", "0b"), pos)
         ):
-            pos = WORD.match(row, pos).end()
+            pos = must_match(WORD, row, pos).end()
         elif prev == "." and not row[:pos].endswith(".."):
-            pos = DIGITS.match(row, pos).end()
+            pos = must_match(DIGITS, row, pos).end()
         else:
-            number = NUMBER.match(row, pos)
+            number = must_match(NUMBER, row, pos)
             suffix = number.group("suffix") or ""
             if number.group("dot") or number.group("exp") or suffix in ("f32", "f64"):
                 found.append((lineno, number.group(0)))
