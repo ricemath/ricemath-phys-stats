@@ -16,7 +16,7 @@ const m = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/rice
 const members = (name) => {
   const body = types.match(new RegExp(`export interface ${name}[^\\{]*\\{([^}]+)\\}`));
   assert.ok(body, `missing interface ${name}`);
-  return names(body[1], /^\s*(\w+)\(/gm);
+  return [...new Set(names(body[1], /^\s*(\w+)\(/gm))];
 };
 assert.match(types, /export interface Precision extends Functions\s*\{/);
 assert.deepEqual([...members('Functions'), ...members('Precision')].sort(), Object.keys(m.f64).sort(),
