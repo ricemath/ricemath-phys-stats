@@ -11,7 +11,10 @@ public final class PhysStatsException extends RuntimeException {
         /** No numerical value exists. */ NO_VALUE,
         /** Missing native pointer. */ NULL_POINTER,
         /** Native panic was caught. */ PANIC,
-        /** Unrecognised native error. */ UNKNOWN_ERROR
+        /** Unrecognised native error. */ UNKNOWN_ERROR,
+        /** Standard deviation is negative, infinite or NaN (uncertainty ABI kind 6). */ BAD_STD_DEV,
+        /** Correlation matrix is not valid (uncertainty ABI kind 7). */ BAD_CORRELATION,
+        /** Output has no valid uncertainty (uncertainty ABI kind 8). */ UNAVAILABLE
     }
 
     /** Caller-owned C error detail copied into Java values.
