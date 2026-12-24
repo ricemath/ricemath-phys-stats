@@ -171,9 +171,11 @@ def uparse() -> list[tuple[str, int, int, int, bool]]:
     out = []
     for name, params in UPROTO.findall(UHEADER.read_text()):
         counts = params.count("uint32_t ")
-        reals = int(re.search(r"value\[(\d+)\]", params).group(1))
+        value = re.search(r"value\[(\d+)\]", params)
         outs = re.search(r"rm_measured_out(?:_f32)? (?:\*out|out\[(\d+)\])", params)
-        out.append((name, counts, reals, int(outs.group(1) or 1), "_f32" in name))
+        if value is None or outs is None:
+            raise ValueError(f"cannot parse the prototype of {name}")
+        out.append((name, counts, int(value.group(1)), int(outs.group(1) or 1), "_f32" in name))
     return out
 
 
