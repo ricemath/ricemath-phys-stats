@@ -2497,3 +2497,14 @@ all doctests ran in 1.16s; merged doctests compilation took 1.12s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.67s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
