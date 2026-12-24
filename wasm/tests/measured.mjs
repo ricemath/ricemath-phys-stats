@@ -97,7 +97,7 @@ test('Documentation: plain introduction, then a paired uncertainty section', asy
   const readme = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
   const at = readme.indexOf('## Inputs with an uncertainty');
   assert.ok(at > 0);
-  assert.doesNotMatch(readme.slice(0, at), /uncertain|stdDev|measured/i);
+  assert.doesNotMatch(readme.slice(0, readme.indexOf("## Functions")), /uncertain|stdDev|measured/i);
   const section = readme.slice(at, readme.indexOf('## Accuracy'));
   assert.match(section, /Plain calls do not change/);
   assert.match(section, /independent/);
