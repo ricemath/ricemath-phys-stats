@@ -1,8 +1,0 @@
-PHYSSTAT-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: release.yml uses trusted publishing; registry text fixed
-
-- release.yml: light check job (no tools/gate.sh, no stored token), publish-crate with
-  id-token: write in the crates-io environment, token from steps.auth.outputs.token only.
-- gate-prerequisites.mjs: release tests moved to the new contract; mutation tests updated.
-- Go and Perl: install command first, build from a checkout second (README, docs, CHANGELOG).
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
