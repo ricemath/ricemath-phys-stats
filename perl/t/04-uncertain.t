@@ -21,7 +21,8 @@ sub caught {
 # Given plain calls, when the same calls run, then the results are plain numbers and errors stay.
 my $plain = asimov_discovery_z( 10, 100 );
 is( ref( \$plain ), 'SCALAR', 'plain call returns a number' );
-like( dies { asimov_discovery_z( 1, 0 ) }, qr/invalid_input/xms, 'plain error is unchanged' );
+my ( undef, $plain_err ) = caught( sub { asimov_discovery_z( 1, 0 ) } );
+like( "$plain_err", qr/invalid_input/xms, 'plain error is unchanged' );
 
 # Given the reference file, when records give each input, then value and gradient agree.
 open my $fh, '<', "$Bin/../../tests/data/uncertain_reference.tsv";
@@ -68,8 +69,8 @@ ok( defined $near, 'full result returned' );
 like( "@{$warn}", qr/near_limit: b/xms, 'near_limit names the input' );
 
 # Given a function with a count output, then it has no measured form.
-ok( dies { discovery_count( 10, { value => 3, std_dev => 1 } ) },
-    'discovery_count has no measured form' );
+my ( undef, $nocount ) = caught( sub { discovery_count( 10, { value => 3, std_dev => 1 } ) } );
+ok( $nocount, 'discovery_count has no measured form' );
 
 # Given a function with two outputs, then the outputs are array references.
 my $pair = discovery_p_value( 15, { value => 10, std_dev => 1 } );
