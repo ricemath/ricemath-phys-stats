@@ -656,6 +656,29 @@ Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_pr
 
 The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
 
+## Numbers with an uncertainty
+
+The child package `Ricemath_Phys_Stats.Uncertain` is generic over `Real`. It has same-name functions that take `Measured` inputs, in the same order as the plain call. Plain calls do not change: their signatures, errors, results and speed stay as they are.
+
+| Plain call | Call with uncertainty |
+| --- | --- |
+| `Limits.Normal_Sf (2.0)` | `Unc.Normal_Sf (Unc.Measured'(Value => 2.0, Std_Dev => 0.1))` |
+| `Asimov.Asimov_Discovery_Z (5.0, 2.0)` | `Unc.Asimov_Discovery_Z (Unc.Exact (5.0), Unc.Measured'(2.0, 0.3))` |
+
+Each result is a record with `Success`. When it is `True`, read `Value`, `Std_Dev`, `Gradient` and `Note`. Read the note as text with `Unc.Image (R.Note)`. The text is empty when there is no note, or `near_limit: <input>` when an input is within two deviations of the edge of its range.
+
+### exact
+
+**Ada call:** `Unc.Exact (Value : Real) return Unc.Measured`
+
+Makes an input with a deviation of 0.
+
+### std_dev_of
+
+**Ada call:** `Unc.Std_Dev_Of (G, U : Gradient_Array; R : Correlation := Identity) return Real`
+
+Gives the standard deviation of the result from the gradient `G`, the deviations `U` and the correlation `R`. The default correlation is the identity matrix.
+
 ## Example
 
 The program below is in `ada/examples/doc_example.adb`, with a main program in `ada/examples/example.adb`. It computes the median discovery significance, a classical upper limit, a discovery p-value and one error.
