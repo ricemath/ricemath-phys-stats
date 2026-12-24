@@ -107,7 +107,7 @@ internal static unsafe class Propagator
             Loader.Install();
             if (handle == IntPtr.Zero)
             {
-                handle = NativeLibrary.Load(Native.Lib, typeof(Propagator).Assembly, null);
+                handle = Loader.Resolve(Native.Lib, typeof(Propagator).Assembly, null);
             }
 
             return NativeLibrary.GetExport(handle, name);
