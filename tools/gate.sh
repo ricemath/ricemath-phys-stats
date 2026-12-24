@@ -768,6 +768,7 @@ javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/tes
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/physstats/*.java
 step "Java: POM metadata, bundled jar and replay without a library override"
 java -cp target/java/tests com.ricemath.physstats.PackagingTest
+java -cp target/java/classes:target/java/tests com.ricemath.physstats.MeasuredTest
 node --test java/packaging.test.mjs
 case "$(uname -s)" in
   Linux) java_os=linux; java_file=libricemath_phys_stats_capi.so ;;
