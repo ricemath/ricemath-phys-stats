@@ -5,7 +5,7 @@ import ctypes as c
 import importlib
 import math
 import warnings
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 
 COUNTS = {"n", "n_on", "n_off"}
 NOTE_NEAR_LIMIT = 1
@@ -21,12 +21,21 @@ class NearLimitWarning(UserWarning):
     """An input's two-standard-deviation interval leaves its range or reaches a corner."""
 
 
-class UncertainResult(tuple):  # type: ignore[type-arg]
+class UncertainResult(Sequence):  # type: ignore[type-arg]
     """Several outputs; `unavailable` maps an output index to the reason of a None field."""
 
-    __slots__ = ("unavailable",)
+    def __init__(self, fields: list[object], unavailable: dict[int, str]) -> None:
+        """Keep the output fields and the reasons of the lost ones."""
+        self._fields = tuple(fields)
+        self.unavailable = unavailable
 
-    unavailable: dict[int, str]
+    def __len__(self) -> int:
+        """Return the number of outputs."""
+        return len(self._fields)
+
+    def __getitem__(self, index: int | slice) -> object:
+        """Return one output, or a tuple for a slice."""
+        return self._fields[index]
 
 
 def _structs(real: type) -> tuple[type, type]:
@@ -208,6 +217,4 @@ def _assemble(
         fields.append(total)
     if len(fields) == 1:
         return fields[0]
-    packed = UncertainResult(fields)
-    packed.unavailable = unavailable
-    return packed
+    return UncertainResult(fields, unavailable)

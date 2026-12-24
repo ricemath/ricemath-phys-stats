@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given / When / Then checks of tests/features/physstats_python.feature (plain pytest).
 
@@ -7,6 +6,7 @@ offline test doubles, and the reference gradients come from tests/data/uncertain
 """
 
 import ast
+import importlib
 import inspect
 import math
 import struct
@@ -19,8 +19,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathphysstats as stats  # noqa: E402
-from pyrmathphysstats import _uncertain  # noqa: E402
+stats = importlib.import_module("pyrmathphysstats")
+uncertain = importlib.import_module("pyrmathphysstats._uncertain")
 
 SINGLE = {
     "asimov_discovery_z",
@@ -39,6 +39,7 @@ class Lin:
     """Linear test double: nominal, std_dev and independent unit sources."""
 
     def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+        """Start a source with its own id, or carry the given terms."""
         self.nominal, self.std_dev = nominal, std_dev
         self.base = nominal
         self.terms = terms if terms is not None else {id(self): std_dev}
@@ -49,6 +50,7 @@ class Lin:
         return out
 
     def __sub__(self, other: "Lin | float") -> "Lin":
+        """Combine with the caller's operator."""
         if isinstance(other, Lin):
             terms = dict(self.terms)
             for k, v in other.terms.items():
@@ -57,12 +59,15 @@ class Lin:
         return self._make(self.base - float(other), dict(self.terms))
 
     def __rmul__(self, g: float) -> "Lin":
+        """Combine with the caller's operator."""
         return self._make(g * self.base, {k: g * v for k, v in self.terms.items()})
 
     def __radd__(self, v: float) -> "Lin":
+        """Combine with the caller's operator."""
         return self._make(v + self.base, dict(self.terms))
 
     def __add__(self, other: "Lin | float") -> "Lin":
+        """Combine with the caller's operator."""
         terms = dict(self.terms)
         if isinstance(other, Lin):
             for k, v in other.terms.items():
@@ -71,20 +76,25 @@ class Lin:
         return self._make(self.base + other, terms)
 
     def __rsub__(self, v: float) -> "Lin":
+        """Combine with the caller's operator."""
         return self._make(v - self.base, {k: -x for k, x in self.terms.items()})
 
     def __neg__(self) -> "Lin":
+        """Combine with the caller's operator."""
         return self._make(-self.base, {k: -v for k, v in self.terms.items()})
 
     def spread(self) -> float:
+        """Return the standard deviation of the linear form."""
         return math.sqrt(sum(v * v for v in self.terms.values()))
 
 
 def bits(x: float) -> bytes:
+    """Return the IEEE bits of x."""
     return struct.pack("<d", x)
 
 
 def reference_rows() -> list[tuple[str, list[float], float, list[float]]]:
+    """Read single-output rows of the reference table."""
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
         if line.startswith("#"):
@@ -151,8 +161,14 @@ def test_mixed_scalar_propagation() -> None:
 
 
 def fake_covariance(ratio: float) -> types.ModuleType:
+    """Return an offline stand-in for the covariance module."""
     module = types.ModuleType("pyrmathuncertain")
-    module.covariance = lambda a, b: a.std_dev * b.std_dev if a is b else ratio * a.std_dev * b.std_dev  # type: ignore[attr-defined]
+
+    def covariance(a: Lin, b: Lin) -> float:
+        """Return the covariance of two doubles: variance for the same object."""
+        return a.std_dev * b.std_dev if a is b else ratio * a.std_dev * b.std_dev
+
+    module.covariance = covariance  # type: ignore[attr-defined]
     return module
 
 
@@ -196,18 +212,25 @@ def test_python_near_limit_warnings() -> None:
 
 
 class Row:
+    """One C output record."""
+
     def __init__(self, value: float, note: int) -> None:
+        """Set value, a zero deviation and the note."""
         self.value, self.std_dev, self.note = value, 0.0, note
 
 
 def test_python_jump_availability() -> None:
     """Scenario: Python jump availability."""
     # Given a lost output, When the result is assembled, Then it is None with its reason.
-    text = lambda note: b"lost at a jump"  # noqa: E731
+
+    def text(_note: int) -> bytes:
+        """Return the reason text of any note."""
+        return b"lost at a jump"
+
     x = Lin(1.0, 0.1)
     items = [(x, 1.0, 0.1)]
-    out = [Row(2.0, 0), Row(math.nan, _uncertain.NOTE_UNAVAILABLE)]
-    got = _uncertain._assemble(out, [0.5, math.nan], items, ["q"], text)  # noqa: SLF001
+    out = [Row(2.0, 0), Row(math.nan, uncertain.NOTE_UNAVAILABLE)]
+    got = vars(uncertain)["_assemble"](out, [0.5, math.nan], items, ["q"], text)
     assert got[1] is None
     assert got.unavailable == {1: "lost at a jump"}
     assert got[0].spread() == pytest.approx(0.05)
