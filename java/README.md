@@ -1091,6 +1091,10 @@ Each `_f32` name maps to the overload with `float` inputs. This table lists ever
 | `rm_physstats_central_interval` | `centralInterval` |
 | `rm_physstats_central_interval_f32` | `centralInterval` |
 
+## More on numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Release notes
 
 ### 0.1.2

@@ -722,6 +722,10 @@ IntervalF32 CentralInterval(uint n, float cl)
 
 **Method:** It puts half of the missing probability in each tail.
 
+## Numbers with an uncertainty
+
+Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) when an input is a measured number with a standard deviation (`std_dev`). Plain calls do not change.
+
 ## Release notes
 
 ### 0.1.2

@@ -1354,6 +1354,10 @@ See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 Not in this language: onoff_profile_b_batch, batch_kernel
 
+## More on numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Release notes
 
 The newest release is first.
