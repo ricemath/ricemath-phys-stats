@@ -93,47 +93,65 @@ static size_t parse_list(char *text, char sep, double *out, size_t max) {
     return n;
 }
 static int near_to(double a, double b) { return fabs(a - b) <= 1e-9 * fabs(b) + 1e-15; }
+static size_t find_u_row(const char *name) {
+    size_t count = sizeof(urows) / sizeof(urows[0]);
+    size_t row = count;
+    for (size_t i = 0; i < count; ++i) { if (strcmp(urows[i].c_name, name) == 0) { row = i; } }
+    return row;
+}
+/* Which output row of the result the reference line describes. */
+static size_t reference_output(const char *name, size_t nc, const double *head) {
+    if (nc == 0) { return (size_t)head[0]; }
+    if (strcmp(name, "cls_values") == 0 || strcmp(name, "discovery_p_value") == 0) { return (size_t)head[1]; }
+    return 0;
+}
+static int reference_matches(const XLOPER12 *r, size_t out, const char *value, double variance) {
+    if (r == NULL || r->xltype != xltypeMulti || out >= (size_t)r->val.array.rows) { return 0; }
+    const XLOPER12 *c = &r->val.array.lparray[3 * out];
+    return c[0].xltype == xltypeNum && c[1].xltype == xltypeNum &&
+        near_to(c[0].val.num, strtod(value, NULL)) && near_to(c[1].val.num, sqrt(variance));
+}
+/* One line of the table; returns 1 when the line was replayed through the UDF. */
+static int replay_u_line(HMODULE module, char **f) {
+    size_t row = find_u_row(f[0]);
+    if (row == sizeof(urows) / sizeof(urows[0])) { check(0, "reference function has a _U UDF"); return 0; }
+    double head[3] = {0};
+    double x[5] = {0};
+    double g[5] = {0};
+    size_t nh = parse_list(f[1], ':', head, 3);
+    size_t nreal = parse_list(f[2], ';', x, 5);
+    size_t ng = parse_list(f[4], ';', g, 5);
+    size_t nc = urows[row].nc;
+    size_t out = reference_output(f[0], nc, head);
+    check(nh >= (nc == 0 ? 1U : nc) && nc + nreal == urows[row].nt && ng == nreal, "reference field counts");
+    if (nc + nreal != urows[row].nt || ng != nreal) { return 0; }
+    double in[10] = {0};
+    double variance = 0.0;
+    for (size_t k = 0; k < nc; ++k) { in[k] = head[k]; }
+    for (size_t k = 0; k < nreal; ++k) {
+        double sd = 0.05 * fabs(x[k]) + 0.01;
+        in[nc + k] = x[k]; in[urows[row].nt + nc + k] = sd;
+        variance += g[k] * sd * g[k] * sd;
+    }
+    FARPROC address = symbol(module, urows[row].proc);
+    if (address == NULL) { return 0; }
+    int ok = reference_matches(invoke_u(address, urows[row].nt, in), out, f[3], variance);
+    if (!ok) { (void)fprintf(stderr, "reference mismatch: %s %s\n", f[0], f[1]); }
+    check(ok, "_U agrees with the reference table");
+    return 1;
+}
 static void test_u_reference(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     check(file != NULL, "uncertain_reference.tsv readable");
     if (file == NULL) { return; }
-    char line[4096]; unsigned checked = 0;
+    char line[4096];
+    unsigned checked = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         line[strcspn(line, "\r\n")] = '\0';
         if (line[0] == '#' || line[0] == '\0') { continue; }
         char *f[6];
         if (split_fields(line, f, 6, '\t') < 5) { check(0, "reference line has 5 fields"); continue; }
-        size_t row = sizeof(urows) / sizeof(urows[0]);
-        for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { if (strcmp(urows[i].c_name, f[0]) == 0) { row = i; } }
-        if (row == sizeof(urows) / sizeof(urows[0])) { check(0, "reference function has a _U UDF"); continue; }
-        double head[3] = {0}, x[5] = {0}, g[5] = {0};
-        size_t nh = parse_list(f[1], ':', head, 3);
-        size_t nreal = parse_list(f[2], ';', x, 5);
-        size_t ng = parse_list(f[4], ';', g, 5);
-        size_t nc = urows[row].nc;
-        int has_out = strcmp(f[0], "cls_values") == 0 || strcmp(f[0], "discovery_p_value") == 0;
-        size_t out = nc == 0 ? (size_t)head[0] : (has_out ? (size_t)head[1] : 0);
-        check(nh >= (nc == 0 ? 1U : nc) && nc + nreal == urows[row].nt && ng == nreal, "reference field counts");
-        if (nc + nreal != urows[row].nt || ng != nreal) { continue; }
-        double in[10] = {0}, variance = 0.0;
-        for (size_t k = 0; k < nc; ++k) { in[k] = head[k]; }
-        for (size_t k = 0; k < nreal; ++k) {
-            double sd = 0.05 * fabs(x[k]) + 0.01;
-            in[nc + k] = x[k]; in[urows[row].nt + nc + k] = sd;
-            variance += g[k] * sd * g[k] * sd;
-        }
-        FARPROC address = symbol(module, urows[row].proc);
-        if (address == NULL) { continue; }
-        const XLOPER12 *r = invoke_u(address, urows[row].nt, in);
-        int ok = r != NULL && r->xltype == xltypeMulti && out < (size_t)r->val.array.rows;
-        if (ok) {
-            const XLOPER12 *c = &r->val.array.lparray[3 * out];
-            ok = c[0].xltype == xltypeNum && c[1].xltype == xltypeNum &&
-                near_to(c[0].val.num, strtod(f[3], NULL)) && near_to(c[1].val.num, sqrt(variance));
-        }
-        if (!ok) { (void)fprintf(stderr, "reference mismatch: %s %s\n", f[0], f[1]); }
-        check(ok, "_U agrees with the reference table");
-        ++checked;
+        checked += (unsigned)replay_u_line(module, f);
     }
     (void)fclose(file);
     check(checked == 86, "86 reference rows replayed through the _U UDFs");
