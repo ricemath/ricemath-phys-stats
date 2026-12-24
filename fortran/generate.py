@@ -13,6 +13,10 @@ HEADER = HERE.parent / "capi/include/ricemath_physstats.h"
 PROTO = re.compile(
     r"^int32_t rm_physstats_(\w+)\((.*)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
 )
+UHEADER = HERE.parent / "capi/include/ricemath_phys_stats_uncertain.h"
+PROP = re.compile(
+    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*), RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
+)
 KINDS = {"double": "real(c_double)", "float": "real(c_float)", "uint32_t": "integer(c_int32_t)"}
 PREFIX = "physstats_"
 # The reason text of the rejected call in the example; the gate compares it with a real run.
@@ -46,6 +50,119 @@ module ricemath_physstats
     character(kind=c_char) :: field(32) = c_null_char
     character(kind=c_char) :: reason(128) = c_null_char
   end type physstats_detail
+"""
+
+TYPES = """
+  integer, parameter, public :: PHYSSTATS_MAX_OUT = 5, PHYSSTATS_MAX_IN = 4
+  integer(c_int32_t), parameter, public :: PHYSSTATS_BAD_STD_DEV = 6
+  integer(c_int32_t), parameter, public :: PHYSSTATS_BAD_CORRELATION = 7
+  integer(c_int32_t), parameter, public :: PHYSSTATS_UNAVAILABLE = 8
+  integer(c_int32_t), parameter, public :: PHYSSTATS_NOTE_NONE = 0
+  integer(c_int32_t), parameter, public :: PHYSSTATS_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter, public :: PHYSSTATS_NOTE_UNAVAILABLE = 2
+  public :: physstats_note_text, physstats_exact
+
+  !> An input with a standard deviation (double precision).
+  type, public :: physstats_measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type physstats_measured
+
+  !> An input with a standard deviation (single precision).
+  type, public :: physstats_measured_f32
+    real(c_float) :: value = 0
+    real(c_float) :: std_dev = 0
+  end type physstats_measured_f32
+
+  !> The result of a call with measured inputs: n_out outputs, each with a value, a
+  !> standard deviation, a note code and the gradient with respect to the n_in inputs.
+  type, public :: physstats_uresult
+    integer :: n_out = 0
+    integer :: n_in = 0
+    real(c_double) :: value(PHYSSTATS_MAX_OUT) = 0
+    real(c_double) :: std_dev(PHYSSTATS_MAX_OUT) = 0
+    integer(c_int32_t) :: note(PHYSSTATS_MAX_OUT) = 0
+    real(c_double) :: gradient(PHYSSTATS_MAX_OUT, PHYSSTATS_MAX_IN) = 0
+  end type physstats_uresult
+
+  type, public :: physstats_uresult_f32
+    integer :: n_out = 0
+    integer :: n_in = 0
+    real(c_float) :: value(PHYSSTATS_MAX_OUT) = 0
+    real(c_float) :: std_dev(PHYSSTATS_MAX_OUT) = 0
+    integer(c_int32_t) :: note(PHYSSTATS_MAX_OUT) = 0
+    real(c_float) :: gradient(PHYSSTATS_MAX_OUT, PHYSSTATS_MAX_IN) = 0
+  end type physstats_uresult_f32
+
+  interface physstats_exact
+    module procedure exact_f64, exact_f32
+  end interface
+
+  type, bind(c) :: c_out64
+    real(c_double) :: value, std_dev
+    integer(c_int32_t) :: note
+  end type c_out64
+
+  type, bind(c) :: c_out32
+    real(c_float) :: value, std_dev
+    integer(c_int32_t) :: note
+  end type c_out32
+"""
+
+UHELPERS = """
+  !> A value with no uncertainty.
+  pure function exact_f64(x) result(m)
+    real(c_double), intent(in) :: x
+    type(physstats_measured) :: m
+    m = physstats_measured(x, 0.0_c_double)
+  end function exact_f64
+
+  pure function exact_f32(x) result(m)
+    real(c_float), intent(in) :: x
+    type(physstats_measured_f32) :: m
+    m = physstats_measured_f32(x, 0.0_c_float)
+  end function exact_f32
+
+  !> The text of a note code of one output; empty when there is no note.
+  function physstats_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = from_c(c_note_text(note))
+  end function physstats_note_text
+
+  subroutine fill64(res, o, g, nout, nin)
+    type(physstats_uresult), intent(inout) :: res
+    type(c_out64), intent(in) :: o(:)
+    real(c_double), intent(in) :: g(:)
+    integer, intent(in) :: nout, nin
+    integer :: i, j
+    res = physstats_uresult(n_out=nout, n_in=nin)
+    do i = 1, nout
+      res%value(i) = o(i)%value
+      res%std_dev(i) = o(i)%std_dev
+      res%note(i) = o(i)%note
+      do j = 1, nin
+        res%gradient(i, j) = g((i - 1) * nin + j)
+      end do
+    end do
+  end subroutine fill64
+
+  subroutine fill32(res, o, g, nout, nin)
+    type(physstats_uresult_f32), intent(inout) :: res
+    type(c_out32), intent(in) :: o(:)
+    real(c_float), intent(in) :: g(:)
+    integer, intent(in) :: nout, nin
+    integer :: i, j
+    res = physstats_uresult_f32(n_out=nout, n_in=nin)
+    do i = 1, nout
+      res%value(i) = o(i)%value
+      res%std_dev(i) = o(i)%std_dev
+      res%note(i) = o(i)%note
+      do j = 1, nin
+        res%gradient(i, j) = g((i - 1) * nin + j)
+      end do
+    end do
+  end subroutine fill32
 """
 
 HELPERS = """
