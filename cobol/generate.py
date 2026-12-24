@@ -11,7 +11,8 @@ HERE = Path(__file__).resolve().parent
 HEADER = HERE.parent / "capi/include/ricemath_physstats.h"
 UHEADER = HERE.parent / "capi/include/ricemath_phys_stats_uncertain.h"
 UPROTO = re.compile(
-    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*?)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
+    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*?)RmPhysstatsErrorDetail \*detail\);$",
+    re.MULTILINE,
 )
 PROTO = re.compile(
     r"^int32_t rm_physstats_(\w+)\((.*)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
@@ -174,12 +175,13 @@ def uparse() -> list[tuple[str, int, int, int, bool]]:
         value = re.search(r"value\[(\d+)\]", params)
         outs = re.search(r"rm_measured_out(?:_f32)? (?:\*out|out\[(\d+)\])", params)
         if value is None or outs is None:
-            raise ValueError(f"cannot parse the prototype of {name}")
+            msg = f"cannot parse the prototype of {name}"
+            raise ValueError(msg)
         out.append((name, counts, int(value.group(1)), int(outs.group(1) or 1), "_f32" in name))
     return out
 
 
-def uparagraph(name: str, counts: int, _reals: int, outs: int, f32: bool) -> str:
+def uparagraph(name: str, counts: int, *, f32: bool) -> str:
     """Return the paragraph of one -U call."""
     base = name[:-4] if f32 else name
     sfx = "-32" if f32 else ""
@@ -190,12 +192,14 @@ def uparagraph(name: str, counts: int, _reals: int, outs: int, f32: bool) -> str
     tail += "                   BY REFERENCE RM-DETAIL\n"
     lead = ""
     if counts:
-        lead = " ".join(f"BY VALUE {c}" for c in ["RM-U-N", "RM-U-N-OFF"][:counts]) + "\n                   "
+        names = ["RM-U-N", "RM-U-N-OFF"][:counts]
+        lead = " ".join(f"BY VALUE {c}" for c in names) + "\n                   "
     text = f"       {label}.\n           INITIALIZE RM-DETAIL\n"
     for use_corr in (False, True):
         text += "           ELSE\n" if use_corr else "           IF RM-U-HAS-CORR = 0\n"
         text += f'               CALL "rm_phys_stats_{name}_propagate"\n'
-        text += f"                   USING {lead}BY REFERENCE {arrays[0]} BY REFERENCE {arrays[1]}\n"
+        text += f"                   USING {lead}BY REFERENCE {arrays[0]}"
+        text += f" BY REFERENCE {arrays[1]}\n"
         c = f"BY REFERENCE {corr}" if use_corr else "BY VALUE RM-U-NULL"
         text += f"                   {c} {tail}"
         text += "                   RETURNING RM-U-RC\n"
@@ -224,7 +228,7 @@ def ucalls() -> str:
     text += "      *> Each call fills RM-U-OUT (value, standard deviation, note) and RM-U-GRAD,\n"
     text += "      *> row-major, and returns the status in RM-U-RC.\n"
     for entry in uparse():
-        text += uparagraph(*entry)
+        text += uparagraph(entry[0], entry[1], f32=entry[4])
     return text + UNOTE
 
 
