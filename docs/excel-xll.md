@@ -81,6 +81,52 @@ There are no enum-valued UDF arguments. For C consumers, the error-kind numbers
 are 0 (ok), 1 (invalid_input), 2 (no_value), 3 (null_pointer), 4 (panic), and
 5 (unknown_error). These are not extra worksheet functions.
 
+## Uncertainty
+
+This section is for a reader who wants a standard deviation for each input. Every formula above keeps its name, its arguments and its result. Existing formulas do not change.
+
+The same name cannot work for both, because a cell holds one number. So each function that has an uncertain form has a second name with `_U` at the end. The arguments are the inputs in the same order, then one standard deviation for each input in the same order.
+
+Plain formula and uncertain formula side by side:
+
+```text
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.ASIMOV_DISCOVERY_Z_U(10,100,1,10) = 0.983991644757 | 0.107951818250 |
+```
+
+The result of a `_U` formula is a row of three cells: value, std_dev, note; a function with more than one output gives one row for each output. The value has the same bits as the plain result. An empty standard deviation cell counts as 0. A count is exact: its standard deviation cell must be empty or 0, else the cell shows `#NUM!`. The note cell is empty, or has the text of a near_limit warning. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A refused call (a negative, infinite or not-a-number std_dev, or an input out of range) shows `#NUM!`; an XLL cell error carries no text, so read the reason by calling the function from the C API. `DISCOVERY_COUNT` and `FC_ACCEPTANCE` have whole-number results and no `_U` form.
+
+| Uncertain formula | C function |
+|---|---|
+| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_discovery_z_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_discovery_z_unc_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_exclusion_z_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_normal_sf_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_normal_cdf_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_z_from_p_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_cls_from_q_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_expected_cls_limit_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_gross_vitells_p_global_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_trials_factor_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_sidak_p_global_u` |
+| `PHYSSTATS.2_U` | `rm_phys_stats_li_ma_z_u` |
+| `PHYSSTATS.2_U` | `rm_phys_stats_onoff_profile_b_u` |
+| `PHYSSTATS.2_U` | `rm_phys_stats_onoff_q_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_pmf_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_cdf_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_sf_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_cls_upper_limit_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_lr_discovery_z_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_upper_limit_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_lower_limit_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_p_value_from_q_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_p_value_q_tilde_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_discovery_p_value_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_fc_interval_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_central_interval_u` |
+| `PHYSSTATS.1_U` | `rm_phys_stats_cls_values_u` |
+| `PHYSSTATS.0_U` | `rm_phys_stats_cls_expected_limits_u` |
+
 ## Errors
 
 | Failure | Excel result |
