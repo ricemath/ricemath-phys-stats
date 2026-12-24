@@ -113,6 +113,10 @@ No method returns a status code, and the process keeps running after the excepti
 `Position` is the one-based number of the input at fault, or zero.
 `Set` uses bits 1, 2, 4, 8 and 16 for `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`, in that order.
 
+## Numbers with an uncertainty
+
+PLACEHOLDER
+
 ## Types, units and threads
 
 Use `double` inputs for the f64 form. Use `float` inputs, such as `3.2f`, for the f32 form.

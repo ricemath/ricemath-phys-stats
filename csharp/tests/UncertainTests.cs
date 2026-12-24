@@ -22,6 +22,7 @@ internal static class UncertainTests
         Correlated(Check);
         Warnings(Check);
         Errors(Check);
+        Page(Check);
         Console.WriteLine("C# uncertainty tests done");
         return failures;
     }
@@ -189,6 +190,26 @@ internal static class UncertainTests
         catch (ArgumentException)
         {
             check(true, "short array");
+        }
+    }
+
+    // The README shows these calls and their output; each line of the page must equal the output of the call.
+    private static void Page(Action<bool, string> check)
+    {
+        var lines = new List<string>
+        {
+            "p = " + PhysStats.PoissonSf(10, 3.2).ToString("0.000000", CultureInfo.InvariantCulture),
+        };
+        var r = PhysStats.PoissonSf(10, new Measured(3.2, 0.3));
+        lines.Add(string.Create(CultureInfo.InvariantCulture, $"p = {r.Value:0.000000} +/- {r.StdDev:0.000000}"));
+        var warned = PhysStats.AsimovDiscoveryZ(new Measured(0.5, 0.4), new Measured(100.0, 1.0));
+        lines.Add(string.Create(CultureInfo.InvariantCulture, $"Z = {warned.Value:0.0000} +/- {warned.StdDev:0.0000}"));
+        lines.Add(string.Join("; ", warned.Warnings.Select(w => w.ToString())));
+        string page = File.ReadAllText("csharp/README.md");
+        string block = page.Split("## Numbers with an uncertainty")[1].Split("\n## ")[0];
+        foreach (string line in lines)
+        {
+            check(block.Contains(line, StringComparison.Ordinal), "README line missing or different: " + line);
         }
     }
 }
