@@ -57,7 +57,6 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 	}
 }
 
-
 // slope is a central finite difference of a plain function, independent of
 // the analytic gradient.
 func slope(f func(float64) (float64, error), x, h float64) float64 {
@@ -79,18 +78,28 @@ func TestLimitsPoissonZUnderPlain(t *testing.T) {
 	for _, n := range []uint32{0, 1, 3, 12} {
 		n := n
 		cases = append(cases,
-			limCase{"pmf", func(x float64) (float64, error) { return PoissonPmf(n, x) },
-				func(m Measured[float64]) (Field[float64], error) { return PoissonPmfU(n, m) }, 4.5, 0.2},
-			limCase{"cdf", func(x float64) (float64, error) { return PoissonCdf(n, x) },
-				func(m Measured[float64]) (Field[float64], error) { return PoissonCdfU(n, m) }, 4.5, 0.2},
-			limCase{"sf", func(x float64) (float64, error) { return PoissonSf(n, x) },
-				func(m Measured[float64]) (Field[float64], error) { return PoissonSfU(n, m) }, 4.5, 0.2},
-			limCase{"upper", func(x float64) (float64, error) { return UpperLimit(n, x) },
-				func(m Measured[float64]) (Field[float64], error) { return UpperLimitU(n, m) }, 0.9, 0.01},
+			limCase{
+				"pmf", func(x float64) (float64, error) { return PoissonPmf(n, x) },
+				func(m Measured[float64]) (Field[float64], error) { return PoissonPmfU(n, m) }, 4.5, 0.2,
+			},
+			limCase{
+				"cdf", func(x float64) (float64, error) { return PoissonCdf(n, x) },
+				func(m Measured[float64]) (Field[float64], error) { return PoissonCdfU(n, m) }, 4.5, 0.2,
+			},
+			limCase{
+				"sf", func(x float64) (float64, error) { return PoissonSf(n, x) },
+				func(m Measured[float64]) (Field[float64], error) { return PoissonSfU(n, m) }, 4.5, 0.2,
+			},
+			limCase{
+				"upper", func(x float64) (float64, error) { return UpperLimit(n, x) },
+				func(m Measured[float64]) (Field[float64], error) { return UpperLimitU(n, m) }, 0.9, 0.01,
+			},
 		)
 		if n > 0 {
-			cases = append(cases, limCase{"lower", func(x float64) (float64, error) { return LowerLimit(n, x) },
-				func(m Measured[float64]) (Field[float64], error) { return LowerLimitU(n, m) }, 0.9, 0.01})
+			cases = append(cases, limCase{
+				"lower", func(x float64) (float64, error) { return LowerLimit(n, x) },
+				func(m Measured[float64]) (Field[float64], error) { return LowerLimitU(n, m) }, 0.9, 0.01,
+			})
 		}
 	}
 	cases = append(cases, limCase{"zfromp", ZFromP[float64], ZFromPU[float64], 0.01, 0.001})
