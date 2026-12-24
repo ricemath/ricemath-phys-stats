@@ -56,9 +56,14 @@ static void test_u_row(HMODULE module, size_t row) {
     memcpy(spread, in, sizeof(spread));
     for (size_t k = urows[row].nc; k < nt; ++k) { spread[nt + k] = 0.01 * fabs(sample[k]); }
     int32_t code = urows[row].reference(sample, spread + nt, p);
-    if (code != 0) { (void)fprintf(stderr, "%s: C status %d\n", urows[row].c_name, (int)code); }
-    check(code == 0, "C uncertain call with std_dev valid");
-    check(u_matches(invoke_u(address, nt, spread), p, urows[row].outputs, 1), "_U with std_dev equals the C call");
+    if ((code & 255) == RM_PHYS_STATS_UNAVAILABLE) {
+        /* Every output lost at a seam: the whole call is an error, never a wrong std_dev. */
+        check(is_error(invoke_u(address, nt, spread), xlerrNA), "all outputs unavailable gives #N/A");
+    } else {
+        if (code != 0) { (void)fprintf(stderr, "%s: C status %d\n", urows[row].c_name, (int)code); }
+        check(code == 0, "C uncertain call with std_dev valid");
+        check(u_matches(invoke_u(address, nt, spread), p, urows[row].outputs, 1), "_U with std_dev equals the C call");
+    }
     if (urows[row].nc < nt) {
         double bad[10]; memcpy(bad, spread, sizeof(bad));
         bad[nt + urows[row].nc] = -1.0;
