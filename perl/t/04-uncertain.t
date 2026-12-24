@@ -38,10 +38,11 @@ for my $line (@lines) {
     my @grad = split /;/xms, $gradient;
     my @args = map { { value => $_, std_dev => 0.01 } } split /;/xms, $inputs;
     my $r    = Math::RiceMath::PhysStats->can($name)->(@args);
-    like( $r->{value}, number( $value, 1e-9 ), "$name value" );
+    ok( abs( $r->{value} - $value ) <= 1e-9 * ( 1 + abs $value ), "$name value" );
 
     for my $i ( 0 .. $#grad ) {
-        like( $r->{gradient}[$i], number( $grad[$i], 1e-9 ), "$name gradient $i" );
+        ok( abs( $r->{gradient}[$i] - $grad[$i] ) <= 1e-9 * ( 1 + abs $grad[$i] ),
+            "$name gradient $i" );
     }
     $checked++;
 }
@@ -66,7 +67,7 @@ like( $oops->reason, qr/correlation/xms, 'Uncertain object is rejected for lost 
 my ( $near, undef, $warn )
     = caught( sub { asimov_discovery_z( 10, { value => 1, std_dev => 0.8 } ) } );
 ok( defined $near, 'full result returned' );
-like( "@{$warn}", qr/near_limit: b/xms, 'near_limit names the input' );
+like( "@{$warn}", qr/near_limit:\sb/xms, 'near_limit names the input' );
 
 # Given a function with a count output, then it has no measured form.
 my ( undef, $nocount ) = caught( sub { discovery_count( 10, { value => 3, std_dev => 1 } ) } );
