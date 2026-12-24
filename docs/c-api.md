@@ -1538,6 +1538,15 @@ Prebuilt archives are on the releases page at https://github.com/ricemath/ricema
 
 Each archive has this name: `ricemath-phys-stats-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
 
+| Archive name | Processor | Use |
+| --- | --- | --- |
+| `ricemath-phys-stats-capi-<version>-<target>` | Any processor of the target | Normal. Recommended. |
+| `ricemath-phys-stats-capi-<version>-<target>-<level>` | x86-64-v3 or x86-64-v4 | Only for x86_64 Linux and x86_64 Windows. For a fixed processor level. |
+
+The level archives are built without fused multiply-add, and the release checks that they give the same bits as the normal archive. A level that the build machine did not have is built and not run; the release text says so.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The end of the output lists `x86-64-v3 (supported, searched)` and so on. A program stops on a processor below the level of its archive. If you are not sure, use the normal archive.
+
 These targets are supported:
 
 - `x86_64-unknown-linux-gnu`
@@ -1545,6 +1554,7 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each archive has the header in `include/`, the shared and static libraries in `lib/`, and the license files.
 
