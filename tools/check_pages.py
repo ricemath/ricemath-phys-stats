@@ -204,7 +204,7 @@ def check_uncertainty_guide(root: Path, ftext: str) -> list[str]:
         errs.append("docs/guide/index.md: no link to the uncertainty guide")
     if "numbers-with-an-uncertainty.md" not in ftext:
         errs.append("docs/pages/functions.md: no link to the uncertainty guide")
-    for name in [*PAGES, "docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/ada.md"]:
+    for name in (*PAGES, "docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/ada.md"):
         file = root / name
         if file.is_file() and "numbers-with-an-uncertainty" not in file.read_text():
             errs.append(name + ": no link to the uncertainty guide")
