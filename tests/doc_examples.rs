@@ -448,6 +448,146 @@ fn ex_onoff_q() -> Result<String, Error> {
     Ok(out)
 }
 
+fn ex_beta_cdf() -> Result<String, Error> {
+    use ricemath_phys_stats::beta_cdf;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let v = beta_cdf(0.5_f64, 3.0, 1.0)?;
+    println!("{v:.4}");
+    Ok(out)
+}
+
+fn ex_beta_quantile() -> Result<String, Error> {
+    use ricemath_phys_stats::beta_quantile;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let x = beta_quantile(0.25_f64, 1.0, 1.0)?;
+    println!("{x:.4}");
+    Ok(out)
+}
+
+fn ex_fraction_interval_bayes() -> Result<String, Error> {
+    use ricemath_phys_stats::fraction_interval_bayes;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [low, high] = fraction_interval_bayes(3, 10, 0.683_f64, 1.0, 1.0)?;
+    println!("{low:.3} {high:.3}");
+    Ok(out)
+}
+
+fn ex_fraction_median_bayes() -> Result<String, Error> {
+    use ricemath_phys_stats::fraction_median_bayes;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let m = fraction_median_bayes(0, 10, 1.0_f64, 1.0)?;
+    println!("{m:.4}");
+    Ok(out)
+}
+
+fn ex_fraction_interval_exact() -> Result<String, Error> {
+    use ricemath_phys_stats::fraction_interval_exact;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [low, high] = fraction_interval_exact(3, 10, 0.95_f64)?;
+    println!("{low:.4} {high:.4}");
+    Ok(out)
+}
+
+fn ex_fraction_interval_wilson() -> Result<String, Error> {
+    use ricemath_phys_stats::fraction_interval_wilson;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [low, high] = fraction_interval_wilson(3, 10, 0.95_f64)?;
+    println!("{low:.4} {high:.4}");
+    Ok(out)
+}
+
+fn ex_cash() -> Result<String, Error> {
+    use ricemath_phys_stats::cash;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let c = cash(&[3, 0, 5], &[2.0_f64, 1.0, 4.0])?;
+    println!("{c:.4}");
+    Ok(out)
+}
+
+fn ex_cstat() -> Result<String, Error> {
+    use ricemath_phys_stats::cstat;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let c = cstat(&[3, 0, 5], &[2.0_f64, 1.0, 4.0])?;
+    println!("{c:.4}");
+    Ok(out)
+}
+
+fn ex_cstat_expected() -> Result<String, Error> {
+    use ricemath_phys_stats::cstat_expected;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let [mean, variance] = cstat_expected(&[10000.0_f64])?;
+    println!("{mean:.3} {variance:.3}");
+    Ok(out)
+}
+
+fn ex_wstat() -> Result<String, Error> {
+    use ricemath_phys_stats::wstat;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let w = wstat(&[15], &[40], 4.0_f64, &[2.0])?;
+    println!("{w:.4}");
+    Ok(out)
+}
+
 fn ex_gross_vitells_p_global() -> Result<String, Error> {
     use ricemath_phys_stats::gross_vitells_p_global;
     let mut out = String::new();
@@ -522,7 +662,7 @@ fn ex_quick_start_2() -> Result<String, Error> {
 
 type Example = fn() -> Result<String, Error>;
 
-const EXAMPLES: [(&str, Example); 32] = [
+const EXAMPLES: [(&str, Example); 42] = [
     ("normal_sf", ex_normal_sf),
     ("normal_cdf", ex_normal_cdf),
     ("z_from_p", ex_z_from_p),
@@ -550,6 +690,16 @@ const EXAMPLES: [(&str, Example); 32] = [
     ("li_ma_z", ex_li_ma_z),
     ("onoff_profile_b", ex_onoff_profile_b),
     ("onoff_q", ex_onoff_q),
+    ("beta_cdf", ex_beta_cdf),
+    ("beta_quantile", ex_beta_quantile),
+    ("fraction_interval_bayes", ex_fraction_interval_bayes),
+    ("fraction_median_bayes", ex_fraction_median_bayes),
+    ("fraction_interval_exact", ex_fraction_interval_exact),
+    ("fraction_interval_wilson", ex_fraction_interval_wilson),
+    ("cash", ex_cash),
+    ("cstat", ex_cstat),
+    ("cstat_expected", ex_cstat_expected),
+    ("wstat", ex_wstat),
     ("gross_vitells_p_global", ex_gross_vitells_p_global),
     ("trials_factor", ex_trials_factor),
     ("sidak_p_global", ex_sidak_p_global),
@@ -678,7 +828,7 @@ fn readme_has_a_full_section_for_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 30);
+    assert_eq!(count, 40);
 }
 
 fn quoted_values(text: &str) -> impl Iterator<Item = &str> {
