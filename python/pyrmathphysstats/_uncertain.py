@@ -188,6 +188,7 @@ def _assemble(out: Any, grad: Any, items: list, names: list[str], note_text: Cal
                 warnings.warn(NearLimitWarning(text), stacklevel=4)
         total: Any = result.value
         first = None
+        added = False
         for index, (obj, _, deviation) in enumerate(items):
             if obj is None:
                 continue
@@ -195,7 +196,8 @@ def _assemble(out: Any, grad: Any, items: list, names: list[str], note_text: Cal
             if deviation == 0 or not math.isfinite(grad[row * count + index]):
                 continue
             total = total + grad[row * count + index] * (obj - obj.nominal)
-        if total is result.value and first is not None:
+            added = True
+        if not added and first is not None:
             total = total + 0.0 * (first - first.nominal)
         fields.append(total)
     if len(fields) == 1:
