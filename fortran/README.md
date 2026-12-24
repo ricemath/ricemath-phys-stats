@@ -526,7 +526,7 @@ version of the C library.
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch
+Not in this language: beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, batch_kernel, onoff_profile_b_batch
 
 ## Release notes
 

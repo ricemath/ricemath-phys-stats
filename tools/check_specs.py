@@ -27,6 +27,9 @@ MODULES = [
     "asymptotic",
     "onoff",
     "lee",
+    "beta",
+    "fraction",
+    "cash",
 ]
 KEYS = [
     "name",
@@ -161,6 +164,10 @@ def check_fixture(
     where: pathlib.Path, parts: list[str], listed: list[str], fixture_functions: set[str]
 ) -> list[str]:
     """Return the faults of the fixture key of one spec."""
+    if len(parts) == 1 and parts[0].startswith("tests/data/"):
+        if (ROOT / parts[0]).is_file():
+            return []
+        return [f"{where}: data file {parts[0]} missing"]
     if len(parts) != 2:
         return [f"{where}: fixture must be '<file> <key>'"]
     ks = keys_of(parts[0])

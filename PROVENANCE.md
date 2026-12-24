@@ -56,3 +56,4 @@ Poisson distributions and from likelihood ratios.
 | https://arxiv.org/pdf/physics/9711021 | 2026-12-15 | be73bc5d702935aec2135ec5bb00be6a7113b9a17f2bed2b7753ad1ff9c42007 | docs/sources/feldman-cousins-1998.pdf |
 | https://arxiv.org/pdf/1005.1891 | 2026-12-15 | edd8948d1fbba4b7082ffe63c5846474bdb4a51a3a09cca122ba53d7eb786fd3 | docs/sources/gross-vitells-2010.pdf |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+| https://arxiv.org/pdf/1012.0566 | 2026-12-24 | f212f8abff3688ef191f6a8e866ce1945686ecede56a030b1f62f832cc94564e | docs/sources/arxiv-1012.0566.pdf |

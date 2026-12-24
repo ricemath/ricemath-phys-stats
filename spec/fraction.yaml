@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fraction
+module: fraction
+status: implemented
+row: PHYSSTAT-FRACTION-INTERVALS-AND-CASH-RS
+functions: [fraction_interval_bayes, fraction_median_bayes, fraction_interval_exact, fraction_interval_wilson]
+signatures: |
+  pub fn fraction_interval_bayes<T: Float>(k: u32, n: u32, cl: T, prior_a: T, prior_b: T) -> Result<[T; 2], Error>
+  pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error>
+  pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+  pub fn fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+summary: "intervals of a fraction k / n: Bayesian equal-tailed (beta quantiles), Clopper-Pearson and Wilson"
+fixture: tests/data/fraction_cash.tsv
+formula: "bayes: quantiles at alpha/2 and 1 - alpha/2 of Beta(k + prior_a, n - k + prior_b); exact: Eq. 5 to 8 of Cameron 2011; wilson: roots of (k/n - p)^2 = z^2 p (1-p) / n"
+range_note: "1 <= n <= 1e6, k <= n; cl in (0, 1); priors in (0, 1e6]"
+citations:
+  - source: "Cameron, E. (2011), On the Estimation of Confidence Intervals for Binomial Population Proportions in Astronomy, arXiv:1012.0566"
+    locator: "Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior), Eq. 5 to 8 (Clopper and Pearson), Table 1 row n = 10"
+    read: direct
+  - source: "Wilson interval (derived from the definition; no paper is a source)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O values (mpmath at 60 digits) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath quantiles at 60 digits; the printed row n = 10 of Table 1 at c = 0.683 within 0.0006"
+    test: tests/fraction_cash.rs
+  - route: X
+    what: "identities that do not use the oracle (exact binomial sums in float64)"
+    test: tests/fraction_cash.rs
+  - route: P
+    what: "exchange of k and n - k maps [low, high] to [1 - high, 1 - low]; exact contains bayes with the uniform prior; exact coverage at least cl for n up to 12; wilson roots satisfy the quadratic"
+    test: tests/fraction_cash.rs
+types: [f32, f64]

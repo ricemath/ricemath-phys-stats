@@ -1091,7 +1091,7 @@ printf "%.15g\n%.15g\n", normal_sf(1.96), normal_sf_f32(1.96);
 The module returns the numbers of the C library without change. The C library comes from the Rust library, and the tests compare each of its results with the Rust result and with a high-precision reference. The Perl tests replay every test row through the module and compare the values, the codes and the error details with the Rust results. The tests do not guarantee the accuracy for every input. The function sections of the Rust library give the limits of each function. The single-precision forms have less precision, about 7 decimal digits.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Release notes
 
