@@ -106,7 +106,8 @@ def must_match(pattern: re.Pattern[str], row: str, pos: int) -> re.Match[str]:
     """Match a pattern at pos; the scanner guarantees that it matches."""
     found = pattern.match(row, pos)
     if found is None:
-        raise ValueError(f"no token at column {pos}")
+        message = f"no token at column {pos}"
+        raise CheckError(message)
     return found
 
 
