@@ -208,5 +208,6 @@ Errors();
 Threads();
 Coverage();
 Loader();
+failures += UncertainTests.Run("tests/data/uncertain_reference.tsv");
 Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
 return failures == 0 ? 0 : 1;
