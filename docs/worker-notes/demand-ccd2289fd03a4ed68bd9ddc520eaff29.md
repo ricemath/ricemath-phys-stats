@@ -5,3 +5,4 @@
 - R tests pass locally; running gate next
 - 2026-12-24T03:52:04Z launcher: no commit for 71 s; 354 s elapsed. Files changed so far: docs/worker-notes/demand-ccd2289fd03a4ed68bd9ddc520eaff29.md, r/NAMESPACE, r/R/physstats.R, r/src/wrap.c, r/tests/testthat/test-uncertain.R, tests/features/physstats_r.feature.
 - 2026-12-24T03:53:05Z launcher: no commit for 60 s; 415 s elapsed. Files changed so far: docs/worker-notes/demand-ccd2289fd03a4ed68bd9ddc520eaff29.md, r/NAMESPACE, r/R/physstats.R, r/src/wrap.c, r/tests/testthat/test-uncertain.R, tests/features/physstats_r.feature.
+- 2026-12-24T03:54:07Z launcher: no commit for 60 s; 477 s elapsed. Files changed so far: docs/worker-notes/demand-ccd2289fd03a4ed68bd9ddc520eaff29.md, r/NAMESPACE, r/R/physstats.R, r/src/wrap.c, r/tests/testthat/test-uncertain.R, tests/features/physstats_r.feature.
