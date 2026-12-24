@@ -3179,3 +3179,106 @@ XLL wine harness: 13 seconds
 XLL steps: 55 seconds
 
 == Java: required JDK tools, release 22 compilation and strict Javadoc
+
+== Java: POM metadata, bundled jar and replay without a library override
+Java POM: Maven Central metadata and Cargo version passed
+TAP version 13
+# Subtest: POM validation: valid POM
+ok 1 - POM validation: valid POM
+  ---
+  duration_ms: 141.340094
+  type: 'test'
+  ...
+# Subtest: POM validation: malformed XML
+ok 2 - POM validation: malformed XML
+  ---
+  duration_ms: 192.551776
+  type: 'test'
+  ...
+# Subtest: POM validation: wrong version
+ok 3 - POM validation: wrong version
+  ---
+  duration_ms: 160.887246
+  type: 'test'
+  ...
+# Subtest: POM validation: missing developer
+ok 4 - POM validation: missing developer
+  ---
+  duration_ms: 144.169945
+  type: 'test'
+  ...
+# Subtest: POM validation: missing license URL
+ok 5 - POM validation: missing license URL
+  ---
+  duration_ms: 137.675907
+  type: 'test'
+  ...
+# Subtest: POM validation: missing SCM connection
+ok 6 - POM validation: missing SCM connection
+  ---
+  duration_ms: 133.057973
+  type: 'test'
+  ...
+# Subtest: POM validation: missing sources
+ok 7 - POM validation: missing sources
+  ---
+  duration_ms: 148.875841
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: installed
+ok 8 - workflow JDK selector: installed
+  ---
+  duration_ms: 194.633446
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: tar
+ok 9 - workflow JDK selector: tar
+  ---
+  duration_ms: 200.368084
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: zip
+ok 10 - workflow JDK selector: zip
+  ---
+  duration_ms: 242.148199
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: checksum
+ok 11 - workflow JDK selector: checksum
+  ---
+  duration_ms: 224.041052
+  type: 'test'
+  ...
+# Subtest: workflow JDK selector: http
+ok 12 - workflow JDK selector: http
+  ---
+  duration_ms: 218.571865
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2251.499675
+Java loader: property, environment, packed jar, system and failures passed
+Java coverage: 63 C signatures
+Java f64 replay: 532 rows (O and X)
+Java f32 replay: 517 rows (O and X)
+Java concurrency: 4 threads passed
+Java binding tests passed
+Java bundled jar: load, cleanup and unsupported platform passed
+
+== Java: user example matches the page
+Java steps: 14 seconds
+
+== C#: required dotnet tool, strict build without a package source, format check
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.81
