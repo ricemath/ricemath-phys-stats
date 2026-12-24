@@ -579,3 +579,1920 @@ running 6 tests
 test given_comments_strings_and_private_items_when_checked_then_they_are_ignored ... ok
 test given_example_headings_when_checked_then_they_do_not_count_as_sections ... ok
 test given_complete_docs_and_attributes_when_checked_then_it_passes ... ok
+test given_the_crate_when_checked_then_every_public_function_passes ... ok
+test given_result_return_when_checked_then_errors_is_required ... ok
+test given_missing_sections_when_checked_then_each_is_reported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/lee.rs (target/debug/build/ricemath-phys-stats/c07ad39f678e7933/out/lee-c07ad39f678e7933)
+
+running 6 tests
+test global_at_least_local ... ok
+test sidak_rises_with_trials ... ok
+test sidak_small_p_and_limits ... ok
+test trials_factor_rises ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/limits.rs (target/debug/build/ricemath-phys-stats/f03f2a7acad4445c/out/limits-f03f2a7acad4445c)
+
+running 3 tests
+test zero_count_closed_form ... ok
+test equations_and_order ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-phys-stats/ea2ca6708efffb64/out/lint_standard-ea2ca6708efffb64)
+
+running 3 tests
+test javascript_with_missing_node_reports_the_required_tool_and_fails ... ok
+test javascript_inputs_run_node_and_typescript_checks ... ok
+test javascript_without_inputs_reports_why_it_is_skipped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_10_float_normal.rs (target/debug/build/ricemath-phys-stats/0258e5e3a2028d38/out/mutants_10_float_normal-0258e5e3a2028d38)
+
+running 5 tests
+test discovery_count_limit_is_a_status ... ok
+test special_values_keep_sign_and_payload ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_float_normal.rs (target/debug/build/ricemath-phys-stats/048ff9a4dde7dec5/out/mutants_11_float_normal-048ff9a4dde7dec5)
+
+running 6 tests
+test cls_from_q_status_on_each_side ... ok
+test discovery_count_limit_is_a_status ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test special_values_keep_sign_and_payload ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_counting_fc_poisson.rs (target/debug/build/ricemath-phys-stats/71da759f87f09173/out/mutants_1_counting_fc_poisson-71da759f87f09173)
+
+running 12 tests
+test discovery_count_past_limit_is_no_value ... ok
+test cls_expected_limits_median_count_at_an_exact_quantile ... ok
+test fc_acceptance_checks_the_sum_of_mu_and_b ... ok
+test fc_acceptance_starts_at_the_higher_ranked_count ... ok
+test discovery_p_value_count_limits ... ok
+test fc_acceptance_stops_when_the_sum_equals_cl ... ok
+test fc_interval_scans_the_grid_value_equal_to_mu_max ... ok
+test trials_factor_subnormal_local_tail_is_no_value ... ok
+test z_from_p_accepts_the_smallest_normal_value ... ok
+test poisson_cdf_and_sf_at_count_equal_to_mean ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+test fc_interval_ratio_at_the_limit_is_allowed ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/mutants_2_onoff_solve.rs (target/debug/build/ricemath-phys-stats/158565b4df53521e/out/mutants_2_onoff_solve-158565b4df53521e)
+
+running 1 test
+test positive_signal_survives_underflowing_background_square ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_counting_asymptotic.rs (target/debug/build/ricemath-phys-stats/75e2e2258f52c470/out/mutants_3_counting_asymptotic-75e2e2258f52c470)
+
+running 6 tests
+test cls_rejects_a_nonzero_subnormal_denominator ... ok
+test discovery_accepts_an_exact_tail_tie_at_the_first_count ... ok
+test expected_limit_accepts_the_smallest_normal_product ... ok
+test normal_tail_jumps_over_the_smallest_normal_value ... ok
+test discovery_accepts_the_smallest_normal_tail ... ok
+test discovery_reports_the_doubling_bound_failure ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_lee.rs (target/debug/build/ricemath-phys-stats/828bbba4f1982073/out/mutants_4_lee-828bbba4f1982073)
+
+running 2 tests
+test trials_factor_skips_exact_min_positive_f32 ... ok
+test trials_factor_skips_exact_min_positive_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_normal.rs (target/debug/build/ricemath-phys-stats/2a18f1f5475ad9a6/out/mutants_5_float_normal-2a18f1f5475ad9a6)
+
+running 5 tests
+test discovery_count_doubling_never_equals_max_count ... ok
+test z_from_p_at_one_half_f64 ... ok
+test z_from_p_at_one_half_f32 ... ok
+test cls_denominator_never_equals_min_positive_f64 ... ok
+test cls_denominator_never_equals_min_positive_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_normal.rs (target/debug/build/ricemath-phys-stats/61efd8256ec603f7/out/mutants_6_float_normal-61efd8256ec603f7)
+
+running 2 tests
+test discovery_count_tie_at_first_doubling_step_answers_one ... ok
+test discovery_count_tie_is_inclusive_for_larger_mean ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_float_normal.rs (target/debug/build/ricemath-phys-stats/05777db9239743fc/out/mutants_7_float_normal-05777db9239743fc)
+
+running 7 tests
+test f64_to_f32_at_least_normal_exponent_is_exact ... ok
+test discovery_count_past_the_count_limit_is_an_error ... ok
+test poisson_cdf_at_zero_equals_pmf_at_zero ... ok
+test nan_sign_and_quiet_bit_survive_both_conversions ... ok
+test poisson_sf_at_count_limit_ends_on_tolerance ... ok
+test underflowed_tail_is_an_error ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_float_normal.rs (target/debug/build/ricemath-phys-stats/133aa530c50664ca/out/mutants_8_float_normal-133aa530c50664ca)
+
+running 2 tests
+test cls_from_q_denominator_never_exactly_min_positive ... ok
+test trials_factor_p_local_never_exactly_min_positive ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/normal.rs (target/debug/build/ricemath-phys-stats/22e46437bc5477dc/out/normal-22e46437bc5477dc)
+
+running 4 tests
+test monotone_tail ... ok
+test symmetry ... ok
+test round_trip_and_reflection ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/onoff.rs (target/debug/build/ricemath-phys-stats/8ecfe7dcf9c5e8d5/out/onoff-8ecfe7dcf9c5e8d5)
+
+running 6 tests
+test li_ma_sign_follows_excess ... ok
+test li_ma_equals_signed_root_of_q ... ok
+test profile_b_large_signal_is_finite ... ok
+test profile_b_solves_the_score ... ok
+test q_at_best_signal_is_zero ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-phys-stats/eeddc7bf07ff32c6/out/plain_api_unchanged-eeddc7bf07ff32c6)
+
+running 5 tests
+test changed_or_missing_pin_names_the_function_and_additions_are_allowed ... ok
+test documented_discrete_seams_are_observable ... ok
+test pinned_scalar_functions_have_three_points_in_both_types ... ok
+test uncertainty_table_covers_public_functions ... ok
+test plain_signatures_and_result_bits_are_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/poisson.rs (target/debug/build/ricemath-phys-stats/5c671e9d96804ce8/out/poisson-5c671e9d96804ce8)
+
+running 4 tests
+test large_counts_in_f32 ... ok
+test sums_close ... ok
+test recurrence ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/poisson_method_docs.rs (target/debug/build/ricemath-phys-stats/9428836fc5476b2b/out/poisson_method_docs-9428836fc5476b2b)
+
+running 2 tests
+test poisson_cdf_method_matches_functions_page ... ok
+test poisson_sf_method_matches_functions_page ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-phys-stats/f86aaf0855a553eb/out/readme_for_users-f86aaf0855a553eb)
+
+running 7 tests
+test readme_starts_with_the_crate_name ... ok
+test readme_has_release_notes_with_dates_and_a_link_to_the_changelog ... ok
+test readme_rust_code_lines_fit_the_crates_io_column ... ok
+test readme_sources_do_not_claim_a_read_source ... ok
+test readme_tables_have_at_most_three_columns ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_come_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-phys-stats/b3f9e7da01ef864e/out/replay_guard-b3f9e7da01ef864e)
+
+running 4 tests
+test a_value_for_an_error_row_fails ... ok
+test a_wrong_input_name_fails ... ok
+test the_textbook_poisson_form_fails_in_f32 ... ok
+test a_relative_error_of_1e_12_fails ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-phys-stats/58f7977699644a1d/out/sverif-58f7977699644a1d)
+
+running 47 tests
+test d1_2_constants_and_count_end ... ok
+test d3_11_f32_overflow_asimov ... ok
+test d3_13_g_and_poisson_cdf_switches ... ok
+test d3_13_z_from_p_switch_at_half ... ok
+test d3_12_f32_exact_counts ... ok
+test d3_14_fc_acceptance_tie ... ok
+test d3_14_fc_acceptance_zero ... ok
+test d3_15_cls_b_zero_and_onoff_zero_counts ... ok
+test d3_9_no_value_causes ... ok
+test d3_first_bad_argument_named ... ok
+test d3_range_ends ... ok
+test d3_7_max_float_each_argument ... ok
+test d4_17_gross_vitells_and_trials_factor ... ok
+test d4_17_sidak_properties ... ok
+test d4_18_determinism ... ok
+test d4_9_asimov_unc_properties ... ok
+test d4_asimov_limits ... ok
+test d4_normal_properties ... ok
+test d4_poisson_closure ... ok
+test d4_4_poisson_monotony ... ok
+test d3_nan_inf_negative_all_functions ... ok
+test d4_prop_4_11 ... ok
+test d4_limits ... ok
+test d4_prop_4_10 ... ok
+test d4_prop_4_14 ... ok
+test d4_prop_4_16 ... ok
+test d4_prop_4_15 ... ok
+test d4_18_f32_versus_f64_rounding ... ok
+test d5_go_tolerance_is_exactly_one_ulp ... ok
+test d4_prop_4_12 ... ok
+test d5_go_tolerance_rule_cases ... ok
+test d1_9_scope_bullets_map_to_modules ... ok
+test d1_10_replay ... ok
+test d7_1_manifest_rows_and_headers ... ok
+test d4_prop_4_7 ... ok
+test d6_5_docs_name_the_same_functions ... ok
+test d7_2_literal_versus_bound_listing ... ok
+test d7_2_literals_not_wider_than_spec_bound ... ok
+test d7_5_every_d3_d4_id_has_a_test ... ok
+test d6_2_each_function_states_float_choice ... ok
+test d7_4_fixture_rows_per_function ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test d6_4_citations_match_specs_and_no_locator ... ok
+test d4_prop_4_13 ... ok
+test d3_range_ends_all_functions ... ok
+test d5_cross_binding_bit_equality ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-phys-stats/7722ca701b5dafcd/out/uncertain-7722ca701b5dafcd)
+
+running 5 tests
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_input_near_its_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_numeric_slopes_when_propagate_runs_then_gradient_agrees ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/uncertain_asimov.rs (target/debug/build/ricemath-phys-stats/abb5e999de273b99/out/uncertain_asimov-abb5e999de273b99)
+
+running 6 tests
+test discovery_and_exclusion_gradients ... ok
+test exact_inputs_and_zero_signal ... ok
+test errors_and_f32 ... ok
+test near_limit_for_each_input ... ok
+test std_dev_matches_linear_sum_and_correlation ... ok
+test unc_gradient_both_branches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_lee_onoff.rs (target/debug/build/ricemath-phys-stats/fb7addec64926102/out/uncertain_lee_onoff-fb7addec64926102)
+
+running 4 tests
+test lee_gradients_match_differences ... ok
+test li_ma_gradient_sign_zero_and_limit ... ok
+test q_zero_rule ... ok
+test sidak_gradient_and_edges ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_normal.rs (target/debug/build/ricemath-phys-stats/449ba0f359bbb03e/out/uncertain_normal-449ba0f359bbb03e)
+
+running 7 tests
+test given_analytic_slopes_when_u_runs_then_std_dev_is_slope_times_sigma ... ok
+test given_bad_inputs_when_called_then_errors_name_std_dev_and_matrix ... ok
+test given_exact_input_when_propagate_runs_then_gradient_is_full ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_huge_slope_when_std_dev_overflows_then_error_not_infinity ... ok
+test given_p_near_edge_when_u_runs_then_warning_names_p_and_result_is_full ... ok
+test given_seeded_monte_carlo_when_compared_then_std_dev_agrees ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_reference.rs (target/debug/build/ricemath-phys-stats/47c79b1f7f6512d2/out/uncertain_reference-47c79b1f7f6512d2)
+
+running 5 tests
+test given_bits_when_u_runs_then_value_equals_plain_and_exact_gives_zero ... ok
+test given_q_at_zero_when_u_runs_then_slope_is_unavailable_unless_exact ... ok
+test given_reference_table_when_replayed_then_value_and_gradient_agree ... ok
+test given_q_tilde_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/uncertain_rest2.rs (target/debug/build/ricemath-phys-stats/d106c8873bcb1404/out/uncertain_rest2-d106c8873bcb1404)
+
+running 8 tests
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32 ... ok
+test given_inputs_near_their_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_normal ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_n_off_zero_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_grid_ends_when_fc_u_runs_then_moving_end_is_unavailable_and_still_end_has_zero_std_dev ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_is_close_to_monte_carlo ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/uncertain_smooth_cases.rs (target/debug/build/ricemath-phys-stats/7c38bae94cb7773f/out/uncertain_smooth_cases-7c38bae94cb7773f)
+
+running 3 tests
+test nan_z_is_a_plain_error ... ok
+test sidak_rejects_small_trials ... ok
+test sidak_warns_near_each_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-phys-stats/8be5a8d2b36485ef/out/wheels_manylinux-8be5a8d2b36485ef)
+
+running 4 tests
+test given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures ... ok
+test given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jobs ... ok
+test given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runners ... ok
+test given_all_workflows_when_read_then_no_remote_workflow_or_retired_target_is_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-phys-stats-capi/fe5a0030db1e1f4e/out/ricemath_phys_stats_capi-fe5a0030db1e1f4e)
+
+running 63 tests
+test tests::asimov_exclusion_z_f32 ... ok
+test tests::asimov_discovery_z_unc_f32 ... ok
+test tests::boundary_f64 ... ok
+test tests::boundary_f32 ... ok
+test tests::asimov_exclusion_z_f64 ... ok
+test tests::asimov_discovery_z_unc_f64 ... ok
+test tests::cls_from_q_f64 ... ok
+test tests::cls_from_q_f32 ... ok
+test tests::cls_values_new_f32 ... ok
+test tests::codes_text_and_fixed_functions ... ok
+test tests::cls_values_new_f64 ... ok
+test tests::detail_layout ... ok
+test tests::cls_upper_limit_new_f32 ... ok
+test tests::cls_upper_limit_new_f64 ... ok
+test tests::discovery_p_value_new_f32 ... ok
+test tests::discovery_count_new_f64 ... ok
+test tests::expected_cls_limit_f32 ... ok
+test tests::discovery_p_value_new_f64 ... ok
+test tests::discovery_count_new_f32 ... ok
+test tests::expected_cls_limit_f64 ... ok
+test tests::central_interval_new_f64 ... ok
+test tests::fc_acceptance_new_f64 ... ok
+test tests::central_interval_new_f32 ... ok
+test tests::gross_vitells_p_global_f32 ... ok
+test tests::gross_vitells_p_global_f64 ... ok
+test tests::li_ma_z_f32 ... ok
+test tests::li_ma_z_f64 ... ok
+test tests::fc_acceptance_new_f32 ... ok
+test tests::lr_discovery_z_new_f32 ... ok
+test tests::lr_discovery_z_new_f64 ... ok
+test tests::normal_cdf_f32 ... ok
+test tests::normal_sf_f32 ... ok
+test tests::normal_cdf_f64 ... ok
+test tests::normal_sf_f64 ... ok
+test tests::onoff_profile_b_f32 ... ok
+test tests::onoff_profile_b_f64 ... ok
+test tests::onoff_q_f32 ... ok
+test tests::p_value_from_q_f32 ... ok
+test tests::onoff_q_f64 ... ok
+test tests::p_value_q_tilde_f32 ... ok
+test tests::p_value_from_q_f64 ... ok
+test tests::panic_becomes_fault_without_output ... ok
+test tests::p_value_q_tilde_f64 ... ok
+test tests::lower_limit_new_f64 ... ok
+test tests::poisson_cdf_new_f64 ... ok
+test tests::poisson_pmf_new_f32 ... ok
+test tests::poisson_pmf_new_f64 ... ok
+test tests::poisson_cdf_new_f32 ... ok
+test tests::sidak_p_global_f32 ... ok
+test tests::poisson_sf_new_f64 ... ok
+test tests::poisson_sf_new_f32 ... ok
+test tests::sidak_p_global_f64 ... ok
+test tests::trials_factor_f32 ... ok
+test tests::trials_factor_f64 ... ok
+test tests::z_from_p_f32 ... ok
+test tests::z_from_p_f64 ... ok
+test tests::lower_limit_new_f32 ... ok
+test tests::upper_limit_new_f64 ... ok
+test tests::upper_limit_new_f32 ... ok
+test tests::cls_expected_limits_new_f64 ... ok
+test tests::cls_expected_limits_new_f32 ... ok
+test tests::fc_interval_new_f64 ... ok
+test tests::fc_interval_new_f32 ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+     Running tests/c_pages.rs (target/debug/build/ricemath-phys-stats-capi/40e850938ff3a46d/out/c_pages-40e850938ff3a46d)
+
+running 2 tests
+test the_c_page_has_only_absolute_and_inside_links ... ok
+test every_example_of_the_c_page_prints_what_the_page_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-phys-stats-capi/71d1af83bc3e1150/out/c_release_workflow-71d1af83bc3e1150)
+
+running 3 tests
+test workflow_is_good ... ok
+test page_documents_archives ... ok
+test workflow_check_fails_on_bad_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/multi_uncertain.rs (target/debug/build/ricemath-phys-stats-capi/9fdf2e7572a48750/out/multi_uncertain-9fdf2e7572a48750)
+
+running 2 tests
+test multi_declarations_are_current ... ok
+test c99_replay_edges_and_threads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/replay.rs (target/debug/build/ricemath-phys-stats-capi/6d419bf9b7ef81cf/out/replay-6d419bf9b7ef81cf)
+
+running 7 tests
+test asimov_f32_overflow_matches_core ... ok
+test stale_detail_is_named ... ok
+test wrong_core_binding_is_named ... ok
+test second_argument_nan_matches_core ... ok
+threads: 156 jobs, 0 differences
+test threads_match_the_serial_run ... ok
+cases.tsv: replayed 532 rows, 94 with an error code, 0 skipped
+test replay_f64 ... ok
+cases_f32.tsv: replayed 517 rows, 97 with an error code, 0 skipped
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+     Running tests/scalar_uncertain.rs (target/debug/build/ricemath-phys-stats-capi/4aa0e67d2f93ed1d/out/scalar_uncertain-4aa0e67d2f93ed1d)
+
+running 2 tests
+test declarations_are_current ... ok
+test c99_replay_edges_and_threads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-phys-stats-capi/7e4ce76dcc87f3a9/out/uncertain_abi-7e4ce76dcc87f3a9)
+
+running 6 tests
+test corners_and_jumps ... ok
+test bad_inputs_are_named ... ok
+test notes_decode ... ok
+test outputs_are_marked_or_fail ... ok
+test layout_is_frozen ... ok
+test propagation_is_the_full_sum ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-phys-stats-wasm/a04bf6daf252c736/out/ricemath_phys_stats_wasm-a04bf6daf252c736)
+
+running 34 tests
+test tests::asimov_discovery_z ... ok
+test tests::cls_from_q ... ok
+test tests::asimov_discovery_z_unc ... ok
+test tests::asimov_exclusion_z ... ok
+test tests::cls_values ... ok
+test tests::discovery_p_value ... ok
+test tests::expected_cls_limit ... ok
+test tests::cls_upper_limit ... ok
+test tests::discovery_count ... ok
+test tests::fc_acceptance ... ok
+test tests::gross_vitells_p_global ... ok
+test tests::li_ma_z ... ok
+test tests::central_interval ... ok
+test tests::lr_discovery_z ... ok
+test tests::measured_call_errors ... ok
+test tests::measured_call_shapes ... ok
+test tests::measured_calls ... ok
+test tests::cls_expected_limits ... ok
+test tests::normal_cdf ... ok
+test tests::lower_limit ... ok
+test tests::onoff_profile_b ... ok
+test tests::normal_sf ... ok
+test tests::onoff_q ... ok
+test tests::p_value_from_q ... ok
+test tests::names_and_unknown_calls ... ok
+test tests::p_value_q_tilde ... ok
+test tests::poisson_cdf ... ok
+test tests::poisson_sf ... ok
+test tests::poisson_pmf ... ok
+test tests::sidak_p_global ... ok
+test tests::trials_factor ... ok
+test tests::z_from_p ... ok
+test tests::fc_interval ... ok
+test tests::upper_limit ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_phys_stats
+
+running 94 tests
+test src/asimov_u.rs - asimov::asimov_discovery_z_propagate (line 162) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z (line 66) ... ok
+test src/asimov.rs - asimov::asimov_exclusion_z (line 194) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_u (line 287) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z_unc (line 126) ... ok
+test src/asimov_u.rs - asimov::asimov_exclusion_z_propagate (line 243) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_u (line 123) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_propagate (line 330) ... ok
+test src/asimov_u.rs - asimov::asimov_exclusion_z_u (line 205) ... ok
+test src/asymptotic.rs - asymptotic::cls_from_q (line 154) ... ok
+test src/asymptotic.rs - asymptotic::expected_cls_limit (line 209) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_propagate (line 529) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_propagate (line 422) ... ok
+test src/asymptotic.rs - asymptotic::p_value_from_q (line 57) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_u (line 379) ... ok
+test src/asymptotic.rs - asymptotic::p_value_q_tilde (line 103) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_propagate (line 313) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_u (line 484) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_propagate (line 162) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_u (line 272) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_u (line 128) ... ok
+test src/batch.rs - batch::onoff_profile_b_batch (line 117) ... ok
+test src/cls.rs - cls::cls_values (line 66) ... ok
+test src/cls.rs - cls::cls_expected_limits (line 173) ... ok
+test src/batch.rs - batch::batch_kernel (line 54) ... ok
+test src/cls.rs - cls::cls_upper_limit (line 120) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_propagate (line 301) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_propagate (line 182) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_u (line 140) ... ok
+test src/counting.rs - counting::discovery_count (line 195) ... ok
+test src/cls_u.rs - cls::cls_values_u (line 29) ... ok
+test src/cls_u.rs - cls::cls_values_propagate (line 70) ... ok
+test src/counting.rs - counting::discovery_p_value (line 68) ... ok
+test src/counting_u.rs - counting::discovery_p_value_propagate (line 62) ... ok
+test src/counting_u.rs - counting::discovery_p_value_u (line 27) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_u (line 258) ... ok
+test src/counting.rs - counting::lr_discovery_z (line 129) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_u (line 111) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_propagate (line 143) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_acceptance (line 132) ... ok
+test src/lee.rs - lee::gross_vitells_p_global (line 72) ... ok
+test src/lee.rs - lee::sidak_p_global (line 167) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_propagate (line 115) ... ok
+test src/lee.rs - lee::trials_factor (line 116) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_u (line 67) ... ok
+test src/lee_u.rs - lee::sidak_p_global_propagate (line 268) ... ok
+test src/lee_u.rs - lee::trials_factor_propagate (line 193) ... ok
+test src/lee_u.rs - lee::sidak_p_global_u (line 228) ... ok
+test src/lee_u.rs - lee::trials_factor_u (line 150) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_propagate (line 76) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/limits.rs - limits::central_interval_propagate (line 403) ... ok
+test src/limits.rs - limits::central_interval (line 138) ... ok
+test src/limits.rs - limits::lower_limit (line 91) ... ok
+test src/limits.rs - limits::lower_limit_u (line 286) ... ok
+test src/limits.rs - limits::central_interval_u (line 363) ... ok
+test src/limits.rs - limits::upper_limit (line 44) ... ok
+test src/limits.rs - limits::upper_limit_propagate (line 241) ... ok
+test src/limits.rs - limits::lower_limit_propagate (line 318) ... ok
+test src/normal.rs - normal::normal_cdf (line 84) ... ok
+test src/limits.rs - limits::upper_limit_u (line 209) ... ok
+test src/normal.rs - normal::normal_cdf_propagate (line 313) ... ok
+test src/normal.rs - normal::normal_cdf_u (line 246) ... ok
+test src/normal.rs - normal::normal_sf (line 42) ... ok
+test src/normal.rs - normal::normal_sf_u (line 215) ... ok
+test src/normal.rs - normal::normal_sf_propagate (line 279) ... ok
+test src/normal.rs - normal::z_from_p (line 129) ... ok
+test src/normal.rs - normal::z_from_p_u (line 353) ... ok
+test src/normal.rs - normal::z_from_p_propagate (line 386) ... ok
+test src/onoff.rs - onoff::li_ma_z (line 72) ... ok
+test src/onoff.rs - onoff::onoff_profile_b (line 138) ... ok
+test src/onoff.rs - onoff::onoff_q (line 205) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_propagate (line 241) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_u (line 24) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_propagate (line 59) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_u (line 196) ... ok
+test src/onoff_u.rs - onoff::onoff_q_propagate (line 326) ... ok
+test src/onoff_u.rs - onoff::onoff_q_u (line 282) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_interval (line 190) ... ok
+test src/poisson.rs - poisson::poisson_cdf_u (line 388) ... ok
+test src/poisson.rs - poisson::poisson_cdf (line 103) ... ok
+test src/poisson.rs - poisson::poisson_pmf_propagate (line 344) ... ok
+test src/poisson.rs - poisson::poisson_cdf_propagate (line 421) ... ok
+test src/poisson.rs - poisson::poisson_pmf (line 59) ... ok
+test src/poisson.rs - poisson::poisson_sf (line 147) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 58) ... ok
+test src/poisson.rs - poisson::poisson_pmf_u (line 311) ... ok
+test src/poisson.rs - poisson::poisson_sf_u (line 465) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 82) ... ok
+test src/poisson.rs - poisson::poisson_sf_propagate (line 498) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 103) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_u (line 29) ... ok
+
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.98s; merged doctests compilation took 0.94s
+   Doc-tests ricemath_phys_stats_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_phys_stats_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== benchmark document and README regression tests
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running benches/batch.rs (target/debug/build/ricemath-phys-stats/1c3f847dd28a3bf7/out/batch-1c3f847dd28a3bf7)
+
+running 2 tests
+test tests::readme_explains_simd_and_equal_bits ... ok
+test tests::benchmark_table_has_three_paths_at_each_size ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/plain_calls.rs (target/debug/build/ricemath-phys-stats/653bd2a52f9d1a0a/out/plain_calls-653bd2a52f9d1a0a)
+
+running 1 test
+test plain_benchmark_has_six_positive_timings ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --features simd (AVX2 kernels, forced scalar kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (target/debug/build/ricemath-phys-stats/e1dcdf6f713f2881/out/ricemath_phys_stats-e1dcdf6f713f2881)
+
+running 28 tests
+test cls::tests::background_cdf_accepts_the_smallest_normal ... ok
+test error::tests::checks ... ok
+test counting::tests::g_outside_the_series_is_negative ... ok
+test counting::tests::g_series_matches_ln_1p ... ok
+test error::tests::counts_levels_and_constructors ... ok
+test error::tests::errors_display ... ok
+test float::tests::constants_and_flags ... ok
+test float::tests::conversion_extremes_and_nan_payloads ... ok
+test float::tests::conversions ... ok
+test float::tests::libm_functions_are_used ... ok
+test limits::tests::input_rules ... ok
+test float::tests::widening_nan_payloads ... ok
+test normal::tests::input_rules ... ok
+test normal::tests::symmetry_and_round_trip ... ok
+test onoff::tests::g_outside_the_series_is_negative ... ok
+test poisson::tests::bd0_at_the_series_boundary_has_the_correct_rounded_bits ... ok
+test poisson::tests::edges_and_inputs ... ok
+test poisson::tests::lower_sum_from_zero_has_one_term ... ok
+test poisson::tests::small_cases_by_hand ... ok
+test poisson::tests::upper_sum_stops_at_the_largest_count ... ok
+test solve::tests::adjacent_bracket_has_no_extra_evaluations ... ok
+test solve::tests::exact_zero_is_the_smallest_nonpositive_probe ... ok
+test solve::tests::faults ... ok
+test solve::tests::no_upper_end_has_bounded_evaluations ... ok
+test solve::tests::roots_of_simple_functions ... ok
+test tests::version_is_set ... ok
+test limits::tests::limits_solve_their_equations ... ok
+test float::tests::conversion_rounding_boundaries ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asimov.rs (target/debug/build/ricemath-phys-stats/c67e39d316a7c3ac/out/asimov-c67e39d316a7c3ac)
+
+running 6 tests
+test discovery_above_exclusion ... ok
+test discovery_rises_with_signal ... ok
+test tiny_signal_keeps_digits ... ok
+test uncertainty_lowers_significance ... ok
+test zero_uncertainty_matches_bits ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/asymptotic.rs (target/debug/build/ricemath-phys-stats/aa4e9a3b6b10fa27/out/asymptotic-aa4e9a3b6b10fa27)
+
+running 13 tests
+test cls_bounded_and_decreases_with_asimov_q ... ok
+test half_chi_square_and_monotone_tail ... ok
+test input_order_and_unrepresentable_results ... ok
+test q_tilde_boundary_and_upper_branch ... ok
+test median_and_expected_band_order ... ok
+test replay_cls_from_q_f32 ... ok
+test replay_expected_cls_limit_f32 ... ok
+test replay_p_value_q_tilde_f64 ... ok
+test replay_p_value_q_tilde_f32 ... ok
+test replay_p_value_from_q_f32 ... ok
+test replay_p_value_from_q_f64 ... ok
+test replay_expected_cls_limit_f64 ... ok
+test replay_cls_from_q_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-phys-stats/e0273cb7ce31f941/out/batch-e0273cb7ce31f941)
+
+running 4 tests
+test wrong_lengths_write_nothing ... ok
+test mixed_lanes_match_scalar ... ok
+test isolated_invalid_lanes_preserve_other_lanes ... ok
+test fixture_lanes_match_scalar_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/cls.rs (target/debug/build/ricemath-phys-stats/5989558169badb7e/out/cls-5989558169badb7e)
+
+running 7 tests
+test float_types_agree ... ok
+test zero_signal_and_monotonicity ... ok
+test zero_count_closed_form ... ok
+test expected_limits_rise ... ok
+test upper_limit_solves_cls_equation ... ok
+test replay_f64_and_f32 ... ok
+test input_order_and_no_value ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/counting.rs (target/debug/build/ricemath-phys-stats/ed97e3e624276d67/out/counting-ed97e3e624276d67)
+
+running 6 tests
+test f32_agrees_with_f64 ... ok
+test discovery_count_is_the_smallest ... ok
+test lr_zero_on_the_background_and_follows_the_sign ... ok
+test p_falls_and_z_rises ... ok
+test lr_near_equality_keeps_digits ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-phys-stats/34c1f626d528ce41/out/doc_examples-34c1f626d528ce41)
+
+running 15 tests
+test asymptotic_profile_likelihood_p_values_block_1 ... ok
+test asimov_discovery_and_exclusion_significance_block_1 ... ok
+test gaussian_p_values_and_significances_block_1 ... ok
+test cls_signal_limits_and_expected_bands_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test li_ma_on_off_profile_likelihood_block_1 ... ok
+test look_elsewhere_global_p_values_block_1 ... ok
+test observed_count_significance_block_1 ... ok
+test package_and_repository_metadata_fit_search_limits ... ok
+test poisson_probabilities_and_confidence_limits_block_1 ... ok
+test feldman_cousins_poisson_intervals_block_1 ... ok
+test guide_pages_have_sections_and_matching_executable_blocks ... ok
+test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
+test readme_has_a_full_section_for_every_root_function ... ok
+test readme_examples_run_and_print_the_text_below_them ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fc_poisson.rs (target/debug/build/ricemath-phys-stats/95b59268da459f6a/out/fc_poisson-95b59268da459f6a)
+
+running 4 tests
+test acceptance_holds_the_level_and_the_mode ... ok
+test interval_of_zero_falls_with_background ... ok
+test interval_upper_end_rises_with_n ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-phys-stats/b458968fc08ade3f/out/fixtures-b458968fc08ade3f)
+
+running 2 tests
+test both_files_hold_the_plan ... ok
+test the_oracle_passes_every_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-phys-stats/f25f73259f0de761/out/fn_docs-f25f73259f0de761)
+
+running 6 tests
+test given_comments_strings_and_private_items_when_checked_then_they_are_ignored ... ok
+test given_example_headings_when_checked_then_they_do_not_count_as_sections ... ok
+test given_complete_docs_and_attributes_when_checked_then_it_passes ... ok
+test given_the_crate_when_checked_then_every_public_function_passes ... ok
+test given_result_return_when_checked_then_errors_is_required ... ok
+test given_missing_sections_when_checked_then_each_is_reported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/lee.rs (target/debug/build/ricemath-phys-stats/03d29bfeb73f92be/out/lee-03d29bfeb73f92be)
+
+running 6 tests
+test global_at_least_local ... ok
+test sidak_rises_with_trials ... ok
+test sidak_small_p_and_limits ... ok
+test trials_factor_rises ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/limits.rs (target/debug/build/ricemath-phys-stats/9a115187720ba30f/out/limits-9a115187720ba30f)
+
+running 3 tests
+test zero_count_closed_form ... ok
+test equations_and_order ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-phys-stats/f81b91d65bd9e271/out/lint_standard-f81b91d65bd9e271)
+
+running 3 tests
+test javascript_with_missing_node_reports_the_required_tool_and_fails ... ok
+test javascript_without_inputs_reports_why_it_is_skipped ... ok
+test javascript_inputs_run_node_and_typescript_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_10_float_normal.rs (target/debug/build/ricemath-phys-stats/ff6eb2f6045fd9fc/out/mutants_10_float_normal-ff6eb2f6045fd9fc)
+
+running 5 tests
+test discovery_count_limit_is_a_status ... ok
+test special_values_keep_sign_and_payload ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_float_normal.rs (target/debug/build/ricemath-phys-stats/bec6d95234c2b90e/out/mutants_11_float_normal-bec6d95234c2b90e)
+
+running 6 tests
+test cls_from_q_status_on_each_side ... ok
+test discovery_count_limit_is_a_status ... ok
+test special_values_keep_sign_and_payload ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_counting_fc_poisson.rs (target/debug/build/ricemath-phys-stats/33435952978f5070/out/mutants_1_counting_fc_poisson-33435952978f5070)
+
+running 12 tests
+test discovery_count_past_limit_is_no_value ... ok
+test cls_expected_limits_median_count_at_an_exact_quantile ... ok
+test fc_acceptance_checks_the_sum_of_mu_and_b ... ok
+test fc_acceptance_starts_at_the_higher_ranked_count ... ok
+test fc_acceptance_stops_when_the_sum_equals_cl ... ok
+test discovery_p_value_count_limits ... ok
+test fc_interval_scans_the_grid_value_equal_to_mu_max ... ok
+test z_from_p_accepts_the_smallest_normal_value ... ok
+test trials_factor_subnormal_local_tail_is_no_value ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+test poisson_cdf_and_sf_at_count_equal_to_mean ... ok
+test fc_interval_ratio_at_the_limit_is_allowed ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/mutants_2_onoff_solve.rs (target/debug/build/ricemath-phys-stats/c411f4215893ecf5/out/mutants_2_onoff_solve-c411f4215893ecf5)
+
+running 1 test
+test positive_signal_survives_underflowing_background_square ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_counting_asymptotic.rs (target/debug/build/ricemath-phys-stats/336e779df275c643/out/mutants_3_counting_asymptotic-336e779df275c643)
+
+running 6 tests
+test cls_rejects_a_nonzero_subnormal_denominator ... ok
+test discovery_accepts_the_smallest_normal_tail ... ok
+test expected_limit_accepts_the_smallest_normal_product ... ok
+test discovery_accepts_an_exact_tail_tie_at_the_first_count ... ok
+test normal_tail_jumps_over_the_smallest_normal_value ... ok
+test discovery_reports_the_doubling_bound_failure ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_lee.rs (target/debug/build/ricemath-phys-stats/b349df60b92e9d6d/out/mutants_4_lee-b349df60b92e9d6d)
+
+running 2 tests
+test trials_factor_skips_exact_min_positive_f32 ... ok
+test trials_factor_skips_exact_min_positive_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_normal.rs (target/debug/build/ricemath-phys-stats/46364a2c75fbdcfe/out/mutants_5_float_normal-46364a2c75fbdcfe)
+
+running 5 tests
+test discovery_count_doubling_never_equals_max_count ... ok
+test z_from_p_at_one_half_f32 ... ok
+test z_from_p_at_one_half_f64 ... ok
+test cls_denominator_never_equals_min_positive_f32 ... ok
+test cls_denominator_never_equals_min_positive_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_normal.rs (target/debug/build/ricemath-phys-stats/995977956d348ea4/out/mutants_6_float_normal-995977956d348ea4)
+
+running 2 tests
+test discovery_count_tie_at_first_doubling_step_answers_one ... ok
+test discovery_count_tie_is_inclusive_for_larger_mean ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_float_normal.rs (target/debug/build/ricemath-phys-stats/598043e7e214f0ae/out/mutants_7_float_normal-598043e7e214f0ae)
+
+running 7 tests
+test discovery_count_past_the_count_limit_is_an_error ... ok
+test nan_sign_and_quiet_bit_survive_both_conversions ... ok
+test f64_to_f32_at_least_normal_exponent_is_exact ... ok
+test poisson_sf_at_count_limit_ends_on_tolerance ... ok
+test poisson_cdf_at_zero_equals_pmf_at_zero ... ok
+test underflowed_tail_is_an_error ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_float_normal.rs (target/debug/build/ricemath-phys-stats/402befd1d08a55fe/out/mutants_8_float_normal-402befd1d08a55fe)
+
+running 2 tests
+test cls_from_q_denominator_never_exactly_min_positive ... ok
+test trials_factor_p_local_never_exactly_min_positive ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/normal.rs (target/debug/build/ricemath-phys-stats/f6d377160c96841d/out/normal-f6d377160c96841d)
+
+running 4 tests
+test monotone_tail ... ok
+test symmetry ... ok
+test round_trip_and_reflection ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/onoff.rs (target/debug/build/ricemath-phys-stats/76832066f1e7fe44/out/onoff-76832066f1e7fe44)
+
+running 6 tests
+test li_ma_equals_signed_root_of_q ... ok
+test li_ma_sign_follows_excess ... ok
+test profile_b_solves_the_score ... ok
+test profile_b_large_signal_is_finite ... ok
+test q_at_best_signal_is_zero ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-phys-stats/dc310ae8e189415b/out/plain_api_unchanged-dc310ae8e189415b)
+
+running 5 tests
+test changed_or_missing_pin_names_the_function_and_additions_are_allowed ... ok
+test documented_discrete_seams_are_observable ... ok
+test pinned_scalar_functions_have_three_points_in_both_types ... ok
+test uncertainty_table_covers_public_functions ... ok
+test plain_signatures_and_result_bits_are_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/poisson.rs (target/debug/build/ricemath-phys-stats/16a15b7102addb6a/out/poisson-16a15b7102addb6a)
+
+running 4 tests
+test large_counts_in_f32 ... ok
+test sums_close ... ok
+test recurrence ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/poisson_method_docs.rs (target/debug/build/ricemath-phys-stats/fb06df2fefdf3f83/out/poisson_method_docs-fb06df2fefdf3f83)
+
+running 2 tests
+test poisson_cdf_method_matches_functions_page ... ok
+test poisson_sf_method_matches_functions_page ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-phys-stats/d646a99b45433b01/out/readme_for_users-d646a99b45433b01)
+
+running 7 tests
+test readme_starts_with_the_crate_name ... ok
+test readme_has_release_notes_with_dates_and_a_link_to_the_changelog ... ok
+test readme_rust_code_lines_fit_the_crates_io_column ... ok
+test readme_sources_do_not_claim_a_read_source ... ok
+test readme_tables_have_at_most_three_columns ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_come_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-phys-stats/d72d4a51d532973b/out/replay_guard-d72d4a51d532973b)
+
+running 4 tests
+test the_textbook_poisson_form_fails_in_f32 ... ok
+test a_relative_error_of_1e_12_fails ... ok
+test a_value_for_an_error_row_fails ... ok
+test a_wrong_input_name_fails ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-phys-stats/ad1c18b10cff2638/out/sverif-ad1c18b10cff2638)
+
+running 47 tests
+test d1_2_constants_and_count_end ... ok
+test d3_11_f32_overflow_asimov ... ok
+test d3_14_fc_acceptance_zero ... ok
+test d3_12_f32_exact_counts ... ok
+test d3_14_fc_acceptance_tie ... ok
+test d3_13_g_and_poisson_cdf_switches ... ok
+test d3_13_z_from_p_switch_at_half ... ok
+test d3_15_cls_b_zero_and_onoff_zero_counts ... ok
+test d3_9_no_value_causes ... ok
+test d3_first_bad_argument_named ... ok
+test d3_range_ends ... ok
+test d3_7_max_float_each_argument ... ok
+test d4_17_gross_vitells_and_trials_factor ... ok
+test d4_17_sidak_properties ... ok
+test d4_18_determinism ... ok
+test d4_9_asimov_unc_properties ... ok
+test d4_asimov_limits ... ok
+test d4_normal_properties ... ok
+test d4_poisson_closure ... ok
+test d3_nan_inf_negative_all_functions ... ok
+test d4_prop_4_11 ... ok
+test d4_limits ... ok
+test d4_prop_4_10 ... ok
+test d4_prop_4_14 ... ok
+test d1_10_replay ... ok
+test d4_prop_4_12 ... ok
+test d4_prop_4_15 ... ok
+test d4_prop_4_16 ... ok
+test d5_go_tolerance_is_exactly_one_ulp ... ok
+test d1_9_scope_bullets_map_to_modules ... ok
+test d5_go_tolerance_rule_cases ... ok
+test d4_18_f32_versus_f64_rounding ... ok
+test d4_4_poisson_monotony ... ok
+test d4_prop_4_7 ... ok
+test d7_1_manifest_rows_and_headers ... ok
+test d6_5_docs_name_the_same_functions ... ok
+test d6_2_each_function_states_float_choice ... ok
+test d7_5_every_d3_d4_id_has_a_test ... ok
+test d7_4_fixture_rows_per_function ... ok
+test d7_2_literals_not_wider_than_spec_bound ... ok
+test d7_2_literal_versus_bound_listing ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test d6_4_citations_match_specs_and_no_locator ... ok
+test d4_prop_4_13 ... ok
+test d3_range_ends_all_functions ... ok
+test d5_cross_binding_bit_equality ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-phys-stats/459e8534788e6765/out/uncertain-459e8534788e6765)
+
+running 5 tests
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_input_near_its_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_numeric_slopes_when_propagate_runs_then_gradient_agrees ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/uncertain_asimov.rs (target/debug/build/ricemath-phys-stats/fd339d92ac65deb3/out/uncertain_asimov-fd339d92ac65deb3)
+
+running 6 tests
+test errors_and_f32 ... ok
+test discovery_and_exclusion_gradients ... ok
+test exact_inputs_and_zero_signal ... ok
+test near_limit_for_each_input ... ok
+test std_dev_matches_linear_sum_and_correlation ... ok
+test unc_gradient_both_branches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_lee_onoff.rs (target/debug/build/ricemath-phys-stats/acd446de38b76ade/out/uncertain_lee_onoff-acd446de38b76ade)
+
+running 4 tests
+test lee_gradients_match_differences ... ok
+test sidak_gradient_and_edges ... ok
+test q_zero_rule ... ok
+test li_ma_gradient_sign_zero_and_limit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_normal.rs (target/debug/build/ricemath-phys-stats/fd21a03de71989b6/out/uncertain_normal-fd21a03de71989b6)
+
+running 7 tests
+test given_analytic_slopes_when_u_runs_then_std_dev_is_slope_times_sigma ... ok
+test given_bad_inputs_when_called_then_errors_name_std_dev_and_matrix ... ok
+test given_exact_input_when_propagate_runs_then_gradient_is_full ... ok
+test given_huge_slope_when_std_dev_overflows_then_error_not_infinity ... ok
+test given_p_near_edge_when_u_runs_then_warning_names_p_and_result_is_full ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_seeded_monte_carlo_when_compared_then_std_dev_agrees ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/uncertain_reference.rs (target/debug/build/ricemath-phys-stats/1f985f9e2fc9921b/out/uncertain_reference-1f985f9e2fc9921b)
+
+running 5 tests
+test given_q_at_zero_when_u_runs_then_slope_is_unavailable_unless_exact ... ok
+test given_bits_when_u_runs_then_value_equals_plain_and_exact_gives_zero ... ok
+test given_reference_table_when_replayed_then_value_and_gradient_agree ... ok
+test given_q_tilde_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/uncertain_rest2.rs (target/debug/build/ricemath-phys-stats/8da25610eb4ba5f1/out/uncertain_rest2-8da25610eb4ba5f1)
+
+running 8 tests
+test given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32 ... ok
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_inputs_near_their_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_normal ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_n_off_zero_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_grid_ends_when_fc_u_runs_then_moving_end_is_unavailable_and_still_end_has_zero_std_dev ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_is_close_to_monte_carlo ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/uncertain_smooth_cases.rs (target/debug/build/ricemath-phys-stats/d3ec176ba3cd9a20/out/uncertain_smooth_cases-d3ec176ba3cd9a20)
+
+running 3 tests
+test nan_z_is_a_plain_error ... ok
+test sidak_rejects_small_trials ... ok
+test sidak_warns_near_each_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-phys-stats/8c53ca384d7ed33e/out/wheels_manylinux-8c53ca384d7ed33e)
+
+running 4 tests
+test given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures ... ok
+test given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jobs ... ok
+test given_all_workflows_when_read_then_no_remote_workflow_or_retired_target_is_used ... ok
+test given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runners ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_phys_stats
+
+running 95 tests
+test src/asimov_u.rs - asimov::asimov_exclusion_z_propagate (line 243) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_u (line 123) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z_unc (line 126) ... ok
+test src/asimov.rs - asimov::asimov_exclusion_z (line 194) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_propagate (line 162) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z (line 66) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_propagate (line 330) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_u (line 287) ... ok
+test src/asymptotic.rs - asymptotic::cls_from_q (line 154) ... ok
+test src/asymptotic.rs - asymptotic::expected_cls_limit (line 209) ... ok
+test src/asymptotic.rs - asymptotic::p_value_from_q (line 57) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_propagate (line 529) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_propagate (line 422) ... ok
+test src/asimov_u.rs - asimov::asimov_exclusion_z_u (line 205) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_u (line 379) ... ok
+test src/asymptotic.rs - asymptotic::p_value_q_tilde (line 103) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_u (line 484) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_propagate (line 162) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_propagate (line 313) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_u (line 128) ... ok
+test src/batch.rs - batch::onoff_profile_b_batch (line 117) ... ok
+test src/batch.rs - batch::testing::force_scalar_kernel (line 80) ... ok
+test src/batch.rs - batch::batch_kernel (line 54) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_u (line 272) ... ok
+test src/cls.rs - cls::cls_expected_limits (line 173) ... ok
+test src/cls.rs - cls::cls_upper_limit (line 120) ... ok
+test src/cls.rs - cls::cls_values (line 66) ... ok
+test src/cls_u.rs - cls::cls_values_propagate (line 70) ... ok
+test src/cls_u.rs - cls::cls_values_u (line 29) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_propagate (line 182) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_u (line 140) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_u (line 258) ... ok
+test src/counting.rs - counting::lr_discovery_z (line 129) ... ok
+test src/counting.rs - counting::discovery_count (line 195) ... ok
+test src/counting_u.rs - counting::discovery_p_value_propagate (line 62) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_propagate (line 301) ... ok
+test src/counting_u.rs - counting::discovery_p_value_u (line 27) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_propagate (line 143) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_u (line 111) ... ok
+test src/counting.rs - counting::discovery_p_value (line 68) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_acceptance (line 132) ... ok
+test src/lee.rs - lee::gross_vitells_p_global (line 72) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_u (line 67) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_propagate (line 115) ... ok
+test src/lee.rs - lee::sidak_p_global (line 167) ... ok
+test src/lee.rs - lee::trials_factor (line 116) ... ok
+test src/lee_u.rs - lee::sidak_p_global_propagate (line 268) ... ok
+test src/lee_u.rs - lee::sidak_p_global_u (line 228) ... ok
+test src/lee_u.rs - lee::trials_factor_u (line 150) ... ok
+test src/lee_u.rs - lee::trials_factor_propagate (line 193) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/limits.rs - limits::central_interval_propagate (line 403) ... ok
+test src/limits.rs - limits::lower_limit (line 91) ... ok
+test src/limits.rs - limits::lower_limit_propagate (line 318) ... ok
+test src/limits.rs - limits::central_interval (line 138) ... ok
+test src/limits.rs - limits::lower_limit_u (line 286) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_propagate (line 76) ... ok
+test src/limits.rs - limits::central_interval_u (line 363) ... ok
+test src/limits.rs - limits::upper_limit (line 44) ... ok
+test src/limits.rs - limits::upper_limit_propagate (line 241) ... ok
+test src/limits.rs - limits::upper_limit_u (line 209) ... ok
+test src/normal.rs - normal::normal_sf (line 42) ... ok
+test src/normal.rs - normal::normal_cdf_u (line 246) ... ok
+test src/normal.rs - normal::normal_cdf_propagate (line 313) ... ok
+test src/normal.rs - normal::normal_cdf (line 84) ... ok
+test src/normal.rs - normal::normal_sf_propagate (line 279) ... ok
+test src/normal.rs - normal::normal_sf_u (line 215) ... ok
+test src/normal.rs - normal::z_from_p (line 129) ... ok
+test src/onoff.rs - onoff::onoff_profile_b (line 138) ... ok
+test src/onoff.rs - onoff::li_ma_z (line 72) ... ok
+test src/onoff.rs - onoff::onoff_q (line 205) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_propagate (line 59) ... ok
+test src/normal.rs - normal::z_from_p_u (line 353) ... ok
+test src/normal.rs - normal::z_from_p_propagate (line 386) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_u (line 24) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_propagate (line 241) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_u (line 29) ... ok
+test src/poisson.rs - poisson::poisson_cdf (line 103) ... ok
+test src/onoff_u.rs - onoff::onoff_q_u (line 282) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_u (line 196) ... ok
+test src/onoff_u.rs - onoff::onoff_q_propagate (line 326) ... ok
+test src/poisson.rs - poisson::poisson_cdf_propagate (line 421) ... ok
+test src/poisson.rs - poisson::poisson_cdf_u (line 388) ... ok
+test src/poisson.rs - poisson::poisson_pmf (line 59) ... ok
+test src/poisson.rs - poisson::poisson_pmf_propagate (line 344) ... ok
+test src/poisson.rs - poisson::poisson_pmf_u (line 311) ... ok
+test src/poisson.rs - poisson::poisson_sf (line 147) ... ok
+test src/poisson.rs - poisson::poisson_sf_u (line 465) ... ok
+test src/poisson.rs - poisson::poisson_sf_propagate (line 498) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 103) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 82) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 58) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_interval (line 190) ... ok
+
+test result: ok. 95 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.90s; merged doctests compilation took 0.87s
+
+== aarch64 NEON kernels (clippy, batch tests under qemu-aarch64)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-phys-stats/faca40479752ba0c/out/batch-faca40479752ba0c)
+
+running 4 tests
+test wrong_lengths_write_nothing ... ok
+test mixed_lanes_match_scalar ... ok
+test isolated_invalid_lanes_preserve_other_lanes ... ok
+test fixture_lanes_match_scalar_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+
+== validation report matches docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/ricemath-phys-stats/20951fbda2063ff2/out/ricemath_phys_stats-20951fbda2063ff2)
+
+running 27 tests
+test cls::tests::background_cdf_accepts_the_smallest_normal ... ok
+test counting::tests::g_outside_the_series_is_negative ... ok
+test counting::tests::g_series_matches_ln_1p ... ok
+test error::tests::checks ... ok
+test error::tests::counts_levels_and_constructors ... ok
+test float::tests::constants_and_flags ... ok
+test float::tests::conversion_extremes_and_nan_payloads ... ok
+test float::tests::conversions ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::widening_nan_payloads ... ok
+test limits::tests::input_rules ... ok
+test normal::tests::input_rules ... ok
+test normal::tests::symmetry_and_round_trip ... ok
+test onoff::tests::g_outside_the_series_is_negative ... ok
+test poisson::tests::bd0_at_the_series_boundary_has_the_correct_rounded_bits ... ok
+test poisson::tests::edges_and_inputs ... ok
+test poisson::tests::lower_sum_from_zero_has_one_term ... ok
+test poisson::tests::upper_sum_stops_at_the_largest_count ... ok
+test poisson::tests::small_cases_by_hand ... ok
+test solve::tests::adjacent_bracket_has_no_extra_evaluations ... ok
+test solve::tests::exact_zero_is_the_smallest_nonpositive_probe ... ok
+test solve::tests::faults ... ok
+test solve::tests::no_upper_end_has_bounded_evaluations ... ok
+test solve::tests::roots_of_simple_functions ... ok
+test tests::version_is_set ... ok
+test limits::tests::limits_solve_their_equations ... ok
+test float::tests::conversion_rounding_boundaries ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/asimov.rs (target/debug/build/ricemath-phys-stats/29a99b488de9c08f/out/asimov-29a99b488de9c08f)
+
+running 6 tests
+test discovery_above_exclusion ... ok
+test discovery_rises_with_signal ... ok
+test tiny_signal_keeps_digits ... ok
+test uncertainty_lowers_significance ... ok
+test zero_uncertainty_matches_bits ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/asymptotic.rs (target/debug/build/ricemath-phys-stats/efb911931461b201/out/asymptotic-efb911931461b201)
+
+running 13 tests
+test half_chi_square_and_monotone_tail ... ok
+test cls_bounded_and_decreases_with_asimov_q ... ok
+test q_tilde_boundary_and_upper_branch ... ok
+test median_and_expected_band_order ... ok
+test input_order_and_unrepresentable_results ... ok
+test replay_cls_from_q_f32 ... ok
+test replay_expected_cls_limit_f32 ... ok
+test replay_cls_from_q_f64 ... ok
+test replay_expected_cls_limit_f64 ... ok
+test replay_p_value_from_q_f32 ... ok
+test replay_p_value_q_tilde_f32 ... ok
+test replay_p_value_from_q_f64 ... ok
+test replay_p_value_q_tilde_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-phys-stats/67e4f344ddc941d3/out/batch-67e4f344ddc941d3)
+
+running 4 tests
+test wrong_lengths_write_nothing ... ok
+test mixed_lanes_match_scalar ... ok
+test isolated_invalid_lanes_preserve_other_lanes ... ok
+test fixture_lanes_match_scalar_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cls.rs (target/debug/build/ricemath-phys-stats/233d848c575dc4a7/out/cls-233d848c575dc4a7)
+
+running 7 tests
+test float_types_agree ... ok
+test zero_signal_and_monotonicity ... ok
+test expected_limits_rise ... ok
+test zero_count_closed_form ... ok
+test upper_limit_solves_cls_equation ... ok
+test replay_f64_and_f32 ... ok
+test input_order_and_no_value ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/counting.rs (target/debug/build/ricemath-phys-stats/e268d20dfb9e3ca9/out/counting-e268d20dfb9e3ca9)
+
+running 6 tests
+test discovery_count_is_the_smallest ... ok
+test f32_agrees_with_f64 ... ok
+test lr_zero_on_the_background_and_follows_the_sign ... ok
+test p_falls_and_z_rises ... ok
+test lr_near_equality_keeps_digits ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-phys-stats/09c5ba1893b4c80e/out/doc_examples-09c5ba1893b4c80e)
+
+running 15 tests
+test asimov_discovery_and_exclusion_significance_block_1 ... ok
+test asymptotic_profile_likelihood_p_values_block_1 ... ok
+test gaussian_p_values_and_significances_block_1 ... ok
+test cls_signal_limits_and_expected_bands_block_1 ... ok
+test guide_documented_edge_inputs ... ok
+test li_ma_on_off_profile_likelihood_block_1 ... ok
+test look_elsewhere_global_p_values_block_1 ... ok
+test observed_count_significance_block_1 ... ok
+test package_and_repository_metadata_fit_search_limits ... ok
+test poisson_probabilities_and_confidence_limits_block_1 ... ok
+test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
+test readme_has_a_full_section_for_every_root_function ... ok
+test feldman_cousins_poisson_intervals_block_1 ... ok
+test guide_pages_have_sections_and_matching_executable_blocks ... ok
+test readme_examples_run_and_print_the_text_below_them ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fc_poisson.rs (target/debug/build/ricemath-phys-stats/7195ef522b86c018/out/fc_poisson-7195ef522b86c018)
+
+running 4 tests
+test acceptance_holds_the_level_and_the_mode ... ok
+test interval_of_zero_falls_with_background ... ok
+test interval_upper_end_rises_with_n ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-phys-stats/9809231a4ebc711c/out/fixtures-9809231a4ebc711c)
+
+running 2 tests
+test both_files_hold_the_plan ... ok
+test the_oracle_passes_every_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-phys-stats/c954da8e44b6f9d8/out/fn_docs-c954da8e44b6f9d8)
+
+running 6 tests
+test given_example_headings_when_checked_then_they_do_not_count_as_sections ... ok
+test given_comments_strings_and_private_items_when_checked_then_they_are_ignored ... ok
+test given_complete_docs_and_attributes_when_checked_then_it_passes ... ok
+test given_result_return_when_checked_then_errors_is_required ... ok
+test given_the_crate_when_checked_then_every_public_function_passes ... ok
+test given_missing_sections_when_checked_then_each_is_reported ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/lee.rs (target/debug/build/ricemath-phys-stats/41722c41f5e7dc7a/out/lee-41722c41f5e7dc7a)
+
+running 6 tests
+test global_at_least_local ... ok
+test sidak_rises_with_trials ... ok
+test sidak_small_p_and_limits ... ok
+test trials_factor_rises ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/limits.rs (target/debug/build/ricemath-phys-stats/f433390b0a0f7989/out/limits-f433390b0a0f7989)
+
+running 3 tests
+test zero_count_closed_form ... ok
+test equations_and_order ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-phys-stats/f14dcf3d980e36cc/out/lint_standard-f14dcf3d980e36cc)
+
+running 3 tests
+test javascript_with_missing_node_reports_the_required_tool_and_fails ... ok
+test javascript_without_inputs_reports_why_it_is_skipped ... ok
+test javascript_inputs_run_node_and_typescript_checks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_10_float_normal.rs (target/debug/build/ricemath-phys-stats/61ce06706b2aed6c/out/mutants_10_float_normal-61ce06706b2aed6c)
+
+running 5 tests
+test discovery_count_limit_is_a_status ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test special_values_keep_sign_and_payload ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_float_normal.rs (target/debug/build/ricemath-phys-stats/5d8d862ade1da108/out/mutants_11_float_normal-5d8d862ade1da108)
+
+running 6 tests
+test cls_from_q_status_on_each_side ... ok
+test f32_round_trip_is_exact_around_the_normal_edge ... ok
+test discovery_count_limit_is_a_status ... ok
+test special_values_keep_sign_and_payload ... ok
+test trials_factor_status_on_each_side ... ok
+test z_from_p_around_one_half ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_counting_fc_poisson.rs (target/debug/build/ricemath-phys-stats/952469f8de8f8c91/out/mutants_1_counting_fc_poisson-952469f8de8f8c91)
+
+running 12 tests
+test cls_expected_limits_median_count_at_an_exact_quantile ... ok
+test fc_acceptance_checks_the_sum_of_mu_and_b ... ok
+test discovery_count_past_limit_is_no_value ... ok
+test fc_acceptance_starts_at_the_higher_ranked_count ... ok
+test fc_acceptance_stops_when_the_sum_equals_cl ... ok
+test fc_interval_scans_the_grid_value_equal_to_mu_max ... ok
+test discovery_p_value_count_limits ... ok
+test trials_factor_subnormal_local_tail_is_no_value ... ok
+test poisson_cdf_and_sf_at_count_equal_to_mean ... ok
+test z_from_p_accepts_the_smallest_normal_value ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+test fc_interval_ratio_at_the_limit_is_allowed ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/mutants_2_onoff_solve.rs (target/debug/build/ricemath-phys-stats/393cf0c7c62bd66b/out/mutants_2_onoff_solve-393cf0c7c62bd66b)
+
+running 1 test
+test positive_signal_survives_underflowing_background_square ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_counting_asymptotic.rs (target/debug/build/ricemath-phys-stats/e0e6dc6ee39b5507/out/mutants_3_counting_asymptotic-e0e6dc6ee39b5507)
+
+running 6 tests
+test discovery_accepts_an_exact_tail_tie_at_the_first_count ... ok
+test cls_rejects_a_nonzero_subnormal_denominator ... ok
+test discovery_accepts_the_smallest_normal_tail ... ok
+test expected_limit_accepts_the_smallest_normal_product ... ok
+test discovery_reports_the_doubling_bound_failure ... ok
+test normal_tail_jumps_over_the_smallest_normal_value ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_lee.rs (target/debug/build/ricemath-phys-stats/fd1bc1421d2fadc4/out/mutants_4_lee-fd1bc1421d2fadc4)
+
+running 2 tests
+test trials_factor_skips_exact_min_positive_f32 ... ok
+test trials_factor_skips_exact_min_positive_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_normal.rs (target/debug/build/ricemath-phys-stats/80477ac4d4b87e88/out/mutants_5_float_normal-80477ac4d4b87e88)
+
+running 5 tests
+test z_from_p_at_one_half_f32 ... ok
+test discovery_count_doubling_never_equals_max_count ... ok
+test cls_denominator_never_equals_min_positive_f32 ... ok
+test z_from_p_at_one_half_f64 ... ok
+test cls_denominator_never_equals_min_positive_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_float_normal.rs (target/debug/build/ricemath-phys-stats/6f8dd499dfc3ee9a/out/mutants_6_float_normal-6f8dd499dfc3ee9a)
+
+running 2 tests
+test discovery_count_tie_at_first_doubling_step_answers_one ... ok
+test discovery_count_tie_is_inclusive_for_larger_mean ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_float_normal.rs (target/debug/build/ricemath-phys-stats/3361096bc0b48c6d/out/mutants_7_float_normal-3361096bc0b48c6d)
+
+running 7 tests
+test f64_to_f32_at_least_normal_exponent_is_exact ... ok
+test discovery_count_past_the_count_limit_is_an_error ... ok
+test nan_sign_and_quiet_bit_survive_both_conversions ... ok
+test poisson_cdf_at_zero_equals_pmf_at_zero ... ok
+test poisson_sf_at_count_limit_ends_on_tolerance ... ok
+test underflowed_tail_is_an_error ... ok
+test z_from_p_at_one_half_is_positive_zero ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_float_normal.rs (target/debug/build/ricemath-phys-stats/d4ec9ba56d488304/out/mutants_8_float_normal-d4ec9ba56d488304)
+
+running 2 tests
+test cls_from_q_denominator_never_exactly_min_positive ... ok
+test trials_factor_p_local_never_exactly_min_positive ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/normal.rs (target/debug/build/ricemath-phys-stats/132f3956cb537ad7/out/normal-132f3956cb537ad7)
+
+running 4 tests
+test monotone_tail ... ok
+test symmetry ... ok
+test round_trip_and_reflection ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/onoff.rs (target/debug/build/ricemath-phys-stats/a9bd1c291772f447/out/onoff-a9bd1c291772f447)
+
+running 6 tests
+test li_ma_equals_signed_root_of_q ... ok
+test li_ma_sign_follows_excess ... ok
+test profile_b_large_signal_is_finite ... ok
+test q_at_best_signal_is_zero ... ok
+test profile_b_solves_the_score ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-phys-stats/57647259eea51cb5/out/plain_api_unchanged-57647259eea51cb5)
+
+running 5 tests
+test changed_or_missing_pin_names_the_function_and_additions_are_allowed ... ok
+test pinned_scalar_functions_have_three_points_in_both_types ... ok
+test documented_discrete_seams_are_observable ... ok
+test uncertainty_table_covers_public_functions ... ok
+test plain_signatures_and_result_bits_are_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/poisson.rs (target/debug/build/ricemath-phys-stats/ce3e231c58ad8046/out/poisson-ce3e231c58ad8046)
+
+running 4 tests
+test large_counts_in_f32 ... ok
+test sums_close ... ok
+test recurrence ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/poisson_method_docs.rs (target/debug/build/ricemath-phys-stats/7c618e94aff45f01/out/poisson_method_docs-7c618e94aff45f01)
+
+running 2 tests
+test poisson_cdf_method_matches_functions_page ... ok
+test poisson_sf_method_matches_functions_page ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-phys-stats/f33ccd55106dc32f/out/readme_for_users-f33ccd55106dc32f)
+
+running 7 tests
+test readme_starts_with_the_crate_name ... ok
+test readme_sources_do_not_claim_a_read_source ... ok
+test readme_rust_code_lines_fit_the_crates_io_column ... ok
+test readme_has_release_notes_with_dates_and_a_link_to_the_changelog ... ok
+test readme_tables_have_at_most_three_columns ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_sections_come_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-phys-stats/be87c80b4fed369b/out/replay_guard-be87c80b4fed369b)
+
+running 4 tests
+test the_textbook_poisson_form_fails_in_f32 ... ok
+test a_value_for_an_error_row_fails ... ok
+test a_relative_error_of_1e_12_fails ... ok
+test a_wrong_input_name_fails ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-phys-stats/4eb588e16f614aab/out/sverif-4eb588e16f614aab)
+
+running 47 tests
+test d1_2_constants_and_count_end ... ok
+test d3_11_f32_overflow_asimov ... ok
+test d3_12_f32_exact_counts ... ok
+test d3_14_fc_acceptance_tie ... ok
+test d3_13_g_and_poisson_cdf_switches ... ok
+test d3_13_z_from_p_switch_at_half ... ok
+test d3_14_fc_acceptance_zero ... ok
+test d3_15_cls_b_zero_and_onoff_zero_counts ... ok
+test d3_9_no_value_causes ... ok
+test d3_7_max_float_each_argument ... ok
+test d3_first_bad_argument_named ... ok
+test d3_range_ends ... ok
+test d4_17_gross_vitells_and_trials_factor ... ok
+test d4_17_sidak_properties ... ok
+test d4_18_determinism ... ok
+test d4_asimov_limits ... ok
+test d4_9_asimov_unc_properties ... ok
+test d4_normal_properties ... ok
+test d4_4_poisson_monotony ... ok
+test d4_limits ... ok
+test d3_nan_inf_negative_all_functions ... ok
+test d1_10_replay ... ok
+test d1_9_scope_bullets_map_to_modules ... ok
+test d4_poisson_closure ... ok
+test d4_prop_4_11 ... ok
+test d4_prop_4_14 ... ok
+test d4_prop_4_15 ... ok
+test d4_prop_4_16 ... ok
+test d5_go_tolerance_is_exactly_one_ulp ... ok
+test d4_prop_4_12 ... ok
+test d5_go_tolerance_rule_cases ... ok
+test d4_prop_4_10 ... ok
+test d4_18_f32_versus_f64_rounding ... ok
+test d7_1_manifest_rows_and_headers ... ok
+test d4_prop_4_7 ... ok
+test d6_5_docs_name_the_same_functions ... ok
+test d7_2_literals_not_wider_than_spec_bound ... ok
+test d7_2_literal_versus_bound_listing ... ok
+test d7_5_every_d3_d4_id_has_a_test ... ok
+test d6_2_each_function_states_float_choice ... ok
+test d7_4_fixture_rows_per_function ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test d6_4_citations_match_specs_and_no_locator ... ok
+test d4_prop_4_13 ... ok
+test d3_range_ends_all_functions ... ok
+test d5_cross_binding_bit_equality ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-phys-stats/00bb8ba02746f8c9/out/uncertain-00bb8ba02746f8c9)
+
+running 5 tests
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_input_near_its_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_numeric_slopes_when_propagate_runs_then_gradient_agrees ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/uncertain_asimov.rs (target/debug/build/ricemath-phys-stats/c9f54b87489d5b1b/out/uncertain_asimov-c9f54b87489d5b1b)
+
+running 6 tests
+test errors_and_f32 ... ok
+test discovery_and_exclusion_gradients ... ok
+test exact_inputs_and_zero_signal ... ok
+test std_dev_matches_linear_sum_and_correlation ... ok
+test near_limit_for_each_input ... ok
+test unc_gradient_both_branches ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_lee_onoff.rs (target/debug/build/ricemath-phys-stats/ce7220a926c82c5e/out/uncertain_lee_onoff-ce7220a926c82c5e)
+
+running 4 tests
+test lee_gradients_match_differences ... ok
+test li_ma_gradient_sign_zero_and_limit ... ok
+test sidak_gradient_and_edges ... ok
+test q_zero_rule ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_normal.rs (target/debug/build/ricemath-phys-stats/a63f016f2e8e3b77/out/uncertain_normal-a63f016f2e8e3b77)
+
+running 7 tests
+test given_analytic_slopes_when_u_runs_then_std_dev_is_slope_times_sigma ... ok
+test given_exact_input_when_propagate_runs_then_gradient_is_full ... ok
+test given_bad_inputs_when_called_then_errors_name_std_dev_and_matrix ... ok
+test given_huge_slope_when_std_dev_overflows_then_error_not_infinity ... ok
+test given_p_near_edge_when_u_runs_then_warning_names_p_and_result_is_full ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_seeded_monte_carlo_when_compared_then_std_dev_agrees ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_reference.rs (target/debug/build/ricemath-phys-stats/77856360229defcc/out/uncertain_reference-77856360229defcc)
+
+running 5 tests
+test given_bits_when_u_runs_then_value_equals_plain_and_exact_gives_zero ... ok
+test given_q_at_zero_when_u_runs_then_slope_is_unavailable_unless_exact ... ok
+test given_reference_table_when_replayed_then_value_and_gradient_agree ... ok
+test given_q_tilde_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_smooth_functions_when_u_runs_then_std_dev_matches_monte_carlo ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/uncertain_rest2.rs (target/debug/build/ricemath-phys-stats/6dd2cc97d9edea44/out/uncertain_rest2-6dd2cc97d9edea44)
+
+running 8 tests
+test given_bad_inputs_when_u_runs_then_errors_name_the_problem ... ok
+test given_f32_inputs_when_u_runs_then_value_bits_equal_plain_f32 ... ok
+test given_inputs_near_their_range_when_u_runs_then_near_limit_names_the_input ... ok
+test given_quantile_seam_when_u_runs_then_jump_is_unavailable_and_far_points_are_normal ... ok
+test given_points_when_u_runs_then_value_bits_equal_plain_and_exact_gives_zero ... ok
+test given_n_off_zero_seam_when_u_runs_then_corner_is_near_limit_and_matches_monte_carlo ... ok
+test given_grid_ends_when_fc_u_runs_then_moving_end_is_unavailable_and_still_end_has_zero_std_dev ... ok
+test given_fixed_seed_samples_when_u_runs_then_std_dev_is_close_to_monte_carlo ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/uncertain_smooth_cases.rs (target/debug/build/ricemath-phys-stats/35fc0f3d1b0adfc0/out/uncertain_smooth_cases-35fc0f3d1b0adfc0)
+
+running 3 tests
+test nan_z_is_a_plain_error ... ok
+test sidak_rejects_small_trials ... ok
+test sidak_warns_near_each_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-phys-stats/4dfad7a42e3f7ac6/out/wheels_manylinux-4dfad7a42e3f7ac6)
+
+running 4 tests
+test given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures ... ok
+test given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jobs ... ok
+test given_all_workflows_when_read_then_no_remote_workflow_or_retired_target_is_used ... ok
+test given_platform_workflows_when_read_then_they_use_local_jobs_and_portable_runners ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_phys_stats
+
+running 94 tests
+test src/asimov_u.rs - asimov::asimov_exclusion_z_propagate (line 243) ... ok
+test src/asimov.rs - asimov::asimov_exclusion_z (line 194) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_propagate (line 162) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_propagate (line 330) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z_unc (line 126) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_unc_u (line 287) ... ok
+test src/asimov.rs - asimov::asimov_discovery_z (line 66) ... ok
+test src/asimov_u.rs - asimov::asimov_discovery_z_u (line 123) ... ok
+test src/asimov_u.rs - asimov::asimov_exclusion_z_u (line 205) ... ok
+test src/asymptotic.rs - asymptotic::p_value_from_q (line 57) ... ok
+test src/asymptotic.rs - asymptotic::cls_from_q (line 154) ... ok
+test src/asymptotic.rs - asymptotic::expected_cls_limit (line 209) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_u (line 379) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_propagate (line 529) ... ok
+test src/asymptotic.rs - asymptotic::p_value_q_tilde (line 103) ... ok
+test src/asymptotic_u.rs - asymptotic::expected_cls_limit_u (line 484) ... ok
+test src/asymptotic_u.rs - asymptotic::cls_from_q_propagate (line 422) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_u (line 272) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_propagate (line 162) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_from_q_u (line 128) ... ok
+test src/batch.rs - batch::batch_kernel (line 54) ... ok
+test src/asymptotic_u.rs - asymptotic::p_value_q_tilde_propagate (line 313) ... ok
+test src/batch.rs - batch::onoff_profile_b_batch (line 117) ... ok
+test src/cls.rs - cls::cls_expected_limits (line 173) ... ok
+test src/cls.rs - cls::cls_upper_limit (line 120) ... ok
+test src/cls.rs - cls::cls_values (line 66) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_u (line 140) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_propagate (line 301) ... ok
+test src/cls_u.rs - cls::cls_upper_limit_propagate (line 182) ... ok
+test src/cls_u.rs - cls::cls_values_propagate (line 70) ... ok
+test src/cls_u.rs - cls::cls_values_u (line 29) ... ok
+test src/counting.rs - counting::discovery_count (line 195) ... ok
+test src/cls_u.rs - cls::cls_expected_limits_u (line 258) ... ok
+test src/counting.rs - counting::discovery_p_value (line 68) ... ok
+test src/counting.rs - counting::lr_discovery_z (line 129) ... ok
+test src/counting_u.rs - counting::discovery_p_value_u (line 27) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_propagate (line 143) ... ok
+test src/counting_u.rs - counting::discovery_p_value_propagate (line 62) ... ok
+test src/counting_u.rs - counting::lr_discovery_z_u (line 111) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_acceptance (line 132) ... ok
+test src/lee.rs - lee::gross_vitells_p_global (line 72) ... ok
+test src/lee.rs - lee::sidak_p_global (line 167) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_u (line 67) ... ok
+test src/lee.rs - lee::trials_factor (line 116) ... ok
+test src/lee_u.rs - lee::gross_vitells_p_global_propagate (line 115) ... ok
+test src/lee_u.rs - lee::sidak_p_global_u (line 228) ... ok
+test src/lee_u.rs - lee::sidak_p_global_propagate (line 268) ... ok
+test src/lee_u.rs - lee::trials_factor_u (line 150) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/lee_u.rs - lee::trials_factor_propagate (line 193) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/limits.rs - limits::central_interval (line 138) ... ok
+test src/limits.rs - limits::lower_limit (line 91) ... ok
+test src/limits.rs - limits::central_interval_u (line 363) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_propagate (line 76) ... ok
+test src/limits.rs - limits::lower_limit_propagate (line 318) ... ok
+test src/limits.rs - limits::lower_limit_u (line 286) ... ok
+test src/limits.rs - limits::central_interval_propagate (line 403) ... ok
+test src/limits.rs - limits::upper_limit_propagate (line 241) ... ok
+test src/limits.rs - limits::upper_limit (line 44) ... ok
+test src/normal.rs - normal::normal_cdf_propagate (line 313) ... ok
+test src/normal.rs - normal::normal_cdf_u (line 246) ... ok
+test src/normal.rs - normal::normal_cdf (line 84) ... ok
+test src/limits.rs - limits::upper_limit_u (line 209) ... ok
+test src/normal.rs - normal::normal_sf_propagate (line 279) ... ok
+test src/normal.rs - normal::normal_sf_u (line 215) ... ok
+test src/normal.rs - normal::z_from_p (line 129) ... ok
+test src/normal.rs - normal::normal_sf (line 42) ... ok
+test src/normal.rs - normal::z_from_p_propagate (line 386) ... ok
+test src/normal.rs - normal::z_from_p_u (line 353) ... ok
+test src/onoff.rs - onoff::onoff_profile_b (line 138) ... ok
+test src/onoff.rs - onoff::li_ma_z (line 72) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_propagate (line 59) ... ok
+test src/onoff.rs - onoff::onoff_q (line 205) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_propagate (line 241) ... ok
+test src/onoff_u.rs - onoff::onoff_profile_b_u (line 196) ... ok
+test src/onoff_u.rs - onoff::li_ma_z_u (line 24) ... ok
+test src/onoff_u.rs - onoff::onoff_q_propagate (line 326) ... ok
+test src/onoff_u.rs - onoff::onoff_q_u (line 282) ... ok
+test src/poisson.rs - poisson::poisson_cdf_propagate (line 421) ... ok
+test src/poisson.rs - poisson::poisson_pmf (line 59) ... ok
+test src/poisson.rs - poisson::poisson_cdf_u (line 388) ... ok
+test src/poisson.rs - poisson::poisson_cdf (line 103) ... ok
+test src/poisson.rs - poisson::poisson_pmf_u (line 311) ... ok
+test src/poisson.rs - poisson::poisson_pmf_propagate (line 344) ... ok
+test src/poisson.rs - poisson::poisson_sf (line 147) ... ok
+test src/poisson.rs - poisson::poisson_sf_propagate (line 498) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 58) ... ok
+test src/poisson.rs - poisson::poisson_sf_u (line 465) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 82) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 103) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+test src/fc_poisson_u.rs - fc_poisson::fc_interval_u (line 29) ... ok
+test src/fc_poisson.rs - fc_poisson::fc_interval (line 190) ... ok
+
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 1.14s; merged doctests compilation took 1.08s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/target/doc/ricemath_phys_stats/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
