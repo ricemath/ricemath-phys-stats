@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import * as functions from "../src/functions.ts";
+import * as functionsU from "../src/functions_u.ts";
 const excel = new URL("../", import.meta.url);
 const read = (name: string): string => readFileSync(new URL(name, excel), "utf8");
 function sandbox(check: (root: string) => void): void {
@@ -22,14 +23,14 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 5000,
   });
 }
-await test("Given generated metadata, when checked, then all 30 functions match", (): void => {
+await test("Given generated metadata, when checked, then all 58 functions match", (): void => {
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
     assert.equal(result.status, 0, String(result.stderr));
     const metadata = JSON.parse(read("generated/functions.json")) as {
       functions: { description: string }[];
     };
-    assert.equal(metadata.functions.length, 30);
+    assert.equal(metadata.functions.length, 58);
     for (const fn of metadata.functions) assert.doesNotMatch(fn.description, /[{}*]/);
   });
 });
@@ -75,12 +76,13 @@ for (const [name, before, after] of [
 }
 await test("Given metadata, when runtime registers, then every id maps to its export", (): void => {
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
-  const pairs = [...read("src/register.ts").matchAll(/^  (\w+): functions\.(\w+),$/gm)];
+  const pairs = [...read("src/register.ts").matchAll(/^  (\w+): (functionsU?)\.(\w+),$/gm)];
   assert.deepEqual(
     pairs.map((pair) => pair[1]).sort(),
     metadata.functions.map((fn) => fn.id).sort(),
   );
-  for (const pair of pairs) assert.ok((pair[2] ?? "") in functions);
+  for (const pair of pairs)
+    assert.ok((pair[3] ?? "") in (pair[2] === "functionsU" ? functionsU : functions));
 });
 await test("Given build inputs, when built, then runtime files preserve layout", (): void => {
   sandbox((root) => {

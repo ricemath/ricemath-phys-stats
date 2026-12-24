@@ -41,3 +41,16 @@ export function call<T>(fn: () => T): T {
     throw error;
   }
 }
+
+/** One cell of a result row: a number, a note or an Excel error. */
+export type Cell = number | string | Error;
+
+/** The `#N/A` error of an unavailable output, with the reason in the text. */
+export function naError(reason: string): Error {
+  return makeError("#N/A", reason);
+}
+
+/** Refuse a call with the `#NUM!` error that names the input. */
+export function badInput(input: string, reason: string): never {
+  throw makeError("#NUM!", `${input}: ${reason}`);
+}

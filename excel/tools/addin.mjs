@@ -10,7 +10,7 @@ const require = (ok, message) => {
 const assets = ["excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"];
 const scripts = ["excel/src/engine.js", "excel/src/functions.js", "excel/src/register.js"];
 const shape = (type) => ({
-  type: "number",
+  type: type.startsWith("Cell") ? "any" : "number",
   dimensionality: type.endsWith("[][]") ? "matrix" : "scalar",
 });
 function metadata() {
@@ -20,7 +20,7 @@ function metadata() {
     const source = read(`excel/src/${file}`);
     const before = functions.length;
     for (const match of source.matchAll(
-      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*)\s*=>/g,
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const (\w+)\s*=\s*\(([^)]*)\):\s*(number(?:\[\])*|Cell\[\]\[\])\s*=>/g,
     )) {
       const lines = match[1].split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
       const tag = lines.find((line) => line.startsWith("@customfunction"));

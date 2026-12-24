@@ -100,6 +100,7 @@ static void check_docs(HMODULE module) {
     check(file != NULL, "docs/excel-xll.md readable");
     if (file == NULL) { return; }
     unsigned listed[sizeof(rows) / sizeof(rows[0])] = {0};
+    unsigned listed_u[sizeof(urows) / sizeof(urows[0])] = {0};
     char line[2048];
     while (fgets(line, sizeof(line), file) != NULL) {
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
@@ -107,10 +108,19 @@ static void check_docs(HMODULE module) {
             (void)snprintf(cell, sizeof(cell), "| `%s` |", rows[i].name);
             if (strncmp(line, cell, strlen(cell)) == 0) { ++listed[i]; }
         }
+        for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+            char cell[128];
+            (void)snprintf(cell, sizeof(cell), "| `%s` |", urows[i].name);
+            if (strncmp(line, cell, strlen(cell)) == 0) { ++listed_u[i]; }
+        }
     }
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         if (listed[i] != 1) { (void)fprintf(stderr, "Document must list %s exactly once in its function table\n", rows[i].name); }
         check(listed[i] == 1, "document registered Excel id");
+    }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+        if (listed_u[i] != 1) { (void)fprintf(stderr, "Document must list %s exactly once in its function table\n", urows[i].name); }
+        check(listed_u[i] == 1, "document registered _U Excel id");
     }
     check(fseek(file, 0, SEEK_SET) == 0, "document seek");
     check(compare_example(file, expected, stderr) == 0, "document example matches exported UDFs");
