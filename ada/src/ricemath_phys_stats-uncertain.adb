@@ -15,7 +15,7 @@ is
 
    function Image (N : Note) return String
    is (case N.Kind is
-         when No_Note => "",
+         when No_Note    => "",
          when Near_Limit => "near_limit: " & Image (N.Input));
 
    function Std_Dev_Of
@@ -56,8 +56,7 @@ is
    end Bad_Correlation;
 
    --  Near-limit note when value +/- 2 std_dev leaves [Lo, Hi).
-   function Range_Note
-     (Name : String; M : Measured; Lo, Hi : Real) return Note
+   function Range_Note (Name : String; M : Measured; Lo, Hi : Real) return Note
    is (if M.Value - Two * M.Std_Dev < Lo
          or else M.Value + Two * M.Std_Dev >= Hi
        then (Near_Limit, To_Text (Name))
@@ -99,7 +98,10 @@ is
              then -Inv_Sqrt_Tau * Ops.Exp (-0.5 * Z.Value * Z.Value)
              else 0.0),
             0.0],
-           [Z.Std_Dev, 0.0], 1, Identity, No_Input);
+           [Z.Std_Dev, 0.0],
+           1,
+           Identity,
+           No_Input);
    end Normal_Sf;
 
    function Normal_Cdf (Z : Measured) return Measured_Result is
@@ -127,7 +129,11 @@ is
       begin
          return
            Finish
-             (Z.Value, [-1.0 / Pdf, 0.0], [P.Std_Dev, 0.0], 1, Identity,
+             (Z.Value,
+              [-1.0 / Pdf, 0.0],
+              [P.Std_Dev, 0.0],
+              1,
+              Identity,
               Range_Note ("p", P, Real'Model_Small, 1.0));
       end;
    end Z_From_P;
@@ -174,7 +180,11 @@ is
       end if;
       return
         Finish
-          (Z, [Gs, Gb], [S.Std_Dev, B.Std_Dev], 2, R,
+          (Z,
+           [Gs, Gb],
+           [S.Std_Dev, B.Std_Dev],
+           2,
+           R,
            (if Ns.Kind = Near_Limit then Ns else Nb));
    end Asimov_Pair;
 
