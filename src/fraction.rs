@@ -74,7 +74,7 @@ fn order<T: Float>(low: T, high: T) -> [T; 2] {
 /// use ricemath_phys_stats::fraction_interval_bayes;
 /// // 5 of 10 at the 1 sigma level, uniform prior: symmetric around 1/2 (Cameron 2011, Table 1).
 /// let [lo, hi] = fraction_interval_bayes(5, 10, 0.683, 1.0_f64, 1.0).unwrap();
-/// assert!((lo - 0.275).abs() < 6e-4 && (hi - 0.725).abs() < 6e-4);
+/// assert!((lo - 0.356).abs() < 6e-4 && (hi - 0.644).abs() < 6e-4);
 /// ```
 ///
 /// # How it fits
