@@ -9,6 +9,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HEADER = HERE.parent / "capi/include/ricemath_physstats.h"
+UHEADER = HERE.parent / "capi/include/ricemath_phys_stats_uncertain.h"
+UPROTO = re.compile(
+    r"^int32_t rm_phys_stats_(\w+)_propagate\((.*?)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
+)
 PROTO = re.compile(
     r"^int32_t rm_physstats_(\w+)\((.*)RmPhysstatsErrorDetail \*detail\);$", re.MULTILINE
 )
