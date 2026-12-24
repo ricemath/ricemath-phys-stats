@@ -69,17 +69,15 @@ def _correlation(items: list[tuple[Any, float, float]]) -> list[float] | None:
     return matrix
 
 
-def _raise(code: int, detail: Any) -> None:
-    """Map the three new C kinds onto the existing exception classes."""
-    from ._errors import InvalidInputError, NoValueError, PhysStatsError, check  # noqa: PLC0415
-
+def _raise(errors: Any, code: int, detail: Any) -> None:
+    """Map the three new C kinds onto the existing exception classes of `errors`."""
     kind = code & KIND_MASK
     if kind in {BAD_STD_DEV, BAD_CORRELATION}:
-        raise InvalidInputError(code, detail)
+        raise errors.InvalidInputError(code, detail)
     if kind == UNAVAILABLE:
-        raise NoValueError(code, detail)
-    check(code, detail)
-    raise PhysStatsError(code, detail)
+        raise errors.NoValueError(code, detail)
+    errors.check(code, detail)
+    raise errors.PhysStatsError(code, detail)
 
 
 def _reject_batch(arguments: Mapping[str, Any]) -> None:
@@ -101,6 +99,7 @@ def propagator(
     params: str,
     outputs: int,
     detail_type: type,
+    errors: Any,
 ) -> Callable[[Mapping[str, Any], Exception], Any] | None:
     """Build the fallback of one function, or None when the library has no such export."""
     f32 = name.endswith("_f32")
@@ -161,7 +160,7 @@ def propagator(
             c.byref(detail),
         )
         if status:
-            _raise(status, detail)
+            _raise(errors, status, detail)
         return _assemble(out, grad, items, names, note_text)
 
     return run
