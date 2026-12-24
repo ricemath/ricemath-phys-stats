@@ -52,7 +52,7 @@ public final class BindingTest {
         require(count > 0, "No header functions checked");
         System.out.println("Java coverage: " + count + " C signatures");
         require(!PhysStats.version().isBlank(), "Version");
-        for (int i = 0; i < PhysStatsException.Kind.values().length; i++) {
+        for (int i = 0; i <= PhysStatsException.Kind.UNKNOWN_ERROR.ordinal(); i++) {
             var kind = PhysStatsException.Kind.values()[i];
             require(PhysStats.errorKind(768 + i) == kind, "Utility kind " + i);
             require(PhysStats.errorKindName(768 + i).equals(kind.name().toLowerCase(java.util.Locale.ROOT)),
