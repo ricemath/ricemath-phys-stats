@@ -2523,3 +2523,15 @@ ok  	ricemath.com/phys-stats	1.320s
 == Ada: build with warnings as errors (ada/)
 
 == Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck is not installed; rules check
+
+== Ada: gnatprove level 2 (silver) on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (26 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
