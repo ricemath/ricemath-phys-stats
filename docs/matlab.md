@@ -461,7 +461,7 @@ Printed result:
 |---|---|---|---|---|
 | `s` | double or single, real, full array; scalar or array | none | the expected signal count | A finite number, 0 or more |
 | `b` | double or single, real, full array; scalar or array | none | the expected background count | A finite number above 0 |
-| `sigma_b` | double or single, real, full array; scalar or array | none | the uncertainty of the background count | A finite number, 0 or more |
+| `sigma_b` | double or single, real, full array; scalar or array | none | the spread of the background count | A finite number, 0 or more |
 
 - **Result:** a `double` array (`single` when an input is `single`) with the size of the broadcast inputs. The expected discovery significance, in standard deviations.
 - **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
@@ -1094,6 +1094,44 @@ ricemath:physstats:invalid_input
 - Counts must fit `uint32`. The largest count is 1,000,000. A count result is `uint32`.
 - Inputs are full, real, numeric arrays. A single value expands to fit the other inputs (broadcast).
 - The gateway keeps the exact bits of the core result, including a negative zero. Decimal output rounds, so compare with `num2hex` or `typecast`.
+
+## Measured inputs
+
+Plain calls do not change. A call with plain numbers has the same signature, errors, result type and result bits as before, and it is not slower. This section is for a measured input: a number with a standard deviation, written `std_dev`.
+
+A measured input is a scalar struct with the two fields `value` and `std_dev`. You can mix plain numbers and structs in one call. The arguments stay in the order of the plain call. A count (such as `n`) stays a plain number. A struct array is an error.
+
+Plain call and measured call side by side:
+
+```matlab
+plain = ricemath.physstats.asimov_discovery_z(10, 100)
+s = struct('value', 10, 'std_dev', 1);
+b = struct('value', 100, 'std_dev', 5);
+measured = ricemath.physstats.asimov_discovery_z(s, b)
+```
+
+The plain call returns `0.9840`. The measured call returns a struct with the fields `value` (`0.9840`), `std_dev` (`0.0997`), `gradient` (`[0.09686 -0.00477]`) and `unavailable`. A function with several outputs gives row vectors in output order, and `gradient` has one row for each output.
+
+The calculation treats the inputs as independent. Here, `std_dev` of the result is the square root of the sum of the squares of each slope times its `std_dev`. A plain number counts as a struct with `std_dev` 0. If every input is plain or has `std_dev` 0, the result `std_dev` is 0.
+
+For inputs that are linked (correlated), use `gradient` to get the full variance. With the slopes `g` and the standard deviations `s`, the variance is `(g .* s) * C * (g .* s)'`, where `C` is the correlation matrix:
+
+```matlab
+g = measured.gradient;
+sigma = [1 5];
+C = [1 0.5; 0.5 1];
+correlated = sqrt((g .* sigma) * C * (g .* sigma)')
+```
+
+This prints `0.0874`, against `0.0997` for independent inputs.
+
+If an output cannot be found, its `value`, `std_dev` and `gradient` are `NaN`, and the matching cell of `unavailable` holds the reason. The other outputs stay valid. If every output is lost, the call throws an error.
+
+If the two-standard-deviation interval of an input leaves the range of the function, or is near a corner, the call returns the full result and also sends a warning. The warning identifier is `ricemath:physstats:near_limit` and the text names the input.
+
+A bad `std_dev` (negative, infinite or `NaN`), a struct array or a bad `value` throws `ricemath:physstats:invalid_input`. The message names `std_dev` for a bad deviation. Core errors keep their usual identifiers.
+
+An object from RiceMath Uncertain that is stored as a plain double (a handle that was changed to a number) cannot be recognized. The call sees only a number with `std_dev` 0 and the link between inputs is lost. Pass a struct with `value` and `std_dev` and use `gradient` for linked inputs.
 
 ## Accuracy
 
