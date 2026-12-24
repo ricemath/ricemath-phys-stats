@@ -11,7 +11,8 @@ fn root() -> PathBuf {
 
 /// Names of the `_propagate` functions in the header, with the `_f32` marker kept.
 fn header_names() -> Vec<String> {
-    let text = fs::read_to_string(root().join("capi/include/ricemath_phys_stats_uncertain.h")).unwrap();
+    let text =
+        fs::read_to_string(root().join("capi/include/ricemath_phys_stats_uncertain.h")).unwrap();
     text.lines()
         .filter_map(|l| {
             let l = l.strip_prefix("int32_t rm_phys_stats_")?;
@@ -32,7 +33,10 @@ fn every_propagate_function_has_a_cobol_paragraph_and_call() {
         let base = name.strip_suffix("_f32").unwrap_or(name);
         let suffix = if base.len() != name.len() { "-32" } else { "" };
         let label = format!("RM-U-{}{suffix}.", base.replace('_', "-").to_uppercase());
-        assert!(calls.contains(&format!("       {label}\n")), "missing paragraph {label}");
+        assert!(
+            calls.contains(&format!("       {label}\n")),
+            "missing paragraph {label}"
+        );
     }
     assert!(calls.contains("CALL \"rm_phys_stats_note_text\""));
 }
@@ -48,7 +52,9 @@ fn arrays_go_by_reference_and_counts_by_value() {
 #[test]
 fn example_prints_the_readme_output() {
     let lib = root().join("target/release");
-    if Command::new("cobc").arg("--version").output().is_err() || !lib.join("libricemath_phys_stats_capi.so").exists() {
+    if Command::new("cobc").arg("--version").output().is_err()
+        || !lib.join("libricemath_phys_stats_capi.so").exists()
+    {
         eprintln!("cobc or the built C library is missing: skipped");
         return;
     }
@@ -74,7 +80,10 @@ fn example_prints_the_readme_output() {
     println!("{got}");
     let readme = fs::read_to_string(root().join("cobol/README.md")).unwrap();
     let marker = "<!-- expected output of cobol/example/uncertain.cob -->\n```text\n";
-    let start = readme.find(marker).expect("README has the expected-output block") + marker.len();
+    let start = readme
+        .find(marker)
+        .expect("README has the expected-output block")
+        + marker.len();
     let expected = &readme[start..start + readme[start..].find("```").unwrap()];
     assert_eq!(got, expected);
 }
