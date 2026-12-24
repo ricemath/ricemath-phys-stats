@@ -29,7 +29,7 @@ static int is_error(const XLOPER12 *r, int32_t code) {
 static int u_matches(const XLOPER12 *r, const rm_measured_out *o, int outputs, int expect_note) {
     if (r == NULL || r->xltype != xltypeMulti || r->val.array.rows != outputs || r->val.array.columns != 3) { return 0; }
     for (int i = 0; i < outputs; ++i) {
-        const XLOPER12 *c = &r->val.array.lparray[3 * i];
+        const XLOPER12 *c = &r->val.array.lparray[3 * (size_t)i];
         if (c[0].xltype != xltypeNum || c[1].xltype != xltypeNum || c[2].xltype != xltypeStr) { return 0; }
         if (!same_bits(c[0].val.num, o[i].value) || !same_bits(c[1].val.num, o[i].std_dev)) { return 0; }
         if (expect_note == 0 && c[2].val.str[0] != 0) { return 0; }
