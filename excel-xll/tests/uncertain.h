@@ -55,7 +55,9 @@ static void test_u_row(HMODULE module, size_t row) {
     check(o[0].std_dev == 0.0, "all inputs exact gives std_dev 0");
     memcpy(spread, in, sizeof(spread));
     for (size_t k = urows[row].nc; k < nt; ++k) { spread[nt + k] = 0.01 * fabs(sample[k]); }
-    check(urows[row].reference(sample, spread + nt, p) == 0, "C uncertain call with std_dev valid");
+    int32_t code = urows[row].reference(sample, spread + nt, p);
+    if (code != 0) { (void)fprintf(stderr, "%s: C status %d\n", urows[row].c_name, (int)code); }
+    check(code == 0, "C uncertain call with std_dev valid");
     check(u_matches(invoke_u(address, nt, spread), p, urows[row].outputs, 1), "_U with std_dev equals the C call");
     if (urows[row].nc < nt) {
         double bad[10]; memcpy(bad, spread, sizeof(bad));

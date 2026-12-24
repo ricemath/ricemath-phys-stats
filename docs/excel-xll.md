@@ -98,34 +98,34 @@ The result of a `_U` formula is a row of three cells: value, std_dev, note; a fu
 
 | Uncertain formula | C function |
 |---|---|
-| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_discovery_z_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_discovery_z_unc_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_asimov_exclusion_z_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_normal_sf_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_normal_cdf_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_z_from_p_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_cls_from_q_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_expected_cls_limit_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_gross_vitells_p_global_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_trials_factor_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_sidak_p_global_u` |
-| `PHYSSTATS.2_U` | `rm_phys_stats_li_ma_z_u` |
-| `PHYSSTATS.2_U` | `rm_phys_stats_onoff_profile_b_u` |
-| `PHYSSTATS.2_U` | `rm_phys_stats_onoff_q_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_pmf_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_cdf_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_poisson_sf_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_cls_upper_limit_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_lr_discovery_z_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_upper_limit_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_lower_limit_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_p_value_from_q_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_p_value_q_tilde_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_discovery_p_value_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_fc_interval_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_central_interval_u` |
-| `PHYSSTATS.1_U` | `rm_phys_stats_cls_values_u` |
-| `PHYSSTATS.0_U` | `rm_phys_stats_cls_expected_limits_u` |
+| `PHYSSTATS.ASIMOV_DISCOVERY_Z_U` | `rm_phys_stats_asimov_discovery_z_u` |
+| `PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC_U` | `rm_phys_stats_asimov_discovery_z_unc_u` |
+| `PHYSSTATS.ASIMOV_EXCLUSION_Z_U` | `rm_phys_stats_asimov_exclusion_z_u` |
+| `PHYSSTATS.NORMAL_SF_U` | `rm_phys_stats_normal_sf_u` |
+| `PHYSSTATS.NORMAL_CDF_U` | `rm_phys_stats_normal_cdf_u` |
+| `PHYSSTATS.Z_FROM_P_U` | `rm_phys_stats_z_from_p_u` |
+| `PHYSSTATS.CLS_FROM_Q_U` | `rm_phys_stats_cls_from_q_u` |
+| `PHYSSTATS.EXPECTED_CLS_LIMIT_U` | `rm_phys_stats_expected_cls_limit_u` |
+| `PHYSSTATS.GROSS_VITELLS_P_GLOBAL_U` | `rm_phys_stats_gross_vitells_p_global_u` |
+| `PHYSSTATS.TRIALS_FACTOR_U` | `rm_phys_stats_trials_factor_u` |
+| `PHYSSTATS.SIDAK_P_GLOBAL_U` | `rm_phys_stats_sidak_p_global_u` |
+| `PHYSSTATS.LI_MA_Z_U` | `rm_phys_stats_li_ma_z_u` |
+| `PHYSSTATS.ONOFF_PROFILE_B_U` | `rm_phys_stats_onoff_profile_b_u` |
+| `PHYSSTATS.ONOFF_Q_U` | `rm_phys_stats_onoff_q_u` |
+| `PHYSSTATS.POISSON_PMF_U` | `rm_phys_stats_poisson_pmf_u` |
+| `PHYSSTATS.POISSON_CDF_U` | `rm_phys_stats_poisson_cdf_u` |
+| `PHYSSTATS.POISSON_SF_U` | `rm_phys_stats_poisson_sf_u` |
+| `PHYSSTATS.CLS_UPPER_LIMIT_U` | `rm_phys_stats_cls_upper_limit_u` |
+| `PHYSSTATS.LR_DISCOVERY_Z_U` | `rm_phys_stats_lr_discovery_z_u` |
+| `PHYSSTATS.UPPER_LIMIT_U` | `rm_phys_stats_upper_limit_u` |
+| `PHYSSTATS.LOWER_LIMIT_U` | `rm_phys_stats_lower_limit_u` |
+| `PHYSSTATS.P_VALUE_FROM_Q_U` | `rm_phys_stats_p_value_from_q_u` |
+| `PHYSSTATS.P_VALUE_Q_TILDE_U` | `rm_phys_stats_p_value_q_tilde_u` |
+| `PHYSSTATS.DISCOVERY_P_VALUE_U` | `rm_phys_stats_discovery_p_value_u` |
+| `PHYSSTATS.FC_INTERVAL_U` | `rm_phys_stats_fc_interval_u` |
+| `PHYSSTATS.CENTRAL_INTERVAL_U` | `rm_phys_stats_central_interval_u` |
+| `PHYSSTATS.CLS_VALUES_U` | `rm_phys_stats_cls_values_u` |
+| `PHYSSTATS.CLS_EXPECTED_LIMITS_U` | `rm_phys_stats_cls_expected_limits_u` |
 
 ## Errors
 
