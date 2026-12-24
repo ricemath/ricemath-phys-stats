@@ -2,7 +2,8 @@
 //! their output must equal the output block on the page. The page order is checked too.
 
 use core::fmt::Write;
-use ricemath_phys_stats::{Measured, poisson_sf, poisson_sf_u};
+use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};
+use ricemath_phys_stats::uncertain::Measured;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 const SELF: &str = include_str!("uncertainty_guide.rs");
@@ -69,6 +70,7 @@ fn the_rust_blocks_on_the_page_are_the_tested_code_and_print_the_page_output() {
     assert!(example_plain(&mut plain).is_ok());
     assert!(example_uncertain(&mut uncertain).is_ok());
     assert!(example_warning(&mut warning).is_ok());
+    eprintln!("[{plain}][{uncertain}][{warning}]");
     for (n, name, out) in [
         (0, "plain", &plain),
         (1, "uncertain", &uncertain),
