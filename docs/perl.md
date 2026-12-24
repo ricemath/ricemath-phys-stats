@@ -1097,7 +1097,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel
 
 Newest first. These are the changes that a Perl user can see.
 
-- **Unreleased.** The Perl module is in this repository. It is in no package registry. Build it from a checkout, as the Install section shows.
+- **Released.** Install it with `cpanm Math::RiceMath::PhysStats`. You can also build it from a checkout, as the Install section shows.
 - **Unreleased.** This page has a plain-language section for each function.
 
 The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).

@@ -8,7 +8,7 @@ The package has 30 functions. Each function works with `float64` and with `float
 
 ## Install
 
-The Go package is not released yet, so `go get` does not work today. Build it from a checkout of the repository.
+Install it with `go get ricemath.com/phys-stats@v0.1.2`. You can also build it from a checkout of the repository.
 
 Supported versions and platforms:
 
@@ -1127,7 +1127,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel
 
 Newest first. These are the changes that a Go user can see.
 
-- **Unreleased.** The Go package is in this repository. It is not released, so `go get` does not work. Build it from a checkout, as the Install section shows.
+- **Released.** Install it with `go get ricemath.com/phys-stats@v0.1.2`. You can also build it from a checkout, as the Install section shows.
 - **Unreleased.** This page has a plain-language section for each function.
 
 The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
