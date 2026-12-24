@@ -10,7 +10,11 @@ likelihood terms by their sums, the profiled background by the root of the score
 
 from __future__ import annotations
 
+from typing import Any
+
 import mpmath as mp
+
+Num = Any
 
 mp.mp.dps = 60
 
@@ -27,13 +31,13 @@ def row(kind: str, args: list, vals: list) -> None:
     print(kind + "\t" + "|".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
 
 
-def binom_tail(x: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+def binom_tail(x: Num, a: Num, b: Num) -> Num:
     """I_x(a, b) for whole a and b as the binomial tail P(K >= a), K ~ Bin(a + b - 1, x)."""
     big_n = int(a + b - 1)
     k0 = int(a)
     ratio = x / (1 - x)
 
-    def logp(k: int) -> mp.mpf:
+    def logp(k: int) -> Num:
         return (
             mp.loggamma(big_n + 1)
             - mp.loggamma(k + 1)
@@ -60,7 +64,7 @@ def binom_tail(x: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
     return 1 - total
 
 
-def cdf(x: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+def cdf(x: Num, a: Num, b: Num) -> Num:
     """Return the regularized incomplete beta function."""
     if a == int(a) and b == int(b) and a + b > 3000:
         return binom_tail(x, a, b)
@@ -69,7 +73,7 @@ def cdf(x: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
     return mp.betainc(a, b, 0, x, regularized=True)
 
 
-def quantile(p: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
+def quantile(p: Num, a: Num, b: Num) -> Num:
     """Return the p quantile of the beta law by bisection."""
     lo, hi = mp.mpf(0), mp.mpf(1)
     for _ in range(220):
@@ -81,14 +85,14 @@ def quantile(p: mp.mpf, a: mp.mpf, b: mp.mpf) -> mp.mpf:
     return (lo + hi) / 2
 
 
-def h(n: int, m: mp.mpf) -> mp.mpf:
+def h(n: int, m: Num) -> Num:
     """Return the deviance term 2 (m - n + n ln(n / m)) of one bin."""
     if n == 0:
         return 2 * m
     return 2 * (m - n + n * mp.log(mp.mpf(n) / m))
 
 
-def profile_b(n_on: int, n_off: int, tau: mp.mpf, s: mp.mpf) -> mp.mpf:
+def profile_b(n_on: int, n_off: int, tau: Num, s: Num) -> Num:
     """Return the best background: the positive root of the score equation."""
     u = 1 + tau
     big_n = n_on + n_off
@@ -96,14 +100,14 @@ def profile_b(n_on: int, n_off: int, tau: mp.mpf, s: mp.mpf) -> mp.mpf:
     return (-bq + mp.sqrt(bq * bq + 4 * u * n_off * s)) / (2 * u)
 
 
-def wterm(n_on: int, n_off: int, tau: mp.mpf, s: mp.mpf) -> mp.mpf:
+def wterm(n_on: int, n_off: int, tau: Num, s: Num) -> Num:
     """Return the onoff deviance of one bin."""
     b = profile_b(n_on, n_off, tau, s)
     e_on, e_off = s + b, tau * b
     return h(n_on, e_on) + h(n_off, e_off)
 
 
-def expected(m: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def expected(m: Num) -> tuple[Num, Num]:
     """Return the mean and the variance of the C statistic term of one bin."""
     width = 12 * mp.sqrt(m)
     ns = [n for n in range(int(m + width + 41)) if n >= m - width]
