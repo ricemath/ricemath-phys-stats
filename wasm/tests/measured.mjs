@@ -92,3 +92,15 @@ test('Results of f32 follow the same shape', () => {
   assert.ok(r.stdDev > 0);
   assert.deepEqual(r.unavailable, {});
 });
+
+test('Documentation: plain introduction, then a paired uncertainty section', async () => {
+  const readme = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+  const at = readme.indexOf('## Inputs with an uncertainty');
+  assert.ok(at > 0);
+  assert.doesNotMatch(readme.slice(0, at), /uncertain|stdDev|measured/i);
+  const section = readme.slice(at, readme.indexOf('## Accuracy'));
+  assert.match(section, /Plain calls do not change/);
+  assert.match(section, /independent/);
+  assert.match(section, /gradient/);
+  assert.match(section, /m\.f64\.asimovDiscoveryZ\(10, 3\)/);
+});
