@@ -3,8 +3,8 @@ root <- Sys.getenv("RICEMATH_PHYSSTATS_ROOT", "../../..")
 
 test_that("Executable R example of the README", {
   text <- paste(readLines(file.path(root, "r", "README.md")), collapse = "\n")
-  code <- sub(".*<!-- uncertain example -->\n```r\n(.*?)\n```\nThe output is:.*", "\\1", text, perl = TRUE)
-  shown <- sub(".*<!-- uncertain example output -->\n```text\n(.*?)\n```.*", "\\1", text, perl = TRUE)
+  code <- sub("(?s).*<!-- uncertain example -->\n```r\n(.*?)\n```\nThe output is:.*", "\\1", text, perl = TRUE)
+  shown <- sub("(?s).*<!-- uncertain example output -->\n```text\n(.*?)\n```.*", "\\1", text, perl = TRUE)
   expect_false(identical(code, text))
   got <- capture.output(eval(parse(text = code), envir = new.env(parent = globalenv())))
   expect_identical(paste(got, collapse = "\n"), shown)
