@@ -5,6 +5,7 @@ This file lists what is new for a user in each release. The newest release is fi
 ## Unreleased
 
 - Rust: 10 new functions: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`. Present functions are unchanged.
+- Rust: the gate checks that an exact number of the new functions is a fraction of two integers, never rounded decimal text. No result changes.
 
 - Excel: 28 new functions with `_U` at the end (for example `PHYSSTATS.ASIMOV_DISCOVERY_Z_U`) in the Office add-in and in the XLL. The arguments are the inputs, then one standard deviation for each input; the result is a row of value, std_dev and note for each output. Existing formulas do not change.
 

@@ -147,3 +147,4 @@ Text names the core field (or null pointer argument); truncate UTF-8 at characte
    (GNATcheck, Exempt_On, "<rule>", "<one-line reason>")` pair on the smallest item. Never relax
    `ada/gnatcheck.rules` or the switches in `ada/ricemath_phys_stats.gpr`. A unit with float arithmetic uses
    `SPARK_Mode => Off` with a one-line reason.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.

@@ -193,6 +193,10 @@ python3 -I tools/check_pages.py
 step "public function rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "exact numbers: no rounded decimal literal in the files of tools/exact_scope.txt"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
