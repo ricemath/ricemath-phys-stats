@@ -206,6 +206,8 @@ def check_uncertainty_guide(root: Path, ftext: str) -> list[str]:
         errs.append("docs/pages/functions.md: no link to the uncertainty guide")
     for name in (*PAGES, "docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/ada.md"):
         file = root / name
+        if name == "csharp/README.md":
+            continue  # C# has no uncertain calls in scope
         if file.is_file() and "numbers-with-an-uncertainty" not in file.read_text():
             errs.append(name + ": no link to the uncertainty guide")
     return errs
