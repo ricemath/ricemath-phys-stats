@@ -14,7 +14,7 @@ The plain call keeps its name, its arguments, its types and its error messages. 
 
 ## Plain and uncertain side by side
 
-Rust. The plain call comes first. The uncertain call uses the same name with `_u`, and takes one `Measured` for each real input, in the same order. The count `n` stays a plain integer.
+Rust. The blocks need `use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};` and `use ricemath_phys_stats::uncertain::Measured;`. The plain call comes first. The uncertain call uses the same name with `_u`, and takes one `Measured` for each real input, in the same order. The count `n` stays a plain integer.
 
 ```rust
 let p = poisson_sf(10, 3.2_f64).unwrap();
@@ -22,7 +22,8 @@ println!("p = {p:.6}");
 ```
 
 ```text
-PLAIN_OUT```
+p = 0.001762
+```
 
 ```rust
 let mu = Measured::new(3.2_f64, 0.3).unwrap();
@@ -31,7 +32,8 @@ println!("p = {:.6} +/- {:.6}", r.value, r.std_dev);
 ```
 
 ```text
-UNC_OUT```
+p = 0.001762 +/- 0.001186
+```
 
 The value of the uncertain result has the same bits as the plain result.
 
@@ -67,7 +69,8 @@ if let Some(w) = r.warning {
 ```
 
 ```text
-WARN_OUT```
+warning: near_limit: mu
+```
 
 Near a corner, where the formula of the function changes, the larger `+/-` is given with the same warning.
 

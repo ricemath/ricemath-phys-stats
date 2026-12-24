@@ -70,7 +70,6 @@ fn the_rust_blocks_on_the_page_are_the_tested_code_and_print_the_page_output() {
     assert!(example_plain(&mut plain).is_ok());
     assert!(example_uncertain(&mut uncertain).is_ok());
     assert!(example_warning(&mut warning).is_ok());
-    eprintln!("[{plain}][{uncertain}][{warning}]");
     for (n, name, out) in [
         (0, "plain", &plain),
         (1, "uncertain", &uncertain),
