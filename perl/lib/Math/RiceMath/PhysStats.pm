@@ -139,6 +139,9 @@ sub _make {
     my $fallback = !$NOUNC{$name};
     return sub {
         croak "$name$suffix needs $want arguments" if @_ != $want;
+        if ( !$fallback && grep { ref $_ } @_ ) {
+            croak "$name$suffix returns a count and takes no measured input";
+        }
         if ( $fallback && grep { ref $_ } @_ ) {
             require Math::RiceMath::PhysStats::Uncertain;
             return Math::RiceMath::PhysStats::Uncertain::propagate( $name, $suffix, \@args,
