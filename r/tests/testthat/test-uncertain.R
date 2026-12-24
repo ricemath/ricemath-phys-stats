@@ -7,7 +7,7 @@ fresh <- function(nominal, sd) {
   lin(nominal, stats::setNames(sd, paste0("s", src)))
 }
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum(x$coef^2))
+std_dev <- function(x) if (!is.null(x$sd)) x$sd else sqrt(sum(x$coef^2))
 covariance <- function(a, b) {
   k <- intersect(names(a$coef), names(b$coef))
   sum(a$coef[k] * b$coef[k])
@@ -83,7 +83,7 @@ test_that("R correlation survives composition", {
 
 test_that("R invalid inputs and failures", {
   for (bad in c(-1, Inf, NaN)) {
-    e <- tryCatch(asimov_discovery_z(lin(10, c(s = bad)), 100), physstats_error = function(e) e)
+    e <- tryCatch(asimov_discovery_z(structure(list(nominal = 10, coef = c(s = 1), sd = bad), class = "uncertain"), 100), physstats_error = function(e) e)
     expect_s3_class(e, "physstats_invalid_input")
     expect_match(conditionMessage(e), "std_dev")
   }
