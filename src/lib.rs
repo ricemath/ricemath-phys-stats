@@ -101,10 +101,8 @@ pub use cash::{cash, cstat, cstat_expected, wstat};
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
 pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
 pub use fc_poisson::{fc_acceptance, fc_interval};
-pub use fraction::{
-    fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson,
-    fraction_median_bayes,
-};
+pub use fraction::{fraction_interval_bayes, fraction_interval_exact};
+pub use fraction::{fraction_interval_wilson, fraction_median_bayes};
 pub use lee::{gross_vitells_p_global, sidak_p_global, trials_factor};
 pub use limits::{central_interval, lower_limit, upper_limit};
 pub use normal::{normal_cdf, normal_sf, z_from_p};
