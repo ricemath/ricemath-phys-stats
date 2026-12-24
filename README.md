@@ -1615,7 +1615,8 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 
   ```rust
   use ricemath_phys_stats::fraction_interval_bayes;
-  let [low, high] = fraction_interval_bayes(3, 10, 0.683_f64, 1.0, 1.0)?;
+  let cl = 0.683_f64;
+  let [low, high] = fraction_interval_bayes(3, 10, cl, 1.0, 1.0)?;
   println!("{low:.3} {high:.3}");
   ```
 
@@ -1635,7 +1636,12 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Call:**
 
   ```rust
-  pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error>
+  pub fn fraction_median_bayes<T: Float>(
+      k: u32,
+      n: u32,
+      prior_a: T,
+      prior_b: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -1676,7 +1682,11 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Call:**
 
   ```rust
-  pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+  pub fn fraction_interval_exact<T: Float>(
+      k: u32,
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
@@ -1716,7 +1726,11 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Call:**
 
   ```rust
-  pub fn fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+  pub fn fraction_interval_wilson<T: Float>(
+      k: u32,
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
@@ -1795,7 +1809,10 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Call:**
 
   ```rust
-  pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+  pub fn cstat<T: Float>(
+      counts: &[u32],
+      model: &[T],
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**

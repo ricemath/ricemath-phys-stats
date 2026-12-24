@@ -485,7 +485,8 @@ fn ex_fraction_interval_bayes() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    let [low, high] = fraction_interval_bayes(3, 10, 0.683_f64, 1.0, 1.0)?;
+    let cl = 0.683_f64;
+    let [low, high] = fraction_interval_bayes(3, 10, cl, 1.0, 1.0)?;
     println!("{low:.3} {high:.3}");
     Ok(out)
 }
