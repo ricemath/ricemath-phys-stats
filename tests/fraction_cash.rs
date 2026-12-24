@@ -30,7 +30,7 @@ fn rows() -> Vec<Row> {
             let args = parts
                 .next()
                 .unwrap()
-                .split(' ')
+                .split('|')
                 .map(str::to_string)
                 .collect();
             let vals = parts
@@ -44,8 +44,8 @@ fn rows() -> Vec<Row> {
         .collect()
 }
 
+fn num(s: &str) -> f64 {
     s.parse().unwrap_or_else(|_| panic!("not a number: {s}"))
-    s.parse().unwrap()
 }
 
 fn close(a: f64, b: f64, rel: f64, abs: f64) -> bool {
