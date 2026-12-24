@@ -1484,6 +1484,24 @@ Each check has a bound: `|result - reference| <= k * eps * scale`. `eps` is the 
 
 The full report is in [validation-report.json](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
+## Numbers with an uncertainty
+
+You can give an input as a measured number: a value and its standard
+deviation (`std_dev`). The call returns the result and its `std_dev`.
+The plain call above does not change.
+
+```rust
+use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};
+use ricemath_phys_stats::uncertain::Measured;
+let p = poisson_sf(10, 3.2_f64).unwrap();           // plain
+let mu = Measured::new(3.2_f64, 0.3).unwrap();
+let r = poisson_sf_u(10, mu).unwrap();              // with uncertainty
+// r.value has the same bits as p; r.std_dev is the +/- of the result
+```
+
+Read the [guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md)
+for warnings, correlated inputs and outputs that are unavailable.
+
 ## Sources
 
 The formulas come from the mathematics of the normal and Poisson distributions and of likelihood ratios. The methods and their sources are:

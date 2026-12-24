@@ -157,6 +157,10 @@ uncertain z = 0.983992 +/- 0.048430
 ```
 The nominal value has the bits of the plain result. One uncertain input used in two calls keeps its correlation, so the difference of the results has the combined derivative's deviation. An error names `std_dev` or the input, and near a corner or an input limit the call gives the full result with a warning of class `near_limit`. Counts and batch lists must stay plain. The functions in scope are on [the scope page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/uncertainty-scope.md).
 
+## More on numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Release notes
 - 0.1.1: first version of the R package.
 

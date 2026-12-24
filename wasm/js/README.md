@@ -1080,6 +1080,8 @@ Rules:
 - A function with an integer result (`discoveryCount`, `fcAcceptance`) has no measured form and throws `bad_call` for a record.
 - A function with a list result returns the same fields as the plain call; each field has `value`, `stdDev`, `gradient` and `warnings`, or is `null`.
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Accuracy
 
 The library was compared with trusted reference values. The check has 532 rows for `f64` and 517 rows for `f32`. Each row checks one result value or one expected error.

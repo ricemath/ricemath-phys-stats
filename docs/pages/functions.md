@@ -107,6 +107,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **It fails when:** `z` is NaN (`Error::InvalidInput`).
 
+**Uncertain form:** `normal_sf_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `normal_sf`. The value is the same as the plain result. **Limits that give a warning:** an input range of z may be infinite, never NaN; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the complementary error function, so small tails stay exact.
 
 **More detail:** The result is `Q(z) = 1 - Phi(z)`: the area under the standard [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) curve to the right of `z`. In particle physics a one-sided p-value `p` and a significance `Z` are linked by `p = Q(Z)`. For example, `Z = 5` gives `p = 2.87e-7`, and `z = 0` gives 0.5. The code computes `0.5 * erfc(z / sqrt 2)` with the complementary [error function](https://en.wikipedia.org/wiki/Error_function), so a far tail keeps its relative accuracy. An infinite `z` is allowed: positive infinity gives 0 and negative infinity gives 1.
@@ -124,6 +126,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **It fails when:** `z` is NaN (`Error::InvalidInput`).
 
+**Uncertain form:** `normal_cdf_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `normal_cdf`. The value is the same as the plain result. **Limits that give a warning:** an input range of z may be infinite, never NaN; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the error function.
 
 **More detail:** The result is `Phi(z)`: the area under the standard [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) curve to the left of `z`. It is 0.5 at `z = 0`, and `normal_cdf(-1)` is about 0.1587. The code computes `0.5 * erfc(-z / sqrt 2)` with the [error function](https://en.wikipedia.org/wiki/Error_function), so neither tail loses digits to a subtraction. For a small upper tail, call [normal_sf](#normal_sf) directly: `1 - normal_cdf(z)` loses small values. An infinite `z` gives 0 or 1.
@@ -140,6 +144,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 **Result:** The significance `z`, in standard deviations.
 
 **It fails when:** `p` is not finite, is 0 or negative, is too small for the type, or is 1 or more (`Error::InvalidInput`).
+
+**Uncertain form:** `z_from_p_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `z_from_p`. The value is the same as the plain result. **Limits that give a warning:** an input range of MIN_POSITIVE <= p < 1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It finds the inverse of the upper tail with a first guess and then a few correction steps.
 
@@ -165,6 +171,8 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
+**Uncertain form:** `poisson_pmf_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `poisson_pmf`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; mean mu in [0,10^7]; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It works in logarithms, so large counts do not overflow.
 
 **More detail:** The result is `P(N = n) = mu^n exp(-mu) / n!`: the chance of exactly `n` events when the average is `mu`. For `n = 3` and `mu = 2` it is `8 exp(-2) / 6`, about 0.1804. At `mu = 0` only `n = 0` has a probability, and it is 1. The code does not use the textbook form, which loses digits for large counts. It uses a saddle-point form based on [Stirling's approximation](https://en.wikipedia.org/wiki/Stirling%27s_approximation) of the factorial, and its relative error stays near the rounding of one `exp`, also for `n = 10^6`. A probability below the smallest value of the type becomes 0 (not an error).
@@ -183,6 +191,8 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
 
+**Uncertain form:** `poisson_cdf_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `poisson_cdf`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; mean mu in [0,10^7]; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It sums the terms outward from the largest term. It uses the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise.
 
 **More detail:** The result is `P(N <= n)`: the chance of `n` events or fewer when the average is `mu`. The sum includes `n`. For `n = 2` and `mu = 3` it is `8.5 exp(-3)`, about 0.4232. The code adds terms outward from the largest term: the lower tail when `n` is below `mu`, and 1 minus the upper tail otherwise. At `mu = 0` it is 1.
@@ -200,6 +210,8 @@ A Poisson distribution describes how often rare events happen when you count the
 **Result:** The probability of `n` events or more, from 0 to 1.
 
 **It fails when:** `n` is above 1,000,000, or `mu` is negative, not finite or above 10,000,000 (`Error::InvalidInput`).
+
+**Uncertain form:** `poisson_sf_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `poisson_sf`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; mean mu in [0,10^7]; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the upper tail directly, so a small tail keeps its digits.
 
@@ -223,6 +235,8 @@ These functions turn a count into a range for the true average. They use the cla
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `upper_limit_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `upper_limit`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0 < cl < 1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It solves for the mean whose lower tail equals `1 - cl`.
 
 **More detail:** The result is the largest average `mu` that the count still allows: the value where the chance of `n` events or fewer falls to `1 - cl`. For `n = 0` and `cl = 0.9` it is `ln 10`, about 2.303. This is the classical (Neyman) limit in the form of Garwood. It equals half of a [chi-squared](https://en.wikipedia.org/wiki/Chi-squared_distribution) quantile with `2n + 2` degrees of freedom. The code finds the root by doubling the upper end of a bracket and then halving the bracket. There is no background in this model, so do not subtract one from `n`.
@@ -241,6 +255,8 @@ These functions turn a count into a range for the true average. They use the cla
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `lower_limit_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `lower_limit`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0 < cl < 1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It solves for the mean whose upper tail equals `1 - cl`.
 
 **More detail:** The result is the smallest average `mu` that the count still allows: the value where the chance of `n` events or more falls to `1 - cl`. For `n = 1` and `cl = 0.9` it is `-ln 0.9`, about 0.1054. For `n = 0` the lower limit is 0. This is the classical lower limit of the Poisson mean, with no background. Give `cl` as a fraction, not a percentage.
@@ -258,6 +274,8 @@ These functions turn a count into a range for the true average. They use the cla
 **Result:** A pair `[low, high]` of expected counts.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Uncertain form:** `central_interval_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `central_interval`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0 < cl < 1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It puts half of the missing probability in each tail.
 
@@ -281,6 +299,8 @@ The Asimov method gives the expected significance of a search without running ma
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
 
+**Uncertain form:** `asimov_discovery_z_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `asimov_discovery_z`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite s>=0, b>0; finite s/b and output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the Asimov data set in the profile likelihood ratio.
 
 **More detail:** The result is the median significance that a search gives when the signal `s` is really there over a known background `b`. The formula is `Z0 = sqrt(2 b h(s / b))` with `h(x) = (1 + x) ln(1 + x) - x`. It comes from the [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) evaluated on the Asimov data set, so no trial experiments are needed. For `s = 1` and `b = 1` it is about 0.879, and for `s = 0` it is 0. The code uses a series for `h` when `s / b` is small, so the result keeps its digits.
@@ -300,6 +320,8 @@ The Asimov method gives the expected significance of a search without running ma
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `asimov_discovery_z_unc_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `asimov_discovery_z_unc`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite s>=0, b>0, sigma_b>=0; finite output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the Asimov data set with a Gaussian background constraint. With `sigma_b` of 0 it gives the plain result.
 
 **More detail:** The background is no longer known exactly: it has an uncertainty `sigma_b`, in event counts. The code treats it as a second, side measurement and profiles the likelihood, which gives `Z0 = sqrt(2 ((s + b) ln(1 + A) - C ln(1 + B)))`. Here `D = b^2 + (s + b) sigma_b^2`, `A = s b / D`, `B = sigma_b^2 s / (b (b + sigma_b^2))` and `C = b^2 / sigma_b^2`. For `s = 5`, `b = 10` and `sigma_b = 1` the result is about 1.393. When `sigma_b` is 0, the result equals [asimov_discovery_z](#asimov_discovery_z) bit for bit. Give the uncertainty itself, not its square and not a fraction of `b`.
@@ -317,6 +339,8 @@ The Asimov method gives the expected significance of a search without running ma
 **Result:** The expected exclusion significance, in standard deviations.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `s / b` is not finite.
+
+**Uncertain form:** `asimov_exclusion_z_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `asimov_exclusion_z`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite s>=0, b>0; finite s/b and output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the Asimov data set in the profile likelihood ratio.
 
@@ -340,6 +364,8 @@ These functions judge a count that you really saw against a known background.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is too small for the type or is not below 1 (`Error::NoValue`).
 
+**Uncertain form:** `discovery_p_value_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `discovery_p_value`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer 1<=n<=10^6; 0<b<=10^7; MIN_POSITIVE<=p<1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It sums the Poisson upper tail and then converts it with `z_from_p`.
 
 **More detail:** The p-value is `P(N >= n; b)`: the exact Poisson upper tail for the background `b`. The significance is `Z = Phi^-1(1 - p)`, the number of standard deviations with the same one-sided tail. For 10 events over a background of 3.2, the p-value is about 0.001762 and the significance is about 2.918. A count of 0 is not accepted here, so use [poisson_sf](#poisson_sf) for that tail. With `f32`, a tail below the smallest normal number gives `Error::NoValue` and not a significance; use `f64` for such tails.
@@ -358,6 +384,8 @@ These functions judge a count that you really saw against a known background.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `lr_discovery_z_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `lr_discovery_z`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0<b<=10^7; finite excess ratio and output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the signed square root of the likelihood ratio test statistic.
 
 **More detail:** The result is the signed square root of the likelihood-ratio statistic `q0 = 2 (n ln(n / b) - n + b)`. It is positive for an excess (`n` above `b`), 0 when `n = b`, and negative for a deficit. For `n = 0` it is `-sqrt(2 b)`: for `b = 2` that is -2. It changes smoothly with `n`, but it is an approximation of the exact Poisson tail. For a small count, [discovery_p_value](#discovery_p_value) is the exact answer. The [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) compares the best fit with the background-only model.
@@ -375,6 +403,8 @@ These functions judge a count that you really saw against a known background.
 **Result:** The smallest whole count that reaches the significance.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the count would pass 1,000,000 (`Error::NoValue`).
+
+**Uncertain form:** `discovery_count` takes plain numbers only. It has no uncertain form.
 
 **Method:** It searches for the first count whose upper tail is as small as the tail of `z`.
 
@@ -400,6 +430,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
 
+**Uncertain form:** `cls_values_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `cls_values`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; s,b>=0; s+b<=10^7; CDF(n,b)>=MIN_POSITIVE; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It takes Poisson lower-tail sums and divides them.
 
 **More detail:** The three results are `CLs+b = P(N <= n; s + b)`, `CLb = P(N <= n; b)` and `CLs = CLs+b / CLb`. They are lower-tail probabilities of a [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution), and the ratio `CLs` is the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)). Dividing by `CLb` keeps you from excluding a signal only because the data fluctuated low. A small `CLs` means that the data does not fit the signal `s`. With zero signal, `CLs` is 1. The output order is `[CLs+b, CLb, CLs]`.
@@ -419,6 +451,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the search for the root fails (`Error::NoValue`).
 
+**Uncertain form:** `cls_upper_limit_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `cls_upper_limit`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0<=b<=10^7; 0<cl<1; CDF(n,b)>=MIN_POSITIVE; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It solves `CLs = 1 - cl` for the signal with a root finder.
 
 **More detail:** The result is the signal `s_up` that solves `CLs(s_up) = 1 - cl`, that is `P(N <= n; s_up + b) / P(N <= n; b) = 1 - cl`. It is the upper limit of the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)) for a count `n` over a known background `b`. For `n = 0`, `b = 2` and `cl = 0.5` it is `ln 2`. The code finds the root with a bracketing search that doubles the upper end and then halves the bracket. Give `cl` as a fraction, not a percentage and not `1 - cl`.
@@ -436,6 +470,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 **Result:** Five limits as expected counts, from the lowest band to the highest band, with the median in the middle.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile count passes 1,000,000 or the root search fails (`Error::NoValue`).
+
+**Uncertain form:** `cls_expected_limits_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `cls_expected_limits`. The value is the same as the plain result. **Limits that give a warning:** an input range of 0<b<=10^7; 0<cl<1; quantile counts <=10^6; valid component limits; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It finds the counts at the band edges of the background-only Poisson and solves the limit for each.
 
@@ -460,6 +496,8 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`). The sum `mu + b` must also be at most 10,000,000.
 
+**Uncertain form:** `fc_acceptance` takes plain numbers only. It has no uncertain form.
+
 **Method:** It ranks counts by the likelihood ratio and adds them until the level is reached.
 
 **More detail:** For a true signal `mu` and a background `b`, the function picks the counts that you would accept. It ranks each count `n` by `R(n) = P(n; mu + b) / P(n; max(n, b))`, which is the ratio that Feldman and Cousins use. It starts at the best-ranked count and adds the neighbour with the higher rank until the probability reaches `cl`. A tie takes the lower count. For `mu = 4`, `b = 0` and `cl = 0.9` the interval is `[1, 8]`. The ends are counts, not limits on the signal; with `f32` a tie can move an end by one count.
@@ -480,6 +518,8 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 **Result:** A pair `[low, high]` of signal values on the grid.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Uncertain form:** `fc_interval_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `fc_interval`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n in [0,10^6]; 0<=b<=10^7; 0<cl<1; step>0; mu_max>=0; mu_max/step<=10^6; each grid mu+b<=10^7; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
 
@@ -502,6 +542,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `p_value_from_q_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `p_value_from_q`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite q>=0; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses `z = sqrt(q)` and the Gaussian upper tail.
 
 **More detail:** In the large-sample limit, the test statistic `q` for one parameter follows a half chi-squared law (see [Wilks' theorem](https://en.wikipedia.org/wiki/Wilks%27_theorem)). So the significance is `z = sqrt(q)` and the p-value is `p = 1 - Phi(z)`. For `q = 0` it gives `p = 0.5` and `z = 0`. A p-value that is too small for the type becomes 0 (not an error).
@@ -519,6 +561,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **Result:** A pair `[p, z]`: the p-value and the significance in standard deviations.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Uncertain form:** `p_value_q_tilde_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `p_value_q_tilde`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite q>=0, m=mu_over_sigma>0; finite z; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the asymptotic formula with a boundary at zero signal.
 
@@ -538,6 +582,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `cls_from_q_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `cls_from_q`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite q,q_asimov>=0; Phi(sqrt(q_asimov)-sqrt(q))>=MIN_POSITIVE; finite ratio; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It divides the two Gaussian tails of the asymptotic formulas.
 
 **More detail:** The result is `CLs = (1 - Phi(sqrt q)) / Phi(sqrt q_asimov - sqrt q)`: the upper tail for your data divided by the background-only part. The statistic `q_asimov` comes from the Asimov data set, which is the data set that equals the expected counts, so no trial experiments are needed. For `q = 0` and `q_asimov = 0` the result is 1. The function gives `NoValue` when the denominator is below the smallest normal number of the type. It uses the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)) in its large-sample form.
@@ -556,6 +602,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **Result:** The expected limit, in the unit of `sigma`.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the p-value is outside the normal range (`Error::NoValue`).
+
+**Uncertain form:** `expected_cls_limit_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `expected_cls_limit`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite sigma>0, 0<cl<1, finite n_sigma; MIN_POSITIVE<=(1-cl)*Phi(n_sigma)<1; finite output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It uses the closed asymptotic formula `sigma * (z + n_sigma)`.
 
@@ -580,6 +628,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
+**Uncertain form:** `li_ma_z_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `li_ma_z`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n_on,n_off in [0,10^6]; finite alpha>0; finite output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It uses the signed square root of the likelihood ratio (equation 17 of Li and Ma).
 
 **More detail:** The result is the signed significance of Li and Ma for an on/off measurement. You count `n_on` events in a region that holds the source and `n_off` events in a region of background only. The parameter `alpha` is the ratio of the on exposure to the off exposure, so the expected background in the on region is `alpha` times the off count. The result is the signed square root of a [likelihood-ratio](https://en.wikipedia.org/wiki/Likelihood-ratio_test) statistic. It is negative for a deficit, and 0 when both counts are 0. It was made for [gamma-ray astronomy](https://en.wikipedia.org/wiki/Gamma-ray_astronomy), and the formula keeps its digits for large counts.
@@ -600,6 +650,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
+**Uncertain form:** `onoff_profile_b_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `onoff_profile_b`. The value is the same as the plain result. **Limits that give a warning:** an input range of integer n_on,n_off in [0,10^6]; finite tau>0, s>=0; finite output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It solves a quadratic equation in closed form.
 
 **More detail:** The model is `n_on ~ Poisson(s + b)` and `n_off ~ Poisson(tau b)`. For a fixed signal `s`, the best background `b` is the non-negative root of `(1 + tau) b^2 + ((1 + tau) s - N) b - n_off s = 0`, with `N = n_on + n_off`. The code uses the stable branch of the [quadratic formula](https://en.wikipedia.org/wiki/Quadratic_formula), so neither branch loses digits to a subtraction. For `n_on = 10`, `n_off = 20`, `tau = 2` and `s = 0` the result is 10, which is `n_off / tau`. Do not pass `alpha` from [li_ma_z](#li_ma_z) here: `tau = 1 / alpha`. This step is the "profile" of a [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood).
@@ -619,6 +671,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 **Result:** The test statistic `q`, 0 or more.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Uncertain form:** `onoff_q_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `onoff_q`. The value is the same as the plain result. **Limits that give a warning:** an input range of same limits as onoff_profile_b; positive expected counts for nonzero observed counts; finite output; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It compares the likelihood at the fitted background with the best fit.
 
@@ -643,6 +697,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
 
+**Uncertain form:** `gross_vitells_p_global_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `gross_vitells_p_global`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite q,n_ref,q_ref>=0; finite up-crossing term; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It adds the local tail to the up-crossing term of Gross and Vitells.
 
 **More detail:** The result is `Q(sqrt q) + n_ref exp(-(q - q_ref) / 2)`. The first term is the local p-value. The second term covers the other places in the search range where the statistic could cross the level `q`; `n_ref` is the expected number of up-crossings at the level `q_ref`. With `n_ref = 0` the bound is the local p-value: for `q = 1` it is 0.1587. The value is not cut at 1. This is the correction for the [look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect) by Gross and Vitells, for one parameter.
@@ -662,6 +718,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the local p-value is too small for the type (`Error::NoValue`).
 
+**Uncertain form:** `trials_factor_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `trials_factor`. The value is the same as the plain result. **Limits that give a warning:** an input range of same as gross_vitells_p_global; Q(sqrt(q))>=MIN_POSITIVE; finite ratio; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 **Method:** It divides `gross_vitells_p_global` by the local p-value.
 
 **More detail:** The result is `p_global / p_local`, with `p_global` from [gross_vitells_p_global](#gross_vitells_p_global). It tells you how much the search range inflates the p-value. It is 1 when `n_ref = 0`, and it is at least 1 for valid inputs. If the local p-value is below the smallest normal number of the type, the function gives `NoValue`: use `f64` then. The ratio is not a count of independent trials.
@@ -679,6 +737,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 **Result:** The global p-value, from 0 to 1.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Uncertain form:** `sidak_p_global_u` takes one `Measured` (a value and its `std_dev`) for each real input, in the order of `sidak_p_global`. The value is the same as the plain result. **Limits that give a warning:** an input range of finite p_local in [0,1]; finite trials>=1; when an input plus or minus 2 `std_dev` leaves it, you get the result and a `near_limit` warning that names the input. A value outside the range is an error. **Corners and jumps:** where the formula changes within 2 `std_dev` and the step is small, you get the result with a `near_limit` warning and the larger `+/-`; where the step is large, that output is unavailable and the reason is given. See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 
 **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
@@ -897,6 +957,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **It fails when:** a length differs from `n_on.len()`. `BatchError::LengthMismatch` gives the parameter name, expected length, and found length. All outputs stay unchanged.
 
+**Uncertain form:** `onoff_profile_b_batch` takes plain numbers only. It has no uncertain form.
+
 **Method:** Calls the scalar function in stack chunks of at most 64 lanes.
 
 **More detail:** Each lane `i` holds one on/off problem: `n_on[i]`, `n_off[i]`, `tau[i]` and `s[i]`. The function runs [onoff_profile_b](#onoff_profile_b) on each lane and stores the `Result` in `out[i]`, with the same bits as the scalar call. A bad lane does not stop the others. The outer `Result` reports only a length mismatch, checked in the order `n_off`, `tau`, `s`, `out`. The work runs in chunks of at most 64 lanes on the stack, and the function does not allocate. A kernel does the work of each chunk, and [batch_kernel](#batch_kernel) names the active one.
@@ -912,6 +974,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Result:** `batch_kernel()` returns `"scalar"` in a plain build.
 
 **It fails when:** Never.
+
+**Uncertain form:** `batch_kernel` takes plain numbers only. It has no uncertain form.
 
 **Method:** Returns the name of the active batch kernel.
 

@@ -528,6 +528,10 @@ version of the C library.
 
 Not in this language: beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, batch_kernel, onoff_profile_b_batch
 
+## Numbers with an uncertainty
+
+Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) when an input is a measured number with a standard deviation (`std_dev`). Plain calls do not change.
+
 ## Release notes
 
 ### 0.1.0

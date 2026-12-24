@@ -989,6 +989,10 @@ These are the 28 functions that have a `_U` form. `DISCOVERY_COUNT` and `FC_ACCE
 | `PHYSSTATS.LOWER_LIMIT_U` | `PHYSSTATS.LOWER_LIMIT` |
 | `PHYSSTATS.CENTRAL_INTERVAL_U` | `PHYSSTATS.CENTRAL_INTERVAL` |
 
+## More on numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
 ## Release notes
 
 Newest first. This is what an Excel user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).

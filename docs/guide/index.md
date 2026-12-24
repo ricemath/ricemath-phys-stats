@@ -13,6 +13,7 @@ Find Rust functions for Poisson counting experiments: probabilities, Gaussian si
 - [Convert asymptotic profile-likelihood statistics to p-values](asymptotic-profile-likelihood-p-values.md): Convert q0, q_mu or q-tilde to p and Z, and compute asymptotic CLs or expected limits.
 - [Compute Li-Ma significance and on/off profile likelihood](li-ma-on-off-profile-likelihood.md): Analyse source and background region counts with exposure scaling and a profiled background.
 - [Correct for the look-elsewhere effect](look-elsewhere-global-p-values.md): Calculate a Gross-Vitells up-crossing bound and trials factor, or combine independent trials with Sidak.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a value and its standard deviation and get the result with its standard deviation. Plain calls do not change.
 
 ## Which function do I need?
 
