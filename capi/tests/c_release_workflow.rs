@@ -119,7 +119,9 @@ fn release_counts_ten_archives_and_windows_picks_the_architecture() {
 fn page_has_archive_table_with_normal_archive_first() {
     let p = read("docs/c-api.md");
     let table = p.split("## Prebuilt archives").nth(1).unwrap();
-    let first = table.find("| `ricemath-phys-stats-capi-<version>-<target>`").expect("normal row");
+    let first = table
+        .find("| `ricemath-phys-stats-capi-<version>-<target>`")
+        .expect("normal row");
     let v3 = table.find("-<level>`").expect("level row");
     assert!(first < v3);
     assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));
@@ -139,7 +141,13 @@ fn cpu_program_answers_by_exit_code() {
         .status()
         .unwrap();
     assert!(ok.success());
-    let code = |l: &str| std::process::Command::new(&exe).arg(l).status().unwrap().code();
+    let code = |l: &str| {
+        std::process::Command::new(&exe)
+            .arg(l)
+            .status()
+            .unwrap()
+            .code()
+    };
     if cfg!(target_arch = "x86_64") {
         assert_eq!(code("baseline"), Some(0));
         assert_eq!(code("bogus"), Some(2));
