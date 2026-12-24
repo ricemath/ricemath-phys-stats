@@ -1051,6 +1051,35 @@ The other kinds of the C library (`null_pointer`, `panic`, `unknown_error`) do n
 - A function with one result returns a `number`. A function with a list result returns a frozen object. The TypeScript types of these objects are `PValue` (`{ p, z }`), `ClsValues` (`{ cls_sb, cls_b, cls }`), `ClsExpectedLimits` (`{ minus_2, minus_1, median, plus_1, plus_2 }`), `CountRange` (`{ n_min, n_max }`) and `Interval` (`{ mu_min, mu_max }`).
 - The module gives the same result bits as the native Rust build.
 
+## Inputs with an uncertainty
+
+Plain calls do not change. A call with numbers has the same signature, the same errors, the same result type and the same result bits as before. This section is about a second way to call the same function name.
+
+Each real input can be a number or a record `{ value, stdDev }`. Mix them in argument order. Counts (`n`, `nOn`, `nOff`) stay plain numbers. The result has `value`, `stdDev` and `gradient` (the partial derivative for each real input, in argument order), plus `warnings` and `unavailable`. A plain number counts as exact (`stdDev` 0).
+
+| Plain call | Call with a measured input |
+|---|---|
+| `m.f64.asimovDiscoveryZ(10, 3)` gives `4.257318849772602` | `m.f64.asimovDiscoveryZ({ value: 10, stdDev: 1 }, { value: 3, stdDev: 0.3 })` gives `value` 4.257318849772602, `stdDev` 0.368698532247398 and `gradient` `[0.3444273545242563, -0.4385380401187543]` |
+
+The library treats the inputs as independent. The `stdDev` above is the square root of the sum of `(gradient[i] * stdDev[i])**2`. If two inputs are correlated with coefficient `rho`, take the gradient and add the cross term yourself:
+
+```js
+const r = m.f64.asimovDiscoveryZ({ value: 10, stdDev: 1 }, { value: 3, stdDev: 0.3 });
+const [g0, g1] = r.gradient;
+const variance = (g0 * 1) ** 2 + (g1 * 0.3) ** 2 + 2 * 0.5 * g0 * g1 * 1 * 0.3;
+console.log(Math.sqrt(variance)); // 0.3010402939416568 for rho = 0.5
+```
+
+Rules:
+
+- Units are kept: the result is in the units of the inputs, and a temperature difference stays a difference.
+- A RiceMath `Uncertain` object is rejected with an error that names the lost correlation. Pass `{ value, stdDev }` and use the gradient.
+- A `stdDev` that is negative, infinite or `NaN` throws `PhysStatsError` with code `bad_std_dev` and a reason that names `stdDev`. An invalid nominal value or a core error throws the same error as the plain call.
+- If the interval of two standard deviations around a valid input leaves its range, or a corner of the function is near, the result is complete and `warnings` has `near_limit: <input>`. The same text goes to `console.warn`.
+- If a seam is too near for a safe slope, only the affected outputs are `null`, with a reason in `unavailable`, for example `result.unavailable.z`. If every output is lost, the call throws `PhysStatsError` with code `unavailable`.
+- A function with an integer result (`discoveryCount`, `fcAcceptance`) has no measured form and throws `bad_call` for a record.
+- A function with a list result returns the same fields as the plain call; each field has `value`, `stdDev`, `gradient` and `warnings`, or is `null`.
+
 ## Accuracy
 
 The library was compared with trusted reference values. The check has 532 rows for `f64` and 517 rows for `f32`. Each row checks one result value or one expected error.

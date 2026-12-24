@@ -19,7 +19,7 @@ const readme = await readFile(join(js, 'README.md'), 'utf8');
 const lines = readme.split('\n');
 
 const SECTIONS = ['# @ricemath/phys-stats, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Functions', '## Errors', '## Number types', '## Inputs with an uncertainty', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-phys-stats-rust';
 
 /** The first code block after the heading, outside other fences: its language and text. */

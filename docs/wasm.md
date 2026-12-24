@@ -136,6 +136,18 @@ Each precision object has `call(name, args)`, which returns the raw result list 
 | `fcInterval`, `centralInterval` | `fc_interval`, `central_interval` | `{ mu_min, mu_max }` |
 
 
+## Measured inputs
+
+Plain calls do not change: signatures, errors, result types and result bits stay as above. The wrapper also accepts `{ value, stdDev }` records for real inputs, under the same member names. It looks for records only after the plain path meets a value that is not a number.
+
+| Plain call | Call with a measured input |
+|---|---|
+| `m.f64.asimovDiscoveryZ(10, 3)` | `m.f64.asimovDiscoveryZ({ value: 10, stdDev: 1 }, { value: 3, stdDev: 0.3 })` |
+
+The module call `rm_physstats_wasm_call_u` (and `_f32`) takes the counts, then a value and a deviation for each real input, in the argument area. Each output adds value, deviation, a note (`-1` none, an input position for `near_limit`, `-2` unavailable) and the gradient to the result list. The reason of an unavailable output is read with `rm_physstats_wasm_reason_ptr` and `rm_physstats_wasm_reason_len`. The status kinds 6, 7 and 8 are `bad_std_dev`, `bad_correlation` and `unavailable`. All formulas stay in the Rust core.
+
+The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The inputs are treated as independent: `stdDev` is the square root of the sum of `(gradient[i] * stdDev[i])**2`. For correlated inputs use `gradient` with your own covariance, `variance = g^T C g`; the [package README](../wasm/js/README.md) has an example. A `near_limit` warning is in `warnings` and goes to `console.warn`. Outputs lost at a seam are `null`, with a reason in `unavailable`; if all are lost the call throws. RiceMath `Uncertain` objects are rejected, because their correlations would be lost. `discoveryCount` and `fcAcceptance` have integer results and no measured form.
+
 ## Tests and proof of equal bits
 
 `tools/gate.sh` builds the release module and copies it to `target/wasm/` when
