@@ -331,7 +331,7 @@ func TestQTildeCornerAndUnavailable(t *testing.T) {
 	if err != nil || e[0].StdDev != 0 || e[1].Err != nil {
 		t.Fatal(e, err)
 	}
-	if _, err := PValueFromQU(meas(0, 0.1)); !errors.Is(err, ErrUnavailable) {
+	if _, err = PValueFromQU(meas(0, 0.1)); !errors.Is(err, ErrUnavailable) {
 		t.Fatal(err)
 	}
 	// A sqrt endpoint of ClsFromQ with a positive deviation is unavailable.
