@@ -2,3 +2,4 @@
 - Plan: add an S3 fallback in r/R/physstats.R, taken only when an argument inherits "uncertain"; plain path untouched.
 - Plan: test with a small S3 fixture in r/tests/testthat/test-uncertain.R, feature file tests/features/physstats_r.feature.
 - No pytest is used for R (project rule); tests/test_bdd_physstats_r.py is not written.
+- R tests pass locally; running gate next

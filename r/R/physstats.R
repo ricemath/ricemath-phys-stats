@@ -9,7 +9,12 @@
 
 # Check one input. The arguments named n, n_on and n_off are whole counts.
 .input <- function(x, name) {
-  bad <- function(reason) .raise("invalid_input", name, reason)
+  bad <- function(reason) {
+    if (is.list(x) && any(vapply(x, .is_uncertain, TRUE))) {
+      .type_error(paste0(name, ": uncertain batch elements are not supported; pass scalars"))
+    }
+    .raise("invalid_input", name, reason)
+  }
   if (length(x) != 1L || !(is.numeric(x) || identical(x, NA))) bad("must be one number")
   x <- as.double(x)
   if (name %in% c("n", "n_on", "n_off") &&
