@@ -962,13 +962,6 @@
            MOVE SPACES TO RM-U-NOTE-TEXT
            CALL "rm_phys_stats_note_text" USING BY VALUE RM-U-NOTE-IN
                RETURNING RM-U-NOTE-PTR
-           CALL "strlen" USING BY VALUE RM-U-NOTE-PTR
-               RETURNING RM-U-NOTE-LEN
-           IF RM-U-NOTE-LEN > 128
-               MOVE 128 TO RM-U-NOTE-LEN
-           END-IF
-           IF RM-U-NOTE-LEN > 0
-               CALL "memcpy" USING BY REFERENCE RM-U-NOTE-TEXT
-                   BY VALUE RM-U-NOTE-PTR BY VALUE RM-U-NOTE-LEN
-           END-IF
+           SET ADDRESS OF RM-U-C-TEXT TO RM-U-NOTE-PTR
+           UNSTRING RM-U-C-TEXT DELIMITED BY X"00" INTO RM-U-NOTE-TEXT
            .
