@@ -115,7 +115,46 @@ No method returns a status code, and the process keeps running after the excepti
 
 ## Numbers with an uncertainty
 
-PLACEHOLDER
+Plain calls do not change: the same signature, the same result bits and no new argument. This section is only for
+the case where your inputs have a standard deviation.
+
+To change a plain call into an uncertain call, give a `Measured(value, stdDev)` for each real input, in the order of the
+plain call. Counts stay plain numbers. `Measured.Exact(x)` is an exact input. The result of a function with one output is an
+`UncertainResult` with `Value` (the same bits as the plain result), `StdDev`, `Gradient` and `Warnings`.
+
+```csharp
+double p = PhysStats.PoissonSf(10, 3.2);                              // plain
+UncertainResult r = PhysStats.PoissonSf(10, new Measured(3.2, 0.3));  // uncertain
+Console.WriteLine($"p = {p:0.000000}");
+Console.WriteLine($"p = {r.Value:0.000000} +/- {r.StdDev:0.000000}");
+```
+
+```output
+p = 0.001762
+p = 0.001762 +/- 0.001186
+```
+
+A function with more than one output gives an `IReadOnlyList<UncertainOutput>`. `IsAvailable` tells if an output has a
+result. `Get()` throws a `PhysStatsException` of kind `Unavailable`, with the reason, for an output that is not available.
+
+When the value plus or minus two standard deviations of an input leaves its range, the result is complete and has a warning
+that names the input. `ToString` shows the warnings:
+
+```csharp
+var z = PhysStats.AsimovDiscoveryZ(new Measured(0.5, 0.4), new Measured(100.0, 1.0));
+Console.WriteLine($"Z = {z.Value:0.0000} +/- {z.StdDev:0.0000}");
+Console.WriteLine(z.Warnings[0]);
+```
+
+```output
+Z = 0.0500 +/- 0.0399
+near_limit: s
+```
+
+Each uncertain overload has a lower-level method with the ending `Propagate`. It takes `ReadOnlySpan<double>` for the values
+and the standard deviations, and an optional row-major correlation matrix (empty means independent inputs). A negative,
+infinite or NaN standard deviation throws a `PhysStatsException` of kind `BadStdDev`; a bad correlation matrix throws kind
+`BadCorrelation`. The functions are the same as in the list below.
 
 ## Types, units and threads
 
