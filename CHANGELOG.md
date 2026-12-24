@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Perl: the functions with a C `_propagate` entry accept `{ value => ..., std_dev => ... }` records mixed with plain numbers and return `value`, `std_dev` and `gradient`. `carp` emits `near_limit`; lost outputs are `undef` with a reason in `unavailable`. Plain calls do not change.
+
 - Python: the functions with a C `_propagate` entry accept uncertain scalars (objects with `nominal` and `std_dev`) mixed with plain numbers, emit `NearLimitWarning`, and return `None` fields with a reason in `unavailable` for outputs lost at a jump. The ctypes layer only; the pyo3 module is unchanged.
 
 - C#: the NuGet package `RiceMath.PhysStats` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, so `dotnet add package RiceMath.PhysStats` needs no C library. The package is not published yet; the workflow `nuget.yml` builds it and publishes on a `v*` tag.

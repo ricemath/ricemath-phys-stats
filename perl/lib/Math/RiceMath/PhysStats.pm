@@ -41,6 +41,9 @@ my %SHAPE = (
 );
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
+# Functions with a discrete output: no measured form.
+my %NOUNC = map { $_ => 1 } qw(discovery_count fc_acceptance);
+
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
 
 sub library_names {
@@ -132,9 +135,18 @@ sub _make {
     my $size = $SHAPE{$name};
     my $out  = $pair ? "$type\[2]" : $size ? "$kind\[$size]" : "$kind*";
     my $call;
-    my $want = scalar @args;
+    my $want     = scalar @args;
+    my $fallback = !$NOUNC{$name};
     return sub {
         croak "$name$suffix needs $want arguments" if @_ != $want;
+        if ( !$fallback && grep { ref $_ } @_ ) {
+            croak "$name$suffix returns a count and takes no measured input";
+        }
+        if ( $fallback && grep { ref $_ } @_ ) {
+            require Math::RiceMath::PhysStats::Uncertain;
+            return Math::RiceMath::PhysStats::Uncertain::propagate( $name, $suffix, \@args,
+                $pair ? 2 : $size // 1, @_ );
+        }
         $call ||= ffi()
             ->function( "rm_physstats_$name$suffix" => [ @in, $out, $DETAIL ] => 'sint32' );
         my $detail = Math::RiceMath::PhysStats::FFI->new;

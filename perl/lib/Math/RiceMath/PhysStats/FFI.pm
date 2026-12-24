@@ -8,7 +8,15 @@ our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(ffi library_path check);
 
 my $ERROR = 'Math::RiceMath::PhysStats::Error';
-my %CLASS = ( 1 => 'InvalidInput', 2 => 'NoValue', 3 => 'NullPointer', 4 => 'Panic' );
+my %CLASS = (
+    1 => 'InvalidInput',
+    2 => 'NoValue',
+    3 => 'NullPointer',
+    4 => 'Panic',
+    6 => 'InvalidInput',
+    7 => 'InvalidInput',
+    8 => 'NoValue'
+);
 my %NUMBER
     = ( 1 => 'expected', 2 => 'found', 4 => 'index', 8 => 'expected_value', 16 => 'found_value' );
 my $FFI;
