@@ -283,6 +283,7 @@ fn run<T: Float>(function: u32) -> i32 {
             args,
             result,
             detail,
+            ..
         } = &mut *s;
         *detail = call::<T>(function, args, result).map_or_else(failure, |()| zero_detail());
         detail.code
@@ -437,6 +438,41 @@ mod tests {
     check_row!(27, upper_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(28, lower_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(29, central_interval, array, (n: count = 3, cl: real = 0.9));
+    #[test]
+    fn measured_calls() {
+        // Exact inputs reproduce the plain bits with zero deviation and the full gradient.
+        let mut out = vec![];
+        let mut reasons = vec![];
+        call_u::<f64>(16, &[3.0, 2.3, 0.0], &mut out, &mut reasons).unwrap();
+        let plain = stats::poisson_pmf::<f64>(3, 2.3).unwrap();
+        assert_eq!(out.len(), 4);
+        assert_eq!(out[0].to_bits(), plain.to_bits());
+        assert_eq!(out[1].to_bits(), 0.0_f64.to_bits());
+        assert!(out[3].is_finite() && out[3].abs() > 0.0);
+        // A deviation gives variance g^2 s^2.
+        call_u::<f64>(16, &[3.0, 2.3, 0.1], &mut out, &mut reasons).unwrap();
+        assert!((out[1] - out[3].abs() * 0.1).abs() < 1e-12);
+        for bad in [-1.0, f64::NAN, f64::INFINITY] {
+            let e = call_u::<f64>(16, &[3.0, 2.3, bad], &mut out, &mut reasons);
+            assert!(matches!(e, Err(Fault::Uncertain(c, "std_dev", _)) if c == 6 + 256 * 2));
+            assert!(out.is_empty());
+        }
+        assert!(matches!(call_u::<f64>(16, &[3.5, 2.3, 0.0], &mut out, &mut reasons), Err(Fault::BadCall(_))));
+        assert!(matches!(call_u::<f64>(16, &[3.0, 2.3], &mut out, &mut reasons), Err(Fault::BadCall(_))));
+        assert!(matches!(call_u::<f64>(16, &[3.0, f64::NAN, 0.0], &mut out, &mut reasons), Err(Fault::Core(_))));
+        // Multi-output call: three outputs, each with value, deviation, note and two gradients.
+        call_u::<f64>(19, &[3.0, 1.1, 0.1, 2.2, 0.2], &mut out, &mut reasons).unwrap();
+        assert_eq!((out.len(), reasons.len()), (3 * 5, 3));
+        // No measured form for the integer outputs.
+        for f in [24, 25, 30] {
+            assert!(matches!(call_u::<f64>(f, &[], &mut out, &mut reasons), Err(Fault::BadCall(_))));
+        }
+        STATE.with(|s| s.borrow_mut().args = vec![3.0, 2.3, 0.1]);
+        assert_eq!(rm_physstats_wasm_call_u(16), 0);
+        assert_eq!(rm_physstats_wasm_result_len(), 4);
+        STATE.with(|s| s.borrow_mut().args = vec![3.0, 2.3, -0.1]);
+        assert_eq!(rm_physstats_wasm_call_u_f32(16), 6 + 256 * 2);
+    }
     #[test]
     fn names_and_unknown_calls() {
         let exports = include_str!("../../capi/src/lib.rs");
