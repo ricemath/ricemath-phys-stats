@@ -7,7 +7,6 @@ assert.ok(binary, 'usage: node check-imports.mjs <xll>');
 const result = spawnSync('x86_64-w64-mingw32-objdump', ['-p', binary], {
   encoding: 'utf8',
   timeout: 5000,
-  maxBuffer: 256 * 1024 * 1024,
 });
 assert.ifError(result.error);
 assert.equal(result.status, 0, result.stderr);
