@@ -79,7 +79,7 @@ def test_readme_has_a_section_for_each_function() -> None:
     stub = (ROOT / "python" / "pyrmathphysstats" / "__init__.pyi").read_text(encoding="utf-8")
     defs = re.findall(r"^def (\w+)\(", stub, flags=re.MULTILINE)
     names = list(
-        dict.fromkeys(n for n in defs if not n.endswith("_f32"))
+        dict.fromkeys(n for n in defs if not n.endswith("_f32")),
     )  # overloads repeat a name
     require(len(names) == FUNCTION_COUNT, f"Expected 30 functions in the stub: {len(names)}")
     for name in names:
