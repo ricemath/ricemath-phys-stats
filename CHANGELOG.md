@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Excel: 28 new functions with `_U` at the end (for example `PHYSSTATS.ASIMOV_DISCOVERY_Z_U`) in the Office add-in and in the XLL. The arguments are the inputs, then one standard deviation for each input; the result is a row of value, std_dev and note for each output. Existing formulas do not change.
+
 - MATLAB and Octave: the functions with a C `_propagate` entry accept scalar structs `struct('value', ..., 'std_dev', ...)` mixed with plain numbers and return `value`, `std_dev`, `gradient` and `unavailable`. A warning with identifier `ricemath:physstats:near_limit` names an input near its limit. Plain calls do not change. See [the guide](docs/matlab.md#measured-inputs).
 
 - Java: a compatibility test runs plain `double` and `float` calls of every method with a `Measured` overload without casts and checks the result bits, signatures and error messages. The Java README shows plain and measured calls side by side; plain calls do not change.
