@@ -6,6 +6,7 @@
        COPY "RMPHYS-DETAIL.cpy".
        COPY "RMPHYS-UNCERTAIN-DATA.cpy".
        01 SHOWN PIC -9.999999.
+       01 INPUT-SHOWN PIC 9.
        01 REASON-TEXT PIC X(128).
        PROCEDURE DIVISION.
       *> 10 expected signal events on 100 expected background events,
@@ -37,7 +38,8 @@
            PERFORM SHOW-FIRST-OUTPUT
            MOVE RM-U-OUT-NOTE (1) TO RM-U-NOTE-IN
            PERFORM RM-U-NOTE-TEXT-OF
-           DISPLAY "note input " RM-U-NOTE-INPUT ": "
+           MOVE RM-U-NOTE-INPUT TO INPUT-SHOWN
+           DISPLAY "note input " INPUT-SHOWN ": "
                FUNCTION TRIM(RM-U-NOTE-TEXT)
       *> A negative standard deviation is rejected and the program goes on.
            MOVE -1 TO RM-U-STD-DEV (1)

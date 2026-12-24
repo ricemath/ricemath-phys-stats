@@ -625,7 +625,12 @@ and a rejected standard deviation. Compile it as shown above.
 
 <!-- expected output of cobol/example/uncertain.cob -->
 ```text
-TBD
+value  0.983992 std_dev  0.107952 gradient  0.096861
+value  0.983992 std_dev  0.083887 gradient  0.096861
+value  0.983992 std_dev  0.000000 gradient  0.096861
+value  2.326348 std_dev  0.750409 gradient -7.520436
+note input 1: near_limit: input 1 is within two standard deviations of a limit
+failed on std_dev
 ```
 
 ## Release notes

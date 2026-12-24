@@ -475,6 +475,19 @@ awk '
 ' cobol/README.md > target/cobol/expected.txt
 test -s target/cobol/expected.txt
 diff -u target/cobol/expected.txt target/cobol/example.txt
+cobc -x -free -fstatic-call -I cobol/copybooks \
+  cobol/example/uncertain.cob \
+  -o target/cobol/uncertain \
+  -L "$COBOL_LIB" -lricemath_phys_stats_capi -Q "-Wl,-rpath,$COBOL_LIB"
+target/cobol/uncertain > target/cobol/uncertain.txt
+awk '
+  $0 == "<!-- expected output of cobol/example/uncertain.cob -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > target/cobol/uncertain-expected.txt
+test -s target/cobol/uncertain-expected.txt
+diff -u target/cobol/uncertain-expected.txt target/cobol/uncertain.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-phys-stats-wasm
