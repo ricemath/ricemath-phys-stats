@@ -746,6 +746,205 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **How it fits:** For a search over a continuous parameter, use [gross_vitells_p_global](#gross_vitells_p_global). Take `p_local` from [poisson_sf](#poisson_sf) or [discovery_p_value](#discovery_p_value).
 
+## Intervals for fractions and small counts
+
+These functions give the range of a fraction `k / n` and the fit statistics of counts. Each interval is `[low, high]` with 0 <= low <= high <= 1.
+
+### beta_cdf
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Inputs:**
+- `x`: a number from 0 to 1.
+- `a`: the first shape, finite, above 0, at most 2,000,000.
+- `b`: the second shape, finite, above 0, at most 2,000,000.
+
+**Result:** The regularized incomplete beta function, a number from 0 to 1. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the series does not converge (`Error::NoValue`).
+
+**Method:** It sums a continued fraction and uses the mirror form `1 - I(1-x; b, a)` for large `x`.
+
+**More detail:** `beta_cdf(0.3, 1.0, 1.0)` is 0.3, and `beta_cdf(0.5, 3.0, 1.0)` is 0.125. The prefactor uses a saddle-point form with a Stirling remainder, so large `a` and `b` keep their digits. The measured accuracy is in the expansion note.
+
+**How it fits:** [beta_quantile](#beta_quantile) is the inverse. [fraction_interval_bayes](#fraction_interval_bayes) uses both.
+
+### beta_quantile
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Inputs:**
+- `p`: a probability, above 0 and below 1.
+- `a`: the first shape, above 0, at most 2,000,000.
+- `b`: the second shape, above 0, at most 2,000,000.
+
+**Result:** The smallest `x` of the float type with `beta_cdf(x, a, b) >= p`. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is below the smallest normal number (`Error::NoValue`).
+
+**Method:** It halves the range 0 to 1 until no float lies between the ends.
+
+**More detail:** `beta_quantile(0.25, 1.0, 1.0)` is 0.25. Feeding the result back to [beta_cdf](#beta_cdf) returns `p` within 1e-12.
+
+**How it fits:** This function inverts [beta_cdf](#beta_cdf). The interval functions below call it.
+
+### fraction_interval_bayes
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile has no value (`Error::NoValue`).
+
+**Method:** It takes the quantiles at `alpha/2` and `1 - alpha/2` of the Beta(k + prior_a, n - k + prior_b) posterior, with `alpha = 1 - cl`.
+
+**More detail:** The interval can exclude `k / n` when `k = 0` or `k = n`. For `k = 0` the low end is above 0. This is the interval of Cameron (2011), Eq. 2 and 3, with the uniform prior.
+
+**How it fits:** Uses [beta_quantile](#beta_quantile). [fraction_median_bayes](#fraction_median_bayes) gives the middle of the same posterior.
+
+### fraction_median_bayes
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. There is no default.
+
+**Result:** The median, a number from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the quantile has no value (`Error::NoValue`).
+
+**Method:** It is the quantile at 1/2 of the posterior of [fraction_interval_bayes](#fraction_interval_bayes).
+
+**More detail:** For `k = 0` it is above 0, and for `k = n` it is below 1, so it never claims a certain result.
+
+**How it fits:** Uses [beta_quantile](#beta_quantile).
+
+### fraction_interval_exact
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1. `low` is 0 for `k = 0` and `high` is 1 for `k = n`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile has no value (`Error::NoValue`).
+
+**Method:** It uses the beta quantiles `beta_quantile(alpha/2, k, n-k+1)` and `beta_quantile(1 - alpha/2, k+1, n-k)`.
+
+**More detail:** It contains the uniform-prior Bayesian interval, and its coverage is at least `cl`. The ends for `k = 0` and `k = n` are the closed forms `1 - (alpha/2)^(1/n)` and `(alpha/2)^(1/n)`.
+
+**How it fits:** Uses [beta_quantile](#beta_quantile). Compare [fraction_interval_wilson](#fraction_interval_wilson).
+
+### fraction_interval_wilson
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It solves `(k/n - p)^2 = z^2 p (1-p) / n` for `p`, with `z = z_from_p(alpha/2)`, and finds the second root without a subtraction.
+
+**More detail:** `low` is exactly 0 for `k = 0` and `high` is exactly 1 for `k = n`. For `k = 0`, `high = z^2 / (n + z^2)`.
+
+**How it fits:** Uses [z_from_p](#z_from_p). Compare [fraction_interval_exact](#fraction_interval_exact).
+
+### cash
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+**Inputs:**
+- `counts`: the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin.
+- `model`: the expected count per bin. A slice of the same length, each 0 to 10,000,000.
+
+**Result:** `C = 2 sum (m - n ln m)`, no unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has `m = 0` with `n` above 0 (`Error::NoValue`).
+
+**Method:** It sums the Poisson log-likelihood terms that depend on the model.
+
+**More detail:** A bin with `n = 0` adds `2 m`. The constant terms of the data are left out, so only differences of `C` have a meaning.
+
+**How it fits:** [cstat](#cstat) adds the data terms, so that the best fit is 0.
+
+### cstat
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+**Inputs:**
+- `counts`: the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin.
+- `model`: the expected count per bin. A slice of the same length, each 0 to 10,000,000.
+
+**Result:** A number, 0 or more.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has `m = 0` with `n` above 0 (`Error::NoValue`).
+
+**Method:** It sums `2 m h(n/m - 1)` with `h(x) = (1+x) ln(1+x) - x`, in a stable form.
+
+**More detail:** `cstat` minus [cash](#cash) is `2 sum (n ln n - n)`. For one bin, the value is [lr_discovery_z](#lr_discovery_z) squared.
+
+**How it fits:** [cstat_expected](#cstat_expected) gives the mean and variance of this value.
+
+### cstat_expected
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+**Inputs:**
+- `model`: the expected counts. A slice, at least 1, each above 0 and at most 900,000. The values are taken as known, not fitted.
+
+**Result:** `[mean, variance]`, two numbers.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It sums the exact Poisson terms for counts within 12 standard deviations of each mean, plus 40.
+
+**More detail:** The omitted probability is below 2^-80. For `m = 10000` the mean is within 0.0001 of 1 and the variance is within 0.001 of 2.
+
+**How it fits:** Compare the result of [cstat](#cstat).
+
+### wstat
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+**Inputs:**
+- `on_counts`: the counts in the signal region. A slice, each 0 to 1,000,000, at least 1.
+- `off_counts`: the counts in the control region. Same length.
+- `tau`: the control exposure divided by the signal exposure. Finite, above 0.
+- `model_signal`: the expected signal per bin. Same length, each 0 or more.
+
+**Result:** A number, 0 or more.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin gives no value (`Error::NoValue`).
+
+**Method:** It sums [onoff_q](#onoff_q) over the bins; each background is at its best value.
+
+**More detail:** The best background can be 0 when the off count is 0. W then does not follow the chi-square law closely. For one bin with `s = 0` the value is [li_ma_z](#li_ma_z) squared.
+
+**How it fits:** Calls [onoff_profile_b](#onoff_profile_b) through [onoff_q](#onoff_q).
+
+## Exact numbers
+
+An exact number of a formula (a fraction such as 4/405, or a constant such as pi) is kept exact in the
+new functions: it is two integers and one division, rounded to `f32` or `f64` one time only. It is never
+rounded decimal text. A number that a paper measured or fitted is written as the paper prints it, with a
+citation. The gate checks this rule for the files that the new functions live in.
+
 ## Rust batch functions
 
 ### onoff_profile_b_batch

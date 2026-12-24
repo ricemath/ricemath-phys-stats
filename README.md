@@ -97,7 +97,7 @@ error: invalid input z: must not be NaN
 
 ## Functions
 
-The crate root exports 30 functions. Each function returns `Result<value, Error>`.
+The crate root exports 40 functions. Each function returns `Result<value, Error>`.
 A count is a whole number of events. A mean is an expected number of events. Counts and means have no other unit.
 Probabilities, confidence levels and likelihood-ratio statistics have no unit.
 `Z` is a one-sided Gaussian significance in standard deviations (sigma), with `p = 1 - Phi(Z)`.
@@ -172,6 +172,19 @@ Index of the functions:
 - [`li_ma_z`](#li_ma_z): Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region.
 - [`onoff_profile_b`](#onoff_profile_b): Tells you the best fit for the background when the signal is fixed to `s`.
 - [`onoff_q`](#onoff_q): Gives you the test statistic for a signal `s` in an on/off search.
+
+**Intervals for fractions and small counts.** These functions give the range of a fraction and the fit statistics of counts.
+
+- [`beta_cdf`](#beta_cdf): Gives you the chance that a beta-distributed number is at most `x`.
+- [`beta_quantile`](#beta_quantile): Gives you the `x` where the beta chance reaches `p`.
+- [`fraction_interval_bayes`](#fraction_interval_bayes): Gives you the range of a fraction from the Bayesian posterior.
+- [`fraction_median_bayes`](#fraction_median_bayes): Gives you the middle value of the posterior of a fraction.
+- [`fraction_interval_exact`](#fraction_interval_exact): Gives you the Clopper-Pearson range of a fraction.
+- [`fraction_interval_wilson`](#fraction_interval_wilson): Gives you the Wilson score range of a fraction.
+- [`cash`](#cash): Gives you the Cash statistic of counts against a model.
+- [`cstat`](#cstat): Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit.
+- [`cstat_expected`](#cstat_expected): Gives you the mean and variance of the C-statistic when the counts follow the model.
+- [`wstat`](#wstat): Gives you the W statistic for on/off counts with a free background.
 
 **Look-elsewhere corrections.** A search that looks in many places finds a chance peak more easily. These functions correct for that.
 
@@ -1504,6 +1517,433 @@ The formulas come from the mathematics of the normal and Poisson distributions a
 The authors did not read the text of these papers to get the formulas. The table in PROVENANCE.md has a `Read` column that says `none` for each of them.
 The reference values for the tests come from mpmath, numpy and scipy (BSD-3-Clause). The authors called these packages and did not read their source.
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PROVENANCE.md) for the details and [NOTICE](https://github.com/ricemath/ricemath-phys-stats/blob/main/NOTICE) for third-party material.
+
+### `beta_cdf`
+
+- **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+- **Call:**
+
+  ```rust
+  pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `x` (unit none or events): a number from 0 to 1. Limits: as stated.
+  - `a` (unit none or events): the first shape, finite, above 0, at most 2,000,000. Limits: as stated.
+  - `b` (unit none or events): the second shape, finite, above 0, at most 2,000,000. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. The regularized incomplete beta function, a number from 0 to 1. No unit.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the series does not converge (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::beta_cdf;
+  let v = beta_cdf(0.5_f64, 3.0, 1.0)?;
+  println!("{v:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.1250
+  ```
+
+- **Method:** It sums a continued fraction and uses the mirror form `1 - I(1-x; b, a)` for large `x`.
+
+
+### `beta_quantile`
+
+- **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+- **Call:**
+
+  ```rust
+  pub fn beta_quantile<T: Float>(p: T, a: T, b: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `p` (unit none or events): a probability, above 0 and below 1. Limits: as stated.
+  - `a` (unit none or events): the first shape, above 0, at most 2,000,000. Limits: as stated.
+  - `b` (unit none or events): the second shape, above 0, at most 2,000,000. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. The smallest `x` of the float type with `beta_cdf(x, a, b) >= p`. No unit.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is below the smallest normal number (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::beta_quantile;
+  let x = beta_quantile(0.25_f64, 1.0, 1.0)?;
+  println!("{x:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.2500
+  ```
+
+- **Method:** It halves the range 0 to 1 until no float lies between the ends.
+
+
+### `fraction_interval_bayes`
+
+- **In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+- **Call:**
+
+  ```rust
+  pub fn fraction_interval_bayes<T: Float>(
+      k: u32,
+      n: u32,
+      cl: T,
+      prior_a: T,
+      prior_b: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `k` (unit none or events): the number of successes. A whole number, 0 to `n`. Limits: as stated.
+  - `n` (unit none or events): the number of trials. A whole number, 1 to 1,000,000. Limits: as stated.
+  - `cl` (unit none or events): the central confidence level, above 0 and below 1. There is no default. Limits: as stated.
+  - `prior_a` (unit none or events): the prior shapes, above 0, at most 1,000,000. 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior. Limits: as stated.
+  - `prior_b` (unit none or events): the prior shapes, above 0, at most 1,000,000. 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `[low, high]`, two numbers from 0 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile has no value (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fraction_interval_bayes;
+  let cl = 0.683_f64;
+  let [low, high] = fraction_interval_bayes(3, 10, cl, 1.0, 1.0)?;
+  println!("{low:.3} {high:.3}");
+  ```
+
+  It prints:
+
+  ```text
+  0.199 0.469
+  ```
+
+- **Method:** It takes the quantiles at `alpha/2` and `1 - alpha/2` of the Beta(k + prior_a, n - k + prior_b) posterior, with `alpha = 1 - cl`.
+
+
+### `fraction_median_bayes`
+
+- **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+- **Call:**
+
+  ```rust
+  pub fn fraction_median_bayes<T: Float>(
+      k: u32,
+      n: u32,
+      prior_a: T,
+      prior_b: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `k` (unit none or events): the number of successes. A whole number, 0 to `n`. Limits: as stated.
+  - `n` (unit none or events): the number of trials. A whole number, 1 to 1,000,000. Limits: as stated.
+  - `prior_a` (unit none or events): the prior shapes, above 0, at most 1,000,000. There is no default. Limits: as stated.
+  - `prior_b` (unit none or events): the prior shapes, above 0, at most 1,000,000. There is no default. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. The median, a number from 0 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the quantile has no value (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fraction_median_bayes;
+  let m = fraction_median_bayes(0, 10, 1.0_f64, 1.0)?;
+  println!("{m:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.0611
+  ```
+
+- **Method:** It is the quantile at 1/2 of the posterior of [fraction_interval_bayes](#fraction_interval_bayes).
+
+
+### `fraction_interval_exact`
+
+- **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+- **Call:**
+
+  ```rust
+  pub fn fraction_interval_exact<T: Float>(
+      k: u32,
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `k` (unit none or events): the number of successes. A whole number, 0 to `n`. Limits: as stated.
+  - `n` (unit none or events): the number of trials. A whole number, 1 to 1,000,000. Limits: as stated.
+  - `cl` (unit none or events): the central confidence level, above 0 and below 1. There is no default. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `[low, high]`, two numbers from 0 to 1. `low` is 0 for `k = 0` and `high` is 1 for `k = n`.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a quantile has no value (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fraction_interval_exact;
+  let [low, high] = fraction_interval_exact(3, 10, 0.95_f64)?;
+  println!("{low:.4} {high:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.0667 0.6525
+  ```
+
+- **Method:** It uses the beta quantiles `beta_quantile(alpha/2, k, n-k+1)` and `beta_quantile(1 - alpha/2, k+1, n-k)`.
+
+
+### `fraction_interval_wilson`
+
+- **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+- **Call:**
+
+  ```rust
+  pub fn fraction_interval_wilson<T: Float>(
+      k: u32,
+      n: u32,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `k` (unit none or events): the number of successes. A whole number, 0 to `n`. Limits: as stated.
+  - `n` (unit none or events): the number of trials. A whole number, 1 to 1,000,000. Limits: as stated.
+  - `cl` (unit none or events): the central confidence level, above 0 and below 1. There is no default. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `[low, high]`, two numbers from 0 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fraction_interval_wilson;
+  let [low, high] = fraction_interval_wilson(3, 10, 0.95_f64)?;
+  println!("{low:.4} {high:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.1078 0.6032
+  ```
+
+- **Method:** It solves `(k/n - p)^2 = z^2 p (1-p) / n` for `p`, with `z = z_from_p(alpha/2)`, and finds the second root without a subtraction.
+
+
+### `cash`
+
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+- **Call:**
+
+  ```rust
+  pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `counts` (unit none or events): the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin. Limits: as stated.
+  - `model` (unit none or events): the expected count per bin. A slice of the same length, each 0 to 10,000,000. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `C = 2 sum (m - n ln m)`, no unit.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has `m = 0` with `n` above 0 (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cash;
+  let c = cash(&[3, 0, 5], &[2.0_f64, 1.0, 4.0])?;
+  println!("{c:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  -4.0218
+  ```
+
+- **Method:** It sums the Poisson log-likelihood terms that depend on the model.
+
+
+### `cstat`
+
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+- **Call:**
+
+  ```rust
+  pub fn cstat<T: Float>(
+      counts: &[u32],
+      model: &[T],
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `counts` (unit none or events): the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin. Limits: as stated.
+  - `model` (unit none or events): the expected count per bin. A slice of the same length, each 0 to 10,000,000. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. A number, 0 or more.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has `m = 0` with `n` above 0 (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cstat;
+  let c = cstat(&[3, 0, 5], &[2.0_f64, 1.0, 4.0])?;
+  println!("{c:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  2.6642
+  ```
+
+- **Method:** It sums `2 m h(n/m - 1)` with `h(x) = (1+x) ln(1+x) - x`, in a stable form.
+
+
+### `cstat_expected`
+
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+- **Call:**
+
+  ```rust
+  pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `model` (unit none or events): the expected counts. A slice, at least 1, each above 0 and at most 900,000. The values are taken as known, not fitted. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `[mean, variance]`, two numbers.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::cstat_expected;
+  let [mean, variance] = cstat_expected(&[10000.0_f64])?;
+  println!("{mean:.3} {variance:.3}");
+  ```
+
+  It prints:
+
+  ```text
+  1.000 2.000
+  ```
+
+- **Method:** It sums the exact Poisson terms for counts within 12 standard deviations of each mean, plus 40.
+
+
+### `wstat`
+
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+- **Call:**
+
+  ```rust
+  pub fn wstat<T: Float>(
+      on_counts: &[u32],
+      off_counts: &[u32],
+      tau: T,
+      model_signal: &[T],
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `on_counts` (unit none or events): the counts in the signal region. A slice, each 0 to 1,000,000, at least 1. Limits: as stated.
+  - `off_counts` (unit none or events): the counts in the control region. Same length. Limits: as stated.
+  - `tau` (unit none or events): the control exposure divided by the signal exposure. Finite, above 0. Limits: as stated.
+  - `model_signal` (unit none or events): the expected signal per bin. Same length, each 0 or more. Limits: as stated.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. A number, 0 or more.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin gives no value (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::wstat;
+  let w = wstat(&[15], &[40], 4.0_f64, &[2.0])?;
+  println!("{w:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.5662
+  ```
+
+- **Method:** It sums [onoff_q](#onoff_q) over the bins; each background is at its best value.
 
 ### `onoff_profile_b_batch`
 

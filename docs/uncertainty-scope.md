@@ -118,6 +118,16 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `onoff_profile_b_propagate` | in scope | same range as `onoff_profile_b`; near_limit at the range edge; exact slope | gradient form of onoff_profile_b_u; [source](../src/onoff_u.rs) |
 | `onoff_q_u` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | seams as `onoff_q`; uncertain form of onoff_q; [source](../src/onoff_u.rs) |
 | `onoff_q_propagate` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | gradient form of onoff_q_u; [source](../src/onoff_u.rs) |
+| `beta_cdf` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/beta.rs) |
+| `beta_quantile` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/beta.rs) |
+| `fraction_interval_bayes` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_median_bayes` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_interval_exact` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_interval_wilson` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `cash` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `cstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `cstat_expected` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `wstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 
 ## Seams
 Generated with mpmath 1.3.0; precision 50 decimal digits (extra guard precision for numerical differentiation).
@@ -301,6 +311,46 @@ The table gives right minus left value and partial slopes with respect to the na
 ### onoff_profile_b_batch
 
 **In plain words:** Profiles the background for each set of on/off inputs. Each result has the same bits or error as the scalar function.
+
+### beta_cdf
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+### beta_quantile
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+### fraction_interval_bayes
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+### fraction_median_bayes
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+### fraction_interval_exact
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+### fraction_interval_wilson
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+### cash
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+### cstat
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+### cstat_expected
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+### wstat
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
 
 ## Release notes
 
