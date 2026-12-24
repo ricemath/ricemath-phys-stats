@@ -91,7 +91,7 @@ fn density_factor<T: Float>(x: T, y: T, a: T, b: T) -> T {
 /// `1 / (1 + d_1 / (1 + d_2 / ...))` by the ratio form of the continued fraction with the
 /// guard against a zero denominator: `f = f * C * D`, `D = 1 / (1 + a D)`, `C = 1 + a / C`.
 fn fraction_tail<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
-    let tiny = T::from_f64(1e-30);
+    let tiny = T::from_f64(1e-30); // exact-ok: guard against a zero denominator, not a formula number
     let mut f = tiny;
     let mut c = tiny;
     let mut dd = T::ZERO;
