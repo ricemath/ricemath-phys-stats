@@ -30,10 +30,11 @@ The tolerances below are the ones that `tests/fraction_cash.rs` asserts against 
 |---|---|
 | `beta_cdf`, including a = 500000, b = 500001 | 1e-9 |
 | `beta_quantile` | 1e-12 |
-| `fraction_interval_bayes`, `fraction_median_bayes` | 1e-11 (intervals), 1e-10 (median) |
-| `fraction_interval_exact`, `fraction_interval_wilson` | 1e-13 |
+| `fraction_interval_bayes`, `fraction_median_bayes` | 1e-11 |
+| `fraction_interval_exact`, `fraction_interval_wilson` | 1e-10 |
 | `cstat_expected` | 1e-9 |
-| `cash`, `cstat`, `wstat` | 1e-12 to 1e-13 |
+| `cash`, `cstat` | 1e-13 |
+| `wstat` | 1e-12 |
 
 The Bayesian interval with a uniform prior reproduces the printed row n = 10 of Cameron 2011, Table 1, at
 c = 0.683 within 0.0006 for k = 0 to 10.
