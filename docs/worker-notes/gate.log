@@ -2818,3 +2818,156 @@ perl/examples/example.pl syntax OK
 perl/lib/Math/RiceMath/PhysStats/Error.pm syntax OK
 perl/lib/Math/RiceMath/PhysStats/FFI.pm syntax OK
 perl/lib/Math/RiceMath/PhysStats.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/PhysStats/Error.pm source OK
+perl/lib/Math/RiceMath/PhysStats/FFI.pm source OK
+perl/lib/Math/RiceMath/PhysStats.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=582,  3 wallclock secs ( 0.10 usr  0.02 sys +  2.27 cusr  0.43 csys =  2.82 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::PhysStats
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-PhysStats-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-PhysStats-v0.1.2', 'best');"
+mkdir Math-RiceMath-PhysStats-v0.1.2
+mkdir Math-RiceMath-PhysStats-v0.1.2/t
+mkdir Math-RiceMath-PhysStats-v0.1.2/lib
+mkdir Math-RiceMath-PhysStats-v0.1.2/lib/Math
+mkdir Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/PhysStats
+mkdir Math-RiceMath-PhysStats-v0.1.2/examples
+mkdir Math-RiceMath-PhysStats-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-PhysStats-v0.1.2.tar Math-RiceMath-PhysStats-v0.1.2
+Math-RiceMath-PhysStats-v0.1.2/
+Math-RiceMath-PhysStats-v0.1.2/META.json
+Math-RiceMath-PhysStats-v0.1.2/META.yml
+Math-RiceMath-PhysStats-v0.1.2/README.md
+Math-RiceMath-PhysStats-v0.1.2/.perlcriticrc
+Math-RiceMath-PhysStats-v0.1.2/.perltidyrc
+Math-RiceMath-PhysStats-v0.1.2/Changes
+Math-RiceMath-PhysStats-v0.1.2/Makefile.PL
+Math-RiceMath-PhysStats-v0.1.2/examples/
+Math-RiceMath-PhysStats-v0.1.2/examples/example.pl
+Math-RiceMath-PhysStats-v0.1.2/LICENSE
+Math-RiceMath-PhysStats-v0.1.2/MANIFEST
+Math-RiceMath-PhysStats-v0.1.2/lib/
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/PhysStats/
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/PhysStats/Error.pm
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/PhysStats/FFI.pm
+Math-RiceMath-PhysStats-v0.1.2/lib/Math/RiceMath/PhysStats.pm
+Math-RiceMath-PhysStats-v0.1.2/t/
+Math-RiceMath-PhysStats-v0.1.2/t/03-part3.t
+Math-RiceMath-PhysStats-v0.1.2/t/lib/
+Math-RiceMath-PhysStats-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-PhysStats-v0.1.2/t/01-smoke.t
+Math-RiceMath-PhysStats-v0.1.2/t/02-part2.t
+Math-RiceMath-PhysStats-v0.1.2/t/21-dist.t
+Math-RiceMath-PhysStats-v0.1.2/t/22-pod.t
+Math-RiceMath-PhysStats-v0.1.2/t/00-dist.t
+Math-RiceMath-PhysStats-v0.1.2/t/10-replay.t
+Math-RiceMath-PhysStats-v0.1.2/t/20-docs.t
+rm -rf Math-RiceMath-PhysStats-v0.1.2
+gzip --best Math-RiceMath-PhysStats-v0.1.2.tar
+Created Math-RiceMath-PhysStats-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::PhysStats
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/PhysStats/Error.pm blib/lib/Math/RiceMath/PhysStats/Error.pm
+cp lib/Math/RiceMath/PhysStats/FFI.pm blib/lib/Math/RiceMath/PhysStats/FFI.pm
+cp lib/Math/RiceMath/PhysStats.pm blib/lib/Math/RiceMath/PhysStats.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+t/01-smoke.t ... ok
+# RICEMATH_PHYS_STATS_RESULTS is not set: the Rust bit tests are skipped
+t/02-part2.t ... ok
+# RICEMATH_PHYS_STATS_RESULTS is not set: the Rust bit tests are skipped
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=275,  2 wallclock secs ( 0.07 usr  0.02 sys +  1.41 cusr  0.23 csys =  1.73 CPU)
+Result: PASS
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+# native library unavailable: library not found: RICEMATH_PHYSSTATS_LIB=(unset); expected libricemath_phys_stats_capi.so; target/release fallback; set RICEMATH_PHYSSTATS_LIB; download a C archive from https://github.com/ricemath/ricemath-phys-stats/releases
+t/01-smoke.t ... ok
+# RICEMATH_PHYS_STATS_RESULTS is not set: the Rust bit tests are skipped
+t/02-part2.t ... ok
+# RICEMATH_PHYS_STATS_RESULTS is not set: the Rust bit tests are skipped
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=275,  2 wallclock secs ( 0.05 usr  0.02 sys +  1.55 cusr  0.24 csys =  1.86 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generation: 0 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 31 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 31 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 31 file(s) excluded from analysis
+MATLAB miss_hit: 3 seconds
+
+== MATLAB: MEX gateway C lint
+4485 warnings generated.
+MATLAB C lint: 7 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
