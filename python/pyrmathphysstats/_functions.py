@@ -5,8 +5,10 @@ import ctypes as c
 import inspect
 from collections.abc import Callable
 
+from . import _errors
 from ._errors import check
 from ._native import FUNCTIONS, LIB, ErrorDetail
+from ._uncertain import propagator
 
 PAIR = 2
 COUNTS = {"n", "n_on", "n_off"}
@@ -30,6 +32,9 @@ def factory(
         return_annotation=returns,
     )
     native = getattr(LIB, "rm_physstats_" + name)
+    pointee = native.argtypes[-2]._type_
+    width = 0 if pointee is c.c_uint32 else getattr(pointee, "_length_", 1)
+    fallback = propagator(LIB, name, params, width, (ErrorDetail, _errors))
 
     def invoke(*args: float, **kwargs: float) -> float | tuple[float, ...]:
         bound = signature.bind(*args, **kwargs)
@@ -42,7 +47,13 @@ def factory(
                 raise ValueError(message)
         values = list(bound.arguments.values())
         output, detail = native.argtypes[-2]._type_(), ErrorDetail()
-        check(native(*values, c.byref(output), c.byref(detail)), detail)
+        try:
+            code = native(*values, c.byref(output), c.byref(detail))
+        except c.ArgumentError as error:
+            if fallback is None:
+                raise
+            return fallback(bound.arguments, error)
+        check(code, detail)
         return tuple(output) if isinstance(output, c.Array) else output.value
 
     invoke.__name__ = name
