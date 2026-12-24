@@ -6,7 +6,7 @@ project Ricemath_Phys_Stats_Examples is
    for Object_Dir use Obj_Dir & "/examples";
    for Exec_Dir use Obj_Dir & "/examples";
    for Create_Missing_Dirs use "True";
-   for Main use ("example.adb");
+   for Main use ("example.adb", "uncertain_example.adb");
    package Compiler is
       for Default_Switches ("Ada") use ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata");
    end Compiler;

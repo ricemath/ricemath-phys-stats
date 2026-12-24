@@ -1,0 +1,198 @@
+with Ricemath_Phys_Stats.Asimov;
+with Ricemath_Phys_Stats.Float_Ops;
+with Ricemath_Phys_Stats.Normal;
+
+package body Ricemath_Phys_Stats.Uncertain
+  with SPARK_Mode => Off
+is
+   package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
+   package Plain_Normal is new Ricemath_Phys_Stats.Normal (Real);
+   package Plain_Asimov is new Ricemath_Phys_Stats.Asimov (Real);
+
+   Inv_Sqrt_Tau : constant Real := 0.39894228040143267794;
+   Two          : constant Real := 2.0;
+   No_Input     : constant Note := (No_Note, (0, [others => ' ']));
+
+   function Image (N : Note) return String
+   is (case N.Kind is
+         when No_Note    => "",
+         when Near_Limit => "near_limit: " & Image (N.Input));
+
+   function Std_Dev_Of
+     (G, U : Gradient_Array; R : Correlation := Identity) return Real
+   is
+      Var  : Real := 0.0;
+      A, B : Real;
+   begin
+      for I in Gradient_Array'Range loop
+         A := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         for J in Gradient_Array'Range loop
+            B := (if U (J) = 0.0 then 0.0 else G (J) * U (J));
+            Var := Var + A * B * R (I, J);
+         end loop;
+      end loop;
+      return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
+   end Std_Dev_Of;
+
+   function Bad_Dev (M : Measured) return Boolean
+   is (not Ops.Is_Finite (M.Std_Dev) or else M.Std_Dev < 0.0);
+
+   function Bad_Correlation (R : Correlation) return Boolean is
+   begin
+      for I in Gradient_Array'Range loop
+         if R (I, I) /= 1.0 then
+            return True;
+         end if;
+         for J in Gradient_Array'Range loop
+            if not Ops.Is_Finite (R (I, J))
+              or else R (I, J) /= R (J, I)
+              or else abs R (I, J) > 1.0
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation;
+
+   --  Near-limit note when value +/- 2 std_dev leaves [Lo, Hi).
+   function Range_Note (Name : String; M : Measured; Lo, Hi : Real) return Note
+   is (if M.Value - Two * M.Std_Dev < Lo
+         or else M.Value + Two * M.Std_Dev >= Hi
+       then (Near_Limit, To_Text (Name))
+       else No_Input);
+
+   function Fail (Name, Reason : String) return Measured_Result
+   is (False, Invalid (Name, Reason));
+
+   function Finish
+     (Value : Real;
+      G, U  : Gradient_Array;
+      Count : Natural;
+      R     : Correlation;
+      N     : Note) return Measured_Result
+   is
+      S : constant Real := Std_Dev_Of (G, U, R);
+   begin
+      if not Ops.Is_Finite (S)
+        or else not Ops.Is_Finite (G (1))
+        or else not Ops.Is_Finite (G (2))
+      then
+         return (False, No_Value_Error ("uncertainty is not available"));
+      end if;
+      return (True, Value, S, N, Count, G);
+   end Finish;
+
+   function Normal_Sf (Z : Measured) return Measured_Result is
+      P : constant Plain_Normal.Result := Plain_Normal.Normal_Sf (Z.Value);
+   begin
+      if Bad_Dev (Z) then
+         return Fail ("std_dev", "z: must be finite and not negative");
+      elsif not P.Success then
+         return (False, P.Fault);
+      end if;
+      return
+        Finish
+          (P.Value,
+           [(if Ops.Is_Finite (Z.Value)
+             then -Inv_Sqrt_Tau * Ops.Exp (-0.5 * Z.Value * Z.Value)
+             else 0.0),
+            0.0],
+           [Z.Std_Dev, 0.0],
+           1,
+           Identity,
+           No_Input);
+   end Normal_Sf;
+
+   function Normal_Cdf (Z : Measured) return Measured_Result is
+      R : constant Measured_Result := Normal_Sf (Z);
+      P : constant Plain_Normal.Result := Plain_Normal.Normal_Cdf (Z.Value);
+   begin
+      if not R.Success or else not P.Success then
+         return R;
+      end if;
+      return
+        (True, P.Value, R.Std_Dev, R.Note, R.Count, [-R.Gradient (1), 0.0]);
+   end Normal_Cdf;
+
+   function Z_From_P (P : Measured) return Measured_Result is
+      Z : constant Plain_Normal.Result := Plain_Normal.Z_From_P (P.Value);
+   begin
+      if Bad_Dev (P) then
+         return Fail ("std_dev", "p: must be finite and not negative");
+      elsif not Z.Success then
+         return (False, Z.Fault);
+      end if;
+      declare
+         Pdf : constant Real :=
+           Inv_Sqrt_Tau * Ops.Exp (-0.5 * Z.Value * Z.Value);
+      begin
+         return
+           Finish
+             (Z.Value,
+              [-1.0 / Pdf, 0.0],
+              [P.Std_Dev, 0.0],
+              1,
+              Identity,
+              Range_Note ("p", P, Real'Model_Small, 1.0));
+      end;
+   end Z_From_P;
+
+   --  Shared body of the two Asimov forms.
+   function Asimov_Pair
+     (S, B : Measured; R : Correlation; Exclusion : Boolean)
+      return Measured_Result
+   is
+      Plain      : constant Plain_Asimov.Result :=
+        (if Exclusion
+         then Plain_Asimov.Asimov_Exclusion_Z (S.Value, B.Value)
+         else Plain_Asimov.Asimov_Discovery_Z (S.Value, B.Value));
+      X, L, H, Z : Real;
+      Gs, Gb     : Real;
+      Ns         : constant Note := Range_Note ("s", S, 0.0, Real'Last);
+      Nb         : constant Note :=
+        Range_Note ("b", B, Real'Model_Small, Real'Last);
+   begin
+      if Bad_Dev (S) or else Bad_Dev (B) then
+         return Fail ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation (R) then
+         return Fail ("correlation", "must be a valid correlation matrix");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      Z := Plain.Value;
+      if Z = 0.0 then
+         --  Right slope in s at the endpoint is 1/sqrt(b); b has slope 0.
+         Gs := 1.0 / Ops.Sqrt (B.Value);
+         Gb := 0.0;
+      else
+         X := S.Value / B.Value;
+         L := Ops.Ln1p (X);
+         if Exclusion then
+            H := L - X;
+            Gs := X / ((1.0 + X) * Z);
+            Gb := -(H + X * X / (1.0 + X)) / Z;
+         else
+            H := (1.0 + X) * L - X;
+            Gs := L / Z;
+            Gb := (H - X * L) / Z;
+         end if;
+      end if;
+      return
+        Finish
+          (Z,
+           [Gs, Gb],
+           [S.Std_Dev, B.Std_Dev],
+           2,
+           R,
+           (if Ns.Kind = Near_Limit then Ns else Nb));
+   end Asimov_Pair;
+
+   function Asimov_Discovery_Z
+     (S, B : Measured; R : Correlation := Identity) return Measured_Result
+   is (Asimov_Pair (S, B, R, False));
+
+   function Asimov_Exclusion_Z
+     (S, B : Measured; R : Correlation := Identity) return Measured_Result
+   is (Asimov_Pair (S, B, R, True));
+end Ricemath_Phys_Stats.Uncertain;

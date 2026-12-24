@@ -1,0 +1,61 @@
+--  Numbers with an uncertainty: same-name overloads that take Measured
+--  inputs in plain argument order. Plain calls do not change.
+--  SPARK_Mode is Off: IEEE arithmetic includes nonfinite values.
+
+generic
+   type Real is digits <>;
+package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
+   type Measured is record
+      Value   : Real;
+      Std_Dev : Real;
+   end record;
+
+   --  A value without an uncertainty.
+   function Exact (Value : Real) return Measured
+   is (Value => Value, Std_Dev => 0.0);
+
+   type Note_Kind is (No_Note, Near_Limit);
+
+   type Note is record
+      Kind  : Note_Kind := No_Note;
+      Input : Text;
+   end record;
+
+   --  Empty for no note, else "near_limit: <input>".
+   function Image (N : Note) return String;
+
+   Max_Inputs : constant := 2;
+
+   type Gradient_Array is array (1 .. Max_Inputs) of Real;
+
+   --  Correlation of the inputs; the default is the identity matrix.
+   type Correlation is array (1 .. Max_Inputs, 1 .. Max_Inputs) of Real;
+
+   Identity : constant Correlation := [[1.0, 0.0], [0.0, 1.0]];
+
+   type Measured_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Note     : Uncertain.Note;
+            Count    : Natural range 0 .. Max_Inputs;
+            Gradient : Gradient_Array;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
+   --  Standard deviation of a linear combination of the inputs.
+   function Std_Dev_Of
+     (G, U : Gradient_Array; R : Correlation := Identity) return Real;
+
+   function Normal_Sf (Z : Measured) return Measured_Result;
+   function Normal_Cdf (Z : Measured) return Measured_Result;
+   function Z_From_P (P : Measured) return Measured_Result;
+   function Asimov_Discovery_Z
+     (S, B : Measured; R : Correlation := Identity) return Measured_Result;
+   function Asimov_Exclusion_Z
+     (S, B : Measured; R : Correlation := Identity) return Measured_Result;
+end Ricemath_Phys_Stats.Uncertain;
