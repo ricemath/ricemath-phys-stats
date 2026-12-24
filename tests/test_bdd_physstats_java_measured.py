@@ -18,7 +18,7 @@ PKG = "com/ricemath/physstats"
 
 def scenarios() -> list[str]:
     """Return the scenario names of the feature file."""
-    return re.findall(r"^\s*Scenario: (.+)$", FEATURE.read_text(), re.M)
+    return re.findall(r"^\s*Scenario: (.+)$", FEATURE.read_text(), re.MULTILINE)
 
 
 def test_each_scenario_has_a_java_check() -> None:
