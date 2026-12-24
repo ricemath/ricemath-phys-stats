@@ -183,6 +183,31 @@ def run(root: Path) -> list[str]:
         rel = str(f.relative_to(root))
         if f.name in SPECIAL or MARK in text:
             errs += check_page(rel, text, funcs, ref)
+    errs += check_uncertainty_guide(root, ftext)
+    return errs
+
+
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+
+
+def check_uncertainty_guide(root: Path, ftext: str) -> list[str]:
+    """Check the uncertainty guide: it exists, has its sections and is linked."""
+    page = root / GUIDE
+    if not page.is_file():
+        return [GUIDE + ": the page is missing"]
+    text = page.read_text()
+    errs = [GUIDE + ": banned text: " + w for w in BANNED if w in text]
+    heads = [ln for ln in text.splitlines() if ln.startswith("## ")]
+    if heads[1:2] != ["## Without uncertainty nothing changes"]:
+        errs.append(GUIDE + ": the second section is not 'Without uncertainty nothing changes'")
+    if "numbers-with-an-uncertainty.md" not in (root / "docs/guide/index.md").read_text():
+        errs.append("docs/guide/index.md: no link to the uncertainty guide")
+    if "numbers-with-an-uncertainty.md" not in ftext:
+        errs.append("docs/pages/functions.md: no link to the uncertainty guide")
+    for name in PAGES + ["docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/ada.md"]:
+        file = root / name
+        if file.is_file() and "numbers-with-an-uncertainty" not in file.read_text():
+            errs.append(name + ": no link to the uncertainty guide")
     return errs
 
 
