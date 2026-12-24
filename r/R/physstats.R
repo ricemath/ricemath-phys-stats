@@ -30,6 +30,9 @@
 # Look up an accessor or operator helper in the caller's environment; no package is imported.
 .helper <- function(name, env) get0(name, envir = env, mode = "function", inherits = TRUE)
 
+# Run an operator in the caller's environment, so that the caller's S3 methods apply.
+.op <- function(op, a, b, env) eval(as.call(list(as.name(op), a, b)), env)
+
 .count_names <- c("n", "n_on", "n_off")
 
 .propagate <- function(fn, vars, raw, out, single, env) {
@@ -110,10 +113,10 @@
       if (is.null(first)) first <- objs[[j]]
       g <- r$grad[(row - 1L) * length(reals) + j]
       if (dev[j] == 0 || !is.finite(g)) next
-      total <- total + g * (objs[[j]] - nominal(objs[[j]]))
+      total <- .op("+", total, .op("*", g, .op("-", objs[[j]], nominal(objs[[j]]), env), env), env)
       added <- TRUE
     }
-    if (!added && !is.null(first)) total <- total + 0 * (first - nominal(first))
+    if (!added && !is.null(first)) total <- .op("+", total, .op("*", 0, .op("-", first, nominal(first), env), env), env)
     fields[[row]] <- total
   }
   if (nout == 1L) {
