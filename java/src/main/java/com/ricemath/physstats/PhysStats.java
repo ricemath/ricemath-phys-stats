@@ -2,6 +2,7 @@ package com.ricemath.physstats;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
+import java.util.List;
 
 /** Counting experiment statistics through the C library.
  * Counts and means are expected event counts; probabilities and ratios are dimensionless.
@@ -895,4 +896,730 @@ public final class PhysStats {
         }
     }
 
+    /** Propagate input uncertainty through asimovDiscoveryZ, independent inputs.
+     * @param s the measured input; an exact number has standard deviation 0
+     * @param b the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult asimovDiscoveryZ(Measured s, Measured b) {
+        return asimovDiscoveryZPropagate(new double[] {s.value(), b.value()}, new double[] {s.stdDev(), b.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through asimovDiscoveryZ with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult asimovDiscoveryZPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("asimov_discovery_z", new int[] {},
+            new String[] {"s", "b"},
+            new String[] {"asimov_discovery_z"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through asimovDiscoveryZUnc, independent inputs.
+     * @param s the measured input; an exact number has standard deviation 0
+     * @param b the measured input; an exact number has standard deviation 0
+     * @param sigmaB the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult asimovDiscoveryZUnc(Measured s, Measured b, Measured sigmaB) {
+        return asimovDiscoveryZUncPropagate(new double[] {s.value(), b.value(), sigmaB.value()}, new double[] {s.stdDev(), b.stdDev(), sigmaB.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through asimovDiscoveryZUnc with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult asimovDiscoveryZUncPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("asimov_discovery_z_unc", new int[] {},
+            new String[] {"s", "b", "sigma_b"},
+            new String[] {"asimov_discovery_z_unc"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through asimovExclusionZ, independent inputs.
+     * @param s the measured input; an exact number has standard deviation 0
+     * @param b the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult asimovExclusionZ(Measured s, Measured b) {
+        return asimovExclusionZPropagate(new double[] {s.value(), b.value()}, new double[] {s.stdDev(), b.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through asimovExclusionZ with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult asimovExclusionZPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("asimov_exclusion_z", new int[] {},
+            new String[] {"s", "b"},
+            new String[] {"asimov_exclusion_z"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through normalSf, independent inputs.
+     * @param z the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult normalSf(Measured z) {
+        return normalSfPropagate(new double[] {z.value()}, new double[] {z.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through normalSf with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult normalSfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("normal_sf", new int[] {},
+            new String[] {"z"},
+            new String[] {"normal_sf"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through normalCdf, independent inputs.
+     * @param z the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult normalCdf(Measured z) {
+        return normalCdfPropagate(new double[] {z.value()}, new double[] {z.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through normalCdf with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult normalCdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("normal_cdf", new int[] {},
+            new String[] {"z"},
+            new String[] {"normal_cdf"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through zFromP, independent inputs.
+     * @param p the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult zFromP(Measured p) {
+        return zFromPPropagate(new double[] {p.value()}, new double[] {p.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through zFromP with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult zFromPPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("z_from_p", new int[] {},
+            new String[] {"p"},
+            new String[] {"z_from_p"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through clsFromQ, independent inputs.
+     * @param q the measured input; an exact number has standard deviation 0
+     * @param qAsimov the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult clsFromQ(Measured q, Measured qAsimov) {
+        return clsFromQPropagate(new double[] {q.value(), qAsimov.value()}, new double[] {q.stdDev(), qAsimov.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through clsFromQ with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult clsFromQPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("cls_from_q", new int[] {},
+            new String[] {"q", "q_asimov"},
+            new String[] {"cls_from_q"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through expectedClsLimit, independent inputs.
+     * @param sigma the measured input; an exact number has standard deviation 0
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @param nSigma the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult expectedClsLimit(Measured sigma, Measured cl, Measured nSigma) {
+        return expectedClsLimitPropagate(new double[] {sigma.value(), cl.value(), nSigma.value()}, new double[] {sigma.stdDev(), cl.stdDev(), nSigma.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through expectedClsLimit with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult expectedClsLimitPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("expected_cls_limit", new int[] {},
+            new String[] {"sigma", "cl", "n_sigma"},
+            new String[] {"expected_cls_limit"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through grossVitellsPGlobal, independent inputs.
+     * @param q the measured input; an exact number has standard deviation 0
+     * @param nRef the measured input; an exact number has standard deviation 0
+     * @param qRef the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult grossVitellsPGlobal(Measured q, Measured nRef, Measured qRef) {
+        return grossVitellsPGlobalPropagate(new double[] {q.value(), nRef.value(), qRef.value()}, new double[] {q.stdDev(), nRef.stdDev(), qRef.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through grossVitellsPGlobal with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult grossVitellsPGlobalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("gross_vitells_p_global", new int[] {},
+            new String[] {"q", "n_ref", "q_ref"},
+            new String[] {"gross_vitells_p_global"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through trialsFactor, independent inputs.
+     * @param q the measured input; an exact number has standard deviation 0
+     * @param nRef the measured input; an exact number has standard deviation 0
+     * @param qRef the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult trialsFactor(Measured q, Measured nRef, Measured qRef) {
+        return trialsFactorPropagate(new double[] {q.value(), nRef.value(), qRef.value()}, new double[] {q.stdDev(), nRef.stdDev(), qRef.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through trialsFactor with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult trialsFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("trials_factor", new int[] {},
+            new String[] {"q", "n_ref", "q_ref"},
+            new String[] {"trials_factor"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through sidakPGlobal, independent inputs.
+     * @param pLocal the measured input; an exact number has standard deviation 0
+     * @param trials the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult sidakPGlobal(Measured pLocal, Measured trials) {
+        return sidakPGlobalPropagate(new double[] {pLocal.value(), trials.value()}, new double[] {pLocal.stdDev(), trials.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through sidakPGlobal with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult sidakPGlobalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("sidak_p_global", new int[] {},
+            new String[] {"p_local", "trials"},
+            new String[] {"sidak_p_global"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through liMaZ, independent inputs.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param alpha the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult liMaZ(int nOn, int nOff, Measured alpha) {
+        return liMaZPropagate(nOn, nOff, new double[] {alpha.value()}, new double[] {alpha.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through liMaZ with arrays and a correlation matrix.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult liMaZPropagate(int nOn, int nOff, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("li_ma_z", new int[] {nOn, nOff},
+            new String[] {"alpha"},
+            new String[] {"li_ma_z"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through onoffProfileB, independent inputs.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param tau the measured input; an exact number has standard deviation 0
+     * @param s the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult onoffProfileB(int nOn, int nOff, Measured tau, Measured s) {
+        return onoffProfileBPropagate(nOn, nOff, new double[] {tau.value(), s.value()}, new double[] {tau.stdDev(), s.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through onoffProfileB with arrays and a correlation matrix.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult onoffProfileBPropagate(int nOn, int nOff, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("onoff_profile_b", new int[] {nOn, nOff},
+            new String[] {"tau", "s"},
+            new String[] {"onoff_profile_b"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through onoffQ, independent inputs.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param tau the measured input; an exact number has standard deviation 0
+     * @param s the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult onoffQ(int nOn, int nOff, Measured tau, Measured s) {
+        return onoffQPropagate(nOn, nOff, new double[] {tau.value(), s.value()}, new double[] {tau.stdDev(), s.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through onoffQ with arrays and a correlation matrix.
+     * @param nOn the integer count, unchanged
+     * @param nOff the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult onoffQPropagate(int nOn, int nOff, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("onoff_q", new int[] {nOn, nOff},
+            new String[] {"tau", "s"},
+            new String[] {"onoff_q"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through poissonPmf, independent inputs.
+     * @param n the integer count, unchanged
+     * @param mu the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult poissonPmf(int n, Measured mu) {
+        return poissonPmfPropagate(n, new double[] {mu.value()}, new double[] {mu.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through poissonPmf with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult poissonPmfPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("poisson_pmf", new int[] {n},
+            new String[] {"mu"},
+            new String[] {"poisson_pmf"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through poissonCdf, independent inputs.
+     * @param n the integer count, unchanged
+     * @param mu the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult poissonCdf(int n, Measured mu) {
+        return poissonCdfPropagate(n, new double[] {mu.value()}, new double[] {mu.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through poissonCdf with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult poissonCdfPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("poisson_cdf", new int[] {n},
+            new String[] {"mu"},
+            new String[] {"poisson_cdf"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through poissonSf, independent inputs.
+     * @param n the integer count, unchanged
+     * @param mu the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult poissonSf(int n, Measured mu) {
+        return poissonSfPropagate(n, new double[] {mu.value()}, new double[] {mu.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through poissonSf with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult poissonSfPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("poisson_sf", new int[] {n},
+            new String[] {"mu"},
+            new String[] {"poisson_sf"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through clsUpperLimit, independent inputs.
+     * @param n the integer count, unchanged
+     * @param b the measured input; an exact number has standard deviation 0
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult clsUpperLimit(int n, Measured b, Measured cl) {
+        return clsUpperLimitPropagate(n, new double[] {b.value(), cl.value()}, new double[] {b.stdDev(), cl.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through clsUpperLimit with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult clsUpperLimitPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("cls_upper_limit", new int[] {n},
+            new String[] {"b", "cl"},
+            new String[] {"cls_upper_limit"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through lrDiscoveryZ, independent inputs.
+     * @param n the integer count, unchanged
+     * @param b the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult lrDiscoveryZ(int n, Measured b) {
+        return lrDiscoveryZPropagate(n, new double[] {b.value()}, new double[] {b.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through lrDiscoveryZ with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult lrDiscoveryZPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("lr_discovery_z", new int[] {n},
+            new String[] {"b"},
+            new String[] {"lr_discovery_z"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through upperLimit, independent inputs.
+     * @param n the integer count, unchanged
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult upperLimit(int n, Measured cl) {
+        return upperLimitPropagate(n, new double[] {cl.value()}, new double[] {cl.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through upperLimit with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult upperLimitPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("upper_limit", new int[] {n},
+            new String[] {"cl"},
+            new String[] {"upper_limit"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through lowerLimit, independent inputs.
+     * @param n the integer count, unchanged
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static UncertainResult lowerLimit(int n, Measured cl) {
+        return lowerLimitPropagate(n, new double[] {cl.value()}, new double[] {cl.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through lowerLimit with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return the value, the standard deviation, the gradient and the warnings
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static UncertainResult lowerLimitPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("lower_limit", new int[] {n},
+            new String[] {"cl"},
+            new String[] {"lower_limit"}, values, stdDevs, correlation);
+        return outputs.get(0).get();
+    }
+
+    /** Propagate input uncertainty through pValueFromQ, independent inputs.
+     * @param q the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> pValueFromQ(Measured q) {
+        return pValueFromQPropagate(new double[] {q.value()}, new double[] {q.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through pValueFromQ with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> pValueFromQPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("p_value_from_q", new int[] {},
+            new String[] {"q"},
+            new String[] {"p", "z"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through pValueQTilde, independent inputs.
+     * @param q the measured input; an exact number has standard deviation 0
+     * @param muOverSigma the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> pValueQTilde(Measured q, Measured muOverSigma) {
+        return pValueQTildePropagate(new double[] {q.value(), muOverSigma.value()}, new double[] {q.stdDev(), muOverSigma.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through pValueQTilde with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> pValueQTildePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("p_value_q_tilde", new int[] {},
+            new String[] {"q", "mu_over_sigma"},
+            new String[] {"p", "z"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through discoveryPValue, independent inputs.
+     * @param n the integer count, unchanged
+     * @param b the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> discoveryPValue(int n, Measured b) {
+        return discoveryPValuePropagate(n, new double[] {b.value()}, new double[] {b.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through discoveryPValue with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> discoveryPValuePropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("discovery_p_value", new int[] {n},
+            new String[] {"b"},
+            new String[] {"p", "z"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through fcInterval, independent inputs.
+     * @param n the integer count, unchanged
+     * @param b the measured input; an exact number has standard deviation 0
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @param step the measured input; an exact number has standard deviation 0
+     * @param muMax the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> fcInterval(int n, Measured b, Measured cl, Measured step, Measured muMax) {
+        return fcIntervalPropagate(n, new double[] {b.value(), cl.value(), step.value(), muMax.value()}, new double[] {b.stdDev(), cl.stdDev(), step.stdDev(), muMax.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through fcInterval with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> fcIntervalPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("fc_interval", new int[] {n},
+            new String[] {"b", "cl", "step", "mu_max"},
+            new String[] {"lower", "upper"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through centralInterval, independent inputs.
+     * @param n the integer count, unchanged
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> centralInterval(int n, Measured cl) {
+        return centralIntervalPropagate(n, new double[] {cl.value()}, new double[] {cl.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through centralInterval with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> centralIntervalPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("central_interval", new int[] {n},
+            new String[] {"cl"},
+            new String[] {"lower", "upper"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through clsValues, independent inputs.
+     * @param n the integer count, unchanged
+     * @param s the measured input; an exact number has standard deviation 0
+     * @param b the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> clsValues(int n, Measured s, Measured b) {
+        return clsValuesPropagate(n, new double[] {s.value(), b.value()}, new double[] {s.stdDev(), b.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through clsValues with arrays and a correlation matrix.
+     * @param n the integer count, unchanged
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> clsValuesPropagate(int n, double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("cls_values", new int[] {n},
+            new String[] {"s", "b"},
+            new String[] {"clsb", "clb", "cls"}, values, stdDevs, correlation);
+        return outputs;
+    }
+
+    /** Propagate input uncertainty through clsExpectedLimits, independent inputs.
+     * @param b the measured input; an exact number has standard deviation 0
+     * @param cl the measured input; an exact number has standard deviation 0
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     */
+    public static List<UncertainOutput> clsExpectedLimits(Measured b, Measured cl) {
+        return clsExpectedLimitsPropagate(new double[] {b.value(), cl.value()}, new double[] {b.stdDev(), cl.stdDev()}, null);
+    }
+
+    /** Propagate input uncertainty through clsExpectedLimits with arrays and a correlation matrix.
+     * @param values the nominal values of the real inputs, in plain argument order
+     * @param stdDevs the standard deviations, same length as values
+     * @param correlation the square correlation matrix of the real inputs, or null for identity
+     * @return one output per component, in the plain result order; an output may be unavailable
+     * @throws PhysStatsException when the native library rejects an input or the result has no valid uncertainty
+     * @throws IllegalArgumentException when an array length does not match the real inputs
+     */
+    public static List<UncertainOutput> clsExpectedLimitsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        var outputs = Uncertain.run("cls_expected_limits", new int[] {},
+            new String[] {"b", "cl"},
+            new String[] {"minus_two_sigma", "minus_one_sigma", "median", "plus_one_sigma", "plus_two_sigma"}, values, stdDevs, correlation);
+        return outputs;
+    }
 }

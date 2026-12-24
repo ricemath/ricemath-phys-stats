@@ -112,8 +112,8 @@ final class Native {
     @SuppressWarnings("restricted")
     static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
-            SYMBOLS.find("rm_physstats_" + key).orElseThrow(
-                () -> new UnsatisfiedLinkError("Missing C function rm_physstats_" + key)), descriptor));
+            SYMBOLS.find(key.startsWith("rm_") ? key : "rm_physstats_" + key).orElseThrow(
+                () -> new UnsatisfiedLinkError("Missing C function " + (key.startsWith("rm_") ? key : "rm_physstats_" + key))), descriptor));
         try {
             return handle.invokeWithArguments(args);
         } catch (RuntimeException | Error error) {

@@ -749,6 +749,262 @@ It takes the complete code stored in an exception detail. It has no units.
 `String errorKindName(int code)` returns the C category name of a native detail code.
 It takes the complete code stored in an exception detail. It has no units.
 
+## Uncertainty propagation
+
+Each in-scope function has a same-name overload that takes one `Measured` per real input in plain order, and a lower-level method that ends in `Propagate`. Integer counts stay plain `int` arguments and come first. The `Propagate` method takes `double[] values`, `double[] stdDevs` and a `double[][] correlation` (null means independent inputs). The C library does the maths. A one-output function returns `UncertainResult`; other functions return `List<UncertainOutput>`. Units do not change. A temperature input has its uncertainty written as a temperature difference. A `near_limit` result carries a warning that names the input, and one `System.Logger` WARNING is written for each such input. An output lost at a jump is unavailable with its reason; if no output is left, the call throws `PhysStatsException` with kind `UNAVAILABLE`. A bad standard deviation gives `BAD_STD_DEV`, a bad correlation matrix gives `BAD_CORRELATION`, and an out-of-range nominal value gives `INVALID_INPUT`.
+
+### asimovDiscoveryZPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> asimovDiscoveryZ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> asimovDiscoveryZPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `asimovDiscoveryZ`. See `asimovDiscoveryZ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### asimovDiscoveryZUncPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> asimovDiscoveryZUnc(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> asimovDiscoveryZUncPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `asimovDiscoveryZUnc`. See `asimovDiscoveryZUnc` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### asimovExclusionZPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> asimovExclusionZ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> asimovExclusionZPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `asimovExclusionZ`. See `asimovExclusionZ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### normalSfPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> normalSf(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> normalSfPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `normalSf`. See `normalSf` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### normalCdfPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> normalCdf(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> normalCdfPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `normalCdf`. See `normalCdf` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### zFromPPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> zFromP(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> zFromPPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `zFromP`. See `zFromP` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### clsFromQPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> clsFromQ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> clsFromQPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `clsFromQ`. See `clsFromQ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### expectedClsLimitPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> expectedClsLimit(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> expectedClsLimitPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `expectedClsLimit`. See `expectedClsLimit` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### grossVitellsPGlobalPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> grossVitellsPGlobal(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> grossVitellsPGlobalPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `grossVitellsPGlobal`. See `grossVitellsPGlobal` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### trialsFactorPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> trialsFactor(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> trialsFactorPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `trialsFactor`. See `trialsFactor` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### sidakPGlobalPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> sidakPGlobal(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> sidakPGlobalPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `sidakPGlobal`. See `sidakPGlobal` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### liMaZPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> liMaZ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> liMaZPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `liMaZ`. See `liMaZ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### onoffProfileBPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> onoffProfileB(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> onoffProfileBPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `onoffProfileB`. See `onoffProfileB` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### onoffQPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> onoffQ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> onoffQPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `onoffQ`. See `onoffQ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### poissonPmfPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> poissonPmf(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> poissonPmfPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `poissonPmf`. See `poissonPmf` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### poissonCdfPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> poissonCdf(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> poissonCdfPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `poissonCdf`. See `poissonCdf` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### poissonSfPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> poissonSf(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> poissonSfPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `poissonSf`. See `poissonSf` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### clsUpperLimitPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> clsUpperLimit(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> clsUpperLimitPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `clsUpperLimit`. See `clsUpperLimit` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### lrDiscoveryZPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> lrDiscoveryZ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> lrDiscoveryZPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `lrDiscoveryZ`. See `lrDiscoveryZ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### upperLimitPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> upperLimit(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> upperLimitPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `upperLimit`. See `upperLimit` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### lowerLimitPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> lowerLimit(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> lowerLimitPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `lowerLimit`. See `lowerLimit` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### pValueFromQPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> pValueFromQ(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> pValueFromQPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `pValueFromQ`. See `pValueFromQ` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### pValueQTildePropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> pValueQTilde(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> pValueQTildePropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `pValueQTilde`. See `pValueQTilde` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### discoveryPValuePropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> discoveryPValue(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> discoveryPValuePropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `discoveryPValue`. See `discoveryPValue` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### fcIntervalPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> fcInterval(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> fcIntervalPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `fcInterval`. See `fcInterval` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### centralIntervalPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> centralInterval(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> centralIntervalPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `centralInterval`. See `centralInterval` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### clsValuesPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> clsValues(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> clsValuesPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `clsValues`. See `clsValues` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
+### clsExpectedLimitsPropagate
+
+```java
+UncertainResult-or-List<UncertainOutput> clsExpectedLimits(..., Measured input, ...)
+UncertainResult-or-List<UncertainOutput> clsExpectedLimitsPropagate(..., double[] values, double[] stdDevs, double[][] correlation)
+```
+
+Propagates the input uncertainty through `clsExpectedLimits`. See `clsExpectedLimits` for the inputs, domains and units. The array lengths must match the number of real inputs, or the call throws `IllegalArgumentException`.
+
 ## C function coverage
 
 Each `_f32` name maps to the overload with `float` inputs. This table lists every header function.
@@ -822,6 +1078,8 @@ Each `_f32` name maps to the overload with `float` inputs. This table lists ever
 ## Release notes
 
 ### 0.1.2
+
+Uncertainty propagation: `Measured` overloads and `Propagate` methods for every in-scope function.
 
 Java 22 binding for all C functions, with f64 and f32 overloads, immutable result records and detailed exceptions.
 
