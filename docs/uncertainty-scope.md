@@ -118,16 +118,16 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `onoff_profile_b_propagate` | in scope | same range as `onoff_profile_b`; near_limit at the range edge; exact slope | gradient form of onoff_profile_b_u; [source](../src/onoff_u.rs) |
 | `onoff_q_u` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | seams as `onoff_q`; uncertain form of onoff_q; [source](../src/onoff_u.rs) |
 | `onoff_q_propagate` | in scope | same range as `onoff_q`; near_limit at the range edge; exact slope | gradient form of onoff_q_u; [source](../src/onoff_u.rs) |
-| `beta_cdf` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/beta.rs) |
-| `beta_quantile` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/beta.rs) |
-| `fraction_interval_bayes` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/fraction.rs) |
-| `fraction_median_bayes` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/fraction.rs) |
-| `fraction_interval_exact` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/fraction.rs) |
-| `fraction_interval_wilson` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/fraction.rs) |
-| `cash` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/cash.rs) |
-| `cstat` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/cash.rs) |
-| `cstat_expected` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/cash.rs) |
-| `wstat` | out of scope | no first-order rule is added in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | plain function only; [source](../src/cash.rs) |
+| `beta_cdf` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/beta.rs) |
+| `beta_quantile` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/beta.rs) |
+| `fraction_interval_bayes` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_median_bayes` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_interval_exact` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `fraction_interval_wilson` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `cash` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `cstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `cstat_expected` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `wstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 
 ## Seams
 Generated with mpmath 1.3.0; precision 50 decimal digits (extra guard precision for numerical differentiation).
