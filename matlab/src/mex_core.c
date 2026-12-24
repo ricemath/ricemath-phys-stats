@@ -191,12 +191,13 @@ static void read_measured(const char *name, const mxArray *item, double *value, 
     }
     *value = mxGetScalar(item);
 }
-static mxArray *measured_matrix(int rows, int cols, const double *data, bool by_row)
+/* Copy a row-major rows-by-cols block into a MATLAB (column-major) matrix. */
+static mxArray *measured_matrix(int rows, int cols, const double *data)
 {
     mxArray *out = mxCreateDoubleMatrix((mwSize)rows, (mwSize)cols, mxREAL);
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
-            mxGetPr(out)[r + rows * c] = data[by_row ? r * cols + c : r];
+            mxGetPr(out)[r + rows * c] = data[r * cols + c];
         }
     }
     return out;
@@ -262,9 +263,9 @@ static mxArray *evaluate_measured(const MeasuredBinding *binding, int nrhs, cons
     }
     const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
     mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
-    mxSetField(result, 0, "value", measured_matrix(1, k, val, false));
-    mxSetField(result, 0, "std_dev", measured_matrix(1, k, std, false));
-    mxSetField(result, 0, "gradient", measured_matrix(k, binding->reals, gr, true));
+    mxSetField(result, 0, "value", measured_matrix(1, k, val));
+    mxSetField(result, 0, "std_dev", measured_matrix(1, k, std));
+    mxSetField(result, 0, "gradient", measured_matrix(k, binding->reals, gr));
     mxSetField(result, 0, "unavailable", lost);
     if (error_out != NULL) { mxDestroyArray(*error_out); *error_out = mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
