@@ -13,6 +13,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// A core failure described by the C library.
     Core(capi::Fault),
+    /// An uncertainty failure: full code, field and reason text.
+    Uncertain(i32, &'static str, &'static str),
 }
 macro_rules! input {
     (real, $v:expr, $t:ty) => {
