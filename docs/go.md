@@ -219,3 +219,13 @@ whose slope is not finite, or that jumps across a seam by more than 0.01 of its 
 `StdDev` and a non-nil `Err`. A function with several outputs returns an error only when every output is lost.
 Invalid inputs return the same `InvalidInputError` as the plain call, and a bad standard deviation or correlation
 matrix returns an `UncertainError` that works with `errors.Is` and `errors.As`.
+
+The Poisson functions, the confidence limits and `ZFromP` follow the same rule. The count `n` stays a plain integer:
+
+```go
+p, err := physstats.PoissonSf(3, 2.0)
+f, err := physstats.PoissonSfU(3, physstats.Measured[float64]{Value: 2.0, StdDev: 0.1})
+// f.Value has the bits of p. UpperLimitU, LowerLimitU, CentralIntervalU and ZFromPU work the same way.
+```
+
+A function with one output returns an error that matches `ErrUnavailable` when its slope is not finite.

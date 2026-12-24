@@ -99,3 +99,10 @@ The result is `pyrmathphysstats._native_pyo3` or `pyrmathphysstats._errors`.
 The list `PART_TWO` has the other 28 names.
 Thus `from pyrmathphysstats import *` does not import all functions.
 Use `import pyrmathphysstats as stats`.
+
+## Uncertain inputs
+
+A function that has a C `_propagate` entry accepts objects with `nominal` and `std_dev`.
+The plain path runs first; the attributes are read only after it rejects an argument.
+The result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with the operators of the caller's type.
+The ctypes layer does this; the pyo3 module does not yet.

@@ -63,6 +63,27 @@ const TABLE = [
   ['centralInterval', 'central_interval', ['n', 'cl'], ['mu_min', 'mu_max']],
 ];
 
+/** Names of the count arguments: they stay exact. */
+const COUNT_ARGS = new Set(['n', 'nOn', 'nOff']);
+/** Functions with an integer result: no measured form. */
+const NO_MEASURED_FORM = new Set(['discovery_count', 'fc_acceptance']);
+
+/**
+ * A measured record or a RiceMath Uncertain object (a class instance named Uncertain).
+ * @param {any} v
+ */
+function isRecordLike(v) {
+  if (typeof v !== 'object' || v === null) return false;
+  if (isPlainRecord(v)) return 'value' in v || 'stdDev' in v;
+  return /Uncertain/.test(v.constructor?.name ?? '');
+}
+
+/** @param {any} v */
+function isPlainRecord(v) {
+  const proto = Object.getPrototypeOf(v);
+  return proto === Object.prototype || proto === null;
+}
+
 const decoder = new TextDecoder('utf-8');
 
 /**
@@ -83,11 +104,20 @@ function cString(memory, address, max = 4096) {
  * @param {Record<string, any>} ex Module exports.
  * @param {string[]} names Function names; the index is the function number.
  * @param {string} callName Export that runs the call.
+ * @param {string} callUName Export that runs the call with measured inputs.
  */
-function makePrecision(ex, names, callName) {
+function makePrecision(ex, names, callName, callUName) {
   const memory = ex.memory;
-  /** @param {number} status */
-  const fail = (status) => {
+  /**
+   * @param {number} status
+   * @param {readonly string[]} [argNames]
+   */
+  const fail = (status, argNames = []) => {
+    if ((status & 255) === 6) {
+      // A bad deviation: the position of the input is in the high bits.
+      return new PhysStatsError(status, 'bad_std_dev', argNames[(status >> 8) - 1] ?? '',
+        'stdDev is negative, infinite or NaN');
+    }
     // Views are made after every export call: the memory can grow.
     const detail = ex.rm_physstats_wasm_error_ptr();
     const field = cString(memory, detail + 48, 32);
@@ -118,6 +148,92 @@ function makePrecision(ex, names, callName) {
     if (length === 0) return [];
     return Array.from(new Float64Array(memory.buffer, ex.rm_physstats_wasm_result_ptr(), length));
   };
+  /**
+   * Measured call: counts stay numbers; each real input becomes a value and a deviation.
+   * @param {string} member
+   * @param {string} fn
+   * @param {readonly string[]} argNames
+   * @param {readonly string[] | null} fields
+   * @param {ArrayLike<any>} values
+   */
+  const measured = (member, fn, argNames, fields, values) => {
+    const number = names.indexOf(fn);
+    if (NO_MEASURED_FORM.has(fn)) {
+      throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '',
+        `${member} has an integer result and accepts no measured input`);
+    }
+    if (values.length !== argNames.length) {
+      throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+    }
+    /** @type {number[]} */
+    const args = [];
+    /** @type {string[]} */
+    const realNames = [];
+    argNames.forEach((name, i) => {
+      const v = values[i];
+      const isCount = COUNT_ARGS.has(name);
+      if (isRecordLike(v)) {
+        if (!isPlainRecord(v)) {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', name,
+            'a RiceMath Uncertain object is not accepted because its correlations would be lost; '
+            + 'pass { value, stdDev } and combine the gradient with the covariance yourself');
+        }
+        if (isCount) {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', name, 'a count has no stdDev');
+        }
+        if (typeof v.value !== 'number') {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', name, 'value must be a number');
+        }
+        if (typeof v.stdDev !== 'number') {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', name, 'stdDev must be a number');
+        }
+        args.push(v.value, v.stdDev);
+      } else if (isCount) {
+        args.push(Number(v));
+      } else {
+        args.push(Number(v), 0);
+      }
+      if (!isCount) realNames.push(name);
+    });
+    const address = ex.rm_physstats_wasm_args(args.length);
+    new Float64Array(memory.buffer, address, args.length).set(args);
+    const status = ex[callUName](number);
+    if (status !== 0) throw fail(status, argNames);
+    const length = ex.rm_physstats_wasm_result_len();
+    const out = new Float64Array(memory.buffer, ex.rm_physstats_wasm_result_ptr(), length).slice();
+    const stride = 3 + realNames.length;
+    const labels = fields ?? [null];
+    /** @type {Record<string, any>} */
+    const result = {};
+    /** @type {string[]} */
+    const warnings = [];
+    /** @type {Record<string, string>} */
+    const unavailable = {};
+    labels.forEach((label, o) => {
+      const base = o * stride;
+      const note = out[base + 2];
+      if (note === -2) {
+        const reason = cString(memory, ex.rm_physstats_wasm_reason_ptr(o), ex.rm_physstats_wasm_reason_len(o));
+        unavailable[label ?? member] = reason;
+        if (label !== null) result[label] = null;
+        return;
+      }
+      const own = note >= 0 ? [`near_limit: ${realNames[note]}`] : [];
+      for (const w of own) if (!warnings.includes(w)) warnings.push(w);
+      const item = {
+        value: out[base],
+        stdDev: out[base + 1],
+        gradient: Object.freeze(Array.from(out.subarray(base + 3, base + stride))),
+        warnings: Object.freeze(own),
+      };
+      if (label === null) Object.assign(result, item);
+      else result[label] = Object.freeze(item);
+    });
+    result.warnings = Object.freeze(warnings);
+    result.unavailable = Object.freeze(unavailable);
+    for (const w of warnings) console.warn(`${member}: ${w}`);
+    return Object.freeze(result);
+  };
   /** @type {Record<string, any>} */
   const precision = {
     /**
@@ -128,9 +244,13 @@ function makePrecision(ex, names, callName) {
       return raw(name, args);
     },
   };
-  for (const [member, fn, , fields] of TABLE) {
-    /** @param {...number} values */
+  for (const [member, fn, argNames, fields] of TABLE) {
+    /** @param {...any} values */
     precision[member] = (...values) => {
+      // Records are looked for only when the plain path meets a nonnumber.
+      for (const v of values) {
+        if (typeof v !== 'number' && isRecordLike(v)) return measured(member, fn, argNames, fields, values);
+      }
       // A wrong argument count is judged by the module (status 100).
       const out = raw(fn, values);
       if (fields === null) return out[0];
@@ -186,7 +306,7 @@ export async function load(source) {
     version: cString(memory, ex.rm_physstats_wasm_version()),
     exports: ex,
     functionNames: Object.freeze(names),
-    f64: makePrecision(ex, names, 'rm_physstats_wasm_call'),
-    f32: makePrecision(ex, names, 'rm_physstats_wasm_call_f32'),
+    f64: makePrecision(ex, names, 'rm_physstats_wasm_call', 'rm_physstats_wasm_call_u'),
+    f32: makePrecision(ex, names, 'rm_physstats_wasm_call_f32', 'rm_physstats_wasm_call_u_f32'),
   });
 }

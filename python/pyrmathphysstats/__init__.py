@@ -2,6 +2,7 @@
 """Physics counting statistics: the pyo3 module when present, else ctypes (Python 3.10+)."""
 
 from ._missing import LibraryNotFoundError as LibraryNotFoundError
+from ._uncertain import NearLimitWarning as NearLimitWarning
 
 try:
     from . import _native_pyo3 as _backend  # pyright: ignore[reportMissingModuleSource]  # compiled pyo3 module ships without .py source; the .pyi stub types it
