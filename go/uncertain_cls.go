@@ -15,7 +15,10 @@ const clsMaxCount = 1_000_000
 var clsBNames = []string{"b", "cl"}
 
 func clsPmf(n uint32, mu float64) float64 {
-	p, _ := PoissonPmf(n, mu)
+	p, err := PoissonPmf(n, mu)
+	if err != nil {
+		return 0
+	}
 	return p
 }
 
@@ -194,8 +197,8 @@ func ClsExpectedLimitsPropagate[T Float](value, stdDev []T, corr [][]float64) ([
 // clsSeamProbe probes the quantile count at b +- 2 std_dev. It returns the
 // largest-deviation gradient, the largest output step and whether a seam lies
 // in range.
-func clsSeamProbe(k0 uint32, bf, cf, alpha, q float64, probes [2]float64, u []float64, corr [][]float64, bestSd float64, bestG []float64) (float64, []float64, float64, bool, error) {
-	step, seam := 0.0, false
+func clsSeamProbe(k0 uint32, bf, cf, alpha, q float64, probes [2]float64, u []float64, corr [][]float64, bestSd float64, bestG []float64) (gotSd float64, gotG []float64, step float64, seam bool, gotErr error) {
+	step, seam = 0.0, false
 	if u[0] <= 0 {
 		return bestSd, bestG, step, seam, nil
 	}

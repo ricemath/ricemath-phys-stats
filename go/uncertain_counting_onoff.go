@@ -55,7 +55,10 @@ func DiscoveryPValuePropagate[T Float](n uint32, value, stdDev []T, corr [][]flo
 	bf := float64(value[0])
 	gp := 0.0
 	if n > 0 {
-		p, _ := PoissonPmf(n-1, bf)
+		p, perr := PoissonPmf(n-1, bf)
+		if perr != nil {
+			p = 0
+		}
 		gp = p
 	}
 	phi := normalPdf(float64(v[1]))
@@ -166,7 +169,10 @@ func onoffTermSlope(n uint32, e float64) float64 {
 // continuous (a corner): the side with the larger deviation gives the
 // gradient.
 func onoffGradient(q bool, nOn, nOff uint32, tau, s float64, u []float64, r [][]float64) ([]float64, bool) {
-	bf, _ := OnoffProfileB(nOn, nOff, tau, s)
+	bf, berr := OnoffProfileB(nOn, nOff, tau, s)
+	if berr != nil {
+		bf = 0
+	}
 	grad := func(sideA bool) []float64 {
 		bs := onoffBSlopes(nOn, nOff, tau, s, bf, sideA)
 		if !q {

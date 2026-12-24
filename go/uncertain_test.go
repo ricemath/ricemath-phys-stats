@@ -19,7 +19,9 @@ func TestUncertainPropagate(t *testing.T) {
 	if err != nil || math.Abs(float64(f.StdDev)-want) > 1e-15 {
 		t.Fatal(f, err)
 	}
-	f, _ = Propagate(1.0, nil, g, []float64{0, 0}, nil, nil)
+	var err1 error
+	f, err1 = Propagate(1.0, nil, g, []float64{0, 0}, nil, nil)
+	noErr(t, err1)
 	if f.StdDev != 0 || len(f.Gradient) != 2 || f.Gradient[0] != 2 {
 		t.Fatal(f)
 	}
@@ -73,11 +75,15 @@ func TestUncertainSeamResolved(t *testing.T) {
 	if math.Abs(float64(f.StdDev)-5.01) > 1e-12 || math.Abs(float64(f.Gradient[1])-4*5.01/5) > 1e-12 {
 		t.Fatal(f)
 	}
-	f, _ = ResolveSeam(2.0, "q", [][]float64{{0, 0}, {0, 0}}, u, nil, 0)
+	var err2 error
+	f, err2 = ResolveSeam(2.0, "q", [][]float64{{0, 0}, {0, 0}}, u, nil, 0)
+	noErr(t, err2)
 	if f.Err != nil || f.StdDev != 0 || f.Warning == nil {
 		t.Fatal(f)
 	}
-	f, _ = ResolveSeam(2.0, "q", [][]float64{{0, 0}}, u, nil, 0.5)
+	var err3 error
+	f, err3 = ResolveSeam(2.0, "q", [][]float64{{0, 0}}, u, nil, 0.5)
+	noErr(t, err3)
 	if f.Err == nil {
 		t.Fatal("step above zero deviation must be unavailable")
 	}
@@ -97,11 +103,13 @@ func TestUncertainSeamUnavailable(t *testing.T) {
 	if err != nil || ok.Err != nil {
 		t.Fatal(ok, err)
 	}
-	bad, _ := Propagate(1.0, nil, []float64{math.Inf(1), 0}, []float64{1, 1}, nil, nil)
+	bad, err4 := Propagate(1.0, nil, []float64{math.Inf(1), 0}, []float64{1, 1}, nil, nil)
+	noErr(t, err4)
 	if bad.Err == nil {
 		t.Fatal("infinite slope must be unavailable")
 	}
-	masked, _ := Propagate(1.0, nil, []float64{math.Inf(1), 1}, []float64{0, 1}, nil, nil)
+	masked, err5 := Propagate(1.0, nil, []float64{math.Inf(1), 1}, []float64{0, 1}, nil, nil)
+	noErr(t, err5)
 	if masked.Err != nil || masked.StdDev != 1 {
 		t.Fatal(masked)
 	}

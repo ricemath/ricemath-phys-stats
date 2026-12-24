@@ -44,12 +44,14 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		}
 		rows++
 		x, g := floats(t, c[2]), floats(t, c[4])
-		want, _ := strconv.ParseFloat(c[3], 64)
+		want, err1 := strconv.ParseFloat(c[3], 64)
+		noErr(t, err1)
 		f, err := SidakPGlobalPropagate(x, []float64{0, 0}, nil)
 		if err != nil || !closeTo(float64(f.Value), want) || f.StdDev != 0 {
 			t.Fatal(c, f, err)
 		}
-		plain, _ := SidakPGlobal(x[0], x[1])
+		plain, err2 := SidakPGlobal(x[0], x[1])
+		noErr(t, err2)
 		if math.Float64bits(plain) != math.Float64bits(f.Value) {
 			t.Fatal("bits differ", c)
 		}
@@ -70,7 +72,8 @@ func TestSmoothExactAndCorrelated(t *testing.T) {
 	if err != nil || math.Abs(f.StdDev-0.005399096651318806) > 1e-15 {
 		t.Fatal(f, err)
 	}
-	p, _ := NormalSf(2.0)
+	p, err3 := NormalSf(2.0)
+	noErr(t, err3)
 	if math.Float64bits(p) != math.Float64bits(f.Value) {
 		t.Fatal("bits")
 	}
@@ -78,7 +81,8 @@ func TestSmoothExactAndCorrelated(t *testing.T) {
 	if err != nil || math.Abs(c.StdDev-0.3989422804014327) > 1e-15 {
 		t.Fatal(c, err)
 	}
-	e, _ := NormalCdfU(Exact(1.0))
+	e, err4 := NormalCdfU(Exact(1.0))
+	noErr(t, err4)
 	if e.StdDev != 0 || e.Gradient[0] <= 0 {
 		t.Fatal(e)
 	}
@@ -93,7 +97,8 @@ func TestSmoothExactAndCorrelated(t *testing.T) {
 	if err != nil || m.StdDev != u.StdDev {
 		t.Fatal(m, u, err)
 	}
-	ex, _ := SidakPGlobalU(Exact(0.01), Exact(10.0))
+	ex, err5 := SidakPGlobalU(Exact(0.01), Exact(10.0))
+	noErr(t, err5)
 	if ex.StdDev != 0 {
 		t.Fatal(ex)
 	}
@@ -151,12 +156,14 @@ func testSmoothEdges(t *testing.T) {
 
 // Scenario: Preserve plain Go behavior.
 func TestSmoothPlainUnchanged(t *testing.T) {
-	plainSidak, _ := SidakPGlobal(float32(0.1), float32(2))
+	plainSidak, err6 := SidakPGlobal(float32(0.1), float32(2))
+	noErr(t, err6)
 	if plainSidak == 0 {
 		t.Fatal(plainSidak)
 	}
 	f, err := NormalSfU(Measured[float32]{Value: 1, StdDev: 0.5})
-	p, _ := NormalSf(float32(1))
+	p, err7 := NormalSf(float32(1))
+	noErr(t, err7)
 	if err != nil || math.Float32bits(f.Value) != math.Float32bits(p) {
 		t.Fatal(f, err)
 	}
