@@ -31,7 +31,7 @@ fn every_propagate_function_has_a_cobol_paragraph_and_call() {
         let call = format!("CALL \"rm_phys_stats_{name}_propagate\"");
         assert!(calls.contains(&call), "missing {call}");
         let base = name.strip_suffix("_f32").unwrap_or(name);
-        let suffix = if base.len() != name.len() { "-32" } else { "" };
+        let suffix = if base.len() == name.len() { "" } else { "-32" };
         let label = format!("RM-U-{}{suffix}.", base.replace('_', "-").to_uppercase());
         assert!(
             calls.contains(&format!("       {label}\n")),
