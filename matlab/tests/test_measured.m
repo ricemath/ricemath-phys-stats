@@ -135,11 +135,14 @@ function check_coverage(root)
     scope = fileread(fullfile(root, 'docs', 'uncertainty-scope.md'));
     for name = names
         wanted = ~isempty(strfind(scope, ['| `', name{1}, '_propagate` | in scope']));
+        args = repmat({struct('value', 1, 'std_dev', 0)}, 1, nargin(['ricemath.physstats.', name{1}]));
+        message = '';
         try
-            ricemath.physstats.(name{1})(struct('value', 1, 'std_dev', 0), 1, 1, 1, 1, 1);
+            ricemath.physstats.(name{1})(args{:});
         catch fault
-            assert(isempty(strfind(fault.message, 'no measured form')) || ~wanted, name{1});
+            message = fault.message;
         end
+        assert(wanted ~= ~isempty(strfind(message, 'no measured form')), name{1});
     end
 end
 
