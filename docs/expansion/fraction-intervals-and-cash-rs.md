@@ -1,0 +1,53 @@
+# Fractions, beta function, Cash and W statistics (Rust)
+
+This note is for later tasks that port the functions to other languages. All functions are generic
+over `T: Float` (`f64` and `f32`), `no_std`, with no allocation. The error type is `Error`.
+
+## Signatures
+
+```rust
+// src/beta.rs
+pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error>
+pub fn beta_quantile<T: Float>(p: T, a: T, b: T) -> Result<T, Error>
+// src/fraction.rs
+pub fn fraction_interval_bayes<T: Float>(k: u32, n: u32, cl: T, prior_a: T, prior_b: T) -> Result<[T; 2], Error>
+pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error>
+pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+pub fn fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
+// src/cash.rs
+pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error>
+pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error>
+pub fn wstat<T: Float>(on_counts: &[u32], off_counts: &[u32], tau: T, model_signal: &[T]) -> Result<T, Error>
+```
+
+## Measured accuracy
+
+The tolerances below are the ones that `tests/fraction_cash.rs` asserts against the mpmath rows of
+`tests/data/fraction_cash.tsv` (made by `tools/oracle/gen_fraction_cash.py`, which shares no code with the crate).
+
+| Function | Tolerance (relative, plus a small absolute part) |
+|---|---|
+| `beta_cdf`, including a = 500000, b = 500001 | 1e-9 |
+| `beta_quantile` | 1e-12 |
+| `fraction_interval_bayes`, `fraction_median_bayes` | 1e-11 (intervals), 1e-10 (median) |
+| `fraction_interval_exact`, `fraction_interval_wilson` | 1e-13 |
+| `cstat_expected` | 1e-9 |
+| `cash`, `cstat`, `wstat` | 1e-12 to 1e-13 |
+
+The Bayesian interval with a uniform prior reproduces the printed row n = 10 of Cameron 2011, Table 1, at
+c = 0.683 within 0.0006 for k = 0 to 10.
+
+## Left out, with the reason
+
+- Versions with uncertainty (`_u`, `_propagate`) and `_f32` copies are not added: no first-order rule is
+  written in this task. `docs/uncertainty-scope.md` lists each function as out of scope with this reason.
+  The generic `T: Float` form already covers `f32`.
+- The C API, the Go, Python, Java and other language ports are later tasks. The Go parity test lists the ten
+  functions as Rust only for now (`rustOnlyForNow` in `go/limits_test.go`); remove that list when Go has them.
+
+## Sources
+
+Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,
+row in `PROVENANCE.md`. The file is not in the published package (the `include` list of `Cargo.toml` has no
+`docs/`). All other functions are derived from their definitions.
