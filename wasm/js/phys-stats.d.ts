@@ -25,37 +25,99 @@ export type ClsExpectedLimits = Readonly<{
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
 
+/** A measured input: nominal value and standard deviation. */
+export type MeasuredInput = { value: number; stdDev: number };
+/** A plain number or a measured record. Counts accept only numbers. */
+export type Input = number | MeasuredInput;
+/** One output of a measured call. */
+export type MeasuredOutput = Readonly<{
+  value: number;
+  stdDev: number;
+  /** Partial derivatives in the order of the real inputs. */
+  gradient: readonly number[];
+  warnings: readonly string[];
+}>;
+type Extras = Readonly<{
+  /** Warnings such as `near_limit: mu`; each is also passed to console.warn. */
+  warnings: readonly string[];
+  /** Output name to reason, for each output that is null. */
+  unavailable: Readonly<Record<string, string>>;
+}>;
+export type Measured = MeasuredOutput & Extras;
+export type MeasuredPValue = Readonly<{ p: MeasuredOutput | null; z: MeasuredOutput | null }> & Extras;
+export type MeasuredClsValues = Readonly<{
+  cls_sb: MeasuredOutput | null;
+  cls_b: MeasuredOutput | null;
+  cls: MeasuredOutput | null;
+}> & Extras;
+export type MeasuredClsExpectedLimits = Readonly<{
+  minus_2: MeasuredOutput | null;
+  minus_1: MeasuredOutput | null;
+  median: MeasuredOutput | null;
+  plus_1: MeasuredOutput | null;
+  plus_2: MeasuredOutput | null;
+}> & Extras;
+export type MeasuredInterval = Readonly<{ mu_min: MeasuredOutput | null; mu_max: MeasuredOutput | null }> & Extras;
+
 export interface Functions {
   asimovDiscoveryZ(s: number, b: number): number;
+  asimovDiscoveryZ(s: Input, b: Input): Measured;
   asimovDiscoveryZUnc(s: number, b: number, sigmaB: number): number;
+  asimovDiscoveryZUnc(s: Input, b: Input, sigmaB: Input): Measured;
   asimovExclusionZ(s: number, b: number): number;
+  asimovExclusionZ(s: Input, b: Input): Measured;
   normalSf(z: number): number;
+  normalSf(z: Input): Measured;
   normalCdf(z: number): number;
+  normalCdf(z: Input): Measured;
   zFromP(p: number): number;
+  zFromP(p: Input): Measured;
   pValueFromQ(q: number): PValue;
+  pValueFromQ(q: Input): MeasuredPValue;
   pValueQTilde(q: number, muOverSigma: number): PValue;
+  pValueQTilde(q: Input, muOverSigma: Input): MeasuredPValue;
   clsFromQ(q: number, qAsimov: number): number;
+  clsFromQ(q: Input, qAsimov: Input): Measured;
   expectedClsLimit(sigma: number, cl: number, nSigma: number): number;
+  expectedClsLimit(sigma: Input, cl: Input, nSigma: Input): Measured;
   grossVitellsPGlobal(q: number, nRef: number, qRef: number): number;
+  grossVitellsPGlobal(q: Input, nRef: Input, qRef: Input): Measured;
   trialsFactor(q: number, nRef: number, qRef: number): number;
+  trialsFactor(q: Input, nRef: Input, qRef: Input): Measured;
   sidakPGlobal(pLocal: number, trials: number): number;
+  sidakPGlobal(pLocal: Input, trials: Input): Measured;
   liMaZ(nOn: number, nOff: number, alpha: number): number;
+  liMaZ(nOn: number, nOff: number, alpha: Input): Measured;
   onoffProfileB(nOn: number, nOff: number, tau: number, s: number): number;
+  onoffProfileB(nOn: number, nOff: number, tau: Input, s: Input): Measured;
   onoffQ(nOn: number, nOff: number, tau: number, s: number): number;
+  onoffQ(nOn: number, nOff: number, tau: Input, s: Input): Measured;
   poissonPmf(n: number, mu: number): number;
+  poissonPmf(n: number, mu: Input): Measured;
   poissonCdf(n: number, mu: number): number;
+  poissonCdf(n: number, mu: Input): Measured;
   poissonSf(n: number, mu: number): number;
+  poissonSf(n: number, mu: Input): Measured;
   clsValues(n: number, s: number, b: number): ClsValues;
+  clsValues(n: number, s: Input, b: Input): MeasuredClsValues;
   clsUpperLimit(n: number, b: number, cl: number): number;
+  clsUpperLimit(n: number, b: Input, cl: Input): Measured;
   clsExpectedLimits(b: number, cl: number): ClsExpectedLimits;
+  clsExpectedLimits(b: Input, cl: Input): MeasuredClsExpectedLimits;
   discoveryPValue(n: number, b: number): PValue;
+  discoveryPValue(n: number, b: Input): MeasuredPValue;
   lrDiscoveryZ(n: number, b: number): number;
+  lrDiscoveryZ(n: number, b: Input): Measured;
   discoveryCount(b: number, z: number): number;
   fcAcceptance(mu: number, b: number, cl: number): CountRange;
   fcInterval(n: number, b: number, cl: number, step: number, muMax: number): Interval;
+  fcInterval(n: number, b: Input, cl: Input, step: Input, muMax: Input): MeasuredInterval;
   upperLimit(n: number, cl: number): number;
+  upperLimit(n: number, cl: Input): Measured;
   lowerLimit(n: number, cl: number): number;
+  lowerLimit(n: number, cl: Input): Measured;
   centralInterval(n: number, cl: number): Interval;
+  centralInterval(n: number, cl: Input): MeasuredInterval;
 }
 
 export interface Precision extends Functions {
