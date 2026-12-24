@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Documentation: a new guide page, "Numbers with an uncertainty", shows the plain call and the uncertain call side by side, and explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. `docs/pages/functions.md` names the uncertain form of each function. The README has a later section on it. Plain calls do not change.
+
 - Excel: 28 new functions with `_U` at the end (for example `PHYSSTATS.ASIMOV_DISCOVERY_Z_U`) in the Office add-in and in the XLL. The arguments are the inputs, then one standard deviation for each input; the result is a row of value, std_dev and note for each output. Existing formulas do not change.
 
 - MATLAB and Octave: the functions with a C `_propagate` entry accept scalar structs `struct('value', ..., 'std_dev', ...)` mixed with plain numbers and return `value`, `std_dev`, `gradient` and `unavailable`. A warning with identifier `ricemath:physstats:near_limit` names an input near its limit. Plain calls do not change. See [the guide](docs/matlab.md#measured-inputs).

@@ -97,8 +97,13 @@ fn the_page_puts_the_plain_call_first_and_has_the_required_sections() {
     // Given the page, when its headings are read, then the second section says nothing changes
     // without uncertainty, and the plain block comes before the uncertain block.
     let headings: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(headings.get(1), Some(&"## Without uncertainty nothing changes"));
-    assert!(PAGE.find("poisson_sf(10").unwrap_or(usize::MAX) < PAGE.find("poisson_sf_u(").unwrap_or(0));
+    assert_eq!(
+        headings.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
+    assert!(
+        PAGE.find("poisson_sf(10").unwrap_or(usize::MAX) < PAGE.find("poisson_sf_u(").unwrap_or(0)
+    );
     for needed in [
         "std_dev",
         "near_limit",
