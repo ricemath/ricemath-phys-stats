@@ -44,7 +44,7 @@ fn rows() -> Vec<Row> {
         .collect()
 }
 
-fn num(s: &str) -> f64 {
+    s.parse().unwrap_or_else(|_| panic!("not a number: {s}"))
     s.parse().unwrap()
 }
 
