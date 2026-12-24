@@ -3318,3 +3318,20 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:02.41
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.03
+
+== C#: replay, coverage, error, loader and thread tests
+C# f64 replay: 532 rows
+C# f32 replay: 517 rows
+C# 4 threads: 438 rows each
+C# loader failure message ok
+C# tests passed
+
+== C#: user example matches the page
+
+== C#: pack the NuGet package for this platform and replay it from a local folder
