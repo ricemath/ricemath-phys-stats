@@ -135,7 +135,7 @@ sub _make {
     my $size = $SHAPE{$name};
     my $out  = $pair ? "$type\[2]" : $size ? "$kind\[$size]" : "$kind*";
     my $call;
-    my $want = scalar @args;
+    my $want     = scalar @args;
     my $fallback = !$NOUNC{$name};
     return sub {
         croak "$name$suffix needs $want arguments" if @_ != $want;

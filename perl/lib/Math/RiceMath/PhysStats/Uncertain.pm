@@ -36,10 +36,12 @@ sub _is_uncertain_object {
 sub measured {
     my ( $name, $position, $item ) = @_;
     if ( _is_uncertain_object($item) ) {
-        return _bad( $name,
+        return _bad(
+            $name,
             'RiceMath Uncertain objects are rejected: their correlation would be lost; '
                 . 'pass { value => ..., std_dev => ... } and use the gradient for correlated inputs',
-            $position );
+            $position
+        );
     }
     if ( ref $item ) {
         return _bad( $name, 'a record must be a hash reference { value, std_dev }', $position )
@@ -69,10 +71,10 @@ sub measured {
 # $name: function name, $suffix: '' or '_f32', $params: names, $outputs: number of results.
 sub propagate {
     my ( $name, $suffix, $params, $outputs, @args ) = @_;
-    my $f32    = $suffix ? 1 : 0;
-    my $pack   = $f32    ? 'f' : 'd';
+    my $f32    = $suffix ? 1       : 0;
+    my $pack   = $f32    ? 'f'     : 'd';
     my $outfmt = $f32    ? 'f f l' : 'd d l x4';
-    my $outlen = $f32    ? 12 : 24;
+    my $outlen = $f32    ? 12      : 24;
     my ( @counts, @items, @names );
     for my $i ( 0 .. $#{$params} ) {
         my $param = $params->[$i];
@@ -96,8 +98,8 @@ sub propagate {
     my ($gp)   = FFI::Platypus::Buffer::scalar_to_buffer($grad);
     my $call   = ffi()->function(
         "rm_phys_stats_${name}${suffix}_propagate" => [
-            ( map {'uint32'} @counts ),
-            'opaque', 'opaque', 'opaque', 'opaque', 'opaque', $DETAIL
+            ( map {'uint32'} @counts ), 'opaque', 'opaque', 'opaque',
+            'opaque', 'opaque', $DETAIL
         ] => 'sint32'
     );
     my $detail = Math::RiceMath::PhysStats::FFI->new;
@@ -105,7 +107,8 @@ sub propagate {
     my $note_text = ffi()->function( rm_phys_stats_note_text => ['sint32'] => 'string' );
     my ( @value, @dev, @gradient, %lost, %warned );
     my @row = unpack( join( q{ }, ($outfmt) x $outputs ), $out );
-    my @all = unpack( "$pack*", $grad );
+    my @all = unpack( "$pack*",                           $grad );
+
     for my $k ( 0 .. $outputs - 1 ) {
         my ( $v, $s, $note ) = @row[ 3 * $k .. 3 * $k + 2 ];
         my $kind = $note & $KIND_MASK;

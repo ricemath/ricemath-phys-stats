@@ -38,6 +38,7 @@ for my $line (@lines) {
     my @args = map { { value => $_, std_dev => 0.01 } } split /;/xms, $inputs;
     my $r    = Math::RiceMath::PhysStats->can($name)->(@args);
     like( $r->{value}, number( $value, 1e-9 ), "$name value" );
+
     for my $i ( 0 .. $#grad ) {
         like( $r->{gradient}[$i], number( $grad[$i], 1e-9 ), "$name gradient $i" );
     }
@@ -52,8 +53,8 @@ is( $exact->{value},   $plain, 'nominal equals the plain result' );
 
 # Given bad input, when the function runs, then the error names the reason.
 for my $bad ( -1, 9**9**9, 'nan' ) {
-    my ( undef, $err ) =
-        caught( sub { asimov_discovery_z( 10, { value => 100, std_dev => $bad } ) } );
+    my ( undef, $err )
+        = caught( sub { asimov_discovery_z( 10, { value => 100, std_dev => $bad } ) } );
     is( $err->field, 'std_dev', "std_dev $bad names std_dev" );
 }
 my $fake = bless {}, 'RiceMath::Uncertain';
@@ -61,8 +62,8 @@ my ( undef, $oops ) = caught( sub { asimov_discovery_z( 10, $fake ) } );
 like( $oops->reason, qr/correlation/xms, 'Uncertain object is rejected for lost correlation' );
 
 # Given an interval outside the range, then the result is complete and carp emits near_limit.
-my ( $near, undef, $warn ) =
-    caught( sub { asimov_discovery_z( 10, { value => 1, std_dev => 0.8 } ) } );
+my ( $near, undef, $warn )
+    = caught( sub { asimov_discovery_z( 10, { value => 1, std_dev => 0.8 } ) } );
 ok( defined $near, 'full result returned' );
 like( "@{$warn}", qr/near_limit: b/xms, 'near_limit names the input' );
 
