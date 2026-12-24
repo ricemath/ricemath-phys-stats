@@ -1,5 +1,6 @@
 //! Stateless C bindings for physics counting statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
+pub mod multi_u;
 pub mod scalar_u;
 pub mod uncertain;
 use core::ffi::c_char;

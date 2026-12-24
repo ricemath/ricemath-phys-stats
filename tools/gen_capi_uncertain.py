@@ -1,11 +1,11 @@
-"""Generate the scalar uncertainty exports (Rust invocations) and their C99 declarations.
+"""Generate the scalar uncertainty exports and their C99 declarations.
 
 Usage: python3 -I tools/gen_capi_uncertain.py [--check]
 
-The table ROWS is the one list of in-scope single-output scalar functions. The script rewrites the
-invocation block at the end of capi/src/scalar_u.rs and the declaration block of
-capi/include/ricemath_phys_stats_uncertain.h, between the marker lines. With --check it only
-reports a difference.
+The table ROWS is the one list of in-scope single-output scalar functions.
+The script rewrites the invocation block at the end of capi/src/scalar_u.rs
+and the declaration block of capi/include/ricemath_phys_stats_uncertain.h,
+between the marker lines. With --check it only reports a difference.
 """
 
 import sys
@@ -44,6 +44,67 @@ ROWS = [
     ("limits", "lower_limit", ["n"], ["cl"]),
 ]
 
+# (module, name, count parameters, real inputs, number of output fields);
+# outputs are one measured
+# result each, gradients are row-major outputs by inputs.
+MULTI = [
+    ("asymptotic", "p_value_from_q", [], ["q"], 2),
+    ("asymptotic", "p_value_q_tilde", [], ["q", "mu_over_sigma"], 2),
+    ("counting", "discovery_p_value", ["n"], ["b"], 2),
+    ("fc_poisson", "fc_interval", ["n"], ["b", "cl", "step", "mu_max"], 2),
+    ("limits", "central_interval", ["n"], ["cl"], 2),
+    ("cls", "cls_values", ["n"], ["s", "b"], 3),
+    ("cls", "cls_expected_limits", [], ["b", "cl"], 5),
+]
+MULTI_RUST = ROOT / "capi/src/multi_u.rs"
+C_MULTI_BEGIN = "/* BEGIN GENERATED MULTI: tools/gen_capi_uncertain.py */"
+
+
+def multi_rust_block() -> str:
+    """Return the multi-output macro invocations."""
+    lines = [RUST_BEGIN]
+    for module, name, counts, reals, outs in MULTI:
+        base = f"rm_phys_stats_{name}"
+        symbols = f"{base}_u, {base}_f32_u, {base}_propagate, {base}_f32_propagate"
+        lines.extend(
+            (
+                f'multi!("{name}", {module}, {name}_u, {name}_propagate,',
+                f"    [{symbols}],",
+                (
+                    f"    counts: [{', '.join(counts)}], "
+                    f"reals: [{', '.join(reals)}], outputs: {outs});"
+                ),
+            )
+        )
+    lines.append(RUST_END)
+    return "\n".join(lines) + "\n"
+
+
+def multi_c_block() -> str:
+    """Return the C99 declarations of the multi-output forms."""
+    lines = [C_MULTI_BEGIN]
+    for _, name, counts, reals, outs in MULTI:
+        base = f"rm_phys_stats_{name}"
+        n = len(reals)
+        for suffix, real, meas, out in (
+            ("", "double", "rm_measured", "rm_measured_out"),
+            ("_f32", "float", "rm_measured_f32", "rm_measured_out_f32"),
+        ):
+            head = [f"uint32_t {c}" for c in counts]
+            lines.append(
+                f"/* {name}{suffix}: {outs} outputs; reals {', '.join(reals)}; "
+                f"out_grad is {outs} x {n}, row-major. */"
+            )
+            args = [*head, *(f"{meas} {r}" for r in reals)]
+            args += [f"{out} out[{outs}]", "RmPhysstatsErrorDetail *detail"]
+            lines.append(f"int32_t {base}{suffix}_u({', '.join(args)});")
+            args = [*head, f"const {real} value[{n}]", f"const {real} std_dev[{n}]"]
+            args += [f"const {real} *corr", f"{out} out[{outs}]", f"{real} *out_grad"]
+            args.append("RmPhysstatsErrorDetail *detail")
+            lines.append(f"int32_t {base}{suffix}_propagate({', '.join(args)});")
+    lines.append(C_END)
+    return "\n".join(lines) + "\n"
+
 
 def rust_block() -> str:
     """Return the macro invocations."""
@@ -73,7 +134,9 @@ def c_block() -> str:
             ("_f32", "float", "rm_measured_f32", "rm_measured_out_f32"),
         ):
             head = [f"uint32_t {c}" for c in counts]
-            lines.append(f"/* {name}{suffix}: measured form; reals {', '.join(reals)}. */")
+            lines.append(
+                f"/* {name}{suffix}: measured form; reals {', '.join(reals)}. */"
+            )
             args = [*head, *(f"{meas} {r}" for r in reals)]
             args += [f"{out} *out", "RmPhysstatsErrorDetail *detail"]
             lines.append(f"int32_t {base}{suffix}_u({', '.join(args)});")
@@ -102,11 +165,25 @@ def main() -> int:
     if C_BEGIN not in header_text:
         header_text = header_text.replace(anchor, C_BEGIN + C_END + "\n" + anchor)
     header = replace(header_text, C_BEGIN, C_END, c_block())
+    multi_text = MULTI_RUST.read_text()
+    multi_rust = replace(multi_text, RUST_BEGIN, RUST_END, multi_rust_block())
+    if C_MULTI_BEGIN not in header:
+        header = header.replace(
+            C_END + "\n/* Static",
+            C_END + "\n" + C_MULTI_BEGIN + C_END + "\n/* Static",
+            1,
+        )
+    header = replace(header, C_MULTI_BEGIN, C_END, multi_c_block())
     if "--check" in sys.argv:
-        same = rust == RUST.read_text() and header == HEADER.read_text()
+        same = (
+            rust == RUST.read_text()
+            and header == HEADER.read_text()
+            and multi_rust == multi_text
+        )
         print("current" if same else "capi uncertain declarations differ")
         return 0 if same else 1
     RUST.write_text(rust)
+    MULTI_RUST.write_text(multi_rust)
     HEADER.write_text(header)
     return 0
 
