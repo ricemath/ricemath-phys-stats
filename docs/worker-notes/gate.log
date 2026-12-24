@@ -3165,3 +3165,15 @@ Excel steps: 13 seconds
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
    Compiling ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work)
+   Compiling ricemath-phys-stats-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/capi)
+    Finished `release` profile [optimized] target(s) in 9.75s
+XLL static library: 9 seconds
+
+== XLL: cross build with -Werror
+XLL: no external MinGW runtime DLLs
+XLL cross build: 13 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/excel-xll/tests/harness.c.
