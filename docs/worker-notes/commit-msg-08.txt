@@ -1,6 +1,3 @@
-PHYSSTAT-UNCERTAIN-08-EXCEL: fix XLL clang-tidy errors
-
-Rename the macro variable m, split finish_u and test_u_reference, add the
-direct include of the uncertain header.
+PHYSSTAT-UNCERTAIN-08-EXCEL: XLL cppcheck loop fix, gate green
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
