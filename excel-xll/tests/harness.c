@@ -210,7 +210,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { test_row(module, i); }
     for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { test_u_row(module, i); }
     char reference[4096];
-    check(snprintf(reference, sizeof(reference), "%s/../../tests/data/uncertain_reference.tsv", argv[3]) < (int)sizeof(reference), "reference path");
+    check(snprintf(reference, sizeof(reference), "%s/../data/uncertain_reference.tsv", argv[3]) < (int)sizeof(reference), "reference path");
     test_u_reference(module, reference);
     check_exports(header);
     check_docs(module);
