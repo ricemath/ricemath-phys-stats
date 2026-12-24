@@ -3162,3 +3162,20 @@ XLL cross build: 13 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/excel-xll/tests/harness.c.
+159194 warnings generated.
+XLL C lint: 19 seconds
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work/target/xll/wine'
+=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM!
+XLL replay: 532 f64 lines replayed, 517 f32 lines skipped, 0 lines of unregistered functions, 0 differences
+XLL: 30 registrations, valid bits and invalid inputs; 0 failures
+XLL wine harness: 13 seconds
+XLL steps: 55 seconds
+
+== Java: required JDK tools, release 22 compilation and strict Javadoc
