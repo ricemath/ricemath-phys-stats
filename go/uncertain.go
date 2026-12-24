@@ -276,7 +276,7 @@ func CheckRange(input string, value, stdDev, lo, hi float64) (*Warning, error) {
 // widestSide returns the side with the largest propagated deviation, using
 // complete gradients. A side with a slope that is not finite for an input with
 // u > 0 is skipped. It returns -1 when no side is usable.
-func widestSide(sides [][]float64, u []float64, r [][]float64) (side int, sd float64, err error) {
+func widestSide(sides [][]float64, u []float64, r [][]float64) (side int, sd float64, gotErr error) {
 	best, bestU := -1, -1.0
 	for i, g := range sides {
 		if len(g) != len(u) {
