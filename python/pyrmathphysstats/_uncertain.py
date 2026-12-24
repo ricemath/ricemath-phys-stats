@@ -6,7 +6,6 @@ import importlib
 import math
 import warnings
 from collections.abc import Callable, Mapping
-from typing import Any
 
 COUNTS = {"n", "n_on", "n_off"}
 NOTE_NEAR_LIMIT = 1
@@ -23,7 +22,9 @@ class NearLimitWarning(UserWarning):
 
 
 class UncertainResult(tuple):  # type: ignore[type-arg]
-    """Several outputs; `unavailable` maps an output index to the printed reason of a None field."""
+    """Several outputs; `unavailable` maps an output index to the reason of a None field."""
+
+    __slots__ = ("unavailable",)
 
     unavailable: dict[int, str]
 
@@ -35,7 +36,7 @@ def _structs(real: type) -> tuple[type, type]:
     return Out, real
 
 
-def _covariance() -> Callable[[Any, Any], float] | None:
+def _covariance() -> Callable[[object, object], float] | None:
     """Look up the covariance function lazily; only the uncertain path ever calls this."""
     try:
         module = importlib.import_module("pyrmathuncertain")
@@ -53,7 +54,7 @@ def _number(value: object, what: str) -> float:
         raise TypeError(message) from error
 
 
-def _correlation(items: list[tuple[Any, float, float]]) -> list[float] | None:
+def _correlation(items: list[tuple[object, float, float]]) -> list[float] | None:
     """Row-major correlation of all real inputs from the covariance function, or None."""
     count = len(items)
     live = [i for i, (obj, _, sd) in enumerate(items) if obj is not None and sd > 0]
@@ -69,7 +70,7 @@ def _correlation(items: list[tuple[Any, float, float]]) -> list[float] | None:
     return matrix
 
 
-def _raise(errors: Any, code: int, detail: Any) -> None:
+def _raise(errors: object, code: int, detail: object) -> None:
     """Map the three new C kinds onto the existing exception classes of `errors`."""
     kind = code & KIND_MASK
     if kind in {BAD_STD_DEV, BAD_CORRELATION}:
@@ -80,7 +81,7 @@ def _raise(errors: Any, code: int, detail: Any) -> None:
     raise errors.PhysStatsError(code, detail)
 
 
-def _reject_batch(arguments: Mapping[str, Any]) -> None:
+def _reject_batch(arguments: Mapping[str, object]) -> None:
     for name, value in arguments.items():
         if hasattr(value, "nominal") or isinstance(value, str | bytes):
             continue
@@ -98,9 +99,8 @@ def propagator(
     name: str,
     params: str,
     outputs: int,
-    detail_type: type,
-    errors: Any,
-) -> Callable[[Mapping[str, Any], Exception], Any] | None:
+    kinds: tuple[type, object],
+) -> Callable[[Mapping[str, object], Exception], object] | None:
     """Build the fallback of one function, or None when the library has no such export."""
     f32 = name.endswith("_f32")
     symbol = "rm_phys_stats_" + name + "_propagate"
@@ -118,15 +118,15 @@ def propagator(
         c.POINTER(real),
         c.POINTER(out_type),
         c.POINTER(real),
-        c.POINTER(detail_type),
+        c.POINTER(kinds[0]),
     ]
     native.restype = c.c_int32
     note_text = lib.rm_phys_stats_note_text
     note_text.argtypes = [c.c_int32]
     note_text.restype = c.c_char_p
 
-    def run(arguments: Mapping[str, Any], error: Exception) -> Any:
-        items: list[tuple[Any, float, float]] = []
+    def run(arguments: Mapping[str, object], error: Exception) -> object:
+        items: list[tuple[object, float, float]] = []
         for param in names:
             value = arguments[param]
             if hasattr(value, "nominal") and hasattr(value, "std_dev"):
@@ -149,7 +149,7 @@ def propagator(
         matrix = (real * (count * count))(*corr) if corr is not None else None
         out = (out_type * outputs)()
         grad = (real * (count * outputs))()
-        detail = detail_type()
+        detail = kinds[0]()
         status = native(
             *[arguments[p] for p in counts],
             values,
@@ -160,15 +160,21 @@ def propagator(
             c.byref(detail),
         )
         if status:
-            _raise(errors, status, detail)
+            _raise(kinds[1], status, detail)
         return _assemble(out, grad, items, names, note_text)
 
     return run
 
 
-def _assemble(out: Any, grad: Any, items: list, names: list[str], note_text: Callable) -> Any:
+def _assemble(
+    out: object,
+    grad: object,
+    items: list,
+    names: list[str],
+    note_text: Callable,
+) -> object:
     count = len(items)
-    fields: list[Any] = []
+    fields: list[object] = []
     unavailable: dict[int, str] = {}
     warned: set[int] = set()
     for row, result in enumerate(out):
@@ -186,7 +192,7 @@ def _assemble(out: Any, grad: Any, items: list, names: list[str], note_text: Cal
                     "leaves its range or reaches a corner; the result is complete"
                 )
                 warnings.warn(NearLimitWarning(text), stacklevel=4)
-        total: Any = result.value
+        total: object = result.value
         first = None
         added = False
         for index, (obj, _, deviation) in enumerate(items):

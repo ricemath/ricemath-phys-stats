@@ -34,7 +34,7 @@ def factory(
     native = getattr(LIB, "rm_physstats_" + name)
     pointee = native.argtypes[-2]._type_
     width = 0 if pointee is c.c_uint32 else getattr(pointee, "_length_", 1)
-    fallback = propagator(LIB, name, params, width, ErrorDetail, _errors)
+    fallback = propagator(LIB, name, params, width, (ErrorDetail, _errors))
 
     def invoke(*args: float, **kwargs: float) -> float | tuple[float, ...]:
         bound = signature.bind(*args, **kwargs)
