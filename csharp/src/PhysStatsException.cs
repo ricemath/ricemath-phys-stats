@@ -22,6 +22,15 @@ public enum PhysStatsErrorKind
 
     /// <summary>The native library gave a code that this binding does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 6,
+
+    /// <summary>A correlation matrix is not valid.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>An output has no valid uncertainty.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>The error of a call. It holds the kind and the fields of the native error detail.</summary>
@@ -86,7 +95,7 @@ public sealed class PhysStatsException : Exception
         }
 
         int rawKind = status & 0xFF;
-        var kind = rawKind is >= 1 and <= 5 ? (PhysStatsErrorKind)rawKind : PhysStatsErrorKind.UnknownError;
+        var kind = rawKind is >= 1 and <= 8 ? (PhysStatsErrorKind)rawKind : PhysStatsErrorKind.UnknownError;
         uint set = BitConverter.ToUInt32(detail.Slice(4, 4));
         throw new PhysStatsException(
             kind,

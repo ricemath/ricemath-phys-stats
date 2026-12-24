@@ -1,6 +1,4 @@
 // Overloads for numbers with an uncertainty; they call the C functions that end in _propagate.
-using RiceMath.PhysStats.Uncertainty;
-
 namespace RiceMath.PhysStats;
 
 public static partial class PhysStats
