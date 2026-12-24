@@ -2971,3 +2971,197 @@ MATLAB miss_hit: 3 seconds
 MATLAB C lint: 7 seconds
 
 == MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/matlab/tests/test_docs.m
+***** test
+ test_docs();
+***** test
+ root = fileparts(fileparts(fileparts(which('test_docs'))));
+ document = fileread(fullfile(root, 'docs', 'matlab.md'));
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ document = regexprep(document, [marker, '\s*```text\n[^\n]*'], ...
+                      [marker, sprintf('\n```text\nchanged output')]);
+ fail('test_docs(document)', 'Example output line 1');
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/matlab/tests/test_errors.m
+***** test
+ test_errors();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/matlab/tests/test_part1.m
+***** test
+ test_part1();
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_physstats_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg>install_package at line 69 column 5
+    test_pkg at line 5 column 9
+
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work/matlab/tests/test_replay.m
+***** test
+ test_replay();
+MATLAB replay: 532 f64 + 517 f32 = 1049 rows, 0 differences
+***** test
+ saved = getenv('RICEMATH_PHYS_STATS_RESULTS');
+ cleanup = onCleanup(@() setenv('RICEMATH_PHYS_STATS_RESULTS', saved));
+ setenv('RICEMATH_PHYS_STATS_RESULTS', '');
+ fail('test_replay()', 'RICEMATH_PHYS_STATS_RESULTS');
+MATLAB build/tests: 15 seconds
+MATLAB steps: 25 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given generated metadata, when checked, then all 30 functions match
+ok 1 - Given generated metadata, when checked, then all 30 functions match
+  ---
+  duration_ms: 102.811713
+  type: 'test'
+  ...
+# Subtest: Given changed parameter, when metadata checked, then function is named
+ok 2 - Given changed parameter, when metadata checked, then function is named
+  ---
+  duration_ms: 72.252078
+  type: 'test'
+  ...
+# Subtest: Given missing parameter text, when metadata checked, then function is named
+ok 3 - Given missing parameter text, when metadata checked, then function is named
+  ---
+  duration_ms: 52.006755
+  type: 'test'
+  ...
+# Subtest: Given missing description, when metadata checked, then function is named
+ok 4 - Given missing description, when metadata checked, then function is named
+  ---
+  duration_ms: 66.680071
+  type: 'test'
+  ...
+# Subtest: Given manifest, when checked, then version and resources pass
+ok 5 - Given manifest, when checked, then version and resources pass
+  ---
+  duration_ms: 57.63278
+  type: 'test'
+  ...
+# Subtest: Given wrong namespace, when manifest checked, then rejected
+ok 6 - Given wrong namespace, when manifest checked, then rejected
+  ---
+  duration_ms: 80.427344
+  type: 'test'
+  ...
+# Subtest: Given wrong resource, when manifest checked, then rejected
+ok 7 - Given wrong resource, when manifest checked, then rejected
+  ---
+  duration_ms: 66.503704
+  type: 'test'
+  ...
+# Subtest: Given wrong URL, when manifest checked, then rejected
+ok 8 - Given wrong URL, when manifest checked, then rejected
+  ---
+  duration_ms: 74.213375
+  type: 'test'
+  ...
+# Subtest: Given wrong GUID, when manifest checked, then rejected
+ok 9 - Given wrong GUID, when manifest checked, then rejected
+  ---
+  duration_ms: 59.266844
+  type: 'test'
+  ...
+# Subtest: Given wrong XML, when manifest checked, then rejected
+ok 10 - Given wrong XML, when manifest checked, then rejected
+  ---
+  duration_ms: 49.337336
+  type: 'test'
+  ...
+# Subtest: Given wrong version, when manifest checked, then rejected
+ok 11 - Given wrong version, when manifest checked, then rejected
+  ---
+  duration_ms: 53.809025
+  type: 'test'
+  ...
+# Subtest: Given metadata, when runtime registers, then every id maps to its export
+ok 12 - Given metadata, when runtime registers, then every id maps to its export
+  ---
+  duration_ms: 3.715904
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then runtime files preserve layout
+ok 13 - Given build inputs, when built, then runtime files preserve layout
+  ---
+  duration_ms: 2205.835539
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 14 - engine() before setEngine throws
+  ---
+  duration_ms: 2.804965
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper bit for bit
+ok 15 - functions equal the wrapper bit for bit
+  ---
+  duration_ms: 20.452821
+  type: 'test'
+  ...
+# Subtest: invalid input throws \#NUM! naming the input
+ok 16 - invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.934529
+  type: 'test'
+  ...
+# Subtest: Given the example, when run, then its output equals the document
+ok 17 - Given the example, when run, then its output equals the document
+  ---
+  duration_ms: 163.701687
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then its line is named
+ok 18 - Given one changed output line, when compared, then its line is named
+  ---
+  duration_ms: 3.357606
+  type: 'test'
+  ...
+# Subtest: Given the guide, when checked, then source and all function ids are present
+ok 19 - Given the guide, when checked, then source and all function ids are present
+  ---
+  duration_ms: 1.875946
+  type: 'test'
+  ...
+# replayed 532 lines, skipped 0
+# Subtest: every f64 result line replays through its custom function
+ok 20 - every f64 result line replays through its custom function
+  ---
+  duration_ms: 269.34858
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3149.322793
+
+== Excel: add-in build
+Excel steps: 13 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156937-393bde5d952c4a0a954c889283c2c4f2/demand-85085117582f4fa2a12bba60dfaa3793-20261224-013121/work)
