@@ -475,8 +475,13 @@ mod tests {
         for bad in [-1.0, f64::NAN, f64::INFINITY] {
             let e = call_u::<f64>(16, &[3.0, 2.3, bad], &mut out, &mut reasons);
             assert!(matches!(e, Err(Fault::Uncertain(c, "std_dev", _)) if c == 6 + 256 * 2));
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
+    }
+    #[test]
+    fn measured_call_errors() {
+        let mut out = vec![];
+        let mut reasons = vec![];
         assert!(matches!(
             call_u::<f64>(16, &[3.5, 2.3, 0.0], &mut out, &mut reasons),
             Err(Fault::BadCall(_))
@@ -489,6 +494,11 @@ mod tests {
             call_u::<f64>(16, &[3.0, f64::NAN, 0.0], &mut out, &mut reasons),
             Err(Fault::Core(_))
         ));
+    }
+    #[test]
+    fn measured_call_shapes() {
+        let mut out = vec![];
+        let mut reasons = vec![];
         // Multi-output call: three outputs, each with value, deviation, note and two gradients.
         call_u::<f64>(19, &[3.0, 1.1, 0.1, 2.2, 0.2], &mut out, &mut reasons).unwrap();
         assert_eq!((out.len(), reasons.len()), (3 * 5, 3));
