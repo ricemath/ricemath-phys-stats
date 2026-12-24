@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/phys-stats.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as functionsU from "./functions_u.ts";
 declare const Office: { onReady(callback: () => void): void };
 declare const CustomFunctions: {
   associate(id: string, fn: object): void;
@@ -38,6 +39,34 @@ export const registrations = {
   UPPER_LIMIT: functions.upperLimit,
   LOWER_LIMIT: functions.lowerLimit,
   CENTRAL_INTERVAL: functions.centralInterval,
+  ASIMOV_DISCOVERY_Z_U: functionsU.asimovDiscoveryZU,
+  ASIMOV_DISCOVERY_Z_UNC_U: functionsU.asimovDiscoveryZUncU,
+  ASIMOV_EXCLUSION_Z_U: functionsU.asimovExclusionZU,
+  NORMAL_SF_U: functionsU.normalSfU,
+  NORMAL_CDF_U: functionsU.normalCdfU,
+  Z_FROM_P_U: functionsU.zFromPU,
+  P_VALUE_FROM_Q_U: functionsU.pValueFromQU,
+  P_VALUE_Q_TILDE_U: functionsU.pValueQTildeU,
+  CLS_FROM_Q_U: functionsU.clsFromQU,
+  EXPECTED_CLS_LIMIT_U: functionsU.expectedClsLimitU,
+  GROSS_VITELLS_P_GLOBAL_U: functionsU.grossVitellsPGlobalU,
+  TRIALS_FACTOR_U: functionsU.trialsFactorU,
+  SIDAK_P_GLOBAL_U: functionsU.sidakPGlobalU,
+  LI_MA_Z_U: functionsU.liMaZU,
+  ONOFF_PROFILE_B_U: functionsU.onoffProfileBU,
+  ONOFF_Q_U: functionsU.onoffQU,
+  POISSON_PMF_U: functionsU.poissonPmfU,
+  POISSON_CDF_U: functionsU.poissonCdfU,
+  POISSON_SF_U: functionsU.poissonSfU,
+  CLS_VALUES_U: functionsU.clsValuesU,
+  CLS_UPPER_LIMIT_U: functionsU.clsUpperLimitU,
+  CLS_EXPECTED_LIMITS_U: functionsU.clsExpectedLimitsU,
+  DISCOVERY_P_VALUE_U: functionsU.discoveryPValueU,
+  LR_DISCOVERY_Z_U: functionsU.lrDiscoveryZU,
+  FC_INTERVAL_U: functionsU.fcIntervalU,
+  UPPER_LIMIT_U: functionsU.upperLimitU,
+  LOWER_LIMIT_U: functionsU.lowerLimitU,
+  CENTRAL_INTERVAL_U: functionsU.centralIntervalU,
 };
 Office.onReady((): void => {
   void initialize();

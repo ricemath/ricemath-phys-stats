@@ -755,6 +755,1106 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ASIMOV_DISCOVERY_Z_U",
+      "name": "ASIMOV_DISCOVERY_Z_U",
+      "description": "Median discovery significance of a signal over a known background. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASIMOV_DISCOVERY_Z_UNC_U",
+      "name": "ASIMOV_DISCOVERY_Z_UNC_U",
+      "description": "Median discovery significance with an uncertain background. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigmaB",
+          "description": "Absolute background uncertainty in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdSigmaB",
+          "description": "Standard deviation of sigmaB, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ASIMOV_EXCLUSION_Z_U",
+      "name": "ASIMOV_EXCLUSION_Z_U",
+      "description": "Median exclusion significance of a signal over a known background. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Expected signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_SF_U",
+      "name": "NORMAL_SF_U",
+      "description": "Upper-tail probability of the standard normal distribution. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Significance in standard deviations, any real value, not NaN.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdZ",
+          "description": "Standard deviation of z, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_CDF_U",
+      "name": "NORMAL_CDF_U",
+      "description": "Lower-tail probability of the standard normal distribution. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Significance in standard deviations, any real value, not NaN.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdZ",
+          "description": "Standard deviation of z, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "Z_FROM_P_U",
+      "name": "Z_FROM_P_U",
+      "description": "Significance of an upper-tail probability of the standard normal distribution. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Upper-tail probability, dimensionless, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdP",
+          "description": "Standard deviation of p, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "P_VALUE_FROM_Q_U",
+      "name": "P_VALUE_FROM_Q_U",
+      "description": "Asymptotic p-value and significance of a discovery test statistic. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQ",
+          "description": "Standard deviation of q, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "P_VALUE_Q_TILDE_U",
+      "name": "P_VALUE_Q_TILDE_U",
+      "description": "Asymptotic p-value and significance of the bounded test statistic. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muOverSigma",
+          "description": "Signal strength over its standard deviation, dimensionless, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQ",
+          "description": "Standard deviation of q, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdMuOverSigma",
+          "description": "Standard deviation of muOverSigma, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_FROM_Q_U",
+      "name": "CLS_FROM_Q_U",
+      "description": "Asymptotic CLs value from a test statistic and its Asimov value. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qAsimov",
+          "description": "Asimov test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQ",
+          "description": "Standard deviation of q, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQAsimov",
+          "description": "Standard deviation of qAsimov, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPECTED_CLS_LIMIT_U",
+      "name": "EXPECTED_CLS_LIMIT_U",
+      "description": "Expected asymptotic upper limit on the signal strength. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the signal strength, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nSigma",
+          "description": "Band position in standard deviations, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdSigma",
+          "description": "Standard deviation of sigma, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNSigma",
+          "description": "Standard deviation of nSigma, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GROSS_VITELLS_P_GLOBAL_U",
+      "name": "GROSS_VITELLS_P_GLOBAL_U",
+      "description": "Global p-value from a local test statistic and a reference upcrossing count. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Local test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nRef",
+          "description": "Mean upcrossings at the reference level, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRef",
+          "description": "Reference level of the test statistic, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQ",
+          "description": "Standard deviation of q, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNRef",
+          "description": "Standard deviation of nRef, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQRef",
+          "description": "Standard deviation of qRef, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIALS_FACTOR_U",
+      "name": "TRIALS_FACTOR_U",
+      "description": "Trials factor from a local test statistic and a reference upcrossing count. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Local test statistic, dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nRef",
+          "description": "Mean upcrossings at the reference level, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qRef",
+          "description": "Reference level of the test statistic, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQ",
+          "description": "Standard deviation of q, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNRef",
+          "description": "Standard deviation of nRef, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdQRef",
+          "description": "Standard deviation of qRef, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIDAK_P_GLOBAL_U",
+      "name": "SIDAK_P_GLOBAL_U",
+      "description": "Global p-value for independent trials by the Sidak correction. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "pLocal",
+          "description": "Local probability, above 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "trials",
+          "description": "Number of independent trials, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdPLocal",
+          "description": "Standard deviation of pLocal, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdTrials",
+          "description": "Standard deviation of trials, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LI_MA_Z_U",
+      "name": "LI_MA_Z_U",
+      "description": "Li and Ma significance of an on-off counting measurement. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Exposure ratio on over off, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOn",
+          "description": "Standard deviation of nOn, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOff",
+          "description": "Standard deviation of nOff, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdAlpha",
+          "description": "Standard deviation of alpha, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ONOFF_PROFILE_B_U",
+      "name": "ONOFF_PROFILE_B_U",
+      "description": "Background that maximises the on-off likelihood for a given signal. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Off over on exposure ratio, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOn",
+          "description": "Standard deviation of nOn, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOff",
+          "description": "Standard deviation of nOff, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdTau",
+          "description": "Standard deviation of tau, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ONOFF_Q_U",
+      "name": "ONOFF_Q_U",
+      "description": "Profile likelihood ratio statistic of an on-off measurement. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Off over on exposure ratio, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOn",
+          "description": "Standard deviation of nOn, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdNOff",
+          "description": "Standard deviation of nOff, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdTau",
+          "description": "Standard deviation of tau, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POISSON_PMF_U",
+      "name": "POISSON_PMF_U",
+      "description": "Probability of exactly n events for a Poisson mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdMu",
+          "description": "Standard deviation of mu, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POISSON_CDF_U",
+      "name": "POISSON_CDF_U",
+      "description": "Probability of at most n events for a Poisson mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdMu",
+          "description": "Standard deviation of mu, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POISSON_SF_U",
+      "name": "POISSON_SF_U",
+      "description": "Probability of n or more events for a Poisson mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Event count, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Poisson mean in events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdMu",
+          "description": "Standard deviation of mu, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_VALUES_U",
+      "name": "CLS_VALUES_U",
+      "description": "CLs, CLs+b and CLb of a counting experiment. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Signal events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdS",
+          "description": "Standard deviation of s, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_UPPER_LIMIT_U",
+      "name": "CLS_UPPER_LIMIT_U",
+      "description": "CLs upper limit on the signal events of a counting experiment. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLS_EXPECTED_LIMITS_U",
+      "name": "CLS_EXPECTED_LIMITS_U",
+      "description": "Expected CLs upper limits and their one and two sigma bands. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISCOVERY_P_VALUE_U",
+      "name": "DISCOVERY_P_VALUE_U",
+      "description": "P-value and significance of an observed count over a background. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LR_DISCOVERY_Z_U",
+      "name": "LR_DISCOVERY_Z_U",
+      "description": "Likelihood ratio significance of an observed count over a background. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FC_INTERVAL_U",
+      "name": "FC_INTERVAL_U",
+      "description": "Feldman-Cousins confidence interval on the signal mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Expected background events, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "step",
+          "description": "Grid step of the signal mean in events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muMax",
+          "description": "Largest signal mean of the grid in events, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdB",
+          "description": "Standard deviation of b, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdStep",
+          "description": "Standard deviation of step, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdMuMax",
+          "description": "Standard deviation of muMax, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UPPER_LIMIT_U",
+      "name": "UPPER_LIMIT_U",
+      "description": "Classical Poisson upper limit on the mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOWER_LIMIT_U",
+      "name": "LOWER_LIMIT_U",
+      "description": "Classical Poisson lower limit on the mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CENTRAL_INTERVAL_U",
+      "name": "CENTRAL_INTERVAL_U",
+      "description": "Central Poisson confidence interval on the mean. With a standard deviation for each input.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Observed events, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdN",
+          "description": "Standard deviation of n, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sdCl",
+          "description": "Standard deviation of cl, same unit, at least 0; empty means 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
