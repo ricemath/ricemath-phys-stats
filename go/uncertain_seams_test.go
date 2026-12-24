@@ -33,7 +33,8 @@ func refRows(t *testing.T, fn string) [][]string {
 // bits of the plain result.
 func checkRow(t *testing.T, c []string, f Field[float64], err error, plain float64) {
 	t.Helper()
-	want, _ := strconv.ParseFloat(c[3], 64)
+	want, err1 := strconv.ParseFloat(c[3], 64)
+	noErr(t, err1)
 	g := floats(t, c[4])
 	if err != nil || !closeTo(f.Value, want) || f.StdDev != 0 {
 		t.Fatal(c, f, err)
@@ -54,19 +55,22 @@ func TestAsimovReferenceReplay(t *testing.T) {
 	for _, c := range refRows(t, "asimov_discovery_z") {
 		x := floats(t, c[2])
 		f, err := AsimovDiscoveryZPropagate(x, zero[:2], nil)
-		p, _ := AsimovDiscoveryZ(x[0], x[1])
+		p, err2 := AsimovDiscoveryZ(x[0], x[1])
+		noErr(t, err2)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "asimov_exclusion_z") {
 		x := floats(t, c[2])
 		f, err := AsimovExclusionZPropagate(x, zero[:2], nil)
-		p, _ := AsimovExclusionZ(x[0], x[1])
+		p, err3 := AsimovExclusionZ(x[0], x[1])
+		noErr(t, err3)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "asimov_discovery_z_unc") {
 		x := floats(t, c[2])
 		f, err := AsimovDiscoveryZUncPropagate(x, zero, nil)
-		p, _ := AsimovDiscoveryZUnc(x[0], x[1], x[2])
+		p, err4 := AsimovDiscoveryZUnc(x[0], x[1], x[2])
+		noErr(t, err4)
 		checkRow(t, c, f, err, p)
 	}
 }
@@ -75,16 +79,20 @@ func TestAsimovReferenceReplay(t *testing.T) {
 func TestAsimovUncBranchBoundary(t *testing.T) {
 	// s = b/2 is the branch edge of the plain call; both sides agree.
 	u := []float64{0.1, 0.1, 0.1}
-	lo, _ := AsimovDiscoveryZUncPropagate([]float64{4.999999, 10, 2}, u, nil)
-	hi, _ := AsimovDiscoveryZUncPropagate([]float64{5.000001, 10, 2}, u, nil)
+	lo, err5 := AsimovDiscoveryZUncPropagate([]float64{4.999999, 10, 2}, u, nil)
+	noErr(t, err5)
+	hi, err6 := AsimovDiscoveryZUncPropagate([]float64{5.000001, 10, 2}, u, nil)
+	noErr(t, err6)
 	for i := range lo.Gradient {
 		if math.Abs(lo.Gradient[i]-hi.Gradient[i]) > 1e-5 {
 			t.Fatal(lo.Gradient, hi.Gradient)
 		}
 	}
 	cor := [][]float64{{1, 0.9, 0}, {0.9, 1, 0}, {0, 0, 1}}
-	a, _ := AsimovDiscoveryZUncPropagate([]float64{5, 10, 2}, u, cor)
-	b, _ := AsimovDiscoveryZUncPropagate([]float64{5, 10, 2}, u, nil)
+	a, err7 := AsimovDiscoveryZUncPropagate([]float64{5, 10, 2}, u, cor)
+	noErr(t, err7)
+	b, err8 := AsimovDiscoveryZUncPropagate([]float64{5, 10, 2}, u, nil)
+	noErr(t, err8)
 	if a.StdDev == b.StdDev {
 		t.Fatal("correlation unused")
 	}
@@ -109,12 +117,19 @@ func TestAsimovDiagnostics(t *testing.T) {
 	}
 }
 
-func refCounts(s string) (uint32, uint32) {
+func refCounts(s string) (nOn, nOff uint32) {
 	p := strings.Split(s, ":")
-	a, _ := strconv.ParseUint(p[0], 10, 32)
+	a, aerr := strconv.ParseUint(p[0], 10, 32)
+	if aerr != nil {
+		a = 0
+	}
 	b := uint64(0)
 	if len(p) > 1 {
-		b, _ = strconv.ParseUint(p[1], 10, 32)
+		var berr error
+		b, berr = strconv.ParseUint(p[1], 10, 32)
+		if berr != nil {
+			b = 0
+		}
 	}
 	return uint32(a), uint32(b)
 }
@@ -124,48 +139,59 @@ func TestLeeCountingOnoffReferenceReplay(t *testing.T) {
 	for _, c := range refRows(t, "gross_vitells_p_global") {
 		x := floats(t, c[2])
 		f, err := GrossVitellsPGlobalPropagate(x, []float64{0, 0, 0}, nil)
-		p, _ := GrossVitellsPGlobal(x[0], x[1], x[2])
+		p, err9 := GrossVitellsPGlobal(x[0], x[1], x[2])
+		noErr(t, err9)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "trials_factor") {
 		x := floats(t, c[2])
 		f, err := TrialsFactorPropagate(x, []float64{0, 0, 0}, nil)
-		p, _ := TrialsFactor(x[0], x[1], x[2])
+		p, err10 := TrialsFactor(x[0], x[1], x[2])
+		noErr(t, err10)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "li_ma_z") {
 		x := floats(t, c[2])
 		on, off := refCounts(c[1])
 		f, err := LiMaZPropagate(on, off, x, []float64{0}, nil)
-		p, _ := LiMaZ(on, off, x[0])
+		p, err11 := LiMaZ(on, off, x[0])
+		noErr(t, err11)
 		checkRow(t, c, f, err, p)
 	}
+}
+
+// Scenario: Replay all Go references.
+func TestCountingOnoffReferenceReplay(t *testing.T) {
 	for _, c := range refRows(t, "lr_discovery_z") {
 		x := floats(t, c[2])
 		n, _ := refCounts(c[1])
 		f, err := LrDiscoveryZPropagate(n, x, []float64{0}, nil)
-		p, _ := LrDiscoveryZ(n, x[0])
+		p, err13 := LrDiscoveryZ(n, x[0])
+		noErr(t, err13)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "discovery_p_value") {
 		x := floats(t, c[2])
 		n, idx := refCounts(c[1])
 		f, err := DiscoveryPValuePropagate(n, x, []float64{0}, nil)
-		p, _ := DiscoveryPValue(n, x[0])
+		p, err14 := DiscoveryPValue(n, x[0])
+		noErr(t, err14)
 		checkRow(t, c, f[idx], err, p[idx])
 	}
 	for _, c := range refRows(t, "onoff_profile_b") {
 		x := floats(t, c[2])
 		on, off := refCounts(c[1])
 		f, err := OnoffProfileBPropagate(on, off, x, []float64{0, 0}, nil)
-		p, _ := OnoffProfileB(on, off, x[0], x[1])
+		p, err15 := OnoffProfileB(on, off, x[0], x[1])
+		noErr(t, err15)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "onoff_q") {
 		x := floats(t, c[2])
 		on, off := refCounts(c[1])
 		f, err := OnoffQPropagate(on, off, x, []float64{0, 0}, nil)
-		p, _ := OnoffQ(on, off, x[0], x[1])
+		p, err16 := OnoffQ(on, off, x[0], x[1])
+		noErr(t, err16)
 		checkRow(t, c, f, err, p)
 	}
 }
@@ -179,16 +205,20 @@ func TestOnoffSeamAndLinkedInputs(t *testing.T) {
 	if err != nil || far.Warning != nil || far.Gradient[1] != -1 {
 		t.Fatal(far, err)
 	}
-	far, _ = OnoffProfileBU(7, 0, meas(0.8, 0.01), meas(6, 0.01))
+	var err17 error
+	far, err17 = OnoffProfileBU(7, 0, meas(0.8, 0.01), meas(6, 0.01))
+	noErr(t, err17)
 	if far.Warning != nil || far.Gradient[0] != 0 || far.Gradient[1] != 0 {
 		t.Fatal(far)
 	}
 	// At the seam (s = 7/1.8) both sides join and the warning is set.
-	at, _ := OnoffProfileBU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	at, err18 := OnoffProfileBU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	noErr(t, err18)
 	if at.Warning == nil || at.Warning.Input != "s" || at.Gradient[1] != -1 {
 		t.Fatal(at)
 	}
-	q, _ := OnoffQU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	q, err19 := OnoffQU(7, 0, meas(0.8, 0.1), meas(7/1.8, 0.1))
+	noErr(t, err19)
 	if q.Warning == nil {
 		t.Fatal(q)
 	}
@@ -241,26 +271,30 @@ func TestAsymptoticReferenceReplay(t *testing.T) {
 		x := floats(t, c[2])
 		idx, _ := refCounts(c[1])
 		f, err := PValueFromQPropagate(x, []float64{0}, nil)
-		p, _ := PValueFromQ(x[0])
+		p, err21 := PValueFromQ(x[0])
+		noErr(t, err21)
 		checkRow(t, c, f[idx], err, p[idx])
 	}
 	for _, c := range refRows(t, "p_value_q_tilde") {
 		x := floats(t, c[2])
 		idx, _ := refCounts(c[1])
 		f, err := PValueQTildePropagate(x, []float64{0, 0}, nil)
-		p, _ := PValueQTilde(x[0], x[1])
+		p, err23 := PValueQTilde(x[0], x[1])
+		noErr(t, err23)
 		checkRow(t, c, f[idx], err, p[idx])
 	}
 	for _, c := range refRows(t, "cls_from_q") {
 		x := floats(t, c[2])
 		f, err := ClsFromQPropagate(x, []float64{0, 0}, nil)
-		p, _ := ClsFromQ(x[0], x[1])
+		p, err24 := ClsFromQ(x[0], x[1])
+		noErr(t, err24)
 		checkRow(t, c, f, err, p)
 	}
 	for _, c := range refRows(t, "expected_cls_limit") {
 		x := floats(t, c[2])
 		f, err := ExpectedClsLimitPropagate(x, []float64{0, 0, 0}, nil)
-		p, _ := ExpectedClsLimit(x[0], x[1], x[2])
+		p, err25 := ExpectedClsLimit(x[0], x[1], x[2])
+		noErr(t, err25)
 		checkRow(t, c, f, err, p)
 	}
 }
@@ -279,14 +313,16 @@ func TestQTildeCornerAndUnavailable(t *testing.T) {
 		t.Fatal(at, err)
 	}
 	// Just outside two standard deviations of the corner (sd 0.1004): no seam.
-	out, _ := PValueQTildeU(meas(4.3, 0.1), meas(2, 0.01))
+	out, err26 := PValueQTildeU(meas(4.3, 0.1), meas(2, 0.01))
+	noErr(t, err26)
 	if out[1].Warning != nil {
 		t.Fatal(out)
 	}
 	// Correlation of q and m changes the seam deviation.
 	cor := [][]float64{{1, 0.9}, {0.9, 1}}
 	c1, err := PValueQTildePropagate([]float64{4.3, 2}, []float64{0.1, 0.05}, cor)
-	c2, _ := PValueQTildePropagate([]float64{4.3, 2}, []float64{0.1, 0.05}, nil)
+	c2, err27 := PValueQTildePropagate([]float64{4.3, 2}, []float64{0.1, 0.05}, nil)
+	noErr(t, err27)
 	if err != nil || c1[1].StdDev == c2[1].StdDev {
 		t.Fatal(c1, c2, err)
 	}
@@ -312,14 +348,16 @@ func TestClsReferenceReplay(t *testing.T) {
 		x := floats(t, c[2])
 		n, idx := refCounts(c[1])
 		f, err := ClsValuesPropagate(n, x, []float64{0, 0}, nil)
-		p, _ := ClsValues(n, x[0], x[1])
+		p, err28 := ClsValues(n, x[0], x[1])
+		noErr(t, err28)
 		checkRow(t, c, f[idx], err, p[idx])
 	}
 	for _, c := range refRows(t, "cls_upper_limit") {
 		x := floats(t, c[2])
 		n, _ := refCounts(c[1])
 		f, err := ClsUpperLimitPropagate(n, x, []float64{0, 0}, nil)
-		p, _ := ClsUpperLimit(n, x[0], x[1])
+		p, err30 := ClsUpperLimit(n, x[0], x[1])
+		noErr(t, err30)
 		checkRow(t, c, f, err, p)
 	}
 }
@@ -435,6 +473,14 @@ func TestAsymptoticDiagnostics(t *testing.T) {
 		t.Fatal(f, err)
 	}
 	if _, err := ExpectedClsLimitU(Exact(1.0), Exact(1.0), Exact(0.0)); !errors.As(err, &ie) || ie.Name != "cl" {
+		t.Fatal(err)
+	}
+}
+
+// noErr fails the test when err is not nil.
+func noErr(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
 		t.Fatal(err)
 	}
 }

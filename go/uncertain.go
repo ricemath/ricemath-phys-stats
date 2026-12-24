@@ -225,7 +225,7 @@ func unavailable[T Float](value T, reason string) Field[T] {
 // that is not finite, for an input with u > 0, or a result that is not finite,
 // gives a Field with Err set and StdDev NaN. The slope of an input with u = 0
 // is not used.
-func Propagate[T Float](value T, names []string, g []float64, u []float64, r [][]float64, warning *Warning) (Field[T], error) {
+func Propagate[T Float](value T, names []string, g, u []float64, r [][]float64, warning *Warning) (Field[T], error) {
 	if len(g) != len(u) {
 		return Field[T]{}, &UncertainError{Kind: ErrUnavailable, Reason: "gradient and std_dev lengths differ"}
 	}
@@ -276,7 +276,7 @@ func CheckRange(input string, value, stdDev, lo, hi float64) (*Warning, error) {
 // widestSide returns the side with the largest propagated deviation, using
 // complete gradients. A side with a slope that is not finite for an input with
 // u > 0 is skipped. It returns -1 when no side is usable.
-func widestSide(sides [][]float64, u []float64, r [][]float64) (int, float64, error) {
+func widestSide(sides [][]float64, u []float64, r [][]float64) (side int, sd float64, gotErr error) {
 	best, bestU := -1, -1.0
 	for i, g := range sides {
 		if len(g) != len(u) {
