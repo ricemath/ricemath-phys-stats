@@ -158,6 +158,10 @@ func TestLeeCountingOnoffReferenceReplay(t *testing.T) {
 		noErr(t, err11)
 		checkRow(t, c, f, err, p)
 	}
+}
+
+// Scenario: Replay all Go references.
+func TestCountingOnoffReferenceReplay(t *testing.T) {
 	for _, c := range refRows(t, "lr_discovery_z") {
 		x := floats(t, c[2])
 		n, _ := refCounts(c[1])
