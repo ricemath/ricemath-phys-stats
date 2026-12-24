@@ -1,3 +1,0 @@
-PHYSSTAT-UNCERTAIN-09-JAVA-3: Java plain-call compatibility test, README side-by-side section, gate hook
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
