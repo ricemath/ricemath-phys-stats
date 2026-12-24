@@ -935,6 +935,60 @@ These values are measured errors. They are not a promise for all inputs. See the
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 Not in this language: onoff_profile_b_batch, batch_kernel
 
+## Uncertainty
+
+This section is for a reader who wants a standard deviation for each input. Every formula above keeps its name, its arguments and its result. Existing formulas do not change.
+
+The same name cannot work for both, because a cell holds one number. So each function that has an uncertain form has a second name with `_U` at the end. The arguments are the inputs in the same order, then one standard deviation for each input in the same order.
+
+Plain formula and uncertain formula side by side:
+
+```text
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.ASIMOV_DISCOVERY_Z_U(10,100,1,10) = 0.983991644757 | 0.107951818250 |
+```
+
+The result of a `_U` formula is a row of three cells: value, std_dev, note. The value has the same bits as the plain result. The std_dev has the unit of its input. A function with more than one output gives one row for each output, for example `=PHYSSTATS.P_VALUE_FROM_Q_U(9,0.5)` gives two rows (p, then z). Leave the cells to the right and below empty.
+
+- An empty standard deviation cell counts as 0 (an exact input). If all inputs are exact, std_dev is 0.
+- A count (a whole number such as `n`) is exact. Its standard deviation cell must be empty or 0, else the cell shows `#NUM!`.
+- The note cell is empty, or has the text `near_limit: <input>` when the nominal value plus or minus 2 standard deviations leaves the range of that input. The result is complete; this is a warning, not a failure.
+- An output that is not available has `#N/A` in the first two cells and the reason in the note cell. The other outputs are normal.
+- A standard deviation that is negative, infinite or not a number gives `#NUM!` with the text `std_dev` in the hover message.
+
+These are the 28 functions that have a `_U` form. `DISCOVERY_COUNT` and `FC_ACCEPTANCE` have whole-number results and have no `_U` form. Every function that Excel has today and that is in scope has a `_U` form; no in-scope function is missing from this add-in.
+
+| Uncertain formula | Plain formula |
+|---|---|
+| `PHYSSTATS.ASIMOV_DISCOVERY_Z_U` | `PHYSSTATS.ASIMOV_DISCOVERY_Z` |
+| `PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC_U` | `PHYSSTATS.ASIMOV_DISCOVERY_Z_UNC` |
+| `PHYSSTATS.ASIMOV_EXCLUSION_Z_U` | `PHYSSTATS.ASIMOV_EXCLUSION_Z` |
+| `PHYSSTATS.NORMAL_SF_U` | `PHYSSTATS.NORMAL_SF` |
+| `PHYSSTATS.NORMAL_CDF_U` | `PHYSSTATS.NORMAL_CDF` |
+| `PHYSSTATS.Z_FROM_P_U` | `PHYSSTATS.Z_FROM_P` |
+| `PHYSSTATS.P_VALUE_FROM_Q_U` | `PHYSSTATS.P_VALUE_FROM_Q` |
+| `PHYSSTATS.P_VALUE_Q_TILDE_U` | `PHYSSTATS.P_VALUE_Q_TILDE` |
+| `PHYSSTATS.CLS_FROM_Q_U` | `PHYSSTATS.CLS_FROM_Q` |
+| `PHYSSTATS.EXPECTED_CLS_LIMIT_U` | `PHYSSTATS.EXPECTED_CLS_LIMIT` |
+| `PHYSSTATS.GROSS_VITELLS_P_GLOBAL_U` | `PHYSSTATS.GROSS_VITELLS_P_GLOBAL` |
+| `PHYSSTATS.TRIALS_FACTOR_U` | `PHYSSTATS.TRIALS_FACTOR` |
+| `PHYSSTATS.SIDAK_P_GLOBAL_U` | `PHYSSTATS.SIDAK_P_GLOBAL` |
+| `PHYSSTATS.LI_MA_Z_U` | `PHYSSTATS.LI_MA_Z` |
+| `PHYSSTATS.ONOFF_PROFILE_B_U` | `PHYSSTATS.ONOFF_PROFILE_B` |
+| `PHYSSTATS.ONOFF_Q_U` | `PHYSSTATS.ONOFF_Q` |
+| `PHYSSTATS.POISSON_PMF_U` | `PHYSSTATS.POISSON_PMF` |
+| `PHYSSTATS.POISSON_CDF_U` | `PHYSSTATS.POISSON_CDF` |
+| `PHYSSTATS.POISSON_SF_U` | `PHYSSTATS.POISSON_SF` |
+| `PHYSSTATS.CLS_VALUES_U` | `PHYSSTATS.CLS_VALUES` |
+| `PHYSSTATS.CLS_UPPER_LIMIT_U` | `PHYSSTATS.CLS_UPPER_LIMIT` |
+| `PHYSSTATS.CLS_EXPECTED_LIMITS_U` | `PHYSSTATS.CLS_EXPECTED_LIMITS` |
+| `PHYSSTATS.DISCOVERY_P_VALUE_U` | `PHYSSTATS.DISCOVERY_P_VALUE` |
+| `PHYSSTATS.LR_DISCOVERY_Z_U` | `PHYSSTATS.LR_DISCOVERY_Z` |
+| `PHYSSTATS.FC_INTERVAL_U` | `PHYSSTATS.FC_INTERVAL` |
+| `PHYSSTATS.UPPER_LIMIT_U` | `PHYSSTATS.UPPER_LIMIT` |
+| `PHYSSTATS.LOWER_LIMIT_U` | `PHYSSTATS.LOWER_LIMIT` |
+| `PHYSSTATS.CENTRAL_INTERVAL_U` | `PHYSSTATS.CENTRAL_INTERVAL` |
+
 ## Release notes
 
 Newest first. This is what an Excel user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
