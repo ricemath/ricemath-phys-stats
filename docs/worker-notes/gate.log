@@ -2633,3 +2633,131 @@ failures: +0000000000
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
     Finished `release` profile [optimized] target(s) in 0.04s
 types check: 3 value exports and 31 precision members
+wasm replay: 1049 fixture rows with equal bits
+TAP version 13
+# Subtest: the Node example that gets a result prints the output of its comments
+ok 1 - the Node example that gets a result prints the output of its comments
+  ---
+  duration_ms: 108.472776
+  type: 'test'
+  ...
+# Subtest: the Node example that shows an error prints the output of its comments
+ok 2 - the Node example that shows an error prints the output of its comments
+  ---
+  duration_ms: 72.770087
+  type: 'test'
+  ...
+# Subtest: the example of each function runs on the built module and prints the output that the page shows
+ok 3 - the example of each function runs on the built module and prints the output that the page shows
+  ---
+  duration_ms: 53.004538
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 4 - the sections are in the order of the row
+  ---
+  duration_ms: 3.135332
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or \# (a link inside the page)
+ok 5 - every link starts with https:// or \# (a link inside the page)
+  ---
+  duration_ms: 2.202544
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-phys-stats-rust
+ok 6 - no line names ricemath-phys-stats-rust
+  ---
+  duration_ms: 0.498054
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345.71282
+TAP version 13
+# (node:148102) ExperimentalWarning: Importing WebAssembly module instances is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: target/wasm/ricemath_phys_stats_wasm.wasm
+ok 1 - target/wasm/ricemath_phys_stats_wasm.wasm
+  ---
+  duration_ms: 70.740097
+  type: 'test'
+  ...
+# Subtest: Plain calls keep their result bits and shape
+ok 2 - Plain calls keep their result bits and shape
+  ---
+  duration_ms: 8.027119
+  type: 'test'
+  ...
+# Subtest: Reference agreement: exact inputs, mixed records and the variance
+ok 3 - Reference agreement: exact inputs, mixed records and the variance
+  ---
+  duration_ms: 19.076211
+  type: 'test'
+  ...
+# Subtest: Invalid inputs name the reason
+ok 4 - Invalid inputs name the reason
+  ---
+  duration_ms: 1.806161
+  type: 'test'
+  ...
+# Subtest: Input limits warn in the result and on the console
+ok 5 - Input limits warn in the result and on the console
+  ---
+  duration_ms: 0.351565
+  type: 'test'
+  ...
+# Subtest: Results of f32 follow the same shape
+ok 6 - Results of f32 follow the same shape
+  ---
+  duration_ms: 2.159273
+  type: 'test'
+  ...
+# Subtest: Documentation: plain introduction, then a paired uncertainty section
+ok 7 - Documentation: plain introduction, then a paired uncertainty section
+  ---
+  duration_ms: 8.449781
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175.70344
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+21 files already formatted
+
+== Python: pyo3 extension module builds on its own (python/pyo3, own Cargo.lock)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling pyo3-ffi v0.30.1
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-phys-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156042-a2a528a50f9b4cefae4bc910ada4bed9/demand-5a4d2181b1a94b70a9280c89f3331f66-20261223-215734/work)
+   Compiling pyo3-macros v0.30.1
