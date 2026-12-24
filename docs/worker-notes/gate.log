@@ -2515,3 +2515,11 @@ ok  	ricemath.com/phys-stats	0.010s
 ?   	ricemath.com/phys-stats/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/phys-stats	1.320s
+?   	ricemath.com/phys-stats/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
