@@ -81,7 +81,8 @@ await test("Given metadata, when runtime registers, then every id maps to its ex
     pairs.map((pair) => pair[1]).sort(),
     metadata.functions.map((fn) => fn.id).sort(),
   );
-  for (const pair of pairs) assert.ok((pair[3] ?? "") in (pair[2] === "functionsU" ? functionsU : functions));
+  for (const pair of pairs)
+    assert.ok((pair[3] ?? "") in (pair[2] === "functionsU" ? functionsU : functions));
 });
 await test("Given build inputs, when built, then runtime files preserve layout", (): void => {
   sandbox((root) => {

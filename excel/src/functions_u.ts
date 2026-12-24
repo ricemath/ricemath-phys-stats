@@ -2,7 +2,7 @@ import { call, engine, naError, badInput } from "./engine.ts";
 import type { Cell } from "./engine.ts";
 
 /** A standard deviation cell: empty counts as 0. */
-const sd = (x: number | null | undefined): number => (x === null || x === undefined ? 0 : x);
+const sd = (x: number | null | undefined): number => x ?? 0;
 
 /** A measured input: the value with its standard deviation. */
 const m = (value: number, std: number): { value: number; stdDev: number } => ({
@@ -33,8 +33,7 @@ const one = (o: Out): Cell[][] => [cells(o)];
 const many = (
   r: { unavailable: Readonly<Record<string, string>> } & Record<string, unknown>,
   names: readonly string[],
-): Cell[][] =>
-  names.map((name) => cells(r[name] as Out, r.unavailable[name] ?? "unavailable"));
+): Cell[][] => names.map((name) => cells(r[name] as Out, r.unavailable[name] ?? "unavailable"));
 
 /**
  * Median discovery significance of a signal over a known background. With a standard deviation for each input.
@@ -45,20 +44,8 @@ const many = (
  * @param sdB Standard deviation of b, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const asimovDiscoveryZU = (
-  s: number,
-  b: number,
-  sdS: number,
-  sdB: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.asimovDiscoveryZ(
-        m(s, sdS),
-        m(b, sdB),
-      ),
-    ),
-  );
+export const asimovDiscoveryZU = (s: number, b: number, sdS: number, sdB: number): Cell[][] =>
+  call(() => one(engine().f64.asimovDiscoveryZ(m(s, sdS), m(b, sdB))));
 
 /**
  * Median discovery significance with an uncertain background. With a standard deviation for each input.
@@ -79,15 +66,7 @@ export const asimovDiscoveryZUncU = (
   sdB: number,
   sdSigmaB: number,
 ): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.asimovDiscoveryZUnc(
-        m(s, sdS),
-        m(b, sdB),
-        m(sigmaB, sdSigmaB),
-      ),
-    ),
-  );
+  call(() => one(engine().f64.asimovDiscoveryZUnc(m(s, sdS), m(b, sdB), m(sigmaB, sdSigmaB))));
 
 /**
  * Median exclusion significance of a signal over a known background. With a standard deviation for each input.
@@ -98,20 +77,8 @@ export const asimovDiscoveryZUncU = (
  * @param sdB Standard deviation of b, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const asimovExclusionZU = (
-  s: number,
-  b: number,
-  sdS: number,
-  sdB: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.asimovExclusionZ(
-        m(s, sdS),
-        m(b, sdB),
-      ),
-    ),
-  );
+export const asimovExclusionZU = (s: number, b: number, sdS: number, sdB: number): Cell[][] =>
+  call(() => one(engine().f64.asimovExclusionZ(m(s, sdS), m(b, sdB))));
 
 /**
  * Upper-tail probability of the standard normal distribution. With a standard deviation for each input.
@@ -120,17 +87,8 @@ export const asimovExclusionZU = (
  * @param sdZ Standard deviation of z, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const normalSfU = (
-  z: number,
-  sdZ: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.normalSf(
-        m(z, sdZ),
-      ),
-    ),
-  );
+export const normalSfU = (z: number, sdZ: number): Cell[][] =>
+  call(() => one(engine().f64.normalSf(m(z, sdZ))));
 
 /**
  * Lower-tail probability of the standard normal distribution. With a standard deviation for each input.
@@ -139,17 +97,8 @@ export const normalSfU = (
  * @param sdZ Standard deviation of z, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const normalCdfU = (
-  z: number,
-  sdZ: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.normalCdf(
-        m(z, sdZ),
-      ),
-    ),
-  );
+export const normalCdfU = (z: number, sdZ: number): Cell[][] =>
+  call(() => one(engine().f64.normalCdf(m(z, sdZ))));
 
 /**
  * Significance of an upper-tail probability of the standard normal distribution. With a standard deviation for each input.
@@ -158,17 +107,8 @@ export const normalCdfU = (
  * @param sdP Standard deviation of p, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const zFromPU = (
-  p: number,
-  sdP: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.zFromP(
-        m(p, sdP),
-      ),
-    ),
-  );
+export const zFromPU = (p: number, sdP: number): Cell[][] =>
+  call(() => one(engine().f64.zFromP(m(p, sdP))));
 
 /**
  * Asymptotic p-value and significance of a discovery test statistic. With a standard deviation for each input.
@@ -177,18 +117,8 @@ export const zFromPU = (
  * @param sdQ Standard deviation of q, same unit, at least 0; empty means 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const pValueFromQU = (
-  q: number,
-  sdQ: number,
-): Cell[][] =>
-  call(() =>
-    many(
-      engine().f64.pValueFromQ(
-        m(q, sdQ),
-      ),
-      ["p","z"],
-    ),
-  );
+export const pValueFromQU = (q: number, sdQ: number): Cell[][] =>
+  call(() => many(engine().f64.pValueFromQ(m(q, sdQ)), ["p", "z"]));
 
 /**
  * Asymptotic p-value and significance of the bounded test statistic. With a standard deviation for each input.
@@ -205,15 +135,7 @@ export const pValueQTildeU = (
   sdQ: number,
   sdMuOverSigma: number,
 ): Cell[][] =>
-  call(() =>
-    many(
-      engine().f64.pValueQTilde(
-        m(q, sdQ),
-        m(muOverSigma, sdMuOverSigma),
-      ),
-      ["p","z"],
-    ),
-  );
+  call(() => many(engine().f64.pValueQTilde(m(q, sdQ), m(muOverSigma, sdMuOverSigma)), ["p", "z"]));
 
 /**
  * Asymptotic CLs value from a test statistic and its Asimov value. With a standard deviation for each input.
@@ -224,20 +146,8 @@ export const pValueQTildeU = (
  * @param sdQAsimov Standard deviation of qAsimov, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const clsFromQU = (
-  q: number,
-  qAsimov: number,
-  sdQ: number,
-  sdQAsimov: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.clsFromQ(
-        m(q, sdQ),
-        m(qAsimov, sdQAsimov),
-      ),
-    ),
-  );
+export const clsFromQU = (q: number, qAsimov: number, sdQ: number, sdQAsimov: number): Cell[][] =>
+  call(() => one(engine().f64.clsFromQ(m(q, sdQ), m(qAsimov, sdQAsimov))));
 
 /**
  * Expected asymptotic upper limit on the signal strength. With a standard deviation for each input.
@@ -259,13 +169,7 @@ export const expectedClsLimitU = (
   sdNSigma: number,
 ): Cell[][] =>
   call(() =>
-    one(
-      engine().f64.expectedClsLimit(
-        m(sigma, sdSigma),
-        m(cl, sdCl),
-        m(nSigma, sdNSigma),
-      ),
-    ),
+    one(engine().f64.expectedClsLimit(m(sigma, sdSigma), m(cl, sdCl), m(nSigma, sdNSigma))),
   );
 
 /**
@@ -287,15 +191,7 @@ export const grossVitellsPGlobalU = (
   sdNRef: number,
   sdQRef: number,
 ): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.grossVitellsPGlobal(
-        m(q, sdQ),
-        m(nRef, sdNRef),
-        m(qRef, sdQRef),
-      ),
-    ),
-  );
+  call(() => one(engine().f64.grossVitellsPGlobal(m(q, sdQ), m(nRef, sdNRef), m(qRef, sdQRef))));
 
 /**
  * Trials factor from a local test statistic and a reference upcrossing count. With a standard deviation for each input.
@@ -316,15 +212,7 @@ export const trialsFactorU = (
   sdNRef: number,
   sdQRef: number,
 ): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.trialsFactor(
-        m(q, sdQ),
-        m(nRef, sdNRef),
-        m(qRef, sdQRef),
-      ),
-    ),
-  );
+  call(() => one(engine().f64.trialsFactor(m(q, sdQ), m(nRef, sdNRef), m(qRef, sdQRef))));
 
 /**
  * Global p-value for independent trials by the Sidak correction. With a standard deviation for each input.
@@ -340,15 +228,7 @@ export const sidakPGlobalU = (
   trials: number,
   sdPLocal: number,
   sdTrials: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.sidakPGlobal(
-        m(pLocal, sdPLocal),
-        m(trials, sdTrials),
-      ),
-    ),
-  );
+): Cell[][] => call(() => one(engine().f64.sidakPGlobal(m(pLocal, sdPLocal), m(trials, sdTrials))));
 
 /**
  * Li and Ma significance of an on-off counting measurement. With a standard deviation for each input.
@@ -370,13 +250,7 @@ export const liMaZU = (
   sdAlpha: number,
 ): Cell[][] =>
   call(() =>
-    one(
-      engine().f64.liMaZ(
-        c("nOn", nOn, sdNOn),
-        c("nOff", nOff, sdNOff),
-        m(alpha, sdAlpha),
-      ),
-    ),
+    one(engine().f64.liMaZ(c("nOn", nOn, sdNOn), c("nOff", nOff, sdNOff), m(alpha, sdAlpha))),
   );
 
 /**
@@ -438,12 +312,7 @@ export const onoffQU = (
 ): Cell[][] =>
   call(() =>
     one(
-      engine().f64.onoffQ(
-        c("nOn", nOn, sdNOn),
-        c("nOff", nOff, sdNOff),
-        m(tau, sdTau),
-        m(s, sdS),
-      ),
+      engine().f64.onoffQ(c("nOn", nOn, sdNOn), c("nOff", nOff, sdNOff), m(tau, sdTau), m(s, sdS)),
     ),
   );
 
@@ -456,20 +325,8 @@ export const onoffQU = (
  * @param sdMu Standard deviation of mu, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const poissonPmfU = (
-  n: number,
-  mu: number,
-  sdN: number,
-  sdMu: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.poissonPmf(
-        c("n", n, sdN),
-        m(mu, sdMu),
-      ),
-    ),
-  );
+export const poissonPmfU = (n: number, mu: number, sdN: number, sdMu: number): Cell[][] =>
+  call(() => one(engine().f64.poissonPmf(c("n", n, sdN), m(mu, sdMu))));
 
 /**
  * Probability of at most n events for a Poisson mean. With a standard deviation for each input.
@@ -480,20 +337,8 @@ export const poissonPmfU = (
  * @param sdMu Standard deviation of mu, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const poissonCdfU = (
-  n: number,
-  mu: number,
-  sdN: number,
-  sdMu: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.poissonCdf(
-        c("n", n, sdN),
-        m(mu, sdMu),
-      ),
-    ),
-  );
+export const poissonCdfU = (n: number, mu: number, sdN: number, sdMu: number): Cell[][] =>
+  call(() => one(engine().f64.poissonCdf(c("n", n, sdN), m(mu, sdMu))));
 
 /**
  * Probability of n or more events for a Poisson mean. With a standard deviation for each input.
@@ -504,20 +349,8 @@ export const poissonCdfU = (
  * @param sdMu Standard deviation of mu, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const poissonSfU = (
-  n: number,
-  mu: number,
-  sdN: number,
-  sdMu: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.poissonSf(
-        c("n", n, sdN),
-        m(mu, sdMu),
-      ),
-    ),
-  );
+export const poissonSfU = (n: number, mu: number, sdN: number, sdMu: number): Cell[][] =>
+  call(() => one(engine().f64.poissonSf(c("n", n, sdN), m(mu, sdMu))));
 
 /**
  * CLs, CLs+b and CLb of a counting experiment. With a standard deviation for each input.
@@ -539,14 +372,7 @@ export const clsValuesU = (
   sdB: number,
 ): Cell[][] =>
   call(() =>
-    many(
-      engine().f64.clsValues(
-        c("n", n, sdN),
-        m(s, sdS),
-        m(b, sdB),
-      ),
-      ["cls_sb","cls_b","cls"],
-    ),
+    many(engine().f64.clsValues(c("n", n, sdN), m(s, sdS), m(b, sdB)), ["cls_sb", "cls_b", "cls"]),
   );
 
 /**
@@ -567,16 +393,7 @@ export const clsUpperLimitU = (
   sdN: number,
   sdB: number,
   sdCl: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.clsUpperLimit(
-        c("n", n, sdN),
-        m(b, sdB),
-        m(cl, sdCl),
-      ),
-    ),
-  );
+): Cell[][] => call(() => one(engine().f64.clsUpperLimit(c("n", n, sdN), m(b, sdB), m(cl, sdCl))));
 
 /**
  * Expected CLs upper limits and their one and two sigma bands. With a standard deviation for each input.
@@ -587,20 +404,15 @@ export const clsUpperLimitU = (
  * @param sdCl Standard deviation of cl, same unit, at least 0; empty means 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const clsExpectedLimitsU = (
-  b: number,
-  cl: number,
-  sdB: number,
-  sdCl: number,
-): Cell[][] =>
+export const clsExpectedLimitsU = (b: number, cl: number, sdB: number, sdCl: number): Cell[][] =>
   call(() =>
-    many(
-      engine().f64.clsExpectedLimits(
-        m(b, sdB),
-        m(cl, sdCl),
-      ),
-      ["minus_2","minus_1","median","plus_1","plus_2"],
-    ),
+    many(engine().f64.clsExpectedLimits(m(b, sdB), m(cl, sdCl)), [
+      "minus_2",
+      "minus_1",
+      "median",
+      "plus_1",
+      "plus_2",
+    ]),
   );
 
 /**
@@ -612,21 +424,8 @@ export const clsExpectedLimitsU = (
  * @param sdB Standard deviation of b, same unit, at least 0; empty means 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const discoveryPValueU = (
-  n: number,
-  b: number,
-  sdN: number,
-  sdB: number,
-): Cell[][] =>
-  call(() =>
-    many(
-      engine().f64.discoveryPValue(
-        c("n", n, sdN),
-        m(b, sdB),
-      ),
-      ["p","z"],
-    ),
-  );
+export const discoveryPValueU = (n: number, b: number, sdN: number, sdB: number): Cell[][] =>
+  call(() => many(engine().f64.discoveryPValue(c("n", n, sdN), m(b, sdB)), ["p", "z"]));
 
 /**
  * Likelihood ratio significance of an observed count over a background. With a standard deviation for each input.
@@ -637,20 +436,8 @@ export const discoveryPValueU = (
  * @param sdB Standard deviation of b, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const lrDiscoveryZU = (
-  n: number,
-  b: number,
-  sdN: number,
-  sdB: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.lrDiscoveryZ(
-        c("n", n, sdN),
-        m(b, sdB),
-      ),
-    ),
-  );
+export const lrDiscoveryZU = (n: number, b: number, sdN: number, sdB: number): Cell[][] =>
+  call(() => one(engine().f64.lrDiscoveryZ(c("n", n, sdN), m(b, sdB))));
 
 /**
  * Feldman-Cousins confidence interval on the signal mean. With a standard deviation for each input.
@@ -688,7 +475,7 @@ export const fcIntervalU = (
         m(step, sdStep),
         m(muMax, sdMuMax),
       ),
-      ["mu_min","mu_max"],
+      ["mu_min", "mu_max"],
     ),
   );
 
@@ -701,20 +488,8 @@ export const fcIntervalU = (
  * @param sdCl Standard deviation of cl, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const upperLimitU = (
-  n: number,
-  cl: number,
-  sdN: number,
-  sdCl: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.upperLimit(
-        c("n", n, sdN),
-        m(cl, sdCl),
-      ),
-    ),
-  );
+export const upperLimitU = (n: number, cl: number, sdN: number, sdCl: number): Cell[][] =>
+  call(() => one(engine().f64.upperLimit(c("n", n, sdN), m(cl, sdCl))));
 
 /**
  * Classical Poisson lower limit on the mean. With a standard deviation for each input.
@@ -725,20 +500,8 @@ export const upperLimitU = (
  * @param sdCl Standard deviation of cl, same unit, at least 0; empty means 0.
  * @returns One row: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const lowerLimitU = (
-  n: number,
-  cl: number,
-  sdN: number,
-  sdCl: number,
-): Cell[][] =>
-  call(() =>
-    one(
-      engine().f64.lowerLimit(
-        c("n", n, sdN),
-        m(cl, sdCl),
-      ),
-    ),
-  );
+export const lowerLimitU = (n: number, cl: number, sdN: number, sdCl: number): Cell[][] =>
+  call(() => one(engine().f64.lowerLimit(c("n", n, sdN), m(cl, sdCl))));
 
 /**
  * Central Poisson confidence interval on the mean. With a standard deviation for each input.
@@ -749,18 +512,5 @@ export const lowerLimitU = (
  * @param sdCl Standard deviation of cl, same unit, at least 0; empty means 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning.
  */
-export const centralIntervalU = (
-  n: number,
-  cl: number,
-  sdN: number,
-  sdCl: number,
-): Cell[][] =>
-  call(() =>
-    many(
-      engine().f64.centralInterval(
-        c("n", n, sdN),
-        m(cl, sdCl),
-      ),
-      ["mu_min","mu_max"],
-    ),
-  );
+export const centralIntervalU = (n: number, cl: number, sdN: number, sdCl: number): Cell[][] =>
+  call(() => many(engine().f64.centralInterval(c("n", n, sdN), m(cl, sdCl)), ["mu_min", "mu_max"]));
