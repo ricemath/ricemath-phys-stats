@@ -15,7 +15,7 @@
 //! [`Error::NoValue`].
 //!
 //! The factor `x^a (1-x)^b / B(a,b)` is written in the saddle-point form
-//! `sqrt((a+b) / (2 pi a b)) exp(e(a+b) - e(a) - e(b) - bd0(a, (a+b) x) - bd0(b, (a+b) (1-x)))`
+//! `sqrt(a b / (2 pi (a+b))) exp(e(a+b) - e(a) - e(b) - bd0(a, (a+b) x) - bd0(b, (a+b) (1-x)))`
 //! with `e(z) = ln Gamma(z) - (z - 1/2) ln z + z - ln sqrt(2 pi)` (the Stirling remainder, a
 //! series for `z >= 15`) and `bd0(u, mu) = u ln(u / mu) + mu - u`. No difference of large
 //! `ln_gamma` values remains.
@@ -82,7 +82,7 @@ fn bd0<T: Float>(u: T, mu: T) -> T {
 /// `x^a y^b / B(a, b)` with `y = 1 - x`, for `0 < x < 1`.
 fn density_factor<T: Float>(x: T, y: T, a: T, b: T) -> T {
     let ab = a + b;
-    let lead = (ab / ((T::TAU * a) * b)).sqrt();
+    let lead = ((a * b) / (T::TAU * ab)).sqrt();
     let corr = (stirling_remainder(ab) - stirling_remainder(a)) - stirling_remainder(b);
     let dev = bd0(a, ab * x) + bd0(b, ab * y);
     lead * (corr - dev).exp()
