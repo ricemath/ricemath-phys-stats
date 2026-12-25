@@ -90,6 +90,11 @@ Functions that return several values give a plain Python `tuple`. The package ha
 | [`upper_limit`](#upper_limit) | `upper_limit(n: int, cl: float) -> float` |
 | [`lower_limit`](#lower_limit) | `lower_limit(n: int, cl: float) -> float` |
 | [`central_interval`](#central_interval) | `central_interval(n: int, cl: float) -> tuple[float, float]` |
+| [`onoff_p_bi`](#onoff_p_bi) | `onoff_p_bi(n_on: int, n_off: int, tau: float) -> float` |
+| [`onoff_z_bi`](#onoff_z_bi) | `onoff_z_bi(n_on: int, n_off: int, tau: float) -> float` |
+| [`fc_gauss_acceptance`](#fc_gauss_acceptance) | `fc_gauss_acceptance(m: float, cl: float) -> tuple[float, float]` |
+| [`fc_gauss_interval`](#fc_gauss_interval) | `fc_gauss_interval(x: float, cl: float) -> tuple[float, float]` |
+| [`fc_gauss_interval_sigma`](#fc_gauss_interval_sigma) | `fc_gauss_interval_sigma(x: float, sigma: float, cl: float) -> tuple[float, float]` |
 | [`asimov_discovery_z`](#asimov_discovery_z) | `asimov_discovery_z(s: float, b: float) -> float` |
 | [`asimov_discovery_z_unc`](#asimov_discovery_z_unc) | `asimov_discovery_z_unc(s: float, b: float, sigma_b: float) -> float` |
 | [`asimov_exclusion_z`](#asimov_exclusion_z) | `asimov_exclusion_z(s: float, b: float) -> float` |
@@ -448,6 +453,194 @@ Output:
 ```
 
 **Method:** It puts half of the missing probability in each tail.
+
+### `onoff_p_bi`
+
+**In plain words:** Gives you the chance of seeing `n_on` or more events in the signal region when only background is present, with the exact binomial rule. You need it when the counts are small.
+
+- **Call:** `onoff_p_bi(n_on: int, n_off: int, tau: float) -> float`
+- **Float32 form:** `onoff_p_bi_f32` has the same inputs. It rounds them to 32-bit floats first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | `int` | events | the events counted in the signal region. | A whole number, 0 to 1,000,000. |
+| `n_off` | `int` | events | the events counted in the background region. | A whole number, 0 to 1,000,000. |
+| `tau` | `float` | none (a ratio) | the size of the background region divided by the size of the signal region. | A finite number above 0. |
+
+**Result:** Python type `float`. A probability from 0 to 1. For `n_on` of 0 it is 1.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its allowed range or is not a finite number. Give inputs inside the limits of the table.
+- `NoValueError`: there is no value for the inputs. Check the inputs.
+
+**Example:**
+
+```python
+import pyrmathphysstats as stats
+
+print(stats.onoff_p_bi(10, 3, 0.5))
+```
+
+Output:
+
+```text
+0.3224240006573321
+```
+
+**Method:** It sums the binomial tail through the regularized incomplete beta function with `1 / (1 + tau)`.
+
+### `onoff_z_bi`
+
+**In plain words:** Gives you the significance, in standard deviations, that matches the binomial p-value of the same counts. You need it to report a small count as a number of sigma.
+
+- **Call:** `onoff_z_bi(n_on: int, n_off: int, tau: float) -> float`
+- **Float32 form:** `onoff_z_bi_f32` has the same inputs. It rounds them to 32-bit floats first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | `int` | events | the events counted in the signal region. | A whole number, 1 to 1,000,000. |
+| `n_off` | `int` | events | the events counted in the background region. | A whole number, 0 to 1,000,000. |
+| `tau` | `float` | none (a ratio) | the size of the background region divided by the size of the signal region. | A finite number above 0. |
+
+**Result:** Python type `float`. The significance Z in standard deviations. A deficit gives a negative value.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its allowed range or is not a finite number. Give inputs inside the limits of the table.
+- `NoValueError`: there is no value for the inputs. Check the inputs.
+
+**Example:**
+
+```python
+import pyrmathphysstats as stats
+
+print(stats.onoff_z_bi(10, 3, 0.5))
+```
+
+Output:
+
+```text
+0.46093115141111807
+```
+
+**Method:** It turns the smaller tail of the p-value into Z with the inverse error function.
+
+### `fc_gauss_acceptance`
+
+**In plain words:** Gives you the range of measured values that the Feldman-Cousins rule accepts for a true mean `m` with a standard deviation of 1. You need it to see how the interval is built.
+
+- **Call:** `fc_gauss_acceptance(m: float, cl: float) -> tuple[float, float]`
+- **Float32 form:** `fc_gauss_acceptance_f32` has the same inputs. It rounds them to 32-bit floats first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `float` | standard deviations | the true mean. | A finite number at least 0. |
+| `cl` | `float` | none (a fraction) | the confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+
+**Result:** Python type `tuple[float, float]`. A pair `(low, high)` of measured values.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its allowed range or is not a finite number. Give inputs inside the limits of the table.
+- `NoValueError`: there is no value for the inputs. Check the inputs.
+
+**Example:**
+
+```python
+import pyrmathphysstats as stats
+
+print(stats.fc_gauss_acceptance(0.5, 0.9))
+```
+
+Output:
+
+```text
+(-1.6480841059877571, 1.8777097321234821)
+```
+
+**Method:** It orders the measured values by the likelihood ratio and takes them until the range holds `cl`.
+
+### `fc_gauss_interval`
+
+**In plain words:** Gives you the Feldman-Cousins confidence interval for a mean that cannot be below 0, from one measured value `x` with a standard deviation of 1. You need it near the boundary.
+
+- **Call:** `fc_gauss_interval(x: float, cl: float) -> tuple[float, float]`
+- **Float32 form:** `fc_gauss_interval_f32` has the same inputs. It rounds them to 32-bit floats first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | standard deviations | the measured value. | A finite number. |
+| `cl` | `float` | none (a fraction) | the confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+
+**Result:** Python type `tuple[float, float]`. A pair `(low, high)` for the mean.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its allowed range or is not a finite number. Give inputs inside the limits of the table.
+- `NoValueError`: there is no value for the inputs. Check the inputs.
+
+**Example:**
+
+```python
+import pyrmathphysstats as stats
+
+print(stats.fc_gauss_interval(1.0, 0.9))
+```
+
+Output:
+
+```text
+(0.0, 2.6448536269514724)
+```
+
+**Method:** It finds the means whose acceptance range holds `x`.
+
+### `fc_gauss_interval_sigma`
+
+**In plain words:** Gives you the same interval as `fc_gauss_interval` for a measurement with standard deviation `sigma`. The result is in the unit of `x`.
+
+- **Call:** `fc_gauss_interval_sigma(x: float, sigma: float, cl: float) -> tuple[float, float]`
+- **Float32 form:** `fc_gauss_interval_sigma_f32` has the same inputs. It rounds them to 32-bit floats first.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `float` | same as `sigma` | the measured value. | A finite number. |
+| `sigma` | `float` | same as `x` | the standard deviation of the measurement. | A finite number above 0. |
+| `cl` | `float` | none (a fraction) | the confidence level, as a fraction (0.9 means 90 percent). | A finite number above 0 and below 1. |
+
+**Result:** Python type `tuple[float, float]`. A pair `(low, high)` for the mean, in the unit of `x`.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its allowed range or is not a finite number. Give inputs inside the limits of the table.
+- `NoValueError`: there is no value for the inputs. Check the inputs.
+
+**Example:**
+
+```python
+import pyrmathphysstats as stats
+
+print(stats.fc_gauss_interval_sigma(2.0, 2.0, 0.9))
+```
+
+Output:
+
+```text
+(0.0, 5.289707253902945)
+```
+
+**Method:** It divides `x` by `sigma`, builds the interval, and multiplies the ends by `sigma`.
 
 ### `asimov_discovery_z`
 
@@ -1361,6 +1554,10 @@ The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-
 ## Release notes
 
 The newest release is first.
+
+### Unreleased
+
+- New: `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma`.
 
 ### Python 0.1.2 (2026-12-14)
 
