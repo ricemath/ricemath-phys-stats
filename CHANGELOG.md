@@ -6,6 +6,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 - R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.
 - C, C#, Java and Python: the 10 functions for fractions, the beta function, and the Cash and W statistics (`beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected`, `wstat`), each with a `float` form. Arrays go in as a pointer and a length. The Python functions are in the ctypes package; the compiled module does not have them yet.
+- COBOL: a coverage test in the gate fails when a function with an uncertainty form has no `-U` entry in `cobol/`, and a new page `docs/cobol.md` shows a plain call and a call with an uncertainty for each function.
 - Python: a source package that builds without a prebuilt C library, and a `free-threaded` build for Python 3.14t (not on PyPI yet).
 - WebAssembly and JavaScript: the six scalar fraction and beta functions are available. Excel: the ten fraction and Cash functions are not available yet. Present functions are unchanged.
 - Ada: 10 new functions in the packages `Beta`, `Fraction` and `Cash`: `Beta_Cdf`, `Beta_Quantile`, `Fraction_Interval_Bayes`, `Fraction_Median_Bayes`, `Fraction_Interval_Exact`, `Fraction_Interval_Wilson`, `Cash`, `Cstat`, `Cstat_Expected` and `Wstat`. Present functions are unchanged.
