@@ -32,8 +32,14 @@ function near(got: number | undefined, want: number | undefined, tol: number): b
   return Math.abs(got - want) < tol * Math.max(1, Math.abs(want));
 }
 
-async function ready(): Promise<void> { const path = process.env.RICEMATH_PHYS_STATS_WASM; assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set"); setEngine(await load(await readFile(path))); }  await test("Given the zbi rows, when the on/off functions run, then they match", async () => { await ready();
+async function ready(): Promise<void> {
+  const path = process.env.RICEMATH_PHYS_STATS_WASM;
+  assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set");
   setEngine(await load(await readFile(path)));
+}
+
+await test("Given the zbi rows, when the on/off functions run, then they match", async () => {
+  await ready();
   for (const { args, vals } of await rows("zbi")) {
     const [on = 0, off = 0, tau = 0] = args;
     const p = vals[0] ?? Number.NaN;
