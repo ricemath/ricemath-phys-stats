@@ -7,6 +7,7 @@ This file lists what is new for a user in each release. The newest release is fi
 - Python: a source package that builds without a prebuilt C library, and a `free-threaded` build for Python 3.14t (not on PyPI yet).
 
 - WebAssembly, JavaScript and Excel: the ten fraction and Cash functions are not available yet; they need the C library first. Present functions are unchanged.
+- Ada: uncertainty forms `P_Value_From_Q` and `Discovery_P_Value` in `Uncertain`, with two outputs (p and z) in `Pair_Result`. Plain calls are unchanged.
 - Ada: 10 new functions in the packages `Beta`, `Fraction` and `Cash`: `Beta_Cdf`, `Beta_Quantile`, `Fraction_Interval_Bayes`, `Fraction_Median_Bayes`, `Fraction_Interval_Exact`, `Fraction_Interval_Wilson`, `Cash`, `Cstat`, `Cstat_Expected` and `Wstat`. Present functions are unchanged.
 - Go: 10 new functions: `BetaCdf`, `BetaQuantile`, `FractionIntervalBayes`, `FractionMedianBayes`, `FractionIntervalExact`, `FractionIntervalWilson`, `Cash`, `Cstat`, `CstatExpected` and `Wstat`. Present functions are unchanged.
 - Rust: 5 new functions: `onoff_p_bi` and `onoff_z_bi` (the binomial significance of an on/off count), and `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma` (the Feldman-Cousins interval of a Gaussian mean that cannot be negative). No result of a present function changes.
