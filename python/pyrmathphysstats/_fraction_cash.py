@@ -24,8 +24,8 @@ def _uint(name: str, value: float) -> int:
 def _prototype(name: str, args: list[Any], out: Any) -> Callable[..., int]:
     """Set the argument and result types of one native function and return it."""
     native = getattr(LIB, "rm_physstats_" + name)
-    setattr(native, "argtypes", [*args, c.POINTER(out), c.POINTER(ErrorDetail)])  # noqa: B010
-    setattr(native, "restype", c.c_int32)  # noqa: B010
+    native.argtypes = [*args, c.POINTER(out), c.POINTER(ErrorDetail)]
+    native.restype = c.c_int32
     return native
 
 
