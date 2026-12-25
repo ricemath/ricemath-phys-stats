@@ -3,6 +3,8 @@
 #![cfg_attr(rustfmt, rustfmt::skip)]
 
 mod common;
+#[cfg(unix)]
+mod tool_present;
 
 use ricemath_phys_stats::*;
 use std::collections::BTreeSet;
@@ -1283,11 +1285,14 @@ fn compare_go(jobs: &[&Job], got: &str) -> (u64, usize) {
 /// Given the fresh TSV rows and bad inputs, when C, wasm, Go and Python compute every call, then each
 /// value equals the Rust value bit for bit for the same type and each error kind equals the Rust kind.
 /// Given wasm/js/phys-stats.js, when its exports are compared with the d.ts, then the 30 names match.
+#[cfg(unix)]
 #[test]
 fn d5_cross_binding_bit_equality() {
     use std::process::Command;
-    if let Err(error) = Command::new("python3").arg("--version").output() {
-        eprintln!("SKIP: python3 cannot start: {error}");
+    if !(tool_present::tool_present("python3", "--version")
+        && tool_present::tool_present("cc", "--version")
+        && tool_present::tool_present("node", "--version"))
+    {
         return;
     }
     let root = env!("CARGO_MANIFEST_DIR");
