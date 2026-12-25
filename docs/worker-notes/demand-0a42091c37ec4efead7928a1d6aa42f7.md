@@ -3,3 +3,4 @@ t1: read AGENTS/specs/checks. Design: tools/bibliography.py, register in docs/bi
 - 2026-12-25T23:17:49Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-0a42091c37ec4efead7928a1d6aa42f7.md.
 t2: now writing register (works/functions toml), methods, tool, tests. fc_gauss spec says read via but no read work exists: register says none + note (report it).
 t3: wrote works/functions toml + methods asimov..cash; next methods cls..uncertain, tool, tests
+t4: methods all written; next tools/bibliography.py + tests + gate + AGENTS + README + spec work: keys

@@ -6,8 +6,8 @@ tail. `d = Q^-1((1 - cl) / 2)`.
 ## fc_gauss_acceptance
 
 What it calculates: the acceptance interval `[x1, x2]` of a Gaussian measurement with a mean bounded at 0,
-ordered by the likelihood ratio `R(x) = exp(-(x - m)^2 / 2) / exp(-(x - max(x, 0))^2 ... )`, in the form
-`ln R = -(x - m)^2/2` for `x >= 0` and `x m - m^2/2` for `x < 0`.
+ordered by the likelihood ratio `R(x)` of the density at `x` to the density at the best allowed mean,
+which is given here by `ln R = -(x - m)^2/2` for `x >= 0` and `x m - m^2/2` for `x < 0`.
 
 Equation: `R(x1) = R(x2)` and `Phi(x2 - m) - Phi(x1 - m) = cl`. For `x1 < 0`, `x2 = m + sqrt(m^2 - 2 x1 m)`.
 
