@@ -7,7 +7,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Functions of the C header that the MATLAB folder does not offer, each with a reason a user can read.
-const EXCEPTIONS: &[(&str, &str)] = &[("version", "the C library version; the folder has version.m, which is not a physics function")];
+const EXCEPTIONS: &[(&str, &str)] = &[(
+    "error_kind",
+    "maps an error code to its kind name; MATLAB errors already carry the kind in their identifier",
+)];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
