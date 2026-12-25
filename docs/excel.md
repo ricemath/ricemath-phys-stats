@@ -1002,6 +1002,10 @@ Newest first. This is what an Excel user can see. The full list is in the [CHANG
 - Unreleased: the C library under the XLL has 60 numerical entry points and three utilities. [Build them from a checkout](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md).
 - Unreleased: a plain-language page for the library and for each function: [functions page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/functions.md).
 
+## Functions that are not available yet
+
+The add-in calls the WebAssembly module, the module calls the C library,, and the C library does not have these ten functions yet, so they are not available here: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`. They are available in Rust, Go and Ada.
+
 ## Help
 
 If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-phys-stats/issues).
