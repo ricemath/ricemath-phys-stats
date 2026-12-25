@@ -4,7 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-The package `@ricemath/phys-stats` gives you the 30 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
+The package `@ricemath/phys-stats` gives you the 36 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
 
 ## Install
 
@@ -108,6 +108,12 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 | [`poissonCdf`](#poissoncdf) | Tells you how likely it is to count `n` events or fewer when you expect `mu`. |
 | [`poissonPmf`](#poissonpmf) | Tells you how likely it is to count exactly `n` events when you expect `mu`. |
 | [`poissonSf`](#poissonsf) | Tells you how likely it is to count `n` events or more when you expect `mu`. |
+| [`betaCdf`](#betacdf) | Tells you the share of a beta curve that lies at or below `x`. |
+| [`betaQuantile`](#betaquantile) | Tells you the `x` at which a beta curve has collected the share `p`. |
+| [`fractionIntervalBayes`](#fractionintervalbayes) | Gives you a credible range for a fraction `k / n` with a beta prior. |
+| [`fractionMedianBayes`](#fractionmedianbayes) | Gives you the middle value of the Bayesian result for a fraction `k / n`. |
+| [`fractionIntervalExact`](#fractionintervalexact) | Gives you the exact (Clopper-Pearson) range for a fraction `k / n`. |
+| [`fractionIntervalWilson`](#fractionintervalwilson) | Gives you the Wilson score range for a fraction `k / n`. |
 
 ### `asimovDiscoveryZ`
 
@@ -705,6 +711,189 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 - **Method:** It puts half of the missing probability in each tail.
 
+### `betaCdf`
+
+- **In plain words:** Tells you the share of a beta curve that lies at or below `x`. You need it to turn a fraction into a probability.
+
+- **Call:** `stats.f64.betaCdf(x, a, b)` or `stats.f32.betaCdf(x, a, b)`. Type: `betaCdf(x: number, a: number, b: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `number` | fraction | The point to look at. | A number from 0 to 1. |
+  | `a` | `number` | none | The first shape. | A finite number above 0. |
+  | `b` | `number` | none | The second shape. | A finite number above 0. |
+- **Result:** `number`. The regularized incomplete beta function, from 0 to 1.
+
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.betaCdf(0.5, 2, 3));
+  console.log(stats.f32.betaCdf(0.5, 2, 3));
+  ```
+
+  ```text
+  0.6875
+  0.6875
+  ```
+
+### `betaQuantile`
+
+- **In plain words:** Tells you the `x` at which a beta curve has collected the share `p`. It undoes `betaCdf`.
+
+- **Call:** `stats.f64.betaQuantile(p, a, b)` or `stats.f32.betaQuantile(p, a, b)`. Type: `betaQuantile(p: number, a: number, b: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `number` | fraction | The share. | A number from 0 to 1. |
+  | `a` | `number` | none | The first shape. | A finite number above 0. |
+  | `b` | `number` | none | The second shape. | A finite number above 0. |
+- **Result:** `number`. The point `x`, from 0 to 1.
+
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.betaQuantile(0.5, 2, 3));
+  console.log(stats.f32.betaQuantile(0.5, 2, 3));
+  ```
+
+  ```text
+  0.3857275681323894
+  0.38572758436203003
+  ```
+
+### `fractionIntervalBayes`
+
+- **In plain words:** Gives you a credible range for a fraction `k / n`. With `priorA` and `priorB` equal to 1 the prior is flat.
+
+- **Call:** `stats.f64.fractionIntervalBayes(k, n, cl, priorA, priorB)` or `stats.f32.fractionIntervalBayes(k, n, cl, priorA, priorB)`. Type: `fractionIntervalBayes(k: number, n: number, cl: number, priorA: number, priorB: number): FractionInterval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `number` (whole number) | count | The number of successes. | A whole number, 0 to `n`. |
+  | `n` | `number` (whole number) | count | The number of trials. | A whole number, 1 or more. |
+  | `cl` | `number` | fraction | The confidence level (0.95 means 95 percent). | A finite number above 0 and below 1. |
+  | `priorA` | `number` | none | The first shape of the beta prior. | A finite number above 0. |
+  | `priorB` | `number` | none | The second shape of the beta prior. | A finite number above 0. |
+- **Result:** `FractionInterval`, a frozen object with these fields.
+
+  - `low` (`number`): low end of the range, as a fraction.
+  - `high` (`number`): high end of the range, as a fraction.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fractionIntervalBayes(3, 10, 0.95, 1, 1));
+  console.log(stats.f32.fractionIntervalBayes(3, 10, 0.95, 1, 1));
+  ```
+
+  ```text
+  { low: 0.10926344381909814, high: 0.6097425595724211 }
+  { low: 0.10926348716020584, high: 0.6097424626350403 }
+  ```
+
+### `fractionMedianBayes`
+
+- **In plain words:** Gives you the middle value of the Bayesian result for a fraction `k / n`.
+
+- **Call:** `stats.f64.fractionMedianBayes(k, n, priorA, priorB)` or `stats.f32.fractionMedianBayes(k, n, priorA, priorB)`. Type: `fractionMedianBayes(k: number, n: number, priorA: number, priorB: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `number` (whole number) | count | The number of successes. | A whole number, 0 to `n`. |
+  | `n` | `number` (whole number) | count | The number of trials. | A whole number, 1 or more. |
+  | `priorA` | `number` | none | The first shape of the beta prior. | A finite number above 0. |
+  | `priorB` | `number` | none | The second shape of the beta prior. | A finite number above 0. |
+- **Result:** `number`. The median of the posterior, as a fraction.
+
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fractionMedianBayes(3, 10, 1, 1));
+  console.log(stats.f32.fractionMedianBayes(3, 10, 1, 1));
+  ```
+
+  ```text
+  0.3238044625851876
+  0.323804646730423
+  ```
+
+### `fractionIntervalExact`
+
+- **In plain words:** Gives you the exact (Clopper-Pearson) range for a fraction `k / n`. The range is never too narrow.
+
+- **Call:** `stats.f64.fractionIntervalExact(k, n, cl)` or `stats.f32.fractionIntervalExact(k, n, cl)`. Type: `fractionIntervalExact(k: number, n: number, cl: number): FractionInterval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `number` (whole number) | count | The number of successes. | A whole number, 0 to `n`. |
+  | `n` | `number` (whole number) | count | The number of trials. | A whole number, 1 or more. |
+  | `cl` | `number` | fraction | The confidence level (0.95 means 95 percent). | A finite number above 0 and below 1. |
+- **Result:** `FractionInterval`, a frozen object with these fields.
+
+  - `low` (`number`): low end of the range, as a fraction.
+  - `high` (`number`): high end of the range, as a fraction.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fractionIntervalExact(3, 10, 0.95));
+  console.log(stats.f32.fractionIntervalExact(3, 10, 0.95));
+  ```
+
+  ```text
+  { low: 0.06673951117773452, high: 0.6524528500599971 }
+  { low: 0.0667395293712616, high: 0.6524529457092285 }
+  ```
+
+### `fractionIntervalWilson`
+
+- **In plain words:** Gives you the Wilson score range for a fraction `k / n`. It is short and works well for small `n`.
+
+- **Call:** `stats.f64.fractionIntervalWilson(k, n, cl)` or `stats.f32.fractionIntervalWilson(k, n, cl)`. Type: `fractionIntervalWilson(k: number, n: number, cl: number): FractionInterval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `k` | `number` (whole number) | count | The number of successes. | A whole number, 0 to `n`. |
+  | `n` | `number` (whole number) | count | The number of trials. | A whole number, 1 or more. |
+  | `cl` | `number` | fraction | The confidence level (0.95 means 95 percent). | A finite number above 0 and below 1. |
+- **Result:** `FractionInterval`, a frozen object with these fields.
+
+  - `low` (`number`): low end of the range, as a fraction.
+  - `high` (`number`): high end of the range, as a fraction.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number. Pass an integer.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fractionIntervalWilson(3, 10, 0.95));
+  console.log(stats.f32.fractionIntervalWilson(3, 10, 0.95));
+  ```
+
+  ```text
+  { low: 0.10779126740630104, high: 0.6032218525388546 }
+  { low: 0.10779127478599548, high: 0.6032218337059021 }
+  ```
+
 ### `lowerLimit`
 
 - **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
@@ -1099,7 +1288,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quanti
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
 - **Unreleased:** a plain-language page for the library and for each function, with an example for each function.
-- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions as a WebAssembly module, with `f64` and `f32` calls.
+- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions (the six fraction functions came after it) as a WebAssembly module, with `f64` and `f32` calls.
 
 ## Help
 
