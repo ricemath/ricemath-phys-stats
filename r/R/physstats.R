@@ -221,12 +221,14 @@ fraction_interval_wilson <- .def("fraction_interval_wilson", "k n cl", "low high
   if (is.null(out)) r$values else stats::setNames(r$values, out)
 }
 
-cash <- function(counts, model, single = FALSE) {
-  .call_array("cash", single, .vector(counts, "counts", TRUE), .vector(model, "model"))
+.pair <- function(fn, counts, model, single) {
+  n <- .vector(counts, "counts", TRUE)
+  m <- .vector(model, "model")
+  if (length(n) != length(m)) .raise("invalid_input", "len", "counts and model need the same length")
+  .call_array(fn, single, n, m)
 }
-cstat <- function(counts, model, single = FALSE) {
-  .call_array("cstat", single, .vector(counts, "counts", TRUE), .vector(model, "model"))
-}
+cash <- function(counts, model, single = FALSE) .pair("cash", counts, model, single)
+cstat <- function(counts, model, single = FALSE) .pair("cstat", counts, model, single)
 cstat_expected <- function(model, single = FALSE) {
   .call_array("cstat_expected", single, .vector(model, "model"), out = c("mean", "variance"))
 }
