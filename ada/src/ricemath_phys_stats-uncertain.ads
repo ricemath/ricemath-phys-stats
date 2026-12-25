@@ -147,6 +147,13 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
      (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
       return Pair_Result;
 
+   --  Discovery significance with an uncertain background; S, B and Sigma_B
+   --  are Measured. The two branches meet at s = b / 2 with the same value
+   --  and slope, so there is no seam.
+   function Asimov_Discovery_Z_Unc
+     (S, B, Sigma_B : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3;
+
    --  Gross-Vitells global p-value and trials factor. No seam; at q = 0 the
    --  slope is not finite, so a nonzero std_dev for q is unavailable.
    function Gross_Vitells_P_Global

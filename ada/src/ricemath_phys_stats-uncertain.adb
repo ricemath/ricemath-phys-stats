@@ -520,6 +520,113 @@ is
       end;
    end Central_Interval;
 
+   --  A value with its three partial derivatives.
+   type Dual is record
+      V : Real;
+      D : Gradient_Array_3;
+   end record;
+
+   function Var (V : Real; I : Positive) return Dual
+   is (V, [for K in 1 .. 3 => (if K = I then 1.0 else 0.0)]);
+
+   function "+" (A, B : Dual) return Dual
+   is (A.V + B.V, [for K in 1 .. 3 => A.D (K) + B.D (K)]);
+
+   function "-" (A, B : Dual) return Dual
+   is (A.V - B.V, [for K in 1 .. 3 => A.D (K) - B.D (K)]);
+
+   function "*" (A, B : Dual) return Dual
+   is (A.V * B.V, [for K in 1 .. 3 => A.D (K) * B.V + A.V * B.D (K)]);
+
+   function "/" (A, B : Dual) return Dual
+   is (A.V / B.V,
+       [for K in 1 .. 3 => (A.D (K) * B.V - A.V * B.D (K)) / (B.V * B.V)]);
+
+   --  g (x) = ln (1 + x) - x.
+   function G_Of (A : Dual) return Dual
+   is (Ops.Ln1p (A.V) - A.V,
+       [for K in 1 .. 3 => A.D (K) * (-A.V / (1.0 + A.V))]);
+
+   function Ln1p_Of (A : Dual) return Dual
+   is (Ops.Ln1p (A.V), [for K in 1 .. 3 => A.D (K) / (1.0 + A.V)]);
+
+   function Asimov_Discovery_Z_Unc
+     (S, B, Sigma_B : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is
+      Bad   : constant Measured_Result_3 := Check_3 (S, B, Sigma_B, R);
+      Plain : constant Plain_Asimov.Result :=
+        Plain_Asimov.Asimov_Discovery_Z_Unc (S.Value, B.Value, Sigma_B.Value);
+      Sf    : constant Real := S.Value;
+      Bf    : constant Real := B.Value;
+      S2f   : constant Real := Sigma_B.Value * Sigma_B.Value;
+      Ns    : constant Note := Range_Note ("s", S, 0.0, Real'Last);
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real'Last);
+      Ng    : constant Note := Range_Note ("sigma_b", Sigma_B, 0.0, Real'Last);
+      G     : Gradient_Array_3;
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if S2f <= 0.0 then
+         declare
+            Z : constant Real := Plain.Value;
+            X : constant Real := Sf / Bf;
+         begin
+            if Sf = 0.0 or else Z = 0.0 then
+               G := [1.0 / Ops.Sqrt (Bf), 0.0, 0.0];
+            else
+               G := [Ops.Ln1p (X) / Z, (Ops.Ln1p (X) - X) / Z, 0.0];
+            end if;
+         end;
+      elsif Sf = 0.0 or else Plain.Value = 0.0 then
+         G := [1.0 / Ops.Sqrt (Bf + S2f), 0.0, 0.0];
+      else
+         declare
+            Ds  : constant Dual := Var (Sf, 1);
+            Db  : constant Dual := Var (Bf, 2);
+            Dg  : constant Dual := Var (Sigma_B.Value, 3);
+            S2  : constant Dual := Dg * Dg;
+            Sb  : constant Dual := Ds + Db;
+            D   : constant Dual := Db * Db + Sb * S2;
+            A   : constant Dual := Ds * Db / D;
+            C   : constant Dual := Db + S2;
+            Bb  : constant Dual := S2 * Ds / (Db * C);
+            Cc  : constant Dual := Db * Db / S2;
+            Q2  : Dual;
+         begin
+            if Sf <= 0.5 * Bf then
+               declare
+                  Hh   : constant Dual := Ds * Db;
+                  Lead : constant Dual := Hh * Hh / (D * C);
+               begin
+                  Q2 := Lead + Sb * G_Of (A) - Cc * G_Of (Bb);
+               end;
+            else
+               Q2 := Sb * Ln1p_Of (A) - Cc * Ln1p_Of (Bb);
+            end if;
+            if Q2.V <= 0.0 then
+               return
+                 (False, No_Value_Error ("uncertainty is not available"));
+            end if;
+            declare
+               Zf : constant Real := Ops.Sqrt (Two * Q2.V);
+            begin
+               G := [for K in 1 .. 3 => Q2.D (K) / Zf];
+            end;
+         end;
+      end if;
+      return
+        Finish_3
+          (Plain.Value,
+           G,
+           [S.Std_Dev, B.Std_Dev, Sigma_B.Std_Dev],
+           R,
+           First_Note (Ns, Nb, Ng));
+   end Asimov_Discovery_Z_Unc;
+
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)
       return Measured_Result

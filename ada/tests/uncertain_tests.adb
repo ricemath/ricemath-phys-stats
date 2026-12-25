@@ -4,6 +4,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Phys_Stats;
+with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Counting;
 with Ricemath_Phys_Stats.Lee;
@@ -24,6 +25,7 @@ is
    package O is new Ricemath_Phys_Stats.Onoff (Long_Float);
    package L is new Ricemath_Phys_Stats.Limits (Long_Float);
    package C is new Ricemath_Phys_Stats.Counting (Long_Float);
+   package Asi is new Ricemath_Phys_Stats.Asimov (Long_Float);
    package Lee is new Ricemath_Phys_Stats.Lee (Long_Float);
    package Po is new Ricemath_Phys_Stats.Poisson (Long_Float);
    use type U.Note_Kind;
@@ -536,6 +538,9 @@ is
    function Plain_Ecl (X, Y, Z : Long_Float) return Long_Float
    is (A.Expected_Cls_Limit (X, Y, Z).Value);
 
+   function Plain_Unc (X, Y, Z : Long_Float) return Long_Float
+   is (Asi.Asimov_Discovery_Z_Unc (X, Y, Z).Value);
+
    procedure Test_Three_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Corr : constant U.Correlation_3 :=
@@ -563,6 +568,10 @@ is
         ("gross_vitells_p_global",
          Plain_Gv'Access,
          U.Gross_Vitells_P_Global'Access);
+      Three_Rows
+        ("asimov_discovery_z_unc",
+         Plain_Unc'Access,
+         U.Asimov_Discovery_Z_Unc'Access);
       Three_Rows ("trials_factor", Plain_Tf'Access, U.Trials_Factor'Access);
       Three_Rows
         ("expected_cls_limit",
