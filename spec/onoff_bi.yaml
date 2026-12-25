@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: onoff_bi
+module: onoff
+status: implemented
+row: PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS
+functions: [onoff_p_bi, onoff_z_bi]
+signatures: |
+  pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error>
+  pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error>
+summary: "the binomial p-value and the significance Z_Bi of an on/off measurement"
+fixture: tests/data/z_bi_fc_gauss.tsv
+formula: "rho = 1 / (1 + tau); p = I_rho(n_on, 1 + n_off); Z = sqrt(2) erfinv(1 - 2 p), taken from the smaller tail"
+range_note: "n_on, n_off <= 1e6; tau finite > 0; onoff_z_bi: NoValue when n_on = 0"
+citations:
+  - source: "Cousins, R. D., Linnemann, J. T. and Tucker, J., arXiv:physics/0702156 (Z_Bi)"
+    locator: "equations (3), (13) and (14), as the task text states them"
+    read: via
+    via: "task PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS (text of the task; the paper itself was not read in this session)"
+  - source: "mpmath and fractions of the Python standard library"
+    locator: "route O values only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits and exact fractions for n_on + n_off <= 60 (tools/oracle/gen_z_bi_fc_gauss.py); relative error below 1e-11"
+    test: tests/z_bi_fc_gauss.rs
+  - route: X
+    what: "the exact binomial sum; the p of 1 count in 1 trial"
+    test: tests/z_bi_fc_gauss.rs
+  - route: P
+    what: "n_on = 0 gives p = 1; p = 1/2 gives Z = 0; Z rises with n_on; small p gives a correct Z"
+    test: tests/z_bi_fc_gauss.rs
+types: [f32, f64]
