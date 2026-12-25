@@ -195,7 +195,7 @@ fn replay_tsv<T: Float>(
     kind: &str,
     skip: usize,
     tol: Tol,
-    f: impl Fn(&[&str]) -> Result<Vec<T>, Error>,
+    f: impl Fn(&Args) -> Result<Vec<T>, Error>,
 ) -> Result<common::Report, String> {
     let path = format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -227,7 +227,7 @@ fn replay_tsv<T: Float>(
             continue;
         }
         report.rows += 1;
-        let got = f(&args);
+        let got = f(&Args(&args));
         if wants.first().is_some_and(|w| w.is_nan()) {
             if got.is_ok() {
                 return Err(format!("{kind} {args:?}: an error was wanted"));
@@ -266,6 +266,17 @@ fn f32_can_take(args: &[&str], wants: &[f64]) -> bool {
     !big && !tiny
 }
 
+/// The argument fields of a row.
+struct Args<'a>(&'a [&'a str]);
+
+impl<'a> Args<'a> {
+    fn at(&self, i: usize) -> Result<&'a str, Error> {
+        self.0.get(i).copied().ok_or(Error::NoValue {
+            reason: "fixture field",
+        })
+    }
+}
+
 fn num<T: Float>(s: &str) -> Result<T, Error> {
     s.parse::<f64>()
         .map(T::from_f64)
@@ -298,9 +309,9 @@ fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], Stri
             "beta_cdf",
             replay_tsv::<T>(FRACTION, "beta_cdf", 0, t(1e-9, 1e-14), |a| {
                 Ok(vec![beta_cdf(
-                    num::<T>(a[0])?,
-                    num::<T>(a[1])?,
-                    num::<T>(a[2])?,
+                    num::<T>(a.at(0)?)?,
+                    num::<T>(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
                 )?])
             })?,
         ),
@@ -308,62 +319,62 @@ fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], Stri
             "beta_quantile",
             replay_tsv::<T>(FRACTION, "beta_quantile", 0, t(1e-12, 1e-14), |a| {
                 Ok(vec![beta_quantile(
-                    num::<T>(a[0])?,
-                    num::<T>(a[1])?,
-                    num::<T>(a[2])?,
+                    num::<T>(a.at(0)?)?,
+                    num::<T>(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
                 )?])
             })?,
         ),
         (
             "cash",
             replay_tsv::<T>(FRACTION, "cash", 0, t(1e-13, 1e-13), |a| {
-                Ok(vec![cash(&ints(a[0])?, &nums::<T>(a[1])?)?])
+                Ok(vec![cash(&ints(a.at(0)?)?, &nums::<T>(a.at(1)?)?)?])
             })?,
         ),
         (
             "cstat",
             replay_tsv::<T>(FRACTION, "cstat", 0, t(1e-13, 1e-13), |a| {
-                Ok(vec![cstat(&ints(a[0])?, &nums::<T>(a[1])?)?])
+                Ok(vec![cstat(&ints(a.at(0)?)?, &nums::<T>(a.at(1)?)?)?])
             })?,
         ),
         (
             "cstat_expected",
             replay_tsv::<T>(FRACTION, "cstat_expected", 0, t(1e-9, 1e-12), |a| {
-                Ok(cstat_expected(&[num::<T>(a[0])?])?.to_vec())
+                Ok(cstat_expected(&[num::<T>(a.at(0)?)?])?.to_vec())
             })?,
         ),
         (
             "wstat",
             replay_tsv::<T>(FRACTION, "wstat", 0, t(1e-12, 1e-12), |a| {
                 Ok(vec![wstat(
-                    &ints(a[0])?,
-                    &ints(a[1])?,
-                    num::<T>(a[2])?,
-                    &nums::<T>(a[3])?,
+                    &ints(a.at(0)?)?,
+                    &ints(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
+                    &nums::<T>(a.at(3)?)?,
                 )?])
             })?,
         ),
         (
             "fc_gauss_acceptance",
             replay_tsv::<T>(ZBI, "fcacc", 0, t(1e-10, 1e-10), |a| {
-                Ok(fc_gauss_acceptance(num::<T>(a[0])?, num::<T>(a[1])?)?.to_vec())
+                Ok(fc_gauss_acceptance(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
             })?,
         ),
         (
             "fc_gauss_interval",
             replay_tsv::<T>(ZBI, "fcint", 0, t(1e-9, 1e-9), |a| {
-                Ok(fc_gauss_interval(num::<T>(a[0])?, num::<T>(a[1])?)?.to_vec())
+                Ok(fc_gauss_interval(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
             })?,
         ),
         (
             "fraction_interval_bayes",
             replay_tsv::<T>(FRACTION, "bayes", 0, t(1e-11, 1e-14), |a| {
                 Ok(fraction_interval_bayes(
-                    int(a[0])?,
-                    int(a[1])?,
-                    num::<T>(a[2])?,
-                    num::<T>(a[3])?,
-                    num::<T>(a[4])?,
+                    int(a.at(0)?)?,
+                    int(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
+                    num::<T>(a.at(3)?)?,
+                    num::<T>(a.at(4)?)?,
                 )?
                 .to_vec())
             })?,
@@ -371,36 +382,50 @@ fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], Stri
         (
             "fraction_interval_exact",
             replay_tsv::<T>(FRACTION, "exact", 0, t(1e-10, 1e-14), |a| {
-                Ok(fraction_interval_exact(int(a[0])?, int(a[1])?, num::<T>(a[2])?)?.to_vec())
+                Ok(
+                    fraction_interval_exact(int(a.at(0)?)?, int(a.at(1)?)?, num::<T>(a.at(2)?)?)?
+                        .to_vec(),
+                )
             })?,
         ),
         (
             "fraction_interval_wilson",
             replay_tsv::<T>(FRACTION, "wilson", 0, t(1e-10, 1e-14), |a| {
-                Ok(fraction_interval_wilson(int(a[0])?, int(a[1])?, num::<T>(a[2])?)?.to_vec())
+                Ok(
+                    fraction_interval_wilson(int(a.at(0)?)?, int(a.at(1)?)?, num::<T>(a.at(2)?)?)?
+                        .to_vec(),
+                )
             })?,
         ),
         (
             "fraction_median_bayes",
             replay_tsv::<T>(FRACTION, "median", 0, t(1e-11, 1e-14), |a| {
                 Ok(vec![fraction_median_bayes(
-                    int(a[0])?,
-                    int(a[1])?,
-                    num::<T>(a[2])?,
-                    num::<T>(a[3])?,
+                    int(a.at(0)?)?,
+                    int(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
+                    num::<T>(a.at(3)?)?,
                 )?])
             })?,
         ),
         (
             "onoff_p_bi",
             replay_tsv::<T>(ZBI, "zbi", 0, t(1e-11, 0.0), |a| {
-                Ok(vec![onoff_p_bi(int(a[0])?, int(a[1])?, num::<T>(a[2])?)?])
+                Ok(vec![onoff_p_bi(
+                    int(a.at(0)?)?,
+                    int(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
+                )?])
             })?,
         ),
         (
             "onoff_z_bi",
             replay_tsv::<T>(ZBI, "zbi", 1, t(1e-11, 1e-11), |a| {
-                Ok(vec![onoff_z_bi(int(a[0])?, int(a[1])?, num::<T>(a[2])?)?])
+                Ok(vec![onoff_z_bi(
+                    int(a.at(0)?)?,
+                    int(a.at(1)?)?,
+                    num::<T>(a.at(2)?)?,
+                )?])
             })?,
         ),
     ])
