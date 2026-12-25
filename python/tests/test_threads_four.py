@@ -33,7 +33,12 @@ def test_four_threads_equal_one_thread_bits() -> None:
 def test_import_keeps_the_gil_state() -> None:
     """Given the lock is off before the import, when the package loads, then it is still off."""
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    done = subprocess.run(
-        [sys.executable, "-c", IMPORT_CODE], env=env, capture_output=True, text=True, check=False
+    # The command is this interpreter and a fixed program text; no input from outside reaches it.
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", IMPORT_CODE],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     require(done.returncode == 0, done.stderr)

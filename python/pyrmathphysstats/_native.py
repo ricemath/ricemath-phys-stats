@@ -88,7 +88,7 @@ def module_file() -> Path | None:
 
 
 def load() -> c.CDLL:
-    """Load the explicit path, else _lib/, else the checkout release library, else the module file."""
+    """Load the explicit path, else _lib/, else the checkout library, else the module file."""
     filename = {
         "darwin": "libricemath_phys_stats_capi.dylib",
         "win32": "ricemath_phys_stats_capi.dll",
