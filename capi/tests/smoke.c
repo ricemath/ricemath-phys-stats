@@ -393,7 +393,7 @@ static void layout(void)
 static void fixed_functions(void)
 {
     static const char *const names[] = {
-        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error", "unknown"
+        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error", "absent_limit", "unknown"
     };
     int32_t kind;
     for (kind = 0; kind < 7; ++kind) {

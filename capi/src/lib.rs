@@ -907,6 +907,7 @@ mod tests {
             c"null_pointer",
             c"panic",
             c"unknown_error",
+            c"absent_limit",
             c"unknown",
         ];
         for (name, kind) in expected.into_iter().zip(0_i32..) {
