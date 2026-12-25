@@ -977,6 +977,164 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 - **Method:** It compares the likelihood at the fitted background with the best fit.
 
+### `OnoffPBi`
+
+- **In plain words:** Gives you the exact chance of a count at least as large as `nOn` when only background is present. You need it when the counts are small.
+
+- **Call:** `OnoffPBi(nOn, nOff, tau)`. Signature: `func OnoffPBi[T Float](nOn, nOff uint32, tau T) (T, error)`. Single precision: pass `float32` values, for example `OnoffPBi[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `uint32` | none | the count in the signal region | A whole number, 0 to 1,000,000. |
+  | `nOff` | `uint32` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `T` | none | the ratio of the exposure of the control region to that of the signal region | A finite number above 0. |
+
+- **Result:** Type: `T`. The exact binomial p-value, from 0 to 1. It is 1 when `nOn` is 0.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`. Test it with `errors.Is(err, physstats.ErrInvalidInput)`. `errors.As` gives `Name` and `Reason`). To correct it, change the argument so that it is inside the limits in the Inputs table.
+- **Example:**
+
+  ```go
+  result, err := physstats.OnoffPBi(10, 3, 0.5)
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g\n", result)
+  ```
+
+  ```text
+  0.3224240007
+  ```
+
+- **Method:** It is the regularised incomplete beta function of `1/(1+tau)` with shape `nOn` and `1+nOff`.
+
+### `OnoffZBi`
+
+- **In plain words:** Turns the exact binomial p-value of an on/off count into a significance in standard deviations. You need it when the counts are small.
+
+- **Call:** `OnoffZBi(nOn, nOff, tau)`. Signature: `func OnoffZBi[T Float](nOn, nOff uint32, tau T) (T, error)`. Single precision: pass `float32` values, for example `OnoffZBi[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `uint32` | none | the count in the signal region | A whole number, 0 to 1,000,000. |
+  | `nOff` | `uint32` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `T` | none | the ratio of the exposure of the control region to that of the signal region | A finite number above 0. |
+
+- **Result:** Type: `T`. The significance in standard deviations. It is negative for a deficit.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`), or no value exists (it gives a `*physstats.NoValueError`; test it with `errors.Is(err, physstats.ErrNoValue)`). `NoValueError` means `nOn` is 0 or the smaller tail is below the smallest normal number. To correct it, change the argument so that it is inside the limits in the Inputs table.
+- **Example:**
+
+  ```go
+  result, err := physstats.OnoffZBi(10, 3, 0.5)
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g\n", result)
+  ```
+
+  ```text
+  0.4609311514
+  ```
+
+- **Method:** It converts the smaller tail of `OnoffPBi` with the inverse normal tail.
+
+### `FcGaussAcceptance`
+
+- **In plain words:** Gives you the range of measurements that a true mean accepts in the Feldman-Cousins method, for a Gaussian of width 1.
+
+- **Call:** `FcGaussAcceptance(m, cl)`. Signature: `func FcGaussAcceptance[T Float](m, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussAcceptance[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `T` | standard deviations | the true mean | A finite number, 0 or more. |
+  | `cl` | `T` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: `[2]T`. The lower and upper end of the acceptance interval of the measurement, in standard deviations. The lower end is minus infinity for `m` of 0 and `cl` of 0.5 or more.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`), or no value exists (it gives a `*physstats.NoValueError`; test it with `errors.Is(err, physstats.ErrNoValue)`). To correct it, change the argument so that it is inside the limits in the Inputs table.
+- **Example:**
+
+  ```go
+  result, err := physstats.FcGaussAcceptance(1.0, 0.9)
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g %.10g\n", result[0], result[1])
+  ```
+
+  ```text
+  -0.7312508088 2.569235998
+  ```
+
+- **Method:** It ranks the measurements by the likelihood ratio and finds the ends that cover `cl`.
+
+### `FcGaussInterval`
+
+- **In plain words:** Gives you a confidence interval for a mean that cannot be negative, from one Gaussian measurement of width 1.
+
+- **Call:** `FcGaussInterval(x, cl)`. Signature: `func FcGaussInterval[T Float](x, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussInterval[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | standard deviations | the measurement | A finite number. |
+  | `cl` | `T` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: `[2]T`. The lower and upper end of the confidence interval of the mean, in standard deviations. The mean cannot be below 0.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`), or no value exists (it gives a `*physstats.NoValueError`; test it with `errors.Is(err, physstats.ErrNoValue)`). To correct it, change the argument so that it is inside the limits in the Inputs table.
+- **Example:**
+
+  ```go
+  result, err := physstats.FcGaussInterval(1.0, 0.9)
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g %.10g\n", result[0], result[1])
+  ```
+
+  ```text
+  0 2.644853627
+  ```
+
+- **Method:** It inverts the acceptance intervals of `FcGaussAcceptance` by bisection.
+
+### `FcGaussIntervalSigma`
+
+- **In plain words:** The same as `FcGaussInterval` for a measurement with a standard deviation `sigma` that is not 1.
+
+- **Call:** `FcGaussIntervalSigma(x, sigma, cl)`. Signature: `func FcGaussIntervalSigma[T Float](x, sigma, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussIntervalSigma[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `T` | any | the measurement | A finite number. |
+  | `sigma` | `T` | the unit of `x` | the standard deviation | A finite number above 0. |
+  | `cl` | `T` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: `[2]T`. The interval of the mean, in the unit of `x`.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`), or no value exists (it gives a `*physstats.NoValueError`; test it with `errors.Is(err, physstats.ErrNoValue)`). To correct it, change the argument so that it is inside the limits in the Inputs table.
+- **Example:**
+
+  ```go
+  result, err := physstats.FcGaussIntervalSigma(2.0, 2.0, 0.9)
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g %.10g\n", result[0], result[1])
+  ```
+
+  ```text
+  0 5.289707254
+  ```
+
+- **Method:** It scales `x` by `sigma`, calls `FcGaussInterval` and scales the result back.
+
 ### `GrossVitellsPGlobal`
 
 - **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
@@ -1121,7 +1279,7 @@ The tests compare the Go results with results of the Rust library and with value
 - The tests do not guarantee the accuracy for every input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Numbers with an uncertainty
 

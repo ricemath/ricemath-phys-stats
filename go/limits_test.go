@@ -117,11 +117,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"cstat_expected": CstatExpected[float64], "wstat": Wstat[float64], "fraction_interval_bayes": FractionIntervalBayes[float64],
 		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
 		"fraction_median_bayes": FractionMedianBayes[float64],
-	}
-	// The binomial on/off and Gaussian Feldman-Cousins functions are ported to Go by a later task.
-	rustOnlyForNow := map[string]bool{
-		"onoff_z_bi": true, "onoff_p_bi": true, "fc_gauss_acceptance": true, "fc_gauss_interval": true,
-		"fc_gauss_interval_sigma": true,
+		"onoff_p_bi": OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
+		"fc_gauss_interval": FcGaussInterval[float64], "fc_gauss_interval_sigma": FcGaussIntervalSigma[float64],
 	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
@@ -132,11 +129,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, name := range names.FindAllString(export[1], -1) {
 			found[name] = true
 			// The batch API and kernel name are available only in Rust.
-			if name == "onoff_profile_b_batch" || name == "batch_kernel" || rustOnlyForNow[name] {
+			if name == "onoff_profile_b_batch" || name == "batch_kernel" {
 				continue
 			}
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 47 && len(ports)+2+len(rustOnlyForNow) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 47 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }
