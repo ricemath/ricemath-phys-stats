@@ -189,13 +189,13 @@ our @EXPORT_OK;
 my %ARRAY = (
     cash            => { in => [qw(u r)],     pair => 0 },
     cstat           => { in => [qw(u r)],     pair => 0 },
-    wstat           => { in => [qw(u u r t)], pair => 0 },
+    wstat           => { in => [qw(u u t r)], pair => 0 },
     cstat_expected  => { in => [qw(r)],       pair => 1 },
 );
 my %ARRAY_NAMES = (
     cash           => [qw(counts model)],
     cstat          => [qw(counts model)],
-    wstat          => [qw(on_counts off_counts model_signal tau)],
+    wstat          => [qw(on_counts off_counts tau model_signal)],
     cstat_expected => [qw(model)],
 );
 
