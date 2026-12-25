@@ -330,7 +330,7 @@ static uint32_t *to_counts(const double *v, size_t n)
 {
     uint32_t *out = mxCalloc(n + 1U, sizeof(uint32_t));
     if (v == NULL) { return out; }
-    for (size_t i = 0; i < n; ++i) { out[i] = (uint32_t)v[i]; }
+    for (size_t i = 0; v != NULL && i < n; ++i) { out[i] = (uint32_t)v[i]; }
     return out;
 }
 
@@ -424,6 +424,16 @@ static size_t gather_vector_inputs(const VectorBinding *binding, const mxArray *
     return n;
 }
 
+/* Writes the 1 x outputs result row, and an empty second output when asked for. */
+static void store_vector_output(const VectorBinding *binding, int nlhs, mxArray *plhs[],
+    const double out[2])
+{
+    plhs[0] = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
+    double *dst = mxGetPr(plhs[0]);
+    for (int j = 0; dst != NULL && j < binding->outputs; ++j) { dst[j] = out[j]; }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+}
+
 static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], int nrhs,
     const mxArray *prhs[])
 {
@@ -435,10 +445,7 @@ static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], 
     RmPhysstatsErrorDetail detail = {0};
     const int32_t code = vector_call(binding->name, in, n, out, &detail);
     if (code != 0) { (void)failed_call(code, &detail, NULL, NULL, 0); }
-    plhs[0] = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
-    double *dst = mxGetPr(plhs[0]);
-    for (int j = 0; dst != NULL && j < binding->outputs; ++j) { dst[j] = out[j]; }
-    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    store_vector_output(binding, nlhs, plhs, out);
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
