@@ -117,7 +117,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"cstat_expected": CstatExpected[float64], "wstat": Wstat[float64], "fraction_interval_bayes": FractionIntervalBayes[float64],
 		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
 		"fraction_median_bayes": FractionMedianBayes[float64],
-		"onoff_p_bi": OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
+		"onoff_p_bi":            OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
 		"fc_gauss_interval": FcGaussInterval[float64], "fc_gauss_interval_sigma": FcGaussIntervalSigma[float64],
 	}
 	data := repoFile(t, "src/lib.rs")
