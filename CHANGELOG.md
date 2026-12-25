@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- COBOL: a coverage test in the gate fails when a function with an uncertainty form has no `-U` entry in `cobol/`, and a new page `docs/cobol.md` shows a plain call and a call with an uncertainty for each function.
 - Python: a source package that builds without a prebuilt C library, and a `free-threaded` build for Python 3.14t (not on PyPI yet).
 
 - WebAssembly, JavaScript and Excel: the ten fraction and Cash functions are not available yet; they need the C library first. Present functions are unchanged.

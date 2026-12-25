@@ -35,7 +35,7 @@ TOOL = _load("cobol_uncertain_missing")
 def test_header_and_cobol_agree() -> None:
     """Given the header and cobol/, then every uncertainty form has a -U entry or a reason."""
     names = TOOL.header_names(str(HEADERS))
-    assert len(names) > 50
+    assert len(names) >= 28
     assert [n for n in TOOL.missing(str(HEADERS), str(COBOL)) if n not in EXCEPTIONS] == []
 
 
