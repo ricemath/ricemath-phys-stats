@@ -68,7 +68,11 @@ All ten functions, each in `double` and `float`, are in:
   fixture rows for numbers 30 to 35 in `tests/fixtures/cases.tsv`; their reference rows are the file
   `tests/data/fraction_cash.tsv`.
 
-Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL, Go, Ada, JavaScript.
+- Fortran (`fortran/`, generated from the C header by `fortran/generate.py`; test `fortran/test/fraction_cash.f90`
+  reads `tests/data/fraction_cash.tsv`). The four array functions take assumed-shape arrays; the wrapper
+  passes the length and rejects arrays of different length.
+
+Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, COBOL, the Excel XLL, Go, Ada, JavaScript.
 Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
 
 ## Sources

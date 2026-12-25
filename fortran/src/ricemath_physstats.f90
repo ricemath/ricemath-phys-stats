@@ -2852,7 +2852,8 @@ contains
       call reject(code, 'model', 'must have the same length as counts', detail)
       return
     end if
-    code = c_cash_f64(counts, model, out, detail)
+    code = c_cash_f64(counts, model, int(size(counts), c_size_t), out, &
+        detail)
   end function cash_f64
 
   function cash_f32(counts, model, out, detail) result(code)
@@ -2866,7 +2867,8 @@ contains
       call reject(code, 'model', 'must have the same length as counts', detail)
       return
     end if
-    code = c_cash_f32(counts, model, out, detail)
+    code = c_cash_f32(counts, model, int(size(counts), c_size_t), out, &
+        detail)
   end function cash_f32
 
   function cstat_f64(counts, model, out, detail) result(code)
@@ -2880,7 +2882,8 @@ contains
       call reject(code, 'model', 'must have the same length as counts', detail)
       return
     end if
-    code = c_cstat_f64(counts, model, out, detail)
+    code = c_cstat_f64(counts, model, int(size(counts), c_size_t), out, &
+        detail)
   end function cstat_f64
 
   function cstat_f32(counts, model, out, detail) result(code)
@@ -2894,7 +2897,8 @@ contains
       call reject(code, 'model', 'must have the same length as counts', detail)
       return
     end if
-    code = c_cstat_f32(counts, model, out, detail)
+    code = c_cstat_f32(counts, model, int(size(counts), c_size_t), out, &
+        detail)
   end function cstat_f32
 
   function cstat_expected_f64(model, out, detail) result(code)
@@ -2902,7 +2906,7 @@ contains
     real(c_double), intent(inout) :: out(2)
     type(physstats_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: code
-    code = c_cstat_expected_f64(model, out, detail)
+    code = c_cstat_expected_f64(model, int(size(model), c_size_t), out, detail)
   end function cstat_expected_f64
 
   function cstat_expected_f32(model, out, detail) result(code)
@@ -2910,7 +2914,7 @@ contains
     real(c_float), intent(inout) :: out(2)
     type(physstats_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: code
-    code = c_cstat_expected_f32(model, out, detail)
+    code = c_cstat_expected_f32(model, int(size(model), c_size_t), out, detail)
   end function cstat_expected_f32
 
   function wstat_f64(on_counts, off_counts, model_signal, tau, &
@@ -2932,8 +2936,8 @@ contains
       call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
       return
     end if
-    code = c_wstat_f64(on_counts, off_counts, model_signal, tau, &
-        out, detail)
+    code = c_wstat_f64(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
+        tau, out, detail)
   end function wstat_f64
 
   function wstat_f32(on_counts, off_counts, model_signal, tau, &
@@ -2955,8 +2959,8 @@ contains
       call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
       return
     end if
-    code = c_wstat_f32(on_counts, off_counts, model_signal, tau, &
-        out, detail)
+    code = c_wstat_f32(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
+        tau, out, detail)
   end function wstat_f32
 
   function asimov_discovery_z_m64(s, b, res, detail, &

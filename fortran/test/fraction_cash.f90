@@ -146,8 +146,9 @@ contains
         call expect(code == PHYSSTATS_OK .and. close_to(pair(1), v(1), 1.0e-9_c_double, 1.0e-12_c_double) &
                     .and. close_to(pair(2), v(2), 1.0e-9_c_double, 1.0e-12_c_double), 'cstat_expected ' // args)
       case ('wstat')
+        a = reals_of(piece(args, '|', 3))
         code = physstats_wstat(counts_of(piece(args, '|', 1)), counts_of(piece(args, '|', 2)), &
-                               reals_of(piece(args, '|', 4)), reals_of(piece(args, '|', 3)), out, detail)
+                               reals_of(piece(args, '|', 4)), a(1), out, detail)
         call expect(code == PHYSSTATS_OK .and. close_to(out, v(1), 1.0e-12_c_double, 1.0e-12_c_double), 'wstat')
       case default
         call expect(.false., 'unknown kind ' // kind)
