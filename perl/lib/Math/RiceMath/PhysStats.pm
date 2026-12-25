@@ -35,14 +35,14 @@ my %COUNT = map { $_ => 1 } qw(n n_on n_off);
 
 # Functions that fill a list of values, and those whose outputs are counts.
 my %SHAPE = (
-    cls_values          => 3,
-    cls_expected_limits => 5,
-    discovery_p_value   => 2,
-    fc_acceptance       => 2,
-    fc_interval         => 2,
-    central_interval    => 2,
-    fc_gauss_acceptance => 2,
-    fc_gauss_interval   => 2,
+    cls_values              => 3,
+    cls_expected_limits     => 5,
+    discovery_p_value       => 2,
+    fc_acceptance           => 2,
+    fc_interval             => 2,
+    central_interval        => 2,
+    fc_gauss_acceptance     => 2,
+    fc_gauss_interval       => 2,
     fc_gauss_interval_sigma => 2,
 );
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);

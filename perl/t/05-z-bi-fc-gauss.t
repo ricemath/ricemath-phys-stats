@@ -31,18 +31,23 @@ close $fh;
 my $rows = 0;
 for my $line (@lines) {
     my ( $kind, $args, $vals ) = split /\t/xms, $line;
-    my @a = split /[|]/xms,  $args;
+    my @a = split /[|]/xms, $args;
     my @v = split /\s+/xms, $vals;
     $rows++;
     if ( $kind eq 'zbi' ) {
         my $p = onoff_p_bi(@a);
         ok( abs( $p - $v[0] ) <= 1e-11 * abs( $v[0] ), "onoff_p_bi @a" );
         if ( $a[0] == 0 ) {
-            isa_ok( dies( sub { onoff_z_bi(@a) } ), ['Math::RiceMath::PhysStats::Error::NoValue'], "onoff_z_bi @a" );
+            isa_ok(
+                dies( sub { onoff_z_bi(@a) } ),
+                ['Math::RiceMath::PhysStats::Error::NoValue'],
+                "onoff_z_bi @a"
+            );
         }
         else {
             my $z = onoff_z_bi(@a);
-            ok( abs( $z - $v[1] ) <= 1e-11 * ( abs( $v[1] ) > 1 ? abs( $v[1] ) : 1 ), "onoff_z_bi @a" );
+            ok( abs( $z - $v[1] ) <= 1e-11 * ( abs( $v[1] ) > 1 ? abs( $v[1] ) : 1 ),
+                "onoff_z_bi @a" );
         }
     }
     elsif ( $kind eq 'fcacc' ) {
@@ -60,9 +65,18 @@ for my $line (@lines) {
 ok( $rows > 100, 'rows read' );
 
 # Given an invalid input, when called, then InvalidInput is thrown.
-isa_ok( dies( sub { onoff_p_bi( 3, 3, 0 ) } ),            ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'tau 0' );
-isa_ok( dies( sub { fc_gauss_interval( 1, 2 ) } ),        ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'cl 2' );
-isa_ok( dies( sub { fc_gauss_interval_sigma( 1, 0, 0.9 ) } ), ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'sigma 0' );
+isa_ok(
+    dies( sub { onoff_p_bi( 3, 3, 0 ) } ),
+    ['Math::RiceMath::PhysStats::Error::InvalidInput'],
+    'tau 0'
+);
+isa_ok( dies( sub { fc_gauss_interval( 1, 2 ) } ),
+    ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'cl 2' );
+isa_ok(
+    dies( sub { fc_gauss_interval_sigma( 1, 0, 0.9 ) } ),
+    ['Math::RiceMath::PhysStats::Error::InvalidInput'],
+    'sigma 0'
+);
 like( dies( sub { onoff_p_bi_f32( 1, 1 ) } ), qr/needs 3 arguments/xms, 'argument count' );
 done_testing();
 1;
