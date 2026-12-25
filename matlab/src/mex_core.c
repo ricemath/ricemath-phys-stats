@@ -440,9 +440,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(length, 1);
+        const mwSize vector_count = (mwSize)(sizeof(vector_bindings) / sizeof(vector_bindings[0]));
+        plhs[0] = mxCreateCellMatrix(length + vector_count, 1);
         for (mwSize j = 0; j < length; ++j) {
             mxSetCell(plhs[0], j, mxCreateString(bindings[j].name));
+        }
+        for (mwSize v = 0; v < vector_count; ++v) {
+            mxSetCell(plhs[0], length + v, mxCreateString(vector_bindings[v].name));
         }
         return;
     }
