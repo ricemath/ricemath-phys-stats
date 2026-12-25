@@ -12,6 +12,7 @@ with Fc_Limits_Tests;
 with Doc_Tests;
 with Fraction_Cash_Tests;
 with Uncertain_Tests;
+with Z_Bi_Fc_Gauss_Tests;
 with Ricemath_Phys_Stats;
 
 procedure Run_Tests is
@@ -92,6 +93,7 @@ procedure Run_Tests is
    Docs    : aliased Doc_Tests.Doc_Case;
    Frac    : aliased Fraction_Cash_Tests.Fraction_Cash_Case;
    Unc     : aliased Uncertain_Tests.Uncertain_Case;
+   Zbi     : aliased Z_Bi_Fc_Gauss_Tests.Z_Bi_Fc_Gauss_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -106,6 +108,7 @@ procedure Run_Tests is
       S.Add_Test (Docs'Unchecked_Access);
       S.Add_Test (Frac'Unchecked_Access);
       S.Add_Test (Unc'Unchecked_Access);
+      S.Add_Test (Zbi'Unchecked_Access);
       return S;
    end Suite;
 

@@ -13,15 +13,16 @@ is
 
    Steps : constant := 400;
 
-   function Fail (E : Error) return Result is (False, E);
+   function Fail (E : Error) return Result
+   is (False, E);
 
-   function Fail_Pair (E : Error) return Pair_Result is (False, E);
+   function Fail_Pair (E : Error) return Pair_Result
+   is (False, E);
 
    function Sf (Z : Real) return Real
    is (if Ops.Is_NaN (Z) then Ops.Not_A_Number else N.Normal_Sf (Z).Value);
 
-   function Verdict_Of
-     (N_On, N_Off : Natural; Tau : Real) return C.Verdict is
+   function Verdict_Of (N_On, N_Off : Natural; Tau : Real) return C.Verdict is
    begin
       return V : C.Verdict := C.Check_Count ("n_on", N_On) do
          if V.Ok then
@@ -49,8 +50,7 @@ is
    function Onoff_P_Bi (N_On, N_Off : Natural; Tau : Real) return Result is
       V : constant C.Verdict := Verdict_Of (N_On, N_Off, Tau);
    begin
-      return
-        (if V.Ok then P_Unchecked (N_On, N_Off, Tau) else Fail (V.Fault));
+      return (if V.Ok then P_Unchecked (N_On, N_Off, Tau) else Fail (V.Fault));
    end Onoff_P_Bi;
 
    function Onoff_Z_Bi (N_On, N_Off : Natural; Tau : Real) return Result is
@@ -75,8 +75,7 @@ is
       if P.Value > 0.5 then
          declare
             Q : constant B.Result :=
-              B.Beta_Cdf
-                (Tau / (1.0 + Tau), Real (N_Off + 1), Real (N_On));
+              B.Beta_Cdf (Tau / (1.0 + Tau), Real (N_Off + 1), Real (N_On));
          begin
             if not Q.Success then
                return Fail (Q.Fault);
@@ -108,9 +107,7 @@ is
         (if Z.Success
          then (True, Z.Value)
          else
-           Fail
-             (No_Value_Error
-                ("the level is too close to 1 for the type")));
+           Fail (No_Value_Error ("the level is too close to 1 for the type")));
    end Half_Width;
 
    function Tails (X1, M : Real) return Real
@@ -173,10 +170,7 @@ is
          if not X1.Success then
             return Fail_Pair (X1.Fault);
          end if;
-         return
-           (True,
-            [X1.Value,
-             M + Ops.Sqrt (M * M - 2.0 * X1.Value * M)]);
+         return (True, [X1.Value, M + Ops.Sqrt (M * M - 2.0 * X1.Value * M)]);
       end;
    end Accept_Interval;
 
@@ -229,8 +223,7 @@ is
       else
          if A0.Value (1) > X then
             return
-              Fail_Pair
-                (No_Value_Error ("x lies in no acceptance interval"));
+              Fail_Pair (No_Value_Error ("x lies in no acceptance interval"));
          end if;
          Lo := 0.0;
          Hi := D.Value;
@@ -280,8 +273,7 @@ is
       return (True, [M_Lo, M_Hi]);
    end Fc_Gauss_Interval;
 
-   function Fc_Gauss_Interval_Sigma (X, Sigma, Cl : Real) return Pair_Result
-   is
+   function Fc_Gauss_Interval_Sigma (X, Sigma, Cl : Real) return Pair_Result is
       V : C.Verdict := C.Check_Finite ("x", X);
    begin
       if V.Ok then
