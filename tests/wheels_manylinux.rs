@@ -126,6 +126,10 @@ fn given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jo
     for line in c
         .lines()
         .filter(|line| line.contains("- target:") || line.contains("os:"))
+        // The Windows on ARM64 archive is C-only; the Maven jar has no such library.
+        .filter(|line| {
+            !line.contains("aarch64-pc-windows-msvc") && !line.contains("windows-11-arm")
+        })
     {
         assert!(text.contains(line.trim()), "Missing C matrix entry: {line}");
     }
