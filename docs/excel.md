@@ -4,7 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names.
+In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names. The Office add-in also has five more: `ONOFF_P_BI`, `ONOFF_Z_BI`, `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL` and `FC_GAUSS_INTERVAL_SIGMA`. The XLL does not have them yet.
 
 ## Install
 
@@ -120,7 +120,7 @@ means where checked by the core. Signal and background inputs are expected
 counts, not measured rates. Ranges below include both endpoints when shown as
 `[a, b]`; parentheses exclude endpoints. Rust names are root crate exports.
 
-These are the 30 functions. Select a name to read its section.
+These are the 35 functions of the Office add-in. Select a name to read its section.
 
 | Function | What it does |
 |---|---|
@@ -133,6 +133,11 @@ These are the 30 functions. Select a name to read its section.
 | [`upper_limit`](#upper_limit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
 | [`lower_limit`](#lower_limit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
 | [`central_interval`](#central_interval) | Gives you a low and a high value for the average that fit a count of `n` events. |
+| [`onoff_p_bi`](#onoff_p_bi) | Gives you the chance of a count this high or higher in an on/off measurement, by the binomial method. |
+| [`onoff_z_bi`](#onoff_z_bi) | Gives you the significance of an on/off measurement, by the binomial method. |
+| [`fc_gauss_acceptance`](#fc_gauss_acceptance) | Gives you the Feldman-Cousins acceptance range of a Gaussian measurement for a true mean. |
+| [`fc_gauss_interval`](#fc_gauss_interval) | Gives you the Feldman-Cousins interval of the true mean for a Gaussian measurement. |
+| [`fc_gauss_interval_sigma`](#fc_gauss_interval_sigma) | Gives you the same interval when the standard deviation is not 1. |
 | [`asimov_discovery_z`](#asimov_discovery_z) | Tells you how strong a signal of size `s` over a background `b` will look on average. |
 | [`asimov_discovery_z_unc`](#asimov_discovery_z_unc) | Does the same as `asimov_discovery_z`, and also counts the doubt about the background. |
 | [`asimov_exclusion_z`](#asimov_exclusion_z) | Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. |
@@ -1012,7 +1017,7 @@ If you find a fault or have a question, open an issue on the [issues page](https
 
 ## Technical notes
 
-These notes are for people who work on the add-in. The private `excel/` add-in exposes all 30 numerical functions through Office.js custom functions. Nothing is published to AppSource or npm. The native Excel XLL chain follows this Office.js chain; it is a separate binding. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) holds the XLL install and technical text.
+These notes are for people who work on the add-in. The private `excel/` add-in exposes 35 numerical functions through Office.js custom functions. Nothing is published to AppSource or npm. The native Excel XLL chain follows this Office.js chain; it is a separate binding. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) holds the XLL install and technical text.
 
 ### How it works
 
