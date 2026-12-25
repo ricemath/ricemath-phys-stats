@@ -388,3 +388,56 @@ export const fractionIntervalExact = (k: number, n: number, cl: number): number[
  */
 export const fractionIntervalWilson = (k: number, n: number, cl: number): number[][] =>
   call(() => row(engine().f64.fractionIntervalWilson(k, n, cl)));
+
+/**
+ * Binomial p-value of an on/off measurement.
+ * @customfunction ONOFF_P_BI
+ * @param nOn Events counted in the on region, whole number, at least 0.
+ * @param nOff Events counted in the off region, whole number, at least 0.
+ * @param tau Ratio of the off exposure to the on exposure, finite and above 0.
+ * @returns Probability, dimensionless, from 0 to 1.
+ */
+export const onoffPBi = (nOn: number, nOff: number, tau: number): number =>
+  call(() => engine().f64.onoffPBi(nOn, nOff, tau));
+
+/**
+ * Binomial significance of an on/off measurement.
+ * @customfunction ONOFF_Z_BI
+ * @param nOn Events counted in the on region, whole number, at least 1.
+ * @param nOff Events counted in the off region, whole number, at least 0.
+ * @param tau Ratio of the off exposure to the on exposure, finite and above 0.
+ * @returns Significance in Gaussian standard deviations.
+ */
+export const onoffZBi = (nOn: number, nOff: number, tau: number): number =>
+  call(() => engine().f64.onoffZBi(nOn, nOff, tau));
+
+/**
+ * Gaussian Feldman-Cousins acceptance range for a true mean.
+ * @customfunction FC_GAUSS_ACCEPTANCE
+ * @param m True mean in standard deviations, finite and at least 0.
+ * @param cl Confidence level, above 0 and below 1.
+ * @returns One row: lower, upper (standard deviations).
+ */
+export const fcGaussAcceptance = (m: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fcGaussAcceptance(m, cl)));
+
+/**
+ * Gaussian Feldman-Cousins interval of the true mean, standard deviation 1.
+ * @customfunction FC_GAUSS_INTERVAL
+ * @param x Measured value in standard deviations, finite.
+ * @param cl Confidence level, above 0 and below 1.
+ * @returns One row: lower, upper (standard deviations).
+ */
+export const fcGaussInterval = (x: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fcGaussInterval(x, cl)));
+
+/**
+ * Gaussian Feldman-Cousins interval of the true mean with a standard deviation.
+ * @customfunction FC_GAUSS_INTERVAL_SIGMA
+ * @param x Measured value, finite.
+ * @param sigma Standard deviation of the measurement, finite and above 0.
+ * @param cl Confidence level, above 0 and below 1.
+ * @returns One row: lower, upper (unit of x).
+ */
+export const fcGaussIntervalSigma = (x: number, sigma: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fcGaussIntervalSigma(x, sigma, cl)));

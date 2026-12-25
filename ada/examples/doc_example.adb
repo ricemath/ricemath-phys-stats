@@ -6,6 +6,7 @@ with Ricemath_Phys_Stats.Counting;
 with Ricemath_Phys_Stats.Fraction;
 with Ricemath_Phys_Stats.Limits;
 with Ricemath_Phys_Stats.Normal;
+with Ricemath_Phys_Stats.Z_Bi_Fc_Gauss;
 
 package body Doc_Example is
 
@@ -14,6 +15,7 @@ package body Doc_Example is
    package Fraction is new Ricemath_Phys_Stats.Fraction (Long_Float);
    package Limits is new Ricemath_Phys_Stats.Limits (Long_Float);
    package Normal is new Ricemath_Phys_Stats.Normal (Long_Float);
+   package Zbi is new Ricemath_Phys_Stats.Z_Bi_Fc_Gauss (Long_Float);
 
    LF : constant Character := ASCII.LF;
 
@@ -31,6 +33,8 @@ package body Doc_Example is
         Counting.Discovery_P_Value (10, 3.0);
       F    : constant Fraction.Interval_Result :=
         Fraction.Fraction_Interval_Wilson (0, 5, 0.683);
+      B    : constant Zbi.Result := Zbi.Onoff_Z_Bi (10, 3, 0.5);
+      G    : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
       Bad  : constant Normal.Result := Normal.Z_From_P (1.5);
       Text : constant String :=
         (if Z.Success then "Z = " & Num (Z.Value) & LF else "")
@@ -44,6 +48,15 @@ package body Doc_Example is
              & Num (F.Value.Low)
              & " to "
              & Num (F.Value.High)
+             & LF
+           else "")
+        & (if B.Success then "binomial Z = " & Num (B.Value) & LF else "")
+        & (if G.Success
+           then
+             "Feldman-Cousins interval = "
+             & Num (G.Value (1))
+             & " to "
+             & Num (G.Value (2))
              & LF
            else "");
    begin

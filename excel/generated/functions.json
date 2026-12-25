@@ -757,6 +757,7 @@
       }
     },
     {
+<<<<<<< HEAD
       "id": "BETA_CDF",
       "name": "BETA_CDF",
       "description": "Regularized incomplete beta function, the cumulative distribution of the beta law.",
@@ -904,6 +905,72 @@
         {
           "name": "n",
           "description": "Trials, whole number, at least 1.",
+=======
+      "id": "ONOFF_P_BI",
+      "name": "ONOFF_P_BI",
+      "description": "Binomial p-value of an on/off measurement.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events counted in the on region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events counted in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Ratio of the off exposure to the on exposure, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ONOFF_Z_BI",
+      "name": "ONOFF_Z_BI",
+      "description": "Binomial significance of an on/off measurement.",
+      "parameters": [
+        {
+          "name": "nOn",
+          "description": "Events counted in the on region, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nOff",
+          "description": "Events counted in the off region, whole number, at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Ratio of the off exposure to the on exposure, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FC_GAUSS_ACCEPTANCE",
+      "name": "FC_GAUSS_ACCEPTANCE",
+      "description": "Gaussian Feldman-Cousins acceptance range for a true mean.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "True mean in standard deviations, finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -920,6 +987,31 @@
       }
     },
     {
+      "id": "FC_GAUSS_INTERVAL",
+      "name": "FC_GAUSS_INTERVAL",
+      "description": "Gaussian Feldman-Cousins interval of the true mean, standard deviation 1.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Measured value in standard deviations, finite.",
+>>>>>>> origin/dev-002
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+<<<<<<< HEAD
       "id": "FRACTION_INTERVAL_WILSON",
       "name": "FRACTION_INTERVAL_WILSON",
       "description": "Wilson score confidence interval of a fraction.",
@@ -927,12 +1019,26 @@
         {
           "name": "k",
           "description": "Successes, whole number, at least 0 and at most n.",
+=======
+      "id": "FC_GAUSS_INTERVAL_SIGMA",
+      "name": "FC_GAUSS_INTERVAL_SIGMA",
+      "description": "Gaussian Feldman-Cousins interval of the true mean with a standard deviation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Measured value, finite.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
+<<<<<<< HEAD
           "name": "n",
           "description": "Trials, whole number, at least 1.",
+=======
+          "name": "sigma",
+          "description": "Standard deviation of the measurement, finite and above 0.",
+>>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },

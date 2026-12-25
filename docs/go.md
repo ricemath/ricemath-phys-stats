@@ -62,6 +62,11 @@ Quantities are dimensionless event numbers or ratios; Z uses Gaussian standard d
 | `cls_from_q` | `ClsFromQ` | Asymptotic CLs, dimensionless |
 | `expected_cls_limit` | `ExpectedClsLimit` | Expected upper limit, sigma units |
 | `li_ma_z` | `LiMaZ` | Signed on/off Z, standard deviations |
+| `onoff_p_bi` | `OnoffPBi` | Exact binomial p-value of an on/off count |
+| `onoff_z_bi` | `OnoffZBi` | Significance of that p-value, standard deviations |
+| `fc_gauss_acceptance` | `FcGaussAcceptance` | Feldman-Cousins acceptance interval of a Gaussian |
+| `fc_gauss_interval` | `FcGaussInterval` | Feldman-Cousins interval of a Gaussian mean |
+| `fc_gauss_interval_sigma` | `FcGaussIntervalSigma` | The same with a standard deviation |
 | `onoff_profile_b` | `OnoffProfileB` | Profiled on-region background, expected events |
 | `onoff_q` | `OnoffQ` | Profile likelihood statistic q(s), dimensionless |
 | `gross_vitells_p_global` | `GrossVitellsPGlobal` | Global p-value bound, dimensionless; not clipped to one |

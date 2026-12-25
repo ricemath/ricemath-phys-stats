@@ -25,6 +25,8 @@ export type ClsExpectedLimits = Readonly<{
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
 export type FractionInterval = Readonly<{ low: number; high: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
+/** A lower and an upper end. */
+export type Ends = Readonly<{ lower: number; upper: number }>;
 
 /** A measured input: nominal value and standard deviation. */
 export type MeasuredInput = { value: number; stdDev: number };
@@ -119,12 +121,20 @@ export interface Functions {
   lowerLimit(n: number, cl: Input): Measured;
   centralInterval(n: number, cl: number): Interval;
   centralInterval(n: number, cl: Input): MeasuredInterval;
+<<<<<<< HEAD
   betaCdf(x: number, a: number, b: number): number;
   betaQuantile(p: number, a: number, b: number): number;
   fractionIntervalBayes(k: number, n: number, cl: number, priorA: number, priorB: number): FractionInterval;
   fractionMedianBayes(k: number, n: number, priorA: number, priorB: number): number;
   fractionIntervalExact(k: number, n: number, cl: number): FractionInterval;
   fractionIntervalWilson(k: number, n: number, cl: number): FractionInterval;
+=======
+  onoffPBi(nOn: number, nOff: number, tau: number): number;
+  onoffZBi(nOn: number, nOff: number, tau: number): number;
+  fcGaussAcceptance(m: number, cl: number): Ends;
+  fcGaussInterval(x: number, cl: number): Ends;
+  fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends;
+>>>>>>> origin/dev-002
 }
 
 export interface Precision extends Functions {

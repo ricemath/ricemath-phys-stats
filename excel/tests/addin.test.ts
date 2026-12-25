@@ -23,14 +23,14 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 5000,
   });
 }
-await test("Given generated metadata, when checked, then all 64 functions match", (): void => {
+await test("Given generated metadata, when checked, then all 69 functions match", (): void => {
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
     assert.equal(result.status, 0, String(result.stderr));
     const metadata = JSON.parse(read("generated/functions.json")) as {
       functions: { description: string }[];
     };
-    assert.equal(metadata.functions.length, 64);
+    assert.equal(metadata.functions.length, 69);
     for (const fn of metadata.functions) assert.doesNotMatch(fn.description, /[{}*]/);
   });
 });

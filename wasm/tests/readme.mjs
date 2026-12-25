@@ -98,7 +98,7 @@ test('the example of each function runs on the built module and prints the outpu
       name = null;
     }
   }
-  assert.equal(blocks.length, 36, 'one example for each of the 36 functions');
+  assert.equal(blocks.length, 41, 'one example for each of the 41 functions');
   const module = await import(pathToFileURL(join(js, 'phys-stats.js')));
   const stats = await module.load(await readFile(wasmPath()));
   let printed = [];
