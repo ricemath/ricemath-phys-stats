@@ -137,6 +137,10 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    --  N is exact; Items (1) is p and Items (2) is z. No seam.
    function Discovery_P_Value (N : Natural; B : Measured) return Pair_Result;
 
+   --  Garwood interval for N events; Items (1) is the lower and Items (2)
+   --  the upper limit. N is exact and Cl is Measured. No seam.
+   function Central_Interval (N : Natural; Cl : Measured) return Pair_Result;
+
    --  Items (1) is p and Items (2) is z. The join at q = mu_over_sigma**2 is
    --  smooth, so there is no seam; at q = 0 the slope is not finite.
    function P_Value_Q_Tilde

@@ -581,6 +581,42 @@ is
          "near_limit for cl near 0");
    end Test_Three_Input;
 
+   procedure Test_Central_Interval
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      H      : constant Long_Float := 1.0E-6;
+      Cl     : constant Long_Float := 0.9;
+      V      : constant U.Pair_Result := U.Central_Interval (4, (Cl, 0.01));
+      Plain  : constant L.Pair_Result := L.Central_Interval (4, Cl);
+      Up     : constant L.Pair_Result := L.Central_Interval (4, Cl + H);
+      Down   : constant L.Pair_Result := L.Central_Interval (4, Cl - H);
+      Zero   : constant U.Pair_Result := U.Central_Interval (0, (Cl, 0.01));
+      Edge   : constant U.Pair_Result := U.Central_Interval (4, (0.99, 0.01));
+   begin
+      Assert (V.Success and then Plain.Success, "available");
+      for K in 1 .. 2 loop
+         Assert
+           (Same_Bits (V.Items (K).Value, Plain.Value (K)),
+            "bits of the plain value");
+         Assert
+           (abs (V.Items (K).Gradient (1)
+                 - (Up.Value (K) - Down.Value (K)) / (2.0 * H))
+            < 1.0E-5,
+            "slope agrees with the central difference");
+         Assert
+           (abs (V.Items (K).Std_Dev - 0.01 * abs V.Items (K).Gradient (1))
+            < 1.0E-12,
+            "standard deviation");
+      end loop;
+      Assert
+        (Zero.Success and then Zero.Items (1).Gradient (1) = 0.0,
+         "lower limit of n = 0 is flat");
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near cl = 1");
+   end Test_Central_Interval;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
@@ -590,6 +626,7 @@ is
       Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
       Register_Routine (T, Test_P_Value_Q_Tilde'Access, "p_value_q_tilde");
       Register_Routine (T, Test_Three_Input'Access, "three-input forms");
+      Register_Routine (T, Test_Central_Interval'Access, "central_interval");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

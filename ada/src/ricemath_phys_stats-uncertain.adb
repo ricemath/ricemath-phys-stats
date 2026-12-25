@@ -489,6 +489,37 @@ is
       end;
    end Expected_Cls_Limit;
 
+   function Central_Interval (N : Natural; Cl : Measured) return Pair_Result is
+      Plain : constant Plain_Limits.Pair_Result :=
+        Plain_Limits.Central_Interval (N, Cl.Value);
+      Note  : constant Uncertain.Note := Range_Note ("cl", Cl, 0.0, 1.0);
+   begin
+      if Bad_Dev (Cl) then
+         return
+           (False, Invalid ("std_dev", "cl: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      declare
+         Lo : constant Real := Plain.Value (1);
+         Up : constant Real := Plain.Value (2);
+         --  The limits solve SF(n, lo) = CDF(n, up) = (1 - cl) / 2.
+         Gl : constant Real :=
+           (if N = 0
+            then 0.0
+            else
+              -0.5
+              / Plain_Limits.P.Pmf (Plain_Limits.P.Wide_Count (N - 1), Lo));
+         Gu : constant Real :=
+           0.5 / Plain_Limits.P.Pmf (Plain_Limits.P.Wide_Count (N), Up);
+      begin
+         return
+           (True,
+            [One_Output (Lo, Gl, Cl.Std_Dev, Note),
+             One_Output (Up, Gu, Cl.Std_Dev, Note)]);
+      end;
+   end Central_Interval;
+
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)
       return Measured_Result
