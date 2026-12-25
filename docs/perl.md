@@ -170,6 +170,16 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 | `expected_cls_limit_f32` | `sigma cl n_sigma` | number | [expected_cls_limit](#expected_cls_limit) |
 | `li_ma_z` | `n_on n_off alpha` | number | [li_ma_z](#li_ma_z) |
 | `li_ma_z_f32` | `n_on n_off alpha` | number | [li_ma_z](#li_ma_z) |
+| `onoff_p_bi` | `n_on n_off tau` | number | [onoff_p_bi](#onoff_p_bi) |
+| `onoff_p_bi_f32` | `n_on n_off tau` | number | [onoff_p_bi](#onoff_p_bi) |
+| `onoff_z_bi` | `n_on n_off tau` | number | [onoff_z_bi](#onoff_z_bi) |
+| `onoff_z_bi_f32` | `n_on n_off tau` | number | [onoff_z_bi](#onoff_z_bi) |
+| `fc_gauss_acceptance` | `m cl` | `[...]` | [fc_gauss_acceptance](#fc_gauss_acceptance) |
+| `fc_gauss_acceptance_f32` | `m cl` | `[...]` | [fc_gauss_acceptance](#fc_gauss_acceptance) |
+| `fc_gauss_interval` | `x cl` | `[...]` | [fc_gauss_interval](#fc_gauss_interval) |
+| `fc_gauss_interval_f32` | `x cl` | `[...]` | [fc_gauss_interval](#fc_gauss_interval) |
+| `fc_gauss_interval_sigma` | `x sigma cl` | `[...]` | [fc_gauss_interval_sigma](#fc_gauss_interval_sigma) |
+| `fc_gauss_interval_sigma_f32` | `x sigma cl` | `[...]` | [fc_gauss_interval_sigma](#fc_gauss_interval_sigma) |
 | `onoff_profile_b` | `n_on n_off tau s` | number | [onoff_profile_b](#onoff_profile_b) |
 | `onoff_profile_b_f32` | `n_on n_off tau s` | number | [onoff_profile_b](#onoff_profile_b) |
 | `onoff_q` | `n_on n_off tau s` | number | [onoff_q](#onoff_q) |
