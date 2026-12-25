@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """List C-header functions with a _u or _propagate form that have no Ada form.
 
 Usage: ada_uncertain_missing.py HEADER_DIR ADA_DIR
@@ -18,14 +17,16 @@ C_FORM = re.compile(r"\brm_phys_stats_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\
 ADA_FUNC = re.compile(r"^\s*function\s+([A-Za-z0-9_]+)", re.IGNORECASE | re.MULTILINE)
 
 
-def header_names(header_dir):
+def header_names(header_dir: str) -> set[str]:
+    """Names with a _u or _propagate form in the headers."""
     names = set()
     for path in pathlib.Path(header_dir).rglob("*.h"):
         names.update(C_FORM.findall(path.read_text(encoding="utf-8")))
     return names
 
 
-def ada_names(ada_dir):
+def ada_names(ada_dir: str) -> set[str]:
+    """Lower-case function names of the Ada uncertain package specifications."""
     names = set()
     for path in pathlib.Path(ada_dir).rglob("*.ads"):
         if "uncertain" in path.name.lower():
@@ -33,11 +34,13 @@ def ada_names(ada_dir):
     return names
 
 
-def missing(header_dir, ada_dir):
+def missing(header_dir: str, ada_dir: str) -> list[str]:
+    """Sorted names present in the headers and absent in Ada."""
     return sorted(header_names(header_dir) - ada_names(ada_dir))
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Print the missing names."""
     if len(argv) != 3:
         sys.stderr.write(__doc__)
         return 2
