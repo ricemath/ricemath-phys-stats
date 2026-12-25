@@ -8,12 +8,13 @@ typed by hand per function.
 import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs/cobol.md"
 
 
-def _generate():
+def _generate() -> ModuleType:
     spec = importlib.util.spec_from_file_location("cobol_generate", ROOT / "cobol/generate.py")
     if spec is None or spec.loader is None:
         msg = "cannot load cobol/generate.py"

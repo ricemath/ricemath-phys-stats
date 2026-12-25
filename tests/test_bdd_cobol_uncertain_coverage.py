@@ -6,9 +6,10 @@ The project has no pytest-bdd. The exception list lives here, in the code, not i
 
 import importlib.util
 import re
-import subprocess
-import sys
 from pathlib import Path
+from types import ModuleType
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = ROOT / "capi/include"
@@ -20,7 +21,7 @@ FEATURE = (ROOT / "tests/features/cobol_uncertain_coverage.feature").read_text()
 EXCEPTIONS: dict[str, str] = {}
 
 
-def _load(name: str):
+def _load(name: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
@@ -50,7 +51,7 @@ def test_exceptions_are_real_and_reasoned() -> None:
         assert not re.search(r"not (written|done|implemented) yet", reason, re.IGNORECASE)
 
 
-def test_removed_form_is_found(tmp_path: Path) -> None:
+def test_removed_form_is_found(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Given a fake header and cobol/ tree with one form removed, then the tool names it."""
     inc, cob = tmp_path / "include", tmp_path / "cobol"
     inc.mkdir()
@@ -63,13 +64,8 @@ def test_removed_form_is_found(tmp_path: Path) -> None:
     (cob / "a.cpy").write_text('CALL "rm_phys_stats_alpha_propagate"\n')
     assert TOOL.missing(str(inc), str(cob)) == ["beta"]
     (cob / "a.cpy").write_text("")
-    result = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/cobol_uncertain_missing.py"), str(inc), str(cob)],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert result.stdout.split() == ["alpha", "beta"]
+    assert TOOL.main(["tool", str(inc), str(cob)]) == 0
+    assert capsys.readouterr().out.split() == ["alpha", "beta"]
 
 
 def test_gate_runs_the_tests() -> None:
