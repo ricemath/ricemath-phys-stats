@@ -42,7 +42,7 @@ def missing(header_dir: str, ada_dir: str) -> list[str]:
 def main(argv: list[str]) -> int:
     """Print the missing names."""
     if len(argv) != 3:
-        sys.stderr.write(__doc__)
+        sys.stderr.write(__doc__ or "")
         return 2
     for name in missing(argv[1], argv[2]):
         print(name)
