@@ -223,6 +223,9 @@ fn replay_tsv<T: Float>(
             .map(|v| v.parse().map_err(|_| format!("{v}: not a number")))
             .collect::<Result<_, _>>()?;
         let wants = vals.get(skip..).ok_or("no wanted value")?;
+        if T::MANTISSA_DIGITS < 53 && !f32_can_take(&args, &vals) {
+            continue;
+        }
         report.rows += 1;
         let got = f(&args);
         if wants.first().is_some_and(|w| w.is_nan()) {
@@ -236,7 +239,7 @@ fn replay_tsv<T: Float>(
         for (g, w) in got.iter().zip(wants) {
             let diff = (g.to_f64() - w).abs();
             if diff > abs + rel * w.abs() {
-                eprintln!("FAIL {} {kind} {args:?}: got {} want {w}", T::MANTISSA_DIGITS, g.to_f64()); continue;
+                return Err(format!("{kind} {args:?}: got {} want {w}", g.to_f64()));
             }
             let scale = if *w == 0.0 { 1.0 } else { w.abs() };
             report.worst = report.worst.max(diff / (eps * scale));
@@ -246,6 +249,21 @@ fn replay_tsv<T: Float>(
         return Err(format!("{file}: no row of kind {kind}"));
     }
     Ok(report)
+}
+
+/// An `f32` replay skips a row that `f32` cannot hold: a number of 100000 or more in the
+/// arguments (the rounding of the input moves the result by more than the tolerance), or a wanted
+/// value that is not zero and below the smallest normal `f32`.
+fn f32_can_take(args: &[&str], wants: &[f64]) -> bool {
+    let big = args
+        .iter()
+        .flat_map(|a| a.split(' '))
+        .filter_map(|v| v.parse::<f64>().ok())
+        .any(|v| v.abs() >= 1e5);
+    let tiny = wants
+        .iter()
+        .any(|w| *w != 0.0 && w.abs() < f64::from(f32::MIN_POSITIVE));
+    !big && !tiny
 }
 
 fn num<T: Float>(s: &str) -> Result<T, Error> {
