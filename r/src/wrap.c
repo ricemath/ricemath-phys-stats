@@ -67,6 +67,100 @@ REALS(fc_interval, 2, (SEXP a, SEXP b, SEXP c, SEXP e, SEXP f), U(a), D(b), D(c)
 COUNTS(discovery_count, 1, (SEXP a, SEXP b), D(a), D(b))
 COUNTS(fc_acceptance, 2, (SEXP a, SEXP b, SEXP c), D(a), D(b), D(c))
 
+D3(beta_cdf, 1) D3(beta_quantile, 1)
+REALS(fraction_interval_exact, 2, (SEXP a, SEXP b, SEXP c), U(a), U(b), D(c))
+REALS(fraction_interval_wilson, 2, (SEXP a, SEXP b, SEXP c), U(a), U(b), D(c))
+REALS(fraction_interval_bayes, 2, (SEXP a, SEXP b, SEXP c, SEXP e, SEXP f), U(a), U(b), D(c), D(e), D(f))
+REALS(fraction_median_bayes, 1, (SEXP a, SEXP b, SEXP c, SEXP e), U(a), U(b), D(c), D(e))
+
+/* Array inputs: numeric vectors, checked by the R code. A float prototype converts the model to float. */
+static uint32_t *to_counts(SEXP x)
+{
+    R_xlen_t i, n = Rf_xlength(x);
+    uint32_t *c = (uint32_t *)R_alloc(n ? (size_t)n : 1, sizeof(uint32_t));
+    for (i = 0; i < n; i++)
+        c[i] = (uint32_t)REAL(x)[i];
+    return c;
+}
+
+static float *to_floats(SEXP x)
+{
+    R_xlen_t i, n = Rf_xlength(x);
+    float *m = (float *)R_alloc(n ? (size_t)n : 1, sizeof(float));
+    for (i = 0; i < n; i++)
+        m[i] = (float)REAL(x)[i];
+    return m;
+}
+
+SEXP w_cash(SEXP c, SEXP m)
+{
+    double out = 0, v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cash(to_counts(c), REAL(m), (size_t)Rf_xlength(m), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+SEXP w_cash_f32(SEXP c, SEXP m)
+{
+    float out = 0;
+    double v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cash_f32(to_counts(c), to_floats(m), (size_t)Rf_xlength(m), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+SEXP w_cstat(SEXP c, SEXP m)
+{
+    double out = 0, v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cstat(to_counts(c), REAL(m), (size_t)Rf_xlength(m), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+SEXP w_cstat_f32(SEXP c, SEXP m)
+{
+    float out = 0;
+    double v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cstat_f32(to_counts(c), to_floats(m), (size_t)Rf_xlength(m), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+SEXP w_cstat_expected(SEXP m)
+{
+    double out[2] = {0, 0};
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cstat_expected(REAL(m), (size_t)Rf_xlength(m), &out, &d);
+    return result(code, out, 2, &d);
+}
+SEXP w_cstat_expected_f32(SEXP m)
+{
+    float out[2] = {0, 0};
+    double v[2];
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_cstat_expected_f32(to_floats(m), (size_t)Rf_xlength(m), &out, &d);
+    v[0] = out[0];
+    v[1] = out[1];
+    return result(code, v, 2, &d);
+}
+SEXP w_wstat(SEXP on, SEXP off, SEXP tau, SEXP m)
+{
+    double out = 0, v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_wstat(to_counts(on), to_counts(off), REAL(m), (size_t)Rf_xlength(m), D(tau), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+SEXP w_wstat_f32(SEXP on, SEXP off, SEXP tau, SEXP m)
+{
+    float out = 0;
+    double v;
+    RmPhysstatsErrorDetail d = {0};
+    int32_t code = rm_physstats_wstat_f32(to_counts(on), to_counts(off), to_floats(m), (size_t)Rf_xlength(m), (float)D(tau), &out, &d);
+    v = out;
+    return result(code, &v, 1, &d);
+}
+
 SEXP w_version(void) { return Rf_mkString(rm_physstats_version()); }
 
 /* Uncertain inputs: one entry over the double _propagate exports of the optional header. */

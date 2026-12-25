@@ -194,3 +194,48 @@ onoff_q <- .def("onoff_q", "n_on n_off tau s")
 gross_vitells_p_global <- .def("gross_vitells_p_global", "q n_ref q_ref")
 trials_factor <- .def("trials_factor", "q n_ref q_ref")
 sidak_p_global <- .def("sidak_p_global", "p_local trials")
+
+# ---- Fractions, beta function, Cash and W statistics ----
+beta_cdf <- .def("beta_cdf", "x a b")
+beta_quantile <- .def("beta_quantile", "p a b")
+fraction_interval_bayes <- .def("fraction_interval_bayes", "k n cl prior_a prior_b", "low high")
+fraction_median_bayes <- .def("fraction_median_bayes", "k n prior_a prior_b")
+fraction_interval_exact <- .def("fraction_interval_exact", "k n cl", "low high")
+fraction_interval_wilson <- .def("fraction_interval_wilson", "k n cl", "low high")
+
+# Check a vector of counts or of model values; every entry must be one number.
+.vector <- function(x, name, counts = FALSE) {
+  if (!is.numeric(x)) .raise("invalid_input", name, "must be a numeric vector")
+  x <- as.double(x)
+  if (anyNA(x) || any(is.infinite(x))) .raise("invalid_input", name, "must hold finite numbers")
+  if (counts && (any(x < 0) || any(x > 4294967295) || any(x != floor(x)))) {
+    .raise("invalid_input", name, "must hold whole numbers, 0 or more")
+  }
+  x
+}
+
+.call_array <- function(fn, single, ..., out = NULL) {
+  symbol <- paste0("w_", fn, if (isTRUE(single)) "_f32")
+  r <- .Call(symbol, ..., PACKAGE = "physstats")
+  if (r$code != 0L) .raise(r$kind, r$field, r$reason, r$code)
+  if (is.null(out)) r$values else stats::setNames(r$values, out)
+}
+
+cash <- function(counts, model, single = FALSE) {
+  .call_array("cash", single, .vector(counts, "counts", TRUE), .vector(model, "model"))
+}
+cstat <- function(counts, model, single = FALSE) {
+  .call_array("cstat", single, .vector(counts, "counts", TRUE), .vector(model, "model"))
+}
+cstat_expected <- function(model, single = FALSE) {
+  .call_array("cstat_expected", single, .vector(model, "model"), out = c("mean", "variance"))
+}
+wstat <- function(on_counts, off_counts, tau, model_signal, single = FALSE) {
+  on <- .vector(on_counts, "on_counts", TRUE)
+  off <- .vector(off_counts, "off_counts", TRUE)
+  model <- .vector(model_signal, "model_signal")
+  if (length(on) != length(off) || length(on) != length(model)) {
+    .raise("invalid_input", "len", "on_counts, off_counts and model_signal need the same length")
+  }
+  .call_array("wstat", single, on, off, .input(tau, "tau"), model)
+}
