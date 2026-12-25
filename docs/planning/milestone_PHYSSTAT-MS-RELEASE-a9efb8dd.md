@@ -1,0 +1,38 @@
+# Milestone PHYSSTAT-MS-RELEASE-a9efb8dd: Release: the next version
+
+- PHYSSTAT-UNCERTAIN-08-EXCEL | physstats: Excel functions with _U take values and standard deviations from cells | 515d7e0f0275632b2e06d37d4d2e990c70bb5d08
+  - PHYSSTAT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | physstats: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - PHYSSTAT-UNCERTAIN-03-C-ABI | physstats: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+      - PHYSSTAT-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | physstats: Rust functions with _u take and return numbers with an uncertainty (part 2 of 2) | 434520cb01c56f5781a835b692f54f43e790b266
+        - PHYSSTAT-UNCERTAIN-02-RUST-U-FUNCTIONS | physstats: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | a15ffe46448cd3f0f11c1f4231890ab1f5a7cc75
+          - PHYSSTAT-UNCERTAIN-01-PLAIN-CALLS-PINNED | physstats: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | b040e93d733f632d8ad0a667c66800ab68a205e3
+      - PHYSSTAT-UNCERTAIN-02-REST-RUST-U-FUNCTIONS | Rest: physstats: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | e23b463a72ea951682b07242a219445a9ef0e79f
+      - PHYSSTAT-UNCERTAIN-03-C-ABI-1 | physstats: Define the optional C uncertainty ABI and shared propagation support | f48e71b74627adda1157d41a1deab0ec9afcb604
+        - PHYSSTAT-UNCERTAIN-02-REST-2-CLS-COUNTING-ONOFF | Uncertainty 2, rest: Rust forms of the limits, counting and on/off functions | 90d069fe0883d86ae54b8e98ef485ef89a7fb99a
+      - PHYSSTAT-UNCERTAIN-03-C-ABI-2 | physstats: Export measured and propagation calls for single-output scalar functions | e8ad57e6821f4ca632b29958371a139234bbc0dc
+      - PHYSSTAT-UNCERTAIN-03-C-ABI-3 | physstats: Complete structured and remaining C uncertainty calls and verify the full release | 2a9c3c8b1e88b5bf493daaf469783fbdfdae89b6
+    - PHYSSTAT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | physstats: accept measured inputs in JavaScript through WASM | ee2e1a09e22cda1de1b77374c829daa5a143280f
+    - PHYSSTAT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | physstats: accept measured inputs in Perl | 73fad40d2f798f4ea090b6ac2a8b755b0ea0894b
+    - PHYSSTAT-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | physstats: accept measured MATLAB inputs through MEX and verify all bindings | b64ea14ed292a809455f08aacecb536fbefa47aa
+- PHYSSTAT-UNCERTAIN-09-JAVA | physstats: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - PHYSSTAT-UNCERTAIN-09-JAVA-1 | physstats: Add Java measured values and uncertainty result types | 810037cae0edb27480945cfc7fd545d192fb0e24
+  - PHYSSTAT-UNCERTAIN-09-JAVA-2 | physstats: Bind every in-scope Java method to C uncertainty propagation | c52be6e2d301bf2ce0593b23afa5e04d0d09ada6
+  - PHYSSTAT-UNCERTAIN-09-JAVA-3 | physstats: Verify Java plain-call compatibility and document measured calls | ab258d79912b9246cb2b70d6feccd3bab0c0c320
+- PHYSSTAT-UNCERTAIN-10-USER-DOCUMENTATION | physstats: user pages explain numbers with an uncertainty and that plain calls do not change | 611f3f545bb0f9991077067250cf71220bb395e7
+  - PHYSSTAT-UNCERTAIN-04-PYTHON-AND-R | physstats: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - PHYSSTAT-UNCERTAIN-04-PYTHON-AND-R-1 | physstats: Support uncertain scalar inputs in the Python bindings | 42e17409b477a54d087850b3d279276805ee3b2c
+    - PHYSSTAT-UNCERTAIN-04-PYTHON-AND-R-2 | physstats: Support uncertain scalar inputs in the R bindings | 2c07ac51eaf25d4d9903c039e5a836cf69914cec
+    - PHYSSTAT-UNCERTAIN-04-PYTHON-AND-R-3 | physstats: Document both calling styles and verify the complete offline gate | 23d5906ea9558105ed2129e96cfa7ee405bae3a7
+  - PHYSSTAT-UNCERTAIN-06-ADA-FORTRAN-COBOL | physstats: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+    - PHYSSTAT-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | physstats: Add Ada measured overloads and preserve plain calls | 0f3e3dd6295250689ae03c39658ec58d753a4771
+    - PHYSSTAT-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | physstats: Add Fortran measured generic interfaces and output notes | 3b48d3b992ddb989fb9bc6721e945e602556b5ea
+    - PHYSSTAT-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | physstats: Add COBOL -U calls and verify all present bindings | d98f8655ee4827ca64a9269a346d133a769ac2bc
+  - PHYSSTAT-UNCERTAIN-07-GO | physstats: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - PHYSSTAT-UNCERTAIN-07-GO-1 | physstats: Add native Go measured values and uncertainty propagation | bd396772c9413a7c61d4a56a377f8c1bc431c69d
+    - PHYSSTAT-UNCERTAIN-07-GO-2 | physstats: Port Go uncertainty functions without formula seams | 8be1389d1c1a487092519531b4304b1be58c43e9
+    - PHYSSTAT-UNCERTAIN-07-GO-3 | physstats: Port Go functions with formula seams and verify complete coverage | 1e76288f263695dc7530d3d17a47203b18b7220a
+- PHYSSTAT-UNCERTAIN-11-CSHARP | physstats: C# methods accept uncertain numbers under the same name | 4f839ec792eddc35b8415adb77b02115ba5a754b
+  - PHYSSTAT-CSHARP-1-BINDING-TESTS-AND-PAGE | physstats: C# binding in csharp/ over the C library, with replay tests and the user page | 9b8f9cfa62bfc09a2c50f81c865e8c4bcdbcd33c
+    - PHYSSTAT-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | physstats: Java jar with the C library for each platform, and the Maven Central workflow | a14ee9bd03f2307b94c310800b4e49eb1ccf9d72
+      - PHYSSTAT-JAVA-1-BINDING-TESTS-AND-PAGE | physstats: Java binding in java/ over the C library, with replay tests and the user page | 84a0f48208497895185f1c80085da9befa1c7222
+      - PHYSSTAT-PLATFORM-TEMPLATE | ricemath-phys-stats: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | d3950e813f99a4f8f0696ac9ee127ebdbd82c7cf
