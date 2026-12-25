@@ -533,8 +533,8 @@ is
    is (Lee.Gross_Vitells_P_Global (A, B, C).Value);
    function Plain_Tf (A, B, C : Long_Float) return Long_Float
    is (Lee.Trials_Factor (A, B, C).Value);
-   function Plain_Ecl (A, B, C : Long_Float) return Long_Float
-   is (A.Expected_Cls_Limit (A, B, C).Value);
+   function Plain_Ecl (X, Y, Z : Long_Float) return Long_Float
+   is (A.Expected_Cls_Limit (X, Y, Z).Value);
 
    procedure Test_Three_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -557,7 +557,7 @@ is
            (1.0, 0.1),
            [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
       Lim  : constant U.Measured_Result_3 :=
-        U.Expected_Cls_Limit ((1.0, 0.1), (0.001, 0.0005), (0.0, 0.0));
+        U.Expected_Cls_Limit ((1.0, 0.1), (0.5, 0.3), (0.0, 0.0));
    begin
       Three_Rows
         ("gross_vitells_p_global",
