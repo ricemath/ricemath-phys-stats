@@ -11,9 +11,18 @@ use std::process::Command;
 /// Ada function; these three plain functions are outside the Ada language scope (docs/ada.md lists
 /// them under "Not in this language"), so no overload exists.
 const REASONED: &[(&str, &str)] = &[
-    ("cls_values", "no plain Ada function: listed under Not in this language in docs/ada.md"),
-    ("cls_upper_limit", "no plain Ada function: listed under Not in this language in docs/ada.md"),
-    ("cls_expected_limits", "no plain Ada function: listed under Not in this language in docs/ada.md"),
+    (
+        "cls_values",
+        "no plain Ada function: listed under Not in this language in docs/ada.md",
+    ),
+    (
+        "cls_upper_limit",
+        "no plain Ada function: listed under Not in this language in docs/ada.md",
+    ),
+    (
+        "cls_expected_limits",
+        "no plain Ada function: listed under Not in this language in docs/ada.md",
+    ),
 ];
 
 fn root() -> PathBuf {
@@ -60,7 +69,11 @@ fn unexplained(header: &Path, ada: &Path, list: &[(&str, &str)]) -> Vec<String> 
 #[test]
 fn each_c_uncertainty_form_has_an_ada_form() {
     let gone = unexplained(&root().join("capi/include"), &root().join("ada"), REASONED);
-    assert!(gone.is_empty(), "no Ada uncertainty form for: {}", gone.join(", "));
+    assert!(
+        gone.is_empty(),
+        "no Ada uncertainty form for: {}",
+        gone.join(", ")
+    );
 }
 
 #[test]
@@ -68,7 +81,8 @@ fn check_fails_when_one_form_is_removed() {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("ada-cover-copy");
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp).unwrap();
-    let spec = fs::read_to_string(root().join("ada/src/ricemath_phys_stats-uncertain.ads")).unwrap();
+    let spec =
+        fs::read_to_string(root().join("ada/src/ricemath_phys_stats-uncertain.ads")).unwrap();
     let marker = "function Normal_Sf";
     assert!(spec.contains(marker));
     fs::write(
@@ -82,7 +96,11 @@ fn check_fails_when_one_form_is_removed() {
 
 #[test]
 fn exception_without_a_true_reason_fails() {
-    let list = [("alpha", ""), ("beta", "Not written yet"), ("gamma", "needs a vector input")];
+    let list = [
+        ("alpha", ""),
+        ("beta", "Not written yet"),
+        ("gamma", "needs a vector input"),
+    ];
     assert_eq!(bad_reasons(&list), ["alpha", "beta"]);
     assert!(bad_reasons(REASONED).is_empty());
 }
