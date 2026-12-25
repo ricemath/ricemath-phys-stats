@@ -166,7 +166,7 @@ Methods can be called by multiple threads wherever the C function permits it.
 
 No C functions are excluded. A C pointer with a length is a Java array; the header has no callback functions.
 The Rust-only batch functions are not part of the C ABI.
-Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -732,7 +732,7 @@ Interval countRatioInterval(int a, int b, double exposureA, double exposureB, do
 IntervalF32 countRatioInterval(int a, int b, float exposureA, float exposureB, float cl, int method, float priorA, float priorB)
 ```
 
-**In plain words:** Gives limits for the ratio of two counts.
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
 
 **Inputs:**
 - `a`, `b`: counts, whole numbers.
@@ -752,7 +752,7 @@ Interval hardnessRatioInterval(int hard, int soft, double exposureHard, double e
 IntervalF32 hardnessRatioInterval(int hard, int soft, float exposureHard, float exposureSoft, float cl, int method, float priorA, float priorB)
 ```
 
-**In plain words:** Gives limits for the hardness ratio, inside -1 and 1.
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 **Inputs:**
 - `hard`, `soft`: counts, whole numbers.
