@@ -725,6 +725,46 @@ IntervalF32 fcInterval(int n, float b, float cl, float step, float muMax)
 
 **Method:** It tests each grid value with `fc_acceptance` and keeps the first and last that accept `n`.
 
+### countRatioInterval
+
+```java
+Interval countRatioInterval(int a, int b, double exposureA, double exposureB, double cl, int method, double priorA, double priorB)
+IntervalF32 countRatioInterval(int a, int b, float exposureA, float exposureB, float cl, int method, float priorA, float priorB)
+```
+
+**In plain words:** Gives limits for the ratio of two counts.
+
+**Inputs:**
+- `a`, `b`: counts, whole numbers.
+- `exposureA`, `exposureB`: exposures, finite numbers above 0.
+- `cl`: the confidence level, a finite number above 0 and below 1.
+- `method`: 0 exact, 1 wilson, 2 bayes.
+- `priorA`, `priorB`: priors, used with method 2.
+
+**Result:** An `Interval` of `[low, high]`.
+
+**It fails when:** an input is out of range (the upper limit may not exist: the C library gives NaN with status `absent_limit`, and Java throws).
+
+### hardnessRatioInterval
+
+```java
+Interval hardnessRatioInterval(int hard, int soft, double exposureHard, double exposureSoft, double cl, int method, double priorA, double priorB)
+IntervalF32 hardnessRatioInterval(int hard, int soft, float exposureHard, float exposureSoft, float cl, int method, float priorA, float priorB)
+```
+
+**In plain words:** Gives limits for the hardness ratio, inside -1 and 1.
+
+**Inputs:**
+- `hard`, `soft`: counts, whole numbers.
+- `exposureHard`, `exposureSoft`: exposures, finite numbers above 0.
+- `cl`: the confidence level, a finite number above 0 and below 1.
+- `method`: 0 exact, 1 wilson, 2 bayes.
+- `priorA`, `priorB`: priors, used with method 2.
+
+**Result:** An `Interval` of `[low, high]`.
+
+**It fails when:** an input is out of range (no limit is absent for the hardness ratio).
+
 ### pValueFromQ
 
 ```java
@@ -1369,6 +1409,10 @@ Each `_f32` name maps to the overload with `float` inputs. This table lists ever
 | `rm_physstats_fc_acceptance_f32` | `fcAcceptance` |
 | `rm_physstats_fc_interval` | `fcInterval` |
 | `rm_physstats_fc_interval_f32` | `fcInterval` |
+| `rm_physstats_count_ratio_interval` | `countRatioInterval` |
+| `rm_physstats_count_ratio_interval_f32` | `countRatioInterval` |
+| `rm_physstats_hardness_ratio_interval` | `hardnessRatioInterval` |
+| `rm_physstats_hardness_ratio_interval_f32` | `hardnessRatioInterval` |
 | `rm_physstats_upper_limit` | `upperLimit` |
 | `rm_physstats_upper_limit_f32` | `upperLimit` |
 | `rm_physstats_lower_limit` | `lowerLimit` |
