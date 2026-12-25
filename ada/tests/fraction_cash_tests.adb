@@ -19,7 +19,6 @@ is
    package Fr is new Ricemath_Phys_Stats.Fraction (Real);
    package Ch is new Ricemath_Phys_Stats.Cash (Real);
 
-
    function Close (Got, Want, Rel, Abs_Tol : Real) return Boolean
    is (abs (Got - Want) <= Abs_Tol + Rel * abs Want);
 
@@ -75,26 +74,35 @@ is
       function N return Natural
       is (Natural (Num (A (2))));
       R  : Bt.Result;
+      Rm : Fr.Result;
       Iv : Fr.Interval_Result;
       Cr : Ch.Result;
       Mr : Ch.Moments_Result;
    begin
       if Kind = "beta_cdf" then
          R := Bt.Beta_Cdf (Num (A (1)), Num (A (2)), Num (A (3)));
-         Assert (R.Success and then Close (R.Value, V (1), 1.0E-9, 1.0E-14), Kind & " " & Args);
+         Assert
+           (R.Success and then Close (R.Value, V (1), 1.0E-9, 1.0E-14),
+            Kind & " " & Args);
       elsif Kind = "beta_quantile" then
          R := Bt.Beta_Quantile (Num (A (1)), Num (A (2)), Num (A (3)));
-         Assert (R.Success and then Close (R.Value, V (1), 1.0E-12, 1.0E-14), Kind & " " & Args);
+         Assert
+           (R.Success and then Close (R.Value, V (1), 1.0E-12, 1.0E-14),
+            Kind & " " & Args);
       elsif Kind = "bayes" then
-         Iv := Fr.Fraction_Interval_Bayes (K, N, Num (A (3)), Num (A (4)), Num (A (5)));
+         Iv :=
+           Fr.Fraction_Interval_Bayes
+             (K, N, Num (A (3)), Num (A (4)), Num (A (5)));
          Assert
            (Iv.Success
             and then Close (Iv.Value.Low, V (1), 1.0E-11, 1.0E-14)
             and then Close (Iv.Value.High, V (2), 1.0E-11, 1.0E-14),
             Kind & " " & Args);
       elsif Kind = "median" then
-         R := Fr.Fraction_Median_Bayes (K, N, Num (A (3)), Num (A (4)));
-         Assert (R.Success and then Close (R.Value, V (1), 1.0E-11, 1.0E-14), Kind & " " & Args);
+         Rm := Fr.Fraction_Median_Bayes (K, N, Num (A (3)), Num (A (4)));
+         Assert
+           (Rm.Success and then Close (Rm.Value, V (1), 1.0E-11, 1.0E-14),
+            Kind & " " & Args);
       elsif Kind = "exact" or else Kind = "wilson" then
          Iv :=
            (if Kind = "exact"
@@ -110,7 +118,9 @@ is
            (if Kind = "cash"
             then Ch.Cash (Counts_Of (A (1)), Reals_Of (A (2)))
             else Ch.Cstat (Counts_Of (A (1)), Reals_Of (A (2))));
-         Assert (Cr.Success and then Close (Cr.Value, V (1), 1.0E-13, 1.0E-13), Kind & " " & Args);
+         Assert
+           (Cr.Success and then Close (Cr.Value, V (1), 1.0E-13, 1.0E-13),
+            Kind & " " & Args);
       elsif Kind = "cstat_expected" then
          Mr := Ch.Cstat_Expected ([Num (A (1))]);
          Assert
@@ -121,8 +131,13 @@ is
       elsif Kind = "wstat" then
          Cr :=
            Ch.Wstat
-             (Counts_Of (A (1)), Counts_Of (A (2)), Num (A (3)), Reals_Of (A (4)));
-         Assert (Cr.Success and then Close (Cr.Value, V (1), 1.0E-12, 1.0E-12), Kind & " " & Args);
+             (Counts_Of (A (1)),
+              Counts_Of (A (2)),
+              Num (A (3)),
+              Reals_Of (A (4)));
+         Assert
+           (Cr.Success and then Close (Cr.Value, V (1), 1.0E-12, 1.0E-12),
+            Kind & " " & Args);
       else
          Assert (False, "unknown kind " & Kind);
       end if;
@@ -161,7 +176,9 @@ is
       Assert (not Bt.Beta_Cdf (1.5, 1.0, 1.0).Success, "x above 1");
       Assert (Image (Bt.Beta_Cdf (1.5, 1.0, 1.0).Fault.Name) = "x", "x name");
       Assert (not Bt.Beta_Quantile (0.0, 1.0, 1.0).Success, "p is 0");
-      Assert (not Fr.Fraction_Interval_Bayes (5, 4, 0.9, 1.0, 1.0).Success, "k > n");
+      Assert
+        (not Fr.Fraction_Interval_Bayes (5, 4, 0.9, 1.0, 1.0).Success,
+         "k > n");
       Assert (not Fr.Fraction_Median_Bayes (1, 0, 1.0, 1.0).Success, "n = 0");
       Assert (not Fr.Fraction_Interval_Exact (1, 2, 1.0).Success, "cl = 1");
       Assert (not Fr.Fraction_Interval_Wilson (1, 2, 0.0).Success, "cl = 0");
