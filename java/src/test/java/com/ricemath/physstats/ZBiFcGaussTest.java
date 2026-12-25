@@ -71,7 +71,7 @@ public final class ZBiFcGaussTest {
     }
 
     private static double[] numbers(String text, String separator) {
-        return java.util.Arrays.stream(text.split(separator)).mapToDouble(Double::parseDouble).toArray();
+        return java.util.Arrays.stream(text.split(separator)).mapToDouble(t -> t.equals("nan") ? Double.NaN : Double.parseDouble(t)).toArray();
     }
 
     private static boolean near(double got, double want) {
