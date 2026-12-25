@@ -78,6 +78,8 @@ Quantities are dimensionless event numbers or ratios; Z uses Gaussian standard d
 | `fraction_median_bayes` | `FractionMedianBayes` | Posterior median of a fraction, dimensionless |
 | `fraction_interval_exact` | `FractionIntervalExact` | Clopper-Pearson interval [low, high], dimensionless |
 | `fraction_interval_wilson` | `FractionIntervalWilson` | Wilson interval [low, high], dimensionless |
+| `count_ratio_interval` | `CountRatioInterval` | Limits of the ratio of two count rates, dimensionless; no upper limit gives hasHigh false |
+| `hardness_ratio_interval` | `HardnessRatioInterval` | Limits [low, high] of the hardness ratio in [-1, 1], dimensionless |
 | `cash` | `Cash` | Cash statistic of binned counts, dimensionless |
 | `cstat` | `Cstat` | C statistic of binned counts, dimensionless |
 | `cstat_expected` | `CstatExpected` | [mean, variance] of `Cstat` under the model |

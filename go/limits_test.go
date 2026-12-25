@@ -115,6 +115,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"gross_vitells_p_global": GrossVitellsPGlobal[float64], "trials_factor": TrialsFactor[float64], "sidak_p_global": SidakPGlobal[float64],
 		"beta_cdf": BetaCdf[float64], "beta_quantile": BetaQuantile[float64], "cash": Cash[float64], "cstat": Cstat[float64],
 		"cstat_expected": CstatExpected[float64], "wstat": Wstat[float64], "fraction_interval_bayes": FractionIntervalBayes[float64],
+		"count_ratio_interval": CountRatioInterval[float64], "hardness_ratio_interval": HardnessRatioInterval[float64],
 		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
 		"fraction_median_bayes": FractionMedianBayes[float64],
 
@@ -136,5 +137,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 47 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 49 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }
