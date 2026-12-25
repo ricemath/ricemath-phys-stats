@@ -50,3 +50,6 @@ function result = near(got, want)
     % Copyright (c) 2026 Kevin J. Rice
     result = isequal(got, want) || abs(got - want) <= 1e-10 * max(1, abs(want));
 end
+
+%!test
+%! test_z_bi_fc_gauss();
