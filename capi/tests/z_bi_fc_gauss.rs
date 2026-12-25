@@ -88,6 +88,7 @@ fn fc_gauss_exports_match_the_reference() {
         let mut o32 = [0.0_f32; 2];
         // SAFETY: as above.
         assert_eq!(
+            // SAFETY: live outputs or null detail, as above.
             unsafe {
                 capi::rm_physstats_fc_gauss_acceptance_f32(
                     a[0] as f32,
@@ -112,6 +113,7 @@ fn fc_gauss_exports_match_the_reference() {
         let mut scaled = [0.0_f64; 2];
         // SAFETY: as above.
         assert_eq!(
+            // SAFETY: live outputs or null detail, as above.
             unsafe {
                 capi::rm_physstats_fc_gauss_interval_sigma(
                     a[0] * 2.0,
@@ -174,6 +176,7 @@ fn invalid_input_gives_a_code_and_detail() {
     let mut out = [-17.0_f64; 2];
     // SAFETY: as above.
     assert_eq!(
+        // SAFETY: live outputs or null detail, as above.
         unsafe {
             capi::rm_physstats_fc_gauss_interval(1.0, 2.0, &raw mut out, core::ptr::null_mut())
         },
@@ -181,6 +184,7 @@ fn invalid_input_gives_a_code_and_detail() {
     );
     // SAFETY: as above.
     assert_ne!(
+        // SAFETY: live outputs or null detail, as above.
         unsafe {
             capi::rm_physstats_fc_gauss_interval_sigma(
                 1.0,
@@ -194,6 +198,7 @@ fn invalid_input_gives_a_code_and_detail() {
     );
     // SAFETY: as above.
     assert_ne!(
+        // SAFETY: live outputs or null detail, as above.
         unsafe {
             capi::rm_physstats_fc_gauss_acceptance(-1.0, 0.9, &raw mut out, core::ptr::null_mut())
         },
@@ -201,6 +206,7 @@ fn invalid_input_gives_a_code_and_detail() {
     );
     // SAFETY: a null required output is an error, not a crash.
     assert_ne!(
+        // SAFETY: live outputs or null detail, as above.
         unsafe {
             capi::rm_physstats_onoff_z_bi(3, 3, 1.0, core::ptr::null_mut(), core::ptr::null_mut())
         },
