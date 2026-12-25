@@ -441,3 +441,52 @@ export const fcGaussInterval = (x: number, cl: number): number[][] =>
  */
 export const fcGaussIntervalSigma = (x: number, sigma: number, cl: number): number[][] =>
   call(() => row(engine().f64.fcGaussIntervalSigma(x, sigma, cl)));
+
+/** The numbers of a range (a matrix of cells) as one list, row by row. */
+const list = (cells: number[][]): number[] => cells.flat().map(Number);
+
+/**
+ * Cash statistic of binned counts against a model of expected counts.
+ * @customfunction CASH
+ * @param counts Observed counts of the bins, whole numbers of at least 0, in a range.
+ * @param model Expected counts of the bins in a range of the same size, finite and at least 0.
+ * @returns The statistic, dimensionless.
+ */
+export const cash = (counts: number[][], model: number[][]): number =>
+  call(() => engine().f64.cash(list(counts), list(model)));
+
+/**
+ * C-statistic (Cash statistic with the saturated model removed) of binned counts.
+ * @customfunction CSTAT
+ * @param counts Observed counts of the bins, whole numbers of at least 0, in a range.
+ * @param model Expected counts of the bins in a range of the same size, finite and at least 0.
+ * @returns The statistic, dimensionless.
+ */
+export const cstat = (counts: number[][], model: number[][]): number =>
+  call(() => engine().f64.cstat(list(counts), list(model)));
+
+/**
+ * Mean and variance of the C-statistic when the counts follow the model.
+ * @customfunction CSTAT_EXPECTED
+ * @param model Expected counts of the bins in a range, finite and above 0.
+ * @returns One row: mean, variance.
+ */
+export const cstatExpected = (model: number[][]): number[][] =>
+  call(() => row(engine().f64.cstatExpected(list(model))));
+
+/**
+ * W statistic of on-region and off-region counts with a free background.
+ * @customfunction WSTAT
+ * @param tau Ratio of the off-region exposure to the on-region exposure, finite and above 0.
+ * @param onCounts Observed on-region counts, whole numbers of at least 0, in a range.
+ * @param offCounts Observed off-region counts in a range of the same size, whole numbers of at least 0.
+ * @param modelSignal Expected signal counts in a range of the same size, finite and at least 0.
+ * @returns The statistic, dimensionless.
+ */
+export const wstat = (
+  tau: number,
+  onCounts: number[][],
+  offCounts: number[][],
+  modelSignal: number[][],
+): number =>
+  call(() => engine().f64.wstat(tau, list(onCounts), list(offCounts), list(modelSignal)));
