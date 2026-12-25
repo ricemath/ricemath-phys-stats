@@ -374,6 +374,7 @@ static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], 
     const mxArray *prhs[])
 {
     const size_t inputs = strlen(binding->kinds);
+    if (inputs > 4U) { invalid("Too many inputs for a vector call"); }
     if (nrhs != (int)inputs + 2 || !mxIsLogicalScalar(prhs[1])) {
         invalid("Expected a logical single flag and the inputs");
     }
