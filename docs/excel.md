@@ -361,6 +361,119 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 - **Method:** It puts half of the missing probability in each tail.
 
+### `onoff_p_bi`
+
+- **In plain words:** Gives you the chance of a count this high or higher in the on region, when only background is present. You need it for an on/off measurement with small counts.
+
+- **Call:** type `=PHYSSTATS.ONOFF_P_BI(n_on, n_off, tau)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | number, from one cell or typed in | events (count) | the events counted in the on region | A whole number, 0 to 1,000,000 |
+| `n_off` | number, from one cell or typed in | events (count) | the events counted in the off region | A whole number, 0 to 1,000,000 |
+| `tau` | number, from one cell or typed in | none | the ratio of the off exposure to the on exposure | A finite number above 0 |
+
+- **Result:** one number in one cell. The p-value, from 0 to 1. It is 1 when `n_on` is 0.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Hover over the cell to read the input name and the reason, then correct that input.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ONOFF_P_BI(10,5,2) = 0.00850427144033
+```
+
+- **Method:** It sums the binomial tail of `n_on` out of `n_on + n_off` events, with the chance `1 / (1 + tau)`.
+
+### `onoff_z_bi`
+
+- **In plain words:** Gives you the significance of an on/off measurement as a number of standard deviations. You need it to compare with a threshold such as 5.
+
+- **Call:** type `=PHYSSTATS.ONOFF_Z_BI(n_on, n_off, tau)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | number, from one cell or typed in | events (count) | the events counted in the on region | A whole number, 1 to 1,000,000 |
+| `n_off` | number, from one cell or typed in | events (count) | the events counted in the off region | A whole number, 0 to 1,000,000 |
+| `tau` | number, from one cell or typed in | none | the ratio of the off exposure to the on exposure | A finite number above 0 |
+
+- **Result:** one number in one cell. The significance in standard deviations. It is negative when the count is below the background.
+- **Errors:** it fails when an input is outside its allowed range, or when `n_on` is 0 and there is no value (cell `#NUM!`). Hover over the cell to read the input name and the reason.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.ONOFF_Z_BI(10,5,2) = 2.38652301174
+```
+
+- **Method:** It turns the p-value of `onoff_p_bi` into a normal significance, from the smaller tail.
+
+### `fc_gauss_acceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman-Cousins accepts for a true mean `m` and a standard deviation of 1. You need it to see how the interval is built.
+
+- **Call:** type `=PHYSSTATS.FC_GAUSS_ACCEPTANCE(m, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | number, from one cell or typed in | standard deviations | the true mean | A finite number, 0 or more |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: lower, upper. Leave the cells to the right empty.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Hover over the cell to read the input name and the reason.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FC_GAUSS_ACCEPTANCE(1,0.9) = -0.731250808841 | 2.56923599808
+```
+
+- **Method:** It takes the values with the highest likelihood ratio until the range holds `cl` of the probability.
+
+### `fc_gauss_interval`
+
+- **In plain words:** Gives you the Feldman-Cousins interval for the true mean, from one Gaussian measurement `x` with a standard deviation of 1. You need it for a mean that cannot be below 0.
+
+- **Call:** type `=PHYSSTATS.FC_GAUSS_INTERVAL(x, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number, from one cell or typed in | standard deviations | the measured value | Any finite number |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: lower, upper. Leave the cells to the right empty.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Hover over the cell to read the input name and the reason.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FC_GAUSS_INTERVAL(1,0.9) = 0 | 2.64485362695
+```
+
+- **Method:** It finds the means whose acceptance range holds `x`.
+
+### `fc_gauss_interval_sigma`
+
+- **In plain words:** Gives you the Feldman-Cousins interval for a measurement `x` with a standard deviation `sigma`. You need it when the standard deviation is not 1.
+
+- **Call:** type `=PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA(x, sigma, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number, from one cell or typed in | unit of the measurement | the measured value | Any finite number |
+| `sigma` | number, from one cell or typed in | unit of the measurement | the standard deviation of the measurement | A finite number above 0 |
+| `cl` | number, from one cell or typed in | none | the confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+
+- **Result:** one row of cells, spilled from left to right: lower, upper. Leave the cells to the right empty.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Hover over the cell to read the input name and the reason.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA(2,2,0.9) = 0 | 5.2897072539
+```
+
+- **Method:** It scales `x` by `sigma`, runs `fc_gauss_interval` and scales the result back.
+
 **Asimov significance**
 
 ### `asimov_discovery_z`
@@ -885,6 +998,11 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 | `PHYSSTATS.UPPER_LIMIT` | n (event count), cl in (0, 1) | `upper_limit` |
 | `PHYSSTATS.LOWER_LIMIT` | n (event count), cl in (0, 1) | `lower_limit` |
 | `PHYSSTATS.CENTRAL_INTERVAL` | n (event count), cl in (0, 1) | `central_interval` |
+| `PHYSSTATS.ONOFF_P_BI` | n_on, n_off (event counts), tau > 0 | `onoff_p_bi` |
+| `PHYSSTATS.ONOFF_Z_BI` | n_on ≥ 1, n_off (event counts), tau > 0 | `onoff_z_bi` |
+| `PHYSSTATS.FC_GAUSS_ACCEPTANCE` | m ≥ 0 (standard deviations), cl in (0, 1) | `fc_gauss_acceptance` |
+| `PHYSSTATS.FC_GAUSS_INTERVAL` | x (standard deviations), cl in (0, 1) | `fc_gauss_interval` |
+| `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA` | x, sigma > 0 (same unit), cl in (0, 1) | `fc_gauss_interval_sigma` |
 
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
@@ -898,6 +1016,7 @@ Scalar functions return one cell. These functions spill one row, from left to ri
 | `CLS_EXPECTED_LIMITS` | minus_2, minus_1, median, plus_1, plus_2 (signal events) |
 | `FC_ACCEPTANCE` | n_min, n_max (event counts) |
 | `FC_INTERVAL`, `CENTRAL_INTERVAL` | mu_min, mu_max (events) |
+| `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA` | lower, upper (unit of the measurement) |
 
 `UPPER_LIMIT`, `LOWER_LIMIT` and the CLs limits return events;
 `EXPECTED_CLS_LIMIT` returns the same units as sigma. `ONOFF_PROFILE_B` returns
@@ -938,8 +1057,7 @@ The report lists the largest error of each function. For double precision, the l
 These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The functions `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma` are not in the add-in yet. The add-in keeps its functions in the same order as the number list of the browser package (`wasm/`), and that list has no entry for them yet. A later change adds both together.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Uncertainty
 
