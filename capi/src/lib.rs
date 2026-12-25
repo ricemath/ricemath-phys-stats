@@ -1030,12 +1030,12 @@ macro_rules! count_ratio_export {
     };
 }
 count_ratio_export!(
-    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
     rm_physstats_count_ratio_interval,
     f64
 );
 count_ratio_export!(
-    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
     rm_physstats_count_ratio_interval_f32,
     f32
 );

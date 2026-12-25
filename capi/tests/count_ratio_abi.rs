@@ -39,9 +39,9 @@ fn replay_oracle_rows_through_c() {
         };
         let mut out = [7.0_f64; 2];
         let mut detail = zero();
-        // SAFETY: Live, aligned, separate storage.
-        let code = unsafe {
-            if f[0] == "ratio" {
+        let code = if f[0] == "ratio" {
+            // SAFETY: Live, aligned, separate storage.
+            unsafe {
                 rm_physstats_count_ratio_interval(
                     na,
                     nb,
@@ -54,7 +54,10 @@ fn replay_oracle_rows_through_c() {
                     &raw mut out,
                     &raw mut detail,
                 )
-            } else {
+            }
+        } else {
+            // SAFETY: Live, aligned, separate storage.
+            unsafe {
                 rm_physstats_hardness_ratio_interval(
                     na,
                     nb,
