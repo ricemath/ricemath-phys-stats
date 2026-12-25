@@ -20,14 +20,19 @@ fn root() -> PathBuf {
 fn header_names(header: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for line in header.lines() {
-        let Some(start) = line.find("rm_physstats_") else { continue };
+        let Some(start) = line.find("rm_physstats_") else {
+            continue;
+        };
         if !line.starts_with("int32_t ") && !line.starts_with("/* ") {
             continue;
         }
         let rest = &line[start + "rm_physstats_".len()..];
         let Some(end) = rest.find('(') else { continue };
         let name = &rest[..end];
-        if !name.is_empty() && !name.ends_with("_f32") && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        if !name.is_empty()
+            && !name.ends_with("_f32")
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        {
             names.insert(name.to_string());
         }
     }
@@ -64,20 +69,31 @@ fn matlab_folder_names() -> Vec<String> {
 
 #[test]
 fn every_header_function_has_a_matlab_file_or_a_reason() {
-    let header = fs::read_to_string(root().join("capi/include/ricemath_physstats.h")).expect("C header");
+    let header =
+        fs::read_to_string(root().join("capi/include/ricemath_physstats.h")).expect("C header");
     let wanted = header_names(&header);
-    assert!(wanted.contains("cash") && wanted.contains("wstat"), "header parse failed");
+    assert!(
+        wanted.contains("cash") && wanted.contains("wstat"),
+        "header parse failed"
+    );
     let folder = folder_names(&matlab_folder_names());
     let gap = missing(&wanted, &folder);
-    assert!(gap.is_empty(), "MATLAB folder has no function file for: {gap:?}");
+    assert!(
+        gap.is_empty(),
+        "MATLAB folder has no function file for: {gap:?}"
+    );
     for name in ["cash", "cstat", "cstat_expected", "wstat"] {
-        assert!(folder.contains(name), "MATLAB function file missing: {name}");
+        assert!(
+            folder.contains(name),
+            "MATLAB function file missing: {name}"
+        );
     }
 }
 
 #[test]
 fn a_copy_without_one_function_names_it() {
-    let header = fs::read_to_string(root().join("capi/include/ricemath_physstats.h")).expect("C header");
+    let header =
+        fs::read_to_string(root().join("capi/include/ricemath_physstats.h")).expect("C header");
     let wanted = header_names(&header);
     let mut folder = folder_names(&matlab_folder_names());
     folder.remove("cstat_expected");
@@ -89,6 +105,9 @@ fn a_copy_without_one_function_names_it() {
 fn exceptions_have_reasons() {
     for (name, reason) in EXCEPTIONS {
         assert!(!reason.trim().is_empty(), "exception {name} needs a reason");
-        assert!(!reason.to_lowercase().contains("not written yet"), "exception {name}: not a reason");
+        assert!(
+            !reason.to_lowercase().contains("not written yet"),
+            "exception {name}: not a reason"
+        );
     }
 }
