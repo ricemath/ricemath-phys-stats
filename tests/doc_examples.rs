@@ -534,8 +534,8 @@ fn ex_fraction_interval_wilson() -> Result<String, Error> {
 }
 
 fn ex_count_ratio_interval() -> Result<String, Error> {
-    use ricemath_phys_stats::count_ratio_interval;
     use ricemath_phys_stats::RatioMethod;
+    use ricemath_phys_stats::count_ratio_interval;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -543,14 +543,15 @@ fn ex_count_ratio_interval() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    let (low, high) = count_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
+    let m = RatioMethod::Exact;
+    let (low, high) = count_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
     println!("{low:.3} {:.3}", high.unwrap_or(f64::NAN));
     Ok(out)
 }
 
 fn ex_hardness_ratio_interval() -> Result<String, Error> {
-    use ricemath_phys_stats::hardness_ratio_interval;
     use ricemath_phys_stats::RatioMethod;
+    use ricemath_phys_stats::hardness_ratio_interval;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -558,7 +559,8 @@ fn ex_hardness_ratio_interval() -> Result<String, Error> {
             writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
         }};
     }
-    let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
+    let m = RatioMethod::Exact;
+    let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
     println!("{low:.3} {high:.3}");
     Ok(out)
 }
