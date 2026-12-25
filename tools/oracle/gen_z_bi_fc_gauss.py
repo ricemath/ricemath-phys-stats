@@ -19,7 +19,7 @@ from fractions import Fraction
 
 import mpmath as mp
 
-mp.mp.dps = 60
+mp.mp.dps = 45
 
 
 def fmt(v: object) -> str:
@@ -96,7 +96,7 @@ def accept(m: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     hi, lo = mp.mpf(0), mp.mpf(-1)
     while tails(lo) > 0:
         hi, lo = lo, lo * 2
-    for _ in range(135):
+    for _ in range(110):
         mid = (lo + hi) / 2
         if tails(mid) > 0:
             hi = mid
@@ -112,7 +112,7 @@ def interval(x: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
     def bisect(g, top: mp.mpf) -> mp.mpf:
         lo, hi = mp.mpf(0), top
-        for _ in range(135):
+        for _ in range(110):
             mid = (lo + hi) / 2
             if g(mid) < 0:
                 lo = mid
