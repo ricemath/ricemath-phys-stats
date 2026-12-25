@@ -1357,7 +1357,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
 - **Result:** the output pointer is `double *out` (`float *` in `_f32`). The p-value in 0 to 1. For `n_on = 0` it is 1.
   - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
-- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``RM_PHYSSTATS_INVALID_INPUT``), or the incomplete beta function has no value (``RM_PHYSSTATS_NO_VALUE``).
+- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`RM_PHYSSTATS_INVALID_INPUT`), or the incomplete beta function has no value (`RM_PHYSSTATS_NO_VALUE`).
   - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
   - Read the detail with `detail->field` and `detail->reason`. See Errors.
 - **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
@@ -1384,7 +1384,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
 - **Result:** the output pointer is `double *out` (`float *` in `_f32`). The significance in standard deviations. It is negative when the p-value is above 1/2.
   - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
-- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``RM_PHYSSTATS_INVALID_INPUT``), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (``RM_PHYSSTATS_NO_VALUE``).
+- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`RM_PHYSSTATS_INVALID_INPUT`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`RM_PHYSSTATS_NO_VALUE`).
   - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
   - Read the detail with `detail->field` and `detail->reason`. See Errors.
 - **Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
@@ -1410,7 +1410,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
 - **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
   - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
-- **Errors:** the function returns a code that is not 0. `m` or `cl` is outside its limits or is not a finite number (``RM_PHYSSTATS_INVALID_INPUT``), or `cl` is too near 1 for the type (``RM_PHYSSTATS_NO_VALUE``).
+- **Errors:** the function returns a code that is not 0. `m` or `cl` is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or `cl` is too near 1 for the type (`RM_PHYSSTATS_NO_VALUE`).
   - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
   - Read the detail with `detail->field` and `detail->reason`. See Errors.
 - **Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
@@ -1436,7 +1436,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
 - **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
   - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
-- **Errors:** the function returns a code that is not 0. `x` or `cl` is outside its limits or is not a finite number (``RM_PHYSSTATS_INVALID_INPUT``), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (``RM_PHYSSTATS_NO_VALUE``).
+- **Errors:** the function returns a code that is not 0. `x` or `cl` is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`RM_PHYSSTATS_NO_VALUE`).
   - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
   - Read the detail with `detail->field` and `detail->reason`. See Errors.
 - **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
@@ -1463,7 +1463,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
   | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
 - **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[lo, hi]` of the same type, in the unit of `x`.
   - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
-- **Errors:** the function returns a code that is not 0. an input is outside its limits or is not a finite number (``RM_PHYSSTATS_INVALID_INPUT``), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (``RM_PHYSSTATS_NO_VALUE``).
+- **Errors:** the function returns a code that is not 0. an input is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`RM_PHYSSTATS_NO_VALUE`).
   - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
   - Read the detail with `detail->field` and `detail->reason`. See Errors.
 - **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.

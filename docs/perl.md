@@ -941,7 +941,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   | `tau` | `number` | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
 
 - **Result:** Type: a number. The p-value in 0 to 1. For `n_on = 0` it is 1.
-- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``Error::InvalidInput``), or the incomplete beta function has no value (``Error::NoValue``).
+- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or the incomplete beta function has no value (`Error::NoValue`).
 - **Example:**
 
   ```perl
@@ -969,7 +969,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   | `tau` | `number` | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
 
 - **Result:** Type: a number. The significance in standard deviations. It is negative when the p-value is above 1/2.
-- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``Error::InvalidInput``), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (``Error::NoValue``).
+- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`Error::NoValue`).
 - **Example:**
 
   ```perl
@@ -996,7 +996,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
 
 - **Result:** Type: an array reference of 2 numbers. A pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
-- **Errors:** `m` or `cl` is outside its limits or is not a finite number (``Error::InvalidInput``), or `cl` is too near 1 for the type (``Error::NoValue``).
+- **Errors:** `m` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type (`Error::NoValue`).
 - **Example:**
 
   ```perl
@@ -1024,7 +1024,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
 
 - **Result:** Type: an array reference of 2 numbers. A pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
-- **Errors:** `x` or `cl` is outside its limits or is not a finite number (``Error::InvalidInput``), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (``Error::NoValue``).
+- **Errors:** `x` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`Error::NoValue`).
 - **Example:**
 
   ```perl
@@ -1053,7 +1053,7 @@ All arguments are positional. A call with the wrong number of arguments stops wi
   | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
 
 - **Result:** Type: an array reference of 2 numbers. A pair `[lo, hi]` of the same type, in the unit of `x`.
-- **Errors:** an input is outside its limits or is not a finite number (``Error::InvalidInput``), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (``Error::NoValue``).
+- **Errors:** an input is outside its limits or is not a finite number (`Error::InvalidInput`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`Error::NoValue`).
 - **Example:**
 
   ```perl
