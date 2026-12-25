@@ -153,16 +153,14 @@ is
          "n = 0 is constant zero");
    end Test_Lower_Limit;
 
-   procedure Test_Lr_Discovery_Z
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Lr_Discovery_Z (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       procedure Visit (R : Fields) is
          N     : constant Natural := Natural (F (R (2)));
          B     : constant Long_Float := F (R (3));
          Plain : constant C.Result := C.Lr_Discovery_Z (N, B);
-         V     : constant U.Measured_Result :=
-           U.Lr_Discovery_Z (N, (B, 0.01));
+         V     : constant U.Measured_Result := U.Lr_Discovery_Z (N, (B, 0.01));
       begin
          Assert (V.Success, "lr_discovery_z available");
          Assert (Near (V.Value, F (R (4))), "reference value");
@@ -198,21 +196,22 @@ is
          Assert (Near (V.Gradient (2), F (Grad (2))), "reference d/dn");
          Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
       end Visit;
-      Corr  : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
-      Ind   : constant U.Measured_Result :=
+      Corr : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind  : constant U.Measured_Result :=
         U.Sidak_P_Global ((0.1, 0.01), (3.5, 0.2));
-      Cor   : constant U.Measured_Result :=
+      Cor  : constant U.Measured_Result :=
         U.Sidak_P_Global ((0.1, 0.01), (3.5, 0.2), Corr);
-      G     : constant U.Gradient_Array := Cor.Gradient;
-      Want  : constant Long_Float :=
+      G    : constant U.Gradient_Array := Cor.Gradient;
+      Want : constant Long_Float :=
         Ada.Numerics.Long_Elementary_Functions.Sqrt
-          ((G (1) * 0.01)**2
+          ((G (1) * 0.01)
+           **2
            + (G (2) * 0.2)**2
            + 2.0 * 0.5 * G (1) * 0.01 * G (2) * 0.2);
-      Edge  : constant U.Measured_Result :=
+      Edge : constant U.Measured_Result :=
         U.Sidak_P_Global ((0.999, 0.01), (3.5, 0.2));
-      Err   : constant Lee.Result := Lee.Sidak_P_Global (0.1, 0.5);
-      Bad   : constant U.Measured_Result :=
+      Err  : constant Lee.Result := Lee.Sidak_P_Global (0.1, 0.5);
+      Bad  : constant U.Measured_Result :=
         U.Sidak_P_Global ((0.1, 0.01), (0.5, 0.0));
    begin
       Each_Row ("sidak_p_global", Visit'Access);
@@ -244,7 +243,8 @@ is
            (abs (V.Gradient (1) - (Hi.Value - Lo.Value) / (2.0 * Step))
             <= 1.0E-5 * abs V.Gradient (1),
             Name & " slope equals the finite difference");
-         Assert (Near (V.Std_Dev, abs V.Gradient (1) * 0.1), Name & " std_dev");
+         Assert
+           (Near (V.Std_Dev, abs V.Gradient (1) * 0.1), Name & " std_dev");
       end Check;
 
       Cl_Step : constant Long_Float := 1.0E-6;
@@ -258,14 +258,23 @@ is
       Bad     : constant U.Measured_Result := U.Poisson_Pmf (3, (-1.0, 0.1));
    begin
       Check
-        ("pmf", Po.Poisson_Pmf (3, 2.5), U.Poisson_Pmf (3, (2.5, 0.1)),
-         Po.Poisson_Pmf (3, 2.5 + Step), Po.Poisson_Pmf (3, 2.5 - Step));
+        ("pmf",
+         Po.Poisson_Pmf (3, 2.5),
+         U.Poisson_Pmf (3, (2.5, 0.1)),
+         Po.Poisson_Pmf (3, 2.5 + Step),
+         Po.Poisson_Pmf (3, 2.5 - Step));
       Check
-        ("cdf", Po.Poisson_Cdf (3, 2.5), U.Poisson_Cdf (3, (2.5, 0.1)),
-         Po.Poisson_Cdf (3, 2.5 + Step), Po.Poisson_Cdf (3, 2.5 - Step));
+        ("cdf",
+         Po.Poisson_Cdf (3, 2.5),
+         U.Poisson_Cdf (3, (2.5, 0.1)),
+         Po.Poisson_Cdf (3, 2.5 + Step),
+         Po.Poisson_Cdf (3, 2.5 - Step));
       Check
-        ("sf", Po.Poisson_Sf (3, 2.5), U.Poisson_Sf (3, (2.5, 0.1)),
-         Po.Poisson_Sf (3, 2.5 + Step), Po.Poisson_Sf (3, 2.5 - Step));
+        ("sf",
+         Po.Poisson_Sf (3, 2.5),
+         U.Poisson_Sf (3, (2.5, 0.1)),
+         Po.Poisson_Sf (3, 2.5 + Step),
+         Po.Poisson_Sf (3, 2.5 - Step));
       Assert (UV.Success and then Up.Success, "upper_limit available");
       Assert (Same_Bits (UV.Value, Up.Value), "upper_limit bits");
       Assert
@@ -302,8 +311,7 @@ is
          Assert (V.Success, Name & " available");
          Assert (Near (V.Value, F (R (4))), Name & " reference value");
          Assert (Near (V.Gradient (1), F (Grad (1))), Name & " d/dtau");
-         Assert
-           (Near (V.Gradient (2), F (Grad (2))), Name & " d/ds");
+         Assert (Near (V.Gradient (2), F (Grad (2))), Name & " d/ds");
          Assert
            (Same_Bits (V.Value, Plain.Value), Name & " bits of plain value");
       end Visit;
@@ -315,23 +323,24 @@ is
       begin
          Visit ("onoff_q", R);
       end Visit_Q;
-      Corr  : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
-      Ind   : constant U.Measured_Result :=
+      Corr   : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind    : constant U.Measured_Result :=
         U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5));
-      Cor   : constant U.Measured_Result :=
+      Cor    : constant U.Measured_Result :=
         U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5), Corr);
-      G     : constant U.Gradient_Array := Cor.Gradient;
-      Want  : constant Long_Float :=
+      G      : constant U.Gradient_Array := Cor.Gradient;
+      Want   : constant Long_Float :=
         Ada.Numerics.Long_Elementary_Functions.Sqrt
-          ((G (1) * 0.1)**2
+          ((G (1) * 0.1)
+           **2
            + (G (2) * 0.5)**2
            + 2.0 * 0.5 * G (1) * 0.1 * G (2) * 0.5);
-      Seam  : constant U.Measured_Result :=
+      Seam   : constant U.Measured_Result :=
         U.Onoff_Profile_B (4, 0, (1.0, 0.0), (1.9, 0.5));
       Near_T : constant U.Measured_Result :=
         U.Onoff_Profile_B (10, 20, (0.1, 0.1), (3.0, 0.5));
-      Err   : constant O.Result := O.Onoff_Q (10, 20, 0.0, 3.0);
-      Bad   : constant U.Measured_Result :=
+      Err    : constant O.Result := O.Onoff_Q (10, 20, 0.0, 3.0);
+      Bad    : constant U.Measured_Result :=
         U.Onoff_Q (10, 20, (0.0, 0.1), (3.0, 0.5));
    begin
       Each_Row ("onoff_profile_b", Visit_B'Access);
