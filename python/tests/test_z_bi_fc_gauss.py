@@ -6,10 +6,14 @@ from pathlib import Path
 import pyrmathphysstats as stats
 import pytest
 
-from .test_replay import require
-
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "z_bi_fc_gauss.tsv"
 PAIR = 2
+
+
+def require(*, condition: bool) -> None:
+    """Fail the test when the condition is false, even under python -O."""
+    if not condition:
+        raise AssertionError
 
 
 def rows(kind: str) -> list[tuple[list[float], list[float]]]:
