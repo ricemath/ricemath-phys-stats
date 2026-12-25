@@ -1,4 +1,0 @@
-- Plan: scrub task names / 'plan row' from spec/ citation fields and language pages; add tools/check_user_text.py + self-test; add gate step.
-- Why: user-facing pages must not show internal task names; check stops regression.
-- Review fail: ruff baseline lists tools/check_user_text.py D103/D401 etc; fix by docstrings or baseline.
-- Fixed ruff D103/D401/PERF401/E501 in check_user_text.py; spec/doc scrub already in HEAD; checker passes.
