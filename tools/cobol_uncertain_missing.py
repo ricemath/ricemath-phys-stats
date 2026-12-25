@@ -43,7 +43,7 @@ def main(argv: list[str]) -> int:
     """Print the missing names, or all names."""
     args = [a for a in argv[1:] if a != "--all"]
     if len(args) != 2:
-        sys.stderr.write(f"{__doc__}")
+        sys.stderr.write(__doc__ or "")
         return 2
     names = header_names(args[0]) if "--all" in argv else missing(args[0], args[1])
     for name in names:
