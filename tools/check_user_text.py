@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Standard library only. Run as `python3 -I tools/check_user_text.py`; add `--self-test` to
@@ -69,22 +68,11 @@ def scan_markdown(path: Path) -> list[tuple[int, str, str]]:
     return hits
 
 
-def scan_spec(path: Path) -> list[tuple[int, str, str]]:
-    """Scan the citation fields of a spec file."""
+def scan_lines(path: Path, wanted: re.Pattern[str]) -> list[tuple[int, str, str]]:
+    """Scan the lines of a file that match `wanted` (citation fields or doc comments)."""
     hits = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not CITATION_LINE.match(line):
-            continue
-        for message in problems(line):
-            hits.append((number, message, line.strip()))
-    return hits
-
-
-def scan_source(path: Path) -> list[tuple[int, str, str]]:
-    """Scan the doc comments of a Rust file."""
-    hits = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not DOC_COMMENT.match(line):
+        if not wanted.match(line):
             continue
         for message in problems(line):
             hits.append((number, message, line.strip()))
@@ -93,10 +81,7 @@ def scan_source(path: Path) -> list[tuple[int, str, str]]:
 
 def page_files() -> list[Path]:
     """The pages and notes that a user reads, without the excluded folders."""
-    files: list[Path] = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (ROOT / name).is_file():
-            files.append(ROOT / name)
+    files: list[Path] = [ROOT / n for n in ("README.md", "CHANGELOG.md") if (ROOT / n).is_file()]
     files.extend(sorted(ROOT.glob("*/README.md")))
     files.extend(sorted((ROOT / "docs").glob("*.md")))
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
@@ -118,12 +103,12 @@ def run() -> int:
             print(f"{path.relative_to(ROOT).as_posix()}:{number}: {message}: {text}")
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         checked += 1
-        for number, message, text in scan_spec(path):
+        for number, message, text in scan_lines(path, CITATION_LINE):
             failures += 1
             print(f"{path.relative_to(ROOT).as_posix()}:{number}: {message}: {text}")
     for path in sorted((ROOT / "src").rglob("*.rs")):
         checked += 1
-        for number, message, text in scan_source(path):
+        for number, message, text in scan_lines(path, DOC_COMMENT):
             failures += 1
             print(f"{path.relative_to(ROOT).as_posix()}:{number}: {message}: {text}")
     if failures:

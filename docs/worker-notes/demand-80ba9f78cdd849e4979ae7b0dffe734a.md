@@ -1,0 +1,1 @@
+- Min 1: fixing post-check findings in tools/check_user_text.py: exec bit, FURB138 list comp, dedupe scan_spec/scan_source, cut complexity.
