@@ -398,7 +398,7 @@ static size_t gather_vector_inputs(const VectorBinding *binding, const mxArray *
     const size_t inputs = strlen(binding->kinds);
     size_t n = 0;
     bool have_length = false;
-    for (size_t j = 0; j < inputs; ++j) {
+    for (size_t j = 0; j < inputs && j < 4U; ++j) {
         const mxArray *item = prhs[j + 2];
         const char *label = binding->inputs[j];
         if (binding->kinds[j] == 'S') {
