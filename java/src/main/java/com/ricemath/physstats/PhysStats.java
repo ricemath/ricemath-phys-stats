@@ -902,7 +902,6 @@ public final class PhysStats {
         }
     }
 
-<<<<<<< HEAD
     /** Regularized incomplete beta function.
      * @param x the point, 0 to 1
      * @param a the first shape, above 0
@@ -1135,7 +1134,6 @@ public final class PhysStats {
         sameLength(onCounts.length, offCounts.length);
         sameLength(onCounts.length, modelSignal.length);
         return realF32("wstat_f32", onCounts, offCounts, modelSignal, (long) onCounts.length, tau);
-=======
     /** Binomial on/off p-value.
      * @param nOn nOn input; see the Java user page for its domain and units
      * @param nOff nOff input; see the Java user page for its domain and units
@@ -1270,7 +1268,6 @@ public final class PhysStats {
             var out = Native.call(arena, "fc_gauss_interval_sigma_f32", Native.F, 2, x, sigma, cl);
             return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
         }
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     }
 
     /** Propagate input uncertainty through asimovDiscoveryZ, independent inputs.

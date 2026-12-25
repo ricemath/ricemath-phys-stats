@@ -674,7 +674,6 @@ version of the C library.
 
 `out` is one value.
 
-Not in this language: batch_kernel, onoff_profile_b_batch
 ### onoff_p_bi
 
 `code = physstats_onoff_p_bi(n_on, n_off, tau, out, detail)`
@@ -748,6 +747,7 @@ Not in this language: batch_kernel, onoff_profile_b_batch
 
 `out` has 2 elements.
 
+Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Numbers with an uncertainty
 

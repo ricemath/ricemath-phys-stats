@@ -260,7 +260,6 @@ module ricemath_physstats
     module procedure central_interval_m64, central_interval_m32
   end interface
 
-<<<<<<< HEAD
   public :: physstats_beta_cdf
   interface physstats_beta_cdf
     module procedure beta_cdf_f64, beta_cdf_f32
@@ -309,7 +308,8 @@ module ricemath_physstats
   public :: physstats_wstat
   interface physstats_wstat
     module procedure wstat_f64, wstat_f32
-=======
+  end interface
+
   public :: physstats_onoff_p_bi
   interface physstats_onoff_p_bi
     module procedure onoff_p_bi_f64, onoff_p_bi_f32
@@ -333,7 +333,6 @@ module ricemath_physstats
   public :: physstats_fc_gauss_interval_sigma
   interface physstats_fc_gauss_interval_sigma
     module procedure fc_gauss_interval_sigma_f64, fc_gauss_interval_sigma_f32
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
   end interface
 
   interface
@@ -921,7 +920,6 @@ module ricemath_physstats
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_central_interval_f32
-<<<<<<< HEAD
     function c_beta_cdf_f64(x, a, b, out, &
         detail) &
         bind(c, name="rm_physstats_beta_cdf") result(code)
@@ -1130,19 +1128,10 @@ module ricemath_physstats
       integer(c_int32_t), intent(in) :: off_counts(*)
       real(c_double), intent(in) :: model_signal(*)
       integer(c_size_t), value :: len
-=======
-    function c_onoff_p_bi_f64(n_on, n_off, tau, out, &
-        detail) &
-        bind(c, name="rm_physstats_onoff_p_bi") result(code)
-      import
-      integer(c_int32_t), value :: n_on
-      integer(c_int32_t), value :: n_off
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
       real(c_double), value :: tau
       real(c_double), intent(inout) :: out
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
-<<<<<<< HEAD
     end function c_wstat_f64
     function c_wstat_f32(on_counts, off_counts, model_signal, len, &
         tau, out, detail) &
@@ -1152,7 +1141,21 @@ module ricemath_physstats
       integer(c_int32_t), intent(in) :: off_counts(*)
       real(c_float), intent(in) :: model_signal(*)
       integer(c_size_t), value :: len
-=======
+      real(c_float), value :: tau
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wstat_f32
+    function c_onoff_p_bi_f64(n_on, n_off, tau, out, &
+        detail) &
+        bind(c, name="rm_physstats_onoff_p_bi") result(code)
+      import
+      integer(c_int32_t), value :: n_on
+      integer(c_int32_t), value :: n_off
+      real(c_double), value :: tau
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
     end function c_onoff_p_bi_f64
     function c_onoff_p_bi_f32(n_on, n_off, tau, out, &
         detail) &
@@ -1160,14 +1163,10 @@ module ricemath_physstats
       import
       integer(c_int32_t), value :: n_on
       integer(c_int32_t), value :: n_off
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
       real(c_float), value :: tau
       real(c_float), intent(inout) :: out
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
-<<<<<<< HEAD
-    end function c_wstat_f32
-=======
     end function c_onoff_p_bi_f32
     function c_onoff_z_bi_f64(n_on, n_off, tau, out, &
         detail) &
@@ -1249,7 +1248,6 @@ module ricemath_physstats
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_fc_gauss_interval_sigma_f32
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     function c_asimov_discovery_z_prop(value, std_dev, corr, out, &
         out_grad, detail) &
         bind(c, name="rm_phys_stats_asimov_discovery_z_propagate") result(code)
@@ -2740,7 +2738,6 @@ contains
     code = c_central_interval_f32(n, cl, out, detail)
   end function central_interval_f32
 
-<<<<<<< HEAD
   function beta_cdf_f64(x, a, b, out, &
       detail) result(code)
     real(c_double), intent(in) :: x
@@ -3052,17 +3049,10 @@ contains
     integer(c_int32_t), intent(in) :: on_counts(:)
     integer(c_int32_t), intent(in) :: off_counts(:)
     real(c_double), intent(in) :: model_signal(:)
-=======
-  function onoff_p_bi_f64(n_on, n_off, tau, out, &
-      detail) result(code)
-    integer(c_int32_t), intent(in) :: n_on
-    integer(c_int32_t), intent(in) :: n_off
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     real(c_double), intent(in) :: tau
     real(c_double), intent(inout) :: out
     type(physstats_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: code
-<<<<<<< HEAD
     if (size(off_counts) /= size(on_counts)) then
       code = PHYSSTATS_INVALID_INPUT
       call reject(code, 'off_counts', 'must have the same length as on_counts', detail)
@@ -3082,7 +3072,32 @@ contains
     integer(c_int32_t), intent(in) :: on_counts(:)
     integer(c_int32_t), intent(in) :: off_counts(:)
     real(c_float), intent(in) :: model_signal(:)
-=======
+    real(c_float), intent(in) :: tau
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(off_counts) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'off_counts', 'must have the same length as on_counts', detail)
+      return
+    end if
+    if (size(model_signal) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
+      return
+    end if
+    code = c_wstat_f32(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
+        tau, out, detail)
+  end function wstat_f32
+
+  function onoff_p_bi_f64(n_on, n_off, tau, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: n_on
+    integer(c_int32_t), intent(in) :: n_off
+    real(c_double), intent(in) :: tau
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
     if (n_on < 0) then
       code = PHYSSTATS_INVALID_INPUT + 256 * 1
       call reject(code, 'n_on', 'must not be negative', detail)
@@ -3101,26 +3116,10 @@ contains
       detail) result(code)
     integer(c_int32_t), intent(in) :: n_on
     integer(c_int32_t), intent(in) :: n_off
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     real(c_float), intent(in) :: tau
     real(c_float), intent(inout) :: out
     type(physstats_detail), intent(inout), optional :: detail
     integer(c_int32_t) :: code
-<<<<<<< HEAD
-    if (size(off_counts) /= size(on_counts)) then
-      code = PHYSSTATS_INVALID_INPUT
-      call reject(code, 'off_counts', 'must have the same length as on_counts', detail)
-      return
-    end if
-    if (size(model_signal) /= size(on_counts)) then
-      code = PHYSSTATS_INVALID_INPUT
-      call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
-      return
-    end if
-    code = c_wstat_f32(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
-        tau, out, detail)
-  end function wstat_f32
-=======
     if (n_on < 0) then
       code = PHYSSTATS_INVALID_INPUT + 256 * 1
       call reject(code, 'n_on', 'must not be negative', detail)
@@ -3238,7 +3237,6 @@ contains
     code = c_fc_gauss_interval_sigma_f32(x, sigma, cl, out, &
         detail)
   end function fc_gauss_interval_sigma_f32
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 
   function asimov_discovery_z_m64(s, b, res, detail, &
       corr) result(code)
