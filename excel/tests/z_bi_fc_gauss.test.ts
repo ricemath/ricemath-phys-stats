@@ -11,7 +11,10 @@ import {
   onoffZBi,
 } from "../src/functions.ts";
 
-type Row = { args: number[]; vals: number[] };
+interface Row {
+  args: number[];
+  vals: number[];
+}
 
 async function rows(kind: string): Promise<Row[]> {
   const url = new URL("../../tests/data/z_bi_fc_gauss.tsv", import.meta.url);
@@ -29,9 +32,7 @@ function near(got: number | undefined, want: number | undefined, tol: number): b
   return Math.abs(got - want) < tol * Math.max(1, Math.abs(want));
 }
 
-await test("Given the reference file, when the five functions run, then they match", async () => {
-  const path = process.env.RICEMATH_PHYS_STATS_WASM;
-  assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set");
+async function ready(): Promise<void> { const path = process.env.RICEMATH_PHYS_STATS_WASM; assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set"); setEngine(await load(await readFile(path))); }  await test("Given the zbi rows, when the on/off functions run, then they match", async () => { await ready();
   setEngine(await load(await readFile(path)));
   for (const { args, vals } of await rows("zbi")) {
     const [on = 0, off = 0, tau = 0] = args;
@@ -40,10 +41,18 @@ await test("Given the reference file, when the five functions run, then they mat
     if (on === 0) assert.throws(() => onoffZBi(on, off, tau), /#NUM!/);
     else assert.ok(near(onoffZBi(on, off, tau), vals[1], 1e-11), `z ${args.join(" ")}`);
   }
+});
+
+await test("Given the fcacc rows, when the acceptance runs, then it matches", async () => {
+  await ready();
   for (const { args, vals } of await rows("fcacc")) {
     const got = fcGaussAcceptance(args[0] ?? 0, args[1] ?? 0)[0];
     assert.ok(near(got?.[0], vals[0], 1e-10) && near(got?.[1], vals[1], 1e-10));
   }
+});
+
+await test("Given the fcint rows, when the interval runs, then it matches", async () => {
+  await ready();
   for (const { args, vals } of await rows("fcint")) {
     const got = fcGaussInterval(args[0] ?? 0, args[1] ?? 0)[0];
     assert.ok(near(got?.[0], vals[0], 1e-9) && near(got?.[1], vals[1], 1e-9));
