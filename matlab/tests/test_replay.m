@@ -36,7 +36,8 @@ function test_replay()
     assert(error_count, size(details, 1));
     % The beta and fraction functions replay from tests/data in test_fraction_cash.
     % The five on/off and Gaussian Feldman-Cousins functions replay in test_z_bi_fc_gauss.
-    covered = ~cellfun(@isempty, regexp(names, '^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_)', 'once'));
+    pattern = '^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_)';
+    covered = ~cellfun(@isempty, regexp(names, pattern, 'once'));
     assert(all(all(seen(:, ~covered))), 'Every bound function needs a fixture in both precisions');
     fprintf('MATLAB replay: %d f64 + %d f32 = %d rows, %d differences\n', ...
             counts(1), counts(2), sum(counts), differences);
