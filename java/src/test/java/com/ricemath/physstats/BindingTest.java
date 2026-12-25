@@ -38,7 +38,11 @@ public final class BindingTest {
                 .replaceFirst("_f32$", ""));
             List<Class<?>> parameters = new ArrayList<>();
             for (String p : functions.group(2).split(", ")) {
-                if (p.equals("void") || p.contains("*")) continue;
+                // A const pointer is an input array; its length is the size_t parameter.
+                if (p.startsWith("const uint32_t *")) parameters.add(int[].class);
+                else if (p.startsWith("const double *")) parameters.add(double[].class);
+                else if (p.startsWith("const float *")) parameters.add(float[].class);
+                if (p.equals("void") || p.contains("*") || p.startsWith("size_t ")) continue;
                 if (p.startsWith("double ")) parameters.add(double.class);
                 else if (p.startsWith("float ")) parameters.add(float.class);
                 else if (p.startsWith("uint32_t ") || p.startsWith("int32_t "))

@@ -1,5 +1,11 @@
 package com.ricemath.physstats;
 
+import static com.ricemath.physstats.Calls.pair;
+import static com.ricemath.physstats.Calls.pairF32;
+import static com.ricemath.physstats.Calls.real;
+import static com.ricemath.physstats.Calls.realF32;
+import static com.ricemath.physstats.Calls.sameLength;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.util.List;
@@ -894,6 +900,240 @@ public final class PhysStats {
             var out = Native.call(arena, "central_interval_f32", Native.F, 2, n, cl);
             return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
         }
+    }
+
+    /** Regularized incomplete beta function.
+     * @param x the point, 0 to 1
+     * @param a the first shape, above 0
+     * @param b the second shape, above 0
+     * @return the value of the function, 0 to 1
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static double betaCdf(double x, double a, double b) {
+        return real("beta_cdf", x, a, b);
+    }
+
+    /** Regularized incomplete beta function, single precision.
+     * @param x the point, 0 to 1
+     * @param a the first shape, above 0
+     * @param b the second shape, above 0
+     * @return the value of the function, 0 to 1
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static float betaCdf(float x, float a, float b) {
+        return realF32("beta_cdf_f32", x, a, b);
+    }
+
+    /** Beta quantile, the inverse of betaCdf.
+     * @param p the probability, 0 to 1
+     * @param a the first shape, above 0
+     * @param b the second shape, above 0
+     * @return the point x with betaCdf(x, a, b) equal to p
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static double betaQuantile(double p, double a, double b) {
+        return real("beta_quantile", p, a, b);
+    }
+
+    /** Beta quantile, single precision.
+     * @param p the probability, 0 to 1
+     * @param a the first shape, above 0
+     * @param b the second shape, above 0
+     * @return the point x with betaCdf(x, a, b) equal to p
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static float betaQuantile(float p, float a, float b) {
+        return realF32("beta_quantile_f32", p, a, b);
+    }
+
+    /** Bayesian credible interval of the fraction k/n.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the credible level, above 0 and below 1
+     * @param priorA the first shape of the beta prior, above 0 (1 for a uniform prior)
+     * @param priorB the second shape of the beta prior, above 0 (1 for a uniform prior)
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fractionIntervalBayes(int k, int n, double cl, double priorA, double priorB) {
+        return pair("fraction_interval_bayes", k, n, cl, priorA, priorB);
+    }
+
+    /** Bayesian credible interval of the fraction k/n, single precision.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the credible level, above 0 and below 1
+     * @param priorA the first shape of the beta prior, above 0 (1 for a uniform prior)
+     * @param priorB the second shape of the beta prior, above 0 (1 for a uniform prior)
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fractionIntervalBayes(int k, int n, float cl, float priorA, float priorB) {
+        return pairF32("fraction_interval_bayes_f32", k, n, cl, priorA, priorB);
+    }
+
+    /** Median of the Bayesian posterior of the fraction k/n.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param priorA the first shape of the beta prior, above 0 (1 for a uniform prior)
+     * @param priorB the second shape of the beta prior, above 0 (1 for a uniform prior)
+     * @return the median of the fraction
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static double fractionMedianBayes(int k, int n, double priorA, double priorB) {
+        return real("fraction_median_bayes", k, n, priorA, priorB);
+    }
+
+    /** Median of the Bayesian posterior of the fraction k/n, single precision.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param priorA the first shape of the beta prior, above 0 (1 for a uniform prior)
+     * @param priorB the second shape of the beta prior, above 0 (1 for a uniform prior)
+     * @return the median of the fraction
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static float fractionMedianBayes(int k, int n, float priorA, float priorB) {
+        return realF32("fraction_median_bayes_f32", k, n, priorA, priorB);
+    }
+
+    /** Exact (Clopper-Pearson) interval of the fraction k/n.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the confidence level, above 0 and below 1
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fractionIntervalExact(int k, int n, double cl) {
+        return pair("fraction_interval_exact", k, n, cl);
+    }
+
+    /** Exact (Clopper-Pearson) interval of the fraction k/n, single precision.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the confidence level, above 0 and below 1
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fractionIntervalExact(int k, int n, float cl) {
+        return pairF32("fraction_interval_exact_f32", k, n, cl);
+    }
+
+    /** Wilson score interval of the fraction k/n.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the confidence level, above 0 and below 1
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fractionIntervalWilson(int k, int n, double cl) {
+        return pair("fraction_interval_wilson", k, n, cl);
+    }
+
+    /** Wilson score interval of the fraction k/n, single precision.
+     * @param k the number of successes, 0 to n
+     * @param n the number of trials
+     * @param cl the confidence level, above 0 and below 1
+     * @return the lower and upper end of the interval
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fractionIntervalWilson(int k, int n, float cl) {
+        return pairF32("fraction_interval_wilson_f32", k, n, cl);
+    }
+
+    /** Cash statistic of counts against a model.
+     * @param counts the counts of the bins
+     * @param model the expected counts of the bins, above 0, as many as the counts
+     * @return the Cash statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static double cash(int[] counts, double[] model) {
+        sameLength(counts.length, model.length);
+        return real("cash", counts, model, (long) counts.length);
+    }
+
+    /** Cash statistic of counts against a model, single precision.
+     * @param counts the counts of the bins
+     * @param model the expected counts of the bins, above 0, as many as the counts
+     * @return the Cash statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static float cash(int[] counts, float[] model) {
+        sameLength(counts.length, model.length);
+        return realF32("cash_f32", counts, model, (long) counts.length);
+    }
+
+    /** C statistic (Cash minus the saturated term) of counts against a model.
+     * @param counts the counts of the bins
+     * @param model the expected counts of the bins, above 0, as many as the counts
+     * @return the C statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static double cstat(int[] counts, double[] model) {
+        sameLength(counts.length, model.length);
+        return real("cstat", counts, model, (long) counts.length);
+    }
+
+    /** C statistic of counts against a model, single precision.
+     * @param counts the counts of the bins
+     * @param model the expected counts of the bins, above 0, as many as the counts
+     * @return the C statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static float cstat(int[] counts, float[] model) {
+        sameLength(counts.length, model.length);
+        return realF32("cstat_f32", counts, model, (long) counts.length);
+    }
+
+    /** Expected value and standard deviation of the C statistic.
+     * @param model the expected counts of the bins, above 0
+     * @return the expected value as lower and the standard deviation as upper
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval cstatExpected(double[] model) {
+        return pair("cstat_expected", model, (long) model.length);
+    }
+
+    /** Expected value and standard deviation of the C statistic, single precision.
+     * @param model the expected counts of the bins, above 0
+     * @return the expected value as lower and the standard deviation as upper
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 cstatExpected(float[] model) {
+        return pairF32("cstat_expected_f32", model, (long) model.length);
+    }
+
+    /** W statistic of on and off counts.
+     * @param onCounts the counts in the on region
+     * @param offCounts the counts in the off region, as many as the on counts
+     * @param modelSignal the expected signal of the bins, as many as the on counts
+     * @param tau the ratio of the off exposure to the on exposure, above 0
+     * @return the W statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static double wstat(int[] onCounts, int[] offCounts, double[] modelSignal, double tau) {
+        sameLength(onCounts.length, offCounts.length);
+        sameLength(onCounts.length, modelSignal.length);
+        return real("wstat", onCounts, offCounts, modelSignal, (long) onCounts.length, tau);
+    }
+
+    /** W statistic of on and off counts, single precision.
+     * @param onCounts the counts in the on region
+     * @param offCounts the counts in the off region, as many as the on counts
+     * @param modelSignal the expected signal of the bins, as many as the on counts
+     * @param tau the ratio of the off exposure to the on exposure, above 0
+     * @return the W statistic
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     * @throws IllegalArgumentException if the arrays have different lengths
+     */
+    public static float wstat(int[] onCounts, int[] offCounts, float[] modelSignal, float tau) {
+        sameLength(onCounts.length, offCounts.length);
+        sameLength(onCounts.length, modelSignal.length);
+        return realF32("wstat_f32", onCounts, offCounts, modelSignal, (long) onCounts.length, tau);
     }
 
     /** Propagate input uncertainty through asimovDiscoveryZ, independent inputs.
