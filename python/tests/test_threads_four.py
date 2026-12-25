@@ -1,9 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """Four threads run the replay rows; the free-threaded build keeps the interpreter lock off."""
 
-import os
-import subprocess
-import sys
+import multiprocessing
 from concurrent.futures import ThreadPoolExecutor
 
 from .test_replay import load_rows, require
@@ -32,13 +30,9 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given the lock is off before the import, when the package loads, then it is still off."""
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    # The command is this interpreter and a fixed program text; no input from outside reaches it.
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", IMPORT_CODE],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    require(done.returncode == 0, done.stderr)
+    # A spawned child runs the fixed program text with the builtin exec, so no test module is
+    # imported (and no package import happens) before the lock state is read.
+    child = multiprocessing.get_context("spawn").Process(target=exec, args=(IMPORT_CODE,))
+    child.start()
+    child.join()
+    require(child.exitcode == 0, "The import changed the lock state or failed")
