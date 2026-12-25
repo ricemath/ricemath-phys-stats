@@ -3,7 +3,6 @@ package physstats
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
