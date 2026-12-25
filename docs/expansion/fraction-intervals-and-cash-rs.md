@@ -56,3 +56,4 @@ row in `PROVENANCE.md`. The file is not in the published package (the `include` 
 
 - Go: all ten functions (`go/beta.go`, `go/fraction.go`, `go/cash.go`), tested against `tests/data/fraction_cash.tsv`.
 - Ada: all ten functions (`ada/src/ricemath_phys_stats-beta.ads`, `-fraction.ads`, `-cash.ads`), tested against `tests/data/fraction_cash.tsv` in `Float` form only for the error cases and in `Long_Float` form for the rows. The Ada port has no `ln Gamma`; the Stirling remainder below 15 uses the recurrence of `ln Gamma`.
+- WebAssembly, JavaScript and the Excel add-in: none of the ten functions. The wrapper and the add-in reach the core only through the C library (`capi/`), which has no entry for them, and a row of this task may not edit `capi/` or `src/`. A later task adds the C entries first; then the numbered table of `wasm/src/lib.rs`, `wasm/js/phys-stats.js` and `excel/src/` follow.

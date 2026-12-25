@@ -750,6 +750,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 These functions give the range of a fraction `k / n` and the fit statistics of counts. Each interval is `[low, high]` with 0 <= low <= high <= 1.
 
+**Languages for the ten functions from `beta_cdf` to `wstat`:** Rust, Go (`BetaCdf`, `Cash` and the others) and Ada (package `Beta`, `Fraction` or `Cash`). WebAssembly, JavaScript and Excel do not have them yet, because those three call the C library, and the C library has no entry for them.
+
 ### beta_cdf
 
 **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
