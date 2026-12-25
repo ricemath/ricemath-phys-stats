@@ -5,6 +5,7 @@ This file lists what is new for a user in each release. The newest release is fi
 ## Unreleased
 
 - MATLAB and Octave: `cash`, `cstat`, `cstat_expected` and `wstat` take vectors of counts and reals (double precision). A bad call names the bad input. A coverage test fails when a function of the C header has no MATLAB file.
+- Ada: `Count_Ratio.Count_Ratio_Interval` and `Count_Ratio.Hardness_Ratio_Interval` give limits for the ratio of two counts and for the hardness ratio, with the methods `Exact`, `Wilson` and `Bayes`. An upper limit that does not exist gives a result with `Has_High` False and no `High`, not a number. A test replays the oracle rows of the Rust function.
 - Go: `CountRatioInterval` and `HardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio, with the methods `RatioExact`, `RatioWilson` and `RatioBayes`. An upper limit that does not exist gives `hasHigh` false, not a number. A test replays the oracle rows of the Rust library.
 - Rust: `count_ratio_interval` and `hardness_ratio_interval` give limits for the ratio of two counts and for the hardness ratio, with the methods Exact, Wilson and Bayes. An upper limit that does not exist (`b = 0`) is absent. The background is not subtracted.
 - Tests: `cargo test --workspace` passes on a computer that has only Rust. A test that needs another program prints a SKIP line when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
