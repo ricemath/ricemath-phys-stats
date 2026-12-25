@@ -791,7 +791,7 @@ R : constant Counting.Triple_Result := Counting.Cls_Values (3, 2.3, 1.0);
 
 ### Functions not in Ada yet
 
-Not in this language: cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel
 
 The two CLs functions `cls_upper_limit` and `cls_expected_limits` solve for a limit with a root search and have no Ada form. The two batch functions need arrays of Rust data and have no Ada form.
 
@@ -899,6 +899,48 @@ The two CLs functions `cls_upper_limit` and `cls_expected_limits` solve for a li
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### count_ratio_interval
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Ada call:** `Count_Ratio.Count_Ratio_Interval (A, B : Natural; Exposure_A, Exposure_B, Cl : Real; Method : Ratio_Method) return Count_Ratio.Ratio_Result`
+
+**Inputs:**
+- `a`, `b`: the two counts. `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level. A finite number above 0 and below 1.
+- `method`: a `Ratio_Method` record. `Kind` is `Exact`, `Wilson` or `Bayes`. `Prior_A` and `Prior_B` (above 0, at most 1,000,000) are read only for `Bayes`.
+
+**Result:** A `Ratio_Limits` record with `Low` and, when the upper limit exists, `High`. The discriminant `Has_High` is `False` when the upper limit does not exist (`b = 0` with `Exact` or `Wilson`). Then the record has no `High`, so the absence is not a number. Test `Has_High` before you read `High`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bound is below the smallest normal number (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+**Example:**
+
+```ada
+R : constant Count_Ratio.Ratio_Result :=
+  Count_Ratio.Count_Ratio_Interval (5, 0, 1.0, 1.0, 0.9, (Kind => Count_Ratio.Exact, others => <>));
+--  R.Success is True and R.Value.Has_High is False.
+```
+
+### hardness_ratio_interval
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Ada call:** `Count_Ratio.Hardness_Ratio_Interval (Hard, Soft : Natural; Exposure_Hard, Exposure_Soft, Cl : Real; Method : Ratio_Method) return Count_Ratio.Hardness_Result`
+
+**Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` above.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`: as above.
+
+**Result:** A record with `Low` and `High`, both from -1 to 1. A missing upper limit of the ratio gives `High` = 1, so this result always has both limits.
+
+**It fails when:** as `count_ratio_interval`.
+
+**Ada types:** as `count_ratio_interval`.
 
 ### cash
 

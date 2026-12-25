@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Ada: `Count_Ratio.Count_Ratio_Interval` and `Count_Ratio.Hardness_Ratio_Interval` give limits for the ratio of two counts and for the hardness ratio, with the methods `Exact`, `Wilson` and `Bayes`. An upper limit that does not exist gives a result with `Has_High` False and no `High`, not a number. A test replays the oracle rows of the Rust function.
 - Go: `CountRatioInterval` and `HardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio, with the methods `RatioExact`, `RatioWilson` and `RatioBayes`. An upper limit that does not exist gives `hasHigh` false, not a number. A test replays the oracle rows of the Rust library.
 - Rust: `count_ratio_interval` and `hardness_ratio_interval` give limits for the ratio of two counts and for the hardness ratio, with the methods Exact, Wilson and Bayes. An upper limit that does not exist (`b = 0`) is absent. The background is not subtracted.
 - C: `rm_physstats_count_ratio_interval` and `rm_physstats_hardness_ratio_interval` (each with `_f32`). An upper limit that does not exist gives NaN and the new status `RM_PHYSSTATS_ABSENT_LIMIT` (6), never 0.
