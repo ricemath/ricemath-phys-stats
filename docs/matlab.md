@@ -1475,7 +1475,94 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The functions `cash`, `cstat`, `cstat_expected` and `wstat` take vectors. Pass the vectors of equal length, for example `ricemath.physstats.cash(counts, model)`. The first vector sets the length. Each count must be a whole number from 0 to 4294967295. A bad call stops with an error that names the input. These functions use double precision only.
+### `cash`
+
+- **In plain words:** Scores how well a model fits a set of counts, bin by bin. Lower is a better fit. You need it to compare a model with the observed events when the counts are small.
+
+- **Call:** `ricemath.physstats.cash(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | double, real, full vector | events (count) | the observed count in each bin | Whole numbers from 0 to 4294967295 |
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers; same length as `counts` |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cash([3 5 2], [2.5 4.0 2.0]);
+```
+
+- **Method:** It is 2 times the sum over the bins of the model count minus the observed count times the natural logarithm of the model count. A bin with an observed count of 0 adds 2 times its model count.
+
+### `cstat`
+
+- **In plain words:** Scores a fit like `cash`, but on the Poisson deviance scale. The best fit gives 0.
+
+- **Call:** `ricemath.physstats.cstat(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | double, real, full vector | events (count) | the observed count in each bin | Whole numbers from 0 to 4294967295 |
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers; same length as `counts` |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cstat([3 5 2], [2.5 4.0 2.0]);
+```
+
+- **Method:** It is 2 times the sum over the bins of the model count minus the observed count plus the observed count times the natural logarithm of the observed count divided by the model count. It is 0 when the model equals the counts.
+
+### `cstat_expected`
+
+- **In plain words:** Gives the average and the spread of `cstat` when the counts follow the model. You need it to know what a typical `cstat` value looks like.
+
+- **Call:** `ricemath.physstats.cstat_expected(model)`. Use the full name.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers |
+
+- **Result:** a `1x2` `double` array: the mean and the variance.
+- **Errors:** a model that is not a real vector stops with an error that names the input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cstat_expected([2.5 4.0 2.0]);
+```
+
+- **Method:** It uses the closed form of the mean and the variance of the statistic for each bin, summed over the bins.
+
+### `wstat`
+
+- **In plain words:** Scores an on region against an off region whose background is known from a control measurement. You need it when a signal sits on a background that you measure separately.
+
+- **Call:** `ricemath.physstats.wstat(on_counts, off_counts, model_signal, tau)`. Use the full name. The three vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `on_counts` | double, real, full vector | events (count) | the counts in the on region of each bin | Whole numbers from 0 to 4294967295 |
+| `off_counts` | double, real, full vector | events (count) | the counts in the off region of each bin | Whole numbers from 0 to 4294967295 |
+| `model_signal` | double, real, full vector | events | the expected signal in each bin | Real numbers; same length as `on_counts` |
+| `tau` | double, real, scalar | ratio of the on and off exposures (dimensionless) | the ratio of the on and off exposures | A finite number above 0 |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.wstat([3 5 2], [4 6 1], [0.5 1.0 0.2], 1.0);
+```
+
+- **Method:** It uses the profile of the background in the off region, scaled by `tau`.
 
 Not in this language: onoff_profile_b_batch, batch_kernel
 
