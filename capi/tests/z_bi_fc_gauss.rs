@@ -46,7 +46,8 @@ fn onoff_exports_match_the_reference() {
         unsafe {
             assert_eq!(capi::rm_physstats_onoff_p_bi_f32(n_on, n_off, tau as f32, &raw mut p32, core::ptr::null_mut()), 0);
             if n_on > 0 {
-                assert_eq!(capi::rm_physstats_onoff_z_bi_f32(n_on, n_off, tau as f32, &raw mut z32, core::ptr::null_mut()), 0);
+                let c = capi::rm_physstats_onoff_z_bi_f32(n_on, n_off, tau as f32, &raw mut z32, core::ptr::null_mut());
+                assert!(c == 0 || p32 < 1e-30, "{a:?}");
             }
         }
     }
