@@ -1,5 +1,6 @@
 function test_vector_args()
-    % The four Cash functions with vector inputs agree with the reference rows, and bad vector calls name the input.
+    % The four Cash functions with vector inputs agree with the reference rows,
+    % and bad vector calls name the input.
     % Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
     path = fullfile(here, '..', '..', 'tests', 'data', 'fraction_cash.tsv');
