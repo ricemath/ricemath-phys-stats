@@ -172,6 +172,11 @@ Index of the functions:
 - [`li_ma_z`](#li_ma_z): Tells you how strong a signal looks when you count `n_on` events in the signal region and `n_off` in the control region.
 - [`onoff_profile_b`](#onoff_profile_b): Tells you the best fit for the background when the signal is fixed to `s`.
 - [`onoff_q`](#onoff_q): Gives you the test statistic for a signal `s` in an on/off search.
+- [`fc_gauss_acceptance`](#fc_gauss_acceptance): Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative.
+- [`fc_gauss_interval`](#fc_gauss_interval): Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1.
+- [`fc_gauss_interval_sigma`](#fc_gauss_interval_sigma): Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`.
+- [`onoff_p_bi`](#onoff_p_bi): Gives you the binomial p-value of an on/off count.
+- [`onoff_z_bi`](#onoff_z_bi): Gives you the significance of an on/off count from the binomial p-value.
 
 **Intervals for fractions and small counts.** These functions give the range of a fraction and the fit statistics of counts.
 
@@ -1301,6 +1306,217 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Method:** It compares the likelihood at the fitted background with the best fit.
 
+### `fc_gauss_acceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+- **Call:**
+
+  ```rust
+  pub fn fc_gauss_acceptance<T: Float>(
+      m: T,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `m` (`f64` or `f32`, unit none (units of the standard deviation)): the true mean. Limits: A finite number, 0 or more.
+  - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[x1, x2]`, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+
+- **Errors:**
+
+  - Cause: `m` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fc_gauss_acceptance;
+  let r = fc_gauss_acceptance(10.0_f64, 0.9)?;
+  println!("{r:?}");
+  ```
+
+  It prints:
+
+  ```text
+  [8.355146373048527, 11.644853626951473]
+  ```
+
+- **Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+### `fc_gauss_interval`
+
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+- **Call:**
+
+  ```rust
+  pub fn fc_gauss_interval<T: Float>(
+      x: T,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `x` (`f64` or `f32`, unit none (units of the standard deviation)): the measured value. Limits: A finite number of any sign.
+  - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[lo, hi]`, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+
+- **Errors:**
+
+  - Cause: `x` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fc_gauss_interval;
+  let r = fc_gauss_interval(1.0_f64, 0.9)?;
+  println!("{r:?}");
+  ```
+
+  It prints:
+
+  ```text
+  [0.0, 2.6448536269514724]
+  ```
+
+- **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+### `fc_gauss_interval_sigma`
+
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+- **Call:**
+
+  ```rust
+  pub fn fc_gauss_interval_sigma<T: Float>(
+      x: T,
+      sigma: T,
+      cl: T,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `x` (`f64` or `f32`, unit same unit as `sigma`): the measured value. Limits: A finite number of any sign.
+  - `sigma` (`f64` or `f32`, unit same unit as `x`): the standard deviation of the measurement. Limits: A finite number above 0.
+  - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
+
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[lo, hi]`, in the unit of `x`.
+
+- **Errors:**
+
+  - Cause: an input is outside its limits or is not a finite number (`Error::InvalidInput`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::fc_gauss_interval_sigma;
+  let r = fc_gauss_interval_sigma(2.0_f64, 2.0, 0.9)?;
+  println!("{r:?}");
+  ```
+
+  It prints:
+
+  ```text
+  [0.0, 5.289707253902945]
+  ```
+
+- **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
+
+### `onoff_p_bi`
+
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+- **Call:**
+
+  ```rust
+  pub fn onoff_p_bi<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 0 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+
+- **Result:** type `T`, the p-value in 0 to 1. For `n_on = 0` it is 1.
+
+- **Errors:**
+
+  - Cause: `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or the incomplete beta function has no value (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::onoff_p_bi;
+  let r = onoff_p_bi(10, 5, 2.0_f64)?;
+  println!("{r:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  0.0085
+  ```
+
+- **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+### `onoff_z_bi`
+
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+- **Call:**
+
+  ```rust
+  pub fn onoff_z_bi<T: Float>(
+      n_on: u32,
+      n_off: u32,
+      tau: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `n_on` (`u32`, unit events): the count in the signal region. Limits: A whole number, 1 to 1,000,000.
+  - `n_off` (`u32`, unit events): the count in the control region. Limits: A whole number, 0 to 1,000,000.
+  - `tau` (`f64` or `f32`, unit none (ratio)): the ratio of the control exposure to the signal exposure. Limits: A finite number above 0.
+
+- **Result:** type `T`, the significance in standard deviations. It is negative when the p-value is above 1/2.
+
+- **Errors:**
+
+  - Cause: `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`Error::NoValue`).
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::onoff_z_bi;
+  let r = onoff_z_bi(10, 5, 2.0_f64)?;
+  println!("{r:.4}");
+  ```
+
+  It prints:
+
+  ```text
+  2.3865
+  ```
+
+- **Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
 ### `poisson_cdf`
 
 - **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
@@ -1987,7 +2203,8 @@ First release of the Rust crate `ricemath-phys-stats` on crates.io.
 - CLs method and expected bands: `cls_values`, `cls_upper_limit`, `cls_expected_limits`.
 - Feldman-Cousins Poisson intervals: `fc_acceptance`, `fc_interval`.
 - Asymptotic profile likelihood: `p_value_from_q`, `p_value_q_tilde`, `cls_from_q`, `expected_cls_limit`.
-- On/off profile likelihood: `li_ma_z`, `onoff_profile_b`, `onoff_q`.
+- On/off profile likelihood: `li_ma_z`, `onoff_profile_b`, `onoff_q`, `onoff_p_bi`, `onoff_z_bi`.
+- Feldman-Cousins for a bounded Gaussian mean: `fc_gauss_acceptance`, `fc_gauss_interval`, `fc_gauss_interval_sigma`.
 - Look-elsewhere corrections: `gross_vitells_p_global`, `trials_factor`, `sidak_p_global`.
 - All 30 functions work with f32 and f64, allocate no memory, and work without the standard library.
 - Bad input gives an `Error` and not a wrong number.

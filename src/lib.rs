@@ -78,6 +78,7 @@ pub mod beta;
 pub mod cash;
 pub mod cls;
 pub mod counting;
+pub mod fc_gauss;
 pub mod fc_poisson;
 pub mod fraction;
 pub mod lee;
@@ -100,13 +101,14 @@ pub use beta::{beta_cdf, beta_quantile};
 pub use cash::{cash, cstat, cstat_expected, wstat};
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
 pub use counting::{discovery_count, discovery_p_value, lr_discovery_z};
+pub use fc_gauss::{fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma};
 pub use fc_poisson::{fc_acceptance, fc_interval};
 pub use fraction::{fraction_interval_bayes, fraction_interval_exact};
 pub use fraction::{fraction_interval_wilson, fraction_median_bayes};
 pub use lee::{gross_vitells_p_global, sidak_p_global, trials_factor};
 pub use limits::{central_interval, lower_limit, upper_limit};
 pub use normal::{normal_cdf, normal_sf, z_from_p};
-pub use onoff::{li_ma_z, onoff_profile_b, onoff_q};
+pub use onoff::{li_ma_z, onoff_p_bi, onoff_profile_b, onoff_q, onoff_z_bi};
 pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
 
 /// The crate version, from `Cargo.toml`.

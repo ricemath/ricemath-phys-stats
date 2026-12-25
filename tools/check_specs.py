@@ -30,6 +30,7 @@ MODULES = [
     "beta",
     "fraction",
     "cash",
+    "fc_gauss",
 ]
 KEYS = [
     "name",

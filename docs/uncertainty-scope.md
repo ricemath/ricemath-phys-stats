@@ -128,6 +128,11 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `cstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 | `cstat_expected` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 | `wstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
+| `fc_gauss_acceptance` | out of scope: no first-order rule is written in this task; see docs/expansion/z-bi-and-gaussian-feldman-cousins.md | not applicable | plain function only; [source](../src/fc_gauss.rs) |
+| `fc_gauss_interval` | out of scope: no first-order rule is written in this task; see docs/expansion/z-bi-and-gaussian-feldman-cousins.md | not applicable | plain function only; [source](../src/fc_gauss.rs) |
+| `fc_gauss_interval_sigma` | out of scope: no first-order rule is written in this task; see docs/expansion/z-bi-and-gaussian-feldman-cousins.md | not applicable | plain function only; [source](../src/fc_gauss.rs) |
+| `onoff_p_bi` | out of scope: no first-order rule is written in this task; see docs/expansion/z-bi-and-gaussian-feldman-cousins.md | not applicable | plain function only; [source](../src/onoff.rs) |
+| `onoff_z_bi` | out of scope: no first-order rule is written in this task; see docs/expansion/z-bi-and-gaussian-feldman-cousins.md | not applicable | plain function only; [source](../src/onoff.rs) |
 
 ## Seams
 Generated with mpmath 1.3.0; precision 50 decimal digits (extra guard precision for numerical differentiation).
@@ -351,6 +356,26 @@ The table gives right minus left value and partial slopes with respect to the na
 ### wstat
 
 **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+### fc_gauss_acceptance
+
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+### fc_gauss_interval
+
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+### fc_gauss_interval_sigma
+
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+### onoff_p_bi
+
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+### onoff_z_bi
+
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 ## Release notes
 

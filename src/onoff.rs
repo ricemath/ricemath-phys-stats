@@ -36,8 +36,10 @@
 //! Fixture rows: `tests/fixtures/cases.tsv` and `cases_f32.tsv`, `args` = `n_on, n_off, alpha`
 //! or `n_on, n_off, tau, s` (counts with `c.count(i)`); result vector `[value]`.
 
+use crate::beta::beta_cdf;
 use crate::error::{Error, check_count, check_nonneg, check_positive, no_value};
 use crate::float::Float;
+use crate::normal::z_from_p;
 
 /// Tells you how strong a signal looks when you count `n_on` events in the signal region and
 /// `n_off` in the control region. You need it in gamma-ray astronomy and similar searches.
@@ -279,6 +281,124 @@ fn finite<T: Float>(v: T) -> Result<T, Error> {
     } else {
         Err(no_value("the result is not finite"))
     }
+}
+
+/// The binomial p-value of the on/off problem without the input checks (crate-internal).
+fn p_bi_unchecked<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
+    if n_on == 0 {
+        return Ok(T::ONE);
+    }
+    let rho = T::ONE / (T::ONE + tau);
+    beta_cdf(rho, T::from_u32(n_on), T::from_u32(n_off + 1))
+}
+
+/// Gives you the p-value of an on/off measurement when you treat the total count as fixed. You
+/// need it when the background region is small and the Poisson form of Li and Ma is not safe.
+///
+/// The binomial p-value `p = sum_(j = n_on)^(n_tot) C(n_tot, j) rho^j (1 - rho)^(n_tot - j)`
+/// with `n_tot = n_on + n_off` and `rho = 1 / (1 + tau)`. It is the regularised incomplete beta
+/// function `I_rho(n_on, 1 + n_off)`. Source: Cousins, Linnemann and Tucker,
+/// equations (3), (13) and (14) (the text of the task, `read: via`). `n_on = 0` gives 1.
+///
+/// # Usage
+///
+/// `n_on` and `n_off` are dimensionless event counts, at most [`MAX_COUNT`](crate::MAX_COUNT).
+/// `tau` is the dimensionless ratio of the exposure of the off region to that of the on region
+/// (`tau = 1 / alpha`); it is finite and above 0. The result is a probability in `[0, 1]`.
+/// Only integer counts are accepted. For the accuracy see `docs/expansion/z-bi-and-gaussian-feldman-cousins.md`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"n_on"` or `"n_off"` above [`MAX_COUNT`](crate::MAX_COUNT); `"tau"`
+/// not finite or not above 0. [`Error::NoValue`] when the incomplete beta function has no value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::onoff_p_bi;
+/// // n_on = 1, n_off = 0, tau = 1: p = P(K >= 1), K ~ Bin(1, 1/2) = 1/2.
+/// let p = onoff_p_bi(1, 0, 1.0_f64).unwrap();
+/// assert!((p - 0.5).abs() < 1e-14);
+/// ```
+///
+/// # How it fits
+///
+/// [`onoff_z_bi`] turns this p-value into a significance. [`li_ma_z`] is the profile-likelihood
+/// counterpart; [`crate::beta_cdf`] is the function that this one calls.
+///
+/// # See also
+///
+/// [`onoff_z_bi`], [`li_ma_z`].
+pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
+    check_count("n_on", n_on)?;
+    check_count("n_off", n_off)?;
+    check_positive("tau", tau)?;
+    p_bi_unchecked(n_on, n_off, tau)
+}
+
+/// Gives you the significance of an on/off measurement from the binomial p-value. You need it for
+/// small counts in the background region.
+///
+/// `Z = sqrt(2) erfinv(1 - 2 p)` with `p` of [`onoff_p_bi`] (Cousins, Linnemann and Tucker,
+/// equations (3), (13) and (14); `read: via` the task text). The function
+/// takes `Z` from the normal quantile on the side of the smaller tail, so a `p` of `1e-300` gives
+/// a correct `Z`; a `p` above one half is computed from the complementary beta function
+/// `I_(1 - rho)(1 + n_off, n_on)` and gives a negative `Z`.
+///
+/// # Usage
+///
+/// `n_on` and `n_off` are dimensionless counts, at most [`MAX_COUNT`](crate::MAX_COUNT). `tau` is
+/// finite and above 0 (exposure ratio off over on). The result is in standard deviations.
+/// `n_on = 0` has `p = 1` and `Z = -infinity`: that is an error, not a value. Use `f64` when
+/// `p` falls below `f32::MIN_POSITIVE`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `"n_on"` or `"n_off"` above [`MAX_COUNT`](crate::MAX_COUNT); `"tau"`
+/// not finite or not above 0. [`Error::NoValue`] when `n_on = 0`, or when the smaller tail is
+/// below the smallest normal number of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_phys_stats::onoff_z_bi;
+/// // p = 1/2 gives Z = 0.
+/// let z = onoff_z_bi(1, 0, 1.0_f64).unwrap();
+/// assert!(z.abs() < 1e-14);
+/// ```
+///
+/// # How it fits
+///
+/// This function calls [`onoff_p_bi`] and [`crate::z_from_p`]. Compare [`li_ma_z`].
+///
+/// # See also
+///
+/// [`onoff_p_bi`], [`li_ma_z`].
+pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
+    check_count("n_on", n_on)?;
+    check_count("n_off", n_off)?;
+    check_positive("tau", tau)?;
+    if n_on == 0 {
+        return Err(no_value("n_on = 0 gives p = 1 and an infinite negative Z"));
+    }
+    let p = p_bi_unchecked(n_on, n_off, tau)?;
+    let (tail, negate) = if p > T::HALF {
+        let q = beta_cdf(
+            tau / (T::ONE + tau),
+            T::from_u32(n_off + 1),
+            T::from_u32(n_on),
+        )?;
+        (q, true)
+    } else {
+        (p, false)
+    };
+    if tail < T::MIN_POSITIVE {
+        return Err(no_value(
+            "the smaller tail is below the smallest normal number",
+        ));
+    }
+    let z = z_from_p(tail).map_err(|_| no_value("no significance for this tail"))?;
+    Ok(if negate { -z } else { z })
 }
 
 include!("onoff_u.rs");
