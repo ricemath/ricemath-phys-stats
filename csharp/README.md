@@ -9,22 +9,25 @@ The assembly is `RiceMath.PhysStats`. It has no third-party package.
 
 ## Install
 
-Add the NuGet package. It holds the native library, so you install no C library:
+The package is not on NuGet yet. Until then, build it from the source. Use a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-phys-stats-capi
+dotnet build csharp/src/RiceMath.PhysStats.csproj -c Release
+dotnet add reference csharp/src/RiceMath.PhysStats.csproj
+```
+
+Run `dotnet add reference` in the folder of your own project, and give the path of the project file in the copy. Set the environment variable `RICEMATH_PHYS_STATS_LIB` to the full path of the C library that `cargo build` made in `target/release/`.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.PhysStats
 ```
 
-The package has the native library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The package is to have the native library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built, so the package has no library for it. On win-arm64, build the
 library from this repository and set `RICEMATH_PHYS_STATS_LIB`.
-
-To build the assembly and the native library from this repository instead:
-
-```sh
-cargo build --release -p ricemath-phys-stats-capi
-dotnet build csharp/src/RiceMath.PhysStats.csproj -c Release
-```
 
 Reference `RiceMath.PhysStats.dll` from your project. The assembly needs .NET 10 or later.
 It finds the native library in this order:
