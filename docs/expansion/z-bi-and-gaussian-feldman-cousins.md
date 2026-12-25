@@ -44,4 +44,4 @@ crate; exact fractions for `n_on + n_off <= 60`).
 
 C (`rm_physstats_onoff_p_bi`, `rm_physstats_onoff_z_bi`, `rm_physstats_fc_gauss_acceptance`, `rm_physstats_fc_gauss_interval`,
 `rm_physstats_fc_gauss_interval_sigma`, each with an `_f32` form), C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave,
-R, Fortran and COBOL. Each has a test that replays `tests/data/z_bi_fc_gauss.tsv` and one test of invalid input.
+R, Fortran and COBOL, and the native ports Go (`OnoffPBi`, `OnoffZBi`, `FcGaussAcceptance`, `FcGaussInterval`, `FcGaussIntervalSigma`) and Ada (package `Z_Bi_Fc_Gauss`). JavaScript, WebAssembly and the Excel add-in do not have them yet. Each has a test that replays `tests/data/z_bi_fc_gauss.tsv` and one test of invalid input.

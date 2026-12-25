@@ -808,6 +808,8 @@ It gives `2.3865`. The significance comes from the smaller tail of the normal cu
 
 **How it fits:** This function calls [onoff_p_bi](#onoff_p_bi). Compare [li_ma_z](#li_ma_z).
 
+**Languages for the five functions from `onoff_p_bi` to `fc_gauss_interval_sigma`:** Rust, C and the languages over it, Go (`OnoffPBi`, `OnoffZBi`, `FcGaussAcceptance`, `FcGaussInterval`, `FcGaussIntervalSigma`) and Ada (package `Z_Bi_Fc_Gauss`). WebAssembly, JavaScript and Excel do not have them yet; their pages name the five functions and give this reason.
+
 ## Look-elsewhere corrections
 
 A search that looks in many places finds a chance peak more easily. These functions correct for that.
