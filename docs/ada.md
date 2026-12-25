@@ -836,6 +836,38 @@ The child package `Ricemath_Phys_Stats.Uncertain` is generic over `Real`. It has
 
 Each result is a record with `Success`. When it is `True`, read `Value`, `Std_Dev`, `Gradient` and `Note`. Read the note as text with `Unc.Image (R.Note)`. The text is empty when there is no note, or `near_limit: <input>` when an input is within two deviations of the edge of its range.
 
+### Functions with an uncertainty form
+
+Each function below has a same-name form in `Unc` (`Ricemath_Phys_Stats.Uncertain`). Counts stay exact; real inputs are `Measured`. The first column is the plain call and the second is the call with an uncertainty.
+
+| Function | Plain call | Call with uncertainty |
+| --- | --- | --- |
+| `Normal_Sf` | `Normal.Normal_Sf (2.0)` | `Unc.Normal_Sf ((2.0, 0.1))` |
+| `Normal_Cdf` | `Normal.Normal_Cdf (2.0)` | `Unc.Normal_Cdf ((2.0, 0.1))` |
+| `Z_From_P` | `Normal.Z_From_P (0.05)` | `Unc.Z_From_P ((0.05, 0.005))` |
+| `Asimov_Discovery_Z` | `Asimov.Asimov_Discovery_Z (5.0, 2.0)` | `Unc.Asimov_Discovery_Z ((5.0, 0.5), (2.0, 0.3))` |
+| `Asimov_Exclusion_Z` | `Asimov.Asimov_Exclusion_Z (5.0, 2.0)` | `Unc.Asimov_Exclusion_Z ((5.0, 0.5), (2.0, 0.3))` |
+| `Cls_From_Q` | `Asymptotic.Cls_From_Q (2.0, 6.0)` | `Unc.Cls_From_Q ((2.0, 0.1), (6.0, 0.1))` |
+| `Li_Ma_Z` | `Onoff.Li_Ma_Z (10, 20, 0.5)` | `Unc.Li_Ma_Z (10, 20, (0.5, 0.05))` |
+| `Lower_Limit` | `Limits.Lower_Limit (3, 0.9)` | `Unc.Lower_Limit (3, (0.9, 0.01))` |
+| `Upper_Limit` | `Limits.Upper_Limit (3, 0.9)` | `Unc.Upper_Limit (3, (0.9, 0.01))` |
+| `Central_Interval` | `Limits.Central_Interval (4, 0.9)` | `Unc.Central_Interval (4, (0.9, 0.01))` |
+| `Poisson_Pmf` | `Poisson.Poisson_Pmf (3, 2.0)` | `Unc.Poisson_Pmf (3, (2.0, 0.2))` |
+| `Poisson_Cdf` | `Poisson.Poisson_Cdf (3, 2.0)` | `Unc.Poisson_Cdf (3, (2.0, 0.2))` |
+| `Poisson_Sf` | `Poisson.Poisson_Sf (3, 2.0)` | `Unc.Poisson_Sf (3, (2.0, 0.2))` |
+| `Onoff_Profile_B` | `Onoff.Onoff_Profile_B (10, 20, 2.0, 1.0)` | `Unc.Onoff_Profile_B (10, 20, (2.0, 0.1), (1.0, 0.1))` |
+| `Onoff_Q` | `Onoff.Onoff_Q (10, 20, 2.0, 1.0)` | `Unc.Onoff_Q (10, 20, (2.0, 0.1), (1.0, 0.1))` |
+| `P_Value_From_Q` | `Asymptotic.P_Value_From_Q (9.0)` | `Unc.P_Value_From_Q ((9.0, 0.3))` |
+| `P_Value_Q_Tilde` | `Asymptotic.P_Value_Q_Tilde (9.0, 2.0)` | `Unc.P_Value_Q_Tilde ((9.0, 0.3), (2.0, 0.2))` |
+| `Discovery_P_Value` | `Counting.Discovery_P_Value (10, 3.0)` | `Unc.Discovery_P_Value (10, (3.0, 0.3))` |
+| `Lr_Discovery_Z` | `Counting.Lr_Discovery_Z (10, 3.0)` | `Unc.Lr_Discovery_Z (10, (3.0, 0.3))` |
+| `Sidak_P_Global` | `Lee.Sidak_P_Global (0.01, 5.0)` | `Unc.Sidak_P_Global ((0.01, 0.001), (5.0, 0.5))` |
+| `Gross_Vitells_P_Global` | `Lee.Gross_Vitells_P_Global (9.0, 3.0, 1.0)` | `Unc.Gross_Vitells_P_Global ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1))` |
+| `Trials_Factor` | `Lee.Trials_Factor (9.0, 3.0, 1.0)` | `Unc.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1))` |
+| `Expected_Cls_Limit` | `Asymptotic.Expected_Cls_Limit (1.0, 0.95, 0.0)` | `Unc.Expected_Cls_Limit ((1.0, 0.1), (0.95, 0.01), (0.0, 0.0))` |
+
+Functions with three real inputs use `Measured_Result_3`, `Correlation_3` and `Gradient_Array_3`. The two-output functions (`P_Value_From_Q`, `P_Value_Q_Tilde`, `Discovery_P_Value`, `Central_Interval`) give a `Pair_Result`; read `Items (K)` when `Available` is `True`.
+
 ### exact
 
 **Ada call:** `Unc.Exact (Value : Real) return Unc.Measured`
