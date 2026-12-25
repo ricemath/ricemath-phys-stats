@@ -60,6 +60,14 @@ All ten functions, each in `double` and `float`, are in:
 - R (`r/`, the `.Call` wrappers in `r/src/wrap.c`; each function has `single = TRUE`). The vector inputs are
   checked for equal length in R before the C call.
 
+- WebAssembly (`wasm/`): the numbered table of `wasm/src/lib.rs` has the six scalar functions now (numbers 30
+  to 35: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`,
+  `fraction_interval_exact`, `fraction_interval_wilson`), in the order of the C exports, with the wrapper
+  `wasm/js/phys-stats.js`, the types and the README examples (36 functions). The four array functions of
+  Cash and W are not in the wasm table (no export of the C library for the table). The wasm replay has no
+  fixture rows for numbers 30 to 35 in `tests/fixtures/cases.tsv`; their reference rows are the file
+  `tests/data/fraction_cash.tsv`.
+
 Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL, Go, Ada, JavaScript.
 Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
 
