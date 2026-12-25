@@ -1,5 +1,8 @@
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
+with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Lee;
+with Ricemath_Phys_Stats.Poisson;
 with Ricemath_Phys_Stats.Float_Ops;
 with Ricemath_Phys_Stats.Limits;
 with Ricemath_Phys_Stats.Onoff;
@@ -15,6 +18,10 @@ is
    package Plain_Asym is new Ricemath_Phys_Stats.Asymptotic (Real);
    package Plain_Onoff is new Ricemath_Phys_Stats.Onoff (Real);
    package Plain_Limits is new Ricemath_Phys_Stats.Limits (Real);
+
+   package Plain_Count is new Ricemath_Phys_Stats.Counting (Real);
+   package Plain_Lee is new Ricemath_Phys_Stats.Lee (Real);
+   package Plain_Pois is new Ricemath_Phys_Stats.Poisson (Real);
 
    Inv_Sqrt_Tau : constant Real := 0.39894228040143267794;
    Two          : constant Real := 2.0;
@@ -306,4 +313,139 @@ is
            Identity,
            Range_Note ("cl", Cl, 0.0, 1.0));
    end Lower_Limit;
+
+   function Upper_Limit (N : Natural; Cl : Measured) return Measured_Result is
+      Plain : constant Plain_Limits.Result :=
+        Plain_Limits.Upper_Limit (N, Cl.Value);
+   begin
+      if Bad_Dev (Cl) then
+         return Fail ("std_dev", "cl: must be finite and not negative");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      return
+        Finish
+          (Plain.Value,
+           [1.0
+            / Plain_Limits.P.Pmf
+                (Plain_Limits.P.Wide_Count (N), Plain.Value),
+            0.0],
+           [Cl.Std_Dev, 0.0],
+           1,
+           Identity,
+           Range_Note ("cl", Cl, 0.0, 1.0));
+   end Upper_Limit;
+
+   Mean_Top : constant Real := Real (Max_Mean) * (1.0 + Real'Epsilon);
+
+   --  Shared body of the three Poisson forms; Kind 0 pmf, 1 cdf, 2 sf.
+   function Poisson_Form
+     (N : Natural; Mu : Measured; Kind : Natural) return Measured_Result
+   is
+      Plain : constant Plain_Pois.Result :=
+        (case Kind is
+           when 0      => Plain_Pois.Poisson_Pmf (N, Mu.Value),
+           when 1      => Plain_Pois.Poisson_Cdf (N, Mu.Value),
+           when others => Plain_Pois.Poisson_Sf (N, Mu.Value));
+      W     : constant Plain_Pois.Wide_Count := Plain_Pois.Wide_Count (N);
+      G     : Real;
+   begin
+      if Bad_Dev (Mu) then
+         return Fail ("std_dev", "mu: must be finite and not negative");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      declare
+         Below : constant Real :=
+           (if N = 0 then 0.0 else Plain_Pois.Pmf (W - 1, Mu.Value));
+      begin
+         G :=
+           (case Kind is
+              when 0      => Below - Plain_Pois.Pmf (W, Mu.Value),
+              when 1      => -Plain_Pois.Pmf (W, Mu.Value),
+              when others => Below);
+      end;
+      return
+        Finish
+          (Plain.Value,
+           [G, 0.0],
+           [Mu.Std_Dev, 0.0],
+           1,
+           Identity,
+           Range_Note ("mu", Mu, 0.0, Mean_Top));
+   end Poisson_Form;
+
+   function Poisson_Pmf (N : Natural; Mu : Measured) return Measured_Result
+   is (Poisson_Form (N, Mu, 0));
+
+   function Poisson_Cdf (N : Natural; Mu : Measured) return Measured_Result
+   is (Poisson_Form (N, Mu, 1));
+
+   function Poisson_Sf (N : Natural; Mu : Measured) return Measured_Result
+   is (Poisson_Form (N, Mu, 2));
+
+   function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result
+   is
+      Plain : constant Plain_Count.Result :=
+        Plain_Count.Lr_Discovery_Z (N, B.Value);
+      G     : Real;
+   begin
+      if Bad_Dev (B) then
+         return Fail ("std_dev", "b: must be finite and not negative");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if N = 0 then
+         G := -1.0 / Ops.Sqrt (Two * B.Value);
+      elsif Plain.Value = 0.0 then
+         G := -1.0 / Ops.Sqrt (B.Value);
+      else
+         G := -abs (Real (N) - B.Value) / (B.Value * abs Plain.Value);
+      end if;
+      return
+        Finish
+          (Plain.Value,
+           [G, 0.0],
+           [B.Std_Dev, 0.0],
+           1,
+           Identity,
+           Range_Note ("b", B, 0.0, Real (Max_Mean)));
+   end Lr_Discovery_Z;
+
+   function Sidak_P_Global
+     (P_Local, Trials : Measured; R : Correlation := Identity)
+      return Measured_Result
+   is
+      Plain : constant Plain_Lee.Result :=
+        Plain_Lee.Sidak_P_Global (P_Local.Value, Trials.Value);
+      Np    : constant Note := Range_Note ("p_local", P_Local, 0.0, 1.0);
+      Nt    : constant Note :=
+        Range_Note ("trials", Trials, 1.0, Real'Last);
+      P     : constant Real := P_Local.Value;
+      N     : constant Real := Trials.Value;
+      L     : Real;
+      G     : Gradient_Array;
+   begin
+      if Bad_Dev (P_Local) or else Bad_Dev (Trials) then
+         return Fail ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation (R) then
+         return Fail ("correlation", "must be a valid correlation matrix");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if P >= 1.0 then
+         G := [(if N <= 1.0 then 1.0 else 0.0), 0.0];
+      else
+         L := Ops.Ln1p (-P);
+         G := [N * Ops.Exp ((N - 1.0) * L), -L * Ops.Exp (N * L)];
+      end if;
+      return
+        Finish
+          (Plain.Value,
+           G,
+           [P_Local.Std_Dev, Trials.Std_Dev],
+           2,
+           R,
+           (if Np.Kind = Near_Limit then Np else Nt));
+   end Sidak_P_Global;
 end Ricemath_Phys_Stats.Uncertain;
