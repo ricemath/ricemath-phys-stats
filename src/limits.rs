@@ -62,7 +62,7 @@ use crate::uncertain::{self, Field, Measured, Propagated, Unavailable, Uncertain
 ///
 /// # References
 ///
-/// Method: docs/methods/limits.md#upper_limit.
+/// Method: `docs/methods/limits.md#upper_limit`.
 /// Source: Garwood (1936): no locator yet; not read.
 pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
@@ -113,7 +113,7 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/limits.md#lower_limit.
+/// Method: `docs/methods/limits.md#lower_limit`.
 /// Source: Garwood (1936): no locator yet; not read.
 pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
@@ -165,7 +165,7 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/limits.md#central_interval.
+/// Method: `docs/methods/limits.md#central_interval`.
 /// Source: Garwood (1936): no locator yet; not read.
 pub fn central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;

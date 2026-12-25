@@ -118,7 +118,7 @@ fn cstat_term<T: Float>(n: u32, m: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/cash.md#cash.
+/// Method: `docs/methods/cash.md#cash`.
 /// The definition or the derivation is in the method section.
 pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
     check_lengths(counts, model)?;
@@ -172,7 +172,7 @@ pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/cash.md#cstat.
+/// Method: `docs/methods/cash.md#cstat`.
 /// The definition or the derivation is in the method section.
 pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
     check_lengths(counts, model)?;
@@ -227,7 +227,7 @@ pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/cash.md#cstat_expected.
+/// Method: `docs/methods/cash.md#cstat_expected`.
 /// The definition or the derivation is in the method section.
 /// Status: a gap; its source or derivation is not complete.
 pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
@@ -311,7 +311,7 @@ pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/cash.md#wstat.
+/// Method: `docs/methods/cash.md#wstat`.
 /// The definition or the derivation is in the method section.
 pub fn wstat<T: Float>(
     on_counts: &[u32],

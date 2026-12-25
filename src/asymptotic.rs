@@ -75,7 +75,7 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 ///
 /// # References
 ///
-/// Method: docs/methods/asymptotic.md#p_value_from_q.
+/// Method: `docs/methods/asymptotic.md#p_value_from_q`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
@@ -125,7 +125,7 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/asymptotic.md#p_value_q_tilde.
+/// Method: `docs/methods/asymptotic.md#p_value_q_tilde`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error> {
@@ -181,7 +181,7 @@ pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error
 ///
 /// # References
 ///
-/// Method: docs/methods/asymptotic.md#cls_from_q.
+/// Method: `docs/methods/asymptotic.md#cls_from_q`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
@@ -244,7 +244,7 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/asymptotic.md#expected_cls_limit.
+/// Method: `docs/methods/asymptotic.md#expected_cls_limit`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error> {

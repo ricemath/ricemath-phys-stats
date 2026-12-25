@@ -89,7 +89,7 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
 ///
 /// # References
 ///
-/// Method: docs/methods/lee.md#gross_vitells_p_global.
+/// Method: `docs/methods/lee.md#gross_vitells_p_global`.
 /// Source: Gross and Vitells (2010): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
@@ -138,7 +138,7 @@ pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, E
 ///
 /// # References
 ///
-/// Method: docs/methods/lee.md#trials_factor.
+/// Method: `docs/methods/lee.md#trials_factor`.
 /// Source: Gross and Vitells (2010): no locator yet; not read.
 pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     let (g, p_local) = global_and_local(q, n_ref, q_ref)?;
@@ -194,7 +194,7 @@ pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/lee.md#sidak_p_global.
+/// Method: `docs/methods/lee.md#sidak_p_global`.
 /// The definition or the derivation is in the method section.
 pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error> {
     if !p_local.is_finite() || p_local < T::ZERO || p_local > T::ONE {

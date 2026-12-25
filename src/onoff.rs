@@ -90,7 +90,7 @@ use crate::normal::z_from_p;
 ///
 /// # References
 ///
-/// Method: docs/methods/onoff.md#li_ma_z.
+/// Method: `docs/methods/onoff.md#li_ma_z`.
 /// Source: Li and Ma (1983): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
 pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
@@ -164,7 +164,7 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/onoff.md#onoff_profile_b.
+/// Method: `docs/methods/onoff.md#onoff_profile_b`.
 /// The definition or the derivation is in the method section.
 pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
@@ -238,7 +238,7 @@ pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<
 ///
 /// # References
 ///
-/// Method: docs/methods/onoff.md#onoff_q.
+/// Method: `docs/methods/onoff.md#onoff_q`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     let bb = onoff_profile_b(n_on, n_off, tau, s)?;
@@ -348,7 +348,7 @@ fn p_bi_unchecked<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/onoff.md#onoff_p_bi.
+/// Method: `docs/methods/onoff.md#onoff_p_bi`.
 /// The definition or the derivation is in the method section.
 /// Status: a gap; its source or derivation is not complete.
 pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
@@ -399,7 +399,7 @@ pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/onoff.md#onoff_z_bi.
+/// Method: `docs/methods/onoff.md#onoff_z_bi`.
 /// The definition or the derivation is in the method section.
 /// Status: a gap; its source or derivation is not complete.
 pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {

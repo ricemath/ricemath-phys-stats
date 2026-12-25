@@ -57,7 +57,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # References
 ///
-/// Method: docs/methods/batch.md#batch_kernel.
+/// Method: `docs/methods/batch.md#batch_kernel`.
 /// The definition or the derivation is in the method section.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
@@ -90,7 +90,7 @@ pub mod testing {
     ///
     /// # References
     ///
-    /// Method: docs/methods/batch.md#testingforce_scalar_kernel.
+    /// Method: `docs/methods/batch.md#testingforce_scalar_kernel`.
     /// The definition or the derivation is in the method section.
     #[cfg(feature = "simd")]
     pub fn force_scalar_kernel(force: bool) {

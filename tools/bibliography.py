@@ -240,7 +240,7 @@ def check_specs(reg: Register) -> list[str]:
             if (
                 match
                 and work in reg.works
-                and order.get(match.group(1), 0) > order[reg.work_read(work)]
+                and order.get(match.group(1), 0) > order[reg.work_read(str(work))]
             ):
                 errors.append(
                     f"{spec.name}: read {match.group(1)} for {work} is more than the register says"
@@ -257,7 +257,7 @@ def short(reg: Register, key: str) -> str:
     """Give `Cowan et al. (2011)` for a work."""
     work = reg.works.get(key)
     if work is None:
-        return str(key)
+        return key
     names = work.get("authors", [])
     who = person(names[0]) + (
         " et al." if len(names) > 2 else f" and {person(names[1])}" if len(names) == 2 else ""
@@ -272,7 +272,9 @@ def ref_text(reg: Register, ref: dict) -> str:
     """Write one ref in plain words."""
     loc = ref.get("locator")
     where = "no locator yet" if loc in (None, "", "missing") else loc
-    return f"{short(reg, ref.get('work'))}: {where}; {READ_WORDS.get(ref.get('read'), 'unknown')}"
+    work = str(ref.get("work"))
+    read = str(ref.get("read"))
+    return f"{short(reg, work)}: {where}; {READ_WORDS.get(read, 'unknown')}"
 
 
 def reference_lines(reg: Register, name: str) -> list[str]:
@@ -280,7 +282,7 @@ def reference_lines(reg: Register, name: str) -> list[str]:
     entry = (reg.entry(name) or (name, {}))[1]
     if entry.get("kind") == "same-as":
         return [f"Same method as `{entry.get('of')}`; see its entry."]
-    lines = [f"Method: {entry.get('method')}."]
+    lines = [f"Method: `{entry.get('method')}`."]
     lines += [f"Source: {ref_text(reg, r)}." for r in entry.get("refs", [])]
     if not entry.get("refs"):
         lines.append("The definition or the derivation is in the method section.")
@@ -296,7 +298,9 @@ def rewrite_rust(reg: Register, path: Path) -> str:
     for number, name in reversed(public_functions(text)):
         if reg.entry(name) is None:
             continue
-        indent = FN_LINE.match(lines[number]).group(1)
+        found = FN_LINE.match(lines[number])
+        assert found is not None
+        indent = found.group(1)
         end = number - 1
         while end >= 0 and lines[end].lstrip().startswith("#["):
             end -= 1
@@ -397,7 +401,9 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
         body = [x for x in part.rstrip("\n").splitlines() if not x.startswith("**Sources:**")]
         while body and not body[-1].strip():
             body.pop()
-        entry = reg.entry(name)[1]
+        found = reg.entry(name)
+        assert found is not None
+        entry = found[1]
         link = BASE + entry["method"] if entry.get("method") else "docs/bibliography/functions.toml"
         said = [ref_text(reg, r) for r in entry.get("refs", [])] or ["no outside source"]
         status = "complete" if reg.complete(name) else "a gap"

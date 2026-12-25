@@ -85,7 +85,7 @@ use crate::poisson::sf;
 ///
 /// # References
 ///
-/// Method: docs/methods/counting.md#discovery_p_value.
+/// Method: `docs/methods/counting.md#discovery_p_value`.
 /// The definition or the derivation is in the method section.
 pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
     if n < 1 {
@@ -156,7 +156,7 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/counting.md#lr_discovery_z.
+/// Method: `docs/methods/counting.md#lr_discovery_z`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
     check_count("n", n)?;
@@ -224,7 +224,7 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/counting.md#discovery_count.
+/// Method: `docs/methods/counting.md#discovery_count`.
 /// The definition or the derivation is in the method section.
 pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error> {
     check_positive("b", b)?;

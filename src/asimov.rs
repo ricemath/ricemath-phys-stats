@@ -86,7 +86,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// Method: docs/methods/asimov.md#asimov_discovery_z.
+/// Method: `docs/methods/asimov.md#asimov_discovery_z`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
@@ -151,7 +151,7 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/asimov.md#asimov_discovery_z_unc.
+/// Method: `docs/methods/asimov.md#asimov_discovery_z_unc`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Source: Cowan (2012): no locator yet; not read.
 /// Status: a gap; its source or derivation is not complete.
@@ -226,7 +226,7 @@ pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Err
 ///
 /// # References
 ///
-/// Method: docs/methods/asimov.md#asimov_exclusion_z.
+/// Method: `docs/methods/asimov.md#asimov_exclusion_z`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;

@@ -42,7 +42,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     ///
-    /// Method: docs/methods/uncertain.md#measurednew.
+    /// Method: `docs/methods/uncertain.md#measurednew`.
     /// The definition or the derivation is in the method section.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
@@ -71,7 +71,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     ///
-    /// Method: docs/methods/uncertain.md#measuredexact.
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
     /// The definition or the derivation is in the method section.
     #[must_use]
     pub fn exact(value: T) -> Self {
@@ -100,7 +100,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     ///
-    /// Method: docs/methods/uncertain.md#measured-accessors.
+    /// Method: `docs/methods/uncertain.md#measured-accessors`.
     /// The definition or the derivation is in the method section.
     #[must_use]
     pub fn value(&self) -> T {
@@ -126,7 +126,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     ///
-    /// Method: docs/methods/uncertain.md#measured-accessors.
+    /// Method: `docs/methods/uncertain.md#measured-accessors`.
     /// The definition or the derivation is in the method section.
     #[must_use]
     pub fn std_dev(&self) -> T {

@@ -196,7 +196,7 @@ fn cdf_unchecked<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/beta.md#beta_cdf.
+/// Method: `docs/methods/beta.md#beta_cdf`.
 /// The definition or the derivation is in the method section.
 pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
     check_finite("x", x)?;
@@ -245,7 +245,7 @@ pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/beta.md#beta_quantile.
+/// Method: `docs/methods/beta.md#beta_quantile`.
 /// The definition or the derivation is in the method section.
 pub fn beta_quantile<T: Float>(p: T, a: T, b: T) -> Result<T, Error> {
     check_level("p", p)?;

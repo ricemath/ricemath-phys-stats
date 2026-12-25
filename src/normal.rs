@@ -58,7 +58,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// Method: docs/methods/normal.md#normal_sf.
+/// Method: `docs/methods/normal.md#normal_sf`.
 /// The definition or the derivation is in the method section.
 pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
@@ -105,7 +105,7 @@ pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/normal.md#normal_cdf.
+/// Method: `docs/methods/normal.md#normal_cdf`.
 /// The definition or the derivation is in the method section.
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
@@ -155,7 +155,7 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/normal.md#z_from_p.
+/// Method: `docs/methods/normal.md#z_from_p`.
 /// The definition or the derivation is in the method section.
 pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
     check_positive("p", p)?;

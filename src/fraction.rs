@@ -90,7 +90,7 @@ fn order<T: Float>(low: T, high: T) -> [T; 2] {
 ///
 /// # References
 ///
-/// Method: docs/methods/fraction.md#fraction_interval_bayes.
+/// Method: `docs/methods/fraction.md#fraction_interval_bayes`.
 /// Source: Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly.
 pub fn fraction_interval_bayes<T: Float>(
     k: u32,
@@ -148,7 +148,7 @@ pub fn fraction_interval_bayes<T: Float>(
 ///
 /// # References
 ///
-/// Method: docs/methods/fraction.md#fraction_median_bayes.
+/// Method: `docs/methods/fraction.md#fraction_median_bayes`.
 /// Source: Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly.
 pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error> {
     check_fraction(k, n)?;
@@ -201,7 +201,7 @@ pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -
 ///
 /// # References
 ///
-/// Method: docs/methods/fraction.md#fraction_interval_exact.
+/// Method: `docs/methods/fraction.md#fraction_interval_exact`.
 /// Source: Cameron (2011): Eq. 5 to 8 (Clopper and Pearson); read directly.
 pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error> {
     check_fraction(k, n)?;
@@ -267,7 +267,7 @@ pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2]
 ///
 /// # References
 ///
-/// Method: docs/methods/fraction.md#fraction_interval_wilson.
+/// Method: `docs/methods/fraction.md#fraction_interval_wilson`.
 /// The definition or the derivation is in the method section.
 pub fn fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error> {
     check_fraction(k, n)?;

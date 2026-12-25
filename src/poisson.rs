@@ -76,7 +76,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// Method: docs/methods/poisson.md#poisson_pmf.
+/// Method: `docs/methods/poisson.md#poisson_pmf`.
 /// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
@@ -123,7 +123,7 @@ pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/poisson.md#poisson_cdf.
+/// Method: `docs/methods/poisson.md#poisson_cdf`.
 /// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
@@ -173,7 +173,7 @@ pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Method: docs/methods/poisson.md#poisson_sf.
+/// Method: `docs/methods/poisson.md#poisson_sf`.
 /// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;

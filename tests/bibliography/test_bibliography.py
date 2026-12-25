@@ -12,6 +12,7 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 SPEC = importlib.util.spec_from_file_location("bibliography", TOOL)
+assert SPEC is not None and SPEC.loader is not None
 bib = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bib)
 
@@ -172,15 +173,11 @@ def test_direct_ref_with_locator_is_complete() -> None:
 
 
 def test_written_file_that_differs_fails() -> None:
-    """Written file that differs fails."""
-    errors = edit("docs/bibliography/works.bib", "A paper", "Another paper")
-    assert any(e.startswith("docs/bibliography/works.bib: out of date") for e in errors), errors
-
-
-def test_rustdoc_that_differs_fails() -> None:
-    """Rustdoc that differs fails."""
-    errors = edit("src/demo.rs", "# References", "# Sources")
-    assert any(e.startswith("src/demo.rs: out of date") for e in errors), errors
+    """Written bib file and written rustdoc that differ both fail."""
+    bib_errors = edit("docs/bibliography/works.bib", "A paper", "Another paper")
+    assert any(e.startswith("docs/bibliography/works.bib: out of date") for e in bib_errors)
+    doc_errors = edit("src/demo.rs", "# References", "# Sources")
+    assert any(e.startswith("src/demo.rs: out of date") for e in doc_errors), doc_errors
 
 
 def test_spec_read_above_register_fails() -> None:
