@@ -125,6 +125,16 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
 ### sidak_p_global
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+### onoff_p_bi
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+### onoff_z_bi
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+### fc_gauss_acceptance
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+### fc_gauss_interval
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+### fc_gauss_interval_sigma
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
