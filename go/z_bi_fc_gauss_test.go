@@ -13,10 +13,7 @@ type zbiRow struct{ args, vals []float64 }
 
 func zbiRows(t *testing.T, kind string) []zbiRow {
 	t.Helper()
-	text, err := os.ReadFile("../tests/data/z_bi_fc_gauss.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "tests/data/z_bi_fc_gauss.tsv")
 	var out []zbiRow
 	for _, line := range strings.Split(string(text), "\n") {
 		parts := strings.Split(line, "\t")
