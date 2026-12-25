@@ -59,3 +59,6 @@ function test_vector_args()
     end
     assert(failed, 'a bad count must fail');
 end
+
+%!test
+%! test_vector_args();
