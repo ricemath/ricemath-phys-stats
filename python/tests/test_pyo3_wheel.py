@@ -106,8 +106,10 @@ def test_pyproject_uses_maturin() -> None:
     require(maturin["bindings"] == "pyo3", str(maturin))
     require(maturin["module-name"] == "pyrmathphysstats._native_pyo3", str(maturin))
     cargo = tomllib.loads((PYTHON_DIR / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
-    features = cargo["dependencies"]["pyo3"]["features"]
-    require(any(feature.startswith("abi3") for feature in features), str(features))
+    features = cargo["features"]
+    require(features["default"] == ["abi3"], str(features))
+    require(features["abi3"] == ["pyo3/abi3-py311"], str(features))
+    require("free-threaded" in features, str(features))
 
 
 def test_wheels_workflow_publishes_on_py_tag() -> None:
