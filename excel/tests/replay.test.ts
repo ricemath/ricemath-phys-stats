@@ -21,16 +21,7 @@ await test("every f64 result line replays through its custom function", async ()
   setEngine(wasm);
   const bound = functions as unknown as Record<string, Bound | undefined>;
 
-  // These six wasm functions get their Excel custom functions in a later task.
-  const pending = new Set([
-    "betaCdf",
-    "betaQuantile",
-    "fractionIntervalBayes",
-    "fractionMedianBayes",
-    "fractionIntervalExact",
-    "fractionIntervalWilson",
-  ]);
-  const members = Object.keys(wasm.f64).filter((m) => m !== "call" && !pending.has(m));
+  const members = Object.keys(wasm.f64).filter((m) => m !== "call");
   const missing = members.filter((m) => typeof bound[m] !== "function");
   assert.deepEqual(missing, [], `no custom function for: ${missing.join(", ")}`);
 
