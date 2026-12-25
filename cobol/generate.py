@@ -47,6 +47,8 @@ def parse() -> list[tuple[str, list[tuple[str, str]], str, int]]:
         parts = [p.strip() for p in params.split(",") if p.strip()]
         match = re.fullmatch(r"(\w+) (?:\*out|\(\*out\)\[(\d+)\])", parts[-1])
         inputs = [tuple(p.split()) for p in parts[:-1]]
+        if any(len(i) != 2 for i in inputs):
+            continue  # an array input (pointer and length): not offered in COBOL
         out.append((name, inputs, match.group(1), int(match.group(2) or 0)))
     return out
 
