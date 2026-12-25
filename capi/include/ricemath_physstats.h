@@ -149,6 +149,38 @@ int32_t rm_physstats_lower_limit_f32(uint32_t n, float cl, float *out, RmPhyssta
 int32_t rm_physstats_central_interval(uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Central Poisson interval; out points to two values. */
 int32_t rm_physstats_central_interval_f32(uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Regularized incomplete beta function. */
+int32_t rm_physstats_beta_cdf(double x, double a, double b, double *out, RmPhysstatsErrorDetail *detail);
+/* Regularized incomplete beta function. */
+int32_t rm_physstats_beta_cdf_f32(float x, float a, float b, float *out, RmPhysstatsErrorDetail *detail);
+/* Beta quantile. */
+int32_t rm_physstats_beta_quantile(double p, double a, double b, double *out, RmPhysstatsErrorDetail *detail);
+/* Beta quantile. */
+int32_t rm_physstats_beta_quantile_f32(float p, float a, float b, float *out, RmPhysstatsErrorDetail *detail);
+/* Bayesian credible interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_bayes(uint32_t k, uint32_t n, double cl, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Bayesian credible interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_bayes_f32(uint32_t k, uint32_t n, float cl, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Median of the Bayesian posterior of a fraction. */
+int32_t rm_physstats_fraction_median_bayes(uint32_t k, uint32_t n, double prior_a, double prior_b, double *out, RmPhysstatsErrorDetail *detail);
+/* Median of the Bayesian posterior of a fraction. */
+int32_t rm_physstats_fraction_median_bayes_f32(uint32_t k, uint32_t n, float prior_a, float prior_b, float *out, RmPhysstatsErrorDetail *detail);
+/* Exact (Clopper-Pearson) interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_exact(uint32_t k, uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Exact (Clopper-Pearson) interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_exact_f32(uint32_t k, uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Wilson score interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_wilson(uint32_t k, uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Wilson score interval of a fraction; out points to two values. */
+int32_t rm_physstats_fraction_interval_wilson_f32(uint32_t k, uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cash(const uint32_t *counts, const double *model, size_t len, double *out, RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cash_f32(const uint32_t *counts, const float *model, size_t len, float *out, RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cstat(const uint32_t *counts, const double *model, size_t len, double *out, RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cstat_f32(const uint32_t *counts, const float *model, size_t len, float *out, RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cstat_expected(const double *model, size_t len, double (*out)[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_cstat_expected_f32(const float *model, size_t len, float (*out)[2], RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_wstat(const uint32_t *on_counts, const uint32_t *off_counts, const double *model_signal, size_t len, double tau, double *out, RmPhysstatsErrorDetail *detail);
+int32_t rm_physstats_wstat_f32(const uint32_t *on_counts, const uint32_t *off_counts, const float *model_signal, size_t len, float tau, float *out, RmPhysstatsErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif
