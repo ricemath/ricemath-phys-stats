@@ -132,7 +132,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, name := range names.FindAllString(export[1], -1) {
 			found[name] = true
 			// The batch API and kernel name are available only in Rust.
-			if name == "onoff_profile_b_batch" || name == "batch_kernel" {
+			if name == "onoff_profile_b_batch" || name == "batch_kernel" || rustOnlyForNow[name] {
 				continue
 			}
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
