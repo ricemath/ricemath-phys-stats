@@ -13,6 +13,7 @@ formula: "rank n by R(n) = P(n; mu + b) / P(n; max(n, b)) and add counts from th
 range_note: "mu, b finite, >= 0, mu + b <= 1e7; cl finite in (0, 1); step finite > 0; mu_max finite >= 0, mu_max / step <= 1e6; NoValue when the upper end is not below mu_max"
 citations:
   - source: "Feldman, G. J. and Cousins, R. D. (1998), Unified approach to the classical statistical analysis of small signals; not read in the seed session"
+    work: feldman1998
     locator: "missing"
     read: none
   - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"

@@ -14,9 +14,11 @@ formula: "Z = sign(n_on - alpha n_off) sqrt(2 (e_on h(x_on) + e_off h(x_off))); 
 range_note: "n_on, n_off <= 1e6; alpha, tau finite > 0; s finite >= 0"
 citations:
   - source: "Li, T.-P. and Ma, Y.-Q. (1983), Analysis methods for results in gamma-ray astronomy; not read in the seed session"
+    work: li1983
     locator: "missing"
     read: none
   - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    work: cowan2011
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause)"

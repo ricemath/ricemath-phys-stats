@@ -9,7 +9,11 @@
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** ROOT and RooFit/RooStats code (LGPL), Numerical
    Recipes (any edition, book code or text), GSL, the R `stats` sources and any other GPL or LGPL code.
-   Papers, reports and books may be read.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source
+   works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others),
+   a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula
+   and number to a source that was read; a number from memory is not a source. A free paper gives us the
+   formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    Do not write the code of a statistics package (pyhf, scipy, ROOT, `statrs`) from memory. mpmath, numpy
    and scipy are reference value sources only: call them, do not read their source.
@@ -98,22 +102,26 @@ or the lint tables.
    goes through `libm` (through the `Float` trait), so results are bit-identical on every platform.
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
-4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
+4. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`. `python3 -I tools/bibliography.py --check` (in the gate) fails without them. A function
+   that is not complete goes in `docs/missing-citations.txt`; a function whose only named source is a paid
+   standard stays there with the reason "only a paid standard; closed by the owner's decision of 2026-12-25".
+5. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo, python3 (standard library) and the lint tools it finds on `PATH`.
-5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
+6. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
-6. Do not publish, push, or create remote repositories. The owner does the first publish.
-7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
-8. The Perl dist `perl/` (Math::RiceMath::PhysStats) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
+7. Do not publish, push, or create remote repositories. The owner does the first publish.
+8. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
+9. The Perl dist `perl/` (Math::RiceMath::PhysStats) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
 
-8. The MATLAB/Octave functions (`ricemath.physstats`) call the C library through one MEX gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/` (never edit it by hand; a row that changes the C header reruns it); MATLAB rows edit only `matlab/` and that generator (the document row also `docs/matlab.md` and `README.md`), add at most 6 new files, keep the MATLAB steps of `tools/gate.sh` green, and write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
-9. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PHYSSTATS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+9. The MATLAB/Octave functions (`ricemath.physstats`) call the C library through one MEX gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/` (never edit it by hand; a row that changes the C header reruns it); MATLAB rows edit only `matlab/` and that generator (the document row also `docs/matlab.md` and `README.md`), add at most 6 new files, keep the MATLAB steps of `tools/gate.sh` green, and write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PHYSSTATS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
-10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
-11. Java rows edit `java/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The binding uses the Java 22 Foreign Function and Memory API with no JNI or third-party package. Tests are plain Java programs; compile with `--release 22 -Xlint:all -Werror`, run with `--enable-native-access=ALL-UNNAMED`, and keep `javadoc -Xdoclint:all` warning-free.
+12. Java rows edit `java/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The binding uses the Java 22 Foreign Function and Memory API with no JNI or third-party package. Tests are plain Java programs; compile with `--release 22 -Xlint:all -Werror`, run with `--enable-native-access=ALL-UNNAMED`, and keep `javadoc -Xdoclint:all` warning-free.
 
-12. C# rows edit `csharp/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The assembly `RiceMath.PhysStats` uses `LibraryImport` with no third-party package. Tests are a console program that returns a non-zero exit code; the build uses no package source and warnings are errors.
+13. C# rows edit `csharp/`, their steps in `tools/gate.sh`, and the user-page links and checks named by the task. The assembly `RiceMath.PhysStats` uses `LibraryImport` with no third-party package. Tests are a console program that returns a non-zero exit code; the build uses no package source and warnings are errors.
 
 ## 7. Where things are
 

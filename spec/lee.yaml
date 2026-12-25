@@ -14,6 +14,7 @@ formula: "p_global = Q(sqrt q) + n_ref exp(-(q - q_ref) / 2); trials factor = p_
 range_note: "q, n_ref, q_ref finite >= 0; p_local finite in [0, 1]; trials finite >= 1"
 citations:
   - source: "Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics; not read in the seed session"
+    work: gross2010
     locator: "missing"
     read: none
   - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"

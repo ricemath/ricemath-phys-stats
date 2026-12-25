@@ -14,6 +14,7 @@ formula: "p(n) = exp(-(stirlerr(n) + bd0(n, mu))) / sqrt(2 pi n); sums from the 
 range_note: "n <= 1e6; mu finite, 0 <= mu <= 1e7; results below the smallest value of the type are 0"
 citations:
   - source: "Loader, C. (2000), Fast and accurate computation of binomial probabilities (the saddle-point form of the Poisson probability); not read in the seed session, the form is written from the Stirling series and the Taylor series of ln((1 + v) / (1 - v))"
+    work: loader2000
     locator: "missing"
     read: none
   - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"
