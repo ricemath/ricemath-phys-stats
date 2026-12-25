@@ -1,8 +1,8 @@
 # Copyright 2026 Kevin J. Rice
 """The ctypes fraction, beta, Cash and W functions against tests/data/fraction_cash.tsv."""
 
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pyrmathphysstats import _errors
