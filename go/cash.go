@@ -36,11 +36,11 @@ func Cash[T Float](counts []uint32, model []T) (T, error) {
 		}
 		switch {
 		case n == 0:
-			sum = sum + m
+			sum += m
 		case m <= 0:
 			return 0, &NoValueError{Reason: "the model is 0 in a bin with a positive count"}
 		default:
-			sum = sum + (m - T(T(n)*ln(m)))
+			sum += (m - T(T(n)*ln(m)))
 		}
 	}
 	return finiteOr(2*sum, "the result is not finite")
@@ -65,7 +65,7 @@ func Cstat[T Float](counts []uint32, model []T) (T, error) {
 		if err != nil {
 			return 0, err
 		}
-		sum = sum + term
+		sum += term
 	}
 	return finiteOr(sum, "the result is not finite")
 }
@@ -92,7 +92,7 @@ func CstatExpected[T Float](model []T) ([2]T, error) {
 				if err != nil {
 					return [2]T{}, err
 				}
-				mean = mean + T(poissonPmf(n, m)*term)
+				mean += T(poissonPmf(n, m) * term)
 			}
 		}
 		var variance T
@@ -103,11 +103,11 @@ func CstatExpected[T Float](model []T) ([2]T, error) {
 					return [2]T{}, err
 				}
 				dev := term - mean
-				variance = variance + T(poissonPmf(n, m)*T(dev*dev))
+				variance += T(poissonPmf(n, m) * T(dev*dev))
 			}
 		}
-		meanSum = meanSum + mean
-		varSum = varSum + variance
+		meanSum += mean
+		varSum += variance
 	}
 	mean, err := finiteOr(meanSum, "the result is not finite")
 	if err != nil {
@@ -140,7 +140,7 @@ func Wstat[T Float](onCounts, offCounts []uint32, tau T, modelSignal []T) (T, er
 		if err != nil {
 			return 0, err
 		}
-		sum = sum + q
+		sum += q
 	}
 	return finiteOr(sum, "the result is not finite")
 }

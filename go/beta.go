@@ -42,9 +42,9 @@ func betaBd0[T Float](u, mu T) T {
 		ej := T(2*u) * v
 		v2 := v * v
 		for j := 1; j <= 1000; j++ {
-			ej = ej * v2
+			ej *= v2
 			t := ej / T(2*j+1)
-			s = s + t
+			s += t
 			if abs(t) <= abs(s)*epsilon[T]() {
 				break
 			}
@@ -90,7 +90,7 @@ func betaFractionTail[T Float](x, a, b T) (T, error) {
 		}
 		dd = 1 / dd
 		delta := c * dd
-		f = f * delta
+		f *= delta
 		if !isFinite(f) {
 			return 0, &NoValueError{Reason: "the continued fraction is not finite"}
 		}

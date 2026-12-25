@@ -72,20 +72,20 @@ func FractionIntervalExact[T Float](k, n uint32, cl T) ([2]T, error) {
 	xn, xk := T(n), T(k)
 	var low, high T
 	var err error
-	switch {
-	case k == 0:
+	switch k {
+	case 0:
 		low = 0
-	case k == n:
+	case n:
 		low = exp(ln(half) / xn)
 	default:
 		if low, err = betaQuantileUnchecked(half, xk, xn-xk+1); err != nil {
 			return [2]T{}, err
 		}
 	}
-	switch {
-	case k == n:
+	switch k {
+	case n:
 		high = 1
-	case k == 0:
+	case 0:
 		high = -expM1(ln(half) / xn)
 	default:
 		if high, err = betaQuantileUnchecked(1-half, xk+1, xn-xk); err != nil {
