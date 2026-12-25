@@ -151,7 +151,7 @@ is
       Assert (Near (V.Std_Dev, abs V.Gradient (1) * 0.01), "std_dev");
       Assert
         (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
-         "near_limit near cl = 1");
+         "near_limit near mu_max = 0");
       Assert
         (Zero.Success and then Zero.Value = 0.0 and then Zero.Std_Dev = 0.0,
          "n = 0 is constant zero");
@@ -606,7 +606,7 @@ is
         U.Fc_Interval
           (3, (1.0, 0.001), (0.9, 0.0001), (0.05, 0.0), (12.0, 0.0), Corr);
       Edge  : constant U.Pair_Result_4 :=
-        U.Fc_Interval (3, (1.0, 0.0), (0.9999, 0.00005), (0.05, 0.0), (12.0, 0.0));
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.0), (0.05, 0.0), (12.0, 7.0));
       Bad   : constant U.Pair_Result_4 :=
         U.Fc_Interval (3, (1.0, -1.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
       Err   : constant U.Pair_Result_4 :=
@@ -633,7 +633,7 @@ is
          and then (for all K in 1 .. 2 =>
                      not Edge.Items (K).Available
                      or else Edge.Items (K).Note.Kind = U.Near_Limit),
-         "near_limit near cl = 1");
+         "near_limit near mu_max = 0");
       Assert (not Bad.Success, "negative std_dev is refused");
       Assert (not Err.Success, "plain error stays");
    end Test_Fc_Interval;
@@ -671,7 +671,7 @@ is
          "lower limit of n = 0 is flat");
       Assert
         (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
-         "near_limit near cl = 1");
+         "near_limit near mu_max = 0");
    end Test_Central_Interval;
 
    overriding
