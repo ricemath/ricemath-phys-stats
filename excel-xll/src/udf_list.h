@@ -108,3 +108,8 @@ UDF(fc_interval, FC_INTERVAL, CRRRR, A2, "Feldman-Cousins interval; a=n: events,
 UDF(upper_limit, UPPER_LIMIT, CR, S, "Classical Poisson upper limit; a=n: events,b=cl: probability; result: expected events.")
 UDF(lower_limit, LOWER_LIMIT, CR, S, "Classical Poisson lower limit; a=n: events,b=cl: probability; result: expected events.")
 UDF(central_interval, CENTRAL_INTERVAL, CR, A2, "Central Poisson interval; a=n: events,b=cl: probability; result: [low, high] expected events.")
+UDF(onoff_p_bi, ONOFF_P_BI, CCR, S, "Binomial on/off p-value; a=n_on,b=n_off: counts,c=tau: exposure ratio; result: probability.")
+UDF(onoff_z_bi, ONOFF_Z_BI, CCR, S, "Binomial on/off significance; a=n_on,b=n_off: counts,c=tau: exposure ratio; result: Gaussian standard deviations.")
+UDF(fc_gauss_acceptance, FC_GAUSS_ACCEPTANCE, RR, A2, "Gaussian Feldman-Cousins acceptance; a=m: true mean in standard deviations,b=cl: probability; result: [low, high] in standard deviations.")
+UDF(fc_gauss_interval, FC_GAUSS_INTERVAL, RR, A2, "Gaussian Feldman-Cousins interval; a=x: measured value in standard deviations,b=cl: probability; result: [low, high] in standard deviations.")
+UDF(fc_gauss_interval_sigma, FC_GAUSS_INTERVAL_SIGMA, R3, A2, "Gaussian Feldman-Cousins interval; a=x: measured value,b=sigma: standard deviation,c=cl: probability; result: [low, high] in units of x.")
