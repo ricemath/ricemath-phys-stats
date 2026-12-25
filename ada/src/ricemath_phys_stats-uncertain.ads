@@ -117,6 +117,12 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    --  N is exact; Items (1) is p and Items (2) is z. No seam.
    function Discovery_P_Value (N : Natural; B : Measured) return Pair_Result;
 
+   --  Items (1) is p and Items (2) is z. The join at q = mu_over_sigma**2 is
+   --  smooth, so there is no seam; at q = 0 the slope is not finite.
+   function P_Value_Q_Tilde
+     (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
+      return Pair_Result;
+
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global
      (P_Local, Trials : Measured; R : Correlation := Identity)

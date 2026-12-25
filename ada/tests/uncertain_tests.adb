@@ -453,6 +453,50 @@ is
          "near_limit near b = 0");
    end Test_Discovery_P_Value;
 
+   procedure Test_P_Value_Q_Tilde
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         In_Q  : constant Fields := Split (To_String (R (3)), ';');
+         Grad  : constant Fields := Split (To_String (R (5)), ';');
+         Q     : constant Long_Float := F (In_Q (1));
+         M     : constant Long_Float := F (In_Q (2));
+         K     : constant Positive := Positive'Value (To_String (R (2))) + 1;
+         Plain : constant A.Pair_Result := A.P_Value_Q_Tilde (Q, M);
+         V     : constant U.Pair_Result :=
+           U.P_Value_Q_Tilde ((Q, 0.01), (M, 0.02));
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert (Near (V.Items (K).Gradient (1), F (Grad (1))), "d/dq");
+         Assert (Near (V.Items (K).Gradient (2), F (Grad (2))), "d/dm");
+         Assert
+           (Same_Bits
+              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+            "bits of the plain value");
+      end Visit;
+      Corr : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind  : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((9.0, 0.3), (2.0, 0.2));
+      Cor  : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((9.0, 0.3), (2.0, 0.2), Corr);
+      Zero : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((0.0, 0.01), (2.0, 0.0));
+      Edge : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((0.01, 0.01), (2.0, 0.0));
+   begin
+      Each_Row ("p_value_q_tilde", Visit'Access);
+      Assert
+        (Ind.Success and then Cor.Success
+         and then Ind.Items (2).Std_Dev /= Cor.Items (2).Std_Dev,
+         "correlation changes the standard deviation");
+      Assert (not Zero.Success, "slope at q = 0 is unavailable");
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+   end Test_P_Value_Q_Tilde;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
@@ -460,6 +504,7 @@ is
       Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
       Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
       Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
+      Register_Routine (T, Test_P_Value_Q_Tilde'Access, "p_value_q_tilde");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

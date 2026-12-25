@@ -253,6 +253,65 @@ is
       end;
    end P_Value_From_Q;
 
+   function Two_Input_Output
+     (Value : Real; G, U : Gradient_Array; R : Correlation; N : Note)
+      return Output
+   is
+      Gu : constant Gradient_Array :=
+        [(if U (1) = 0.0 then 0.0 else G (1)),
+         (if U (2) = 0.0 then 0.0 else G (2))];
+   begin
+      if not Ops.Is_Finite (Gu (1)) or else not Ops.Is_Finite (Gu (2)) then
+         return (Available => False);
+      end if;
+      return (True, Value, Std_Dev_Of (Gu, U, R), N, G);
+   end Two_Input_Output;
+
+   function P_Value_Q_Tilde
+     (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
+      return Pair_Result
+   is
+      Plain  : constant Plain_Asym.Pair_Result :=
+        Plain_Asym.P_Value_Q_Tilde (Q.Value, Mu_Over_Sigma.Value);
+      M      : constant Real := Mu_Over_Sigma.Value;
+      Dzq    : Real;
+      Dzm    : Real;
+      Nq     : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Nm     : constant Note :=
+        Range_Note ("mu_over_sigma", Mu_Over_Sigma, Real'Model_Small, Real'Last);
+      N      : constant Note := (if Nq.Kind = Near_Limit then Nq else Nm);
+      U      : constant Gradient_Array := [Q.Std_Dev, Mu_Over_Sigma.Std_Dev];
+   begin
+      if Bad_Dev (Q) or else Bad_Dev (Mu_Over_Sigma) then
+         return (False, Invalid ("std_dev", "must be finite and not negative"));
+      elsif Bad_Correlation (R) then
+         return
+           (False, Invalid ("correlation", "must be a valid correlation matrix"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if Q.Value <= M * M then
+         Dzq := (if Q.Value = 0.0 then Ops.Infinity else 0.5 / Ops.Sqrt (Q.Value));
+         Dzm := 0.0;
+      else
+         Dzq := 0.5 / M;
+         Dzm := 0.5 - Q.Value / (Two * M * M);
+      end if;
+      declare
+         Pdf : constant Real := Phi_Pdf (Plain.Z);
+         Op  : constant Output :=
+           Two_Input_Output
+             (Plain.P, [-Pdf * Dzq, -Pdf * Dzm], U, R, N);
+         Oz  : constant Output :=
+           Two_Input_Output (Plain.Z, [Dzq, Dzm], U, R, N);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end P_Value_Q_Tilde;
+
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)
       return Measured_Result
