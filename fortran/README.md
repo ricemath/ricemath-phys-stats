@@ -674,7 +674,7 @@ version of the C library.
 
 `out` is one value.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma, onoff_p_bi, onoff_z_bi
+Not in this language: fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma, onoff_p_bi, onoff_z_bi, batch_kernel, onoff_profile_b_batch
 
 ## Numbers with an uncertainty
 
