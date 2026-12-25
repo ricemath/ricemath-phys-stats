@@ -9,7 +9,7 @@ The assembly is `RiceMath.PhysStats`. It has no third-party package.
 
 ## Install
 
-Until then, build it from the source. Use a copy of this repository:
+The package is not on NuGet yet. Until then, build it from the source. Use a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi

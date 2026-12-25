@@ -10,7 +10,7 @@ There is no JNI code and no third-party Java dependency.
 
 ## Install
 
-Until then, build it from the source. Use a copy of this repository (Java 22 or later):
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of this repository (Java 22 or later):
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi
