@@ -14,9 +14,9 @@ formula: "ln R = -(x - m)^2/2 for x >= 0 and x m - m^2/2 for x < 0; R(x1) = R(x2
 range_note: "x finite; m finite >= 0; sigma finite > 0; cl finite in (0, 1); NoValue when x lies in no acceptance interval"
 citations:
   - source: "Feldman, G. J. and Cousins, R. D., arXiv:physics/9711021"
-    locator: "the order rule of the Gaussian case with a boundary, as the task text states it"
+    locator: "the order rule of the Gaussian case with a boundary"
     read: via
-    via: "task PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS (text of the task; the paper itself was not read in this session)"
+    via: "the text that asked for this function; the source was not read"
   - source: "mpmath of the Python standard scientific stack"
     locator: "route O values only; called, source not read"
     read: none
