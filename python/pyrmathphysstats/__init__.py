@@ -12,6 +12,9 @@ except ImportError:
     from ._native import LIB
 
     __version__ = LIB.rm_physstats_version().decode()
+    from ._fraction_cash import FRACTION_CASH
+
+    globals().update(FRACTION_CASH)
 else:
     _FUNCTIONS = {name: getattr(_backend, name) for name in _backend.NAMES}
     __version__ = _backend.__version__
