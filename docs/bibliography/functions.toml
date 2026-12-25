@@ -474,7 +474,7 @@ of = "sidak_p_global"
 
 ["testing::force_scalar_kernel"]
 kind = "definition"
-method = "docs/methods/batch.md#testing-force_scalar_kernel"
+method = "docs/methods/batch.md#testingforce_scalar_kernel"
 
 ["trials_factor"]
 kind = "definition"
