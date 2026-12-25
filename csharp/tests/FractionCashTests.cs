@@ -6,8 +6,16 @@ internal static class FractionCashTests
 {
     private static readonly Dictionary<string, double> Tolerance = new()
     {
-        ["beta_cdf"] = 1e-9, ["beta_quantile"] = 1e-12, ["bayes"] = 1e-11, ["median"] = 1e-11, ["exact"] = 1e-10,
-        ["wilson"] = 1e-10, ["cstat_expected"] = 1e-9, ["cash"] = 1e-13, ["cstat"] = 1e-13, ["wstat"] = 1e-12,
+        ["beta_cdf"] = 1e-9,
+        ["beta_quantile"] = 1e-12,
+        ["bayes"] = 1e-11,
+        ["median"] = 1e-11,
+        ["exact"] = 1e-10,
+        ["wilson"] = 1e-10,
+        ["cstat_expected"] = 1e-9,
+        ["cash"] = 1e-13,
+        ["cstat"] = 1e-13,
+        ["wstat"] = 1e-12,
     };
 
     private static double D(string text) => double.Parse(text, CultureInfo.InvariantCulture);
