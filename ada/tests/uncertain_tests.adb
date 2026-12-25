@@ -4,8 +4,10 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Phys_Stats;
+with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Lee;
 with Ricemath_Phys_Stats.Poisson;
 with Ricemath_Phys_Stats.Limits;
@@ -24,8 +26,10 @@ is
    package O is new Ricemath_Phys_Stats.Onoff (Long_Float);
    package L is new Ricemath_Phys_Stats.Limits (Long_Float);
    package C is new Ricemath_Phys_Stats.Counting (Long_Float);
+   package Asi is new Ricemath_Phys_Stats.Asimov (Long_Float);
    package Lee is new Ricemath_Phys_Stats.Lee (Long_Float);
    package Po is new Ricemath_Phys_Stats.Poisson (Long_Float);
+   package Fc is new Ricemath_Phys_Stats.Fc_Poisson (Long_Float);
    use type U.Note_Kind;
 
    Tol : constant Long_Float := 1.0E-9;
@@ -147,7 +151,7 @@ is
       Assert (Near (V.Std_Dev, abs V.Gradient (1) * 0.01), "std_dev");
       Assert
         (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
-         "near_limit near cl = 1");
+         "near_limit near mu_max = 0");
       Assert
         (Zero.Success and then Zero.Value = 0.0 and then Zero.Std_Dev = 0.0,
          "n = 0 is constant zero");
@@ -391,11 +395,296 @@ is
       Assert (not Bad.Success, "invalid correlation is refused");
    end Test_Cases;
 
+   procedure Test_P_Value_From_Q (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Q     : constant Long_Float := F (R (3));
+         Plain : constant A.Pair_Result := A.P_Value_From_Q (Q);
+         V     : constant U.Pair_Result := U.P_Value_From_Q ((Q, 0.01));
+         K     : constant Positive := Positive'Value (To_String (R (2))) + 1;
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (V.Items (K).Available, "output available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert
+           (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
+         Assert
+           (Same_Bits
+              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+            "bits of the plain value");
+      end Visit;
+      Seam      : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.01));
+      Flat      : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.0));
+      Near_Zero : constant U.Pair_Result := U.P_Value_From_Q ((0.01, 0.01));
+   begin
+      Each_Row ("p_value_from_q", Visit'Access);
+      Assert (not Seam.Success, "slope at q = 0 is unavailable");
+      Assert (Flat.Success, "exact q = 0 is available");
+      Assert
+        (Near_Zero.Success
+         and then Near_Zero.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+   end Test_P_Value_From_Q;
+
+   procedure Test_Discovery_P_Value
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Pair  : constant Fields := Split (To_String (R (2)), ':');
+         N     : constant Natural := Natural (F (Pair (1)));
+         K     : constant Positive := Natural (F (Pair (2))) + 1;
+         B     : constant Long_Float := F (R (3));
+         Plain : constant C.Pair_Result := C.Discovery_P_Value (N, B);
+         V     : constant U.Pair_Result := U.Discovery_P_Value (N, (B, 0.01));
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert
+           (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
+         Assert
+           (Same_Bits (V.Items (K).Value, Plain.Value (K)),
+            "bits of the plain value");
+      end Visit;
+      Edge : constant U.Pair_Result := U.Discovery_P_Value (3, (0.01, 0.01));
+   begin
+      Each_Row ("discovery_p_value", Visit'Access);
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near b = 0");
+   end Test_Discovery_P_Value;
+
+   procedure Test_P_Value_Q_Tilde (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         In_Q  : constant Fields := Split (To_String (R (3)), ';');
+         Grad  : constant Fields := Split (To_String (R (5)), ';');
+         Q     : constant Long_Float := F (In_Q (1));
+         M     : constant Long_Float := F (In_Q (2));
+         K     : constant Positive := Positive'Value (To_String (R (2))) + 1;
+         Plain : constant A.Pair_Result := A.P_Value_Q_Tilde (Q, M);
+         V     : constant U.Pair_Result :=
+           U.P_Value_Q_Tilde ((Q, 0.01), (M, 0.02));
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert (Near (V.Items (K).Gradient (1), F (Grad (1))), "d/dq");
+         Assert (Near (V.Items (K).Gradient (2), F (Grad (2))), "d/dm");
+         Assert
+           (Same_Bits
+              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+            "bits of the plain value");
+      end Visit;
+      Corr : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind  : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((9.0, 0.3), (2.0, 0.2));
+      Cor  : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((9.0, 0.3), (2.0, 0.2), Corr);
+      Zero : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((0.0, 0.01), (2.0, 0.0));
+      Edge : constant U.Pair_Result :=
+        U.P_Value_Q_Tilde ((0.01, 0.01), (2.0, 0.0));
+   begin
+      Each_Row ("p_value_q_tilde", Visit'Access);
+      Assert
+        (Ind.Success
+         and then Cor.Success
+         and then Ind.Items (2).Std_Dev /= Cor.Items (2).Std_Dev,
+         "correlation changes the standard deviation");
+      Assert (not Zero.Success, "slope at q = 0 is unavailable");
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+   end Test_P_Value_Q_Tilde;
+
+   --  Reference rows of the three-input functions: inputs "a;b;c" and the
+   --  gradient "ga;gb;gc"; the std_dev of every input is 0.01.
+   procedure Three_Rows
+     (Name  : String;
+      Plain :
+        not null access function (A, B, C : Long_Float) return Long_Float;
+      Form  :
+        not null access function
+          (A, B, C : U.Measured; R : U.Correlation_3)
+           return U.Measured_Result_3)
+   is
+      procedure Visit (R : Fields) is
+         In_Q : constant Fields := Split (To_String (R (3)), ';');
+         Grad : constant Fields := Split (To_String (R (5)), ';');
+         A    : constant Long_Float := F (In_Q (1));
+         B    : constant Long_Float := F (In_Q (2));
+         C    : constant Long_Float := F (In_Q (3));
+         V    : constant U.Measured_Result_3 :=
+           Form ((A, 0.01), (B, 0.01), (C, 0.01), U.Identity_3);
+      begin
+         Assert (V.Success, Name & " available");
+         Assert (Near (V.Value, F (R (4))), Name & " reference value");
+         Assert
+           (Same_Bits (V.Value, Plain (A, B, C)), Name & " bits of plain");
+         for I in 1 .. 3 loop
+            Assert
+              (Near (V.Gradient (I), F (Grad (I))), Name & " reference slope");
+         end loop;
+      end Visit;
+   begin
+      Each_Row (Name, Visit'Access);
+   end Three_Rows;
+
+   function Plain_Gv (A, B, C : Long_Float) return Long_Float
+   is (Lee.Gross_Vitells_P_Global (A, B, C).Value);
+   function Plain_Tf (A, B, C : Long_Float) return Long_Float
+   is (Lee.Trials_Factor (A, B, C).Value);
+   function Plain_Ecl (X, Y, Z : Long_Float) return Long_Float
+   is (A.Expected_Cls_Limit (X, Y, Z).Value);
+
+   function Plain_Unc (X, Y, Z : Long_Float) return Long_Float
+   is (Asi.Asimov_Discovery_Z_Unc (X, Y, Z).Value);
+
+   procedure Test_Three_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Corr : constant U.Correlation_3 :=
+        [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      Ind  : constant U.Measured_Result_3 :=
+        U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1));
+      Cor  : constant U.Measured_Result_3 :=
+        U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1), Corr);
+      Zero : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.0, 0.1), (3.0, 0.0), (1.0, 0.0));
+      Flat : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.0, 0.0), (3.0, 0.0), (1.0, 0.0));
+      Edge : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.01, 0.01), (3.0, 0.0), (1.0, 0.0));
+      Bad  : constant U.Measured_Result_3 :=
+        U.Trials_Factor
+          ((9.0, 0.3),
+           (3.0, 0.2),
+           (1.0, 0.1),
+           [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      Lim  : constant U.Measured_Result_3 :=
+        U.Expected_Cls_Limit ((1.0, 0.1), (0.5, 0.3), (0.0, 0.0));
+   begin
+      Three_Rows
+        ("gross_vitells_p_global",
+         Plain_Gv'Access,
+         U.Gross_Vitells_P_Global'Access);
+      Three_Rows
+        ("asimov_discovery_z_unc",
+         Plain_Unc'Access,
+         U.Asimov_Discovery_Z_Unc'Access);
+      Three_Rows ("trials_factor", Plain_Tf'Access, U.Trials_Factor'Access);
+      Three_Rows
+        ("expected_cls_limit", Plain_Ecl'Access, U.Expected_Cls_Limit'Access);
+      Assert (Ind.Success and then Cor.Success, "available");
+      Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes std_dev");
+      Assert (not Zero.Success, "slope at q = 0 is unavailable");
+      Assert (Flat.Success, "exact q = 0 is available");
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+      Assert (not Bad.Success, "invalid correlation is refused");
+      Assert
+        (Lim.Success and then Lim.Note.Kind = U.Near_Limit,
+         "near_limit for cl near 0");
+   end Test_Three_Input;
+
+   procedure Test_Fc_Interval (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Plain : constant Fc.Interval_Result :=
+        Fc.Fc_Interval (3, 1.0, 0.9, 0.05, 12.0);
+      Exact : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+      Wide  : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.04), (0.05, 0.0), (12.0, 0.0));
+      Corr  : constant U.Correlation_4 :=
+        [[1.0, 0.5, 0.0, 0.0],
+         [0.5, 1.0, 0.0, 0.0],
+         [0.0, 0.0, 1.0, 0.0],
+         [0.0, 0.0, 0.0, 1.0]];
+      Cor   : constant U.Pair_Result_4 :=
+        U.Fc_Interval
+          (3, (1.0, 0.001), (0.9, 0.0001), (0.05, 0.0), (12.0, 0.0), Corr);
+      Edge  : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.0), (0.05, 0.0), (12.0, 7.0));
+      Bad   : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, -1.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+      Err   : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (1.5, 0.0), (0.05, 0.0), (12.0, 0.0));
+   begin
+      Assert (Plain.Success and then Exact.Success, "plain and exact succeed");
+      for K in 1 .. 2 loop
+         Assert
+           (Exact.Items (K).Available
+            and then Same_Bits (Exact.Items (K).Value, Plain.Value (K)),
+            "bits of the plain value");
+         Assert (Exact.Items (K).Std_Dev = 0.0, "exact input has no spread");
+         Assert
+           ((for all G of Exact.Items (K).Gradient => G = 0.0),
+            "ends are piecewise constant");
+      end loop;
+      Assert
+        (not Wide.Success
+         or else not (Wide.Items (1).Available and Wide.Items (2).Available),
+         "an end that jumps within 2 std_dev is unavailable");
+      Assert (Cor.Success, "correlated call is accepted");
+      Assert
+        (Edge.Success
+         and then (for all K in 1 .. 2 =>
+                     not Edge.Items (K).Available
+                     or else Edge.Items (K).Note.Kind = U.Near_Limit),
+         "near_limit near mu_max = 0");
+      Assert (not Bad.Success, "negative std_dev is refused");
+      Assert (not Err.Success, "plain error stays");
+   end Test_Fc_Interval;
+
+   procedure Test_Central_Interval
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      H     : constant Long_Float := 1.0E-6;
+      Cl    : constant Long_Float := 0.9;
+      V     : constant U.Pair_Result := U.Central_Interval (4, (Cl, 0.01));
+      Plain : constant L.Pair_Result := L.Central_Interval (4, Cl);
+      Up    : constant L.Pair_Result := L.Central_Interval (4, Cl + H);
+      Down  : constant L.Pair_Result := L.Central_Interval (4, Cl - H);
+      Zero  : constant U.Pair_Result := U.Central_Interval (0, (Cl, 0.01));
+      Edge  : constant U.Pair_Result := U.Central_Interval (4, (0.99, 0.01));
+   begin
+      Assert (V.Success and then Plain.Success, "available");
+      for K in 1 .. 2 loop
+         Assert
+           (Same_Bits (V.Items (K).Value, Plain.Value (K)),
+            "bits of the plain value");
+         Assert
+           (abs (V.Items (K).Gradient (1)
+                 - (Up.Value (K) - Down.Value (K)) / (2.0 * H))
+            < 1.0E-5,
+            "slope agrees with the central difference");
+         Assert
+           (abs (V.Items (K).Std_Dev - 0.01 * abs V.Items (K).Gradient (1))
+            < 1.0E-12,
+            "standard deviation");
+      end loop;
+      Assert
+        (Zero.Success and then Zero.Items (1).Gradient (1) = 0.0,
+         "lower limit of n = 0 is flat");
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near mu_max = 0");
+   end Test_Central_Interval;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
+      Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
+      Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
+      Register_Routine (T, Test_P_Value_Q_Tilde'Access, "p_value_q_tilde");
+      Register_Routine (T, Test_Three_Input'Access, "three-input forms");
+      Register_Routine (T, Test_Central_Interval'Access, "central_interval");
+      Register_Routine (T, Test_Fc_Interval'Access, "fc_interval");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");
