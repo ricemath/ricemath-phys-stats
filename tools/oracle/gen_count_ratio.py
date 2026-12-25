@@ -70,7 +70,10 @@ def wilson(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 def bayes(k: int, n: int, al: mp.mpf, pa: mp.mpf, pb: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     """Return the equal-tailed Beta(k + pa, n - k + pb) limits of p."""
     a, b = k + pa, n - k + pb
-    cdf = lambda x: mp.betainc(a, b, 0, x, regularized=True)  # noqa: E731
+
+    def cdf(x: mp.mpf) -> mp.mpf:
+        return mp.betainc(a, b, 0, x, regularized=True)
+
     return bisect(cdf, al / 2, True), bisect(cdf, 1 - al / 2, True)
 
 
