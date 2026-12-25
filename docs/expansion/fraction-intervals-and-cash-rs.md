@@ -47,6 +47,19 @@ c = 0.683 within 0.0006 for k = 0 to 10.
 - The C API, the Go, Python, Java and other language ports are later tasks. The Go parity test lists the ten
   functions as Rust only for now (`rustOnlyForNow` in `go/limits_test.go`); remove that list when Go has them.
 
+## Languages that have the functions now
+
+All ten functions, each in `double` and `float`, are in:
+
+- C (`capi/`, header `capi/include/ricemath_physstats.h`). The four array functions (`cash`, `cstat`,
+  `cstat_expected`, `wstat`) take a pointer and a length `len`; the arrays have the same length.
+  `cstat_expected` writes `[mean, variance]`. No function takes a callback.
+- C# (`csharp/src/FractionCash.cs`), Java (`java/.../PhysStats.java`) and Python (the ctypes module
+  `python/pyrmathphysstats/_fraction_cash.py`).
+
+Not yet in: the pyo3 module of Python, Perl, R, MATLAB and Octave, Fortran, COBOL, the Excel XLL, Go, Ada, JavaScript.
+Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
+
 ## Sources
 
 Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,

@@ -1233,6 +1233,148 @@ Output:
 
 **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact. --- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option. <!-- user-page -->
 
+### beta_cdf
+
+```python
+beta_cdf(x, a, b) -> float
+```
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Inputs:** `x` from 0 to 1; the shapes `a` and `b`, finite and above 0.
+
+**Result:** A probability from 0 to 1. Each function here also has a `_f32` form.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### beta_quantile
+
+```python
+beta_quantile(p, a, b) -> float
+```
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Inputs:** `p` from 0 to 1; the shapes `a` and `b`, finite and above 0.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### fraction_interval_bayes
+
+```python
+fraction_interval_bayes(k, n, cl, prior_a=1.0, prior_b=1.0) -> tuple[float, float]
+```
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1; the prior shapes, above 0 (1 and 1 is a uniform prior).
+
+**Result:** A pair `(lower, upper)` of fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### fraction_median_bayes
+
+```python
+fraction_median_bayes(k, n, prior_a=1.0, prior_b=1.0) -> float
+```
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Inputs:** as for `fraction_interval_bayes`, without `cl`.
+
+**Result:** A fraction from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### fraction_interval_exact
+
+```python
+fraction_interval_exact(k, n, cl) -> tuple[float, float]
+```
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1.
+
+**Result:** A pair `(lower, upper)` of fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### fraction_interval_wilson
+
+```python
+fraction_interval_wilson(k, n, cl) -> tuple[float, float]
+```
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1.
+
+**Result:** A pair `(lower, upper)` of fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### cash
+
+```python
+cash(counts, model) -> float
+```
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+**Inputs:** `counts`, a list of whole numbers 0 to 1,000,000; `model`, the expected counts, each above 0, the same length.
+
+**Result:** The Cash statistic.
+
+**It fails when:** an input is outside its allowed range (`InvalidInputError`), or the lists differ in length (`ValueError`).
+
+### cstat
+
+```python
+cstat(counts, model) -> float
+```
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+**Inputs:** as for `cash`.
+
+**Result:** The C statistic.
+
+**It fails when:** as for `cash`.
+
+### cstat_expected
+
+```python
+cstat_expected(model) -> tuple[float, float]
+```
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+**Inputs:** `model`, the expected counts, each above 0 and at most 900,000.
+
+**Result:** A pair `(mean, variance)`.
+
+**It fails when:** an input is outside its allowed range (`InvalidInputError`).
+
+### wstat
+
+```python
+wstat(on_counts, off_counts, tau, model_signal) -> float
+```
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+**Inputs:** `on_counts` and `off_counts`, whole numbers 0 to 1,000,000, the same length; `tau`, the off exposure divided by the on exposure, above 0; `model_signal`, 0 or more per bin.
+
+**Result:** A number, 0 or more.
+
+**It fails when:** an input is outside its allowed range (`InvalidInputError`), or the lists differ in length (`ValueError`).
+
+The functions of this block are in the ctypes layer of the package. The compiled pyo3 module does not have them yet, so they are missing when that module is installed.
+
 ## Numbers with uncertainty
 
 The calls above take plain numbers and give plain numbers. This section shows the same
@@ -1352,7 +1494,7 @@ The Python package returns the same bits as the Rust core.
 See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## More on numbers with an uncertainty
 
