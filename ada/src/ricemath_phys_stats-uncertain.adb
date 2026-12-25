@@ -236,8 +236,8 @@ is
          return (False, Plain.Fault);
       end if;
       if Q.Value = 0.0 then
-         Dz := Real'Last * 2.0;
-         Dp := -(Real'Last * 2.0);
+         Dz := Ops.Infinity;
+         Dp := -Ops.Infinity;
       else
          Dz := 0.5 / Ops.Sqrt (Q.Value);
          Dp := -Phi_Pdf (Plain.Z) * Dz;
