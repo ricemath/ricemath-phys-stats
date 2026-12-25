@@ -656,6 +656,175 @@ Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_pr
 
 The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
 
+### beta_cdf
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Ada call:** `Beta.Beta_Cdf (X, A, B : Real) return Beta.Result`
+
+**Inputs:**
+- `x`: a number from 0 to 1.
+- `a`, `b`: the shape. Finite numbers above 0, at most 2,000,000.
+
+**Result:** A probability from 0 to 1. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the continued fraction gives no value (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### beta_quantile
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Ada call:** `Beta.Beta_Quantile (P, A, B : Real) return Beta.Result`
+
+**Inputs:**
+- `p`: a probability above 0 and below 1.
+- `a`, `b`: the shape. Finite numbers above 0, at most 2,000,000.
+
+**Result:** A number above 0, at most 1. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is below the smallest normal number (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### fraction_interval_bayes
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Ada call:** `Fraction.Fraction_Interval_Bayes (K, N : Natural; Cl, Prior_A, Prior_B : Real) return Fraction.Interval_Result`
+
+**Inputs:**
+- `k`: the number of successes. A count, at most `n`.
+- `n`: the number of trials. A count from 1 to 1,000,000.
+- `cl`: the central confidence level. A finite number above 0 and below 1.
+- `prior_a`, `prior_b`: the shape of the Beta prior. Finite numbers above 0, at most 1,000,000. Use 1 and 1 for a uniform prior.
+
+
+**Result:** A record with `Low` and `High`, both from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bound is below the smallest normal number (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### fraction_median_bayes
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Ada call:** `Fraction.Fraction_Median_Bayes (K, N : Natural; Prior_A, Prior_B : Real) return Fraction.Result`
+
+**Inputs:**
+- `k`: the number of successes. A count, at most `n`.
+- `n`: the number of trials. A count from 1 to 1,000,000.
+- `prior_a`, `prior_b`: the shape of the Beta prior. Finite numbers above 0, at most 1,000,000. Use 1 and 1 for a uniform prior.
+
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is below the smallest normal number (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### fraction_interval_exact
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Ada call:** `Fraction.Fraction_Interval_Exact (K, N : Natural; Cl : Real) return Fraction.Interval_Result`
+
+**Inputs:**
+- `k`: the number of successes. A count, at most `n`.
+- `n`: the number of trials. A count from 1 to 1,000,000.
+- `cl`: the central confidence level. A finite number above 0 and below 1.
+
+
+**Result:** A record with `Low` and `High`, both from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### fraction_interval_wilson
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Ada call:** `Fraction.Fraction_Interval_Wilson (K, N : Natural; Cl : Real) return Fraction.Interval_Result`
+
+**Inputs:**
+- `k`: the number of successes. A count, at most `n`.
+- `n`: the number of trials. A count from 1 to 1,000,000.
+- `cl`: the central confidence level. A finite number above 0 and below 1.
+
+
+**Result:** A record with `Low` and `High`, both from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### cash
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+**Ada call:** `Cash.Cash (Counts : Count_Array; Model : Real_Array) return Cash.Result`
+
+**Inputs:**
+- `counts`: the counts in each bin. At least 1 bin, each 0 to 1,000,000.
+- `model`: the expected count in each bin. Same length, each 0 to 10,000,000.
+
+**Result:** A number. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has a zero model and a positive count (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### cstat
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+**Ada call:** `Cash.Cstat (Counts : Count_Array; Model : Real_Array) return Cash.Result`
+
+**Inputs:**
+- `counts`: the counts in each bin. At least 1 bin, each 0 to 1,000,000.
+- `model`: the expected count in each bin. Same length, each 0 to 10,000,000.
+
+**Result:** A number, 0 or more. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin has a zero model and a positive count (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### cstat_expected
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+**Ada call:** `Cash.Cstat_Expected (Model : Real_Array) return Cash.Moments_Result`
+
+**Inputs:**
+- `model`: the expected count in each bin. At least 1 bin, each above 0, at most 900,000.
+
+**Result:** A record with `Mean` and `Variance`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
+### wstat
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+**Ada call:** `Cash.Wstat (On_Counts, Off_Counts : Count_Array; Tau : Real; Model_Signal : Real_Array) return Cash.Result`
+
+**Inputs:**
+- `on_counts`, `off_counts`: the counts in the two regions. Same length, at least 1, each 0 to 1,000,000.
+- `tau`: the control exposure divided by the signal exposure. Finite, above 0.
+- `model_signal`: the expected signal per bin. Same length, each 0 or more.
+
+**Result:** A number, 0 or more. No unit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a bin gives no value (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`.
+
 ## Numbers with an uncertainty
 
 The child package `Ricemath_Phys_Stats.Uncertain` is generic over `Real`. It has same-name functions that take `Measured` inputs, in the same order as the plain call. Plain calls do not change: their signatures, errors, results and speed stay as they are.
@@ -681,7 +850,7 @@ Gives the standard deviation of the result from the gradient `G`, the deviations
 
 ## Example
 
-The program below is in `ada/examples/doc_example.adb`, with a main program in `ada/examples/example.adb`. It computes the median discovery significance, a classical upper limit, a discovery p-value and one error.
+The program below is in `ada/examples/doc_example.adb`, with a main program in `ada/examples/example.adb`. It computes the median discovery significance, a classical upper limit, a discovery p-value, a Wilson interval of a fraction and one error.
 
 <!-- example-code -->
 ```ada
@@ -690,6 +859,7 @@ with Ada.Strings.Fixed;
 with Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Fraction;
 with Ricemath_Phys_Stats.Limits;
 with Ricemath_Phys_Stats.Normal;
 
@@ -697,6 +867,7 @@ package body Doc_Example is
 
    package Asimov is new Ricemath_Phys_Stats.Asimov (Long_Float);
    package Counting is new Ricemath_Phys_Stats.Counting (Long_Float);
+   package Fraction is new Ricemath_Phys_Stats.Fraction (Long_Float);
    package Limits is new Ricemath_Phys_Stats.Limits (Long_Float);
    package Normal is new Ricemath_Phys_Stats.Normal (Long_Float);
 
@@ -714,12 +885,22 @@ package body Doc_Example is
       U    : constant Limits.Result := Limits.Upper_Limit (3, 0.9);
       D    : constant Counting.Pair_Result :=
         Counting.Discovery_P_Value (10, 3.0);
+      F    : constant Fraction.Interval_Result :=
+        Fraction.Fraction_Interval_Wilson (0, 5, 0.683);
       Bad  : constant Normal.Result := Normal.Z_From_P (1.5);
       Text : constant String :=
         (if Z.Success then "Z = " & Num (Z.Value) & LF else "")
         & (if U.Success then "upper limit = " & Num (U.Value) & LF else "")
         & (if D.Success
            then "p = " & Num (D.Value (1)) & ", Z = " & Num (D.Value (2)) & LF
+           else "")
+        & (if F.Success
+           then
+             "fraction interval = "
+             & Num (F.Value.Low)
+             & " to "
+             & Num (F.Value.High)
+             & LF
            else "");
    begin
       if Bad.Success then
@@ -738,7 +919,9 @@ The program prints this text:
 Z = 2.745666
 upper limit = 6.680783
 p = 0.001102, Z = 3.061138
+fraction interval = 0.000000 to 0.166845
 error: invalid input p: must be at least the smallest normal value and below 1
+
 ```
 
 A test in `ada/tests` keeps this code and this output equal to the files. Build and run it from the repository root with:

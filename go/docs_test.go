@@ -52,8 +52,8 @@ func docsExampleProblems(doc, source string) []string {
 			outputs = append(outputs, strings.TrimPrefix(line, "\t// "))
 		}
 	}
-	if marked != 2 {
-		problems = append(problems, fmt.Sprintf("want 2 marked examples, got %d", marked))
+	if marked != 3 {
+		problems = append(problems, fmt.Sprintf("want 3 marked examples, got %d", marked))
 	}
 	const marker = "<!-- expected output of go/example_test.go -->\n\n```text\n"
 	prefix, rest, ok := strings.Cut(doc, marker)
@@ -87,8 +87,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	ports, _, _ = strings.Cut(ports, "\n\tdata,")
 	names := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z0-9]+)\[float64\]`).FindAllStringSubmatch(ports, -1)
-	if len(names) != 30 {
-		t.Fatalf("want 30 mapped functions, got %d", len(names))
+	if len(names) != 40 {
+		t.Fatalf("want 40 mapped functions, got %d", len(names))
 	}
 	for _, name := range names {
 		for _, identifier := range name[1:] {

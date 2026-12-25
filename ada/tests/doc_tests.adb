@@ -97,7 +97,7 @@ package body Doc_Tests is
       Item     : Ada.Directories.Directory_Entry_Type;
       Internal : constant String :=
         " bd0 cdf sf lower upper pmf to_text image invalid no_value_error"
-        & " display suite ";
+        & " display suite quantile_unchecked ";
    begin
       Ada.Directories.Start_Search (Search, "ada/src", "*-*.ads");
       while Ada.Directories.More_Entries (Search) loop
