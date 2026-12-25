@@ -3,7 +3,7 @@
 
 The pointers keep the linker from dropping the C exports, so the pyo3 module file also serves as
 the C library of the ctypes layer. The names come from the C headers; the module of each name is
-the capi source file that mentions it. Usage: python3 -I tools/gen_keep.py [--check]
+the capi source file that mentions it. Usage: python3 -I tools/gen_keep.py [--check|--self-test]
 """
 
 import re
@@ -57,11 +57,25 @@ def generate() -> str:
     return "\n".join(lines)
 
 
+def self_test() -> int:
+    """Check that a keep.rs without one export is reported as not current."""
+    text = generate()
+    lines = text.splitlines(keepends=True)
+    drop = next(i for i, line in enumerate(lines) if "AtomicPtr::new(" in line)
+    short = "".join(lines[:drop] + lines[drop + 1 :])
+    if short == text or exported_names() == []:
+        print("self-test: a missing export was not detected", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main() -> int:
     """Write keep.rs, or check that it is current."""
-    if sys.argv[1:] not in ([], ["--check"]):
-        print("usage: python3 -I tools/gen_keep.py [--check]", file=sys.stderr)
+    if sys.argv[1:] not in ([], ["--check"], ["--self-test"]):
+        print("usage: python3 -I tools/gen_keep.py [--check|--self-test]", file=sys.stderr)
         return 2
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
     try:
         text = generate().encode("utf-8")
         path = ROOT / OUTPUT

@@ -92,7 +92,7 @@ fn given_wheel_images_when_built_then_all_platforms_replay_the_own_fixtures() {
     assert!(text.contains("RUSTUP_TOOLCHAIN: stable"));
     assert_eq!(text.matches("python/tests/test_replay.py").count(), 2);
     assert_eq!(text.matches("python/tests/test_pyo3_wheel.py").count(), 2);
-    assert_eq!(text.matches("RICEMATH_PHYS_STATS_RESULTS=").count(), 2);
+    assert_eq!(text.matches("RICEMATH_PHYS_STATS_RESULTS=").count(), 3);
     assert!(!text.contains("catalog"));
     assert!(text.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
     assert!(text.contains("name: publish pyrmathphysstats to PyPI"));
@@ -136,4 +136,19 @@ fn given_maven_workflow_when_read_then_only_version_tags_publish_pinned_local_jo
     assert!(text.contains("com.ricemath.physstats.BindingTest"));
     assert!(text.contains("com.ricemath.physstats.LoaderTest --bundled"));
     assert!(!text.contains("-Dricemath.phys-stats.lib="));
+}
+
+#[test]
+fn given_extra_jobs_when_read_then_artifacts_start_with_extra_and_publish_takes_only_wheels() {
+    let Some(text) = workflow("wheels.yml") else {
+        return;
+    };
+    assert!(text.contains("\n  sdist:"));
+    assert!(text.contains("\n  freethreaded:"));
+    assert!(text.contains("name: extra-sdist"));
+    assert!(text.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    assert!(text.contains("--no-default-features --features free-threaded"));
+    assert!(text.contains("pattern: wheels-*"));
+    assert!(text.contains("needs: wheels\n"));
+    assert_eq!(text.matches("name: wheels-").count(), 1);
 }
