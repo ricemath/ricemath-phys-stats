@@ -146,8 +146,21 @@ final class Native {
         Object[] args = new Object[inputs.length + 2];
         for (int i = 0; i < inputs.length; i++) {
             Object value = inputs[i];
-            layouts[i] = value instanceof Integer ? I : value instanceof Float ? F : D;
-            args[i] = value;
+            // Arrays go by address as copied C arrays; a Long is a size_t length.
+            if (value instanceof int[] ints) {
+                layouts[i] = ValueLayout.ADDRESS;
+                args[i] = arena.allocateFrom(I, ints);
+            } else if (value instanceof float[] floats) {
+                layouts[i] = ValueLayout.ADDRESS;
+                args[i] = arena.allocateFrom(F, floats);
+            } else if (value instanceof double[] doubles) {
+                layouts[i] = ValueLayout.ADDRESS;
+                args[i] = arena.allocateFrom(D, doubles);
+            } else {
+                layouts[i] = value instanceof Integer ? I : value instanceof Float ? F
+                    : value instanceof Long ? ValueLayout.JAVA_LONG : D;
+                args[i] = value;
+            }
         }
         layouts[inputs.length] = ValueLayout.ADDRESS;
         layouts[inputs.length + 1] = ValueLayout.ADDRESS;
