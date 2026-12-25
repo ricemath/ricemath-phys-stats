@@ -113,12 +113,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"p_value_from_q": PValueFromQ[float64], "p_value_q_tilde": PValueQTilde[float64], "cls_from_q": ClsFromQ[float64], "expected_cls_limit": ExpectedClsLimit[float64],
 		"li_ma_z": LiMaZ[float64], "onoff_profile_b": OnoffProfileB[float64], "onoff_q": OnoffQ[float64],
 		"gross_vitells_p_global": GrossVitellsPGlobal[float64], "trials_factor": TrialsFactor[float64], "sidak_p_global": SidakPGlobal[float64],
-	}
-	// The ten functions of the fraction and Cash task are ported to Go by a later task.
-	rustOnlyForNow := map[string]bool{
-		"beta_cdf": true, "beta_quantile": true, "cash": true, "cstat": true, "cstat_expected": true,
-		"wstat": true, "fraction_interval_bayes": true, "fraction_interval_exact": true,
-		"fraction_interval_wilson": true, "fraction_median_bayes": true,
+		"beta_cdf": BetaCdf[float64], "beta_quantile": BetaQuantile[float64], "cash": Cash[float64], "cstat": Cstat[float64],
+		"cstat_expected": CstatExpected[float64], "wstat": Wstat[float64], "fraction_interval_bayes": FractionIntervalBayes[float64],
+		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
+		"fraction_median_bayes": FractionMedianBayes[float64],
 	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
@@ -129,11 +127,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, name := range names.FindAllString(export[1], -1) {
 			found[name] = true
 			// The batch API and kernel name are available only in Rust.
-			if name == "onoff_profile_b_batch" || name == "batch_kernel" || rustOnlyForNow[name] {
+			if name == "onoff_profile_b_batch" || name == "batch_kernel" {
 				continue
 			}
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 42 && len(ports)+2+len(rustOnlyForNow) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 42 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }

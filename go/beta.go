@@ -7,7 +7,7 @@ const (
 	betaMaxTerms = 100_000
 )
 
-func checkShape[T Float](name string, v T) error {
+func betaCheckShape[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func BetaCdf[T Float](x, a, b T) (T, error) {
 	if x < 0 || x > 1 {
 		return 0, &InvalidInputError{Name: "x", Reason: "must be in [0, 1]"}
 	}
-	if err := firstError(checkShape("a", a), checkShape("b", b)); err != nil {
+	if err := firstError(betaCheckShape("a", a), betaCheckShape("b", b)); err != nil {
 		return 0, err
 	}
 	return betaCdfUnchecked(x, a, b)
@@ -155,7 +155,7 @@ func BetaQuantile[T Float](p, a, b T) (T, error) {
 	if err := checkLevel("p", p); err != nil {
 		return 0, err
 	}
-	if err := firstError(checkShape("a", a), checkShape("b", b)); err != nil {
+	if err := firstError(betaCheckShape("a", a), betaCheckShape("b", b)); err != nil {
 		return 0, err
 	}
 	return betaQuantileUnchecked(p, a, b)
