@@ -42,6 +42,8 @@ The C function column omits its output pointer and optional error detail pointer
 | `PHYSSTATS.LI_MA_Z` | nOn, nOff (event counts); alpha > 0 (on/off exposure ratio) | `rm_physstats_li_ma_z` |
 | `PHYSSTATS.ONOFF_PROFILE_B` | nOn, nOff (event counts); tau > 0 (off/on exposure ratio); s ≥ 0 (events) | `rm_physstats_onoff_profile_b` |
 | `PHYSSTATS.ONOFF_Q` | nOn, nOff (event counts); tau > 0 (off/on exposure ratio); s ≥ 0 (events) | `rm_physstats_onoff_q` |
+| `PHYSSTATS.ONOFF_P_BI` | nOn, nOff (event counts); tau > 0 (off/on exposure ratio) | `rm_physstats_onoff_p_bi` |
+| `PHYSSTATS.ONOFF_Z_BI` | nOn ≥ 1, nOff (event counts); tau > 0 (off/on exposure ratio) | `rm_physstats_onoff_z_bi` |
 | `PHYSSTATS.POISSON_PMF` | n (event count), mu in [0, 10,000,000] (events) | `rm_physstats_poisson_pmf` |
 | `PHYSSTATS.POISSON_CDF` | n (event count), mu in [0, 10,000,000] (events) | `rm_physstats_poisson_cdf` |
 | `PHYSSTATS.POISSON_SF` | n (event count), mu in [0, 10,000,000] (events) | `rm_physstats_poisson_sf` |

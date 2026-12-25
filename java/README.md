@@ -10,7 +10,18 @@ There is no JNI code and no third-party Java dependency.
 
 ## Install
 
-Add the Maven Central dependency (Java 22 or later):
+The package is not on Maven Central yet. Until then, build it from the source. Use a copy of this repository (Java 22 or later):
+
+```sh
+cargo build --release -p ricemath-phys-stats-capi
+mkdir -p target/java/classes
+javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java')
+jar --create --file target/java/ricemath-phys-stats.jar -C target/java/classes .
+```
+
+Put the jar on your class path. Set the system property `ricemath.phys-stats.lib` to the full path of the C library that `cargo build` made in `target/release/` (see below).
+
+When the package is on Maven Central, this command installs it:
 
 ```xml
 <dependency>
