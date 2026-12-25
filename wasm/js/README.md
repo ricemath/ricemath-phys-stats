@@ -119,6 +119,10 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 | [`fractionMedianBayes`](#fractionmedianbayes) | Gives you the middle value of the Bayesian result for a fraction `k / n`. |
 | [`fractionIntervalExact`](#fractionintervalexact) | Gives you the exact (Clopper-Pearson) range for a fraction `k / n`. |
 | [`fractionIntervalWilson`](#fractionintervalwilson) | Gives you the Wilson score range for a fraction `k / n`. |
+| [`cash`](#cash) | Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts. |
+| [`cstat`](#cstat) | Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit. |
+| [`cstatExpected`](#cstatexpected) | Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit. |
+| [`wstat`](#wstat) | Gives you the W statistic for on/off counts with a free background. You need it when the background has no model. |
 
 ### `asimovDiscoveryZ`
 
@@ -899,6 +903,126 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
   { low: 0.10779127478599548, high: 0.6032218337059021 }
   ```
 
+### `cash`
+
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+- **Call:** `stats.f64.cash(counts, model)` or `stats.f32.cash(counts, model)`. Type: `cash(counts: ArrayLike<number>, model: ArrayLike<number>): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `counts` | `ArrayLike<number>` | none | The observed counts per bin. | A list of whole numbers, each 0 to 1,000,000, at least 1 bin. |
+  | `model` | `ArrayLike<number>` | none | The expected count per bin. | A list of the same length, each 0 to 10,000,000. |
+- **Result:** `number`. `C = 2 sum (m - n ln m)`, no unit.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a list is not an array of numbers, the lists have different lengths, or a count is not an exact whole number. Pass lists of the same length and whole counts.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.cash([3, 0, 12, 5], [2.5, 1.25, 9, 6.5]));
+  console.log(stats.f32.cash([3, 0, 12, 5], [2.5, 1.25, 9, 6.5]));
+  ```
+
+  ```text
+  -38.44915601633011
+  -38.44915771484375
+  ```
+
+- **Method:** It sums the Poisson log-likelihood terms that depend on the model.
+
+### `cstat`
+
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+- **Call:** `stats.f64.cstat(counts, model)` or `stats.f32.cstat(counts, model)`. Type: `cstat(counts: ArrayLike<number>, model: ArrayLike<number>): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `counts` | `ArrayLike<number>` | none | The observed counts per bin. | A list of whole numbers, each 0 to 1,000,000, at least 1 bin. |
+  | `model` | `ArrayLike<number>` | none | The expected count per bin. | A list of the same length, each 0 to 10,000,000. |
+- **Result:** `number`. A number, 0 or more.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a list is not an array of numbers, the lists have different lengths, or a count is not an exact whole number. Pass lists of the same length and whole counts.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.cstat([3, 0, 12, 5], [2.5, 1.25, 9, 6.5]));
+  console.log(stats.f32.cstat([3, 0, 12, 5], [2.5, 1.25, 9, 6.5]));
+  ```
+
+  ```text
+  3.8746564349315595
+  3.8746562004089355
+  ```
+
+- **Method:** It sums `2 m h(n/m - 1)` with `h(x) = (1+x) ln(1+x) - x`, in a stable form.
+
+### `cstatExpected`
+
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+- **Call:** `stats.f64.cstatExpected(model)` or `stats.f32.cstatExpected(model)`. Type: `cstatExpected(model: ArrayLike<number>): CstatExpected`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `model` | `ArrayLike<number>` | none | The expected counts. | A list, at least 1, each above 0 and at most 900,000. The values are taken as known, not fitted. |
+- **Result:** `CstatExpected`, a frozen object with these fields.
+
+  - `mean` (`number`): the mean of the C-statistic.
+  - `variance` (`number`): the variance of the C-statistic.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a list is not an array of numbers, the lists have different lengths, or a count is not an exact whole number. Pass lists of the same length and whole counts.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.cstatExpected([2.5, 1.25, 9, 6.5]));
+  console.log(stats.f32.cstatExpected([2.5, 1.25, 9, 6.5]));
+  ```
+
+  ```text
+  { mean: 4.328921399157203, variance: 8.319288852963574 }
+  { mean: 4.328920364379883, variance: 8.31928825378418 }
+  ```
+
+- **Method:** It sums the exact Poisson terms for counts within 12 standard deviations of each mean, plus 40.
+
+### `wstat`
+
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+- **Call:** `stats.f64.wstat(tau, onCounts, offCounts, modelSignal)` or `stats.f32.wstat(tau, onCounts, offCounts, modelSignal)`. Type: `wstat(tau: number, onCounts: ArrayLike<number>, offCounts: ArrayLike<number>, modelSignal: ArrayLike<number>): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau` | `number` | none | The control exposure divided by the signal exposure. | Finite, above 0. |
+  | `onCounts` | `ArrayLike<number>` | none | The counts in the signal region. | A list, each 0 to 1,000,000, at least 1. |
+  | `offCounts` | `ArrayLike<number>` | none | The counts in the control region. | Same length. |
+  | `modelSignal` | `ArrayLike<number>` | none | The expected signal per bin. | Same length, each 0 or more. |
+- **Result:** `number`. A number, 0 or more.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a list is not an array of numbers, the lists have different lengths, or a count is not an exact whole number. Pass lists of the same length and whole counts.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.wstat(2, [10, 3, 0, 7], [20, 4, 5, 0], [3, 1, 0, 2.5]));
+  console.log(stats.f32.wstat(2, [10, 3, 0, 7], [20, 4, 5, 0], [3, 1, 0, 2.5]));
+  ```
+
+  ```text
+  10.02743470712251
+  10.027435302734375
+  ```
+
+- **Method:** It sums onoff_q over the bins; each background is at its best value.
+
 ### `lowerLimit`
 
 - **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
@@ -1424,13 +1548,13 @@ The library was compared with trusted reference values. The check has 532 rows f
 - This is a check against references. It is not a promise for every possible input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## Release notes
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
-- **Unreleased:** a plain-language page for the library and for each function, with an example for each function. It adds `onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval` and `fcGaussIntervalSigma`.
+- **Unreleased:** a plain-language page for the library and for each function, with an example for each function. It adds `cash`, `cstat`, `cstatExpected`, `wstat`, `onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval` and `fcGaussIntervalSigma`.
 - **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions (the six fraction functions came after it) as a WebAssembly module, with `f64` and `f32` calls.
 
 ## Help

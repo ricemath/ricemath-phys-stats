@@ -25,7 +25,7 @@ await test("every f64 result line replays through its custom function", async ()
   const missing = members.filter((m) => typeof bound[m] !== "function");
   assert.deepEqual(missing, [], `no custom function for: ${missing.join(", ")}`);
 
-  // tests/fixtures/cases.tsv has no rows for these six functions (the fixtures are read-only
+  // tests/fixtures/cases.tsv has no rows for these ten functions (the fixtures are read-only
   // here), so their custom functions exist but no result line replays through them.
   const noFixture = new Set([
     "betaCdf",
@@ -34,6 +34,10 @@ await test("every f64 result line replays through its custom function", async ()
     "fractionMedianBayes",
     "fractionIntervalExact",
     "fractionIntervalWilson",
+    "cash",
+    "cstat",
+    "cstatExpected",
+    "wstat",
   ]);
   const rows = await readResults(resultsPath);
   const dir = new URL("../../tests/fixtures/", import.meta.url).pathname;

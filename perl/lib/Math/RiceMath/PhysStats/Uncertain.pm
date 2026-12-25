@@ -15,7 +15,7 @@ my $NOTE_NEAR_LIMIT = 1;
 my $NOTE_LOST       = 2;
 my $KIND_MASK       = 255;
 my $DETAIL          = 'record(Math::RiceMath::PhysStats::FFI)*';
-my %COUNT           = map { $_ => 1 } qw(n n_on n_off);
+my %COUNT           = map { $_ => 1 } qw(n n_on n_off k);
 
 sub _bad {
     my ( $field, $reason, $position ) = @_;

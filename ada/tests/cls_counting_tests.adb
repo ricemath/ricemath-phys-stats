@@ -69,6 +69,23 @@ is
                      others => <>)
                   else Fault (R.Fault));
             end;
+         elsif F = "cls_values" then
+            declare
+               R : constant N.Triple_Result :=
+                 N.Cls_Values (Natural (Arg (C, 1)), Arg (C, 2), Arg (C, 3));
+            begin
+               return
+                 (if R.Success
+                  then
+                    (Count  => 3,
+                     Values =>
+                       [Long_Float (R.Value (1)),
+                        Long_Float (R.Value (2)),
+                        Long_Float (R.Value (3)),
+                        others => 0.0],
+                     others => <>)
+                  else Fault (R.Fault));
+            end;
          elsif F = "lr_discovery_z" then
             declare
                R : constant N.Result :=
@@ -100,6 +117,11 @@ is
       begin
          Check_Rows ("discovery_p_value");
          Check_Rows ("lr_discovery_z");
+         Check_Rows ("cls_values");
+         Assert
+           (not N.Cls_Values (0, -1.0, 1.0).Success
+            and then N.Cls_Values (0, 1.0, 1.0).Success,
+            "cls_values: negative s is rejected");
          Check_Rows ("discovery_count");
          Assert (L.Success and then Long_Float (L.Value) = -2.0, "n=0");
       end Check;

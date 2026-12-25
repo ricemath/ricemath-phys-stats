@@ -140,4 +140,31 @@ is
          return (True, Hi);
       end;
    end Discovery_Count;
+   function Cls_Values (N : Natural; S, B : Real) return Triple_Result is
+      V : constant array (1 .. 4) of C.Verdict :=
+        [C.Check_Count ("n", N),
+         C.Check_Nonneg ("s", S),
+         C.Check_Mean ("b", B),
+         C.Check_Mean ("s", S + B)];
+   begin
+      for X of V loop
+         if not X.Ok then
+            return (False, X.Fault);
+         end if;
+      end loop;
+      declare
+         Sb : constant Real := P.Cdf (P.Wide_Count (N), S + B);
+         Bg : constant Real := P.Cdf (P.Wide_Count (N), B);
+      begin
+         if Bg < Real'Model_Small then
+            return
+              (False,
+               No_Value_Error
+                 ("the background CDF is below the smallest positive normal"
+                  & " value"));
+         end if;
+         return (True, [Sb, Bg, Sb / Bg]);
+      end;
+   end Cls_Values;
+
 end Ricemath_Phys_Stats.Counting;

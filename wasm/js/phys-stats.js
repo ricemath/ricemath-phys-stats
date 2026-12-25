@@ -74,6 +74,18 @@ const TABLE = [
   ['fcGaussIntervalSigma', 'fc_gauss_interval_sigma', ['x', 'sigma', 'cl'], ['lower', 'upper']],
 ];
 
+/**
+ * Functions over lists: [member, function name, list names, result fields or null, plain arguments
+ * that come before the lists]. They have no measured form.
+ * @type {ReadonlyArray<readonly [string, string, readonly string[], readonly string[] | null, readonly string[]]>}
+ */
+const ARRAY_TABLE = [
+  ['cash', 'cash', ['counts', 'model'], null, []],
+  ['cstat', 'cstat', ['counts', 'model'], null, []],
+  ['cstatExpected', 'cstat_expected', ['model'], ['mean', 'variance'], []],
+  ['wstat', 'wstat', ['onCounts', 'offCounts', 'modelSignal'], null, ['tau']],
+];
+
 /** Names of the count arguments: they stay exact. */
 const COUNT_ARGS = new Set(['k', 'n', 'nOn', 'nOff']);
 /** Functions with an integer result: no measured form. */
@@ -268,6 +280,29 @@ function makePrecision(ex, names, callName, callUName) {
       }
       // A wrong argument count is judged by the module (status 100).
       const out = raw(fn, values);
+      if (fields === null) return out[0];
+      return Object.freeze(Object.fromEntries(fields.map((f, i) => [f, out[i]])));
+    };
+  }
+  // The functions over lists of bins. The module takes one flat list of numbers (see call_array
+  // in wasm/src/lib.rs); the wrapper joins the lists and checks the shape only.
+  for (const [member, fn, listNames, fields, front] of ARRAY_TABLE) {
+    /** @param {...any} values */
+    precision[member] = (...values) => {
+      const lists = values.slice(front.length);
+      const head = values.slice(0, front.length);
+      if (values.length !== front.length + listNames.length) {
+        throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+      }
+      lists.forEach((list, i) => {
+        if (!Array.isArray(list) && !ArrayBuffer.isView(list)) {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', listNames[i], 'must be an array of numbers');
+        }
+        if (list.length !== lists[0].length && fn !== 'cstat_expected') {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', listNames[i], 'must have the same length as the other lists');
+        }
+      });
+      const out = raw(fn, [...head, ...lists.flatMap((list) => Array.from(list))]);
       if (fields === null) return out[0];
       return Object.freeze(Object.fromEntries(fields.map((f, i) => [f, out[i]])));
     };

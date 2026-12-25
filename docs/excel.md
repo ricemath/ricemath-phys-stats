@@ -4,7 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names. The Office add-in also has five more: `ONOFF_P_BI`, `ONOFF_Z_BI`, `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL` and `FC_GAUSS_INTERVAL_SIGMA`. The XLL does not have them yet.
+In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names. The Office add-in also has more: `ONOFF_P_BI`, `ONOFF_Z_BI`, `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA`, `BETA_CDF`, `BETA_QUANTILE`, `FRACTION_INTERVAL_BAYES`, `FRACTION_MEDIAN_BAYES`, `FRACTION_INTERVAL_EXACT`, `FRACTION_INTERVAL_WILSON`, `CASH`, `CSTAT`, `CSTAT_EXPECTED` and `WSTAT`. The XLL does not have them.
 
 ## Install
 
@@ -1004,6 +1004,10 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 | `PHYSSTATS.FRACTION_MEDIAN_BAYES` | k, n (counts, k ≤ n), priorA > 0, priorB > 0 | `fraction_median_bayes` |
 | `PHYSSTATS.FRACTION_INTERVAL_EXACT` | k, n (counts, k ≤ n), cl in (0, 1) | `fraction_interval_exact` |
 | `PHYSSTATS.FRACTION_INTERVAL_WILSON` | k, n (counts, k ≤ n), cl in (0, 1) | `fraction_interval_wilson` |
+| `PHYSSTATS.CASH` | counts (range of whole numbers), model (range of the same size, each ≥ 0) | `cash` |
+| `PHYSSTATS.CSTAT` | counts (range of whole numbers), model (range of the same size, each ≥ 0) | `cstat` |
+| `PHYSSTATS.CSTAT_EXPECTED` | model (range, each in (0, 900,000]) | `cstat_expected` |
+| `PHYSSTATS.WSTAT` | tau > 0, onCounts, offCounts (ranges of whole numbers), modelSignal (range, each ≥ 0), all of the same size | `wstat` |
 | `PHYSSTATS.ONOFF_P_BI` | n_on, n_off (event counts), tau > 0 | `onoff_p_bi` |
 | `PHYSSTATS.ONOFF_Z_BI` | n_on ≥ 1, n_off (event counts), tau > 0 | `onoff_z_bi` |
 | `PHYSSTATS.FC_GAUSS_ACCEPTANCE` | m ≥ 0 (standard deviations), cl in (0, 1) | `fc_gauss_acceptance` |
@@ -1031,6 +1035,238 @@ background events, `ONOFF_Q` returns a dimensionless statistic, and
 `DISCOVERY_COUNT` returns an event count. Feldman-Cousins intervals use the caller's
 grid, so step controls their resolution. See the [function guide](guide/index.md)
 for the mathematical definitions and numerical limits.
+
+**Beta, fractions and Cash statistics**
+
+### `beta_cdf`
+
+- **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+- **Call:** type `=PHYSSTATS.BETA_CDF(x, a, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number, from one cell or typed in | none | a number from 0 to 1 | See the meaning |
+| `a` | number, from one cell or typed in | none | the first shape, finite, above 0, at most 2,000,000 | See the meaning |
+| `b` | number, from one cell or typed in | none | the second shape, finite, above 0, at most 2,000,000 | See the meaning |
+
+- **Result:** one number in one cell. The regularized incomplete beta function, a number from 0 to 1. No unit.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the series does not converge (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.BETA_CDF(0.3,1,1) = 0.300000000000
+```
+
+- **Method:** It sums a continued fraction and uses the mirror form `1 - I(1-x; b, a)` for large `x`.
+
+### `beta_quantile`
+
+- **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+- **Call:** type `=PHYSSTATS.BETA_QUANTILE(p, a, b)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number, from one cell or typed in | none | a probability, above 0 and below 1 | See the meaning |
+| `a` | number, from one cell or typed in | none | the first shape, above 0, at most 2,000,000 | See the meaning |
+| `b` | number, from one cell or typed in | none | the second shape, above 0, at most 2,000,000 | See the meaning |
+
+- **Result:** one number in one cell. The smallest `x` of the float type with `beta_cdf(x, a, b) >= p`. No unit.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the result is below the smallest normal number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.BETA_QUANTILE(0.5,3,1) = 0.793700525984
+```
+
+- **Method:** It halves the range 0 to 1 until no float lies between the ends.
+
+### `fraction_interval_bayes`
+
+- **In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+- **Call:** type `=PHYSSTATS.FRACTION_INTERVAL_BAYES(k, n, cl, priorA, priorB)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number, from one cell or typed in | none | the number of successes | A whole number, 0 to `n` |
+| `n` | number, from one cell or typed in | none | the number of trials | A whole number, 1 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the central confidence level, above 0 and below 1 | There is no default |
+| `priorA` | number, from one cell or typed in | none | the prior shapes, above 0, at most 1,000,000 | 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior |
+| `priorB` | number, from one cell or typed in | none | the prior shapes, above 0, at most 1,000,000 | 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior |
+
+- **Result:** one row of cells, spilled from left to right: low, high. Leave the cells to the right empty. `[low, high]`, two numbers from 0 to 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a quantile has no value (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FRACTION_INTERVAL_BAYES(3,10,0.9,1,1) = 0.135075472920 | 0.564374188289
+```
+
+- **Method:** It takes the quantiles at `alpha/2` and `1 - alpha/2` of the Beta(k + prior_a, n - k + prior_b) posterior, with `alpha = 1 - cl`.
+
+### `fraction_median_bayes`
+
+- **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+- **Call:** type `=PHYSSTATS.FRACTION_MEDIAN_BAYES(k, n, priorA, priorB)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number, from one cell or typed in | none | the number of successes | A whole number, 0 to `n` |
+| `n` | number, from one cell or typed in | none | the number of trials | A whole number, 1 to 1,000,000 |
+| `priorA` | number, from one cell or typed in | none | the prior shapes, above 0, at most 1,000,000 | There is no default |
+| `priorB` | number, from one cell or typed in | none | the prior shapes, above 0, at most 1,000,000 | There is no default |
+
+- **Result:** one number in one cell. The median, a number from 0 to 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or the quantile has no value (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FRACTION_MEDIAN_BAYES(3,10,1,1) = 0.323804462585
+```
+
+- **Method:** It is the quantile at 1/2 of the posterior of [fraction_interval_bayes](#fraction_interval_bayes).
+
+### `fraction_interval_exact`
+
+- **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+- **Call:** type `=PHYSSTATS.FRACTION_INTERVAL_EXACT(k, n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number, from one cell or typed in | none | the number of successes | A whole number, 0 to `n` |
+| `n` | number, from one cell or typed in | none | the number of trials | A whole number, 1 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the central confidence level, above 0 and below 1 | There is no default |
+
+- **Result:** one row of cells, spilled from left to right: low, high. Leave the cells to the right empty. `[low, high]`, two numbers from 0 to 1. `low` is 0 for `k = 0` and `high` is 1 for `k = n`.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a quantile has no value (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FRACTION_INTERVAL_EXACT(3,10,0.9) = 0.087264433914 | 0.606624216105
+```
+
+- **Method:** It uses the beta quantiles `beta_quantile(alpha/2, k, n-k+1)` and `beta_quantile(1 - alpha/2, k+1, n-k)`.
+
+### `fraction_interval_wilson`
+
+- **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+- **Call:** type `=PHYSSTATS.FRACTION_INTERVAL_WILSON(k, n, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | number, from one cell or typed in | none | the number of successes | A whole number, 0 to `n` |
+| `n` | number, from one cell or typed in | none | the number of trials | A whole number, 1 to 1,000,000 |
+| `cl` | number, from one cell or typed in | none | the central confidence level, above 0 and below 1 | There is no default |
+
+- **Result:** one row of cells, spilled from left to right: low, high. Leave the cells to the right empty. `[low, high]`, two numbers from 0 to 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.FRACTION_INTERVAL_WILSON(3,10,0.9) = 0.126876583903 | 0.558300204130
+```
+
+- **Method:** It solves `(k/n - p)^2 = z^2 p (1-p) / n` for `p`, with `z = z_from_p(alpha/2)`, and finds the second root without a subtraction.
+
+### `cash`
+
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+- **Call:** type `=PHYSSTATS.CASH(counts, model)` in a cell. Replace each name with a number or a cell (a range such as `A1:A4` for a list of bins), for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | range of cells, one column or one row | none | the observed counts per bin | A range of whole numbers, each 0 to 1,000,000, at least 1 bin |
+| `model` | range of cells, one column or one row | none | the expected count per bin | A range of the same length, each 0 to 10,000,000 |
+
+- **Result:** one number in one cell. `C = 2 sum (m - n ln m)`, no unit.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a bin has `m = 0` with `n` above 0 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed, or ranges of different sizes.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CASH(A1:A4,B1:B4) = -38.449156016330
+```
+
+- **Method:** It sums the Poisson log-likelihood terms that depend on the model.
+
+### `cstat`
+
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+- **Call:** type `=PHYSSTATS.CSTAT(counts, model)` in a cell. Replace each name with a number or a cell (a range such as `A1:A4` for a list of bins), for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | range of cells, one column or one row | none | the observed counts per bin | A range of whole numbers, each 0 to 1,000,000, at least 1 bin |
+| `model` | range of cells, one column or one row | none | the expected count per bin | A range of the same length, each 0 to 10,000,000 |
+
+- **Result:** one number in one cell. A number, 0 or more.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a bin has `m = 0` with `n` above 0 (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed, or ranges of different sizes.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CSTAT(A1:A4,B1:B4) = 3.874656434932
+```
+
+- **Method:** It sums `2 m h(n/m - 1)` with `h(x) = (1+x) ln(1+x) - x`, in a stable form.
+
+### `cstat_expected`
+
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+- **Call:** type `=PHYSSTATS.CSTAT_EXPECTED(model)` in a cell. Replace each name with a number or a cell (a range such as `A1:A4` for a list of bins), for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | range of cells, one column or one row | none | the expected counts | A range, at least 1, each above 0 and at most 900,000. The values are taken as known, not fitted |
+
+- **Result:** one row of cells, spilled from left to right: mean, variance. Leave the cells to the right empty. `[mean, variance]`, two numbers.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed, or ranges of different sizes.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.CSTAT_EXPECTED(B1:B4) = 4.328921399157 | 8.319288852964
+```
+
+- **Method:** It sums the exact Poisson terms for counts within 12 standard deviations of each mean, plus 40.
+
+### `wstat`
+
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+- **Call:** type `=PHYSSTATS.WSTAT(tau, onCounts, offCounts, modelSignal)` in a cell. Replace each name with a number or a cell (a range such as `A1:A4` for a list of bins), for example `A1`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau` | number, from one cell or typed in | none | the control exposure divided by the signal exposure | Finite, above 0 |
+| `onCounts` | range of cells, one column or one row | none | the counts in the signal region | A range, each 0 to 1,000,000, at least 1 |
+| `offCounts` | range of cells, one column or one row | none | the counts in the control region | Same length |
+| `modelSignal` | range of cells, one column or one row | none | the expected signal per bin | Same length, each 0 or more |
+
+- **Result:** one number in one cell. A number, 0 or more.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (cell `#NUM!`), or a bin gives no value (cell `#NUM!`). Cell `#NUM!` means an input is out of range: hover over the cell to read the input name and the reason, then correct that input. Cell `#VALUE!` means a wrong argument, for example a fraction where a whole number is needed, or ranges of different sizes.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.WSTAT(2,A1:A4,B1:B4,C1:C4) = 10.027434707123
+```
+
+- **Method:** It sums [onoff_q](#onoff_q) over the bins; each background is at its best value.
 
 ## Errors
 
@@ -1064,7 +1300,7 @@ The report lists the largest error of each function. For double precision, the l
 These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## Uncertainty
 
@@ -1134,7 +1370,7 @@ Newest first. This is what an Excel user can see. The full list is in the [CHANG
 
 ## Functions that are not available yet
 
-The add-in calls the WebAssembly module, the module calls the C library,, and the C library does not have these ten functions yet, so they are not available here: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`. They are available in Rust, Go and Ada.
+The two batch functions `onoff_profile_b_batch` and `batch_kernel` take arrays of Rust data and are in the Rust library only. All other functions are in the add-in. A range of cells is passed to the Cash functions as one list of bins, so these functions work on a column or a row.
 
 ## Help
 

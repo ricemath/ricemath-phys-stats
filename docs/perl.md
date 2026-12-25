@@ -180,6 +180,26 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 | `fc_gauss_interval_f32` | `x cl` | `[...]` | [fc_gauss_interval](#fc_gauss_interval) |
 | `fc_gauss_interval_sigma` | `x sigma cl` | `[...]` | [fc_gauss_interval_sigma](#fc_gauss_interval_sigma) |
 | `fc_gauss_interval_sigma_f32` | `x sigma cl` | `[...]` | [fc_gauss_interval_sigma](#fc_gauss_interval_sigma) |
+| `beta_cdf` | `x a b` | number | [beta_cdf](#beta_cdf) |
+| `beta_cdf_f32` | `x a b` | number | [beta_cdf](#beta_cdf) |
+| `beta_quantile` | `p a b` | number | [beta_quantile](#beta_quantile) |
+| `beta_quantile_f32` | `p a b` | number | [beta_quantile](#beta_quantile) |
+| `fraction_interval_bayes` | `k n cl prior_a prior_b` | `[...]` | [fraction_interval_bayes](#fraction_interval_bayes) |
+| `fraction_interval_bayes_f32` | `k n cl prior_a prior_b` | `[...]` | [fraction_interval_bayes](#fraction_interval_bayes) |
+| `fraction_median_bayes` | `k n prior_a prior_b` | number | [fraction_median_bayes](#fraction_median_bayes) |
+| `fraction_median_bayes_f32` | `k n prior_a prior_b` | number | [fraction_median_bayes](#fraction_median_bayes) |
+| `fraction_interval_exact` | `k n cl` | `[...]` | [fraction_interval_exact](#fraction_interval_exact) |
+| `fraction_interval_exact_f32` | `k n cl` | `[...]` | [fraction_interval_exact](#fraction_interval_exact) |
+| `fraction_interval_wilson` | `k n cl` | `[...]` | [fraction_interval_wilson](#fraction_interval_wilson) |
+| `fraction_interval_wilson_f32` | `k n cl` | `[...]` | [fraction_interval_wilson](#fraction_interval_wilson) |
+| `cash` | `counts model` | number | [cash](#cash) |
+| `cash_f32` | `counts model` | number | [cash](#cash) |
+| `cstat` | `counts model` | number | [cstat](#cstat) |
+| `cstat_f32` | `counts model` | number | [cstat](#cstat) |
+| `cstat_expected` | `model` | `[...]` | [cstat_expected](#cstat_expected) |
+| `cstat_expected_f32` | `model` | `[...]` | [cstat_expected](#cstat_expected) |
+| `wstat` | `on_counts off_counts tau model_signal` | number | [wstat](#wstat) |
+| `wstat_f32` | `on_counts off_counts tau model_signal` | number | [wstat](#wstat) |
 | `onoff_profile_b` | `n_on n_off tau s` | number | [onoff_profile_b](#onoff_profile_b) |
 | `onoff_profile_b_f32` | `n_on n_off tau s` | number | [onoff_profile_b](#onoff_profile_b) |
 | `onoff_q` | `n_on n_off tau s` | number | [onoff_q](#onoff_q) |
@@ -1161,6 +1181,220 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 
 - **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+### `beta_cdf`
+
+- **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+- **Call:** `beta_cdf($x, $a, $b)` after `use Math::RiceMath::PhysStats qw(beta_cdf);`. Single precision: call `beta_cdf_f32(...)`.
+- **Inputs:** `x` is a number from 0 to 1. `a` and `b` are the two shapes: finite, above 0, at most 2,000,000.
+- **Result:** Type: a number from 0 to 1. The regularized incomplete beta function.
+- **Errors:** an input is outside its allowed range (`Math::RiceMath::PhysStats::Error::InvalidInput`), or the series does not converge (`Math::RiceMath::PhysStats::Error::NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(beta_cdf);
+  printf "%.10g\n", beta_cdf(0.9, 50, 5);
+  ```
+
+  ```text
+  0.3614471397
+  ```
+
+- **Method:** It sums a continued fraction and uses the mirror form for large `x`.
+
+### `beta_quantile`
+
+- **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+- **Call:** `beta_quantile($p, $a, $b)` after `use Math::RiceMath::PhysStats qw(beta_quantile);`. Single precision: call `beta_quantile_f32(...)`.
+- **Inputs:** `p` is a probability above 0 and below 1. `a` and `b` are the two shapes: above 0, at most 2,000,000.
+- **Result:** Type: a number. The smallest `x` with `beta_cdf(x, a, b) >= p`.
+- **Errors:** an input is outside its allowed range (`InvalidInput`), or the result is below the smallest normal number (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(beta_quantile);
+  printf "%.10g\n", beta_quantile(0.1587, 3, 7);
+  ```
+
+  ```text
+  0.1581428794
+  ```
+
+- **Method:** It halves the range 0 to 1 until no float lies between the ends.
+
+### `fraction_interval_bayes`
+
+- **In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+- **Call:** `fraction_interval_bayes($k, $n, $cl, $prior_a, $prior_b)` after `use Math::RiceMath::PhysStats qw(fraction_interval_bayes);`. Single precision: call `fraction_interval_bayes_f32(...)`. Counts stay `uint32`.
+- **Inputs:** `k` is the number of successes, a whole number from 0 to `n`. `n` is the number of trials, from 1 to 1,000,000. `cl` is above 0 and below 1. `prior_a` and `prior_b` are above 0, at most 1,000,000. Use 1 and 1 for the uniform prior.
+- **Result:** Type: an array reference of 2 numbers, `[low, high]`, from 0 to 1.
+- **Errors:** an input is outside its allowed range (`InvalidInput`), or a quantile has no value (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fraction_interval_bayes);
+  my $r = fraction_interval_bayes(3, 10, 0.9, 1, 1);
+  printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$r};
+  ```
+
+  ```text
+  [0.1350754729 0.5643741883]
+  ```
+
+- **Method:** It takes the quantiles at `alpha/2` and `1 - alpha/2` of the Beta(k + prior_a, n - k + prior_b) posterior.
+
+### `fraction_median_bayes`
+
+- **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+- **Call:** `fraction_median_bayes($k, $n, $prior_a, $prior_b)` after `use Math::RiceMath::PhysStats qw(fraction_median_bayes);`. Single precision: call `fraction_median_bayes_f32(...)`. Counts stay `uint32`.
+- **Inputs:** `k` is a whole number from 0 to `n`. `n` is from 1 to 1,000,000. `prior_a` and `prior_b` are above 0, at most 1,000,000.
+- **Result:** Type: a number from 0 to 1.
+- **Errors:** an input is outside its allowed range (`InvalidInput`), or the quantile has no value (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fraction_median_bayes);
+  printf "%.10g\n", fraction_median_bayes(7, 30, 1, 1);
+  ```
+
+  ```text
+  0.2447417256
+  ```
+
+- **Method:** It is the quantile at 1/2 of the posterior of `fraction_interval_bayes`.
+
+### `fraction_interval_exact`
+
+- **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+- **Call:** `fraction_interval_exact($k, $n, $cl)` after `use Math::RiceMath::PhysStats qw(fraction_interval_exact);`. Single precision: call `fraction_interval_exact_f32(...)`. Counts stay `uint32`.
+- **Inputs:** `k` is a whole number from 0 to `n`. `n` is from 1 to 1,000,000. `cl` is above 0 and below 1.
+- **Result:** Type: an array reference of 2 numbers, `[low, high]`, from 0 to 1.
+- **Errors:** an input is outside its allowed range (`InvalidInput`), or a quantile has no value (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fraction_interval_exact);
+  my $r = fraction_interval_exact(3, 10, 0.9);
+  printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$r};
+  ```
+
+  ```text
+  [0.08726443391 0.6066242161]
+  ```
+
+- **Method:** It uses the beta quantiles `beta_quantile(alpha/2, k, n-k+1)` and `beta_quantile(1 - alpha/2, k+1, n-k)`.
+
+### `fraction_interval_wilson`
+
+- **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+- **Call:** `fraction_interval_wilson($k, $n, $cl)` after `use Math::RiceMath::PhysStats qw(fraction_interval_wilson);`. Single precision: call `fraction_interval_wilson_f32(...)`. Counts stay `uint32`.
+- **Inputs:** `k` is a whole number from 0 to `n`. `n` is from 1 to 1,000,000. `cl` is above 0 and below 1.
+- **Result:** Type: an array reference of 2 numbers, `[low, high]`, from 0 to 1.
+- **Errors:** an input is outside its allowed range (`InvalidInput`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fraction_interval_wilson);
+  my $r = fraction_interval_wilson(10, 10, 0.95);
+  printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$r};
+  ```
+
+  ```text
+  [0.7224672001 1]
+  ```
+
+- **Method:** It solves `(k/n - p)^2 = z^2 p (1-p) / n` for `p`.
+
+### `cash`
+
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+- **Call:** `cash($counts, $model)` after `use Math::RiceMath::PhysStats qw(cash);`. Single precision: call `cash_f32(...)`. Both arguments are array references of the same length.
+- **Inputs:** `counts` is a list of whole numbers, each 0 to 1,000,000, at least 1 bin. `model` is the expected count per bin, each 0 to 10,000,000.
+- **Result:** Type: a number. `C = 2 sum (m - n ln m)`.
+- **Errors:** an input is outside its allowed range, or the lists differ in length (`InvalidInput`, with the field `counts` or `model`), or a bin has `m = 0` with `n` above 0 (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(cash);
+  printf "%.10g\n", cash( [ 3, 0, 12, 5 ], [ 2.5, 1.25, 9, 6.5 ] );
+  ```
+
+  ```text
+  -38.44915602
+  ```
+
+- **Method:** It sums the Poisson log-likelihood terms that depend on the model.
+
+### `cstat`
+
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+- **Call:** `cstat($counts, $model)` after `use Math::RiceMath::PhysStats qw(cstat);`. Single precision: call `cstat_f32(...)`. Both arguments are array references of the same length.
+- **Inputs:** `counts` is a list of whole numbers, each 0 to 1,000,000, at least 1 bin. `model` is the expected count per bin, each 0 to 10,000,000.
+- **Result:** Type: a number, 0 or more.
+- **Errors:** an input is outside its allowed range, or the lists differ in length (`InvalidInput`), or a bin has `m = 0` with `n` above 0 (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(cstat);
+  printf "%.10g\n", cstat( [ 3, 0, 12, 5 ], [ 2.5, 1.25, 9, 6.5 ] );
+  ```
+
+  ```text
+  3.874656435
+  ```
+
+- **Method:** It sums `2 m h(n/m - 1)` with `h(x) = (1+x) ln(1+x) - x`, in a stable form.
+
+### `cstat_expected`
+
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+- **Call:** `cstat_expected($model)` after `use Math::RiceMath::PhysStats qw(cstat_expected);`. Single precision: call `cstat_expected_f32(...)`. The argument is an array reference.
+- **Inputs:** `model` is the list of expected counts, at least 1, each above 0 and at most 900,000.
+- **Result:** Type: an array reference of 2 numbers, `[mean, variance]`.
+- **Errors:** an input is outside its allowed range (`InvalidInput`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(cstat_expected);
+  my $r = cstat_expected( [55] );
+  printf "[%s]\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$r};
+  ```
+
+  ```text
+  [1.003087409 2.012587186]
+  ```
+
+- **Method:** It sums the exact Poisson terms for counts within 12 standard deviations of each mean, plus 40.
+
+### `wstat`
+
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+- **Call:** `wstat($on_counts, $off_counts, $tau, $model_signal)` after `use Math::RiceMath::PhysStats qw(wstat);`. Single precision: call `wstat_f32(...)`. The lists are array references of the same length. `tau` is a number.
+- **Inputs:** `on_counts` and `off_counts` are whole numbers, each 0 to 1,000,000, at least 1 bin. `tau` is finite and above 0. `model_signal` is the expected signal per bin, each 0 or more.
+- **Result:** Type: a number, 0 or more.
+- **Errors:** an input is outside its allowed range, or the lists differ in length (`InvalidInput`), or a bin gives no value (`NoValue`).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(wstat);
+  printf "%.10g\n", wstat( [ 10, 3, 0, 7 ], [ 20, 4, 5, 0 ], 2, [ 3, 1, 0, 2.5 ] );
+  ```
+
+  ```text
+  10.02743471
+  ```
+
+- **Method:** It sums `onoff_q` over the bins; each background is at its best value.
+
 ## Numbers with uncertainty
 
 Plain calls do not change. Every call above keeps its arguments, errors, return values and result bits. This section is for a measured input, a number with a standard deviation.
@@ -1242,7 +1476,7 @@ printf "%.15g\n%.15g\n", normal_sf(1.96), normal_sf_f32(1.96);
 The module returns the numbers of the C library without change. The C library comes from the Rust library, and the tests compare each of its results with the Rust result and with a high-precision reference. The Perl tests replay every test row through the module and compare the values, the codes and the error details with the Rust results. The tests do not guarantee the accuracy for every input. The function sections of the Rust library give the limits of each function. The single-precision forms have less precision, about 7 decimal digits.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## More on numbers with an uncertainty
 

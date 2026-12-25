@@ -880,7 +880,7 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 These functions give the range of a fraction `k / n` and the fit statistics of counts. Each interval is `[low, high]` with 0 <= low <= high <= 1.
 
-**Languages for the ten functions from `beta_cdf` to `wstat`:** Rust, Go (`BetaCdf`, `Cash` and the others) and Ada (package `Beta`, `Fraction` or `Cash`). WebAssembly, JavaScript and Excel do not have them yet, because those three call the C library, and the C library has no entry for them.
+**Languages for the ten functions from `beta_cdf` to `wstat`:** Rust, Go (`BetaCdf`, `Cash` and the others), Ada (package `Beta`, `Fraction` or `Cash`), Perl, WebAssembly and JavaScript (`betaCdf`, `cash` and the others) and the Excel add-in (`PHYSSTATS.BETA_CDF`, `PHYSSTATS.CASH` and the others). The Excel add-in reads a list of bins from a range of cells. The Excel XLL does not have them: it is a separate C binding that this change did not touch.
 
 ### beta_cdf
 

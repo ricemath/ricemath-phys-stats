@@ -10,40 +10,66 @@ use Math::RiceMath::PhysStats::Error;
 use Math::RiceMath::PhysStats::FFI qw(ffi check);
 our $VERSION = 'v0.1.2';
 my @TABLE = (
-    [qw(asimov_discovery_z s b)],               [qw(asimov_discovery_z_unc s b sigma_b)],
-    [qw(asimov_exclusion_z s b)],               [qw(normal_sf z)],
-    [qw(normal_cdf z)],                         [qw(z_from_p p)],
-    [qw(p_value_from_q q)],                     [qw(p_value_q_tilde q mu_over_sigma)],
-    [qw(cls_from_q q q_asimov)],                [qw(expected_cls_limit sigma cl n_sigma)],
-    [qw(gross_vitells_p_global q n_ref q_ref)], [qw(trials_factor q n_ref q_ref)],
-    [qw(sidak_p_global p_local trials)],        [qw(li_ma_z n_on n_off alpha)],
-    [qw(onoff_profile_b n_on n_off tau s)],     [qw(onoff_q n_on n_off tau s)],
-    [qw(poisson_pmf n mu)],                     [qw(poisson_cdf n mu)],
-    [qw(poisson_sf n mu)],                      [qw(cls_values n s b)],
-    [qw(cls_upper_limit n b cl)],               [qw(cls_expected_limits b cl)],
-    [qw(discovery_p_value n b)],                [qw(lr_discovery_z n b)],
-    [qw(discovery_count b z)],                  [qw(fc_acceptance mu b cl)],
-    [qw(fc_interval n b cl step mu_max)],       [qw(upper_limit n cl)],
-    [qw(lower_limit n cl)],                     [qw(central_interval n cl)],
-    [qw(onoff_p_bi n_on n_off tau)],            [qw(onoff_z_bi n_on n_off tau)],
-    [qw(fc_gauss_acceptance m cl)],             [qw(fc_gauss_interval x cl)],
+    [qw(asimov_discovery_z s b)],
+    [qw(asimov_discovery_z_unc s b sigma_b)],
+    [qw(asimov_exclusion_z s b)],
+    [qw(normal_sf z)],
+    [qw(normal_cdf z)],
+    [qw(z_from_p p)],
+    [qw(p_value_from_q q)],
+    [qw(p_value_q_tilde q mu_over_sigma)],
+    [qw(cls_from_q q q_asimov)],
+    [qw(expected_cls_limit sigma cl n_sigma)],
+    [qw(gross_vitells_p_global q n_ref q_ref)],
+    [qw(trials_factor q n_ref q_ref)],
+    [qw(sidak_p_global p_local trials)],
+    [qw(li_ma_z n_on n_off alpha)],
+    [qw(onoff_profile_b n_on n_off tau s)],
+    [qw(onoff_q n_on n_off tau s)],
+    [qw(poisson_pmf n mu)],
+    [qw(poisson_cdf n mu)],
+    [qw(poisson_sf n mu)],
+    [qw(cls_values n s b)],
+    [qw(cls_upper_limit n b cl)],
+    [qw(cls_expected_limits b cl)],
+    [qw(discovery_p_value n b)],
+    [qw(lr_discovery_z n b)],
+    [qw(discovery_count b z)],
+    [qw(fc_acceptance mu b cl)],
+    [qw(fc_interval n b cl step mu_max)],
+    [qw(upper_limit n cl)],
+    [qw(lower_limit n cl)],
+    [qw(central_interval n cl)],
+    [qw(onoff_p_bi n_on n_off tau)],
+    [qw(onoff_z_bi n_on n_off tau)],
+    [qw(fc_gauss_acceptance m cl)],
+    [qw(fc_gauss_interval x cl)],
     [qw(fc_gauss_interval_sigma x sigma cl)],
+    [qw(beta_cdf x a b)],
+    [qw(beta_quantile p a b)],
+    [qw(fraction_median_bayes k n prior_a prior_b)],
+    [qw(fraction_interval_bayes k n cl prior_a prior_b)],
+    [qw(fraction_interval_exact k n cl)],
+    [qw(fraction_interval_wilson k n cl)],
 );
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
-my %COUNT = map { $_ => 1 } qw(n n_on n_off);
+my %COUNT = map { $_ => 1 } qw(n n_on n_off k);
 
 # Functions that fill a list of values, and those whose outputs are counts.
 my %SHAPE = (
-    cls_values              => 3,
-    cls_expected_limits     => 5,
-    discovery_p_value       => 2,
-    fc_acceptance           => 2,
-    fc_interval             => 2,
-    central_interval        => 2,
-    fc_gauss_acceptance     => 2,
-    fc_gauss_interval       => 2,
-    fc_gauss_interval_sigma => 2,
+    cls_values               => 3,
+    cls_expected_limits      => 5,
+    discovery_p_value        => 2,
+    fc_acceptance            => 2,
+    fc_interval              => 2,
+    central_interval         => 2,
+    fc_gauss_acceptance      => 2,
+    fc_gauss_interval        => 2,
+    fc_gauss_interval_sigma  => 2,
+    fraction_interval_bayes  => 2,
+    fraction_interval_exact  => 2,
+    fraction_interval_wilson => 2,
 );
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
@@ -178,6 +204,86 @@ our @EXPORT_OK;
 }
 ## use critic
 
+# Functions over arrays of bins. Each input is an array reference, or the number tau.
+# 'u' is a list of counts, 'r' a list of reals, 't' a real number; the output is one real or a pair.
+my %ARRAY = (
+    cash           => { in => [qw(u r)],     pair => 0 },
+    cstat          => { in => [qw(u r)],     pair => 0 },
+    wstat          => { in => [qw(u u t r)], pair => 0 },
+    cstat_expected => { in => [qw(r)],       pair => 1 },
+);
+my %ARRAY_NAMES = (
+    cash           => [qw(counts model)],
+    cstat          => [qw(counts model)],
+    wstat          => [qw(on_counts off_counts tau model_signal)],
+    cstat_expected => [qw(model)],
+);
+
+sub _array_fault {
+    my ( $field, $reason ) = @_;
+    return Math::RiceMath::PhysStats::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => $reason,
+    );
+}
+
+sub _make_array {
+    my ( $name, $suffix ) = @_;
+    my $type  = $suffix ? 'float' : 'double';
+    my $code  = $suffix ? 'f'     : 'd';
+    my @kinds = @{ $ARRAY{$name}{in} };
+    my @names = @{ $ARRAY_NAMES{$name} };
+    my $pair  = $ARRAY{$name}{pair};
+    my $call;
+    return sub {
+        croak "$name$suffix needs " . scalar(@kinds) . ' arguments' if @_ != @kinds;
+        my ( @buffers, $length );
+        for my $index ( 0 .. $#kinds ) {
+            my $kind = $kinds[$index];
+            if ( $kind eq 't' ) {
+                _array_fault( $names[$index], 'must be a number' ) if ref $_[$index];
+                next;
+            }
+            _array_fault( $names[$index], 'must be an array reference' )
+                if ref $_[$index] ne 'ARRAY';
+            $length //= scalar @{ $_[$index] };
+            _array_fault( $names[$index], 'must have the same length as the other lists' )
+                if @{ $_[$index] } != $length;
+            push @buffers, pack( ( $kind eq 'u' ? 'L' : $code ) . q{*}, @{ $_[$index] } );
+        }
+        require FFI::Platypus::Buffer;
+        $call ||= ffi()->function(
+            "rm_physstats_$name$suffix" => [
+                ( map {'opaque'} grep { $_ ne 't' } @kinds ),
+                'size_t',
+                ( map {$type} grep { $_ eq 't' } @kinds ),
+                $pair ? "$type\[2]" : "$type*",
+                $DETAIL
+            ] => 'sint32'
+        );
+        my @arguments = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } @buffers;
+        push @arguments, $length // 0,
+            grep { !ref } map { $_[$_] } grep { $kinds[$_] eq 't' } 0 .. $#kinds;
+        my $detail = Math::RiceMath::PhysStats::FFI->new;
+        my $value  = $pair ? [ 0, 0 ] : 0;
+        check( $call->call( @arguments, $pair ? $value : \$value, $detail ), $detail );
+        return $value;
+    };
+}
+
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
+{
+    no strict 'refs';
+    for my $name ( sort keys %ARRAY ) {
+        for my $suffix ( q{}, '_f32' ) {
+            *{ __PACKAGE__ . "::$name$suffix" } = _make_array( $name, $suffix );
+            push @EXPORT_OK, "$name$suffix";
+        }
+    }
+}
+## use critic
+
 1;
 
 __END__
@@ -221,7 +327,7 @@ A missing explicit path throws C<Math::RiceMath::PhysStats::Error::LibraryNotFou
 
 =head1 EXPORTS
 
-Nothing is exported by default. C<@EXPORT_OK> contains all 70 names below. Import only the functions you need:
+Nothing is exported by default. C<@EXPORT_OK> contains all 90 names below. Import only the functions you need:
 
     use Math::RiceMath::PhysStats qw(normal_sf normal_sf_f32);
 
@@ -515,6 +621,86 @@ C<sidak_p_global(0.01, 5.0)>. Returns the probability that at least one independ
 =head2 sidak_p_global_f32
 
 C<sidak_p_global_f32(0.01, 5.0)>. Single-precision form of L</sidak_p_global>.
+
+=head2 beta_cdf
+
+C<beta_cdf(0.9, 50, 5)>. Returns the regularized incomplete beta function, from 0 to 1. C<x> is from 0 to 1. The shapes C<a> and C<b> are above 0, up to 2,000,000. Throws C<NoValue> if the series does not converge.
+
+=head2 beta_cdf_f32
+
+C<beta_cdf_f32(0.9, 50, 5)>. Single-precision form of L</beta_cdf>.
+
+=head2 beta_quantile
+
+C<beta_quantile(0.1587, 3, 7)>. Returns the smallest C<x> with C<beta_cdf(x, a, b) E<gt>= p>. C<p> is above 0 and below 1. Throws C<NoValue> if the result is below the smallest normal value.
+
+=head2 beta_quantile_f32
+
+C<beta_quantile_f32(0.1587, 3, 7)>. Single-precision form of L</beta_quantile>.
+
+=head2 fraction_interval_bayes
+
+C<fraction_interval_bayes(3, 10, 0.9, 1, 1)>. Returns an array reference C<[low, high]>, the central Bayesian interval of a fraction for C<k> successes in C<n> trials with the prior shapes C<prior_a> and C<prior_b>. Throws C<NoValue> if a quantile has no value.
+
+=head2 fraction_interval_bayes_f32
+
+C<fraction_interval_bayes_f32(3, 10, 0.9, 1, 1)>. Single-precision form of L</fraction_interval_bayes>.
+
+=head2 fraction_median_bayes
+
+C<fraction_median_bayes(7, 30, 1, 1)>. Returns the median of the posterior of a fraction. Throws C<NoValue> if the quantile has no value.
+
+=head2 fraction_median_bayes_f32
+
+C<fraction_median_bayes_f32(7, 30, 1, 1)>. Single-precision form of L</fraction_median_bayes>.
+
+=head2 fraction_interval_exact
+
+C<fraction_interval_exact(3, 10, 0.9)>. Returns an array reference C<[low, high]>, the Clopper-Pearson interval. Throws C<NoValue> if a quantile has no value.
+
+=head2 fraction_interval_exact_f32
+
+C<fraction_interval_exact_f32(3, 10, 0.9)>. Single-precision form of L</fraction_interval_exact>.
+
+=head2 fraction_interval_wilson
+
+C<fraction_interval_wilson(10, 10, 0.95)>. Returns an array reference C<[low, high]>, the Wilson score interval.
+
+=head2 fraction_interval_wilson_f32
+
+C<fraction_interval_wilson_f32(10, 10, 0.95)>. Single-precision form of L</fraction_interval_wilson>.
+
+=head2 cash
+
+C<cash([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Returns the Cash statistic of the counts against the model. Both arguments are array references of the same length. Throws C<NoValue> for a bin with a model of 0 and a count above 0. A list of different length throws C<InvalidInput>.
+
+=head2 cash_f32
+
+C<cash_f32([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Single-precision form of L</cash>.
+
+=head2 cstat
+
+C<cstat([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Returns the C-statistic, 0 for a perfect fit. The arguments are the same as for L</cash>.
+
+=head2 cstat_f32
+
+C<cstat_f32([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Single-precision form of L</cstat>.
+
+=head2 cstat_expected
+
+C<cstat_expected([55])>. Returns an array reference C<[mean, variance]> of the C-statistic when the counts follow the model. Each model value is above 0, up to 900,000.
+
+=head2 cstat_expected_f32
+
+C<cstat_expected_f32([55])>. Single-precision form of L</cstat_expected>.
+
+=head2 wstat
+
+C<wstat([10, 3, 0, 7], [20, 4, 5, 0], 2, [3, 1, 0, 2.5])>. Returns the W statistic for on counts, off counts, the exposure ratio C<tau> above 0 and the model signal per bin. The lists have the same length. Throws C<NoValue> if a bin gives no value.
+
+=head2 wstat_f32
+
+C<wstat_f32([10, 3, 0, 7], [20, 4, 5, 0], 2, [3, 1, 0, 2.5])>. Single-precision form of L</wstat>.
 
 
 

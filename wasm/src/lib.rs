@@ -60,10 +60,10 @@ fn count(v: f64) -> Result<u32, Fault> {
 macro_rules! functions {
     ($($id:literal: $name:ident ($($p:ident: $kind:ident),+) => $shape:ident;)+) => {
         /// Function numbers in C export declaration order.
-        pub const FUNCTION_NAMES: [&CStr; 41] = [$({
+        pub const FUNCTION_NAMES: [&CStr; 45] = [$({
             const NAME: &str = concat!(stringify!($name), "\0");
             match CStr::from_bytes_with_nul(NAME.as_bytes()) { Ok(n) => n, Err(_) => c"" }
-        }),+];
+        }),+, c"cash", c"cstat", c"cstat_expected", c"wstat"];
         /// Dispatch a core call, replacing the result list. No formulas live here.
         /// # Errors
         /// Returns `BadCall` for malformed calls and `Core` for mathematical errors.
@@ -78,7 +78,7 @@ macro_rules! functions {
                     *out = output!($shape, value);
                     Ok(())
                 },)+
-                _ => Err(Fault::BadCall("unknown function number")),
+                _ => call_array::<T>(function, args, out),
             }
         }
     };
@@ -125,6 +125,72 @@ functions! {
     38: fc_gauss_acceptance (m: real, cl: real) => array;
     39: fc_gauss_interval (x: real, cl: real) => array;
     40: fc_gauss_interval_sigma (x: real, sigma: real, cl: real) => array;
+}
+// Decode a list of counts, each exactly.
+fn counts_of(values: &[f64]) -> Result<Vec<u32>, Fault> {
+    values.iter().map(|v| count(*v)).collect()
+}
+fn reals_of<T: Float>(values: &[f64]) -> Vec<T> {
+    values.iter().map(|v| T::from_f64(*v)).collect()
+}
+// The functions that take lists of bins. The argument list is flat: `cash` (41) and `cstat` (42)
+// take the counts, then the model, of equal length; `cstat_expected` (43) takes the model;
+// `wstat` (44) takes tau, then the on counts, the off counts and the signal model, of equal length.
+fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("argument list too long"));
+    }
+    let fault = |e: stats::Error, names: &[&[&str]]| Fault::Core(capi::fault_of(&e, names));
+    let shape = Fault::BadCall("the lists must have the same length");
+    let value = match function {
+        41 | 42 => {
+            let (counts, model) = args.split_at(args.len() / 2);
+            if counts.len() != model.len() {
+                return Err(shape);
+            }
+            let (counts, model) = (counts_of(counts)?, reals_of::<T>(model));
+            let names: &[&[&str]] = &[&["counts"], &["model"]];
+            let r = if function == 41 {
+                stats::cash(&counts, &model)
+            } else {
+                stats::cstat(&counts, &model)
+            };
+            vec![r.map_err(|e| fault(e, names))?.to_f64()]
+        }
+        43 => {
+            let r = stats::cstat_expected(&reals_of::<T>(args));
+            r.map_err(|e| fault(e, &[&["model"]]))?
+                .map(Float::to_f64)
+                .to_vec()
+        }
+        44 => {
+            let ([tau], rest) = args.split_at(args.len().min(1)) else {
+                return Err(Fault::BadCall("wstat needs tau and the lists"));
+            };
+            let third = rest.len() / 3;
+            if third * 3 != rest.len() {
+                return Err(shape);
+            }
+            let (on, rest) = rest.split_at(third);
+            let (off, model) = rest.split_at(third);
+            let names: &[&[&str]] = &[
+                &["on_counts"],
+                &["off_counts"],
+                &["tau"],
+                &["model_signal", "s"],
+            ];
+            let r = stats::wstat(
+                &counts_of(on)?,
+                &counts_of(off)?,
+                T::from_f64(*tau),
+                &reals_of::<T>(model),
+            );
+            vec![r.map_err(|e| fault(e, names))?.to_f64()]
+        }
+        _ => return Err(Fault::BadCall("unknown function number")),
+    };
+    *out = value;
+    Ok(())
 }
 use stats::uncertain::{Propagated, Unavailable, UncertainError};
 // Map an uncertainty error; `plain` lists the argument names in plain order.
@@ -371,7 +437,7 @@ export! {
     rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr()));
     rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0));
     rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 41;
+    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 45;
     rm_physstats_wasm_function_name(function: u32) -> u32, "Static C name address, or zero for an unknown number.", {
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
     };
@@ -548,11 +614,11 @@ mod tests {
                 rest.split(',').next().unwrap()
             })
             .collect();
-        assert_eq!(FUNCTION_NAMES.len(), names.len());
+        assert_eq!(FUNCTION_NAMES.len(), names.len() + 4);
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
             assert_eq!(actual.to_str().unwrap(), expected);
         }
-        for f in [41, u32::MAX] {
+        for f in [45, u32::MAX] {
             assert_eq!(run::<f64>(f), 100);
             assert_eq!(rm_physstats_wasm_result_len(), 0);
         }
