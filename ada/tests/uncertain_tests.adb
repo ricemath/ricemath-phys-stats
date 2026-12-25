@@ -623,7 +623,7 @@ is
             "bits of the plain value");
          Assert (Exact.Items (K).Std_Dev = 0.0, "exact input has no spread");
          Assert
-           (Exact.Items (K).Gradient = [0.0, 0.0, 0.0, 0.0],
+           ((for all G of Exact.Items (K).Gradient => G = 0.0),
             "ends are piecewise constant");
       end loop;
       Assert
