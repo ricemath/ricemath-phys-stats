@@ -497,6 +497,90 @@ is
          "near_limit near q = 0");
    end Test_P_Value_Q_Tilde;
 
+   --  Reference rows of the three-input functions: inputs "a;b;c" and the
+   --  gradient "ga;gb;gc"; the std_dev of every input is 0.01.
+   procedure Three_Rows
+     (Name  : String;
+      Plain : not null access function (A, B, C : Long_Float) return Long_Float;
+      Form  :
+        not null access function
+          (A, B, C : U.Measured; R : U.Correlation_3)
+           return U.Measured_Result_3)
+   is
+      procedure Visit (R : Fields) is
+         In_Q : constant Fields := Split (To_String (R (3)), ';');
+         Grad : constant Fields := Split (To_String (R (5)), ';');
+         A    : constant Long_Float := F (In_Q (1));
+         B    : constant Long_Float := F (In_Q (2));
+         C    : constant Long_Float := F (In_Q (3));
+         V    : constant U.Measured_Result_3 :=
+           Form ((A, 0.01), (B, 0.01), (C, 0.01), U.Identity_3);
+      begin
+         Assert (V.Success, Name & " available");
+         Assert (Near (V.Value, F (R (4))), Name & " reference value");
+         Assert
+           (Same_Bits (V.Value, Plain (A, B, C)), Name & " bits of plain");
+         for I in 1 .. 3 loop
+            Assert
+              (Near (V.Gradient (I), F (Grad (I))), Name & " reference slope");
+         end loop;
+      end Visit;
+   begin
+      Each_Row (Name, Visit'Access);
+   end Three_Rows;
+
+   function Plain_Gv (A, B, C : Long_Float) return Long_Float
+   is (Lee.Gross_Vitells_P_Global (A, B, C).Value);
+   function Plain_Tf (A, B, C : Long_Float) return Long_Float
+   is (Lee.Trials_Factor (A, B, C).Value);
+   function Plain_Ecl (A, B, C : Long_Float) return Long_Float
+   is (A.Expected_Cls_Limit (A, B, C).Value);
+
+   procedure Test_Three_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Corr : constant U.Correlation_3 :=
+        [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
+      Ind  : constant U.Measured_Result_3 :=
+        U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1));
+      Cor  : constant U.Measured_Result_3 :=
+        U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1), Corr);
+      Zero : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.0, 0.1), (3.0, 0.0), (1.0, 0.0));
+      Flat : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.0, 0.0), (3.0, 0.0), (1.0, 0.0));
+      Edge : constant U.Measured_Result_3 :=
+        U.Gross_Vitells_P_Global ((0.01, 0.01), (3.0, 0.0), (1.0, 0.0));
+      Bad  : constant U.Measured_Result_3 :=
+        U.Trials_Factor
+          ((9.0, 0.3),
+           (3.0, 0.2),
+           (1.0, 0.1),
+           [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      Lim  : constant U.Measured_Result_3 :=
+        U.Expected_Cls_Limit ((1.0, 0.1), (0.001, 0.0005), (0.0, 0.0));
+   begin
+      Three_Rows
+        ("gross_vitells_p_global",
+         Plain_Gv'Access,
+         U.Gross_Vitells_P_Global'Access);
+      Three_Rows ("trials_factor", Plain_Tf'Access, U.Trials_Factor'Access);
+      Three_Rows
+        ("expected_cls_limit",
+         Plain_Ecl'Access,
+         U.Expected_Cls_Limit'Access);
+      Assert (Ind.Success and then Cor.Success, "available");
+      Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes std_dev");
+      Assert (not Zero.Success, "slope at q = 0 is unavailable");
+      Assert (Flat.Success, "exact q = 0 is available");
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+      Assert (not Bad.Success, "invalid correlation is refused");
+      Assert
+        (Lim.Success and then Lim.Note.Kind = U.Near_Limit,
+         "near_limit for cl near 0");
+   end Test_Three_Input;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
@@ -505,6 +589,7 @@ is
       Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
       Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
       Register_Routine (T, Test_P_Value_Q_Tilde'Access, "p_value_q_tilde");
+      Register_Routine (T, Test_Three_Input'Access, "three-input forms");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

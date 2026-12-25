@@ -48,6 +48,9 @@ is
       return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
    end Std_Dev_Of;
 
+   function Fail_3 (Name, Reason : String) return Measured_Result_3
+   is (False, Invalid (Name, Reason));
+
    function Bad_Dev (M : Measured) return Boolean
    is (not Ops.Is_Finite (M.Std_Dev) or else M.Std_Dev < 0.0);
 
@@ -315,6 +318,176 @@ is
          return (True, [Op, Oz]);
       end;
    end P_Value_Q_Tilde;
+
+   function Std_Dev_3
+     (G, U : Gradient_Array_3; R : Correlation_3) return Real
+   is
+      Var  : Real := 0.0;
+      A, B : Real;
+   begin
+      for I in Gradient_Array_3'Range loop
+         A := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         for J in Gradient_Array_3'Range loop
+            B := (if U (J) = 0.0 then 0.0 else G (J) * U (J));
+            Var := Var + A * B * R (I, J);
+         end loop;
+      end loop;
+      return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
+   end Std_Dev_3;
+
+   function Bad_Correlation_3 (R : Correlation_3) return Boolean is
+   begin
+      for I in Gradient_Array_3'Range loop
+         if R (I, I) /= 1.0 then
+            return True;
+         end if;
+         for J in Gradient_Array_3'Range loop
+            if not Ops.Is_Finite (R (I, J))
+              or else R (I, J) /= R (J, I)
+              or else abs R (I, J) > 1.0
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation_3;
+
+   --  A slope of an exact input may be nonfinite; the others must be finite.
+   function Finish_3
+     (Value : Real; G, U : Gradient_Array_3; R : Correlation_3; N : Note)
+      return Measured_Result_3
+   is
+   begin
+      for I in Gradient_Array_3'Range loop
+         if U (I) /= 0.0 and then not Ops.Is_Finite (G (I)) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+      end loop;
+      declare
+         S : constant Real := Std_Dev_3 (G, U, R);
+      begin
+         if not Ops.Is_Finite (S) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, Value, S, N, G);
+      end;
+   end Finish_3;
+
+   function Check_3
+     (A, B, C : Measured; R : Correlation_3) return Measured_Result_3
+   is
+   begin
+      if Bad_Dev (A) or else Bad_Dev (B) or else Bad_Dev (C) then
+         return Fail_3 ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation_3 (R) then
+         return Fail_3 ("correlation", "must be a valid correlation matrix");
+      end if;
+      return (True, 0.0, 0.0, No_Input, [others => 0.0]);
+   end Check_3;
+
+   function First_Note (A, B, C : Note) return Note
+   is (if A.Kind = Near_Limit
+       then A
+       elsif B.Kind = Near_Limit
+       then B
+       else C);
+
+   function Lee_Form
+     (Trials         : Boolean;
+      Q, N_Ref, Q_Ref : Measured;
+      R              : Correlation_3) return Measured_Result_3
+   is
+      Plain : constant Plain_Lee.Result :=
+        (if Trials
+         then Plain_Lee.Trials_Factor (Q.Value, N_Ref.Value, Q_Ref.Value)
+         else Plain_Lee.Gross_Vitells_P_Global
+                (Q.Value, N_Ref.Value, Q_Ref.Value));
+      Bad   : constant Measured_Result_3 := Check_3 (Q, N_Ref, Q_Ref, R);
+      E     : constant Real :=
+        Ops.Exp (-(Q.Value - Q_Ref.Value) * 0.5);
+      Z     : constant Real := Ops.Sqrt (Q.Value);
+      Dp    : constant Real :=
+        (if Q.Value = 0.0
+         then -Ops.Infinity
+         else -Phi_Pdf (Z) / (Two * Z));
+      P     : constant Real := Plain_Normal.Normal_Sf (Z).Value;
+      Gv    : constant Real := P + N_Ref.Value * E;
+      Dg    : constant Gradient_Array_3 :=
+        [Dp - 0.5 * N_Ref.Value * E, E, 0.5 * N_Ref.Value * E];
+      G     : Gradient_Array_3;
+      Nq    : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Nn    : constant Note := Range_Note ("n_ref", N_Ref, 0.0, Real'Last);
+      Nr    : constant Note := Range_Note ("q_ref", Q_Ref, 0.0, Real'Last);
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      G :=
+        (if Trials
+         then
+           [Dg (1) / P - Gv * Dp / (P * P), Dg (2) / P, Dg (3) / P]
+         else Dg);
+      return
+        Finish_3
+          (Plain.Value,
+           G,
+           [Q.Std_Dev, N_Ref.Std_Dev, Q_Ref.Std_Dev],
+           R,
+           First_Note (Nq, Nn, Nr));
+   end Lee_Form;
+
+   function Gross_Vitells_P_Global
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is (Lee_Form (False, Q, N_Ref, Q_Ref, R));
+
+   function Trials_Factor
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is (Lee_Form (True, Q, N_Ref, Q_Ref, R));
+
+   function Expected_Cls_Limit
+     (Sigma, Cl, N_Sigma : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is
+      Bad   : constant Measured_Result_3 := Check_3 (Sigma, Cl, N_Sigma, R);
+      Plain : constant Plain_Asym.Result :=
+        Plain_Asym.Expected_Cls_Limit (Sigma.Value, Cl.Value, N_Sigma.Value);
+      Cn    : constant Real := Plain_Normal.Normal_Cdf (N_Sigma.Value).Value;
+      Ns    : constant Note := Range_Note ("sigma", Sigma, 0.0, Real'Last);
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      declare
+         P  : constant Real := (1.0 - Cl.Value) * Cn;
+         Zr : constant Plain_Normal.Result := Plain_Normal.Z_From_P (P);
+      begin
+         if not Zr.Success then
+            return (False, Zr.Fault);
+         end if;
+         declare
+            Pz : constant Real := Phi_Pdf (Zr.Value);
+         begin
+            return
+              Finish_3
+                (Plain.Value,
+                 [Zr.Value + N_Sigma.Value,
+                  Sigma.Value * Cn / Pz,
+                  Sigma.Value
+                  * (1.0 - (1.0 - Cl.Value) * Phi_Pdf (N_Sigma.Value) / Pz)],
+                 [Sigma.Std_Dev, Cl.Std_Dev, N_Sigma.Std_Dev],
+                 R,
+                 (if Ns.Kind = Near_Limit then Ns else Nc));
+         end;
+      end;
+   end Expected_Cls_Limit;
 
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)

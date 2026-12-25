@@ -74,6 +74,26 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
       end case;
    end record;
 
+   --  Functions with three real inputs use these types; the two-input types
+   --  above do not change.
+   type Gradient_Array_3 is array (1 .. 3) of Real;
+   type Correlation_3 is array (1 .. 3, 1 .. 3) of Real;
+   Identity_3 : constant Correlation_3 :=
+     [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+
+   type Measured_Result_3 (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Note     : Uncertain.Note;
+            Gradient : Gradient_Array_3;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
    --  Standard deviation of a linear combination of the inputs.
    function Std_Dev_Of
      (G, U : Gradient_Array; R : Correlation := Identity) return Real;
@@ -122,6 +142,20 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    function P_Value_Q_Tilde
      (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
       return Pair_Result;
+
+   --  Gross-Vitells global p-value and trials factor. No seam; at q = 0 the
+   --  slope is not finite, so a nonzero std_dev for q is unavailable.
+   function Gross_Vitells_P_Global
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3;
+   function Trials_Factor
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3;
+
+   --  The reflection at p = 1/2 is smooth, so there is no seam.
+   function Expected_Cls_Limit
+     (Sigma, Cl, N_Sigma : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3;
 
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global
