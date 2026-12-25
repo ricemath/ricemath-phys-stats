@@ -1,6 +1,7 @@
 package physstats
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -112,7 +113,7 @@ func TestFractionCashErrors(t *testing.T) {
 	_, e9 := CstatExpected([]float64{-1})
 	_, e10 := Wstat([]uint32{1}, []uint32{}, 1.0, []float64{1})
 	for i, e := range []error{e1, e2, e3, e4, e5, e6, e8, e9, e10} {
-		requireCondition(t, errorMatches("InvalidInput", e), "case %d: %v", i, e)
+		requireCondition(t, errors.Is(e, ErrInvalidInput), "case %d: %v", i, e)
 	}
 	requireCondition(t, errorMatches("NoValue", e7), "no value: %v", e7)
 	k, e := FractionIntervalExact[float32](0, 5, 0.683)
