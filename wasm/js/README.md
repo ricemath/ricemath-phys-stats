@@ -123,6 +123,8 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 | [`cstat`](#cstat) | Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit. |
 | [`cstatExpected`](#cstatexpected) | Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit. |
 | [`wstat`](#wstat) | Gives you the W statistic for on/off counts with a free background. You need it when the background has no model. |
+| [`countRatioInterval`](#countratiointerval) | Gives you limits for the ratio of the rates of two counts. You need it for small counts. |
+| [`hardnessRatioInterval`](#hardnessratiointerval) | Gives you limits for the hardness ratio of a hard and a soft count. You need it for the colour of a source with few counts. |
 
 ### `asimovDiscoveryZ`
 
@@ -1022,6 +1024,80 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
   ```
 
 - **Method:** It sums onoff_q over the bins; each background is at its best value.
+
+### `countRatioInterval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, where the usual error formula of a ratio is wrong.
+
+- **Call:** `stats.f64.countRatioInterval(a, b, exposureA, exposureB, cl, method)` or `stats.f32.countRatioInterval(a, b, exposureA, exposureB, cl, method)`. Type: `countRatioInterval(a: number, b: number, exposureA: number, exposureB: number, cl: number, method: RatioMethod): RatioInterval`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `number` (whole number) | count | The first count. | A whole number; `a + b` is 1 to 1,000,000. |
+  | `b` | `number` (whole number) | count | The second count. | A whole number, 0 or more. |
+  | `exposureA` | `number` | any one unit | The exposure of the first count. | A finite number above 0. |
+  | `exposureB` | `number` | same unit | The exposure of the second count. | A finite number above 0. |
+  | `cl` | `number` | fraction | The central confidence level. | A finite number above 0 and below 1. |
+  | `method` | `RatioMethod` | none | `'exact'`, `'wilson'` or `{ kind: 'bayes', priorA, priorB }`. | The two priors are above 0 and at most 1,000,000. |
+- **Result:** `RatioInterval`, a frozen object with these fields.
+
+  - `low` (`number`): low end of the ratio of `(a / exposureA)` to `(b / exposureB)`.
+  - `high` (`number` or `null`): high end. It is `null` when the upper limit does not exist (`b` is 0 with `'exact'` or `'wilson'`); it is never a plain number then.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`).
+  - `invalid_input`: an input is outside its limits. Change the input to a value inside the limits of the Inputs table.
+  - `bad_call` (status 100): a count is not an exact whole number, the method is not one of the three forms, or the argument count is wrong.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.countRatioInterval(5, 2, 1, 1, 0.9, 'exact'));
+  console.log(stats.f32.countRatioInterval(5, 2, 1, 1, 0.9, 'exact'));
+  console.log(stats.f64.countRatioInterval(5, 0, 1, 1, 0.9, 'exact'));
+  console.log(stats.f32.countRatioInterval(5, 0, 1, 1, 0.9, 'exact'));
+  ```
+
+  ```text
+  { low: 0.5180529194519855, high: 17.735187327332124 }
+  { low: 0.5180530548095703, high: 17.735193252563477 }
+  { low: 1.218673683682758, high: null }
+  { low: 1.2186737060546875, high: null }
+  ```
+
+- **Method:** It takes the limits of the fraction `a / (a + b)` and maps them to the ratio of the rates. The background is not subtracted.
+
+### `hardnessRatioInterval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of a hard and a soft count. You need it for the colour of a source with few counts.
+
+- **Call:** `stats.f64.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)` or `stats.f32.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)`. Type: `hardnessRatioInterval(hard: number, soft: number, exposureHard: number, exposureSoft: number, cl: number, method: RatioMethod): Ends`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hard` | `number` (whole number) | count | The hard count. | A whole number; `hard + soft` is 1 to 1,000,000. |
+  | `soft` | `number` (whole number) | count | The soft count. | A whole number, 0 or more. |
+  | `exposureHard` | `number` | any one unit | The exposure of the hard band. | A finite number above 0. |
+  | `exposureSoft` | `number` | same unit | The exposure of the soft band. | A finite number above 0. |
+  | `cl` | `number` | fraction | The central confidence level. | A finite number above 0 and below 1. |
+  | `method` | `RatioMethod` | none | As for `countRatioInterval`. | As for `countRatioInterval`. |
+- **Result:** `Ends`, a frozen object with these fields.
+
+  - `low` (`number`): low end, from -1 to 1.
+  - `high` (`number`): high end, from -1 to 1. It is 1 when the rate ratio has no upper limit.
+- **Errors:** as for `countRatioInterval`.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.hardnessRatioInterval(5, 2, 1, 1, 0.9, 'exact'));
+  console.log(stats.f32.hardnessRatioInterval(5, 2, 1, 1, 0.9, 'exact'));
+  ```
+
+  ```text
+  { low: -0.31747712768932757, high: 0.8932489990595254 }
+  { low: -0.3174770176410675, high: 0.8932490348815918 }
+  ```
+
+- **Method:** It maps the limits `r` of the rate ratio to `(r - 1) / (r + 1)`.
 
 ### `lowerLimit`
 
