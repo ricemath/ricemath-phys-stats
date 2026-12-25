@@ -9,49 +9,46 @@ import { load } from "../../wasm/js/phys-stats.js";
 import { setEngine } from "../src/engine.ts";
 import { countRatioInterval, hardnessRatioInterval } from "../src/functions.ts";
 
-const within = (got: number, want: number): boolean =>
-  Math.abs(got - want) <= 1e-9 + 1e-9 * Math.abs(want);
+const within = (got: unknown, want: string): boolean =>
+  typeof got === "number" && Math.abs(got - Number(want)) <= 1e-9 + 1e-9 * Math.abs(Number(want));
 const METHODS: Record<string, number> = { exact: 0, wilson: 1, bayes: 2 };
+
+// Replay one reference row; true when the row has an absent upper limit.
+const replay = (line: string): boolean => {
+  const [kind = "", args = "", values = ""] = line.split("\t");
+  const f = args.split("|");
+  const [a = 0, b = 0, ea = 0, eb = 0, cl = 0] = f.slice(0, 5).map(Number);
+  const method = METHODS[f[5] ?? ""] ?? -1;
+  const priors: [number, number] = [Number(f[6] ?? 1), Number(f[7] ?? 1)];
+  const [wantLow = "", wantHigh = ""] = values.split(" ");
+  if (kind === "hardness") {
+    const [cells = []] = hardnessRatioInterval(a, b, ea, eb, cl, method, ...priors);
+    assert.ok(within(cells[0], wantLow) && within(cells[1], wantHigh), line);
+    return false;
+  }
+  const [cells = []] = countRatioInterval(a, b, ea, eb, cl, method, ...priors);
+  assert.ok(within(cells[0], wantLow), line);
+  if (wantHigh !== "none") {
+    assert.ok(within(cells[1], wantHigh), line);
+    return false;
+  }
+  // The absent limit is an Excel error value, never a plain number.
+  assert.ok(cells[1] instanceof Error && cells[1].message.startsWith("#N/A"), line);
+  return true;
+};
 
 await test("Given each reference row, when replayed through the Excel functions, then the limits agree", async (): Promise<void> => {
   const wasmPath = process.env.RICEMATH_PHYS_STATS_WASM;
   assert.ok(wasmPath, "RICEMATH_PHYS_STATS_WASM is not set");
   setEngine(await load(await readFile(wasmPath)));
   const text = await readFile(new URL("../../tests/data/count_ratio.tsv", import.meta.url), "utf8");
-  let rows = 0;
-  let absent = 0;
-  for (const line of text.split("\n")) {
-    const [kind = "", args = "", values = ""] = line.split("\t");
-    if (line.startsWith("#") || values === "") continue;
-    const f = args.split("|");
-    const [a = 0, b = 0, ea = 0, eb = 0, cl = 0] = f.slice(0, 5).map(Number);
-    const method = METHODS[f[5] ?? ""] ?? -1;
-    const priorA = Number(f[6] ?? 1);
-    const priorB = Number(f[7] ?? 1);
-    const [wantLow = "", wantHigh = ""] = values.split(" ");
-    rows += 1;
-    if (kind === "ratio") {
-      const [cells = []] = countRatioInterval(a, b, ea, eb, cl, method, priorA, priorB);
-      assert.ok(within(Number(cells[0]), Number(wantLow)), line);
-      if (wantHigh === "none") {
-        // The absent limit is an Excel error value, never a plain number.
-        assert.ok(cells[1] instanceof Error, line);
-        assert.ok(cells[1].message.startsWith("#N/A"), line);
-        absent += 1;
-      } else {
-        assert.ok(within(Number(cells[1]), Number(wantHigh)), line);
-      }
-    } else {
-      const [cells = []] = hardnessRatioInterval(a, b, ea, eb, cl, method, priorA, priorB);
-      assert.ok(within(cells[0] ?? Number.NaN, Number(wantLow)), line);
-      assert.ok(within(cells[1] ?? Number.NaN, Number(wantHigh)), line);
-    }
-  }
-  assert.equal(rows, 42, "the reference rows were read");
+  const lines = text.split("\n").filter((l) => l.split("\t").length === 3 && !l.startsWith("#"));
+  const absent = lines.filter(replay).length;
+  assert.equal(lines.length, 42, "the reference rows were read");
   assert.ok(absent >= 1, "a row with an absent limit was replayed");
 });
 
-await test("Given an invalid input, when the functions run, then #NUM! names the input", async (): Promise<void> => {
+await test("Given an invalid input, when the functions run, then #NUM! names the input", (): void => {
   const named =
     (name: string) =>
     (e: Error): boolean =>
