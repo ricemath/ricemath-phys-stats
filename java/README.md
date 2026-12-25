@@ -368,7 +368,7 @@ Interval fractionIntervalBayes(int k, int n, double cl, double priorA, double pr
 IntervalF32 fractionIntervalBayes(int k, int n, float cl, float priorA, float priorB)
 ```
 
-**In plain words:** Gives a low and a high value for a fraction when `k` of `n` trials succeeded. Use 1 and 1 for `priorA` and `priorB` when you have no prior knowledge.
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
 
 **Inputs:**
 - `k`: the number of successes. A whole number, 0 to `n`.
@@ -470,12 +470,12 @@ Interval cstatExpected(double[] model)
 IntervalF32 cstatExpected(float[] model)
 ```
 
-**In plain words:** Gives the value that `cstat` has on average if the model is right, and its spread.
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
 
 **Inputs:**
 - `model`: the expected counts of the bins. Numbers above 0, at most 900,000.
 
-**Result:** `lower` is the expected value and `upper` is the standard deviation.
+**Result:** `lower` is the mean and `upper` is the variance.
 
 **It fails when:** an input is outside its allowed range (`Error::InvalidInput`).
 
@@ -486,7 +486,7 @@ double wstat(int[] onCounts, int[] offCounts, double[] modelSignal, double tau)
 float wstat(int[] onCounts, int[] offCounts, float[] modelSignal, float tau)
 ```
 
-**In plain words:** Tells you how well a signal model fits on and off counts when you also measure the background in an off region.
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
 
 **Inputs:**
 - `onCounts`, `offCounts`: the counts in the on and off regions. Whole numbers, as many in each.
