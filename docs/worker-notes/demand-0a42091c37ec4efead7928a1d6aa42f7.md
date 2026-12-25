@@ -6,3 +6,5 @@ t3: wrote works/functions toml + methods asimov..cash; next methods cls..uncerta
 t4: methods all written; next tools/bibliography.py + tests + gate + AGENTS + README + spec work: keys
 t5: tool written, register generated, check ok? next: run existing checks (check_specs, user_text, pages, fn_docs, cargo fmt/test doc), spec work: keys, tests, gate, AGENTS, README doc
 t6: AGENTS, gate step, README done; next tests/bibliography/test_bibliography.py, run checks, cargo doc tests
+t7: tests (16) pass, ruff clean; next: run cargo fmt/doc tests, other py checks, final commit, report
+t8: done; all focused checks pass (bibliography check+16 tests, specs, user_text, pages, fn_docs, lint v1, cargo tests). Final commit.
