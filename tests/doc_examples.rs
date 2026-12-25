@@ -661,9 +661,79 @@ fn ex_quick_start_2() -> Result<String, Error> {
     Ok(out)
 }
 
+fn ex_fc_gauss_acceptance() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_gauss_acceptance;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let r = fc_gauss_acceptance(10.0_f64, 0.9)?;
+    println!("{r:?}");
+    Ok(out)
+}
+
+fn ex_fc_gauss_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_gauss_interval;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let r = fc_gauss_interval(1.0_f64, 0.9)?;
+    println!("{r:?}");
+    Ok(out)
+}
+
+fn ex_fc_gauss_interval_sigma() -> Result<String, Error> {
+    use ricemath_phys_stats::fc_gauss_interval_sigma;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let r = fc_gauss_interval_sigma(2.0_f64, 2.0, 0.9)?;
+    println!("{r:?}");
+    Ok(out)
+}
+
+fn ex_onoff_p_bi() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_p_bi;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let r = onoff_p_bi(10, 5, 2.0_f64)?;
+    println!("{r:.4}");
+    Ok(out)
+}
+
+fn ex_onoff_z_bi() -> Result<String, Error> {
+    use ricemath_phys_stats::onoff_z_bi;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let r = onoff_z_bi(10, 5, 2.0_f64)?;
+    println!("{r:.4}");
+    Ok(out)
+}
+
 type Example = fn() -> Result<String, Error>;
 
-const EXAMPLES: [(&str, Example); 42] = [
+const EXAMPLES: [(&str, Example); 47] = [
     ("normal_sf", ex_normal_sf),
     ("normal_cdf", ex_normal_cdf),
     ("z_from_p", ex_z_from_p),
@@ -704,6 +774,11 @@ const EXAMPLES: [(&str, Example); 42] = [
     ("gross_vitells_p_global", ex_gross_vitells_p_global),
     ("trials_factor", ex_trials_factor),
     ("sidak_p_global", ex_sidak_p_global),
+    ("fc_gauss_acceptance", ex_fc_gauss_acceptance),
+    ("fc_gauss_interval", ex_fc_gauss_interval),
+    ("fc_gauss_interval_sigma", ex_fc_gauss_interval_sigma),
+    ("onoff_p_bi", ex_onoff_p_bi),
+    ("onoff_z_bi", ex_onoff_z_bi),
     ("quick_start_1", ex_quick_start_1),
     ("quick_start_2", ex_quick_start_2),
 ];
@@ -829,7 +904,7 @@ fn readme_has_a_full_section_for_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 40);
+    assert_eq!(count, 45);
 }
 
 fn quoted_values(text: &str) -> impl Iterator<Item = &str> {

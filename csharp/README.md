@@ -179,7 +179,7 @@ Two C functions have no method, because the exception already gives their result
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
 
 `rm_physstats_version` is `PhysStats.Version()`.
-Not in this language: onoff_profile_b_batch, batch_kernel
+Not in this language: onoff_profile_b_batch, batch_kernel, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Functions
 

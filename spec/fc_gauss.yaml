@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fc_gauss
+module: fc_gauss
+status: implemented
+row: PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS
+functions: [fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma]
+signatures: |
+  pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error>
+  pub fn fc_gauss_interval<T: Float>(x: T, cl: T) -> Result<[T; 2], Error>
+  pub fn fc_gauss_interval_sigma<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2], Error>
+summary: "the Feldman-Cousins acceptance interval and confidence interval of a Gaussian mean that cannot be negative"
+fixture: tests/data/z_bi_fc_gauss.tsv
+formula: "ln R = -(x - m)^2/2 for x >= 0 and x m - m^2/2 for x < 0; R(x1) = R(x2) and Phi(x2 - m) - Phi(x1 - m) = cl; for x1 < 0, x2 = m + sqrt(m^2 - 2 x1 m); the interval of m inverts both curves by a bracket"
+range_note: "x finite; m finite >= 0; sigma finite > 0; cl finite in (0, 1); NoValue when x lies in no acceptance interval"
+citations:
+  - source: "Feldman, G. J. and Cousins, R. D., arXiv:physics/9711021"
+    locator: "the order rule of the Gaussian case with a boundary, as the task text states it"
+    read: via
+    via: "task PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS (text of the task; the paper itself was not read in this session)"
+  - source: "mpmath of the Python standard scientific stack"
+    locator: "route O values only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (tools/oracle/gen_z_bi_fc_gauss.py): acceptance, interval and coverage rows; relative error below 1e-10"
+    test: tests/z_bi_fc_gauss.rs
+  - route: X
+    what: "coverage on a grid of m: the normal probability of the accepted x equals cl"
+    test: tests/z_bi_fc_gauss.rs
+  - route: P
+    what: "far above 0 the interval is x -+ the two-sided normal quantile; the lower end leaves 0 without a jump in the upper end; sigma scales the result"
+    test: tests/z_bi_fc_gauss.rs
+types: [f32, f64]
