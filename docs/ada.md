@@ -652,7 +652,7 @@ R : constant Poisson.Result := Poisson.Poisson_Sf (3, 2.5);
 
 ### onoff_p_bi
 
-**In plain words:** Gives you the exact chance of a count at least as large as `n_on` when only background is present. You need it when the counts are small.
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 
 **Ada call:** `Z_Bi_Fc_Gauss.Onoff_P_Bi (N_On, N_Off : Natural; Tau : Real) return Z_Bi_Fc_Gauss.Result`
 
@@ -675,7 +675,7 @@ P : constant Zbi.Result := Zbi.Onoff_P_Bi (10, 3, 0.5);
 
 ### onoff_z_bi
 
-**In plain words:** Turns the exact binomial p-value of an on/off count into a significance in standard deviations. You need it when the counts are small.
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 **Ada call:** `Z_Bi_Fc_Gauss.Onoff_Z_Bi (N_On, N_Off : Natural; Tau : Real) return Z_Bi_Fc_Gauss.Result`
 
@@ -698,7 +698,7 @@ Z : constant Zbi.Result := Zbi.Onoff_Z_Bi (10, 3, 0.5);
 
 ### fc_gauss_acceptance
 
-**In plain words:** Gives you the range of measurements that a true mean accepts for the Feldman-Cousins method, with a Gaussian of width 1.
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
 
 **Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Acceptance (M, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
 
@@ -720,7 +720,7 @@ A : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Acceptance (1.0, 0.9);
 
 ### fc_gauss_interval
 
-**In plain words:** Gives you a confidence interval for a mean that cannot be negative, from one Gaussian measurement of width 1.
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
 
 **Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Interval (X, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
 
@@ -742,7 +742,7 @@ G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
 
 ### fc_gauss_interval_sigma
 
-**In plain words:** The same as `fc_gauss_interval` for a measurement with a standard deviation `sigma` that is not 1.
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 **Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Interval_Sigma (X, Sigma, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
 

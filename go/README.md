@@ -979,7 +979,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `OnoffPBi`
 
-- **In plain words:** Gives you the exact chance of a count at least as large as `nOn` when only background is present. You need it when the counts are small.
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 
 - **Call:** `OnoffPBi(nOn, nOff, tau)`. Signature: `func OnoffPBi[T Float](nOn, nOff uint32, tau T) (T, error)`. Single precision: pass `float32` values, for example `OnoffPBi[float32](...)`. Counts stay `uint32`.
 - **Inputs:**
@@ -1011,7 +1011,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `OnoffZBi`
 
-- **In plain words:** Turns the exact binomial p-value of an on/off count into a significance in standard deviations. You need it when the counts are small.
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 - **Call:** `OnoffZBi(nOn, nOff, tau)`. Signature: `func OnoffZBi[T Float](nOn, nOff uint32, tau T) (T, error)`. Single precision: pass `float32` values, for example `OnoffZBi[float32](...)`. Counts stay `uint32`.
 - **Inputs:**
@@ -1043,7 +1043,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `FcGaussAcceptance`
 
-- **In plain words:** Gives you the range of measurements that a true mean accepts in the Feldman-Cousins method, for a Gaussian of width 1.
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
 
 - **Call:** `FcGaussAcceptance(m, cl)`. Signature: `func FcGaussAcceptance[T Float](m, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussAcceptance[float32](...)`. Counts stay `uint32`.
 - **Inputs:**
@@ -1074,7 +1074,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `FcGaussInterval`
 
-- **In plain words:** Gives you a confidence interval for a mean that cannot be negative, from one Gaussian measurement of width 1.
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
 
 - **Call:** `FcGaussInterval(x, cl)`. Signature: `func FcGaussInterval[T Float](x, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussInterval[float32](...)`. Counts stay `uint32`.
 - **Inputs:**
@@ -1105,7 +1105,7 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 ### `FcGaussIntervalSigma`
 
-- **In plain words:** The same as `FcGaussInterval` for a measurement with a standard deviation `sigma` that is not 1.
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 - **Call:** `FcGaussIntervalSigma(x, sigma, cl)`. Signature: `func FcGaussIntervalSigma[T Float](x, sigma, cl T) ([2]T, error)`. Single precision: pass `float32` values, for example `FcGaussIntervalSigma[float32](...)`. Counts stay `uint32`.
 - **Inputs:**
