@@ -27,6 +27,23 @@ The output is:
 p = 0.001762
 z = 2.918
 ```
+## Example: a fraction and a fit
+You counted 3 successes in 10 trials. Give the Wilson range at 90 percent, then test counts against a model.
+<!-- fraction example -->
+```r
+library(physstats)
+w <- fraction_interval_wilson(3, 10, 0.9)
+cat(sprintf("wilson = %.4f to %.4f\n", w[["low"]], w[["high"]]))
+cat(sprintf("cstat = %.4f\n", cstat(c(3, 0, 12, 5), c(2.5, 1.25, 9, 6.5))))
+cat(sprintf("wstat = %.4f\n", wstat(c(10, 3, 0, 7), c(20, 4, 5, 0), 2, c(3, 1, 0, 2.5))))
+```
+The output is:
+<!-- fraction example output -->
+```text
+wilson = 0.1269 to 0.5583
+cstat = 3.8747
+wstat = 10.0274
+```
 ## How to read an error
 A function that cannot give a result stops with an R error. R keeps running. The class of the error is `physstats_invalid_input` (an input is not allowed; the `field` of the error is its name) or `physstats_no_value` (no result exists for these inputs). Each error also has the class `physstats_error`:
 ```r
