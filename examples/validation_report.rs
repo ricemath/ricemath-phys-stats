@@ -195,7 +195,7 @@ fn replay_tsv<T: Float>(
     kind: &str,
     skip: usize,
     tol: Tol,
-    f: impl Fn(&Args) -> Result<Vec<T>, Error>,
+    f: impl Fn(&Args<'_>) -> Result<Vec<T>, Error>,
 ) -> Result<common::Report, String> {
     let path = format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR"));
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?;
@@ -302,7 +302,7 @@ fn nums<T: Float>(s: &str) -> Result<Vec<T>, Error> {
 const FRACTION: &str = "fraction_cash.tsv";
 const ZBI: &str = "z_bi_fc_gauss.tsv";
 
-fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], String> {
+fn count_reports<T: Float>() -> Result<[(&'static str, common::Report); 6], String> {
     let t = |rel, abs| Tol { rel, abs };
     Ok([
         (
@@ -354,18 +354,12 @@ fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], Stri
                 )?])
             })?,
         ),
-        (
-            "fc_gauss_acceptance",
-            replay_tsv::<T>(ZBI, "fcacc", 0, t(1e-10, 1e-10), |a| {
-                Ok(fc_gauss_acceptance(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
-            })?,
-        ),
-        (
-            "fc_gauss_interval",
-            replay_tsv::<T>(ZBI, "fcint", 0, t(1e-9, 1e-9), |a| {
-                Ok(fc_gauss_interval(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
-            })?,
-        ),
+    ])
+}
+
+fn fraction_reports<T: Float>() -> Result<[(&'static str, common::Report); 4], String> {
+    let t = |rel, abs| Tol { rel, abs };
+    Ok([
         (
             "fraction_interval_bayes",
             replay_tsv::<T>(FRACTION, "bayes", 0, t(1e-11, 1e-14), |a| {
@@ -408,6 +402,24 @@ fn data_reports<T: Float>() -> Result<[(&'static str, common::Report); 14], Stri
                 )?])
             })?,
         ),
+    ])
+}
+
+fn gauss_reports<T: Float>() -> Result<[(&'static str, common::Report); 4], String> {
+    let t = |rel, abs| Tol { rel, abs };
+    Ok([
+        (
+            "fc_gauss_acceptance",
+            replay_tsv::<T>(ZBI, "fcacc", 0, t(1e-10, 1e-10), |a| {
+                Ok(fc_gauss_acceptance(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
+            })?,
+        ),
+        (
+            "fc_gauss_interval",
+            replay_tsv::<T>(ZBI, "fcint", 0, t(1e-9, 1e-9), |a| {
+                Ok(fc_gauss_interval(num::<T>(a.at(0)?)?, num::<T>(a.at(1)?)?)?.to_vec())
+            })?,
+        ),
         (
             "onoff_p_bi",
             replay_tsv::<T>(ZBI, "zbi", 0, t(1e-11, 0.0), |a| {
@@ -436,11 +448,15 @@ fn render_report() -> Result<String, String> {
     let f64_reports = first_reports::<f64>()?
         .into_iter()
         .chain(second_reports::<f64>()?)
-        .chain(data_reports::<f64>()?);
+        .chain(count_reports::<f64>()?)
+        .chain(fraction_reports::<f64>()?)
+        .chain(gauss_reports::<f64>()?);
     let f32_reports = first_reports::<f32>()?
         .into_iter()
         .chain(second_reports::<f32>()?)
-        .chain(data_reports::<f32>()?);
+        .chain(count_reports::<f32>()?)
+        .chain(fraction_reports::<f32>()?)
+        .chain(gauss_reports::<f32>()?);
     let mut json = String::from("[\n");
     let mut separator = "";
     for ((name, double), (_, single)) in f64_reports.zip(f32_reports) {
