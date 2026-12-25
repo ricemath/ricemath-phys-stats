@@ -450,6 +450,10 @@ diff -u target/fortran/expected.txt target/fortran/output.txt
 
 step "COBOL: copybooks and the test dispatch are generated from the header (cobol/)"
 python3 -I cobol/generate.py --check
+python3 -I tools/gen_cobol_uncertain_docs.py --check
+
+step "COBOL: every function with an uncertainty form has a -U entry (coverage test)"
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tests/test_bdd_cobol_uncertain_coverage.py
 
 step "COBOL: GnuCOBOL 3 or later, fixture replay, example output as in the README"
 require_tool cobc
