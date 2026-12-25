@@ -348,8 +348,10 @@ def render_page(reg: Register) -> str:
     out = [
         "# Bibliography",
         "",
-        "Each work below is cited by a public function. "
-        "The read state says whether the authors of this library read the work.",
+        (
+            "Each work below is cited by a public function. "
+            "The read state says whether the authors of this library read the work."
+        ),
         "",
     ]
     for key, work in sorted(reg.works.items()):
