@@ -1,5 +1,5 @@
 function [result, err] = cstat_expected(model)
-% Mean and variance of the C-stat when the counts follow the model.
+% Mean and variance of the C-stat when counts follow the model.
 % Usage: result = ricemath.physstats.cstat_expected(model)
 % Inputs: vectors of equal length, except a scalar input.
 % model: real numbers; vectors have the length of the first vector input.
