@@ -195,22 +195,22 @@
            EVALUATE FUNCTION TRIM(FLD (1))
                WHEN "beta_cdf"
                    MOVE "beta_cdf" TO KEY-NAME
-                   MOVE 1E-9 TO REL
+                   MOVE 1.0E-9 TO REL
                WHEN "beta_quantile"
                    MOVE "beta_quantile" TO KEY-NAME
-                   MOVE 1E-12 TO REL
+                   MOVE 1.0E-12 TO REL
                WHEN "bayes"
                    MOVE "fraction_interval_bayes" TO KEY-NAME
-                   MOVE 1E-11 TO REL
+                   MOVE 1.0E-11 TO REL
                WHEN "median"
                    MOVE "fraction_median_bayes" TO KEY-NAME
-                   MOVE 1E-11 TO REL
+                   MOVE 1.0E-11 TO REL
                WHEN "exact"
                    MOVE "fraction_interval_exact" TO KEY-NAME
-                   MOVE 1E-10 TO REL
+                   MOVE 1.0E-10 TO REL
                WHEN "wilson"
                    MOVE "fraction_interval_wilson" TO KEY-NAME
-                   MOVE 1E-10 TO REL
+                   MOVE 1.0E-10 TO REL
                WHEN OTHER
                    EXIT PARAGRAPH
            END-EVALUATE
@@ -248,8 +248,8 @@
        CHECK-CLOSE.
            COMPUTE DIFF = FUNCTION ABS(VAL (IDX) - WANT)
            COMPUTE BOUND = REL * FUNCTION ABS(WANT)
-           IF BOUND < 1E-14
-               MOVE 1E-14 TO BOUND
+           IF BOUND < 1.0E-14
+               MOVE 1.0E-14 TO BOUND
            END-IF
            IF DIFF > BOUND
                DISPLAY "got " VAL (IDX) " want " WANT
@@ -368,6 +368,22 @@
                RETURNING RC
            MOVE "li_ma_z of a normal case" TO WHAT
            IF RC NOT = RM-OK
+               PERFORM EXPECT-FAIL
+           END-IF
+      *> A rejected fraction: k above n gives a status and leaves the output.
+           MOVE 5 TO IN-U-1
+           MOVE 3 TO IN-U-2
+           MOVE 0.9 TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_wilson" USING
+               BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL RETURNING RC
+           MOVE "wilson with k above n is rejected" TO WHAT
+           IF FUNCTION MOD(RC, 256) NOT = RM-INVALID-INPUT
+              OR OUT-D (1) NOT = SENTINEL
+              OR OUT-D (2) NOT = SENTINEL
                PERFORM EXPECT-FAIL
            END-IF
       *> The kind name and the version are text from the C library.

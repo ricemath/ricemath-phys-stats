@@ -72,7 +72,12 @@ All ten functions, each in `double` and `float`, are in:
   reads `tests/data/fraction_cash.tsv`). The four array functions take assumed-shape arrays; the wrapper
   passes the length and rejects arrays of different length.
 
-Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, COBOL, the Excel XLL, Go, Ada, JavaScript.
+- COBOL (`cobol/`, generated dispatch; the replay `cobol/test/replay.cob` reads `tests/data/fraction_cash.tsv`).
+  The six scalar functions only. The four array functions (`cash`, `cstat`, `cstat_expected`, `wstat`) are not
+  offered: a COBOL program has no array argument that a C call takes with its length. The COBOL page names them
+  under "Not in this language" with this reason.
+
+Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, the Excel XLL, Go, Ada, JavaScript.
 Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
 
 ## Sources
