@@ -15,6 +15,7 @@ by spaces). Every float argument is first rounded to float64 and then used exact
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from fractions import Fraction
 
 import mpmath as mp
@@ -35,12 +36,12 @@ def row(kind: str, args: list[str], vals: list) -> None:
 
 
 def phi(z: mp.mpf) -> mp.mpf:
-    """The standard normal distribution function."""
+    """Return the standard normal distribution function."""
     return mp.erfc(-z / mp.sqrt(2)) / 2
 
 
 def sf(z: mp.mpf) -> mp.mpf:
-    """The standard normal upper tail."""
+    """Return the standard normal upper tail."""
     return mp.erfc(z / mp.sqrt(2)) / 2
 
 
@@ -62,7 +63,7 @@ def _z_of_p(p: mp.mpf) -> mp.mpf:
 
 
 def p_exact(n_on: int, n_off: int, tau: Fraction) -> mp.mpf:
-    """The binomial tail sum as an exact fraction."""
+    """Return the binomial tail sum as an exact fraction."""
     n = n_on + n_off
     rho = 1 / (1 + tau)
     total = Fraction(0)
@@ -85,7 +86,7 @@ def p_beta(n_on: int, n_off: int, tau: Fraction) -> mp.mpf:
 
 
 def accept(m: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
-    """The acceptance interval of the order rule for m > 0."""
+    """Return the acceptance interval of the order rule for m > 0."""
     d = z_of_p((1 - cl) / 2)
     if m >= d:
         return m - d, m + d
@@ -107,10 +108,10 @@ def accept(m: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
 
 def interval(x: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
-    """The confidence interval of m for the value x."""
+    """Return the confidence interval of m for the value x."""
     d = z_of_p((1 - cl) / 2)
 
-    def bisect(g, top: mp.mpf) -> mp.mpf:
+    def bisect(g: Callable[[mp.mpf], mp.mpf], top: mp.mpf) -> mp.mpf:
         lo, hi = mp.mpf(0), top
         for _ in range(110):
             mid = (lo + hi) / 2
@@ -147,7 +148,8 @@ def main() -> None:
         if n_on == 0:
             row("zbi", [str(n_on), str(n_off), repr(tau)], [mp.mpf(1), "nan"])
         else:
-            row("zbi", [str(n_on), str(n_off), repr(tau)], [p, -z_of_p(1 - p) if p > mp.mpf(1) / 2 else z_of_p(p)])
+            z = -z_of_p(1 - p) if p > mp.mpf(1) / 2 else z_of_p(p)
+            row("zbi", [str(n_on), str(n_off), repr(tau)], [p, z])
     for cl in (0.9, 0.95, 0.6827, 0.99):
         c = mp.mpf(cl)
         for m in (0.001, 0.05, 0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 5.0, 10.0):
