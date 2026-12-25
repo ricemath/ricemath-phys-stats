@@ -1,7 +1,7 @@
 //! The Feldman-Cousins interval of the mean `m >= 0` of a Gaussian with one measured value `x`
 //! and standard deviation 1.
 //!
-//! Source: G. J. Feldman and R. D. Cousins, arXiv:physics/9711021, the order rule as the task
+//! Source: G. J. Feldman and R. D. Cousins, the order rule as the task
 //! text states it (`read: via` the task text; no equation number was read). For each `m` the
 //! values `x` are ranked by `R = exp(-(x - m)^2 / 2) / exp(-(x - mb)^2 / 2)` with
 //! `mb = max(0, x)`. So `ln R = -(x - m)^2 / 2` for `x >= 0` and `ln R = x m - m^2 / 2` for
@@ -89,7 +89,7 @@ fn accept<T: Float>(m: T, cl: T, d: T) -> Result<[T; 2], Error> {
 /// coverage of the Feldman-Cousins interval.
 ///
 /// For a mean `m >= 0` and a measured value of standard deviation 1, the interval `[x1, x2]` of
-/// the values `x` that the order rule of Feldman and Cousins (arXiv:physics/9711021, as the task
+/// the values `x` that the order rule of Feldman and Cousins (as the task
 /// text states it) accepts with the probability `cl`. At `m = 0` and `cl > 1/2` the lower end is
 /// `-infinity`.
 ///
@@ -133,7 +133,7 @@ pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error> {
 /// Gives you the confidence interval of a mean that cannot be negative, from one measured value
 /// of standard deviation 1. You need it to report a limit near a physical bound.
 ///
-/// The Feldman-Cousins interval `[m_lo, m_hi]` of `m >= 0` (arXiv:physics/9711021, order rule as
+/// The Feldman-Cousins interval `[m_lo, m_hi]` of `m >= 0` (order rule as
 /// the task text states it): `m_lo` is the `m` with `x = x2(m)` (0 when there is none) and
 /// `m_hi` is the `m` with `x = x1(m)`. Far above 0 it is `x -+ d` with `d` the two-sided normal
 /// quantile.

@@ -297,7 +297,7 @@ fn p_bi_unchecked<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 ///
 /// The binomial p-value `p = sum_(j = n_on)^(n_tot) C(n_tot, j) rho^j (1 - rho)^(n_tot - j)`
 /// with `n_tot = n_on + n_off` and `rho = 1 / (1 + tau)`. It is the regularised incomplete beta
-/// function `I_rho(n_on, 1 + n_off)`. Source: Cousins, Linnemann and Tucker, arXiv:physics/0702156,
+/// function `I_rho(n_on, 1 + n_off)`. Source: Cousins, Linnemann and Tucker,
 /// equations (3), (13) and (14) (the text of the task, `read: via`). `n_on = 0` gives 1.
 ///
 /// # Usage
@@ -340,7 +340,7 @@ pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 /// small counts in the background region.
 ///
 /// `Z = sqrt(2) erfinv(1 - 2 p)` with `p` of [`onoff_p_bi`] (Cousins, Linnemann and Tucker,
-/// arXiv:physics/0702156, equations (3), (13) and (14); `read: via` the task text). The function
+/// equations (3), (13) and (14); `read: via` the task text). The function
 /// takes `Z` from the normal quantile on the side of the smaller tail, so a `p` of `1e-300` gives
 /// a correct `Z`; a `p` above one half is computed from the complementary beta function
 /// `I_(1 - rho)(1 + n_off, n_on)` and gives a negative `Z`.
