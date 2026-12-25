@@ -11,7 +11,10 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 FIELDS = {"cls_values": ["cl_sb", "cl_b", "cls"],
           "cls_expected_limits": ["minus_2", "minus_1", "median", "plus_1", "plus_2"],
           "fc_acceptance": ["n_low", "n_high"], "fc_interval": ["lower", "upper"],
-          "central_interval": ["lower", "upper"]}
+          "central_interval": ["lower", "upper"],
+          "fraction_interval_bayes": ["lower", "upper"],
+          "fraction_interval_exact": ["lower", "upper"],
+          "fraction_interval_wilson": ["lower", "upper"]}
 
 
 def adapter(name: str, params: list[str], output: str) -> tuple[str, str]:
