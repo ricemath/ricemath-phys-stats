@@ -658,7 +658,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### beta_cdf
 
-**In plain words:** Gives you the probability that a beta variable is at most `x`. You need it for the intervals of a fraction.
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 
 **Ada call:** `Beta.Beta_Cdf (X, A, B : Real) return Beta.Result`
 
@@ -674,7 +674,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### beta_quantile
 
-**In plain words:** Gives you the smallest `x` whose beta probability is at least `p`. You need it for the ends of an interval of a fraction.
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
 
 **Ada call:** `Beta.Beta_Quantile (P, A, B : Real) return Beta.Result`
 
@@ -690,7 +690,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### fraction_interval_bayes
 
-**In plain words:** Gives you a credible interval for a fraction after `k` successes in `n` trials. You need it when you have a prior.
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
 
 **Ada call:** `Fraction.Fraction_Interval_Bayes (K, N : Natural; Cl, Prior_A, Prior_B : Real) return Fraction.Interval_Result`
 
@@ -709,7 +709,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### fraction_median_bayes
 
-**In plain words:** Gives you the median of the posterior of a fraction. You need it as a point value next to the interval.
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
 
 **Ada call:** `Fraction.Fraction_Median_Bayes (K, N : Natural; Prior_A, Prior_B : Real) return Fraction.Result`
 
@@ -727,7 +727,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### fraction_interval_exact
 
-**In plain words:** Gives you the interval of Clopper and Pearson for a fraction. You need it when the interval must cover at least the level.
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 
 **Ada call:** `Fraction.Fraction_Interval_Exact (K, N : Natural; Cl : Real) return Fraction.Interval_Result`
 
@@ -745,7 +745,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### fraction_interval_wilson
 
-**In plain words:** Gives you the Wilson score interval for a fraction. You need it for a quick interval that works near 0 and 1.
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
 
 **Ada call:** `Fraction.Fraction_Interval_Wilson (K, N : Natural; Cl : Real) return Fraction.Interval_Result`
 
@@ -763,7 +763,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### cash
 
-**In plain words:** Gives you the Cash statistic of binned counts against a model. You need it to fit a model to small counts.
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 
 **Ada call:** `Cash.Cash (Counts : Count_Array; Model : Real_Array) return Cash.Result`
 
@@ -779,7 +779,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### cstat
 
-**In plain words:** Gives you the C statistic of binned counts against a model. It is 0 when the model equals the counts.
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
 
 **Ada call:** `Cash.Cstat (Counts : Count_Array; Model : Real_Array) return Cash.Result`
 
@@ -795,7 +795,7 @@ The three CLs functions are not ported to Ada yet. The two batch functions need 
 
 ### cstat_expected
 
-**In plain words:** Gives you the mean and the variance of the C statistic when the counts follow the model.
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
 
 **Ada call:** `Cash.Cstat_Expected (Model : Real_Array) return Cash.Moments_Result`
 
