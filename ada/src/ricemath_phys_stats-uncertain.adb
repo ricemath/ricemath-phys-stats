@@ -278,20 +278,24 @@ is
       Dzm    : Real;
       Nq     : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
       Nm     : constant Note :=
-        Range_Note ("mu_over_sigma", Mu_Over_Sigma, Real'Model_Small, Real'Last);
+        Range_Note
+          ("mu_over_sigma", Mu_Over_Sigma, Real'Model_Small, Real'Last);
       N      : constant Note := (if Nq.Kind = Near_Limit then Nq else Nm);
       U      : constant Gradient_Array := [Q.Std_Dev, Mu_Over_Sigma.Std_Dev];
    begin
       if Bad_Dev (Q) or else Bad_Dev (Mu_Over_Sigma) then
-         return (False, Invalid ("std_dev", "must be finite and not negative"));
+         return
+           (False, Invalid ("std_dev", "must be finite and not negative"));
       elsif Bad_Correlation (R) then
          return
-           (False, Invalid ("correlation", "must be a valid correlation matrix"));
+           (False,
+            Invalid ("correlation", "must be a valid correlation matrix"));
       elsif not Plain.Success then
          return (False, Plain.Fault);
       end if;
       if Q.Value <= M * M then
-         Dzq := (if Q.Value = 0.0 then Ops.Infinity else 0.5 / Ops.Sqrt (Q.Value));
+         Dzq :=
+           (if Q.Value = 0.0 then Ops.Infinity else 0.5 / Ops.Sqrt (Q.Value));
          Dzm := 0.0;
       else
          Dzq := 0.5 / M;
