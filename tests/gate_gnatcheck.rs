@@ -21,7 +21,8 @@ fn gnatcheck_step() -> String {
 
 /// Run the step in a fresh folder; `fake` is the body of a fake gnatcheck script.
 fn run_step(name: &str, fake: &str, stale_report: Option<&str>) -> Output {
-    let dir: PathBuf = std::env::temp_dir().join(format!("gate-gnatcheck-{name}-{}", std::process::id()));
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("gate-gnatcheck-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
@@ -31,9 +32,20 @@ fn run_step(name: &str, fake: &str, stale_report: Option<&str>) -> Output {
     }
     let fake_path = bin.join("gnatcheck");
     fs::write(&fake_path, format!("#!/usr/bin/env bash\n{fake}\n")).unwrap();
-    Command::new("chmod").arg("+x").arg(&fake_path).status().unwrap();
-    let script = format!("set -euo pipefail\n{HELPERS}{}\necho STEP_COMPLETE\n", gnatcheck_step());
-    let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
+    Command::new("chmod")
+        .arg("+x")
+        .arg(&fake_path)
+        .status()
+        .unwrap();
+    let script = format!(
+        "set -euo pipefail\n{HELPERS}{}\necho STEP_COMPLETE\n",
+        gnatcheck_step()
+    );
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
     let output = Command::new("bash")
         .args(["-c", &script])
         .current_dir(&dir)
@@ -55,7 +67,10 @@ fn gnatcheck_findings_are_printed_with_file_line_and_rule() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
-    assert!(stdout.contains("ada/src/x.adb:3:5: rule Broken_Rule"), "{stdout}{stderr}");
+    assert!(
+        stdout.contains("ada/src/x.adb:3:5: rule Broken_Rule"),
+        "{stdout}{stderr}"
+    );
     assert!(!stdout.contains("STEP_COMPLETE"), "{stdout}");
 }
 
