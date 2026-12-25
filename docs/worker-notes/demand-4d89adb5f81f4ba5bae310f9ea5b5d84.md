@@ -1,1 +1,2 @@
 Start: gate fails on gnatformat --check for uncertain_tests.adb; run gnatformat to fix, rerun gate.
+- 2026-12-25T08:14:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, capi/include/ricemath_physstats.h, capi/src/lib.rs, capi/tests/z_bi_fc_gauss.rs, cobol/README.md, cobol/test/dispatch.cpy, csharp/README.md, csharp/src/PhysStats.cs, csharp/tests/Program.cs, csharp/tests/ZBiFcGaussTests.cs, docs/c-api.md, docs/excel.md.
