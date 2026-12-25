@@ -829,7 +829,7 @@ fn readme_has_a_full_section_for_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 40);
+    assert_eq!(count, 45);
 }
 
 fn quoted_values(text: &str) -> impl Iterator<Item = &str> {

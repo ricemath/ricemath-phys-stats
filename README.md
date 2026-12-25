@@ -1324,7 +1324,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   - `m` (`f64` or `f32`, unit none (units of the standard deviation)): the true mean. Limits: A finite number, 0 or more.
   - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
 
-- **Result:** a pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[x1, x2]`, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
 
 - **Errors:**
 
@@ -1365,7 +1365,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   - `x` (`f64` or `f32`, unit none (units of the standard deviation)): the measured value. Limits: A finite number of any sign.
   - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
 
-- **Result:** a pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[lo, hi]`, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
 
 - **Errors:**
 
@@ -1408,7 +1408,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   - `sigma` (`f64` or `f32`, unit same unit as `x`): the standard deviation of the measurement. Limits: A finite number above 0.
   - `cl` (`f64` or `f32`, unit none (probability)): the confidence level. Limits: A finite number above 0 and below 1.
 
-- **Result:** a pair `[lo, hi]` of the same type, in the unit of `x`.
+- **Result:** type `[T; 2]` (an array of 2 values of type `f64` or `f32`). A pair `[lo, hi]`, in the unit of `x`.
 
 - **Errors:**
 
