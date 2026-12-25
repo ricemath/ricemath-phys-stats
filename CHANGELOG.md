@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.
 - C, C#, Java and Python: the 10 functions for fractions, the beta function, and the Cash and W statistics (`beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected`, `wstat`), each with a `float` form. Arrays go in as a pointer and a length. The Python functions are in the ctypes package; the compiled module does not have them yet.
 
 - C: the release has archives for Windows on ARM64 and, for x86_64 Linux and Windows, archives for the processor levels x86-64-v3 and x86-64-v4. The normal archives stay as they are and are recommended.

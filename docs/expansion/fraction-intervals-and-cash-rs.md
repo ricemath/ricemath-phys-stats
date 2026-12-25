@@ -57,7 +57,10 @@ All ten functions, each in `double` and `float`, are in:
 - C# (`csharp/src/FractionCash.cs`), Java (`java/.../PhysStats.java`) and Python (the ctypes module
   `python/pyrmathphysstats/_fraction_cash.py`).
 
-Not yet in: the pyo3 module of Python, Perl, R, MATLAB and Octave, Fortran, COBOL, the Excel XLL, Go, Ada, JavaScript.
+- R (`r/`, the `.Call` wrappers in `r/src/wrap.c`; each function has `single = TRUE`). The vector inputs are
+  checked for equal length in R before the C call.
+
+Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL, Go, Ada, JavaScript.
 Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
 
 ## Sources

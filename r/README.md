@@ -153,13 +153,13 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### sidak_p_global
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
 ### beta_cdf
-**In plain words:** Gives you the regularized incomplete beta function. You need it as the cumulative form of a fraction's posterior.
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 ### beta_quantile
-**In plain words:** Gives you the `x` where the beta cumulative reaches `p`. You need it to read a range off a posterior.
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
 ### fraction_interval_bayes
-**In plain words:** Gives you the Bayesian range of a fraction from `k` successes in `n` trials. You need it when you have a prior; the prior shapes 1 and 1 are flat.
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
 ### fraction_median_bayes
-**In plain words:** Gives you the middle of the Bayesian posterior of a fraction. You need one best value with a prior.
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
 ### fraction_interval_exact
 **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 ### fraction_interval_wilson
