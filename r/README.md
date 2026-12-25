@@ -126,7 +126,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### sidak_p_global
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Numbers with uncertainty
 The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:

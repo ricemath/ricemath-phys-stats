@@ -119,6 +119,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"beta_cdf": true, "beta_quantile": true, "cash": true, "cstat": true, "cstat_expected": true,
 		"wstat": true, "fraction_interval_bayes": true, "fraction_interval_exact": true,
 		"fraction_interval_wilson": true, "fraction_median_bayes": true,
+		"onoff_z_bi": true, "onoff_p_bi": true, "fc_gauss_acceptance": true, "fc_gauss_interval": true,
+		"fc_gauss_interval_sigma": true,
 	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
@@ -135,5 +137,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 42 && len(ports)+2+len(rustOnlyForNow) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 47 && len(ports)+2+len(rustOnlyForNow) == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }
