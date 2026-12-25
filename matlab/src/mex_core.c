@@ -330,7 +330,7 @@ static uint32_t *to_counts(const double *v, size_t n)
 {
     uint32_t *out = mxCalloc(n + 1U, sizeof(uint32_t));
     if (v == NULL) { return out; }
-    for (size_t i = 0; v != NULL && i < n; ++i) { out[i] = (uint32_t)v[i]; }
+    for (size_t i = 0; i < n; ++i) { out[i] = (uint32_t)v[i]; }
     return out;
 }
 
