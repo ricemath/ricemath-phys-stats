@@ -5,10 +5,16 @@ use std::collections::BTreeSet;
 
 /// Documented functions with no reference rows, with the reason. A name here must not be in the
 /// report. A function with an error outside the tolerance would be listed with "open fault".
-const NOT_IN_REPORT: &[(&str, &str)] = &[(
-    "fc_gauss_interval_sigma",
-    "no reference rows: checked by the property that it scales fc_gauss_interval by sigma",
-)];
+const NOT_IN_REPORT: &[(&str, &str)] = &[
+    (
+        "fc_gauss_interval_sigma",
+        "no reference rows: checked by the property that it scales fc_gauss_interval by sigma",
+    ),
+    (
+        "batch_kernel",
+        "helper with no input and no reference rows: it names the active kernel",
+    ),
+];
 
 fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
