@@ -12,12 +12,15 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_fraction_cash import row
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 Num = Any
 
@@ -37,7 +40,7 @@ def lower_tail(k: int, n: int, p: Num) -> Num:
     return mp.fsum(mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(k + 1))
 
 
-def bisect(f: Any, target: Num, *, increasing: bool) -> Num:
+def bisect(f: Callable[[Num], Num], target: Num, *, increasing: bool) -> Num:
     """Return x in (0, 1) with f(x) = target; f is monotone."""
     lo, hi = mp.mpf(0), mp.mpf(1)
     for _ in range(200):
