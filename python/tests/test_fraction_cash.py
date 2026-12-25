@@ -10,11 +10,23 @@ from pyrmathphysstats._fraction_cash import FRACTION_CASH
 ROWS = Path(__file__).resolve().parents[2] / "tests/data/fraction_cash.tsv"
 # The relative tolerances of tests/fraction_cash.rs.
 TOLERANCE = {
-    "beta_cdf": 1e-9, "beta_quantile": 1e-12, "bayes": 1e-11, "median": 1e-11, "exact": 1e-10,
-    "wilson": 1e-10, "cstat_expected": 1e-9, "cash": 1e-13, "cstat": 1e-13, "wstat": 1e-12,
+    "beta_cdf": 1e-9,
+    "beta_quantile": 1e-12,
+    "bayes": 1e-11,
+    "median": 1e-11,
+    "exact": 1e-10,
+    "wilson": 1e-10,
+    "cstat_expected": 1e-9,
+    "cash": 1e-13,
+    "cstat": 1e-13,
+    "wstat": 1e-12,
 }
-CALLS = {"bayes": "fraction_interval_bayes", "median": "fraction_median_bayes",
-         "exact": "fraction_interval_exact", "wilson": "fraction_interval_wilson"}
+CALLS = {
+    "bayes": "fraction_interval_bayes",
+    "median": "fraction_median_bayes",
+    "exact": "fraction_interval_exact",
+    "wilson": "fraction_interval_wilson",
+}
 
 
 def rows() -> list[tuple[str, str, list[float]]]:

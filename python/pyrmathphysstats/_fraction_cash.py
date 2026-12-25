@@ -54,7 +54,11 @@ def _scalar_functions(suffix: str, real: object) -> dict[str, Callable[..., obje
         return _call(beta_quantile, real, p, a, b)
 
     def fraction_interval_bayes(
-        k: int, n: int, cl: float, prior_a: float = 1.0, prior_b: float = 1.0,
+        k: int,
+        n: int,
+        cl: float,
+        prior_a: float = 1.0,
+        prior_b: float = 1.0,
     ) -> tuple[float, float]:
         """Central Bayesian interval of a fraction; a uniform prior unless given."""
         return _call(bayes, pair, _uint("k", k), _uint("n", n), cl, prior_a, prior_b)
@@ -102,32 +106,46 @@ def _slice_functions(suffix: str, real: object) -> dict[str, Callable[..., objec
     cstat_native = _prototype("cstat" + suffix, [count_pointer, pointer, *sizes], real)
     expected_native = _prototype("cstat_expected" + suffix, [pointer, *sizes], real * 2)
     wstat_native = _prototype(
-        "wstat" + suffix, [count_pointer, count_pointer, pointer, c.c_size_t, real], real,
+        "wstat" + suffix,
+        [count_pointer, count_pointer, pointer, c.c_size_t, real],
+        real,
     )
 
     def cash(counts: Sequence[int], model: Sequence[float]) -> float:
         """Cash statistic of counts against a model."""
         _same_length(counts, model)
-        return _call(cash_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts))
+        return _call(
+            cash_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts)
+        )
 
     def cstat(counts: Sequence[int], model: Sequence[float]) -> float:
         """C statistic (Cash minus the saturated term) of counts against a model."""
         _same_length(counts, model)
-        return _call(cstat_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts))
+        return _call(
+            cstat_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts)
+        )
 
     def cstat_expected(model: Sequence[float]) -> tuple[float, float]:
-        """Expected value and standard deviation of the C statistic."""
+        """Give the expected value and standard deviation of the C statistic."""
         return _call(expected_native, real * 2, (real * len(model))(*model), len(model))
 
     def wstat(
-        on_counts: Sequence[int], off_counts: Sequence[int], tau: float, model_signal: Sequence[float],
+        on_counts: Sequence[int],
+        off_counts: Sequence[int],
+        tau: float,
+        model_signal: Sequence[float],
     ) -> float:
         """W statistic of on/off counts with the on/off exposure ratio tau."""
         _same_length(on_counts, off_counts)
         _same_length(on_counts, model_signal)
         return _call(
-            wstat_native, real, _counts("on_counts", on_counts), _counts("off_counts", off_counts),
-            (real * len(model_signal))(*model_signal), len(on_counts), tau,
+            wstat_native,
+            real,
+            _counts("on_counts", on_counts),
+            _counts("off_counts", off_counts),
+            (real * len(model_signal))(*model_signal),
+            len(on_counts),
+            tau,
         )
 
     functions = {"cash": cash, "cstat": cstat, "cstat_expected": cstat_expected, "wstat": wstat}
