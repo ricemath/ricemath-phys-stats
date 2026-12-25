@@ -10,7 +10,12 @@ Each row is `kind<TAB>args<TAB>values`.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp.mp.dps = 60
 
@@ -36,10 +41,10 @@ def upper_tail(k: int, n: int, p: mp.mpf) -> mp.mpf:
 
 def lower_tail(k: int, n: int, p: mp.mpf) -> mp.mpf:
     """Return P(K <= k) for K ~ Bin(n, p) by the sum."""
-    return mp.fsum(mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(0, k + 1))
+    return mp.fsum(mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(k + 1))
 
 
-def bisect(f, target: mp.mpf, increasing: bool) -> mp.mpf:
+def bisect(f: Callable[[mp.mpf], mp.mpf], target: mp.mpf, *, increasing: bool) -> mp.mpf:
     """Return x in (0, 1) with f(x) = target; f is monotone."""
     lo, hi = mp.mpf(0), mp.mpf(1)
     for _ in range(200):
@@ -53,8 +58,8 @@ def bisect(f, target: mp.mpf, increasing: bool) -> mp.mpf:
 
 def exact(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     """Return the Clopper-Pearson limits of p."""
-    lo = mp.mpf(0) if k == 0 else bisect(lambda p: upper_tail(k, n, p), al / 2, True)
-    hi = mp.mpf(1) if k == n else bisect(lambda p: lower_tail(k, n, p), al / 2, False)
+    lo = mp.mpf(0) if k == 0 else bisect(lambda p: upper_tail(k, n, p), al / 2, increasing=True)
+    hi = mp.mpf(1) if k == n else bisect(lambda p: lower_tail(k, n, p), al / 2, increasing=False)
     return lo, hi
 
 
@@ -74,7 +79,7 @@ def bayes(k: int, n: int, al: mp.mpf, pa: mp.mpf, pb: mp.mpf) -> tuple[mp.mpf, m
     def cdf(x: mp.mpf) -> mp.mpf:
         return mp.betainc(a, b, 0, x, regularized=True)
 
-    return bisect(cdf, al / 2, True), bisect(cdf, 1 - al / 2, True)
+    return bisect(cdf, al / 2, increasing=True), bisect(cdf, 1 - al / 2, increasing=True)
 
 
 def ratio(p: mp.mpf, scale: mp.mpf) -> mp.mpf | None:
