@@ -765,7 +765,7 @@ G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval_Sigma (2.0, 2.0, 0.9);
 
 ### Functions not in Ada yet
 
-Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
 
 The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
 

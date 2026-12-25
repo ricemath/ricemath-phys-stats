@@ -45,7 +45,9 @@ fn fraction_limits<T: Float>(
         return Err(invalid("a", "a and b must not both be 0"));
     }
     check_level("cl", cl)?;
-    let n = a.checked_add(b).ok_or_else(|| invalid("b", "a + b is too large"))?;
+    let n = a
+        .checked_add(b)
+        .ok_or_else(|| invalid("b", "a + b is too large"))?;
     match method {
         RatioMethod::Exact => fraction_interval_exact(a, n, cl),
         RatioMethod::Wilson => fraction_interval_wilson(a, n, cl),

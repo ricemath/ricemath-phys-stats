@@ -184,7 +184,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### fc_gauss_interval_sigma
 **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
-Not in this language: onoff_profile_b_batch, batch_kernel
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## Numbers with uncertainty
 The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:

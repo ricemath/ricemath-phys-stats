@@ -1477,7 +1477,7 @@ Printed result:
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
 
 ## Numbers with an uncertainty
 

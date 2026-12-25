@@ -30,13 +30,19 @@ fn replay_oracle_rows() {
     ))
     .unwrap();
     let mut seen = 0;
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = l.split('\t').collect();
         let a: Vec<&str> = f[1].split('|').collect();
         let v: Vec<&str> = f[2].split(' ').collect();
         let (na, nb): (u32, u32) = (a[0].parse().unwrap(), a[1].parse().unwrap());
-        let (ea, eb, cl): (f64, f64, f64) =
-            (a[2].parse().unwrap(), a[3].parse().unwrap(), a[4].parse().unwrap());
+        let (ea, eb, cl): (f64, f64, f64) = (
+            a[2].parse().unwrap(),
+            a[3].parse().unwrap(),
+            a[4].parse().unwrap(),
+        );
         let m = method(a[5], &a[6..]);
         if f[0] == "ratio" {
             let (lo, hi) = count_ratio_interval(na, nb, ea, eb, cl, m).unwrap();
@@ -79,7 +85,10 @@ fn both_zero_and_bad_inputs_are_errors() {
     assert!(count_ratio_interval(1, 1, 1.0_f64, f64::NAN, 0.9, m).is_err());
     assert!(count_ratio_interval(1, 1, 1.0_f64, 1.0, 1.0, m).is_err());
     assert!(hardness_ratio_interval(0, 0, 1.0_f64, 1.0, 0.9, m).is_err());
-    let bad = RatioMethod::Bayes { prior_a: 0.0, prior_b: 1.0 };
+    let bad = RatioMethod::Bayes {
+        prior_a: 0.0,
+        prior_b: 1.0,
+    };
     assert!(count_ratio_interval(1, 1, 1.0_f64, 1.0, 0.9, bad).is_err());
 }
 
@@ -116,7 +125,13 @@ fn unequal_exposure_scales_the_ratio() {
 fn exact_coverage_is_not_below_the_level() {
     let cl = 0.9_f64;
     for (ea, eb) in [(1.0_f64, 1.0_f64), (2.0, 1.0)] {
-        for (ra, rb) in [(0.3_f64, 0.3_f64), (0.5, 1.0), (1.0, 0.4), (0.2, 1.5), (2.0, 2.0)] {
+        for (ra, rb) in [
+            (0.3_f64, 0.3_f64),
+            (0.5, 1.0),
+            (1.0, 0.4),
+            (0.2, 1.5),
+            (2.0, 2.0),
+        ] {
             let (ma, mb) = (ra * ea, rb * eb);
             let true_r = ra / rb;
             let mut cover = 0.0;
