@@ -9,6 +9,9 @@
 \alias{onoff_p_bi} \alias{onoff_z_bi} \alias{fc_gauss_acceptance} \alias{fc_gauss_interval}
 \alias{fc_gauss_interval_sigma}
 \alias{gross_vitells_p_global} \alias{trials_factor} \alias{sidak_p_global}
+\alias{beta_cdf} \alias{beta_quantile} \alias{fraction_interval_bayes} \alias{fraction_median_bayes}
+\alias{fraction_interval_exact} \alias{fraction_interval_wilson} \alias{cash} \alias{cstat}
+\alias{cstat_expected} \alias{wstat}
 \title{Statistics for counting experiments}
 \description{
 Probabilities, significances, limits and intervals for experiments that count rare events.

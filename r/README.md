@@ -27,6 +27,23 @@ The output is:
 p = 0.001762
 z = 2.918
 ```
+## Example: a fraction and a fit
+You counted 3 successes in 10 trials. Give the Wilson range at 90 percent, then test counts against a model.
+<!-- fraction example -->
+```r
+library(physstats)
+w <- fraction_interval_wilson(3, 10, 0.9)
+cat(sprintf("wilson = %.4f to %.4f\n", w[["low"]], w[["high"]]))
+cat(sprintf("cstat = %.4f\n", cstat(c(3, 0, 12, 5), c(2.5, 1.25, 9, 6.5))))
+cat(sprintf("wstat = %.4f\n", wstat(c(10, 3, 0, 7), c(20, 4, 5, 0), 2, c(3, 1, 0, 2.5))))
+```
+The output is:
+<!-- fraction example output -->
+```text
+wilson = 0.1269 to 0.5583
+cstat = 3.8747
+wstat = 10.0274
+```
 ## How to read an error
 A function that cannot give a result stops with an R error. R keeps running. The class of the error is `physstats_invalid_input` (an input is not allowed; the `field` of the error is its name) or `physstats_no_value` (no result exists for these inputs). Each error also has the class `physstats_error`:
 ```r
@@ -64,6 +81,16 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 | `gross_vitells_p_global(q, n_ref, q_ref)` | peak statistic `q`; up-crossings `n_ref` at level `q_ref`; 0 or more | global p-value bound, not cut at 1 |
 | `trials_factor(q, n_ref, q_ref)` | as for `gross_vitells_p_global` | global over local p-value |
 | `sidak_p_global(p_local, trials)` | `p_local` 0 to 1; `trials` 1 or more | global p-value, 0 to 1 |
+| `beta_cdf(x, a, b)` | `x` 0 to 1; shapes `a` and `b` above 0 | regularized incomplete beta, 0 to 1 |
+| `beta_quantile(p, a, b)` | `p` 0 to 1; shapes `a` and `b` above 0 | `x` from 0 to 1 |
+| `fraction_interval_bayes(k, n, cl, prior_a, prior_b)` | `k` successes 0 to `n`; `n` trials; `cl` above 0, below 1; prior shapes above 0 | named pair `low`, `high`, fractions |
+| `fraction_median_bayes(k, n, prior_a, prior_b)` | as for `fraction_interval_bayes`, no `cl` | fraction, 0 to 1 |
+| `fraction_interval_exact(k, n, cl)` | `k`, `n`, `cl` as above | named pair `low`, `high`, fractions |
+| `fraction_interval_wilson(k, n, cl)` | `k`, `n`, `cl` as above | named pair `low`, `high`, fractions |
+| `cash(counts, model)` | `counts`, whole numbers; `model`, expected counts above 0; same length | Cash statistic |
+| `cstat(counts, model)` | as for `cash` | C statistic, 0 for a perfect fit |
+| `cstat_expected(model)` | `model`, expected counts above 0 | named pair `mean`, `variance` |
+| `wstat(on_counts, off_counts, tau, model_signal)` | whole counts and `model_signal` 0 or more, same length; `tau` above 0 | W statistic, 0 or more |
 
 ### normal_sf
 **In plain words:** Tells you how likely it is to land at least `z` standard deviations above the middle of a bell curve. You need it to turn a significance into a p-value.
@@ -125,6 +152,27 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
 ### sidak_p_global
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
+### beta_cdf
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+### beta_quantile
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+### fraction_interval_bayes
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+### fraction_median_bayes
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+### fraction_interval_exact
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+### fraction_interval_wilson
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+### cash
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+### cstat
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+### cstat_expected
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+### wstat
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
 ### onoff_p_bi
 **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 ### onoff_z_bi
@@ -136,7 +184,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### fc_gauss_interval_sigma
 **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Numbers with uncertainty
 The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:

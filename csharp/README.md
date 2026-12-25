@@ -179,7 +179,7 @@ Two C functions have no method, because the exception already gives their result
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
 
 `rm_physstats_version` is `PhysStats.Version()`.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -765,6 +765,155 @@ IntervalF32 CentralInterval(uint n, float cl)
 
 **Method:** It puts half of the missing probability in each tail.
 
+### BetaCdf
+
+```csharp
+double BetaCdf(double x, double a, double b)
+float BetaCdf(float x, float a, float b)
+```
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Inputs:** `x` from 0 to 1; the shapes `a` and `b`, finite and above 0.
+
+**Result:** A probability from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### BetaQuantile
+
+```csharp
+double BetaQuantile(double p, double a, double b)
+float BetaQuantile(float p, float a, float b)
+```
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Inputs:** `p` from 0 to 1; the shapes `a` and `b`, finite and above 0.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### FractionIntervalBayes
+
+```csharp
+Interval FractionIntervalBayes(uint k, uint n, double cl, double priorA = 1.0, double priorB = 1.0)
+IntervalF32 FractionIntervalBayes(uint k, uint n, float cl, float priorA = 1.0f, float priorB = 1.0f)
+```
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1; the prior shapes, above 0 (1 and 1 is a uniform prior).
+
+**Result:** `Lower` and `Upper`, fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### FractionMedianBayes
+
+```csharp
+double FractionMedianBayes(uint k, uint n, double priorA = 1.0, double priorB = 1.0)
+float FractionMedianBayes(uint k, uint n, float priorA = 1.0f, float priorB = 1.0f)
+```
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Inputs:** as for `FractionIntervalBayes`, without `cl`.
+
+**Result:** A fraction from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### FractionIntervalExact
+
+```csharp
+Interval FractionIntervalExact(uint k, uint n, double cl)
+IntervalF32 FractionIntervalExact(uint k, uint n, float cl)
+```
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1.
+
+**Result:** `Lower` and `Upper`, fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### FractionIntervalWilson
+
+```csharp
+Interval FractionIntervalWilson(uint k, uint n, double cl)
+IntervalF32 FractionIntervalWilson(uint k, uint n, float cl)
+```
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1.
+
+**Result:** `Lower` and `Upper`, fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### Cash
+
+```csharp
+double Cash(ReadOnlySpan<uint> counts, ReadOnlySpan<double> model)
+float Cash(ReadOnlySpan<uint> counts, ReadOnlySpan<float> model)
+```
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+**Inputs:** `counts` of the bins, each 0 to 1,000,000; `model`, the expected counts, each above 0, as many as `counts`.
+
+**Result:** The Cash statistic.
+
+**It fails when:** an input is outside its allowed range (`PhysStatsException`), or the arrays differ in length (`ArgumentException`).
+
+### Cstat
+
+```csharp
+double Cstat(ReadOnlySpan<uint> counts, ReadOnlySpan<double> model)
+float Cstat(ReadOnlySpan<uint> counts, ReadOnlySpan<float> model)
+```
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+**Inputs:** as for `Cash`.
+
+**Result:** The C statistic.
+
+**It fails when:** as for `Cash`.
+
+### CstatExpected
+
+```csharp
+Interval CstatExpected(ReadOnlySpan<double> model)
+IntervalF32 CstatExpected(ReadOnlySpan<float> model)
+```
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+**Inputs:** `model`, the expected counts, each above 0 and at most 900,000.
+
+**Result:** `Lower` is the mean and `Upper` is the variance.
+
+**It fails when:** an input is outside its allowed range (`PhysStatsException`).
+
+### Wstat
+
+```csharp
+double Wstat(ReadOnlySpan<uint> onCounts, ReadOnlySpan<uint> offCounts, double tau, ReadOnlySpan<double> modelSignal)
+float Wstat(ReadOnlySpan<uint> onCounts, ReadOnlySpan<uint> offCounts, float tau, ReadOnlySpan<float> modelSignal)
+```
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+**Inputs:** `onCounts` and `offCounts`, each 0 to 1,000,000, of the same length; `tau`, the off exposure divided by the on exposure, above 0; `modelSignal`, 0 or more per bin.
+
+**Result:** A number, 0 or more.
+
+**It fails when:** an input is outside its allowed range (`PhysStatsException`), or the arrays differ in length (`ArgumentException`).
 ### OnoffPBi
 
 ```csharp

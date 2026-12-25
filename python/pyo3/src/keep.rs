@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer to each exported C function; `#[used]` stops the linker dropping them.
 #[rustfmt::skip]
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 206] = [
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_u as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_propagate as *mut ()),
@@ -127,6 +127,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_asimov_discovery_z_unc_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_asimov_exclusion_z as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_asimov_exclusion_z_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_beta_cdf as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_beta_cdf_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_beta_quantile as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_beta_quantile_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cash as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cash_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_central_interval as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_central_interval_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_expected_limits as *mut ()),
@@ -137,6 +143,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_upper_limit_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_values as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_values_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat_expected as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat_expected_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_discovery_count as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_discovery_count_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_discovery_p_value as *mut ()),
@@ -155,6 +165,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_interval_sigma_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_interval as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_interval_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_bayes as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_bayes_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_exact as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_exact_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_wilson as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_interval_wilson_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_median_bayes as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_median_bayes_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_gross_vitells_p_global as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_gross_vitells_p_global_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_li_ma_z as *mut ()),
@@ -192,6 +210,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_upper_limit as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_upper_limit_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_version as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_wstat as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_wstat_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_z_from_p as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_z_from_p_f32 as *mut ()),
 ];

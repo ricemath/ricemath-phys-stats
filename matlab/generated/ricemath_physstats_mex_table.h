@@ -479,6 +479,102 @@ static int32_t call_central_interval(const double *a, double *out, bool single,
         return code;
     }
 }
+static int32_t call_beta_cdf(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[1] = {0};
+        int32_t code = rm_physstats_beta_cdf_f32((float)a[0], (float)a[1], (float)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[1] = {0};
+        int32_t code = rm_physstats_beta_cdf((double)a[0], (double)a[1], (double)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_beta_quantile(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[1] = {0};
+        int32_t code = rm_physstats_beta_quantile_f32((float)a[0], (float)a[1], (float)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[1] = {0};
+        int32_t code = rm_physstats_beta_quantile((double)a[0], (double)a[1], (double)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fraction_interval_bayes(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_bayes_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], (float)a[3], (float)a[4], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_bayes((uint32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fraction_median_bayes(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[1] = {0};
+        int32_t code = rm_physstats_fraction_median_bayes_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], (float)a[3], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[1] = {0};
+        int32_t code = rm_physstats_fraction_median_bayes((uint32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fraction_interval_exact(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_exact_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_exact((uint32_t)a[0], (uint32_t)a[1], (double)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fraction_interval_wilson(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_wilson_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fraction_interval_wilson((uint32_t)a[0], (uint32_t)a[1], (double)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
 static int32_t call_onoff_p_bi(const double *a, double *out, bool single,
     RmPhysstatsErrorDetail *detail)
 {
@@ -590,6 +686,12 @@ static const Binding bindings[] = {
     {"upper_limit", 2, 1, 1, false, {"out"}, call_upper_limit},
     {"lower_limit", 2, 1, 1, false, {"out"}, call_lower_limit},
     {"central_interval", 2, 2, 1, false, {"lower", "upper"}, call_central_interval},
+    {"beta_cdf", 3, 1, 0, false, {"out"}, call_beta_cdf},
+    {"beta_quantile", 3, 1, 0, false, {"out"}, call_beta_quantile},
+    {"fraction_interval_bayes", 5, 2, 3, false, {"lower", "upper"}, call_fraction_interval_bayes},
+    {"fraction_median_bayes", 4, 1, 3, false, {"out"}, call_fraction_median_bayes},
+    {"fraction_interval_exact", 3, 2, 3, false, {"lower", "upper"}, call_fraction_interval_exact},
+    {"fraction_interval_wilson", 3, 2, 3, false, {"lower", "upper"}, call_fraction_interval_wilson},
     {"onoff_p_bi", 3, 1, 3, false, {"out"}, call_onoff_p_bi},
     {"onoff_z_bi", 3, 1, 3, false, {"out"}, call_onoff_z_bi},
     {"fc_gauss_acceptance", 2, 2, 0, false, {"lower", "upper"}, call_fc_gauss_acceptance},

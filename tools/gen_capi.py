@@ -98,11 +98,27 @@ def abi_kinds(source: str, types: dict[str, str]) -> dict[str, str]:
     return kinds
 
 
+def join_signatures(source: str) -> Iterator[str]:
+    """Yield the lines of the source; a signature on several lines becomes one line."""
+    lines = iter(source.splitlines())
+    for raw in lines:
+        line = raw.removeprefix("    ") if raw.startswith("    export!(") else raw
+        if re.match(r'pub (?:unsafe )?extern "C"', line) and not line.rstrip().endswith("{"):
+            parts = [line.strip()]
+            for more in lines:
+                parts.append(more.strip())
+                if more.rstrip().endswith("{"):
+                    break
+            joined = " ".join(parts).replace("( ", "(").replace(", )", ")").replace(",)", ")")
+            yield joined
+        else:
+            yield line
+
+
 def functions(source: str, types: dict[str, str]) -> Iterator[tuple[str, str]]:
     """Yield a declaration for every export and fixed function."""
     kinds = abi_kinds(source, types)
-    for raw in source.splitlines():
-        line = raw.removeprefix("    ") if raw.startswith("    export!(") else raw
+    for line in join_signatures(source):
         if line.startswith("export!("):
             item = require(r'export!\("([^"\n]+)", (\w+), (\w+), \((.*?)\), \{', line)
             for name, real in ((item[2], "f64"), (item[3], "f32")):
@@ -119,6 +135,8 @@ def functions(source: str, types: dict[str, str]) -> Iterator[tuple[str, str]]:
             item = require(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+) \{', line)
             params = []
             for param in item[2].split(",") if item[2] else ():
+                if not param.strip():
+                    continue
                 field = require(r"(\w+): (.+)", param)
                 params.append(declaration(field[2], field[1], types))
             call = f"{item[1]}({', '.join(params) or 'void'})"

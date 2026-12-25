@@ -46,6 +46,39 @@ c = 0.683 within 0.0006 for k = 0 to 10.
   The generic `T: Float` form already covers `f32`.
 - The C API, Python, Java and other language ports are later tasks.
 
+## Languages that have the functions now
+
+All ten functions, each in `double` and `float`, are in:
+
+- C (`capi/`, header `capi/include/ricemath_physstats.h`). The four array functions (`cash`, `cstat`,
+  `cstat_expected`, `wstat`) take a pointer and a length `len`; the arrays have the same length.
+  `cstat_expected` writes `[mean, variance]`. No function takes a callback.
+- C# (`csharp/src/FractionCash.cs`), Java (`java/.../PhysStats.java`) and Python (the ctypes module
+  `python/pyrmathphysstats/_fraction_cash.py`).
+
+- R (`r/`, the `.Call` wrappers in `r/src/wrap.c`; each function has `single = TRUE`). The vector inputs are
+  checked for equal length in R before the C call.
+
+- WebAssembly (`wasm/`): the numbered table of `wasm/src/lib.rs` has the six scalar functions now (numbers 30
+  to 35: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`,
+  `fraction_interval_exact`, `fraction_interval_wilson`), in the order of the C exports, with the wrapper
+  `wasm/js/phys-stats.js`, the types and the README examples (36 functions). The four array functions of
+  Cash and W are not in the wasm table (no export of the C library for the table). The wasm replay has no
+  fixture rows for numbers 30 to 35 in `tests/fixtures/cases.tsv`; their reference rows are the file
+  `tests/data/fraction_cash.tsv`.
+
+- Fortran (`fortran/`, generated from the C header by `fortran/generate.py`; test `fortran/test/fraction_cash.f90`
+  reads `tests/data/fraction_cash.tsv`). The four array functions take assumed-shape arrays; the wrapper
+  passes the length and rejects arrays of different length.
+
+- COBOL (`cobol/`, generated dispatch; the replay `cobol/test/replay.cob` reads `tests/data/fraction_cash.tsv`).
+  The six scalar functions only. The four array functions (`cash`, `cstat`, `cstat_expected`, `wstat`) are not
+  offered: a COBOL program has no array argument that a C call takes with its length. The COBOL page names them
+  under "Not in this language" with this reason.
+
+Not yet in: the pyo3 module of Python, Perl, the array functions of MATLAB and Octave, the Excel XLL, Go, Ada, JavaScript.
+Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
+
 ## Sources
 
 Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,

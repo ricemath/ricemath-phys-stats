@@ -63,6 +63,18 @@
              WHEN "lower_limit:32" PERFORM FN-lower-limit-32
              WHEN "central_interval:64" PERFORM FN-central-interval-64
              WHEN "central_interval:32" PERFORM FN-central-interval-32
+             WHEN "beta_cdf:64" PERFORM FN-beta-cdf-64
+             WHEN "beta_cdf:32" PERFORM FN-beta-cdf-32
+             WHEN "beta_quantile:64" PERFORM FN-beta-quantile-64
+             WHEN "beta_quantile:32" PERFORM FN-beta-quantile-32
+             WHEN "fraction_interval_bayes:64" PERFORM FN-fraction-interval-bayes-64
+             WHEN "fraction_interval_bayes:32" PERFORM FN-fraction-interval-bayes-32
+             WHEN "fraction_median_bayes:64" PERFORM FN-fraction-median-bayes-64
+             WHEN "fraction_median_bayes:32" PERFORM FN-fraction-median-bayes-32
+             WHEN "fraction_interval_exact:64" PERFORM FN-fraction-interval-exact-64
+             WHEN "fraction_interval_exact:32" PERFORM FN-fraction-interval-exact-32
+             WHEN "fraction_interval_wilson:64" PERFORM FN-fraction-interval-wilson-64
+             WHEN "fraction_interval_wilson:32" PERFORM FN-fraction-interval-wilson-32
              WHEN "onoff_p_bi:64" PERFORM FN-onoff-p-bi-64
              WHEN "onoff_p_bi:32" PERFORM FN-onoff-p-bi-32
              WHEN "onoff_z_bi:64" PERFORM FN-onoff-z-bi-64
@@ -1083,6 +1095,252 @@
            MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_central_interval_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-beta-cdf-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE SENTINEL TO OUT-D (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_beta_cdf" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           .
+       FN-beta-cdf-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE SENTINEL TO OUT-F (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_beta_cdf_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           .
+       FN-beta-quantile-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE SENTINEL TO OUT-D (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_beta_quantile" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           .
+       FN-beta-quantile-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE SENTINEL TO OUT-F (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_beta_quantile_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           .
+       FN-fraction-interval-bayes-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_bayes" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fraction-interval-bayes-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_bayes_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-fraction-median-bayes-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_median_bayes" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           .
+       FN-fraction-median-bayes-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE SENTINEL TO OUT-F (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_median_bayes_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           .
+       FN-fraction-interval-exact-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_exact" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fraction-interval-exact-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_exact_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-fraction-interval-wilson-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_wilson" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fraction-interval-wilson-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_wilson_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES

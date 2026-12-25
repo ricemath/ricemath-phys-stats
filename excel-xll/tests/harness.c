@@ -54,6 +54,9 @@ static const struct { const char *name; double a[5]; } samples[] = {
     {"discovery_p_value", {10, 3}}, {"lr_discovery_z", {10, 3}}, {"discovery_count", {3, 3}},
     {"fc_acceptance", {2, 3, 0.9}}, {"fc_interval", {5, 2, 0.9, 0.05, 20}},
     {"upper_limit", {3, 0.9}}, {"lower_limit", {3, 0.9}}, {"central_interval", {3, 0.9}},
+    {"beta_cdf", {0.5, 2, 3}}, {"beta_quantile", {0.5, 2, 3}}, {"fraction_interval_bayes", {3, 10, 0.9, 1, 1}},
+    {"fraction_median_bayes", {3, 10, 1, 1}}, {"fraction_interval_exact", {3, 10, 0.9}},
+    {"fraction_interval_wilson", {3, 10, 0.9}},
 };
 static unsigned seen[sizeof(rows) / sizeof(rows[0])];
 static unsigned seen_u[sizeof(urows) / sizeof(urows[0])];
@@ -161,7 +164,10 @@ static void check_exports(const char *path) {
         char *name = line + sizeof(prefix) - 1;
         name[strcspn(name, "(")] = '\0';
         size_t length = strlen(name);
-        if (strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
+        /* The four array functions take ranges of counts; the XLL passes scalar arguments only. */
+        int array_function = strcmp(name, "cash") == 0 || strcmp(name, "cstat") == 0 ||
+                             strcmp(name, "cstat_expected") == 0 || strcmp(name, "wstat") == 0;
+        if (array_function || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(not_in_addin) / sizeof(not_in_addin[0]); ++i) { found |= strcmp(not_in_addin[i], name) == 0; }
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }

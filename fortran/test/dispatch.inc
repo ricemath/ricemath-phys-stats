@@ -786,6 +786,198 @@ case ('central_interval:32')
     nvalues = 2
     values(1:nvalues) = real(out, c_double)
   end block
+case ('beta_cdf:64')
+  block
+    real(c_double) :: a1
+    real(c_double) :: a2
+    real(c_double) :: a3
+    real(c_double) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_beta_cdf(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('beta_cdf:32')
+  block
+    real(c_float) :: a1
+    real(c_float) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_beta_cdf(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('beta_quantile:64')
+  block
+    real(c_double) :: a1
+    real(c_double) :: a2
+    real(c_double) :: a3
+    real(c_double) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_beta_quantile(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('beta_quantile:32')
+  block
+    real(c_float) :: a1
+    real(c_float) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_beta_quantile(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('fraction_interval_bayes:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: a4
+    real(c_double) :: a5
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    out = sentinel
+    code = physstats_fraction_interval_bayes(a1, a2, a3, a4, &
+        a5, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fraction_interval_bayes:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: a4
+    real(c_float) :: a5
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    out = sentinel
+    code = physstats_fraction_interval_bayes(a1, a2, a3, a4, &
+        a5, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fraction_median_bayes:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: a4
+    real(c_double) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    out = sentinel
+    code = physstats_fraction_median_bayes(a1, a2, a3, a4, &
+        out, detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('fraction_median_bayes:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: a4
+    real(c_float) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    out = sentinel
+    code = physstats_fraction_median_bayes(a1, a2, a3, a4, &
+        out, detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('fraction_interval_exact:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_fraction_interval_exact(a1, a2, a3, out, &
+        detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fraction_interval_exact:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_fraction_interval_exact(a1, a2, a3, out, &
+        detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fraction_interval_wilson:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_fraction_interval_wilson(a1, a2, a3, out, &
+        detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fraction_interval_wilson:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_fraction_interval_wilson(a1, a2, a3, out, &
+        detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
 case ('onoff_p_bi:64')
   block
     integer(c_int32_t) :: a1

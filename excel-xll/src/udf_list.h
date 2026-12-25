@@ -16,6 +16,7 @@
 #define N_CRR 3
 #define N_CCRR 4
 #define N_CRRRR 5
+#define N_CCRRR 5
 #define M_R1 0U
 #define M_R2 0U
 #define M_R3 0U
@@ -25,6 +26,7 @@
 #define M_CRR 1U
 #define M_CCRR 3U
 #define M_CRRRR 1U
+#define M_CCRRR 3U
 #define CALL_R1 d[0]
 #define CALL_R2 d[0], d[1]
 #define CALL_RR d[0], d[1]
@@ -34,6 +36,7 @@
 #define CALL_CRR u[0], d[1], d[2]
 #define CALL_CCRR u[0], u[1], d[2], d[3]
 #define CALL_CRRRR u[0], d[1], d[2], d[3], d[4]
+#define CALL_CCRRR u[0], u[1], d[2], d[3], d[4]
 #define OUTN_S 1
 #define OUTN_U 1
 #define OUTN_A2 2
@@ -108,3 +111,9 @@ UDF(fc_interval, FC_INTERVAL, CRRRR, A2, "Feldman-Cousins interval; a=n: events,
 UDF(upper_limit, UPPER_LIMIT, CR, S, "Classical Poisson upper limit; a=n: events,b=cl: probability; result: expected events.")
 UDF(lower_limit, LOWER_LIMIT, CR, S, "Classical Poisson lower limit; a=n: events,b=cl: probability; result: expected events.")
 UDF(central_interval, CENTRAL_INTERVAL, CR, A2, "Central Poisson interval; a=n: events,b=cl: probability; result: [low, high] expected events.")
+UDF(beta_cdf, BETA_CDF, R3, S, "Regularized incomplete beta function; a=x: 0 to 1,b=a_shape,c=b_shape: shape parameters; result: probability.")
+UDF(beta_quantile, BETA_QUANTILE, R3, S, "Inverse regularized incomplete beta function; a=p: probability,b=a_shape,c=b_shape: shape parameters; result: 0 to 1.")
+UDF(fraction_interval_bayes, FRACTION_INTERVAL_BAYES, CCRRR, A2, "Bayesian fraction interval; a=k: successes,b=n: trials,c=cl: probability,d=prior_a,e=prior_b: shapes; result: [low, high] fractions.")
+UDF(fraction_median_bayes, FRACTION_MEDIAN_BAYES, CCRR, S, "Bayesian fraction median; a=k: successes,b=n: trials,c=prior_a,d=prior_b: shapes; result: fraction.")
+UDF(fraction_interval_exact, FRACTION_INTERVAL_EXACT, CCR, A2, "Exact (Clopper-Pearson) fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")
+UDF(fraction_interval_wilson, FRACTION_INTERVAL_WILSON, CCR, A2, "Wilson fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")

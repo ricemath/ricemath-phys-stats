@@ -97,6 +97,9 @@
        01 GOT-ERROR PIC X(80).
        01 WANT-KIND PIC X(40).
        01 FIELD-NAME PIC X(40).
+       01 MODE-FRAC PIC 9 VALUE 0.
+       01 REL COMP-2.
+       01 KEY-NAME PIC X(40).
        01 DETAIL-FIELD PIC X(32).
        LINKAGE SECTION.
        01 C-TEXT PIC X(64).
@@ -110,6 +113,11 @@
            MOVE "tests/fixtures/cases_f32.tsv" TO FIXTURE-PATH
            MOVE "32" TO BITS
            PERFORM REPLAY-FILE
+           MOVE 1 TO MODE-FRAC
+           MOVE "tests/data/fraction_cash.tsv" TO FIXTURE-PATH
+           MOVE "64" TO BITS
+           PERFORM REPLAY-FILE
+           MOVE 0 TO MODE-FRAC
            PERFORM CHECK-REJECTIONS
            DISPLAY "failures: " FAILURES
            IF FAILURES > 0
@@ -144,6 +152,10 @@
            IF FIXTURE-LINE (1:1) = "#"
                EXIT PARAGRAPH
            END-IF
+           IF MODE-FRAC = 1
+               PERFORM FRACTION-LINE
+               EXIT PARAGRAPH
+           END-IF
            IF HEADER-SEEN = 0
                MOVE 1 TO HEADER-SEEN
                EXIT PARAGRAPH
@@ -171,6 +183,78 @@
                ELSE
                    PERFORM CHECK-REJECTED
                END-IF
+           END-IF
+           .
+
+      *> A row of tests/data/fraction_cash.tsv: kind, arguments with "|", values with spaces.
+      *> The tolerances are those of the Rust test. The four array functions are not in COBOL.
+       FRACTION-LINE.
+           MOVE SPACES TO FIELD-TABLE ARG-TEXTS KEY-NAME
+           UNSTRING FIXTURE-LINE DELIMITED BY X"09" INTO
+               FLD (1) FLD (2) FLD (3)
+           EVALUATE FUNCTION TRIM(FLD (1))
+               WHEN "beta_cdf"
+                   MOVE "beta_cdf" TO KEY-NAME
+                   MOVE 1.0E-9 TO REL
+               WHEN "beta_quantile"
+                   MOVE "beta_quantile" TO KEY-NAME
+                   MOVE 1.0E-12 TO REL
+               WHEN "bayes"
+                   MOVE "fraction_interval_bayes" TO KEY-NAME
+                   MOVE 1.0E-11 TO REL
+               WHEN "median"
+                   MOVE "fraction_median_bayes" TO KEY-NAME
+                   MOVE 1.0E-11 TO REL
+               WHEN "exact"
+                   MOVE "fraction_interval_exact" TO KEY-NAME
+                   MOVE 1.0E-10 TO REL
+               WHEN "wilson"
+                   MOVE "fraction_interval_wilson" TO KEY-NAME
+                   MOVE 1.0E-10 TO REL
+               WHEN OTHER
+                   EXIT PARAGRAPH
+           END-EVALUATE
+           INSPECT FLD (2) REPLACING ALL "|" BY ","
+           UNSTRING FLD (2) DELIMITED BY "," INTO
+               ARG-TEXT-1 ARG-TEXT-2 ARG-TEXT-3 ARG-TEXT-4 ARG-TEXT-5
+           MOVE SPACES TO FN-KEY
+           STRING FUNCTION TRIM(KEY-NAME) ":64" DELIMITED BY SIZE
+               INTO FN-KEY
+           MOVE SPACES TO WHAT
+           STRING FUNCTION TRIM(KEY-NAME) "(" FUNCTION TRIM(FLD (2)) ")"
+               DELIMITED BY SIZE INTO WHAT
+           PERFORM CALL-FUNCTION
+           ADD 1 TO ROWS
+           IF RC NOT = RM-OK
+               PERFORM EXPECT-FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE SPACES TO ARG-TEXTS
+           UNSTRING FLD (3) DELIMITED BY SPACE INTO ARG-TEXT-1 ARG-TEXT-2
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO WANT
+           MOVE 1 TO IDX
+           PERFORM CHECK-CLOSE
+           IF NVALUES = 2
+               MOVE ARG-TEXT-2 TO ARG-TEXT
+               PERFORM PARSE-ARG
+               MOVE PARSED TO WANT
+               MOVE 2 TO IDX
+               PERFORM CHECK-CLOSE
+           END-IF
+           .
+
+       CHECK-CLOSE.
+           COMPUTE DIFF = FUNCTION ABS(VAL (IDX) - WANT)
+           COMPUTE BOUND = REL * FUNCTION ABS(WANT)
+           IF BOUND < 1.0E-14
+               MOVE 1.0E-14 TO BOUND
+           END-IF
+           IF DIFF > BOUND
+               DISPLAY "got " VAL (IDX) " want " WANT
+               MOVE "differs" TO WHAT
+               PERFORM EXPECT-FAIL
            END-IF
            .
 
@@ -284,6 +368,22 @@
                RETURNING RC
            MOVE "li_ma_z of a normal case" TO WHAT
            IF RC NOT = RM-OK
+               PERFORM EXPECT-FAIL
+           END-IF
+      *> A rejected fraction: k above n gives a status and leaves the output.
+           MOVE 5 TO IN-U-1
+           MOVE 3 TO IN-U-2
+           MOVE 0.9 TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fraction_interval_wilson" USING
+               BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL RETURNING RC
+           MOVE "wilson with k above n is rejected" TO WHAT
+           IF FUNCTION MOD(RC, 256) NOT = RM-INVALID-INPUT
+              OR OUT-D (1) NOT = SENTINEL
+              OR OUT-D (2) NOT = SENTINEL
                PERFORM EXPECT-FAIL
            END-IF
       *> The kind name and the version are text from the C library.

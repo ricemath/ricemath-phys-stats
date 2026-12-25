@@ -4,10 +4,11 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.
+- C, C#, Java and Python: the 10 functions for fractions, the beta function, and the Cash and W statistics (`beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected`, `wstat`), each with a `float` form. Arrays go in as a pointer and a length. The Python functions are in the ctypes package; the compiled module does not have them yet.
 - COBOL: a coverage test in the gate fails when a function with an uncertainty form has no `-U` entry in `cobol/`, and a new page `docs/cobol.md` shows a plain call and a call with an uncertainty for each function.
 - Python: a source package that builds without a prebuilt C library, and a `free-threaded` build for Python 3.14t (not on PyPI yet).
-
-- WebAssembly, JavaScript and Excel: the ten fraction and Cash functions are not available yet; they need the C library first. Present functions are unchanged.
+- WebAssembly and JavaScript: the six scalar fraction and beta functions are available. Excel: the ten fraction and Cash functions are not available yet. Present functions are unchanged.
 - Ada: uncertainty forms `P_Value_Q_Tilde`, `Gross_Vitells_P_Global`, `Trials_Factor`, `Expected_Cls_Limit`, `Central_Interval` and `Asimov_Discovery_Z_Unc` in `Uncertain`; the three-input forms use `Measured_Result_3`. The gate now fails when a function with a C uncertainty form has no Ada form and is not in the reasoned list of `tests/ada_uncertain_coverage.rs`.  Plain calls are unchanged.
 - Ada: uncertainty form `Fc_Interval` in `Uncertain`, with four `Measured` inputs and two outputs in `Pair_Result_4`. `Cls_Values`, `Cls_Upper_Limit` and `Cls_Expected_Limits` have no plain Ada function, so they are in the reasoned list of the coverage test.
 - Ada: uncertainty forms `P_Value_From_Q` and `Discovery_P_Value` in `Uncertain`, with two outputs (p and z) in `Pair_Result`. Plain calls are unchanged.

@@ -526,6 +526,154 @@ version of the C library.
 
 `out` has 2 elements.
 
+### beta_cdf
+
+`code = physstats_beta_cdf(x, a, b, out, detail)`
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Inputs:**
+- `x`: a number from 0 to 1.
+- `a`: the first shape, finite, above 0, at most 2,000,000.
+- `b`: the second shape, finite, above 0, at most 2,000,000.
+
+**Result:** The regularized incomplete beta function, a number from 0 to 1. No unit.
+
+`out` is one value.
+
+### beta_quantile
+
+`code = physstats_beta_quantile(p, a, b, out, detail)`
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Inputs:**
+- `p`: a probability, above 0 and below 1.
+- `a`: the first shape, above 0, at most 2,000,000.
+- `b`: the second shape, above 0, at most 2,000,000.
+
+**Result:** The smallest `x` of the float type with `beta_cdf(x, a, b) >= p`. No unit.
+
+`out` is one value.
+
+### fraction_interval_bayes
+
+`code = physstats_fraction_interval_bayes(k, n, cl, prior_a, prior_b, out, detail)`
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+`out` has 2 elements.
+
+### fraction_median_bayes
+
+`code = physstats_fraction_median_bayes(k, n, prior_a, prior_b, out, detail)`
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. There is no default.
+
+**Result:** The median, a number from 0 to 1.
+
+`out` is one value.
+
+### fraction_interval_exact
+
+`code = physstats_fraction_interval_exact(k, n, cl, out, detail)`
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1. `low` is 0 for `k = 0` and `high` is 1 for `k = n`.
+
+`out` has 2 elements.
+
+### fraction_interval_wilson
+
+`code = physstats_fraction_interval_wilson(k, n, cl, out, detail)`
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+`out` has 2 elements.
+
+### cash
+
+`code = physstats_cash(counts, model, len, out, detail)`
+
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+**Inputs:**
+- `counts`: the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin.
+- `model`: the expected count per bin. A slice of the same length, each 0 to 10,000,000.
+
+**Result:** `C = 2 sum (m - n ln m)`, no unit.
+
+`out` is one value.
+
+### cstat
+
+`code = physstats_cstat(counts, model, len, out, detail)`
+
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+**Inputs:**
+- `counts`: the observed counts per bin. A slice of whole numbers, each 0 to 1,000,000, at least 1 bin.
+- `model`: the expected count per bin. A slice of the same length, each 0 to 10,000,000.
+
+**Result:** A number, 0 or more.
+
+`out` is one value.
+
+### cstat_expected
+
+`code = physstats_cstat_expected(model, len, out, detail)`
+
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+**Inputs:**
+- `model`: the expected counts. A slice, at least 1, each above 0 and at most 900,000. The values are taken as known, not fitted.
+
+**Result:** `[mean, variance]`, two numbers.
+
+`out` has 2 elements.
+
+### wstat
+
+`code = physstats_wstat(on_counts, off_counts, model_signal, len, tau, out, detail)`
+
+**In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+**Inputs:**
+- `on_counts`: the counts in the signal region. A slice, each 0 to 1,000,000, at least 1.
+- `off_counts`: the counts in the control region. Same length.
+- `tau`: the control exposure divided by the signal exposure. Finite, above 0.
+- `model_signal`: the expected signal per bin. Same length, each 0 or more.
+
+**Result:** A number, 0 or more.
+
+`out` is one value.
+
 ### onoff_p_bi
 
 `code = physstats_onoff_p_bi(n_on, n_off, tau, out, detail)`
@@ -599,7 +747,7 @@ version of the C library.
 
 `out` has 2 elements.
 
-Not in this language: beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, batch_kernel, onoff_profile_b_batch
+Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Numbers with an uncertainty
 

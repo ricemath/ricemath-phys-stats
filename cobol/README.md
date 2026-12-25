@@ -592,6 +592,99 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 `out` has 2 elements.
 
+### beta_cdf
+
+`CALL "rm_physstats_beta_cdf" USING BY VALUE x BY VALUE a BY VALUE b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
+
+**Inputs:**
+- `x`: a number from 0 to 1.
+- `a`: the first shape, finite, above 0, at most 2,000,000.
+- `b`: the second shape, finite, above 0, at most 2,000,000.
+
+**Result:** The regularized incomplete beta function, a number from 0 to 1. No unit.
+
+`out` is one value.
+
+### beta_quantile
+
+`CALL "rm_physstats_beta_quantile" USING BY VALUE p BY VALUE a BY VALUE b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
+
+**Inputs:**
+- `p`: a probability, above 0 and below 1.
+- `a`: the first shape, above 0, at most 2,000,000.
+- `b`: the second shape, above 0, at most 2,000,000.
+
+**Result:** The smallest `x` of the float type with `beta_cdf(x, a, b) >= p`. No unit.
+
+`out` is one value.
+
+### fraction_interval_bayes
+
+`CALL "rm_physstats_fraction_interval_bayes" USING BY VALUE k BY VALUE n BY VALUE cl BY VALUE prior_a BY VALUE prior_b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. 1 and 1 is the uniform prior; 0.5 and 0.5 is the Jeffreys prior.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+`out` has 2 elements.
+
+### fraction_median_bayes
+
+`CALL "rm_physstats_fraction_median_bayes" USING BY VALUE k BY VALUE n BY VALUE prior_a BY VALUE prior_b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000. There is no default.
+
+**Result:** The median, a number from 0 to 1.
+
+`out` is one value.
+
+### fraction_interval_exact
+
+`CALL "rm_physstats_fraction_interval_exact" USING BY VALUE k BY VALUE n BY VALUE cl BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1. `low` is 0 for `k = 0` and `high` is 1 for `k = n`.
+
+`out` has 2 elements.
+
+### fraction_interval_wilson
+
+`CALL "rm_physstats_fraction_interval_wilson" USING BY VALUE k BY VALUE n BY VALUE cl BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 1 to 1,000,000.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+
+**Result:** `[low, high]`, two numbers from 0 to 1.
+
+`out` has 2 elements.
+
+The four functions on arrays (`cash`, `cstat`, `cstat_expected`, `wstat`) are not in COBOL: a COBOL program has no array argument that a C call can take with its length, so the dispatch and the examples do not offer them.
+
 ### onoff_p_bi
 
 `CALL "rm_physstats_onoff_p_bi" USING BY VALUE n_on BY VALUE n_off BY VALUE tau BY REFERENCE out BY REFERENCE detail RETURNING code`
@@ -685,7 +778,7 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat
 
 ## Optional: inputs that are known only to a range
 

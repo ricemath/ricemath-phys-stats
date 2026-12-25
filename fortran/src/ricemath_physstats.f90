@@ -260,6 +260,56 @@ module ricemath_physstats
     module procedure central_interval_m64, central_interval_m32
   end interface
 
+  public :: physstats_beta_cdf
+  interface physstats_beta_cdf
+    module procedure beta_cdf_f64, beta_cdf_f32
+  end interface
+
+  public :: physstats_beta_quantile
+  interface physstats_beta_quantile
+    module procedure beta_quantile_f64, beta_quantile_f32
+  end interface
+
+  public :: physstats_fraction_interval_bayes
+  interface physstats_fraction_interval_bayes
+    module procedure fraction_interval_bayes_f64, fraction_interval_bayes_f32
+  end interface
+
+  public :: physstats_fraction_median_bayes
+  interface physstats_fraction_median_bayes
+    module procedure fraction_median_bayes_f64, fraction_median_bayes_f32
+  end interface
+
+  public :: physstats_fraction_interval_exact
+  interface physstats_fraction_interval_exact
+    module procedure fraction_interval_exact_f64, fraction_interval_exact_f32
+  end interface
+
+  public :: physstats_fraction_interval_wilson
+  interface physstats_fraction_interval_wilson
+    module procedure fraction_interval_wilson_f64, fraction_interval_wilson_f32
+  end interface
+
+  public :: physstats_cash
+  interface physstats_cash
+    module procedure cash_f64, cash_f32
+  end interface
+
+  public :: physstats_cstat
+  interface physstats_cstat
+    module procedure cstat_f64, cstat_f32
+  end interface
+
+  public :: physstats_cstat_expected
+  interface physstats_cstat_expected
+    module procedure cstat_expected_f64, cstat_expected_f32
+  end interface
+
+  public :: physstats_wstat
+  interface physstats_wstat
+    module procedure wstat_f64, wstat_f32
+  end interface
+
   public :: physstats_onoff_p_bi
   interface physstats_onoff_p_bi
     module procedure onoff_p_bi_f64, onoff_p_bi_f32
@@ -870,6 +920,232 @@ module ricemath_physstats
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_central_interval_f32
+    function c_beta_cdf_f64(x, a, b, out, &
+        detail) &
+        bind(c, name="rm_physstats_beta_cdf") result(code)
+      import
+      real(c_double), value :: x
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_beta_cdf_f64
+    function c_beta_cdf_f32(x, a, b, out, &
+        detail) &
+        bind(c, name="rm_physstats_beta_cdf_f32") result(code)
+      import
+      real(c_float), value :: x
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_beta_cdf_f32
+    function c_beta_quantile_f64(p, a, b, out, &
+        detail) &
+        bind(c, name="rm_physstats_beta_quantile") result(code)
+      import
+      real(c_double), value :: p
+      real(c_double), value :: a
+      real(c_double), value :: b
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_beta_quantile_f64
+    function c_beta_quantile_f32(p, a, b, out, &
+        detail) &
+        bind(c, name="rm_physstats_beta_quantile_f32") result(code)
+      import
+      real(c_float), value :: p
+      real(c_float), value :: a
+      real(c_float), value :: b
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_beta_quantile_f32
+    function c_fraction_interval_bayes_f64(k, n, cl, prior_a, &
+        prior_b, out, detail) &
+        bind(c, name="rm_physstats_fraction_interval_bayes") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_double), value :: cl
+      real(c_double), value :: prior_a
+      real(c_double), value :: prior_b
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_bayes_f64
+    function c_fraction_interval_bayes_f32(k, n, cl, prior_a, &
+        prior_b, out, detail) &
+        bind(c, name="rm_physstats_fraction_interval_bayes_f32") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_float), value :: cl
+      real(c_float), value :: prior_a
+      real(c_float), value :: prior_b
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_bayes_f32
+    function c_fraction_median_bayes_f64(k, n, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_fraction_median_bayes") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_double), value :: prior_a
+      real(c_double), value :: prior_b
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_median_bayes_f64
+    function c_fraction_median_bayes_f32(k, n, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_fraction_median_bayes_f32") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_float), value :: prior_a
+      real(c_float), value :: prior_b
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_median_bayes_f32
+    function c_fraction_interval_exact_f64(k, n, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fraction_interval_exact") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_double), value :: cl
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_exact_f64
+    function c_fraction_interval_exact_f32(k, n, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fraction_interval_exact_f32") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_float), value :: cl
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_exact_f32
+    function c_fraction_interval_wilson_f64(k, n, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fraction_interval_wilson") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_double), value :: cl
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_wilson_f64
+    function c_fraction_interval_wilson_f32(k, n, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fraction_interval_wilson_f32") result(code)
+      import
+      integer(c_int32_t), value :: k
+      integer(c_int32_t), value :: n
+      real(c_float), value :: cl
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fraction_interval_wilson_f32
+    function c_cash_f64(counts, model, len, out, &
+        detail) &
+        bind(c, name="rm_physstats_cash") result(code)
+      import
+      integer(c_int32_t), intent(in) :: counts(*)
+      real(c_double), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cash_f64
+    function c_cash_f32(counts, model, len, out, &
+        detail) &
+        bind(c, name="rm_physstats_cash_f32") result(code)
+      import
+      integer(c_int32_t), intent(in) :: counts(*)
+      real(c_float), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cash_f32
+    function c_cstat_f64(counts, model, len, out, &
+        detail) &
+        bind(c, name="rm_physstats_cstat") result(code)
+      import
+      integer(c_int32_t), intent(in) :: counts(*)
+      real(c_double), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cstat_f64
+    function c_cstat_f32(counts, model, len, out, &
+        detail) &
+        bind(c, name="rm_physstats_cstat_f32") result(code)
+      import
+      integer(c_int32_t), intent(in) :: counts(*)
+      real(c_float), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cstat_f32
+    function c_cstat_expected_f64(model, len, out, detail) &
+        bind(c, name="rm_physstats_cstat_expected") result(code)
+      import
+      real(c_double), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cstat_expected_f64
+    function c_cstat_expected_f32(model, len, out, detail) &
+        bind(c, name="rm_physstats_cstat_expected_f32") result(code)
+      import
+      real(c_float), intent(in) :: model(*)
+      integer(c_size_t), value :: len
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_cstat_expected_f32
+    function c_wstat_f64(on_counts, off_counts, model_signal, len, &
+        tau, out, detail) &
+        bind(c, name="rm_physstats_wstat") result(code)
+      import
+      integer(c_int32_t), intent(in) :: on_counts(*)
+      integer(c_int32_t), intent(in) :: off_counts(*)
+      real(c_double), intent(in) :: model_signal(*)
+      integer(c_size_t), value :: len
+      real(c_double), value :: tau
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wstat_f64
+    function c_wstat_f32(on_counts, off_counts, model_signal, len, &
+        tau, out, detail) &
+        bind(c, name="rm_physstats_wstat_f32") result(code)
+      import
+      integer(c_int32_t), intent(in) :: on_counts(*)
+      integer(c_int32_t), intent(in) :: off_counts(*)
+      real(c_float), intent(in) :: model_signal(*)
+      integer(c_size_t), value :: len
+      real(c_float), value :: tau
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_wstat_f32
     function c_onoff_p_bi_f64(n_on, n_off, tau, out, &
         detail) &
         bind(c, name="rm_physstats_onoff_p_bi") result(code)
@@ -2461,6 +2737,358 @@ contains
     end if
     code = c_central_interval_f32(n, cl, out, detail)
   end function central_interval_f32
+
+  function beta_cdf_f64(x, a, b, out, &
+      detail) result(code)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_beta_cdf_f64(x, a, b, out, &
+        detail)
+  end function beta_cdf_f64
+
+  function beta_cdf_f32(x, a, b, out, &
+      detail) result(code)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_beta_cdf_f32(x, a, b, out, &
+        detail)
+  end function beta_cdf_f32
+
+  function beta_quantile_f64(p, a, b, out, &
+      detail) result(code)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: a
+    real(c_double), intent(in) :: b
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_beta_quantile_f64(p, a, b, out, &
+        detail)
+  end function beta_quantile_f64
+
+  function beta_quantile_f32(p, a, b, out, &
+      detail) result(code)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: a
+    real(c_float), intent(in) :: b
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_beta_quantile_f32(p, a, b, out, &
+        detail)
+  end function beta_quantile_f32
+
+  function fraction_interval_bayes_f64(k, n, cl, prior_a, &
+      prior_b, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(in) :: prior_a
+    real(c_double), intent(in) :: prior_b
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_bayes_f64(k, n, cl, prior_a, &
+        prior_b, out, detail)
+  end function fraction_interval_bayes_f64
+
+  function fraction_interval_bayes_f32(k, n, cl, prior_a, &
+      prior_b, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(in) :: prior_a
+    real(c_float), intent(in) :: prior_b
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_bayes_f32(k, n, cl, prior_a, &
+        prior_b, out, detail)
+  end function fraction_interval_bayes_f32
+
+  function fraction_median_bayes_f64(k, n, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: prior_a
+    real(c_double), intent(in) :: prior_b
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_median_bayes_f64(k, n, prior_a, prior_b, &
+        out, detail)
+  end function fraction_median_bayes_f64
+
+  function fraction_median_bayes_f32(k, n, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: prior_a
+    real(c_float), intent(in) :: prior_b
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_median_bayes_f32(k, n, prior_a, prior_b, &
+        out, detail)
+  end function fraction_median_bayes_f32
+
+  function fraction_interval_exact_f64(k, n, cl, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_exact_f64(k, n, cl, out, &
+        detail)
+  end function fraction_interval_exact_f64
+
+  function fraction_interval_exact_f32(k, n, cl, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_exact_f32(k, n, cl, out, &
+        detail)
+  end function fraction_interval_exact_f32
+
+  function fraction_interval_wilson_f64(k, n, cl, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_wilson_f64(k, n, cl, out, &
+        detail)
+  end function fraction_interval_wilson_f64
+
+  function fraction_interval_wilson_f32(k, n, cl, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: k
+    integer(c_int32_t), intent(in) :: n
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (k < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'k', 'must not be negative', detail)
+      return
+    end if
+    if (n < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n', 'must not be negative', detail)
+      return
+    end if
+    code = c_fraction_interval_wilson_f32(k, n, cl, out, &
+        detail)
+  end function fraction_interval_wilson_f32
+
+  function cash_f64(counts, model, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: counts(:)
+    real(c_double), intent(in) :: model(:)
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(model) /= size(counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model', 'must have the same length as counts', detail)
+      return
+    end if
+    code = c_cash_f64(counts, model, int(size(counts), c_size_t), out, &
+        detail)
+  end function cash_f64
+
+  function cash_f32(counts, model, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: counts(:)
+    real(c_float), intent(in) :: model(:)
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(model) /= size(counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model', 'must have the same length as counts', detail)
+      return
+    end if
+    code = c_cash_f32(counts, model, int(size(counts), c_size_t), out, &
+        detail)
+  end function cash_f32
+
+  function cstat_f64(counts, model, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: counts(:)
+    real(c_double), intent(in) :: model(:)
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(model) /= size(counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model', 'must have the same length as counts', detail)
+      return
+    end if
+    code = c_cstat_f64(counts, model, int(size(counts), c_size_t), out, &
+        detail)
+  end function cstat_f64
+
+  function cstat_f32(counts, model, out, detail) result(code)
+    integer(c_int32_t), intent(in) :: counts(:)
+    real(c_float), intent(in) :: model(:)
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(model) /= size(counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model', 'must have the same length as counts', detail)
+      return
+    end if
+    code = c_cstat_f32(counts, model, int(size(counts), c_size_t), out, &
+        detail)
+  end function cstat_f32
+
+  function cstat_expected_f64(model, out, detail) result(code)
+    real(c_double), intent(in) :: model(:)
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_cstat_expected_f64(model, int(size(model), c_size_t), out, detail)
+  end function cstat_expected_f64
+
+  function cstat_expected_f32(model, out, detail) result(code)
+    real(c_float), intent(in) :: model(:)
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_cstat_expected_f32(model, int(size(model), c_size_t), out, detail)
+  end function cstat_expected_f32
+
+  function wstat_f64(on_counts, off_counts, model_signal, tau, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: on_counts(:)
+    integer(c_int32_t), intent(in) :: off_counts(:)
+    real(c_double), intent(in) :: model_signal(:)
+    real(c_double), intent(in) :: tau
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(off_counts) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'off_counts', 'must have the same length as on_counts', detail)
+      return
+    end if
+    if (size(model_signal) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
+      return
+    end if
+    code = c_wstat_f64(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
+        tau, out, detail)
+  end function wstat_f64
+
+  function wstat_f32(on_counts, off_counts, model_signal, tau, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: on_counts(:)
+    integer(c_int32_t), intent(in) :: off_counts(:)
+    real(c_float), intent(in) :: model_signal(:)
+    real(c_float), intent(in) :: tau
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (size(off_counts) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'off_counts', 'must have the same length as on_counts', detail)
+      return
+    end if
+    if (size(model_signal) /= size(on_counts)) then
+      code = PHYSSTATS_INVALID_INPUT
+      call reject(code, 'model_signal', 'must have the same length as on_counts', detail)
+      return
+    end if
+    code = c_wstat_f32(on_counts, off_counts, model_signal, int(size(on_counts), c_size_t), &
+        tau, out, detail)
+  end function wstat_f32
 
   function onoff_p_bi_f64(n_on, n_off, tau, out, &
       detail) result(code)

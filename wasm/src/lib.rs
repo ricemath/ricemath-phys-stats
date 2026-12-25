@@ -60,7 +60,7 @@ fn count(v: f64) -> Result<u32, Fault> {
 macro_rules! functions {
     ($($id:literal: $name:ident ($($p:ident: $kind:ident),+) => $shape:ident;)+) => {
         /// Function numbers in C export declaration order.
-        pub const FUNCTION_NAMES: [&CStr; 35] = [$({
+        pub const FUNCTION_NAMES: [&CStr; 41] = [$({
             const NAME: &str = concat!(stringify!($name), "\0");
             match CStr::from_bytes_with_nul(NAME.as_bytes()) { Ok(n) => n, Err(_) => c"" }
         }),+];
@@ -114,11 +114,17 @@ functions! {
     27: upper_limit (n: count, cl: real) => real;
     28: lower_limit (n: count, cl: real) => real;
     29: central_interval (n: count, cl: real) => array;
-    30: onoff_p_bi (n_on: count, n_off: count, tau: real) => real;
-    31: onoff_z_bi (n_on: count, n_off: count, tau: real) => real;
-    32: fc_gauss_acceptance (m: real, cl: real) => array;
-    33: fc_gauss_interval (x: real, cl: real) => array;
-    34: fc_gauss_interval_sigma (x: real, sigma: real, cl: real) => array;
+    30: beta_cdf (x: real, a: real, b: real) => real;
+    31: beta_quantile (p: real, a: real, b: real) => real;
+    32: fraction_interval_bayes (k: count, n: count, cl: real, prior_a: real, prior_b: real) => array;
+    33: fraction_median_bayes (k: count, n: count, prior_a: real, prior_b: real) => real;
+    34: fraction_interval_exact (k: count, n: count, cl: real) => array;
+    35: fraction_interval_wilson (k: count, n: count, cl: real) => array;
+    36: onoff_p_bi (n_on: count, n_off: count, tau: real) => real;
+    37: onoff_z_bi (n_on: count, n_off: count, tau: real) => real;
+    38: fc_gauss_acceptance (m: real, cl: real) => array;
+    39: fc_gauss_interval (x: real, cl: real) => array;
+    40: fc_gauss_interval_sigma (x: real, sigma: real, cl: real) => array;
 }
 use stats::uncertain::{Propagated, Unavailable, UncertainError};
 // Map an uncertainty error; `plain` lists the argument names in plain order.
@@ -365,7 +371,7 @@ export! {
     rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr()));
     rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0));
     rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 35;
+    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 41;
     rm_physstats_wasm_function_name(function: u32) -> u32, "Static C name address, or zero for an unknown number.", {
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
     };
@@ -463,11 +469,17 @@ mod tests {
     check_row!(27, upper_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(28, lower_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(29, central_interval, array, (n: count = 3, cl: real = 0.9));
-    check_row!(30, onoff_p_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
-    check_row!(31, onoff_z_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
-    check_row!(32, fc_gauss_acceptance, array, (m: real = 1.0, cl: real = 0.9));
-    check_row!(33, fc_gauss_interval, array, (x: real = 1.0, cl: real = 0.9));
-    check_row!(34, fc_gauss_interval_sigma, array, (x: real = 2.0, sigma: real = 2.0, cl: real = 0.9));
+    check_row!(30, beta_cdf, real, (x: real = 0.4, a: real = 2.0, b: real = 3.0));
+    check_row!(31, beta_quantile, real, (p: real = 0.4, a: real = 2.0, b: real = 3.0));
+    check_row!(32, fraction_interval_bayes, array, (k: count = 3, n: count = 10, cl: real = 0.9, prior_a: real = 1.0, prior_b: real = 1.0));
+    check_row!(33, fraction_median_bayes, real, (k: count = 3, n: count = 10, prior_a: real = 1.0, prior_b: real = 1.0));
+    check_row!(34, fraction_interval_exact, array, (k: count = 3, n: count = 10, cl: real = 0.9));
+    check_row!(35, fraction_interval_wilson, array, (k: count = 3, n: count = 10, cl: real = 0.9));
+    check_row!(36, onoff_p_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
+    check_row!(37, onoff_z_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
+    check_row!(38, fc_gauss_acceptance, array, (m: real = 1.0, cl: real = 0.9));
+    check_row!(39, fc_gauss_interval, array, (x: real = 1.0, cl: real = 0.9));
+    check_row!(40, fc_gauss_interval_sigma, array, (x: real = 2.0, sigma: real = 2.0, cl: real = 0.9));
     #[test]
     fn measured_calls() {
         // Exact inputs reproduce the plain bits with zero deviation and the full gradient.
@@ -513,7 +525,7 @@ mod tests {
         call_u::<f64>(19, &[3.0, 1.1, 0.1, 2.2, 0.2], &mut out, &mut reasons).unwrap();
         assert_eq!((out.len(), reasons.len()), (3 * 5, 3));
         // No measured form for the integer outputs.
-        for f in [24, 25, 30] {
+        for f in [24, 25, 36] {
             assert!(matches!(
                 call_u::<f64>(f, &[], &mut out, &mut reasons),
                 Err(Fault::BadCall(_))
@@ -540,7 +552,7 @@ mod tests {
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
             assert_eq!(actual.to_str().unwrap(), expected);
         }
-        for f in [35, u32::MAX] {
+        for f in [41, u32::MAX] {
             assert_eq!(run::<f64>(f), 100);
             assert_eq!(rm_physstats_wasm_result_len(), 0);
         }
