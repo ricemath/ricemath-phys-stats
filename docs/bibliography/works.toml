@@ -1,0 +1,94 @@
+# Works that the public functions cite. The form is in docs/bibliography/README.md.
+# `checked` says where the publication data were checked; it does not say that the work was read.
+
+[cowan2011]
+kind = "paper"
+authors = ["Cowan, G.", "Cranmer, K.", "Gross, E.", "Vitells, O."]
+title = "Asymptotic formulae for likelihood-based tests of new physics"
+year = 2011
+container = "The European Physical Journal C"
+volume = "71"
+issue = "2"
+doi = "10.1140/epjc/s10052-011-1554-0"
+checked = "Crossref register, 2026-12-25"
+
+[read2002]
+kind = "paper"
+authors = ["Read, A. L."]
+title = "Presentation of search results: the CL s technique"
+year = 2002
+container = "Journal of Physics G: Nuclear and Particle Physics"
+volume = "28"
+issue = "10"
+pages = "2693-2704"
+doi = "10.1088/0954-3899/28/10/313"
+checked = "Crossref register, 2026-12-25"
+
+[feldman1998]
+kind = "paper"
+authors = ["Feldman, G. J.", "Cousins, R. D."]
+title = "Unified approach to the classical statistical analysis of small signals"
+year = 1998
+container = "Physical Review D"
+volume = "57"
+issue = "7"
+pages = "3873-3889"
+doi = "10.1103/physrevd.57.3873"
+checked = "Crossref register, 2026-12-25"
+
+[cameron2011]
+kind = "paper"
+authors = ["Cameron, E."]
+title = "On the Estimation of Confidence Intervals for Binomial Population Proportions in Astronomy: The Simplicity and Superiority of the Bayesian Approach"
+year = 2011
+container = "Publications of the Astronomical Society of Australia"
+volume = "28"
+issue = "2"
+pages = "128-139"
+doi = "10.1071/as10046"
+checked = "Crossref register, 2026-12-25"
+
+[gross2010]
+kind = "paper"
+authors = ["Gross, E.", "Vitells, O."]
+title = "Trial factors for the look elsewhere effect in high energy physics"
+year = 2010
+container = "The European Physical Journal C"
+volume = "70"
+issue = "1-2"
+pages = "525-530"
+doi = "10.1140/epjc/s10052-010-1470-8"
+checked = "Crossref register, 2026-12-25"
+
+[garwood1936]
+kind = "paper"
+authors = ["Garwood, F."]
+title = "Fiducial Limits for the Poisson Distribution"
+year = 1936
+container = "Biometrika"
+volume = "28"
+issue = "3/4"
+pages = "437"
+doi = "10.2307/2333958"
+checked = "Crossref register, 2026-12-25"
+
+[li1983]
+kind = "paper"
+authors = ["Li, T.-P.", "Ma, Y.-Q."]
+title = "Analysis methods for results in gamma-ray astronomy"
+year = 1983
+checked = "no"
+
+[loader2000]
+kind = "report"
+authors = ["Loader, C."]
+title = "Fast and accurate computation of binomial probabilities"
+year = 2000
+checked = "no"
+
+[cowan2012]
+kind = "report"
+authors = ["Cowan, G."]
+title = "Discovery sensitivity for a counting experiment with background uncertainty"
+year = 2012
+checked = "no"
