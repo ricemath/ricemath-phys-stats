@@ -846,6 +846,7 @@ Each function below has a same-name form in `Unc` (`Ricemath_Phys_Stats.Uncertai
 | `Normal_Cdf` | `Normal.Normal_Cdf (2.0)` | `Unc.Normal_Cdf ((2.0, 0.1))` |
 | `Z_From_P` | `Normal.Z_From_P (0.05)` | `Unc.Z_From_P ((0.05, 0.005))` |
 | `Asimov_Discovery_Z` | `Asimov.Asimov_Discovery_Z (5.0, 2.0)` | `Unc.Asimov_Discovery_Z ((5.0, 0.5), (2.0, 0.3))` |
+| `Asimov_Discovery_Z_Unc` | `Asimov.Asimov_Discovery_Z_Unc (10.0, 100.0, 5.0)` | `Unc.Asimov_Discovery_Z_Unc ((10.0, 1.0), (100.0, 5.0), (5.0, 0.5))` |
 | `Asimov_Exclusion_Z` | `Asimov.Asimov_Exclusion_Z (5.0, 2.0)` | `Unc.Asimov_Exclusion_Z ((5.0, 0.5), (2.0, 0.3))` |
 | `Cls_From_Q` | `Asymptotic.Cls_From_Q (2.0, 6.0)` | `Unc.Cls_From_Q ((2.0, 0.1), (6.0, 0.1))` |
 | `Li_Ma_Z` | `Onoff.Li_Ma_Z (10, 20, 0.5)` | `Unc.Li_Ma_Z (10, 20, (0.5, 0.05))` |
