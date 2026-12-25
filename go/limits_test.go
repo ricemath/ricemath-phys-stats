@@ -118,6 +118,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
 		"fraction_median_bayes": FractionMedianBayes[float64],
 	}
+	// The binomial on/off and Gaussian Feldman-Cousins functions are ported to Go by a later task.
+	rustOnlyForNow := map[string]bool{
+		"onoff_z_bi": true, "onoff_p_bi": true, "fc_gauss_acceptance": true, "fc_gauss_interval": true,
+		"fc_gauss_interval_sigma": true,
+	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
@@ -133,5 +138,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			requireCondition(t, ports[name] != nil, "missing Go port: %s", name)
 		}
 	}
-	requireCondition(t, len(found) == 42 && len(ports)+2 == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	requireCondition(t, len(found) == 47 && len(ports)+2+len(rustOnlyForNow) == len(found), "Rust=%d Go=%d", len(found), len(ports))
 }

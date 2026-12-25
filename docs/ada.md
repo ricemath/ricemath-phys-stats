@@ -652,7 +652,7 @@ R : constant Poisson.Result := Poisson.Poisson_Sf (3, 2.5);
 
 ### Functions not in Ada yet
 
-Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
 
