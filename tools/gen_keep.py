@@ -70,7 +70,7 @@ def self_test() -> int:
     lines = text.splitlines(keepends=True)
     drop = next(i for i, line in enumerate(lines) if "AtomicPtr::new(" in line)
     short = "".join(lines[:drop] + lines[drop + 1 :])
-    if short == text or exported_names() == []:
+    if short == text or not exported_names():
         print("self-test: a missing export was not detected", file=sys.stderr)
         return 1
     return 0
