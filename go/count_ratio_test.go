@@ -28,9 +28,10 @@ func TestCountRatioOracleReplay(t *testing.T) {
 	rows := 0
 	for _, line := range strings.Split(string(repoFile(t, "tests/data/count_ratio.tsv")), "\n") {
 		cols := strings.Split(line, "\t")
-		if len(cols) != 4 || strings.HasPrefix(line, "#") {
+		if len(cols) != 3 || strings.HasPrefix(line, "#") {
 			continue
 		}
+		vals := strings.Fields(cols[2])
 		rows++
 		f := strings.Split(cols[1], "|")
 		a, _ := strconv.ParseUint(f[0], 10, 32)
@@ -40,13 +41,13 @@ func TestCountRatioOracleReplay(t *testing.T) {
 		if m.Kind == RatioBayes {
 			m.PriorA, m.PriorB = num(f[6]), num(f[7])
 		}
-		wantLo, wantHi := num(cols[2]), num(cols[3])
+		wantLo, wantHi := num(vals[0]), num(vals[1])
 		close := func(x, y float64) bool { return math.Abs(x-y) <= 1e-9+1e-9*math.Abs(y) }
 		switch cols[0] {
 		case "ratio":
 			lo, hi, hasHigh, err := CountRatioInterval(uint32(a), uint32(b), num(f[2]), num(f[3]), num(f[4]), m)
 			requireCondition(t, err == nil && close(lo, wantLo), "row %q lo=%v err=%v", line, lo, err)
-			if math.IsNaN(wantHi) || math.IsInf(wantHi, 0) || cols[3] == "none" {
+			if vals[1] == "none" {
 				requireCondition(t, !hasHigh && hi == 0, "row %q: absent high must have hasHigh false", line)
 			} else {
 				requireCondition(t, hasHigh && close(hi, wantHi), "row %q hi=%v", line, hi)
