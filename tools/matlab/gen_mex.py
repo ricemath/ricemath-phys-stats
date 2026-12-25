@@ -30,7 +30,7 @@ VECTOR = {
     "cstat": {"help": "C-stat (Poisson deviance) of counts against a model, one value.",
               "inputs": [("counts", "U", "events"), ("model", "D", "events")],
               "outputs": 1},
-    "cstat_expected": {"help": "Mean and variance of the C-stat when the counts follow the model.",
+    "cstat_expected": {"help": "Mean and variance of the C-stat when counts follow the model.",
                        "inputs": [("model", "D", "events")],
                        "outputs": 2},
     "wstat": {"help": "W-stat for an on region with an off region of known background.",
