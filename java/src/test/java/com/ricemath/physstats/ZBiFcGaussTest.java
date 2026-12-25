@@ -17,6 +17,7 @@ public final class ZBiFcGaussTest {
         for (String line : Files.readAllLines(Path.of("tests/data/z_bi_fc_gauss.tsv"))) {
             if (line.isEmpty() || line.startsWith("#")) continue;
             String[] f = line.split("\t");
+            if (f[0].equals("fccov")) continue; // coverage rows are checked by the Rust test only
             double[] a = numbers(f[1], "\\|");
             double[] v = numbers(f[2], " ");
             rows++;
