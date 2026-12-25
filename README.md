@@ -2088,8 +2088,8 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
   use ricemath_phys_stats::hardness_ratio_interval;
   use ricemath_phys_stats::RatioMethod;
   let m = RatioMethod::Exact;
-  let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
-  println!("{low:.3} {high:.3}");
+  let [lo, hi] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
+  println!("{lo:.3} {hi:.3}");
   ```
 
   It prints:

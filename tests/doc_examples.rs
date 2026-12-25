@@ -560,8 +560,8 @@ fn ex_hardness_ratio_interval() -> Result<String, Error> {
         }};
     }
     let m = RatioMethod::Exact;
-    let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
-    println!("{low:.3} {high:.3}");
+    let [lo, hi] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
+    println!("{lo:.3} {hi:.3}");
     Ok(out)
 }
 
