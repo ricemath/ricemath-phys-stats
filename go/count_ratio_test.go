@@ -42,19 +42,19 @@ func TestCountRatioOracleReplay(t *testing.T) {
 			m.PriorA, m.PriorB = num(f[6]), num(f[7])
 		}
 		wantLo, wantHi := num(vals[0]), num(vals[1])
-		close := func(x, y float64) bool { return math.Abs(x-y) <= 1e-9+1e-9*math.Abs(y) }
+		within := func(x, y float64) bool { return math.Abs(x-y) <= 1e-9+1e-9*math.Abs(y) }
 		switch cols[0] {
 		case "ratio":
 			lo, hi, hasHigh, err := CountRatioInterval(uint32(a), uint32(b), num(f[2]), num(f[3]), num(f[4]), m)
-			requireCondition(t, err == nil && close(lo, wantLo), "row %q lo=%v err=%v", line, lo, err)
+			requireCondition(t, err == nil && within(lo, wantLo), "row %q lo=%v err=%v", line, lo, err)
 			if vals[1] == "none" {
 				requireCondition(t, !hasHigh && hi == 0, "row %q: absent high must have hasHigh false", line)
 			} else {
-				requireCondition(t, hasHigh && close(hi, wantHi), "row %q hi=%v", line, hi)
+				requireCondition(t, hasHigh && within(hi, wantHi), "row %q hi=%v", line, hi)
 			}
 		case "hardness":
 			h, err := HardnessRatioInterval(uint32(a), uint32(b), num(f[2]), num(f[3]), num(f[4]), m)
-			requireCondition(t, err == nil && close(h[0], wantLo) && close(h[1], wantHi), "row %q h=%v err=%v", line, h, err)
+			requireCondition(t, err == nil && within(h[0], wantLo) && within(h[1], wantHi), "row %q h=%v err=%v", line, h, err)
 		}
 	}
 	requireCondition(t, rows == 42, "rows=%d", rows)
