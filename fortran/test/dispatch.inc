@@ -786,26 +786,152 @@ case ('central_interval:32')
     nvalues = 2
     values(1:nvalues) = real(out, c_double)
   end block
+<<<<<<< HEAD
 case ('beta_cdf:64')
+=======
+case ('onoff_p_bi:64')
   block
-    real(c_double) :: a1
-    real(c_double) :: a2
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
     real(c_double) :: a3
     real(c_double) :: out
     read (args(1), *) a1
     read (args(2), *) a2
     read (args(3), *) a3
     out = sentinel
+    code = physstats_onoff_p_bi(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('onoff_p_bi:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_onoff_p_bi(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('onoff_z_bi:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_onoff_z_bi(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('onoff_z_bi:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: out
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+    code = physstats_onoff_z_bi(a1, a2, a3, out, &
+        detail)
+    nvalues = 1
+    values(1:nvalues) = real([out], c_double)
+  end block
+case ('fc_gauss_acceptance:64')
+  block
+    real(c_double) :: a1
+    real(c_double) :: a2
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    out = sentinel
+    code = physstats_fc_gauss_acceptance(a1, a2, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fc_gauss_acceptance:32')
+  block
+    real(c_float) :: a1
+    real(c_float) :: a2
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    out = sentinel
+    code = physstats_fc_gauss_acceptance(a1, a2, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fc_gauss_interval:64')
+  block
+    real(c_double) :: a1
+    real(c_double) :: a2
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    out = sentinel
+    code = physstats_fc_gauss_interval(a1, a2, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fc_gauss_interval:32')
+  block
+    real(c_float) :: a1
+    real(c_float) :: a2
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    out = sentinel
+    code = physstats_fc_gauss_interval(a1, a2, out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fc_gauss_interval_sigma:64')
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
+  block
+    real(c_double) :: a1
+    real(c_double) :: a2
+    real(c_double) :: a3
+<<<<<<< HEAD
+    real(c_double) :: out
+=======
+    real(c_double) :: out(2)
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    out = sentinel
+<<<<<<< HEAD
     code = physstats_beta_cdf(a1, a2, a3, out, &
         detail)
     nvalues = 1
     values(1:nvalues) = real([out], c_double)
   end block
 case ('beta_cdf:32')
+=======
+    code = physstats_fc_gauss_interval_sigma(a1, a2, a3, out, &
+        detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('fc_gauss_interval_sigma:32')
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
   block
     real(c_float) :: a1
     real(c_float) :: a2
     real(c_float) :: a3
+<<<<<<< HEAD
     real(c_float) :: out
     read (args(1), *) a1
     read (args(2), *) a2
@@ -938,11 +1064,14 @@ case ('fraction_interval_exact:32')
     integer(c_int32_t) :: a1
     integer(c_int32_t) :: a2
     real(c_float) :: a3
+=======
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     real(c_float) :: out(2)
     read (args(1), *) a1
     read (args(2), *) a2
     read (args(3), *) a3
     out = sentinel
+<<<<<<< HEAD
     code = physstats_fraction_interval_exact(a1, a2, a3, out, &
         detail)
     nvalues = 2
@@ -974,6 +1103,9 @@ case ('fraction_interval_wilson:32')
     read (args(3), *) a3
     out = sentinel
     code = physstats_fraction_interval_wilson(a1, a2, a3, out, &
+=======
+    code = physstats_fc_gauss_interval_sigma(a1, a2, a3, out, &
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
         detail)
     nvalues = 2
     values(1:nvalues) = real(out, c_double)

@@ -148,6 +148,8 @@ static void test_row(HMODULE module, size_t row) {
         if (((rows[row].counts >> k) & 1U) != 0U) { check_invalid(address, row, sample, k, 1.5); check_invalid(address, row, sample, k, -1); }
     }
 }
+/* C exports that the add-in does not offer yet; docs/excel.md names them with the reason. */
+static const char *const not_in_addin[] = {"onoff_p_bi", "onoff_z_bi", "fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
 /* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");
@@ -164,6 +166,7 @@ static void check_exports(const char *path) {
                              strcmp(name, "cstat_expected") == 0 || strcmp(name, "wstat") == 0;
         if (array_function || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
         int found = 0;
+        for (size_t i = 0; i < sizeof(not_in_addin) / sizeof(not_in_addin[0]); ++i) { found |= strcmp(not_in_addin[i], name) == 0; }
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }
         if (found == 0) { (void)fprintf(stderr, "C export without a UDF row: %s\n", name); }
         check(found, "C export has a UDF row");

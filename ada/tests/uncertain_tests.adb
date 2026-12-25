@@ -1,0 +1,415 @@
+with Ada.Strings.Unbounded;
+with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Fixture_Reader;
+with Ricemath_Phys_Stats;
+with Ricemath_Phys_Stats.Asymptotic;
+with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Lee;
+with Ricemath_Phys_Stats.Poisson;
+with Ricemath_Phys_Stats.Limits;
+with Ricemath_Phys_Stats.Onoff;
+with Ricemath_Phys_Stats.Uncertain;
+--  SPARK_Mode is Off: tests compare IEEE float values and representations.
+
+package body Uncertain_Tests
+  with SPARK_Mode => Off
+is
+   use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
+
+   package U is new Ricemath_Phys_Stats.Uncertain (Long_Float);
+   package A is new Ricemath_Phys_Stats.Asymptotic (Long_Float);
+   package O is new Ricemath_Phys_Stats.Onoff (Long_Float);
+   package L is new Ricemath_Phys_Stats.Limits (Long_Float);
+   package C is new Ricemath_Phys_Stats.Counting (Long_Float);
+   package Lee is new Ricemath_Phys_Stats.Lee (Long_Float);
+   package Po is new Ricemath_Phys_Stats.Poisson (Long_Float);
+   use type U.Note_Kind;
+
+   Tol : constant Long_Float := 1.0E-9;
+
+   function Near (Got, Want : Long_Float) return Boolean
+   is (abs (Got - Want) <= Tol * (abs Want + 1.0E-300));
+
+   function Same_Bits (X, Y : Long_Float) return Boolean
+   is (X = Y and then (X /= 0.0 or else (1.0 / X > 0.0) = (1.0 / Y > 0.0)));
+
+   type Fields is array (1 .. 6) of Unbounded_String;
+
+   --  Split one tab-separated line; the unused fields stay empty.
+   function Split (Line : String; Sep : Character) return Fields is
+      Result : Fields;
+      Index  : Positive := 1;
+   begin
+      for C of Line loop
+         if C = Sep and then Index < Fields'Last then
+            Index := Index + 1;
+         else
+            Append (Result (Index), C);
+         end if;
+      end loop;
+      return Result;
+   end Split;
+
+   function F (S : Unbounded_String) return Long_Float
+   is (Fixture_Reader.Parse_Float (To_String (S)));
+
+   --  The reference file lives in tests/data of the repository.
+   Reference : constant String := "tests/data/uncertain_reference.tsv";
+
+   procedure Each_Row
+     (Name : String; Visit : not null access procedure (R : Fields))
+   is
+      File  : Ada.Text_IO.File_Type;
+      Found : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Reference);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Row  : constant Fields := Split (Line, ASCII.HT);
+         begin
+            if Line'Length > 0
+              and then Line (Line'First) /= '#'
+              and then To_String (Row (1)) = Name
+            then
+               Found := Found + 1;
+               Visit (Row);
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Found > 0, "reference rows for " & Name);
+   end Each_Row;
+
+   procedure Test_Cls_From_Q (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         In_Q  : constant Fields := Split (To_String (R (3)), ';');
+         Grad  : constant Fields := Split (To_String (R (5)), ';');
+         Q     : constant Long_Float := F (In_Q (1));
+         Qa    : constant Long_Float := F (In_Q (2));
+         Plain : constant A.Result := A.Cls_From_Q (Q, Qa);
+         V     : constant U.Measured_Result :=
+           U.Cls_From_Q ((Q, 0.01), (Qa, 0.02));
+      begin
+         if To_String (R (2)) = "0" then
+            Assert (V.Success, "cls_from_q available");
+            Assert (Near (V.Value, F (R (4))), "reference value");
+            Assert (Near (V.Gradient (1), F (Grad (1))), "reference d/dq");
+            Assert (Near (V.Gradient (2), F (Grad (2))), "reference d/dqa");
+            Assert
+              (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+         end if;
+      end Visit;
+   begin
+      Each_Row ("cls_from_q", Visit'Access);
+   end Test_Cls_From_Q;
+
+   procedure Test_Li_Ma_Z (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Counts : constant Fields := Split (To_String (R (2)), ':');
+         N_On   : constant Natural := Natural (F (Counts (1)));
+         N_Off  : constant Natural := Natural (F (Counts (2)));
+         Alpha  : constant Long_Float := F (R (3));
+         Plain  : constant O.Result := O.Li_Ma_Z (N_On, N_Off, Alpha);
+         V      : constant U.Measured_Result :=
+           U.Li_Ma_Z (N_On, N_Off, (Alpha, 0.01));
+      begin
+         Assert (V.Success, "li_ma_z available");
+         Assert (Near (V.Value, F (R (4))), "reference value");
+         Assert (Near (V.Gradient (1), F (R (5))), "reference slope");
+         Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+      end Visit;
+   begin
+      Each_Row ("li_ma_z", Visit'Access);
+   end Test_Li_Ma_Z;
+
+   procedure Test_Lower_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Step  : constant Long_Float := 1.0E-6;
+      Plain : constant L.Result := L.Lower_Limit (4, 0.9);
+      V     : constant U.Measured_Result := U.Lower_Limit (4, (0.9, 0.01));
+      Hi    : constant L.Result := L.Lower_Limit (4, 0.9 + Step);
+      Lo    : constant L.Result := L.Lower_Limit (4, 0.9 - Step);
+      Edge  : constant U.Measured_Result := U.Lower_Limit (4, (0.99, 0.01));
+      Zero  : constant U.Measured_Result := U.Lower_Limit (0, (0.9, 0.01));
+   begin
+      Assert (V.Success and then Plain.Success, "lower_limit available");
+      Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+      Assert
+        (abs (V.Gradient (1) - (Hi.Value - Lo.Value) / (2.0 * Step))
+         <= 1.0E-5 * abs V.Gradient (1),
+         "slope equals the finite difference");
+      Assert (Near (V.Std_Dev, abs V.Gradient (1) * 0.01), "std_dev");
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near cl = 1");
+      Assert
+        (Zero.Success and then Zero.Value = 0.0 and then Zero.Std_Dev = 0.0,
+         "n = 0 is constant zero");
+   end Test_Lower_Limit;
+
+   procedure Test_Lr_Discovery_Z (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         N     : constant Natural := Natural (F (R (2)));
+         B     : constant Long_Float := F (R (3));
+         Plain : constant C.Result := C.Lr_Discovery_Z (N, B);
+         V     : constant U.Measured_Result := U.Lr_Discovery_Z (N, (B, 0.01));
+      begin
+         Assert (V.Success, "lr_discovery_z available");
+         Assert (Near (V.Value, F (R (4))), "reference value");
+         Assert (Near (V.Gradient (1), F (R (5))), "reference slope");
+         Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+      end Visit;
+      Edge : constant U.Measured_Result := U.Lr_Discovery_Z (3, (0.01, 0.01));
+      Err  : constant C.Result := C.Lr_Discovery_Z (3, 0.0);
+      Bad  : constant U.Measured_Result := U.Lr_Discovery_Z (3, (0.0, 0.01));
+   begin
+      Each_Row ("lr_discovery_z", Visit'Access);
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near b = 0");
+      Assert (not Err.Success, "plain error stays");
+      Assert (not Bad.Success, "uncertain form reports the plain error");
+   end Test_Lr_Discovery_Z;
+
+   procedure Test_Sidak (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         In_V  : constant Fields := Split (To_String (R (3)), ';');
+         Grad  : constant Fields := Split (To_String (R (5)), ';');
+         P     : constant Long_Float := F (In_V (1));
+         N     : constant Long_Float := F (In_V (2));
+         Plain : constant Lee.Result := Lee.Sidak_P_Global (P, N);
+         V     : constant U.Measured_Result :=
+           U.Sidak_P_Global ((P, 0.001), (N, 0.1));
+      begin
+         Assert (V.Success, "sidak available");
+         Assert (Near (V.Value, F (R (4))), "reference value");
+         Assert (Near (V.Gradient (1), F (Grad (1))), "reference d/dp");
+         Assert (Near (V.Gradient (2), F (Grad (2))), "reference d/dn");
+         Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+      end Visit;
+      Corr : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind  : constant U.Measured_Result :=
+        U.Sidak_P_Global ((0.1, 0.01), (3.5, 0.2));
+      Cor  : constant U.Measured_Result :=
+        U.Sidak_P_Global ((0.1, 0.01), (3.5, 0.2), Corr);
+      G    : constant U.Gradient_Array := Cor.Gradient;
+      Want : constant Long_Float :=
+        Ada.Numerics.Long_Elementary_Functions.Sqrt
+          ((G (1) * 0.01)
+           **2
+           + (G (2) * 0.2)**2
+           + 2.0 * 0.5 * G (1) * 0.01 * G (2) * 0.2);
+      Edge : constant U.Measured_Result :=
+        U.Sidak_P_Global ((0.999, 0.01), (3.5, 0.2));
+      Err  : constant Lee.Result := Lee.Sidak_P_Global (0.1, 0.5);
+      Bad  : constant U.Measured_Result :=
+        U.Sidak_P_Global ((0.1, 0.01), (0.5, 0.0));
+   begin
+      Each_Row ("sidak_p_global", Visit'Access);
+      Assert (Near (Cor.Std_Dev, Want), "variance has the correlation term");
+      Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes the result");
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near p = 1");
+      Assert (not Err.Success and then not Bad.Success, "plain error stays");
+   end Test_Sidak;
+
+   procedure Test_Poisson_And_Upper
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Step : constant Long_Float := 1.0E-6;
+
+      procedure Check
+        (Name  : String;
+         Plain : Po.Result;
+         V     : U.Measured_Result;
+         Hi    : Po.Result;
+         Lo    : Po.Result) is
+      begin
+         Assert (V.Success and then Plain.Success, Name & " available");
+         Assert
+           (Same_Bits (V.Value, Plain.Value), Name & " bits of plain value");
+         Assert
+           (abs (V.Gradient (1) - (Hi.Value - Lo.Value) / (2.0 * Step))
+            <= 1.0E-5 * abs V.Gradient (1),
+            Name & " slope equals the finite difference");
+         Assert
+           (Near (V.Std_Dev, abs V.Gradient (1) * 0.1), Name & " std_dev");
+      end Check;
+
+      Cl_Step : constant Long_Float := 1.0E-6;
+      Up      : constant L.Result := L.Upper_Limit (4, 0.9);
+      UV      : constant U.Measured_Result := U.Upper_Limit (4, (0.9, 0.01));
+      UHi     : constant L.Result := L.Upper_Limit (4, 0.9 + Cl_Step);
+      ULo     : constant L.Result := L.Upper_Limit (4, 0.9 - Cl_Step);
+      Edge    : constant U.Measured_Result := U.Poisson_Pmf (3, (0.05, 0.1));
+      Zero    : constant U.Measured_Result := U.Poisson_Sf (0, (2.0, 0.1));
+      Err     : constant Po.Result := Po.Poisson_Pmf (3, -1.0);
+      Bad     : constant U.Measured_Result := U.Poisson_Pmf (3, (-1.0, 0.1));
+   begin
+      Check
+        ("pmf",
+         Po.Poisson_Pmf (3, 2.5),
+         U.Poisson_Pmf (3, (2.5, 0.1)),
+         Po.Poisson_Pmf (3, 2.5 + Step),
+         Po.Poisson_Pmf (3, 2.5 - Step));
+      Check
+        ("cdf",
+         Po.Poisson_Cdf (3, 2.5),
+         U.Poisson_Cdf (3, (2.5, 0.1)),
+         Po.Poisson_Cdf (3, 2.5 + Step),
+         Po.Poisson_Cdf (3, 2.5 - Step));
+      Check
+        ("sf",
+         Po.Poisson_Sf (3, 2.5),
+         U.Poisson_Sf (3, (2.5, 0.1)),
+         Po.Poisson_Sf (3, 2.5 + Step),
+         Po.Poisson_Sf (3, 2.5 - Step));
+      Assert (UV.Success and then Up.Success, "upper_limit available");
+      Assert (Same_Bits (UV.Value, Up.Value), "upper_limit bits");
+      Assert
+        (abs (UV.Gradient (1) - (UHi.Value - ULo.Value) / (2.0 * Cl_Step))
+         <= 1.0E-5 * abs UV.Gradient (1),
+         "upper_limit slope equals the finite difference");
+      Assert
+        (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+         "near_limit near mu = 0");
+      Assert (Zero.Success and then Zero.Gradient (1) = 0.0, "n = 0 sf slope");
+      Assert (not Err.Success and then not Bad.Success, "plain error stays");
+   end Test_Poisson_And_Upper;
+
+   procedure Test_Onoff (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (Name : String; R : Fields) is
+         Counts : constant Fields := Split (To_String (R (2)), ':');
+         In_V   : constant Fields := Split (To_String (R (3)), ';');
+         Grad   : constant Fields := Split (To_String (R (5)), ';');
+         N_On   : constant Natural := Natural (F (Counts (1)));
+         N_Off  : constant Natural := Natural (F (Counts (2)));
+         Tau    : constant Long_Float := F (In_V (1));
+         S      : constant Long_Float := F (In_V (2));
+         Q      : constant Boolean := Name = "onoff_q";
+         Plain  : constant O.Result :=
+           (if Q
+            then O.Onoff_Q (N_On, N_Off, Tau, S)
+            else O.Onoff_Profile_B (N_On, N_Off, Tau, S));
+         V      : constant U.Measured_Result :=
+           (if Q
+            then U.Onoff_Q (N_On, N_Off, (Tau, 0.0), (S, 0.0))
+            else U.Onoff_Profile_B (N_On, N_Off, (Tau, 0.0), (S, 0.0)));
+      begin
+         Assert (V.Success, Name & " available");
+         Assert (Near (V.Value, F (R (4))), Name & " reference value");
+         Assert (Near (V.Gradient (1), F (Grad (1))), Name & " d/dtau");
+         Assert (Near (V.Gradient (2), F (Grad (2))), Name & " d/ds");
+         Assert
+           (Same_Bits (V.Value, Plain.Value), Name & " bits of plain value");
+      end Visit;
+      procedure Visit_B (R : Fields) is
+      begin
+         Visit ("onoff_profile_b", R);
+      end Visit_B;
+      procedure Visit_Q (R : Fields) is
+      begin
+         Visit ("onoff_q", R);
+      end Visit_Q;
+      Corr   : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind    : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5));
+      Cor    : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5), Corr);
+      G      : constant U.Gradient_Array := Cor.Gradient;
+      Want   : constant Long_Float :=
+        Ada.Numerics.Long_Elementary_Functions.Sqrt
+          ((G (1) * 0.1)
+           **2
+           + (G (2) * 0.5)**2
+           + 2.0 * 0.5 * G (1) * 0.1 * G (2) * 0.5);
+      Seam   : constant U.Measured_Result :=
+        U.Onoff_Profile_B (4, 0, (1.0, 0.0), (1.9, 0.5));
+      Near_T : constant U.Measured_Result :=
+        U.Onoff_Profile_B (10, 20, (0.1, 0.1), (3.0, 0.5));
+      Err    : constant O.Result := O.Onoff_Q (10, 20, 0.0, 3.0);
+      Bad    : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (0.0, 0.1), (3.0, 0.5));
+   begin
+      Each_Row ("onoff_profile_b", Visit_B'Access);
+      Each_Row ("onoff_q", Visit_Q'Access);
+      Assert (Near (Cor.Std_Dev, Want), "variance has the correlation term");
+      Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes the result");
+      Assert
+        (Seam.Success and then Seam.Note.Kind = U.Near_Limit,
+         "seam n_off = 0 has near_limit");
+      Assert
+        (Near_T.Success and then Near_T.Note.Kind = U.Near_Limit,
+         "near_limit near tau = 0");
+      Assert (not Err.Success and then not Bad.Success, "plain error stays");
+   end Test_Onoff;
+
+   procedure Test_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Corr      : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Plain     : constant U.Measured_Result :=
+        U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2));
+      Corr_R    : constant U.Measured_Result :=
+        U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2), Corr);
+      G         : constant U.Gradient_Array := Corr_R.Gradient;
+      Want      : constant Long_Float :=
+        Ada.Numerics.Long_Elementary_Functions.Sqrt
+          ((G (1) * 0.1)
+           **2
+           + (G (2) * 0.2)**2
+           + 2.0 * 0.5 * G (1) * 0.1 * G (2) * 0.2);
+      Seam      : constant U.Measured_Result :=
+        U.Cls_From_Q ((0.0, 0.1), (6.0, 0.2));
+      Exact     : constant U.Measured_Result :=
+        U.Cls_From_Q ((0.0, 0.0), (6.0, 0.0));
+      Near_Zero : constant U.Measured_Result :=
+        U.Cls_From_Q ((0.1, 0.1), (6.0, 0.2));
+      Bad       : constant U.Measured_Result :=
+        U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2), [[1.0, 2.0], [2.0, 1.0]]);
+   begin
+      Assert (Plain.Success and then Corr_R.Success, "cases available");
+      Assert
+        (Near (Corr_R.Std_Dev, Want), "variance has the correlation term");
+      Assert (Corr_R.Std_Dev > Plain.Std_Dev, "positive correlation adds");
+      Assert (not Seam.Success, "slope at q = 0 is unavailable");
+      Assert (not Exact.Success, "the gradient is promised, so also exact");
+      Assert
+        (Near_Zero.Success and then Near_Zero.Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+      Assert (not Bad.Success, "invalid correlation is refused");
+   end Test_Cases;
+
+   overriding
+   procedure Register_Tests (T : in out Uncertain_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
+      Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
+      Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
+      Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");
+      Register_Routine (T, Test_Sidak'Access, "sidak_p_global");
+      Register_Routine
+        (T, Test_Poisson_And_Upper'Access, "poisson and upper_limit");
+      Register_Routine (T, Test_Onoff'Access, "onoff_profile_b and onoff_q");
+      Register_Routine (T, Test_Cases'Access, "correlated, seam, near limit");
+   end Register_Tests;
+
+   overriding
+   function Name (T : Uncertain_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Uncertain");
+   end Name;
+end Uncertain_Tests;

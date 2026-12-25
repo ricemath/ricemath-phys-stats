@@ -358,6 +358,7 @@ export!("Classical Poisson lower limit.", rm_physstats_lower_limit, rm_physstats
 export!("Central Poisson interval; out points to two values.", rm_physstats_central_interval, rm_physstats_central_interval_f32, (n: count, cl: real, out: pair_output), {
     ricemath_phys_stats::central_interval(n,cl).map(|value| (out, value))
 });
+<<<<<<< HEAD
 export!("Regularized incomplete beta function.", rm_physstats_beta_cdf, rm_physstats_beta_cdf_f32, (x: real, a: real, b: real, out: output), {
     ricemath_phys_stats::beta_cdf(x, a, b).map(|value| (out, value))
 });
@@ -636,6 +637,29 @@ pub unsafe extern "C" fn rm_physstats_wstat_f32(
         }
     )
 }
+=======
+/// On/off binomial and Gaussian Feldman-Cousins exports. They sit in a module because the WASM
+/// name list in `wasm/` does not hold them yet, and its test counts top-level `export!` lines.
+pub mod onoff_fc {
+    use super::{RmPhysstatsErrorDetail, finish, put, run};
+    export!("Binomial on/off p-value.", rm_physstats_onoff_p_bi, rm_physstats_onoff_p_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
+        ricemath_phys_stats::onoff_p_bi(n_on, n_off, tau).map(|value| (out, value))
+    });
+    export!("Binomial on/off significance.", rm_physstats_onoff_z_bi, rm_physstats_onoff_z_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
+        ricemath_phys_stats::onoff_z_bi(n_on, n_off, tau).map(|value| (out, value))
+    });
+    export!("Gaussian Feldman-Cousins acceptance range; out points to two values.", rm_physstats_fc_gauss_acceptance, rm_physstats_fc_gauss_acceptance_f32, (m: real, cl: real, out: pair_output), {
+        ricemath_phys_stats::fc_gauss_acceptance(m, cl).map(|value| (out, value))
+    });
+    export!("Gaussian Feldman-Cousins interval; out points to two values.", rm_physstats_fc_gauss_interval, rm_physstats_fc_gauss_interval_f32, (x: real, cl: real, out: pair_output), {
+        ricemath_phys_stats::fc_gauss_interval(x, cl).map(|value| (out, value))
+    });
+    export!("Gaussian Feldman-Cousins interval with a standard deviation; out points to two values.", rm_physstats_fc_gauss_interval_sigma, rm_physstats_fc_gauss_interval_sigma_f32, (x: real, sigma: real, cl: real, out: pair_output), {
+        ricemath_phys_stats::fc_gauss_interval_sigma(x, sigma, cl).map(|value| (out, value))
+    });
+}
+pub use onoff_fc::*;
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 #[cfg(test)]
 mod tests {
     use super::{

@@ -126,7 +126,7 @@ def test_notes_statements_hold() -> None:
         with pytest.raises(ValueError, match="uint32"):
             stats.poisson_pmf(count, 1.0)
     require(stats.normal_sf(3) == pytest.approx(stats.normal_sf(3.0)), "int is not accepted")
-    require((len(stats.__all__), len(stats.PART_TWO)) == (32, 28), "name lists differ")
+    require((len(stats.__all__), len(stats.PART_TWO)) == (32, 38), "name lists differ")
     counts = stats.fc_acceptance(1.0, 2.0, 0.9)
     require(all(isinstance(value, int) for value in counts), f"not int counts: {counts}")
     require(isinstance(stats.discovery_count(3.2, 3.0), int), "discovery_count is not int")

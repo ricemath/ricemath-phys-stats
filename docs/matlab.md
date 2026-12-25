@@ -1052,6 +1052,157 @@ Printed result:
 
 - **Method:** It computes `1 - (1 - p_local)^trials` in a way that keeps small values exact.
 
+### `onoff_p_bi`
+
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+- **Call:** `ricemath.physstats.onoff_p_bi(n_on, n_off, tau)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | numeric (double, single or an integer class), real, full array; scalar or array | none | the count in the signal region | A whole number, 0 to 1,000,000 |
+| `n_off` | numeric (double, single or an integer class), real, full array; scalar or array | none | the count in the control region | A whole number, 0 to 1,000,000 |
+| `tau` | double or single, real, full array; scalar or array | none | the ratio of the control exposure to the signal exposure | A finite number above 0 |
+
+- **Result:** an array with the size of the broadcast inputs, class `double` (`single` when an input is `single`). The p-value in 0 to 1. For `n_on = 0` it is 1.
+- **Errors:** it fails when `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (identifier `ricemath:physstats:invalid_input`), or the incomplete beta function has no value (identifier `ricemath:physstats:no_value`). Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+p = ricemath.physstats.onoff_p_bi(10, 5, 2);
+fprintf('%.12g\n', p);
+```
+
+Printed result:
+
+```text
+0.00850427144033
+```
+
+- **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+### `onoff_z_bi`
+
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+- **Call:** `ricemath.physstats.onoff_z_bi(n_on, n_off, tau)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n_on` | numeric (double, single or an integer class), real, full array; scalar or array | none | the count in the signal region | A whole number, 1 to 1,000,000 |
+| `n_off` | numeric (double, single or an integer class), real, full array; scalar or array | none | the count in the control region | A whole number, 0 to 1,000,000 |
+| `tau` | double or single, real, full array; scalar or array | none | the ratio of the control exposure to the signal exposure | A finite number above 0 |
+
+- **Result:** an array with the size of the broadcast inputs, class `double` (`single` when an input is `single`). The significance in standard deviations. It is negative when the p-value is above 1/2.
+- **Errors:** it fails when `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (identifier `ricemath:physstats:invalid_input`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (identifier `ricemath:physstats:no_value`). Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+z = ricemath.physstats.onoff_z_bi(10, 5, 2);
+fprintf('%.12g\n', z);
+```
+
+Printed result:
+
+```text
+2.38652301174
+```
+
+- **Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
+### `fc_gauss_acceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+- **Call:** `ricemath.physstats.fc_gauss_acceptance(m, cl)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | double or single, real, full array; scalar or array | none | the true mean | A finite number, 0 or more |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A finite number above 0 and below 1 |
+
+- **Result:** a scalar struct. Each field has the size of the broadcast inputs and class `double` (`single` when an input is `single`). a pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity. Fields: `lower`, `upper`.
+- **Errors:** it fails when `m` or `cl` is outside its limits or is not a finite number (identifier `ricemath:physstats:invalid_input`), or `cl` is too near 1 for the type (identifier `ricemath:physstats:no_value`). Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fc_gauss_acceptance(1, 0.9);
+fprintf('lower=%.12g upper=%.12g\n', ...
+        r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+lower=-0.731250808841 upper=2.56923599808
+```
+
+- **Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+### `fc_gauss_interval`
+
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+- **Call:** `ricemath.physstats.fc_gauss_interval(x, cl)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | double or single, real, full array; scalar or array | none | the measured value | A finite number of any sign |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A finite number above 0 and below 1 |
+
+- **Result:** a scalar struct. Each field has the size of the broadcast inputs and class `double` (`single` when an input is `single`). a pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded. Fields: `lower`, `upper`.
+- **Errors:** it fails when `x` or `cl` is outside its limits or is not a finite number (identifier `ricemath:physstats:invalid_input`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (identifier `ricemath:physstats:no_value`). Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fc_gauss_interval(1, 0.9);
+fprintf('lower=%.12g upper=%.12g\n', ...
+        r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+lower=0 upper=2.64485362695
+```
+
+- **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+### `fc_gauss_interval_sigma`
+
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+- **Call:** `ricemath.physstats.fc_gauss_interval_sigma(x, sigma, cl)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | double or single, real, full array; scalar or array | none | the measured value | A finite number of any sign |
+| `sigma` | double or single, real, full array; scalar or array | none | the standard deviation of the measurement | A finite number above 0 |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A finite number above 0 and below 1 |
+
+- **Result:** a scalar struct. Each field has the size of the broadcast inputs and class `double` (`single` when an input is `single`). a pair `[lo, hi]` of the same type, in the unit of `x`. Fields: `lower`, `upper`.
+- **Errors:** it fails when an input is outside its limits or is not a finite number (identifier `ricemath:physstats:invalid_input`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (identifier `ricemath:physstats:no_value`). Catch it with `try ... catch err`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fc_gauss_interval_sigma(2, 2, 0.9);
+fprintf('lower=%.12g upper=%.12g\n', ...
+        r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+lower=0 upper=5.2897072539
+```
+
+- **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
+
 ### `version`
 
 - **In plain words:** Tells you which version of the library the MEX file holds.
@@ -1324,9 +1475,13 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
+<<<<<<< HEAD
 The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
 
 Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+=======
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 
 ## Numbers with an uncertainty
 

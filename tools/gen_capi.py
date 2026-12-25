@@ -101,7 +101,8 @@ def abi_kinds(source: str, types: dict[str, str]) -> dict[str, str]:
 def join_signatures(source: str) -> Iterator[str]:
     """Yield the lines of the source; a signature on several lines becomes one line."""
     lines = iter(source.splitlines())
-    for line in lines:
+    for raw in lines:
+        line = raw.removeprefix("    ") if raw.startswith("    export!(") else raw
         if re.match(r'pub (?:unsafe )?extern "C"', line) and not line.rstrip().endswith("{"):
             parts = [line.strip()]
             for more in lines:

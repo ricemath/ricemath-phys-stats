@@ -526,6 +526,7 @@ version of the C library.
 
 `out` has 2 elements.
 
+<<<<<<< HEAD
 ### beta_cdf
 
 `code = physstats_beta_cdf(x, a, b, out, detail)`
@@ -675,6 +676,82 @@ version of the C library.
 `out` is one value.
 
 Not in this language: fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma, onoff_p_bi, onoff_z_bi, batch_kernel, onoff_profile_b_batch
+=======
+### onoff_p_bi
+
+`code = physstats_onoff_p_bi(n_on, n_off, tau, out, detail)`
+
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the p-value in 0 to 1. For `n_on = 0` it is 1.
+
+`out` is one value.
+
+### onoff_z_bi
+
+`code = physstats_onoff_z_bi(n_on, n_off, tau, out, detail)`
+
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 1 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the significance in standard deviations. It is negative when the p-value is above 1/2.
+
+`out` is one value.
+
+### fc_gauss_acceptance
+
+`code = physstats_fc_gauss_acceptance(m, cl, out, detail)`
+
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+**Inputs:**
+- `m`: the true mean. A finite number, 0 or more.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+
+`out` has 2 elements.
+
+### fc_gauss_interval
+
+`code = physstats_fc_gauss_interval(x, cl, out, detail)`
+
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+
+`out` has 2 elements.
+
+### fc_gauss_interval_sigma
+
+`code = physstats_fc_gauss_interval_sigma(x, sigma, cl, out, detail)`
+
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `sigma`: the standard deviation of the measurement. A finite number above 0.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the unit of `x`.
+
+`out` has 2 elements.
+
+Not in this language: beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, batch_kernel, onoff_profile_b_batch
+>>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 
 ## Numbers with an uncertainty
 
