@@ -67,6 +67,16 @@ Quantities are dimensionless event numbers or ratios; Z uses Gaussian standard d
 | `gross_vitells_p_global` | `GrossVitellsPGlobal` | Global p-value bound, dimensionless; not clipped to one |
 | `trials_factor` | `TrialsFactor` | Global/local tail ratio, dimensionless |
 | `sidak_p_global` | `SidakPGlobal` | Global probability for independent trials |
+| `beta_cdf` | `BetaCdf` | Regularized incomplete beta function, dimensionless |
+| `beta_quantile` | `BetaQuantile` | Inverse of `BetaCdf`, dimensionless |
+| `fraction_interval_bayes` | `FractionIntervalBayes` | Credible interval [low, high] of a fraction, dimensionless |
+| `fraction_median_bayes` | `FractionMedianBayes` | Posterior median of a fraction, dimensionless |
+| `fraction_interval_exact` | `FractionIntervalExact` | Clopper-Pearson interval [low, high], dimensionless |
+| `fraction_interval_wilson` | `FractionIntervalWilson` | Wilson interval [low, high], dimensionless |
+| `cash` | `Cash` | Cash statistic of binned counts, dimensionless |
+| `cstat` | `Cstat` | C statistic of binned counts, dimensionless |
+| `cstat_expected` | `CstatExpected` | [mean, variance] of `Cstat` under the model |
+| `wstat` | `Wstat` | W statistic of on/off counts, dimensionless |
 
 | Rust type or error variant | Go name | Representation |
 |---|---|---|
@@ -157,7 +167,7 @@ Without a C compiler the gate runs tests without the race detector; see [tools/g
 
 ## Example
 
-The five [examples](../go/example_test.go) use each function's first good fixture row and the first error row.
+The six [examples](../go/example_test.go) use each function's first good fixture row and the first error row.
 `fmt.Printf` prints 10 significant digits; Go tests check `Output` comments. `TestDocsGoHoldsTheExample`
 checks both marked bodies and their combined output; `TestDocsGoNamesEveryFunction` checks the API table.
 With imports `fmt` and `physstats`, compute median discovery Z for zero signal and one background event:
@@ -183,6 +193,17 @@ if errors.As(err, &invalid) {
 fmt.Printf("error: %v\n", err)
 ```
 
+For a fraction, import `fmt` and `physstats`. The plain call comes first; the interval is the Wilson interval for 0 successes in 5 trials at level 0.683:
+
+```go
+ci, err := physstats.FractionIntervalWilson(0, 5, 0.683)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("fraction interval = [%.6g, %.6g]\n", ci[0], ci[1])
+```
+
 <!-- expected output of go/example_test.go -->
 
 ```text
@@ -190,6 +211,7 @@ Z = 0
 invalid input: true
 argument: z; reason: must not be NaN
 error: invalid input z: must not be NaN
+fraction interval = [0, 0.166845]
 ```
 
 ## Optional uncertainty

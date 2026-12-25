@@ -113,12 +113,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"p_value_from_q": PValueFromQ[float64], "p_value_q_tilde": PValueQTilde[float64], "cls_from_q": ClsFromQ[float64], "expected_cls_limit": ExpectedClsLimit[float64],
 		"li_ma_z": LiMaZ[float64], "onoff_profile_b": OnoffProfileB[float64], "onoff_q": OnoffQ[float64],
 		"gross_vitells_p_global": GrossVitellsPGlobal[float64], "trials_factor": TrialsFactor[float64], "sidak_p_global": SidakPGlobal[float64],
+		"beta_cdf": BetaCdf[float64], "beta_quantile": BetaQuantile[float64], "cash": Cash[float64], "cstat": Cstat[float64],
+		"cstat_expected": CstatExpected[float64], "wstat": Wstat[float64], "fraction_interval_bayes": FractionIntervalBayes[float64],
+		"fraction_interval_exact": FractionIntervalExact[float64], "fraction_interval_wilson": FractionIntervalWilson[float64],
+		"fraction_median_bayes": FractionMedianBayes[float64],
 	}
-	// The ten functions of the fraction and Cash task are ported to Go by a later task.
+	// The binomial on/off and Gaussian Feldman-Cousins functions are ported to Go by a later task.
 	rustOnlyForNow := map[string]bool{
-		"beta_cdf": true, "beta_quantile": true, "cash": true, "cstat": true, "cstat_expected": true,
-		"wstat": true, "fraction_interval_bayes": true, "fraction_interval_exact": true,
-		"fraction_interval_wilson": true, "fraction_median_bayes": true,
 		"onoff_z_bi": true, "onoff_p_bi": true, "fc_gauss_acceptance": true, "fc_gauss_interval": true,
 		"fc_gauss_interval_sigma": true,
 	}

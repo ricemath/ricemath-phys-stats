@@ -44,11 +44,16 @@ c = 0.683 within 0.0006 for k = 0 to 10.
 - Versions with uncertainty (`_u`, `_propagate`) and `_f32` copies are not added: no first-order rule is
   written in this task. `docs/uncertainty-scope.md` lists each function as out of scope with this reason.
   The generic `T: Float` form already covers `f32`.
-- The C API, the Go, Python, Java and other language ports are later tasks. The Go parity test lists the ten
-  functions as Rust only for now (`rustOnlyForNow` in `go/limits_test.go`); remove that list when Go has them.
+- The C API, Python, Java and other language ports are later tasks.
 
 ## Sources
 
 Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,
 row in `PROVENANCE.md`. The file is not in the published package (the `include` list of `Cargo.toml` has no
 `docs/`). All other functions are derived from their definitions.
+
+## Languages that have the functions now
+
+- Go: all ten functions (`go/beta.go`, `go/fraction.go`, `go/cash.go`), tested against `tests/data/fraction_cash.tsv`.
+- Ada: all ten functions (`ada/src/ricemath_phys_stats-beta.ads`, `-fraction.ads`, `-cash.ads`), tested against `tests/data/fraction_cash.tsv` in `Float` form only for the error cases and in `Long_Float` form for the rows. The Ada port has no `ln Gamma`; the Stirling remainder below 15 uses the recurrence of `ln Gamma`.
+- WebAssembly, JavaScript and the Excel add-in: none of the ten functions. The wrapper and the add-in reach the core only through the C library (`capi/`), which has no entry for them, and a row of this task may not edit `capi/` or `src/`. A later task adds the C entries first; then the numbered table of `wasm/src/lib.rs`, `wasm/js/phys-stats.js` and `excel/src/` follow.
