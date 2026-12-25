@@ -1134,6 +1134,8 @@ public final class PhysStats {
         sameLength(onCounts.length, offCounts.length);
         sameLength(onCounts.length, modelSignal.length);
         return realF32("wstat_f32", onCounts, offCounts, modelSignal, (long) onCounts.length, tau);
+    }
+
     /** Binomial on/off p-value.
      * @param nOn nOn input; see the Java user page for its domain and units
      * @param nOff nOff input; see the Java user page for its domain and units
