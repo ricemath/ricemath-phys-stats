@@ -54,6 +54,9 @@ static const struct { const char *name; double a[5]; } samples[] = {
     {"discovery_p_value", {10, 3}}, {"lr_discovery_z", {10, 3}}, {"discovery_count", {3, 3}},
     {"fc_acceptance", {2, 3, 0.9}}, {"fc_interval", {5, 2, 0.9, 0.05, 20}},
     {"upper_limit", {3, 0.9}}, {"lower_limit", {3, 0.9}}, {"central_interval", {3, 0.9}},
+    {"beta_cdf", {0.5, 2, 3}}, {"beta_quantile", {0.5, 2, 3}}, {"fraction_interval_bayes", {3, 10, 0.9, 1, 1}},
+    {"fraction_median_bayes", {3, 10, 1, 1}}, {"fraction_interval_exact", {3, 10, 0.9}},
+    {"fraction_interval_wilson", {3, 10, 0.9}},
 };
 static unsigned seen[sizeof(rows) / sizeof(rows[0])];
 static unsigned seen_u[sizeof(urows) / sizeof(urows[0])];
