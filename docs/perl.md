@@ -927,6 +927,147 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 
 - **Method:** It compares the likelihood at the fitted background with the best fit.
 
+### `onoff_p_bi`
+
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+- **Call:** `Math::RiceMath::PhysStats::onoff_p_bi($n_on, $n_off, $tau)`, or `onoff_p_bi($n_on, $n_off, $tau)` after `use Math::RiceMath::PhysStats qw(onoff_p_bi);`. Single precision: call `onoff_p_bi_f32(...)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n_on` | `integer` | none | the count in the signal region | A whole number, 0 to 1,000,000. |
+  | `n_off` | `integer` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
+
+- **Result:** Type: a number. The p-value in 0 to 1. For `n_on = 0` it is 1.
+- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``Error::InvalidInput``), or the incomplete beta function has no value (``Error::NoValue``).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(onoff_p_bi);
+  printf "%.10g\n", onoff_p_bi(10, 5, 2.0);
+  ```
+
+  ```text
+  0.00850427144
+  ```
+
+- **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+### `onoff_z_bi`
+
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+- **Call:** `Math::RiceMath::PhysStats::onoff_z_bi($n_on, $n_off, $tau)`, or `onoff_z_bi($n_on, $n_off, $tau)` after `use Math::RiceMath::PhysStats qw(onoff_z_bi);`. Single precision: call `onoff_z_bi_f32(...)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n_on` | `integer` | none | the count in the signal region | A whole number, 1 to 1,000,000. |
+  | `n_off` | `integer` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
+
+- **Result:** Type: a number. The significance in standard deviations. It is negative when the p-value is above 1/2.
+- **Errors:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (``Error::InvalidInput``), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (``Error::NoValue``).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(onoff_z_bi);
+  printf "%.10g\n", onoff_z_bi(10, 5, 2.0);
+  ```
+
+  ```text
+  2.386523012
+  ```
+
+- **Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
+### `fc_gauss_acceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+- **Call:** `Math::RiceMath::PhysStats::fc_gauss_acceptance($m, $cl)`, or `fc_gauss_acceptance($m, $cl)` after `use Math::RiceMath::PhysStats qw(fc_gauss_acceptance);`. Single precision: call `fc_gauss_acceptance_f32(...)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `number` | none | the true mean | A finite number, 0 or more. |
+  | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: an array reference of 2 numbers. A pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+- **Errors:** `m` or `cl` is outside its limits or is not a finite number (``Error::InvalidInput``), or `cl` is too near 1 for the type (``Error::NoValue``).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fc_gauss_acceptance);
+  my $result = fc_gauss_acceptance(1.0, 0.9);
+  printf "%s\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+  ```
+
+  ```text
+  -0.7312508088 2.569235998
+  ```
+
+- **Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+### `fc_gauss_interval`
+
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+- **Call:** `Math::RiceMath::PhysStats::fc_gauss_interval($x, $cl)`, or `fc_gauss_interval($x, $cl)` after `use Math::RiceMath::PhysStats qw(fc_gauss_interval);`. Single precision: call `fc_gauss_interval_f32(...)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `number` | none | the measured value | A finite number of any sign. |
+  | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: an array reference of 2 numbers. A pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+- **Errors:** `x` or `cl` is outside its limits or is not a finite number (``Error::InvalidInput``), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (``Error::NoValue``).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fc_gauss_interval);
+  my $result = fc_gauss_interval(1.0, 0.9);
+  printf "%s\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+  ```
+
+  ```text
+  0 2.644853627
+  ```
+
+- **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+### `fc_gauss_interval_sigma`
+
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+- **Call:** `Math::RiceMath::PhysStats::fc_gauss_interval_sigma($x, $sigma, $cl)`, or `fc_gauss_interval_sigma($x, $sigma, $cl)` after `use Math::RiceMath::PhysStats qw(fc_gauss_interval_sigma);`. Single precision: call `fc_gauss_interval_sigma_f32(...)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `number` | none | the measured value | A finite number of any sign. |
+  | `sigma` | `number` | none | the standard deviation of the measurement | A finite number above 0. |
+  | `cl` | `number` | none | the confidence level | A finite number above 0 and below 1. |
+
+- **Result:** Type: an array reference of 2 numbers. A pair `[lo, hi]` of the same type, in the unit of `x`.
+- **Errors:** an input is outside its limits or is not a finite number (``Error::InvalidInput``), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (``Error::NoValue``).
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::PhysStats qw(fc_gauss_interval_sigma);
+  my $result = fc_gauss_interval_sigma(2.0, 2.0, 0.9);
+  printf "%s\n", join q{ }, map { sprintf q{%.10g}, $_ } @{$result};
+  ```
+
+  ```text
+  0 5.289707254
+  ```
+
+- **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
+
 ### `gross_vitells_p_global`
 
 - **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
@@ -1091,7 +1232,7 @@ printf "%.15g\n%.15g\n", normal_sf(1.96), normal_sf_f32(1.96);
 The module returns the numbers of the C library without change. The C library comes from the Rust library, and the tests compare each of its results with the Rust result and with a high-precision reference. The Perl tests replay every test row through the module and compare the values, the codes and the error details with the Rust results. The tests do not guarantee the accuracy for every input. The function sections of the Rust library give the limits of each function. The single-precision forms have less precision, about 7 decimal digits.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## More on numbers with an uncertainty
 
