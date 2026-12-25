@@ -31,11 +31,23 @@ def _prototype(name: str, args: list[CType], out: CType) -> Callable[..., int]:
     return native
 
 
-def _call(native: Callable[..., int], out: CType, *args: object) -> Any:
+def _run(native: Callable[..., int], out: CType, *args: object) -> object:
     """Call with fresh output and detail storage; raise PhysStatsError on failure."""
     result, detail = out(), ErrorDetail()
     check(native(*args, c.byref(result), c.byref(detail)), detail)
-    return tuple(result) if isinstance(result, c.Array) else result.value
+    return result
+
+
+def _call(native: Callable[..., int], out: CType, *args: object) -> float:
+    """Call a function with one real result."""
+    return float(getattr(_run(native, out, *args), "value", 0.0))
+
+
+def _call_pair(native: Callable[..., int], out: CType, *args: object) -> tuple[float, float]:
+    """Call a function with a pair of real results."""
+    result = _run(native, out, *args)
+    values = tuple(result)  # type: ignore[call-overload]
+    return (float(values[0]), float(values[1]))
 
 
 def _scalar_functions(suffix: str, real: CType) -> dict[str, Callable[..., Any]]:
@@ -64,7 +76,7 @@ def _scalar_functions(suffix: str, real: CType) -> dict[str, Callable[..., Any]]
         prior_b: float = 1.0,
     ) -> tuple[float, float]:
         """Central Bayesian interval of a fraction; a uniform prior unless given."""
-        return _call(bayes, pair, _uint("k", k), _uint("n", n), cl, prior_a, prior_b)
+        return _call_pair(bayes, pair, _uint("k", k), _uint("n", n), cl, prior_a, prior_b)
 
     def fraction_median_bayes(k: int, n: int, prior_a: float = 1.0, prior_b: float = 1.0) -> float:
         """Median of the Bayesian posterior of a fraction."""
@@ -72,11 +84,11 @@ def _scalar_functions(suffix: str, real: CType) -> dict[str, Callable[..., Any]]
 
     def fraction_interval_exact(k: int, n: int, cl: float) -> tuple[float, float]:
         """Exact (Clopper-Pearson) interval of a fraction."""
-        return _call(exact, pair, _uint("k", k), _uint("n", n), cl)
+        return _call_pair(exact, pair, _uint("k", k), _uint("n", n), cl)
 
     def fraction_interval_wilson(k: int, n: int, cl: float) -> tuple[float, float]:
         """Wilson score interval of a fraction."""
-        return _call(wilson, pair, _uint("k", k), _uint("n", n), cl)
+        return _call_pair(wilson, pair, _uint("k", k), _uint("n", n), cl)
 
     functions = {
         "beta_cdf": make_beta_cdf,
@@ -138,7 +150,7 @@ def _slice_functions(suffix: str, real: CType) -> dict[str, Callable[..., Any]]:
 
     def cstat_expected(model: Sequence[float]) -> tuple[float, float]:
         """Give the expected value and standard deviation of the C statistic."""
-        return _call(expected_native, real * 2, (real * len(model))(*model), len(model))
+        return _call_pair(expected_native, real * 2, (real * len(model))(*model), len(model))
 
     def wstat(
         on_counts: Sequence[int],
