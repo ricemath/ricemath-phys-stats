@@ -713,7 +713,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `betaCdf`
 
-- **In plain words:** Tells you the share of a beta curve that lies at or below `x`. You need it to turn a fraction into a probability.
+- **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 
 - **Call:** `stats.f64.betaCdf(x, a, b)` or `stats.f32.betaCdf(x, a, b)`. Type: `betaCdf(x: number, a: number, b: number): number`.
 - **Inputs:**
@@ -742,7 +742,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `betaQuantile`
 
-- **In plain words:** Tells you the `x` at which a beta curve has collected the share `p`. It undoes `betaCdf`.
+- **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
 
 - **Call:** `stats.f64.betaQuantile(p, a, b)` or `stats.f32.betaQuantile(p, a, b)`. Type: `betaQuantile(p: number, a: number, b: number): number`.
 - **Inputs:**
@@ -771,7 +771,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fractionIntervalBayes`
 
-- **In plain words:** Gives you a credible range for a fraction `k / n`. With `priorA` and `priorB` equal to 1 the prior is flat.
+- **In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
 
 - **Call:** `stats.f64.fractionIntervalBayes(k, n, cl, priorA, priorB)` or `stats.f32.fractionIntervalBayes(k, n, cl, priorA, priorB)`. Type: `fractionIntervalBayes(k: number, n: number, cl: number, priorA: number, priorB: number): FractionInterval`.
 - **Inputs:**
@@ -804,7 +804,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fractionMedianBayes`
 
-- **In plain words:** Gives you the middle value of the Bayesian result for a fraction `k / n`.
+- **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
 
 - **Call:** `stats.f64.fractionMedianBayes(k, n, priorA, priorB)` or `stats.f32.fractionMedianBayes(k, n, priorA, priorB)`. Type: `fractionMedianBayes(k: number, n: number, priorA: number, priorB: number): number`.
 - **Inputs:**
@@ -834,7 +834,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fractionIntervalExact`
 
-- **In plain words:** Gives you the exact (Clopper-Pearson) range for a fraction `k / n`. The range is never too narrow.
+- **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 
 - **Call:** `stats.f64.fractionIntervalExact(k, n, cl)` or `stats.f32.fractionIntervalExact(k, n, cl)`. Type: `fractionIntervalExact(k: number, n: number, cl: number): FractionInterval`.
 - **Inputs:**
@@ -865,7 +865,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fractionIntervalWilson`
 
-- **In plain words:** Gives you the Wilson score range for a fraction `k / n`. It is short and works well for small `n`.
+- **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
 
 - **Call:** `stats.f64.fractionIntervalWilson(k, n, cl)` or `stats.f32.fractionIntervalWilson(k, n, cl)`. Type: `fractionIntervalWilson(k: number, n: number, cl: number): FractionInterval`.
 - **Inputs:**
@@ -1281,7 +1281,7 @@ The library was compared with trusted reference values. The check has 532 rows f
 - This is a check against references. It is not a promise for every possible input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
 
 ## Release notes
 
