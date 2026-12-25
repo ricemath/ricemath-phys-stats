@@ -15,10 +15,13 @@ by spaces). Every float argument is first rounded to float64 and then used exact
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from fractions import Fraction
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp.mp.dps = 45
 
