@@ -1,7 +1,8 @@
 function test_fraction_cash()
     % Given reference rows, the beta and fraction wrappers agree within the Rust test tolerance.
     % Copyright (c) 2026 Kevin J. Rice
-    path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', 'fraction_cash.tsv');
+    here = fileparts(mfilename('fullpath'));
+    path = fullfile(here, '..', '..', 'tests', 'data', 'fraction_cash.tsv');
     lines = strsplit(strtrim(fileread(path)), '\n');
     names = struct('beta_cdf', 'beta_cdf', 'beta_quantile', 'beta_quantile', ...
                    'bayes', 'fraction_interval_bayes', 'median', 'fraction_median_bayes', ...
