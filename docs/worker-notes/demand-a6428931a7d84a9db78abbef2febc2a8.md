@@ -1,0 +1,2 @@
+- start: resolve CHANGELOG/matlab.md conflicts, fix review findings (E501 baseline, cstat_expected.m regen, miss_hit line 2 in test_vector_args.m, matlab_coverage.rs)
+- conflicts resolved CHANGELOG + matlab.md (kept HEAD + ported count_ratio/hardness_ratio to Not-in list)

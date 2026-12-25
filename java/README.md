@@ -166,7 +166,7 @@ Methods can be called by multiple threads wherever the C function permits it.
 
 No C functions are excluded. A C pointer with a length is a Java array; the header has no callback functions.
 The Rust-only batch functions are not part of the C ABI.
-Not in this language: onoff_profile_b_batch, batch_kernel
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## Functions
 

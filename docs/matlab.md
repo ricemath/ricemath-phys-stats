@@ -1564,7 +1564,7 @@ r = ricemath.physstats.wstat([3 5 2], [4 6 1], [0.5 1.0 0.2], 1.0);
 
 - **Method:** It sums the on/off test statistic over the bins, which adds the unmodelled background of the off region.
 
-Not in this language: onoff_profile_b_batch, batch_kernel
+Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 ## Numbers with an uncertainty
 

@@ -29,6 +29,7 @@ MODULES = [
     "lee",
     "beta",
     "fraction",
+    "count_ratio",
     "cash",
     "fc_gauss",
 ]
