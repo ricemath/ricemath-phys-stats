@@ -6,9 +6,9 @@ The file shares no code with the crate. Each row is `kind<TAB>args<TAB>values` (
 by spaces). Every float argument is first rounded to float64 and then used exactly.
 
 - `zbi`: `n_on|n_off|tau` gives `p z`. p is the exact binomial sum with fractions when
-  n_on + n_off <= 60, else mpmath `betainc` at 60 digits. Z = sqrt(2) erfinv(1 - 2 p).
+  n_on + n_off <= 60, else mpmath `betainc` at 45 digits. Z = sqrt(2) erfinv(1 - 2 p).
 - `fcacc`: `m|cl` gives `x1 x2`, the acceptance interval of the order rule (R(x1) = R(x2),
-  Phi(x2 - m) - Phi(x1 - m) = cl) by bisection at 60 digits.
+  Phi(x2 - m) - Phi(x1 - m) = cl) by bisection at 45 digits.
 - `fcint`: `x|cl` gives `m_lo m_hi`, the confidence interval by bisection over m.
 - `fccov`: `m|cl` gives the coverage Phi(x2 - m) - Phi(x1 - m) of the oracle interval.
 """
@@ -133,7 +133,7 @@ def interval(x: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
 def main() -> None:
     """Print every row."""
-    print("# generator: tools/oracle/gen_z_bi_fc_gauss.py, mpmath", mp.__version__, "60 digits")
+    print("# generator: tools/oracle/gen_z_bi_fc_gauss.py, mpmath", mp.__version__, "45 digits")
     zbi = [
         (1, 0, 1.0), (1, 1, 1.0), (2, 1, 0.5), (3, 0, 0.25), (0, 5, 1.0), (5, 5, 2.0),
         (10, 3, 0.5), (7, 20, 4.0), (20, 20, 1.0), (30, 10, 0.125), (12, 40, 3.0),
