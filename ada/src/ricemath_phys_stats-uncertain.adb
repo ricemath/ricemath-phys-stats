@@ -1,6 +1,7 @@
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Lee;
 with Ricemath_Phys_Stats.Poisson;
 with Ricemath_Phys_Stats.Float_Ops;
@@ -22,6 +23,7 @@ is
    package Plain_Count is new Ricemath_Phys_Stats.Counting (Real);
    package Plain_Lee is new Ricemath_Phys_Stats.Lee (Real);
    package Plain_Pois is new Ricemath_Phys_Stats.Poisson (Real);
+   package Plain_Fc is new Ricemath_Phys_Stats.Fc_Poisson (Real);
 
    Inv_Sqrt_Tau : constant Real := 0.39894228040143267794;
    Two          : constant Real := 2.0;
@@ -47,6 +49,9 @@ is
       end loop;
       return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
    end Std_Dev_Of;
+
+   function Fail_3 (Name, Reason : String) return Measured_Result_3
+   is (False, Invalid (Name, Reason));
 
    function Bad_Dev (M : Measured) return Boolean
    is (not Ops.Is_Finite (M.Std_Dev) or else M.Std_Dev < 0.0);
@@ -212,6 +217,492 @@ is
 
    function Phi_Pdf (X : Real) return Real
    is (Inv_Sqrt_Tau * Ops.Exp (-0.5 * X * X));
+
+   function One_Output (Value, Slope : Real; U : Real; N : Note) return Output
+   is
+      G : constant Real := (if U = 0.0 then 0.0 else Slope);
+   begin
+      if not Ops.Is_Finite (G) then
+         return (Available => False);
+      end if;
+      return (True, Value, Std_Dev_Of ([G, 0.0], [U, 0.0]), N, [Slope, 0.0]);
+   end One_Output;
+
+   function P_Value_From_Q (Q : Measured) return Pair_Result is
+      Plain  : constant Plain_Asym.Pair_Result :=
+        Plain_Asym.P_Value_From_Q (Q.Value);
+      Dz, Dp : Real;
+      N      : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+   begin
+      if Bad_Dev (Q) then
+         return
+           (False, Invalid ("std_dev", "q: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if Q.Value = 0.0 then
+         Dz := Ops.Infinity;
+         Dp := -Ops.Infinity;
+      else
+         Dz := 0.5 / Ops.Sqrt (Q.Value);
+         Dp := -Phi_Pdf (Plain.Z) * Dz;
+      end if;
+      declare
+         Op : constant Output := One_Output (Plain.P, Dp, Q.Std_Dev, N);
+         Oz : constant Output := One_Output (Plain.Z, Dz, Q.Std_Dev, N);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end P_Value_From_Q;
+
+   function Two_Input_Output
+     (Value : Real; G, U : Gradient_Array; R : Correlation; N : Note)
+      return Output
+   is
+      Gu : constant Gradient_Array :=
+        [(if U (1) = 0.0 then 0.0 else G (1)),
+         (if U (2) = 0.0 then 0.0 else G (2))];
+   begin
+      if not Ops.Is_Finite (Gu (1)) or else not Ops.Is_Finite (Gu (2)) then
+         return (Available => False);
+      end if;
+      return (True, Value, Std_Dev_Of (Gu, U, R), N, G);
+   end Two_Input_Output;
+
+   function P_Value_Q_Tilde
+     (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
+      return Pair_Result
+   is
+      Plain : constant Plain_Asym.Pair_Result :=
+        Plain_Asym.P_Value_Q_Tilde (Q.Value, Mu_Over_Sigma.Value);
+      M     : constant Real := Mu_Over_Sigma.Value;
+      Dzq   : Real;
+      Dzm   : Real;
+      Nq    : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Nm    : constant Note :=
+        Range_Note
+          ("mu_over_sigma", Mu_Over_Sigma, Real'Model_Small, Real'Last);
+      N     : constant Note := (if Nq.Kind = Near_Limit then Nq else Nm);
+      U     : constant Gradient_Array := [Q.Std_Dev, Mu_Over_Sigma.Std_Dev];
+   begin
+      if Bad_Dev (Q) or else Bad_Dev (Mu_Over_Sigma) then
+         return
+           (False, Invalid ("std_dev", "must be finite and not negative"));
+      elsif Bad_Correlation (R) then
+         return
+           (False,
+            Invalid ("correlation", "must be a valid correlation matrix"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if Q.Value <= M * M then
+         Dzq :=
+           (if Q.Value = 0.0 then Ops.Infinity else 0.5 / Ops.Sqrt (Q.Value));
+         Dzm := 0.0;
+      else
+         Dzq := 0.5 / M;
+         Dzm := 0.5 - Q.Value / (Two * M * M);
+      end if;
+      declare
+         Pdf : constant Real := Phi_Pdf (Plain.Z);
+         Op  : constant Output :=
+           Two_Input_Output (Plain.P, [-Pdf * Dzq, -Pdf * Dzm], U, R, N);
+         Oz  : constant Output :=
+           Two_Input_Output (Plain.Z, [Dzq, Dzm], U, R, N);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end P_Value_Q_Tilde;
+
+   function Std_Dev_3 (G, U : Gradient_Array_3; R : Correlation_3) return Real
+   is
+      Var  : Real := 0.0;
+      A, B : Real;
+   begin
+      for I in Gradient_Array_3'Range loop
+         A := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         for J in Gradient_Array_3'Range loop
+            B := (if U (J) = 0.0 then 0.0 else G (J) * U (J));
+            Var := Var + A * B * R (I, J);
+         end loop;
+      end loop;
+      return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
+   end Std_Dev_3;
+
+   function Bad_Correlation_3 (R : Correlation_3) return Boolean is
+   begin
+      for I in Gradient_Array_3'Range loop
+         if R (I, I) /= 1.0 then
+            return True;
+         end if;
+         for J in Gradient_Array_3'Range loop
+            if not Ops.Is_Finite (R (I, J))
+              or else R (I, J) /= R (J, I)
+              or else abs R (I, J) > 1.0
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation_3;
+
+   --  A slope of an exact input may be nonfinite; the others must be finite.
+   function Finish_3
+     (Value : Real; G, U : Gradient_Array_3; R : Correlation_3; N : Note)
+      return Measured_Result_3 is
+   begin
+      for I in Gradient_Array_3'Range loop
+         if U (I) /= 0.0 and then not Ops.Is_Finite (G (I)) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+      end loop;
+      declare
+         S : constant Real := Std_Dev_3 (G, U, R);
+      begin
+         if not Ops.Is_Finite (S) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, Value, S, N, G);
+      end;
+   end Finish_3;
+
+   function Check_3
+     (A, B, C : Measured; R : Correlation_3) return Measured_Result_3 is
+   begin
+      if Bad_Dev (A) or else Bad_Dev (B) or else Bad_Dev (C) then
+         return Fail_3 ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation_3 (R) then
+         return Fail_3 ("correlation", "must be a valid correlation matrix");
+      end if;
+      return (True, 0.0, 0.0, No_Input, [others => 0.0]);
+   end Check_3;
+
+   function First_Note (A, B, C : Note) return Note
+   is (if A.Kind = Near_Limit then A elsif B.Kind = Near_Limit then B else C);
+
+   function Lee_Form
+     (Trials : Boolean; Q, N_Ref, Q_Ref : Measured; R : Correlation_3)
+      return Measured_Result_3
+   is
+      Plain : constant Plain_Lee.Result :=
+        (if Trials
+         then Plain_Lee.Trials_Factor (Q.Value, N_Ref.Value, Q_Ref.Value)
+         else
+           Plain_Lee.Gross_Vitells_P_Global
+             (Q.Value, N_Ref.Value, Q_Ref.Value));
+      Bad   : constant Measured_Result_3 := Check_3 (Q, N_Ref, Q_Ref, R);
+      E     : constant Real := Ops.Exp (-(Q.Value - Q_Ref.Value) * 0.5);
+      Z     : constant Real := Ops.Sqrt (Q.Value);
+      Dp    : constant Real :=
+        (if Q.Value = 0.0 then -Ops.Infinity else -Phi_Pdf (Z) / (Two * Z));
+      P     : constant Real := Plain_Normal.Normal_Sf (Z).Value;
+      Gv    : constant Real := P + N_Ref.Value * E;
+      Dg    : constant Gradient_Array_3 :=
+        [Dp - 0.5 * N_Ref.Value * E, E, 0.5 * N_Ref.Value * E];
+      G     : Gradient_Array_3;
+      Nq    : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Nn    : constant Note := Range_Note ("n_ref", N_Ref, 0.0, Real'Last);
+      Nr    : constant Note := Range_Note ("q_ref", Q_Ref, 0.0, Real'Last);
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      G :=
+        (if Trials
+         then [Dg (1) / P - Gv * Dp / (P * P), Dg (2) / P, Dg (3) / P]
+         else Dg);
+      return
+        Finish_3
+          (Plain.Value,
+           G,
+           [Q.Std_Dev, N_Ref.Std_Dev, Q_Ref.Std_Dev],
+           R,
+           First_Note (Nq, Nn, Nr));
+   end Lee_Form;
+
+   function Gross_Vitells_P_Global
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is (Lee_Form (False, Q, N_Ref, Q_Ref, R));
+
+   function Trials_Factor
+     (Q, N_Ref, Q_Ref : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is (Lee_Form (True, Q, N_Ref, Q_Ref, R));
+
+   function Expected_Cls_Limit
+     (Sigma, Cl, N_Sigma : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is
+      Bad   : constant Measured_Result_3 := Check_3 (Sigma, Cl, N_Sigma, R);
+      Plain : constant Plain_Asym.Result :=
+        Plain_Asym.Expected_Cls_Limit (Sigma.Value, Cl.Value, N_Sigma.Value);
+      Cn    : constant Real := Plain_Normal.Normal_Cdf (N_Sigma.Value).Value;
+      Ns    : constant Note := Range_Note ("sigma", Sigma, 0.0, Real'Last);
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      declare
+         P  : constant Real := (1.0 - Cl.Value) * Cn;
+         Zr : constant Plain_Normal.Result := Plain_Normal.Z_From_P (P);
+      begin
+         if not Zr.Success then
+            return (False, Zr.Fault);
+         end if;
+         declare
+            Pz : constant Real := Phi_Pdf (Zr.Value);
+         begin
+            return
+              Finish_3
+                (Plain.Value,
+                 [Zr.Value + N_Sigma.Value,
+                  Sigma.Value * Cn / Pz,
+                  Sigma.Value
+                  * (1.0 - (1.0 - Cl.Value) * Phi_Pdf (N_Sigma.Value) / Pz)],
+                 [Sigma.Std_Dev, Cl.Std_Dev, N_Sigma.Std_Dev],
+                 R,
+                 (if Ns.Kind = Near_Limit then Ns else Nc));
+         end;
+      end;
+   end Expected_Cls_Limit;
+
+   function Central_Interval (N : Natural; Cl : Measured) return Pair_Result is
+      Plain : constant Plain_Limits.Pair_Result :=
+        Plain_Limits.Central_Interval (N, Cl.Value);
+      Note  : constant Uncertain.Note := Range_Note ("cl", Cl, 0.0, 1.0);
+   begin
+      if Bad_Dev (Cl) then
+         return
+           (False, Invalid ("std_dev", "cl: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      declare
+         Lo : constant Real := Plain.Value (1);
+         Up : constant Real := Plain.Value (2);
+         --  The limits solve SF(n, lo) = CDF(n, up) = (1 - cl) / 2.
+         Gl : constant Real :=
+           (if N = 0
+            then 0.0
+            else
+              -0.5
+              / Plain_Limits.P.Pmf (Plain_Limits.P.Wide_Count (N - 1), Lo));
+         Gu : constant Real :=
+           0.5 / Plain_Limits.P.Pmf (Plain_Limits.P.Wide_Count (N), Up);
+      begin
+         return
+           (True,
+            [One_Output (Lo, Gl, Cl.Std_Dev, Note),
+             One_Output (Up, Gu, Cl.Std_Dev, Note)]);
+      end;
+   end Central_Interval;
+
+   function Bad_Correlation_4 (R : Correlation_4) return Boolean is
+   begin
+      for I in 1 .. 4 loop
+         if R (I, I) /= 1.0 then
+            return True;
+         end if;
+         for J in 1 .. 4 loop
+            if not Ops.Is_Finite (R (I, J))
+              or else R (I, J) /= R (J, I)
+              or else abs R (I, J) > 1.0
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation_4;
+
+   function Fc_Interval
+     (N                   : Natural;
+      B, Cl, Step, Mu_Max : Measured;
+      R                   : Correlation_4 := Identity_4) return Pair_Result_4
+   is
+      Plain : constant Plain_Fc.Interval_Result :=
+        Plain_Fc.Fc_Interval (N, B.Value, Cl.Value, Step.Value, Mu_Max.Value);
+      Ins   : constant array (1 .. 4) of Measured := [B, Cl, Step, Mu_Max];
+      Moved : array (1 .. 2) of Boolean := [False, False];
+      Nb    : constant Note :=
+        Range_Note ("b", B, 0.0, Real (Ricemath_Phys_Stats.Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+      Ns    : constant Note := Range_Note ("step", Step, 0.0, Real'Last);
+      Nm    : constant Note := Range_Note ("mu_max", Mu_Max, 0.0, Real'Last);
+      Warn  : constant Note :=
+        (if Nb.Kind = Near_Limit
+         then Nb
+         elsif Nc.Kind = Near_Limit
+         then Nc
+         elsif Ns.Kind = Near_Limit
+         then Ns
+         else Nm);
+   begin
+      if (for some M of Ins => Bad_Dev (M)) then
+         return
+           (False, Invalid ("std_dev", "must be finite and not negative"));
+      elsif Bad_Correlation_4 (R) then
+         return
+           (False,
+            Invalid ("correlation", "must be a valid correlation matrix"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      for I in Ins'Range loop
+         if Ins (I).Std_Dev > 0.0 then
+            for Sign in 1 .. 2 loop
+               declare
+                  Y : array (1 .. 4) of Real :=
+                    [B.Value, Cl.Value, Step.Value, Mu_Max.Value];
+               begin
+                  Y (I) :=
+                    Y (I) + (if Sign = 1 then -Two else Two) * Ins (I).Std_Dev;
+                  declare
+                     W : constant Plain_Fc.Interval_Result :=
+                       Plain_Fc.Fc_Interval (N, Y (1), Y (2), Y (3), Y (4));
+                  begin
+                     if W.Success then
+                        for K in 1 .. 2 loop
+                           Moved (K) :=
+                             Moved (K) or else W.Value (K) /= Plain.Value (K);
+                        end loop;
+                     end if;
+                  end;
+               end;
+            end loop;
+         end if;
+      end loop;
+      declare
+         function Make (K : Positive) return Output_4
+         is (if Moved (K)
+             then (Available => False)
+             else (True, Plain.Value (K), 0.0, Warn, [others => 0.0]));
+      begin
+         if Moved (1) and then Moved (2) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Make (1), Make (2)]);
+      end;
+   end Fc_Interval;
+
+   --  A value with its three partial derivatives.
+   type Dual is record
+      V : Real;
+      D : Gradient_Array_3;
+   end record;
+
+   function Var (V : Real; I : Positive) return Dual
+   is (V, [for K in 1 .. 3 => (if K = I then 1.0 else 0.0)]);
+
+   function "+" (A, B : Dual) return Dual
+   is (A.V + B.V, [for K in 1 .. 3 => A.D (K) + B.D (K)]);
+
+   function "-" (A, B : Dual) return Dual
+   is (A.V - B.V, [for K in 1 .. 3 => A.D (K) - B.D (K)]);
+
+   function "*" (A, B : Dual) return Dual
+   is (A.V * B.V, [for K in 1 .. 3 => A.D (K) * B.V + A.V * B.D (K)]);
+
+   function "/" (A, B : Dual) return Dual
+   is (A.V / B.V,
+       [for K in 1 .. 3 => (A.D (K) * B.V - A.V * B.D (K)) / (B.V * B.V)]);
+
+   --  g (x) = ln (1 + x) - x.
+   function G_Of (A : Dual) return Dual
+   is (Ops.Ln1p (A.V) - A.V,
+       [for K in 1 .. 3 => A.D (K) * (-A.V / (1.0 + A.V))]);
+
+   function Ln1p_Of (A : Dual) return Dual
+   is (Ops.Ln1p (A.V), [for K in 1 .. 3 => A.D (K) / (1.0 + A.V)]);
+
+   function Asimov_Discovery_Z_Unc
+     (S, B, Sigma_B : Measured; R : Correlation_3 := Identity_3)
+      return Measured_Result_3
+   is
+      Bad   : constant Measured_Result_3 := Check_3 (S, B, Sigma_B, R);
+      Plain : constant Plain_Asimov.Result :=
+        Plain_Asimov.Asimov_Discovery_Z_Unc (S.Value, B.Value, Sigma_B.Value);
+      Sf    : constant Real := S.Value;
+      Bf    : constant Real := B.Value;
+      S2f   : constant Real := Sigma_B.Value * Sigma_B.Value;
+      Ns    : constant Note := Range_Note ("s", S, 0.0, Real'Last);
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real'Last);
+      Ng    : constant Note := Range_Note ("sigma_b", Sigma_B, 0.0, Real'Last);
+      G     : Gradient_Array_3;
+   begin
+      if not Bad.Success then
+         return Bad;
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if S2f <= 0.0 then
+         declare
+            Z : constant Real := Plain.Value;
+            X : constant Real := Sf / Bf;
+         begin
+            if Sf = 0.0 or else Z = 0.0 then
+               G := [1.0 / Ops.Sqrt (Bf), 0.0, 0.0];
+            else
+               G := [Ops.Ln1p (X) / Z, (Ops.Ln1p (X) - X) / Z, 0.0];
+            end if;
+         end;
+      elsif Sf = 0.0 or else Plain.Value = 0.0 then
+         G := [1.0 / Ops.Sqrt (Bf + S2f), 0.0, 0.0];
+      else
+         declare
+            Ds : constant Dual := Var (Sf, 1);
+            Db : constant Dual := Var (Bf, 2);
+            Dg : constant Dual := Var (Sigma_B.Value, 3);
+            S2 : constant Dual := Dg * Dg;
+            Sb : constant Dual := Ds + Db;
+            D  : constant Dual := Db * Db + Sb * S2;
+            A  : constant Dual := Ds * Db / D;
+            C  : constant Dual := Db + S2;
+            Bb : constant Dual := S2 * Ds / (Db * C);
+            Cc : constant Dual := Db * Db / S2;
+            Q2 : Dual;
+         begin
+            if Sf <= 0.5 * Bf then
+               declare
+                  Hh   : constant Dual := Ds * Db;
+                  Lead : constant Dual := Hh * Hh / (D * C);
+               begin
+                  Q2 := Lead + Sb * G_Of (A) - Cc * G_Of (Bb);
+               end;
+            else
+               Q2 := Sb * Ln1p_Of (A) - Cc * Ln1p_Of (Bb);
+            end if;
+            if Q2.V <= 0.0 then
+               return (False, No_Value_Error ("uncertainty is not available"));
+            end if;
+            declare
+               Zf : constant Real := Ops.Sqrt (Two * Q2.V);
+            begin
+               G := [for K in 1 .. 3 => Q2.D (K) / Zf];
+            end;
+         end;
+      end if;
+      return
+        Finish_3
+          (Plain.Value,
+           G,
+           [S.Std_Dev, B.Std_Dev, Sigma_B.Std_Dev],
+           R,
+           First_Note (Ns, Nb, Ng));
+   end Asimov_Discovery_Z_Unc;
 
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)
@@ -382,6 +873,43 @@ is
 
    function Poisson_Sf (N : Natural; Mu : Measured) return Measured_Result
    is (Poisson_Form (N, Mu, 2));
+
+   function Discovery_P_Value (N : Natural; B : Measured) return Pair_Result is
+      Plain : constant Plain_Count.Pair_Result :=
+        Plain_Count.Discovery_P_Value (N, B.Value);
+      Gp    : Real := 0.0;
+      Nt    : Note;
+   begin
+      if Bad_Dev (B) then
+         return
+           (False, Invalid ("std_dev", "b: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if N > 0 then
+         declare
+            Pmf : constant Plain_Pois.Result :=
+              Plain_Pois.Poisson_Pmf (N - 1, B.Value);
+         begin
+            if Pmf.Success then
+               Gp := Pmf.Value;
+            end if;
+         end;
+      end if;
+      Nt := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      declare
+         Op : constant Output :=
+           One_Output (Plain.Value (1), Gp, B.Std_Dev, Nt);
+         Oz : constant Output :=
+           One_Output
+             (Plain.Value (2), -Gp / Phi_Pdf (Plain.Value (2)), B.Std_Dev, Nt);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end Discovery_P_Value;
 
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result
    is
