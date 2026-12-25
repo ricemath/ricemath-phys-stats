@@ -7,8 +7,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Functions that cannot have an Ada uncertainty form, each with its reason.
-/// "Not written yet" is not a reason. The list is empty on purpose.
-const REASONED: &[(&str, &str)] = &[];
+/// "Not written yet" is not a reason. An uncertainty form in Ada is a same-name overload of a plain
+/// Ada function; these three plain functions are outside the Ada language scope (docs/ada.md lists
+/// them under "Not in this language"), so no overload exists.
+const REASONED: &[(&str, &str)] = &[
+    ("cls_values", "no plain Ada function: listed under Not in this language in docs/ada.md"),
+    ("cls_upper_limit", "no plain Ada function: listed under Not in this language in docs/ada.md"),
+    ("cls_expected_limits", "no plain Ada function: listed under Not in this language in docs/ada.md"),
+];
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
