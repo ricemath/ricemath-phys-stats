@@ -442,7 +442,7 @@ is
            (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
          Assert
            (Same_Bits
-              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+              (V.Items (K).Value, Plain.Value (K)),
             "bits of the plain value");
       end Visit;
       Edge : constant U.Pair_Result := U.Discovery_P_Value (3, (0.01, 0.01));

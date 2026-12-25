@@ -447,9 +447,9 @@ is
       end if;
       Nt := Range_Note ("b", B, 0.0, Real (Max_Mean));
       declare
-         Op : constant Output := One_Output (Plain.P, Gp, B.Std_Dev, Nt);
+         Op : constant Output := One_Output (Plain.Value (1), Gp, B.Std_Dev, Nt);
          Oz : constant Output :=
-           One_Output (Plain.Z, -Gp / Phi_Pdf (Plain.Z), B.Std_Dev, Nt);
+           One_Output (Plain.Value (2), -Gp / Phi_Pdf (Plain.Value (2)), B.Std_Dev, Nt);
       begin
          if not Op.Available and then not Oz.Available then
             return (False, No_Value_Error ("uncertainty is not available"));
