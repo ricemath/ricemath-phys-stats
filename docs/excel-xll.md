@@ -56,6 +56,12 @@ The C function column omits its output pointer and optional error detail pointer
 | `PHYSSTATS.UPPER_LIMIT` | n (event count), cl in (0, 1) | `rm_physstats_upper_limit` |
 | `PHYSSTATS.LOWER_LIMIT` | n (event count), cl in (0, 1) | `rm_physstats_lower_limit` |
 | `PHYSSTATS.CENTRAL_INTERVAL` | n (event count), cl in (0, 1) | `rm_physstats_central_interval` |
+| `PHYSSTATS.BETA_CDF` | x in [0, 1], a > 0, b > 0 (shape parameters) | `rm_physstats_beta_cdf` |
+| `PHYSSTATS.BETA_QUANTILE` | p in [0, 1], a > 0, b > 0 (shape parameters) | `rm_physstats_beta_quantile` |
+| `PHYSSTATS.FRACTION_INTERVAL_BAYES` | k ≤ n (counts), n ≥ 1, cl in (0, 1), priorA > 0, priorB > 0 | `rm_physstats_fraction_interval_bayes` |
+| `PHYSSTATS.FRACTION_MEDIAN_BAYES` | k ≤ n (counts), n ≥ 1, priorA > 0, priorB > 0 | `rm_physstats_fraction_median_bayes` |
+| `PHYSSTATS.FRACTION_INTERVAL_EXACT` | k ≤ n (counts), n ≥ 1, cl in (0, 1) | `rm_physstats_fraction_interval_exact` |
+| `PHYSSTATS.FRACTION_INTERVAL_WILSON` | k ≤ n (counts), n ≥ 1, cl in (0, 1) | `rm_physstats_fraction_interval_wilson` |
 
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
@@ -205,7 +211,7 @@ they do not replace testing in Excel. The type tags used are 1 (number),
 
 UDF results use thread-local storage, with one row for array results. Excel must
 consume a result before the next call on that thread. The harness copies or
-compares each result immediately. The XLL registers all 30 functions as thread
+compares each result immediately. The XLL registers all 36 functions as thread
 safe and implements add-in open, close and manager-name entry points.
 
 ## Lint and tests

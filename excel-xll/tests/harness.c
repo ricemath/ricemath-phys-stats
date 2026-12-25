@@ -159,7 +159,10 @@ static void check_exports(const char *path) {
         char *name = line + sizeof(prefix) - 1;
         name[strcspn(name, "(")] = '\0';
         size_t length = strlen(name);
-        if (strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
+        /* The four array functions take ranges of counts; the XLL passes scalar arguments only. */
+        int array_function = strcmp(name, "cash") == 0 || strcmp(name, "cstat") == 0 ||
+                             strcmp(name, "cstat_expected") == 0 || strcmp(name, "wstat") == 0;
+        if (array_function || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }
         if (found == 0) { (void)fprintf(stderr, "C export without a UDF row: %s\n", name); }
