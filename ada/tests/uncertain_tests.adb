@@ -51,7 +51,7 @@ is
    is (Fixture_Reader.Parse_Float (To_String (S)));
 
    --  The reference file lives in tests/data of the repository.
-   Reference : constant String := "../tests/data/uncertain_reference.tsv";
+   Reference : constant String := "tests/data/uncertain_reference.tsv";
 
    procedure Each_Row (Name : String; Visit : not null access procedure (R : Fields)) is
       File  : Ada.Text_IO.File_Type;
