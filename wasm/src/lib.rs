@@ -136,53 +136,53 @@ fn reals_of<T: Float>(values: &[f64]) -> Vec<T> {
 // The ratio functions: eight numbers, see the comment above `call_array`.
 fn call_ratio<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let fault = |e: stats::Error, names: &[&[&str]]| Fault::Core(capi::fault_of(&e, names));
-        let [a, b, ea, eb, cl, method, pa, pb] = args else {
-            return Err(Fault::BadCall("wrong argument count"));
-        };
-        let method = match count(*method)? {
-            0 => stats::RatioMethod::Exact,
-            1 => stats::RatioMethod::Wilson,
-            2 => stats::RatioMethod::Bayes {
-                prior_a: T::from_f64(*pa),
-                prior_b: T::from_f64(*pb),
-            },
-            _ => return Err(Fault::BadCall("method must be 0, 1 or 2")),
-        };
-        let (a, b) = (count(*a)?, count(*b)?);
-        let (ea, eb, cl) = (T::from_f64(*ea), T::from_f64(*eb), T::from_f64(*cl));
-        if function == 45 {
-            let names: &[&[&str]] = &[
-                &["a"],
-                &["b"],
-                &["exposure_a"],
-                &["exposure_b"],
-                &["cl"],
-                &[],
-                &["prior_a"],
-                &["prior_b"],
-            ];
-            let (low, high) = stats::count_ratio_interval(a, b, ea, eb, cl, method)
-                .map_err(|e| fault(e, names))?;
-            match high {
-                Some(h) => vec![low.to_f64(), h.to_f64(), 1.0],
-                None => vec![low.to_f64(), f64::NAN, 0.0],
-            }
-        } else {
-            let names: &[&[&str]] = &[
-                &["hard"],
-                &["soft"],
-                &["exposure_hard"],
-                &["exposure_soft"],
-                &["cl"],
-                &[],
-                &["prior_a"],
-                &["prior_b"],
-            ];
-            stats::hardness_ratio_interval(a, b, ea, eb, cl, method)
-                .map_err(|e| fault(e, names))?
-                .map(Float::to_f64)
-                .to_vec()
+    let [a, b, ea, eb, cl, method, pa, pb] = args else {
+        return Err(Fault::BadCall("wrong argument count"));
+    };
+    let method = match count(*method)? {
+        0 => stats::RatioMethod::Exact,
+        1 => stats::RatioMethod::Wilson,
+        2 => stats::RatioMethod::Bayes {
+            prior_a: T::from_f64(*pa),
+            prior_b: T::from_f64(*pb),
+        },
+        _ => return Err(Fault::BadCall("method must be 0, 1 or 2")),
+    };
+    let (a, b) = (count(*a)?, count(*b)?);
+    let (ea, eb, cl) = (T::from_f64(*ea), T::from_f64(*eb), T::from_f64(*cl));
+    Ok(if function == 45 {
+        let names: &[&[&str]] = &[
+            &["a"],
+            &["b"],
+            &["exposure_a"],
+            &["exposure_b"],
+            &["cl"],
+            &[],
+            &["prior_a"],
+            &["prior_b"],
+        ];
+        let (low, high) =
+            stats::count_ratio_interval(a, b, ea, eb, cl, method).map_err(|e| fault(e, names))?;
+        match high {
+            Some(h) => vec![low.to_f64(), h.to_f64(), 1.0],
+            None => vec![low.to_f64(), f64::NAN, 0.0],
         }
+    } else {
+        let names: &[&[&str]] = &[
+            &["hard"],
+            &["soft"],
+            &["exposure_hard"],
+            &["exposure_soft"],
+            &["cl"],
+            &[],
+            &["prior_a"],
+            &["prior_b"],
+        ];
+        stats::hardness_ratio_interval(a, b, ea, eb, cl, method)
+            .map_err(|e| fault(e, names))?
+            .map(Float::to_f64)
+            .to_vec()
+    })
 }
 // The functions that take lists of bins. The argument list is flat: `cash` (41) and `cstat` (42)
 // take the counts, then the model, of equal length; `cstat_expected` (43) takes the model;
@@ -614,9 +614,18 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[1].to_bits(), 1.0_f64.to_bits());
         // A bad method, a wrong count of arguments and a bad input.
-        assert!(matches!(call::<f64>(45, &[5.0, 2.0, 1.0, 1.0, 0.9, 3.0, 0.5, 0.5], &mut out), Err(Fault::BadCall(_))));
-        assert!(matches!(call::<f64>(46, &[5.0, 2.0], &mut out), Err(Fault::BadCall(_))));
-        assert!(matches!(call::<f64>(45, &[5.0, 2.0, 0.0, 1.0, 0.9, 0.0, 0.5, 0.5], &mut out), Err(Fault::Core(_))));
+        assert!(matches!(
+            call::<f64>(45, &[5.0, 2.0, 1.0, 1.0, 0.9, 3.0, 0.5, 0.5], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call::<f64>(46, &[5.0, 2.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call::<f64>(45, &[5.0, 2.0, 0.0, 1.0, 0.9, 0.0, 0.5, 0.5], &mut out),
+            Err(Fault::Core(_))
+        ));
     }
     #[test]
     fn measured_calls() {
