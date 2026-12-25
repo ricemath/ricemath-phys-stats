@@ -55,3 +55,4 @@ row in `PROVENANCE.md`. The file is not in the published package (the `include` 
 ## Languages that have the functions now
 
 - Go: all ten functions (`go/beta.go`, `go/fraction.go`, `go/cash.go`), tested against `tests/data/fraction_cash.tsv`.
+- Ada: all ten functions (`ada/src/ricemath_phys_stats-beta.ads`, `-fraction.ads`, `-cash.ads`), tested against `tests/data/fraction_cash.tsv` in `Float` form only for the error cases and in `Long_Float` form for the rows. The Ada port has no `ln Gamma`; the Stirling remainder below 15 uses the recurrence of `ln Gamma`.
