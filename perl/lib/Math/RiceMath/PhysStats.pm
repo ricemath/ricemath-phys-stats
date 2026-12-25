@@ -184,6 +184,83 @@ our @EXPORT_OK;
 }
 ## use critic
 
+# Functions over arrays of bins. Each input is an array reference, or the number tau.
+# 'u' is a list of counts, 'r' a list of reals, 't' a real number; the output is one real or a pair.
+my %ARRAY = (
+    cash            => { in => [qw(u r)],     pair => 0 },
+    cstat           => { in => [qw(u r)],     pair => 0 },
+    wstat           => { in => [qw(u u r t)], pair => 0 },
+    cstat_expected  => { in => [qw(r)],       pair => 1 },
+);
+my %ARRAY_NAMES = (
+    cash           => [qw(counts model)],
+    cstat          => [qw(counts model)],
+    wstat          => [qw(on_counts off_counts model_signal tau)],
+    cstat_expected => [qw(model)],
+);
+
+sub _array_fault {
+    my ( $field, $reason ) = @_;
+    return Math::RiceMath::PhysStats::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => $reason,
+    );
+}
+
+sub _make_array {
+    my ( $name, $suffix ) = @_;
+    my $type  = $suffix ? 'float' : 'double';
+    my $code  = $suffix ? 'f'     : 'd';
+    my @kinds = @{ $ARRAY{$name}{in} };
+    my @names = @{ $ARRAY_NAMES{$name} };
+    my $pair  = $ARRAY{$name}{pair};
+    my $call;
+    return sub {
+        croak "$name$suffix needs " . scalar(@kinds) . ' arguments' if @_ != @kinds;
+        my ( @buffers, @pointers, $length );
+        for my $index ( 0 .. $#kinds ) {
+            my $kind = $kinds[$index];
+            if ( $kind eq 't' ) {
+                _array_fault( $names[$index], 'must be a number' ) if ref $_[$index];
+                next;
+            }
+            _array_fault( $names[$index], 'must be an array reference' )
+                if ref $_[$index] ne 'ARRAY';
+            $length //= scalar @{ $_[$index] };
+            _array_fault( $names[$index], 'must have the same length as the other lists' )
+                if @{ $_[$index] } != $length;
+            push @buffers, pack( ( $kind eq 'u' ? 'L' : $code ) . q{*}, @{ $_[$index] } );
+        }
+        require FFI::Platypus::Buffer;
+        $call ||= ffi()->function(
+            "rm_physstats_$name$suffix" => [
+                ( map {'opaque'} grep { $_ ne 't' } @kinds ),
+                'size_t', ( map {$type} grep { $_ eq 't' } @kinds ),
+                $pair ? "$type\[2]" : "$type*", $DETAIL
+            ] => 'sint32'
+        );
+        my @arguments = map { FFI::Platypus::Buffer::scalar_to_pointer($_) } @buffers;
+        push @arguments, $length // 0, grep { !ref } map { $_[$_] } grep { $kinds[$_] eq 't' } 0 .. $#kinds;
+        my $detail = Math::RiceMath::PhysStats::FFI->new;
+        my $value  = $pair ? [ 0, 0 ] : 0;
+        check( $call->call( @arguments, $pair ? $value : \$value, $detail ), $detail );
+        return $value;
+    };
+}
+
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
+{
+    no strict 'refs';
+    for my $name ( sort keys %ARRAY ) {
+        for my $suffix ( q{}, '_f32' ) {
+            *{ __PACKAGE__ . "::$name$suffix" } = _make_array( $name, $suffix );
+            push @EXPORT_OK, "$name$suffix";
+        }
+    }
+}
+## use critic
+
 1;
 
 __END__
