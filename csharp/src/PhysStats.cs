@@ -274,6 +274,46 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial int CentralIntervalF32(uint n, float cl, Span<float> result, Span<byte> detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_onoff_p_bi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int OnoffPBi(uint nOn, uint nOff, double tau, out double result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_onoff_p_bi_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int OnoffPBiF32(uint nOn, uint nOff, float tau, out float result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_onoff_z_bi")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int OnoffZBi(uint nOn, uint nOff, double tau, out double result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_onoff_z_bi_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int OnoffZBiF32(uint nOn, uint nOff, float tau, out float result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_acceptance")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussAcceptance(double m, double cl, Span<double> result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_acceptance_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussAcceptanceF32(float m, float cl, Span<float> result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_interval")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussInterval(double x, double cl, Span<double> result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_interval_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussIntervalF32(float x, float cl, Span<float> result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_interval_sigma")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussIntervalSigma(double x, double sigma, double cl, Span<double> result, Span<byte> detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_physstats_fc_gauss_interval_sigma_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static partial int FcGaussIntervalSigmaF32(float x, float sigma, float cl, Span<float> result, Span<byte> detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_physstats_error_kind_name")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static partial IntPtr ErrorKindName(int code);
@@ -843,6 +883,102 @@ public static partial class PhysStats
         Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
         Span<float> result = stackalloc float[2];
         int code = Native.CentralIntervalF32(n, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new IntervalF32(result[0], result[1]);
+    }
+
+    /// <summary>Call onoff_p_bi.</summary>
+    public static double OnoffPBi(uint nOn, uint nOff, double tau)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        int code = Native.OnoffPBi(nOn, nOff, tau, out double result, detail);
+        PhysStatsException.Check(code, detail);
+        return result;
+    }
+
+    /// <summary>Call onoff_p_bi_f32.</summary>
+    public static float OnoffPBi(uint nOn, uint nOff, float tau)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        int code = Native.OnoffPBiF32(nOn, nOff, tau, out float result, detail);
+        PhysStatsException.Check(code, detail);
+        return result;
+    }
+
+    /// <summary>Call onoff_z_bi.</summary>
+    public static double OnoffZBi(uint nOn, uint nOff, double tau)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        int code = Native.OnoffZBi(nOn, nOff, tau, out double result, detail);
+        PhysStatsException.Check(code, detail);
+        return result;
+    }
+
+    /// <summary>Call onoff_z_bi_f32.</summary>
+    public static float OnoffZBi(uint nOn, uint nOff, float tau)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        int code = Native.OnoffZBiF32(nOn, nOff, tau, out float result, detail);
+        PhysStatsException.Check(code, detail);
+        return result;
+    }
+
+    /// <summary>Call fc_gauss_acceptance.</summary>
+    public static Interval FcGaussAcceptance(double m, double cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<double> result = stackalloc double[2];
+        int code = Native.FcGaussAcceptance(m, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new Interval(result[0], result[1]);
+    }
+
+    /// <summary>Call fc_gauss_acceptance_f32.</summary>
+    public static IntervalF32 FcGaussAcceptance(float m, float cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<float> result = stackalloc float[2];
+        int code = Native.FcGaussAcceptanceF32(m, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new IntervalF32(result[0], result[1]);
+    }
+
+    /// <summary>Call fc_gauss_interval.</summary>
+    public static Interval FcGaussInterval(double x, double cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<double> result = stackalloc double[2];
+        int code = Native.FcGaussInterval(x, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new Interval(result[0], result[1]);
+    }
+
+    /// <summary>Call fc_gauss_interval_f32.</summary>
+    public static IntervalF32 FcGaussInterval(float x, float cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<float> result = stackalloc float[2];
+        int code = Native.FcGaussIntervalF32(x, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new IntervalF32(result[0], result[1]);
+    }
+
+    /// <summary>Call fc_gauss_interval_sigma.</summary>
+    public static Interval FcGaussIntervalSigma(double x, double sigma, double cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<double> result = stackalloc double[2];
+        int code = Native.FcGaussIntervalSigma(x, sigma, cl, result, detail);
+        PhysStatsException.Check(code, detail);
+        return new Interval(result[0], result[1]);
+    }
+
+    /// <summary>Call fc_gauss_interval_sigma_f32.</summary>
+    public static IntervalF32 FcGaussIntervalSigma(float x, float sigma, float cl)
+    {
+        Span<byte> detail = stackalloc byte[PhysStatsException.DetailSize];
+        Span<float> result = stackalloc float[2];
+        int code = Native.FcGaussIntervalSigmaF32(x, sigma, cl, result, detail);
         PhysStatsException.Check(code, detail);
         return new IntervalF32(result[0], result[1]);
     }

@@ -260,6 +260,31 @@ module ricemath_physstats
     module procedure central_interval_m64, central_interval_m32
   end interface
 
+  public :: physstats_onoff_p_bi
+  interface physstats_onoff_p_bi
+    module procedure onoff_p_bi_f64, onoff_p_bi_f32
+  end interface
+
+  public :: physstats_onoff_z_bi
+  interface physstats_onoff_z_bi
+    module procedure onoff_z_bi_f64, onoff_z_bi_f32
+  end interface
+
+  public :: physstats_fc_gauss_acceptance
+  interface physstats_fc_gauss_acceptance
+    module procedure fc_gauss_acceptance_f64, fc_gauss_acceptance_f32
+  end interface
+
+  public :: physstats_fc_gauss_interval
+  interface physstats_fc_gauss_interval
+    module procedure fc_gauss_interval_f64, fc_gauss_interval_f32
+  end interface
+
+  public :: physstats_fc_gauss_interval_sigma
+  interface physstats_fc_gauss_interval_sigma
+    module procedure fc_gauss_interval_sigma_f64, fc_gauss_interval_sigma_f32
+  end interface
+
   interface
     function c_asimov_discovery_z_f64(s, b, out, detail) &
         bind(c, name="rm_physstats_asimov_discovery_z") result(code)
@@ -845,6 +870,108 @@ module ricemath_physstats
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_central_interval_f32
+    function c_onoff_p_bi_f64(n_on, n_off, tau, out, &
+        detail) &
+        bind(c, name="rm_physstats_onoff_p_bi") result(code)
+      import
+      integer(c_int32_t), value :: n_on
+      integer(c_int32_t), value :: n_off
+      real(c_double), value :: tau
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_onoff_p_bi_f64
+    function c_onoff_p_bi_f32(n_on, n_off, tau, out, &
+        detail) &
+        bind(c, name="rm_physstats_onoff_p_bi_f32") result(code)
+      import
+      integer(c_int32_t), value :: n_on
+      integer(c_int32_t), value :: n_off
+      real(c_float), value :: tau
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_onoff_p_bi_f32
+    function c_onoff_z_bi_f64(n_on, n_off, tau, out, &
+        detail) &
+        bind(c, name="rm_physstats_onoff_z_bi") result(code)
+      import
+      integer(c_int32_t), value :: n_on
+      integer(c_int32_t), value :: n_off
+      real(c_double), value :: tau
+      real(c_double), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_onoff_z_bi_f64
+    function c_onoff_z_bi_f32(n_on, n_off, tau, out, &
+        detail) &
+        bind(c, name="rm_physstats_onoff_z_bi_f32") result(code)
+      import
+      integer(c_int32_t), value :: n_on
+      integer(c_int32_t), value :: n_off
+      real(c_float), value :: tau
+      real(c_float), intent(inout) :: out
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_onoff_z_bi_f32
+    function c_fc_gauss_acceptance_f64(m, cl, out, detail) &
+        bind(c, name="rm_physstats_fc_gauss_acceptance") result(code)
+      import
+      real(c_double), value :: m
+      real(c_double), value :: cl
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_acceptance_f64
+    function c_fc_gauss_acceptance_f32(m, cl, out, detail) &
+        bind(c, name="rm_physstats_fc_gauss_acceptance_f32") result(code)
+      import
+      real(c_float), value :: m
+      real(c_float), value :: cl
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_acceptance_f32
+    function c_fc_gauss_interval_f64(x, cl, out, detail) &
+        bind(c, name="rm_physstats_fc_gauss_interval") result(code)
+      import
+      real(c_double), value :: x
+      real(c_double), value :: cl
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_interval_f64
+    function c_fc_gauss_interval_f32(x, cl, out, detail) &
+        bind(c, name="rm_physstats_fc_gauss_interval_f32") result(code)
+      import
+      real(c_float), value :: x
+      real(c_float), value :: cl
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_interval_f32
+    function c_fc_gauss_interval_sigma_f64(x, sigma, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fc_gauss_interval_sigma") result(code)
+      import
+      real(c_double), value :: x
+      real(c_double), value :: sigma
+      real(c_double), value :: cl
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_interval_sigma_f64
+    function c_fc_gauss_interval_sigma_f32(x, sigma, cl, out, &
+        detail) &
+        bind(c, name="rm_physstats_fc_gauss_interval_sigma_f32") result(code)
+      import
+      real(c_float), value :: x
+      real(c_float), value :: sigma
+      real(c_float), value :: cl
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_fc_gauss_interval_sigma_f32
     function c_asimov_discovery_z_prop(value, std_dev, corr, out, &
         out_grad, detail) &
         bind(c, name="rm_phys_stats_asimov_discovery_z_propagate") result(code)
@@ -2334,6 +2461,154 @@ contains
     end if
     code = c_central_interval_f32(n, cl, out, detail)
   end function central_interval_f32
+
+  function onoff_p_bi_f64(n_on, n_off, tau, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: n_on
+    integer(c_int32_t), intent(in) :: n_off
+    real(c_double), intent(in) :: tau
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (n_on < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'n_on', 'must not be negative', detail)
+      return
+    end if
+    if (n_off < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n_off', 'must not be negative', detail)
+      return
+    end if
+    code = c_onoff_p_bi_f64(n_on, n_off, tau, out, &
+        detail)
+  end function onoff_p_bi_f64
+
+  function onoff_p_bi_f32(n_on, n_off, tau, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: n_on
+    integer(c_int32_t), intent(in) :: n_off
+    real(c_float), intent(in) :: tau
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (n_on < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'n_on', 'must not be negative', detail)
+      return
+    end if
+    if (n_off < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n_off', 'must not be negative', detail)
+      return
+    end if
+    code = c_onoff_p_bi_f32(n_on, n_off, tau, out, &
+        detail)
+  end function onoff_p_bi_f32
+
+  function onoff_z_bi_f64(n_on, n_off, tau, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: n_on
+    integer(c_int32_t), intent(in) :: n_off
+    real(c_double), intent(in) :: tau
+    real(c_double), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (n_on < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'n_on', 'must not be negative', detail)
+      return
+    end if
+    if (n_off < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n_off', 'must not be negative', detail)
+      return
+    end if
+    code = c_onoff_z_bi_f64(n_on, n_off, tau, out, &
+        detail)
+  end function onoff_z_bi_f64
+
+  function onoff_z_bi_f32(n_on, n_off, tau, out, &
+      detail) result(code)
+    integer(c_int32_t), intent(in) :: n_on
+    integer(c_int32_t), intent(in) :: n_off
+    real(c_float), intent(in) :: tau
+    real(c_float), intent(inout) :: out
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (n_on < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'n_on', 'must not be negative', detail)
+      return
+    end if
+    if (n_off < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'n_off', 'must not be negative', detail)
+      return
+    end if
+    code = c_onoff_z_bi_f32(n_on, n_off, tau, out, &
+        detail)
+  end function onoff_z_bi_f32
+
+  function fc_gauss_acceptance_f64(m, cl, out, detail) result(code)
+    real(c_double), intent(in) :: m
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_acceptance_f64(m, cl, out, detail)
+  end function fc_gauss_acceptance_f64
+
+  function fc_gauss_acceptance_f32(m, cl, out, detail) result(code)
+    real(c_float), intent(in) :: m
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_acceptance_f32(m, cl, out, detail)
+  end function fc_gauss_acceptance_f32
+
+  function fc_gauss_interval_f64(x, cl, out, detail) result(code)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_interval_f64(x, cl, out, detail)
+  end function fc_gauss_interval_f64
+
+  function fc_gauss_interval_f32(x, cl, out, detail) result(code)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_interval_f32(x, cl, out, detail)
+  end function fc_gauss_interval_f32
+
+  function fc_gauss_interval_sigma_f64(x, sigma, cl, out, &
+      detail) result(code)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(in) :: sigma
+    real(c_double), intent(in) :: cl
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_interval_sigma_f64(x, sigma, cl, out, &
+        detail)
+  end function fc_gauss_interval_sigma_f64
+
+  function fc_gauss_interval_sigma_f32(x, sigma, cl, out, &
+      detail) result(code)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(in) :: sigma
+    real(c_float), intent(in) :: cl
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    code = c_fc_gauss_interval_sigma_f32(x, sigma, cl, out, &
+        detail)
+  end function fc_gauss_interval_sigma_f32
 
   function asimov_discovery_z_m64(s, b, res, detail, &
       corr) result(code)

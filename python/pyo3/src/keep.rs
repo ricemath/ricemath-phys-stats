@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer to each exported C function; `#[used]` stops the linker dropping them.
 #[rustfmt::skip]
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 176] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 186] = [
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_u as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_propagate as *mut ()),
@@ -147,6 +147,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 176] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_expected_cls_limit_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_acceptance as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_acceptance_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_acceptance as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_acceptance_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_interval as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_interval_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_interval_sigma as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_gauss_interval_sigma_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_interval as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fc_interval_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_gross_vitells_p_global as *mut ()),
@@ -161,10 +167,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 176] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_normal_cdf_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_normal_sf as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_normal_sf_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_p_bi as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_p_bi_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_profile_b as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_profile_b_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_q as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_q_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_z_bi as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_onoff_z_bi_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_p_value_from_q as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_p_value_from_q_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_p_value_q_tilde as *mut ()),
