@@ -2,6 +2,7 @@
 """The ctypes fraction, beta, Cash and W functions against tests/data/fraction_cash.tsv."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pyrmathphysstats import _errors
@@ -41,7 +42,7 @@ def rows() -> list[tuple[str, str, list[float]]]:
     return result
 
 
-def run(name: str, args: str) -> object:
+def run(name: str, args: str) -> Any:
     """Call the function of a row with its arguments."""
     function = FRACTION_CASH[CALLS.get(name, name)]
     parts = args.split("|")
