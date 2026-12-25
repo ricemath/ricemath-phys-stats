@@ -17,7 +17,7 @@
   }
   if (length(x) != 1L || !(is.numeric(x) || identical(x, NA))) bad("must be one number")
   x <- as.double(x)
-  if (name %in% c("n", "n_on", "n_off") &&
+  if (name %in% c("n", "k", "n_on", "n_off") &&
       (!is.finite(x) || x < 0 || x > 4294967295 || x != floor(x))) {
     bad("must be a whole number, 0 or more")
   }

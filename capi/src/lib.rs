@@ -390,65 +390,249 @@ macro_rules! slice_run {
 /// # Safety
 /// Pointers must be aligned, readable (`counts`, `model`) or writable (`out`). Only `detail` may be null.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cash(counts: *const u32, model: *const f64, len: usize, out: *mut f64, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cash(
+    counts: *const u32,
+    model: *const f64,
+    len: usize,
+    out: *mut f64,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(counts, counts.is_null()), (model, model.is_null()), (len, false), (out, out.is_null())], [&["counts"], &["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cash(core::slice::from_raw_parts(counts, len), core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (counts, counts.is_null()),
+            (model, model.is_null()),
+            (len, false),
+            (out, out.is_null())
+        ],
+        [&["counts"], &["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cash(
+                core::slice::from_raw_parts(counts, len),
+                core::slice::from_raw_parts(model, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 /// Cash statistic, single precision.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cash_f32(counts: *const u32, model: *const f32, len: usize, out: *mut f32, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cash_f32(
+    counts: *const u32,
+    model: *const f32,
+    len: usize,
+    out: *mut f32,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(counts, counts.is_null()), (model, model.is_null()), (len, false), (out, out.is_null())], [&["counts"], &["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cash(core::slice::from_raw_parts(counts, len), core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (counts, counts.is_null()),
+            (model, model.is_null()),
+            (len, false),
+            (out, out.is_null())
+        ],
+        [&["counts"], &["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cash(
+                core::slice::from_raw_parts(counts, len),
+                core::slice::from_raw_parts(model, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 /// C statistic (Cash minus the saturated term). `counts` and `model` each hold `len` values.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cstat(counts: *const u32, model: *const f64, len: usize, out: *mut f64, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cstat(
+    counts: *const u32,
+    model: *const f64,
+    len: usize,
+    out: *mut f64,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(counts, counts.is_null()), (model, model.is_null()), (len, false), (out, out.is_null())], [&["counts"], &["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cstat(core::slice::from_raw_parts(counts, len), core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (counts, counts.is_null()),
+            (model, model.is_null()),
+            (len, false),
+            (out, out.is_null())
+        ],
+        [&["counts"], &["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cstat(
+                core::slice::from_raw_parts(counts, len),
+                core::slice::from_raw_parts(model, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 /// C statistic, single precision.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cstat_f32(counts: *const u32, model: *const f32, len: usize, out: *mut f32, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cstat_f32(
+    counts: *const u32,
+    model: *const f32,
+    len: usize,
+    out: *mut f32,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(counts, counts.is_null()), (model, model.is_null()), (len, false), (out, out.is_null())], [&["counts"], &["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cstat(core::slice::from_raw_parts(counts, len), core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (counts, counts.is_null()),
+            (model, model.is_null()),
+            (len, false),
+            (out, out.is_null())
+        ],
+        [&["counts"], &["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cstat(
+                core::slice::from_raw_parts(counts, len),
+                core::slice::from_raw_parts(model, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 /// Expected value and standard deviation of the C statistic; `out` points to two values.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cstat_expected(model: *const f64, len: usize, out: *mut [f64; 2], detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cstat_expected(
+    model: *const f64,
+    len: usize,
+    out: *mut [f64; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(model, model.is_null()), (len, false), (out, out.is_null())], [&["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [(model, model.is_null()), (len, false), (out, out.is_null())],
+        [&["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len))
+                .map(|value| (out, value))
+        }
+    )
 }
 /// Expected value and standard deviation of the C statistic, single precision.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_cstat_expected_f32(model: *const f32, len: usize, out: *mut [f32; 2], detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_cstat_expected_f32(
+    model: *const f32,
+    len: usize,
+    out: *mut [f32; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(model, model.is_null()), (len, false), (out, out.is_null())], [&["model"], &["len"], &["out"]], unsafe { ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [(model, model.is_null()), (len, false), (out, out.is_null())],
+        [&["model"], &["len"], &["out"]],
+        unsafe {
+            ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len))
+                .map(|value| (out, value))
+        }
+    )
 }
 /// W statistic of on/off counts with a known ratio `tau`. The three arrays hold `len` values.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_wstat(on_counts: *const u32, off_counts: *const u32, model_signal: *const f64, len: usize, tau: f64, out: *mut f64, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_wstat(
+    on_counts: *const u32,
+    off_counts: *const u32,
+    model_signal: *const f64,
+    len: usize,
+    tau: f64,
+    out: *mut f64,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(on_counts, on_counts.is_null()), (off_counts, off_counts.is_null()), (model_signal, model_signal.is_null()), (len, false), (tau, false), (out, out.is_null())], [&["on_counts"], &["off_counts"], &["model_signal"], &["len"], &["tau"], &["out"]], unsafe { ricemath_phys_stats::wstat(core::slice::from_raw_parts(on_counts, len), core::slice::from_raw_parts(off_counts, len), tau, core::slice::from_raw_parts(model_signal, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (on_counts, on_counts.is_null()),
+            (off_counts, off_counts.is_null()),
+            (model_signal, model_signal.is_null()),
+            (len, false),
+            (tau, false),
+            (out, out.is_null())
+        ],
+        [
+            &["on_counts"],
+            &["off_counts"],
+            &["model_signal"],
+            &["len"],
+            &["tau"],
+            &["out"]
+        ],
+        unsafe {
+            ricemath_phys_stats::wstat(
+                core::slice::from_raw_parts(on_counts, len),
+                core::slice::from_raw_parts(off_counts, len),
+                tau,
+                core::slice::from_raw_parts(model_signal, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 /// W statistic, single precision.
 /// # Safety
 /// As `rm_physstats_cash`.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_physstats_wstat_f32(on_counts: *const u32, off_counts: *const u32, model_signal: *const f32, len: usize, tau: f32, out: *mut f32, detail: *mut RmPhysstatsErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_physstats_wstat_f32(
+    on_counts: *const u32,
+    off_counts: *const u32,
+    model_signal: *const f32,
+    len: usize,
+    tau: f32,
+    out: *mut f32,
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
     // SAFETY: The pointers are checked for null and the caller guarantees `len` values.
-    slice_run!(detail, [(on_counts, on_counts.is_null()), (off_counts, off_counts.is_null()), (model_signal, model_signal.is_null()), (len, false), (tau, false), (out, out.is_null())], [&["on_counts"], &["off_counts"], &["model_signal"], &["len"], &["tau"], &["out"]], unsafe { ricemath_phys_stats::wstat(core::slice::from_raw_parts(on_counts, len), core::slice::from_raw_parts(off_counts, len), tau, core::slice::from_raw_parts(model_signal, len)).map(|value| (out, value)) })
+    slice_run!(
+        detail,
+        [
+            (on_counts, on_counts.is_null()),
+            (off_counts, off_counts.is_null()),
+            (model_signal, model_signal.is_null()),
+            (len, false),
+            (tau, false),
+            (out, out.is_null())
+        ],
+        [
+            &["on_counts"],
+            &["off_counts"],
+            &["model_signal"],
+            &["len"],
+            &["tau"],
+            &["out"]
+        ],
+        unsafe {
+            ricemath_phys_stats::wstat(
+                core::slice::from_raw_parts(on_counts, len),
+                core::slice::from_raw_parts(off_counts, len),
+                tau,
+                core::slice::from_raw_parts(model_signal, len),
+            )
+            .map(|value| (out, value))
+        }
+    )
 }
 #[cfg(test)]
 mod tests {
