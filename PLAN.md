@@ -52,10 +52,9 @@ Adjustments to the plan row STAT-4 (2026-12-01, the seed's recommendation; the o
    Sidak. The bound for `s` degrees of freedom and the two-dimensional Euler-characteristic form are later.
 5. No binned likelihoods, no histograms, no data tables: the caller gives every count and mean.
 
-Later, not in 0.1: Feldman-Cousins for a Gaussian with a boundary and with a background uncertainty
-(Cousins-Highland or profile); the Gross-Vitells bound for `s` degrees of freedom and in two dimensions;
-the exclusion significance with a background uncertainty; Bayesian limits with other priors; the binomial
-`Z_Bi` of the on/off problem (the incomplete beta function now exists as `beta_cdf`); compensated sums; the Python package
+Later, not in 0.1: Feldman-Cousins for a Gaussian with a boundary and a background uncertainty
+(Cousins-Highland or profile; the plain bounded Gaussian is done); the Gross-Vitells bound for `s` degrees of freedom and in two dimensions;
+the exclusion significance with a background uncertainty; Bayesian limits with other priors; compensated sums; the Python package
 (its own repository), a C ABI and other languages, the platform matrix of the owner decision of
 2026-11-28.
 

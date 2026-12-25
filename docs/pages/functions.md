@@ -680,6 +680,134 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **How it fits:** This function calls [onoff_profile_b](#onoff_profile_b). Turn the result into a p-value with [p_value_from_q](#p_value_from_q). At zero signal, [li_ma_z](#li_ma_z) gives the signed root.
 
+### fc_gauss_acceptance
+
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+**Inputs:**
+- `m`: the true mean. A finite number, 0 or more.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+
+**It fails when:** `m` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_phys_stats::fc_gauss_acceptance;
+let r = fc_gauss_acceptance(10.0_f64, 0.9)?;
+```
+
+It gives `[8.355146373048527, 11.644853626951473]`. Far from the boundary the range is symmetric around `m`: `m` minus and plus 1.6449 at `cl = 0.9`.
+
+**Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+**How it fits:** Use [fc_gauss_interval](#fc_gauss_interval), which inverts these ranges, to get the interval of the mean. [fc_acceptance](#fc_acceptance) is the Poisson counterpart.
+
+### fc_gauss_interval
+
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+
+**It fails when:** `x` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_phys_stats::fc_gauss_interval;
+let r = fc_gauss_interval(1.0_f64, 0.9)?;
+```
+
+It gives `[0.0, 2.6448536269514724]`. For `x = 1` and `cl = 0.9` the lower end is 0: the data do not exclude a zero mean.
+
+**Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+**How it fits:** [fc_gauss_acceptance](#fc_gauss_acceptance) gives the ranges that this function inverts. For a value with a standard deviation other than 1 use [fc_gauss_interval_sigma](#fc_gauss_interval_sigma). [fc_interval](#fc_interval) is the Poisson form.
+
+### fc_gauss_interval_sigma
+
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `sigma`: the standard deviation of the measurement. A finite number above 0.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the unit of `x`.
+
+**It fails when:** an input is outside its limits or is not a finite number (`Error::InvalidInput`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_phys_stats::fc_gauss_interval_sigma;
+let r = fc_gauss_interval_sigma(2.0_f64, 2.0, 0.9)?;
+```
+
+It gives `[0.0, 5.289707253902945]`. The result is `sigma` times the interval of `x / sigma`.
+
+**Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
+
+**How it fits:** This is a scaled form of [fc_gauss_interval](#fc_gauss_interval).
+
+### onoff_p_bi
+
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the p-value in 0 to 1. For `n_on = 0` it is 1.
+
+**It fails when:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or the incomplete beta function has no value (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_phys_stats::onoff_p_bi;
+let r = onoff_p_bi(10, 5, 2.0_f64)?;
+```
+
+It gives `0.0085`. The total count is held fixed, and the p-value is a binomial tail with `rho = 1 / (1 + tau)`.
+
+**Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+**How it fits:** [onoff_z_bi](#onoff_z_bi) turns this p-value into a significance. [li_ma_z](#li_ma_z) is the profile-likelihood counterpart.
+
+### onoff_z_bi
+
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 1 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the significance in standard deviations. It is negative when the p-value is above 1/2.
+
+**It fails when:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_phys_stats::onoff_z_bi;
+let r = onoff_z_bi(10, 5, 2.0_f64)?;
+```
+
+It gives `2.3865`. The significance comes from the smaller tail of the normal curve, so a p-value of 1e-300 still gives a correct result.
+
+**Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
+**How it fits:** This function calls [onoff_p_bi](#onoff_p_bi). Compare [li_ma_z](#li_ma_z).
+
 ## Look-elsewhere corrections
 
 A search that looks in many places finds a chance peak more easily. These functions correct for that.
