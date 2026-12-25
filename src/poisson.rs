@@ -73,6 +73,11 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # See also
 ///
 /// [`poisson_cdf`] sums through `n`; [`poisson_sf`] sums from `n` upward.
+///
+/// # References
+///
+/// Method: docs/methods/poisson.md#poisson_pmf.
+/// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;
@@ -115,6 +120,11 @@ pub fn poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`poisson_pmf`] gives exactly `n`; [`poisson_sf`] gives at least `n`.
+///
+/// # References
+///
+/// Method: docs/methods/poisson.md#poisson_cdf.
+/// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;
@@ -160,6 +170,11 @@ pub fn poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`poisson_pmf`] gives exactly `n`; [`poisson_cdf`] gives at most `n`.
+///
+/// # References
+///
+/// Method: docs/methods/poisson.md#poisson_sf.
+/// Source: Loader (2000): no locator yet; not read.
 pub fn poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("mu", mu)?;
@@ -323,6 +338,10 @@ fn mu_result<T: Float>(
 /// # See also
 ///
 /// [`poisson_cdf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_pmf`; see its entry.
 pub fn poisson_pmf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     poisson_pmf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
 }
@@ -355,6 +374,10 @@ pub fn poisson_pmf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// [`poisson_cdf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_pmf`; see its entry.
 pub fn poisson_pmf_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -400,6 +423,10 @@ pub fn poisson_pmf_propagate<T: Float>(
 /// # See also
 ///
 /// [`poisson_sf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_cdf`; see its entry.
 pub fn poisson_cdf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     poisson_cdf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
 }
@@ -432,6 +459,10 @@ pub fn poisson_cdf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// [`poisson_sf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_cdf`; see its entry.
 pub fn poisson_cdf_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -477,6 +508,10 @@ pub fn poisson_cdf_propagate<T: Float>(
 /// # See also
 ///
 /// [`poisson_cdf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_sf`; see its entry.
 pub fn poisson_sf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     poisson_sf_propagate(n, [mu.value()], [mu.std_dev()], None).map(|p| p.output)
 }
@@ -509,6 +544,10 @@ pub fn poisson_sf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, U
 /// # See also
 ///
 /// [`poisson_cdf_u`] for a neighbouring form.
+///
+/// # References
+///
+/// Same method as `poisson_sf`; see its entry.
 pub fn poisson_sf_propagate<T: Float>(
     n: u32,
     value: [T; 1],

@@ -193,6 +193,11 @@ fn cdf_unchecked<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`beta_quantile`] is the inverse; [`crate::poisson_cdf`] is the Poisson counterpart.
+///
+/// # References
+///
+/// Method: docs/methods/beta.md#beta_cdf.
+/// The definition or the derivation is in the method section.
 pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
     check_finite("x", x)?;
     if x < T::ZERO || x > T::ONE {
@@ -237,6 +242,11 @@ pub fn beta_cdf<T: Float>(x: T, a: T, b: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`beta_cdf`] is the distribution function; [`crate::z_from_p`] is the normal counterpart.
+///
+/// # References
+///
+/// Method: docs/methods/beta.md#beta_quantile.
+/// The definition or the derivation is in the method section.
 pub fn beta_quantile<T: Float>(p: T, a: T, b: T) -> Result<T, Error> {
     check_level("p", p)?;
     check_shape("a", a)?;

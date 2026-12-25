@@ -121,6 +121,12 @@ fn accept<T: Float>(m: T, cl: T, d: T) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`fc_gauss_interval`], [`crate::fc_acceptance`].
+///
+/// # References
+///
+/// Method: docs/methods/fc_gauss.md#fc_gauss_acceptance.
+/// Source: Feldman and Cousins (1998): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error> {
     check_finite("m", m)?;
     if m < T::ZERO {
@@ -169,6 +175,12 @@ pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`fc_gauss_acceptance`], [`fc_gauss_interval_sigma`].
+///
+/// # References
+///
+/// Method: docs/methods/fc_gauss.md#fc_gauss_interval.
+/// Source: Feldman and Cousins (1998): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn fc_gauss_interval<T: Float>(x: T, cl: T) -> Result<[T; 2], Error> {
     check_finite("x", x)?;
     check_level("cl", cl)?;
@@ -251,6 +263,11 @@ pub fn fc_gauss_interval<T: Float>(x: T, cl: T) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`fc_gauss_interval`].
+///
+/// # References
+///
+/// Method: docs/methods/fc_gauss.md#fc_gauss_interval_sigma.
+/// Source: Feldman and Cousins (1998): no locator yet; not read.
 pub fn fc_gauss_interval_sigma<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2], Error> {
     check_finite("x", x)?;
     check_positive("sigma", sigma)?;

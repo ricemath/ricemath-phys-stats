@@ -43,6 +43,10 @@ use crate::uncertain::{
 /// # See also
 ///
 /// [`fc_acceptance`].
+///
+/// # References
+///
+/// Same method as `fc_interval`; see its entry.
 pub fn fc_interval_u<T: Float>(
     n: u32,
     b: Measured<T>,
@@ -86,6 +90,10 @@ pub fn fc_interval_u<T: Float>(
 /// # See also
 ///
 /// [`fc_acceptance`].
+///
+/// # References
+///
+/// Same method as `fc_interval`; see its entry.
 pub fn fc_interval_propagate<T: Float>(
     n: u32,
     value: [T; 4],

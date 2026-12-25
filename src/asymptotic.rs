@@ -72,6 +72,12 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 ///
 /// [`p_value_q_tilde`] for the boundary-adjusted statistic; [`cls_from_q`] for
 /// asymptotic `CLs`.
+///
+/// # References
+///
+/// Method: docs/methods/asymptotic.md#p_value_from_q.
+/// Source: Cowan et al. (2011): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     let z = q.sqrt();
@@ -116,6 +122,12 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 ///
 /// [`p_value_from_q`] for the half-chi-square statistic; [`cls_from_q`] for
 /// asymptotic `CLs`.
+///
+/// # References
+///
+/// Method: docs/methods/asymptotic.md#p_value_q_tilde.
+/// Source: Cowan et al. (2011): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     check_positive("mu_over_sigma", mu_over_sigma)?;
@@ -166,6 +178,12 @@ pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error
 ///
 /// [`p_value_from_q`] for the p-value alone; [`expected_cls_limit`] for expected
 /// upper limits.
+///
+/// # References
+///
+/// Method: docs/methods/asymptotic.md#cls_from_q.
+/// Source: Cowan et al. (2011): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
     check_nonneg("q", q)?;
     check_nonneg("q_asimov", q_asimov)?;
@@ -223,6 +241,12 @@ pub fn cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error> {
 ///
 /// [`cls_from_q`] for the observed ratio; [`crate::cls::cls_expected_limits`] for
 /// expected limits computed from Poisson counts.
+///
+/// # References
+///
+/// Method: docs/methods/asymptotic.md#expected_cls_limit.
+/// Source: Cowan et al. (2011): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error> {
     check_positive("sigma", sigma)?;
     check_level("cl", cl)?;

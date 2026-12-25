@@ -87,6 +87,12 @@ use crate::normal::z_from_p;
 /// # See also
 ///
 /// [`onoff_q`] tests a specified signal; [`onoff_profile_b`] estimates its background.
+///
+/// # References
+///
+/// Method: docs/methods/onoff.md#li_ma_z.
+/// Source: Li and Ma (1983): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -155,6 +161,11 @@ pub fn li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`onoff_q`] uses this background in a likelihood ratio; [`li_ma_z`] gives a signed significance.
+///
+/// # References
+///
+/// Method: docs/methods/onoff.md#onoff_profile_b.
+/// The definition or the derivation is in the method section.
 pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -224,6 +235,11 @@ pub fn onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<
 /// # See also
 ///
 /// [`onoff_profile_b`] returns the fitted background; [`li_ma_z`] gives the signed root at zero signal.
+///
+/// # References
+///
+/// Method: docs/methods/onoff.md#onoff_q.
+/// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error> {
     let bb = onoff_profile_b(n_on, n_off, tau, s)?;
     let e_on = s + bb;
@@ -329,6 +345,12 @@ fn p_bi_unchecked<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`onoff_z_bi`], [`li_ma_z`].
+///
+/// # References
+///
+/// Method: docs/methods/onoff.md#onoff_p_bi.
+/// The definition or the derivation is in the method section.
+/// Status: a gap; its source or derivation is not complete.
 pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -374,6 +396,12 @@ pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`onoff_p_bi`], [`li_ma_z`].
+///
+/// # References
+///
+/// Method: docs/methods/onoff.md#onoff_z_bi.
+/// The definition or the derivation is in the method section.
+/// Status: a gap; its source or derivation is not complete.
 pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;

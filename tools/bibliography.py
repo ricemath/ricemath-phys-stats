@@ -43,7 +43,7 @@ def public_functions(text: str) -> list[tuple[int, str]]:
         if line.startswith("}"):
             ctx, skip = None, False
         elif TRAIT_IMPL.match(line):
-            skip = True
+            skip = not line.rstrip().endswith("{}")
         elif (match := MOD_LINE.match(line)) or (match := IMPL_LINE.match(line)):
             ctx = match.group(1)
         elif (match := FN_LINE.match(line)) and not skip:
@@ -331,6 +331,8 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
             continue
         name = head[4:].strip()
         body = [x for x in part.rstrip("\n").splitlines() if not x.startswith("**Sources:**")]
+        while body and not body[-1].strip():
+            body.pop()
         entry = reg.entry(name)[1]
         link = BASE + entry["method"] if entry.get("method") else "docs/bibliography/functions.toml"
         said = [ref_text(reg, r) for r in entry.get("refs", [])] or ["no outside source"]
@@ -347,7 +349,10 @@ def rewrite_readme(reg: Register, text: str) -> str:
     total, done, gaps = counts(reg)
     line = (f"**Bibliography:** {done} of {total} public functions have a complete source or derivation and "
             f"{gaps} are listed as gaps. See [the bibliography]({BASE}docs/pages/bibliography.md).")
-    lines = [x for x in text.splitlines() if not x.startswith("**Bibliography:**")]
+    lines = text.splitlines()
+    old = [i for i, x in enumerate(lines) if x.startswith("**Bibliography:**")]
+    if old:
+        del lines[old[0] - 1 : old[0] + 1]
     at = lines.index("## Sources")
     lines[at + 1 : at + 1] = ["", line]
     return "\n".join(lines) + "\n"

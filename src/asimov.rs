@@ -83,6 +83,11 @@ use crate::float::Float;
 ///
 /// [`asimov_discovery_z_unc`] includes background uncertainty;
 /// [`asimov_exclusion_z`] estimates exclusion sensitivity.
+///
+/// # References
+///
+/// Method: docs/methods/asimov.md#asimov_discovery_z.
+/// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;
@@ -143,6 +148,13 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
 ///
 /// [`asimov_discovery_z`] assumes a known background;
 /// [`asimov_exclusion_z`] estimates exclusion with a known background.
+///
+/// # References
+///
+/// Method: docs/methods/asimov.md#asimov_discovery_z_unc.
+/// Source: Cowan et al. (2011): no locator yet; not read.
+/// Source: Cowan (2012): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;
@@ -211,6 +223,11 @@ pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Err
 ///
 /// [`asimov_discovery_z`] estimates discovery sensitivity;
 /// [`crate::cls_expected_limits`] forecasts exclusion limits and bands.
+///
+/// # References
+///
+/// Method: docs/methods/asimov.md#asimov_exclusion_z.
+/// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;

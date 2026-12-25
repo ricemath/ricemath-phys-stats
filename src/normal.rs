@@ -55,6 +55,11 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # See also
 ///
 /// [`normal_cdf`] gives the lower tail; [`z_from_p`] inverts this upper tail.
+///
+/// # References
+///
+/// Method: docs/methods/normal.md#normal_sf.
+/// The definition or the derivation is in the method section.
 pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -97,6 +102,11 @@ pub fn normal_sf<T: Float>(z: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`normal_sf`] gives the upper tail; [`z_from_p`] inverts an upper-tail p-value.
+///
+/// # References
+///
+/// Method: docs/methods/normal.md#normal_cdf.
+/// The definition or the derivation is in the method section.
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -142,6 +152,11 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`normal_sf`] maps significance to an upper-tail p-value; [`normal_cdf`] gives the lower tail.
+///
+/// # References
+///
+/// Method: docs/methods/normal.md#z_from_p.
+/// The definition or the derivation is in the method section.
 pub fn z_from_p<T: Float>(p: T) -> Result<T, Error> {
     check_positive("p", p)?;
     if p < T::MIN_POSITIVE || p >= T::ONE {
@@ -227,6 +242,10 @@ fn tail_propagate<T: Float>(
 /// # See also
 ///
 /// [`normal_cdf_u`] for the lower tail; [`z_from_p_u`] for the inverse.
+///
+/// # References
+///
+/// Same method as `normal_sf`; see its entry.
 pub fn normal_sf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     normal_sf_propagate([z.value()], [z.std_dev()], None).map(|p| p.output)
 }
@@ -258,6 +277,10 @@ pub fn normal_sf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainEr
 /// # See also
 ///
 /// [`normal_sf_u`] for the upper tail.
+///
+/// # References
+///
+/// Same method as `normal_cdf`; see its entry.
 pub fn normal_cdf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     normal_cdf_propagate([z.value()], [z.std_dev()], None).map(|p| p.output)
 }
@@ -290,6 +313,10 @@ pub fn normal_cdf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainE
 /// # See also
 ///
 /// [`normal_cdf_propagate`] for the lower tail.
+///
+/// # References
+///
+/// Same method as `normal_sf`; see its entry.
 pub fn normal_sf_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -323,6 +350,10 @@ pub fn normal_sf_propagate<T: Float>(
 /// # See also
 ///
 /// [`normal_sf_propagate`] for the upper tail.
+///
+/// # References
+///
+/// Same method as `normal_cdf`; see its entry.
 pub fn normal_cdf_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -366,6 +397,10 @@ pub fn normal_cdf_propagate<T: Float>(
 /// # See also
 ///
 /// [`normal_sf_u`] maps `z` back to a p-value.
+///
+/// # References
+///
+/// Same method as `z_from_p`; see its entry.
 pub fn z_from_p_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     z_from_p_propagate([p.value()], [p.std_dev()], None).map(|r| r.output)
 }
@@ -396,6 +431,10 @@ pub fn z_from_p_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainErr
 /// # See also
 ///
 /// [`normal_sf_propagate`] for the forward map.
+///
+/// # References
+///
+/// Same method as `z_from_p`; see its entry.
 pub fn z_from_p_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],

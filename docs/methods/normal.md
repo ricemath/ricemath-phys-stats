@@ -17,8 +17,9 @@ substitution `t -> t / sqrt 2`.
 
 Equation: `Phi(z) = erfc(-z / sqrt 2) / 2`.
 
-Steps: `InvalidInput` for NaN; otherwise the formula. Definition: the integral of the density from minus
-infinity to `z`; same substitution as `normal_sf`.
+Steps: `InvalidInput` for NaN; otherwise the formula.
+
+Definition: the integral of the density from minus infinity to `z`; same substitution as `normal_sf`.
 
 ## z_from_p
 

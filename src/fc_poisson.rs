@@ -145,6 +145,12 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 ///
 /// [`fc_interval`] inverts acceptance intervals on a signal grid;
 /// [`crate::central_interval`] gives a classical central interval without background.
+///
+/// # References
+///
+/// Method: docs/methods/fc_poisson.md#fc_acceptance.
+/// Source: Feldman and Cousins (1998): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
     check_mean("mu", mu)?;
     check_mean("b", b)?;
@@ -206,6 +212,12 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 /// [`fc_acceptance`] gives accepted counts for a proposed mean;
 /// [`crate::central_interval`] gives a central interval without background;
 /// [`crate::cls_upper_limit`] gives a CLs upper signal bound.
+///
+/// # References
+///
+/// Method: docs/methods/fc_poisson.md#fc_interval.
+/// Source: Feldman and Cousins (1998): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;
     check_mean("b", b)?;

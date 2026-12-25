@@ -4,3 +4,4 @@ t1: read AGENTS/specs/checks. Design: tools/bibliography.py, register in docs/bi
 t2: now writing register (works/functions toml), methods, tool, tests. fc_gauss spec says read via but no read work exists: register says none + note (report it).
 t3: wrote works/functions toml + methods asimov..cash; next methods cls..uncertain, tool, tests
 t4: methods all written; next tools/bibliography.py + tests + gate + AGENTS + README + spec work: keys
+t5: tool written, register generated, check ok? next: run existing checks (check_specs, user_text, pages, fn_docs, cargo fmt/test doc), spec work: keys, tests, gate, AGENTS, README doc

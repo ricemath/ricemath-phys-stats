@@ -115,6 +115,11 @@ fn cstat_term<T: Float>(n: u32, m: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cstat`] is non-negative and has a known mean; [`wstat`] handles an off region.
+///
+/// # References
+///
+/// Method: docs/methods/cash.md#cash.
+/// The definition or the derivation is in the method section.
 pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
     check_lengths(counts, model)?;
     let mut sum = T::ZERO;
@@ -164,6 +169,11 @@ pub fn cash<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cash`] drops the terms of the data only; [`cstat_expected`] gives its mean.
+///
+/// # References
+///
+/// Method: docs/methods/cash.md#cstat.
+/// The definition or the derivation is in the method section.
 pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
     check_lengths(counts, model)?;
     let mut sum = T::ZERO;
@@ -214,6 +224,12 @@ pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
 /// # See also
 ///
 /// [`cstat`] is the statistic; [`wstat`] has a background without a model.
+///
+/// # References
+///
+/// Method: docs/methods/cash.md#cstat_expected.
+/// The definition or the derivation is in the method section.
+/// Status: a gap; its source or derivation is not complete.
 pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
     if model.is_empty() {
         return Err(invalid("model", "must have at least 1 element"));
@@ -292,6 +308,11 @@ pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
 /// # See also
 ///
 /// [`cstat`] for a modelled background; [`crate::li_ma_z`] for one bin at zero signal.
+///
+/// # References
+///
+/// Method: docs/methods/cash.md#wstat.
+/// The definition or the derivation is in the method section.
 pub fn wstat<T: Float>(
     on_counts: &[u32],
     off_counts: &[u32],
