@@ -361,7 +361,8 @@ static int32_t vector_call(const char *name, const double *const *in, size_t n, 
     } else {
         uint32_t *second = to_counts(in[1], n);
         double value = 0.0;
-        code = rm_physstats_wstat(first, second, in[2], n, in[3][0], &value, detail);
+        const double tau = (in[3] != NULL) ? in[3][0] : 0.0;
+        code = rm_physstats_wstat(first, second, in[2], n, tau, &value, detail);
         out[0] = value;
         mxFree(second);
     }
