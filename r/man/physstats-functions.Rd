@@ -6,6 +6,8 @@
 \alias{cls_values} \alias{cls_upper_limit} \alias{cls_expected_limits} \alias{fc_acceptance}
 \alias{fc_interval} \alias{p_value_from_q} \alias{p_value_q_tilde} \alias{cls_from_q}
 \alias{expected_cls_limit} \alias{li_ma_z} \alias{onoff_profile_b} \alias{onoff_q}
+\alias{onoff_p_bi} \alias{onoff_z_bi} \alias{fc_gauss_acceptance} \alias{fc_gauss_interval}
+\alias{fc_gauss_interval_sigma}
 \alias{gross_vitells_p_global} \alias{trials_factor} \alias{sidak_p_global}
 \title{Statistics for counting experiments}
 \description{
