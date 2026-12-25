@@ -3,23 +3,34 @@
 //! the declarations come from the generator and every export symbol exists in both precisions.
 #![cfg(test)]
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::path::{Path, PathBuf};
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn library() -> Option<PathBuf> {
     let lib = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| root().join("target"), PathBuf::from)
         .join("release/libricemath_phys_stats_capi.a");
-    let have_cc = Command::new("cc").arg("--version").output().is_ok();
+    let have_cc = tool_present::tool_present("cc", "--version");
     (have_cc && lib.is_file()).then_some(lib)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn multi_declarations_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
         .current_dir(root())
@@ -32,6 +43,7 @@ fn multi_declarations_are_current() {
     );
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_replay_edges_and_threads() {
     let Some(lib) = library() else {

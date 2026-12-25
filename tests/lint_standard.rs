@@ -1,4 +1,7 @@
 //! Exercise the optional JavaScript gate step with absent inputs and missing tools.
+#![cfg(unix)]
+
+mod tool_present;
 
 use std::process::Command;
 
@@ -14,6 +17,9 @@ fn javascript_step(setup: &str) -> String {
 
 #[test]
 fn javascript_without_inputs_reports_why_it_is_skipped() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     // Given no JavaScript inputs, when the gate step runs, then it reports the skip reason.
     let output =
         javascript_step("find() { :; }\nhave() { echo UNEXPECTED_TOOL_LOOKUP; return 1; }");
@@ -24,6 +30,9 @@ fn javascript_without_inputs_reports_why_it_is_skipped() {
 
 #[test]
 fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     // Given no node, when the gate checks tools, then it fails before running any step.
     let gate = include_str!("../tools/gate.sh");
     let (_, rest) = gate.split_once("fail() ").unwrap();
@@ -50,6 +59,9 @@ fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
 
 #[test]
 fn javascript_inputs_run_node_and_typescript_checks() {
+    if !tool_present::tool_present("bash", "--version") {
+        return;
+    }
     // Given JavaScript and TypeScript tools, when the step runs, then both checks run.
     let output = javascript_step(
         "find() { echo wasm/js/probe.js; }\n\
