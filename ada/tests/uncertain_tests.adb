@@ -53,7 +53,9 @@ is
    --  The reference file lives in tests/data of the repository.
    Reference : constant String := "tests/data/uncertain_reference.tsv";
 
-   procedure Each_Row (Name : String; Visit : not null access procedure (R : Fields)) is
+   procedure Each_Row
+     (Name : String; Visit : not null access procedure (R : Fields))
+   is
       File  : Ada.Text_IO.File_Type;
       Found : Natural := 0;
    begin
@@ -92,7 +94,8 @@ is
             Assert (Near (V.Value, F (R (4))), "reference value");
             Assert (Near (V.Gradient (1), F (Grad (1))), "reference d/dq");
             Assert (Near (V.Gradient (2), F (Grad (2))), "reference d/dqa");
-            Assert (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
+            Assert
+              (Same_Bits (V.Value, Plain.Value), "bits of the plain value");
          end if;
       end Visit;
    begin
@@ -146,28 +149,30 @@ is
 
    procedure Test_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Corr  : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
-      Plain : constant U.Measured_Result :=
+      Corr      : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Plain     : constant U.Measured_Result :=
         U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2));
-      Corr_R : constant U.Measured_Result :=
+      Corr_R    : constant U.Measured_Result :=
         U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2), Corr);
-      G     : constant U.Gradient_Array := Corr_R.Gradient;
-      Want  : constant Long_Float :=
+      G         : constant U.Gradient_Array := Corr_R.Gradient;
+      Want      : constant Long_Float :=
         Ada.Numerics.Long_Elementary_Functions.Sqrt
-          ((G (1) * 0.1) ** 2
-           + (G (2) * 0.2) ** 2
+          ((G (1) * 0.1)
+           **2
+           + (G (2) * 0.2)**2
            + 2.0 * 0.5 * G (1) * 0.1 * G (2) * 0.2);
-      Seam  : constant U.Measured_Result :=
+      Seam      : constant U.Measured_Result :=
         U.Cls_From_Q ((0.0, 0.1), (6.0, 0.2));
-      Exact : constant U.Measured_Result :=
+      Exact     : constant U.Measured_Result :=
         U.Cls_From_Q ((0.0, 0.0), (6.0, 0.0));
       Near_Zero : constant U.Measured_Result :=
         U.Cls_From_Q ((0.1, 0.1), (6.0, 0.2));
-      Bad   : constant U.Measured_Result :=
+      Bad       : constant U.Measured_Result :=
         U.Cls_From_Q ((2.0, 0.1), (6.0, 0.2), [[1.0, 2.0], [2.0, 1.0]]);
    begin
       Assert (Plain.Success and then Corr_R.Success, "cases available");
-      Assert (Near (Corr_R.Std_Dev, Want), "variance has the correlation term");
+      Assert
+        (Near (Corr_R.Std_Dev, Want), "variance has the correlation term");
       Assert (Corr_R.Std_Dev > Plain.Std_Dev, "positive correlation adds");
       Assert (not Seam.Success, "slope at q = 0 is unavailable");
       Assert (not Exact.Success, "the gradient is promised, so also exact");
