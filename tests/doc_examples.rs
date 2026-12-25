@@ -761,7 +761,7 @@ fn ex_onoff_z_bi() -> Result<String, Error> {
 
 type Example = fn() -> Result<String, Error>;
 
-const EXAMPLES: [(&str, Example); 47] = [
+const EXAMPLES: [(&str, Example); 49] = [
     ("normal_sf", ex_normal_sf),
     ("normal_cdf", ex_normal_cdf),
     ("z_from_p", ex_z_from_p),
