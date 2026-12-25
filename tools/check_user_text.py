@@ -63,8 +63,7 @@ def scan_markdown(path: Path) -> list[tuple[int, str, str]]:
             continue
         if in_code:
             continue
-        for message in problems(line):
-            hits.append((number, message, line.strip()))
+        hits.extend((number, message, line.strip()) for message in problems(line))
     return hits
 
 
@@ -74,13 +73,12 @@ def scan_lines(path: Path, wanted: re.Pattern[str]) -> list[tuple[int, str, str]
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not wanted.match(line):
             continue
-        for message in problems(line):
-            hits.append((number, message, line.strip()))
+        hits.extend((number, message, line.strip()) for message in problems(line))
     return hits
 
 
 def page_files() -> list[Path]:
-    """The pages and notes that a user reads, without the excluded folders."""
+    """Return the pages and notes that a user reads, without the excluded folders."""
     files: list[Path] = [ROOT / n for n in ("README.md", "CHANGELOG.md") if (ROOT / n).is_file()]
     files.extend(sorted(ROOT.glob("*/README.md")))
     files.extend(sorted((ROOT / "docs").glob("*.md")))
@@ -94,6 +92,7 @@ def page_files() -> list[Path]:
 
 
 def run() -> int:
+    """Scan the user text and return 1 when a problem is found."""
     failures = 0
     checked = 0
     for path in page_files():
@@ -119,10 +118,14 @@ def run() -> int:
 
 
 def self_test() -> int:
+    """Check the rules on known lines and return 1 when one fails."""
     cases = [
         ("the plan row X is done", ["plan row"]),
         ("see the plan rows of 0.1", ["plan row"]),
-        ("task PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS", ["task name", "Row or task before a task name"]),
+        (
+            "task PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS",
+            ["task name", "Row or task before a task name"],
+        ),
         ("the name PHYSSTAT-SVERIF-4-RECHECK-1 is listed", ["task name"]),
         ("Row PHYSSTAT-FOO here", ["Row or task before a task name"]),
         ("the cobol name RM-ABC-OK is real", []),
