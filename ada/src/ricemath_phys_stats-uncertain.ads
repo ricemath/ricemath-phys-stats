@@ -66,4 +66,25 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    function Li_Ma_Z
      (N_On, N_Off : Natural; Alpha : Measured) return Measured_Result;
    function Lower_Limit (N : Natural; Cl : Measured) return Measured_Result;
+   function Upper_Limit (N : Natural; Cl : Measured) return Measured_Result;
+
+   --  Counts stay exact; the mean is Measured.
+   function Poisson_Pmf (N : Natural; Mu : Measured) return Measured_Result;
+   function Poisson_Cdf (N : Natural; Mu : Measured) return Measured_Result;
+   function Poisson_Sf (N : Natural; Mu : Measured) return Measured_Result;
+
+   --  Counts stay exact; Tau and S are Measured. The n_off = 0 corner is a
+   --  seam: the side with the larger standard deviation is used and the
+   --  result has the near_limit note for s.
+   function Onoff_Profile_B
+     (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Onoff_Q
+     (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
+      return Measured_Result;
+
+   function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
+   function Sidak_P_Global
+     (P_Local, Trials : Measured; R : Correlation := Identity)
+      return Measured_Result;
 end Ricemath_Phys_Stats.Uncertain;
