@@ -1,0 +1,43 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: count_ratio
+module: count_ratio
+status: implemented
+row: PHYSSTAT-RATIO-OF-COUNTS-AND-HARDNESS-RATIO-RS
+functions: [count_ratio_interval, hardness_ratio_interval]
+signatures: |
+  pub fn count_ratio_interval<T: Float>(a: u32, b: u32, exposure_a: T, exposure_b: T, cl: T, method: RatioMethod<T>) -> Result<(T, Option<T>), Error>
+  pub fn hardness_ratio_interval<T: Float>(hard: u32, soft: u32, exposure_hard: T, exposure_soft: T, cl: T, method: RatioMethod<T>) -> Result<[T; 2], Error>
+summary: "limits for the ratio of two Poisson counts and for the hardness ratio, from the limits of the binomial fraction a / (a + b)"
+fixture: tests/data/count_ratio.tsv
+formula: "p = r ea / (r ea + eb); r = p / (1 - p) eb / ea; hardness = (r - 1) / (r + 1); derived in docs/expansion/count-ratio.md"
+range_note: "1 <= a + b <= 1e6; exposures finite and above 0; cl in (0, 1); no background subtraction"
+citations:
+  - source: "Przyborowski, J. and Wilenski, H. (1940), Homogeneity of results in testing samples from Poisson series, Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313 (a Poisson count given the sum is binomial)"
+    locator: "missing"
+    read: none
+  - source: "Clopper, C. J. and Pearson, E. S. (1934), The use of confidence or fiducial limits illustrated in the case of the binomial, Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404 (method Exact)"
+    locator: "missing"
+    read: none
+  - source: "Wilson, E. B. (1927), Probable Inference, the Law of Succession, and Statistical Inference, Journal of the American Statistical Association 22(158), 209-212, doi:10.1080/01621459.1927.10502953 (method Wilson)"
+    locator: "missing"
+    read: none
+  - source: "Park, T., Kashyap, V. L., Siemiginowska, A., van Dyk, D. A., Zezas, A., Heinke, C. and Wargelin, B. J. (2006), Bayesian Estimation of Hardness Ratios: Modeling and Computations, The Astrophysical Journal 652(1), 610-628, doi:10.1086/507406 (hardness ratio; method Bayes is the beta posterior of the fraction, not their full model)"
+    locator: "missing"
+    read: none
+  - source: "Derivation of the ratio and hardness-ratio maps in this repository"
+    locator: "docs/expansion/count-ratio.md"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O values (mpmath at 60 digits) only; called, source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath binomial sums, Wilson roots and beta quantiles at 60 digits; small and large counts, unequal exposures, a = 0, b = 0"
+    test: tests/count_ratio.rs
+  - route: X
+    what: "true coverage of the Exact method summed over all counts is not below cl"
+    test: tests/count_ratio.rs
+  - route: P
+    what: "equal exposures: hardness = (r - 1) / (r + 1) and 2 p - 1; b = 0 gives no upper limit; both counts 0 is an error"
+    test: tests/count_ratio.rs
+types: [f32, f64]

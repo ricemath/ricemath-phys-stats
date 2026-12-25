@@ -63,7 +63,7 @@ def wilson(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     z = mp.sqrt(2) * mp.erfinv(1 - al)
     root = z * mp.sqrt(mp.mpf(k) * (n - k) / n + z * z / 4)
     lo = max((k + z * z / 2 - root) / (n + z * z), mp.mpf(0))
-    hi = min((k + z * z / 2 + root) / (n + z * z), mp.mpf(1))
+    hi = mp.mpf(1) if k == n else min((k + z * z / 2 + root) / (n + z * z), mp.mpf(1))
     return lo, hi
 
 
