@@ -1,5 +1,4 @@
 //! The C exports of the count ratio and the hardness ratio: oracle replay and absent limits.
-#![expect(unsafe_code, reason = "the test calls the C exports")]
 use ricemath_phys_stats_capi::*;
 
 fn zero() -> RmPhysstatsErrorDetail {
