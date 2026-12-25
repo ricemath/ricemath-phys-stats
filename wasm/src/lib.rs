@@ -60,7 +60,7 @@ fn count(v: f64) -> Result<u32, Fault> {
 macro_rules! functions {
     ($($id:literal: $name:ident ($($p:ident: $kind:ident),+) => $shape:ident;)+) => {
         /// Function numbers in C export declaration order.
-        pub const FUNCTION_NAMES: [&CStr; 30] = [$({
+        pub const FUNCTION_NAMES: [&CStr; 36] = [$({
             const NAME: &str = concat!(stringify!($name), "\0");
             match CStr::from_bytes_with_nul(NAME.as_bytes()) { Ok(n) => n, Err(_) => c"" }
         }),+];
@@ -114,6 +114,12 @@ functions! {
     27: upper_limit (n: count, cl: real) => real;
     28: lower_limit (n: count, cl: real) => real;
     29: central_interval (n: count, cl: real) => array;
+    30: beta_cdf (x: real, a: real, b: real) => real;
+    31: beta_quantile (p: real, a: real, b: real) => real;
+    32: fraction_interval_bayes (k: count, n: count, cl: real, prior_a: real, prior_b: real) => array;
+    33: fraction_median_bayes (k: count, n: count, prior_a: real, prior_b: real) => real;
+    34: fraction_interval_exact (k: count, n: count, cl: real) => array;
+    35: fraction_interval_wilson (k: count, n: count, cl: real) => array;
 }
 use stats::uncertain::{Propagated, Unavailable, UncertainError};
 // Map an uncertainty error; `plain` lists the argument names in plain order.
@@ -360,7 +366,7 @@ export! {
     rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr()));
     rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0));
     rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 30;
+    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 36;
     rm_physstats_wasm_function_name(function: u32) -> u32, "Static C name address, or zero for an unknown number.", {
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
     };
@@ -503,7 +509,7 @@ mod tests {
         call_u::<f64>(19, &[3.0, 1.1, 0.1, 2.2, 0.2], &mut out, &mut reasons).unwrap();
         assert_eq!((out.len(), reasons.len()), (3 * 5, 3));
         // No measured form for the integer outputs.
-        for f in [24, 25, 30] {
+        for f in [24, 25, 36] {
             assert!(matches!(
                 call_u::<f64>(f, &[], &mut out, &mut reasons),
                 Err(Fault::BadCall(_))
@@ -530,7 +536,7 @@ mod tests {
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
             assert_eq!(actual.to_str().unwrap(), expected);
         }
-        for f in [30, u32::MAX] {
+        for f in [36, u32::MAX] {
             assert_eq!(run::<f64>(f), 100);
             assert_eq!(rm_physstats_wasm_result_len(), 0);
         }
