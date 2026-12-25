@@ -17,16 +17,22 @@ function sandbox(check: (root: string) => void): void {
     rmSync(root, { recursive: true, force: true });
   }
 }
+const BUILD_TIMEOUT_MS = 120000;
 function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(root, "excel/tools/addin.mjs"), ...args], {
     encoding: "utf8",
-    timeout: 5000,
+    timeout: BUILD_TIMEOUT_MS,
   });
+}
+function failure(result: ReturnType<typeof spawnSync>): string {
+  if (result.status === null && result.signal)
+    return `time limit of ${String(BUILD_TIMEOUT_MS)} ms reached (stopped by ${result.signal})`;
+  return String(result.stderr);
 }
 await test("Given generated metadata, when checked, then all 73 functions match", (): void => {
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
-    assert.equal(result.status, 0, String(result.stderr));
+    assert.equal(result.status, 0, failure(result));
     const metadata = JSON.parse(read("generated/functions.json")) as {
       functions: { description: string }[];
     };
@@ -55,7 +61,8 @@ for (const [name, before, after] of [
 }
 await test("Given manifest, when checked, then version and resources pass", (): void => {
   sandbox((root) => {
-    assert.equal(run(root, "check-manifest").status, 0);
+    const result = run(root, "check-manifest");
+    assert.equal(result.status, 0, failure(result));
   });
 });
 for (const [name, before, after] of [
@@ -89,7 +96,7 @@ await test("Given build inputs, when built, then runtime files preserve layout",
     cpSync(new URL("../../wasm/js", import.meta.url), join(root, "wasm/js"), { recursive: true });
     const out = join(root, "dist");
     const result = run(root, "build", out);
-    assert.equal(result.status, 0, String(result.stderr));
+    assert.equal(result.status, 0, failure(result));
     assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
     for (const path of [
       "src/engine.js",

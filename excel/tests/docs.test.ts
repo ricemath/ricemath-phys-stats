@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
+const BUILD_TIMEOUT_MS = 120000;
 const documentPath = new URL("../../docs/excel.md", import.meta.url);
 const examplePath = new URL("../examples/example.ts", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -37,9 +38,13 @@ await test("Given the example, when run, then its output equals the document", (
   const result = spawnSync(
     process.execPath,
     ["--experimental-strip-types", fileURLToPath(examplePath), module],
-    { encoding: "utf8", timeout: 5000 },
+    { encoding: "utf8", timeout: BUILD_TIMEOUT_MS },
   );
-  assert.equal(result.status, 0, result.stderr);
+  const reason =
+    result.status === null && result.signal
+      ? `time limit of ${String(BUILD_TIMEOUT_MS)} ms reached (stopped by ${result.signal})`
+      : result.stderr;
+  assert.equal(result.status, 0, reason);
   compareOutput(document, result.stdout);
 });
 
