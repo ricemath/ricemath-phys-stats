@@ -327,8 +327,7 @@ is
         Finish
           (Plain.Value,
            [1.0
-            / Plain_Limits.P.Pmf
-                (Plain_Limits.P.Wide_Count (N), Plain.Value),
+            / Plain_Limits.P.Pmf (Plain_Limits.P.Wide_Count (N), Plain.Value),
             0.0],
            [Cl.Std_Dev, 0.0],
            1,
@@ -419,8 +418,7 @@ is
       Plain : constant Plain_Lee.Result :=
         Plain_Lee.Sidak_P_Global (P_Local.Value, Trials.Value);
       Np    : constant Note := Range_Note ("p_local", P_Local, 0.0, 1.0);
-      Nt    : constant Note :=
-        Range_Note ("trials", Trials, 1.0, Real'Last);
+      Nt    : constant Note := Range_Note ("trials", Trials, 1.0, Real'Last);
       P     : constant Real := P_Local.Value;
       N     : constant Real := Trials.Value;
       L     : Real;
