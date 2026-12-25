@@ -10,7 +10,8 @@ is
    package Gaussian is new Ricemath_Phys_Stats.Normal (Real);
    Max_Prior : constant := 1_000_000;
 
-   function Bad (E : Error) return Interval_Result is (False, E);
+   function Bad (E : Error) return Interval_Result
+   is (False, E);
 
    --  Null when the fraction is valid, else the fault.
    function Check_Fraction (K, N : Natural) return Chk.Verdict
@@ -97,11 +98,11 @@ is
    function Fraction_Interval_Exact
      (K, N : Natural; Cl : Real) return Interval_Result
    is
-      V          : Chk.Verdict := Check_Fraction (K, N);
-      Half       : Real;
-      Xn, Xk     : Real;
-      Low, High  : Real;
-      Rl, Rh     : Beta_Law.Result;
+      V         : Chk.Verdict := Check_Fraction (K, N);
+      Half      : Real;
+      Xn, Xk    : Real;
+      Low, High : Real;
+      Rl, Rh    : Beta_Law.Result;
    begin
       if V.Ok then
          V := Chk.Check_Level ("cl", Cl);
@@ -140,11 +141,11 @@ is
    function Fraction_Interval_Wilson
      (K, N : Natural; Cl : Real) return Interval_Result
    is
-      V              : Chk.Verdict := Check_Fraction (K, N);
-      Zr             : Gaussian.Result;
-      Z, Z2, Xn, Xk  : Real;
-      Disc, Den      : Real;
-      Low, High      : Real;
+      V             : Chk.Verdict := Check_Fraction (K, N);
+      Zr            : Gaussian.Result;
+      Z, Z2, Xn, Xk : Real;
+      Disc, Den     : Real;
+      Low, High     : Real;
    begin
       if V.Ok then
          V := Chk.Check_Level ("cl", Cl);
@@ -163,9 +164,7 @@ is
       Disc := (Xk * (Xn - Xk)) / Xn + Z2 / 4.0;
       Den := Xn + Z2;
       High :=
-        (if K = N
-         then 1.0
-         else ((Xk + Z2 / 2.0) + Z * Ops.Sqrt (Disc)) / Den);
+        (if K = N then 1.0 else ((Xk + Z2 / 2.0) + Z * Ops.Sqrt (Disc)) / Den);
       Low := (if K = 0 then 0.0 else (Xk * Xk) / ((Xn * Den) * High));
       return (True, Order (Low, High));
    end Fraction_Interval_Wilson;

@@ -29,10 +29,11 @@ is
       Z2 : constant Real := Z * Z;
    begin
       return
-        (1.0 / 12.0
-         - (1.0 / 360.0
-            - (1.0 / 1260.0 - (1.0 / 1680.0 - (1.0 / 1188.0) / Z2) / Z2)
-              / Z2)
+        (1.0
+         / 12.0
+         - (1.0
+            / 360.0
+            - (1.0 / 1260.0 - (1.0 / 1680.0 - (1.0 / 1188.0) / Z2) / Z2) / Z2)
            / Z2)
         / Z;
    end Series;
@@ -55,8 +56,8 @@ is
 
    --  u ln(u/mu) + mu - u without cancellation near u = mu.
    function Bd0 (U, Mu : Real) return Real is
-      D   : constant Real := U - Mu;
-      Sum : constant Real := U + Mu;
+      D               : constant Real := U - Mu;
+      Sum             : constant Real := U + Mu;
       V, S, Ej, V2, T : Real;
    begin
       if abs D < Sum / 10.0 then
