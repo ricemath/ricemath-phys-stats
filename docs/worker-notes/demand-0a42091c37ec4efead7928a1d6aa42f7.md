@@ -1,2 +1,3 @@
 Plan: read AGENTS.md, build tools/bibliography.py + register files + tests.
 t1: read AGENTS/specs/checks. Design: tools/bibliography.py, register in docs/bibliography, methods in docs/methods, modules.txt scope. Next: write register+methods, tool, tests.
+- 2026-12-25T23:17:49Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-0a42091c37ec4efead7928a1d6aa42f7.md.
