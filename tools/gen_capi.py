@@ -108,8 +108,10 @@ def join_signatures(source: str) -> Iterator[str]:
                 parts.append(more.strip())
                 if more.rstrip().endswith("{"):
                     break
-            line = " ".join(parts).replace("( ", "(").replace(", )", ")").replace(",)", ")")
-        yield line
+            joined = " ".join(parts).replace("( ", "(").replace(", )", ")").replace(",)", ")")
+            yield joined
+        else:
+            yield line
 
 
 def functions(source: str, types: dict[str, str]) -> Iterator[tuple[str, str]]:
