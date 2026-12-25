@@ -117,3 +117,5 @@ UDF(fraction_interval_bayes, FRACTION_INTERVAL_BAYES, CCRRR, A2, "Bayesian fract
 UDF(fraction_median_bayes, FRACTION_MEDIAN_BAYES, CCRR, S, "Bayesian fraction median; a=k: successes,b=n: trials,c=prior_a,d=prior_b: shapes; result: fraction.")
 UDF(fraction_interval_exact, FRACTION_INTERVAL_EXACT, CCR, A2, "Exact (Clopper-Pearson) fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")
 UDF(fraction_interval_wilson, FRACTION_INTERVAL_WILSON, CCR, A2, "Wilson fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")
+UDF(onoff_p_bi, ONOFF_P_BI, CCR, S, "Binomial on/off p-value; a=n_on,b=n_off: events,c=tau: exposure ratio; result: probability.")
+UDF(onoff_z_bi, ONOFF_Z_BI, CCR, S, "Binomial on/off significance; a=n_on,b=n_off: events,c=tau: exposure ratio; result: Gaussian standard deviations.")

@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Excel XLL: `ONOFF_P_BI` and `ONOFF_Z_BI` (the binomial on/off p-value and significance) are now in the add-in, with the same error rules as the other functions.
 - R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.
 - C, C#, Java and Python: the 10 functions for fractions, the beta function, and the Cash and W statistics (`beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected`, `wstat`), each with a `float` form. Arrays go in as a pointer and a length. The Python functions are in the ctypes package; the compiled module does not have them yet.
 - COBOL: a coverage test in the gate fails when a function with an uncertainty form has no `-U` entry in `cobol/`, and a new page `docs/cobol.md` shows a plain call and a call with an uncertainty for each function.
