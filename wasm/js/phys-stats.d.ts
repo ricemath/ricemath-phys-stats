@@ -24,7 +24,7 @@ export type ClsExpectedLimits = Readonly<{
 }>;
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
 export type CstatExpected = Readonly<{ mean: number; variance: number }>;
-export type FractionInterval =Readonly<{ low: number; high: number }>;
+export type FractionInterval = Readonly<{ low: number; high: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
 /** A lower and an upper end. */
 export type Ends = Readonly<{ lower: number; upper: number }>;
