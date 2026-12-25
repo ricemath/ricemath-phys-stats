@@ -149,6 +149,26 @@ int32_t rm_physstats_lower_limit_f32(uint32_t n, float cl, float *out, RmPhyssta
 int32_t rm_physstats_central_interval(uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Central Poisson interval; out points to two values. */
 int32_t rm_physstats_central_interval_f32(uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Binomial on/off p-value. */
+int32_t rm_physstats_onoff_p_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
+/* Binomial on/off p-value. */
+int32_t rm_physstats_onoff_p_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
+/* Binomial on/off significance. */
+int32_t rm_physstats_onoff_z_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
+/* Binomial on/off significance. */
+int32_t rm_physstats_onoff_z_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins acceptance range; out points to two values. */
+int32_t rm_physstats_fc_gauss_acceptance(double m, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins acceptance range; out points to two values. */
+int32_t rm_physstats_fc_gauss_acceptance_f32(float m, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins interval; out points to two values. */
+int32_t rm_physstats_fc_gauss_interval(double x, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins interval; out points to two values. */
+int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins interval with a standard deviation; out points to two values. */
+int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Gaussian Feldman-Cousins interval with a standard deviation; out points to two values. */
+int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif

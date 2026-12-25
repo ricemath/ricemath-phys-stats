@@ -358,6 +358,21 @@ export!("Classical Poisson lower limit.", rm_physstats_lower_limit, rm_physstats
 export!("Central Poisson interval; out points to two values.", rm_physstats_central_interval, rm_physstats_central_interval_f32, (n: count, cl: real, out: pair_output), {
     ricemath_phys_stats::central_interval(n,cl).map(|value| (out, value))
 });
+export!("Binomial on/off p-value.", rm_physstats_onoff_p_bi, rm_physstats_onoff_p_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
+    ricemath_phys_stats::onoff_p_bi(n_on, n_off, tau).map(|value| (out, value))
+});
+export!("Binomial on/off significance.", rm_physstats_onoff_z_bi, rm_physstats_onoff_z_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
+    ricemath_phys_stats::onoff_z_bi(n_on, n_off, tau).map(|value| (out, value))
+});
+export!("Gaussian Feldman-Cousins acceptance range; out points to two values.", rm_physstats_fc_gauss_acceptance, rm_physstats_fc_gauss_acceptance_f32, (m: real, cl: real, out: pair_output), {
+    ricemath_phys_stats::fc_gauss_acceptance(m, cl).map(|value| (out, value))
+});
+export!("Gaussian Feldman-Cousins interval; out points to two values.", rm_physstats_fc_gauss_interval, rm_physstats_fc_gauss_interval_f32, (x: real, cl: real, out: pair_output), {
+    ricemath_phys_stats::fc_gauss_interval(x, cl).map(|value| (out, value))
+});
+export!("Gaussian Feldman-Cousins interval with a standard deviation; out points to two values.", rm_physstats_fc_gauss_interval_sigma, rm_physstats_fc_gauss_interval_sigma_f32, (x: real, sigma: real, cl: real, out: pair_output), {
+    ricemath_phys_stats::fc_gauss_interval_sigma(x, sigma, cl).map(|value| (out, value))
+});
 #[cfg(test)]
 mod tests {
     use super::{
@@ -511,6 +526,11 @@ mod tests {
     row_test!(upper_limit_new_f64, f64, "", upper_limit, rm_physstats_upper_limit, real, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
     row_test!(lower_limit_new_f64, f64, "", lower_limit, rm_physstats_lower_limit, real, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
     row_test!(central_interval_new_f64, f64, "", central_interval, rm_physstats_central_interval, pair, (n: u32, cl: f64), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(onoff_p_bi_new_f64, f64, "", onoff_p_bi, rm_physstats_onoff_p_bi, real, (n_on: u32, n_off: u32, tau: f64), (1,1,0.0), 769, "tau", "must be above 0");
+    row_test!(onoff_z_bi_new_f64, f64, "", onoff_z_bi, rm_physstats_onoff_z_bi, real, (n_on: u32, n_off: u32, tau: f64), (1,1,0.0), 769, "tau", "must be above 0");
+    row_test!(fc_gauss_acceptance_new_f64, f64, "", fc_gauss_acceptance, rm_physstats_fc_gauss_acceptance, pair, (m: f64, cl: f64), (-1.0,0.9), 257, "m", "must be at least 0");
+    row_test!(fc_gauss_interval_new_f64, f64, "", fc_gauss_interval, rm_physstats_fc_gauss_interval, pair, (x: f64, cl: f64), (1.0,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(fc_gauss_interval_sigma_new_f64, f64, "", fc_gauss_interval_sigma, rm_physstats_fc_gauss_interval_sigma, pair, (x: f64, sigma: f64, cl: f64), (1.0,0.0,0.9), 513, "sigma", "must be above 0");
     row_test!(poisson_pmf_new_f32, f32, "_f32", poisson_pmf, rm_physstats_poisson_pmf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
     row_test!(poisson_cdf_new_f32, f32, "_f32", poisson_cdf, rm_physstats_poisson_cdf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
     row_test!(poisson_sf_new_f32, f32, "_f32", poisson_sf, rm_physstats_poisson_sf_f32, real, (n: u32, mu: f32), (1,-1.0), 513, "mu", "must be at least 0");
@@ -525,6 +545,11 @@ mod tests {
     row_test!(upper_limit_new_f32, f32, "_f32", upper_limit, rm_physstats_upper_limit_f32, real, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
     row_test!(lower_limit_new_f32, f32, "_f32", lower_limit, rm_physstats_lower_limit_f32, real, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
     row_test!(central_interval_new_f32, f32, "_f32", central_interval, rm_physstats_central_interval_f32, pair, (n: u32, cl: f32), (1,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(onoff_p_bi_new_f32, f32, "_f32", onoff_p_bi, rm_physstats_onoff_p_bi_f32, real, (n_on: u32, n_off: u32, tau: f32), (1,1,0.0), 769, "tau", "must be above 0");
+    row_test!(onoff_z_bi_new_f32, f32, "_f32", onoff_z_bi, rm_physstats_onoff_z_bi_f32, real, (n_on: u32, n_off: u32, tau: f32), (1,1,0.0), 769, "tau", "must be above 0");
+    row_test!(fc_gauss_acceptance_new_f32, f32, "_f32", fc_gauss_acceptance, rm_physstats_fc_gauss_acceptance_f32, pair, (m: f32, cl: f32), (-1.0,0.9), 257, "m", "must be at least 0");
+    row_test!(fc_gauss_interval_new_f32, f32, "_f32", fc_gauss_interval, rm_physstats_fc_gauss_interval_f32, pair, (x: f32, cl: f32), (1.0,2.0), 513, "cl", "must be above 0 and below 1");
+    row_test!(fc_gauss_interval_sigma_new_f32, f32, "_f32", fc_gauss_interval_sigma, rm_physstats_fc_gauss_interval_sigma_f32, pair, (x: f32, sigma: f32, cl: f32), (1.0,0.0,0.9), 513, "sigma", "must be above 0");
     macro_rules! boundary_test {
         ($test:ident, $ty:ty, $export:ident, $suffix:literal) => {
             #[test]
