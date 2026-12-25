@@ -42,7 +42,10 @@ await test("cash, cstat, cstat_expected and wstat match the reference data", asy
   const path = process.env.RICEMATH_PHYS_STATS_WASM;
   assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set");
   setEngine(await load(await readFile(path)));
-  const text = await readFile(new URL("../../tests/data/fraction_cash.tsv", import.meta.url), "utf8");
+  const text = await readFile(
+    new URL("../../tests/data/fraction_cash.tsv", import.meta.url),
+    "utf8",
+  );
   let checked = 0;
   for (const line of text.split("\n")) {
     if (checkRow(line)) {
