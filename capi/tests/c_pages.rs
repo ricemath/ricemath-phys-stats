@@ -4,9 +4,14 @@
 //! (the gate builds it first). Without them it skips, unless `RM_PAGES_STRICT` is set.
 #![cfg(test)]
 
+#[cfg(all(unix, not(target_env = "musl")))]
 use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 /// One example of the page: its name, its C code, and the output that the page shows.
 struct Block {
@@ -67,6 +72,7 @@ fn blocks(page: &str) -> Vec<Block> {
     out
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// Compiles a C file against the static library and returns what the program prints.
 fn compile_and_run(dir: &Path, name: &str, source: &str, lib: &Path) -> Result<String, String> {
     let src = dir.join(format!("{name}.c"));
@@ -88,6 +94,7 @@ fn compile_and_run(dir: &Path, name: &str, source: &str, lib: &Path) -> Result<S
     Ok(String::from_utf8_lossy(&run.stdout).trim_end().to_string())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String> {
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
@@ -100,7 +107,7 @@ fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String
     let lib = std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| root().join("target"), PathBuf::from)
         .join("release/libricemath_phys_stats_capi.a");
-    let have_cc = Command::new("cc").arg("--version").output().is_ok();
+    let have_cc = tool_present::tool_present("cc", "--version");
     if !(have_cc && lib.is_file()) {
         assert!(
             std::env::var_os("RM_PAGES_STRICT").is_none(),

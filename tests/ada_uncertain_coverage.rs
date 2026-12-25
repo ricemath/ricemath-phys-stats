@@ -2,8 +2,14 @@
 //! `_propagate` form has an Ada form, or is in the reasoned list below. The comparison is made by
 //! `tools/ada_uncertain_missing.py`; this file does not repeat it.
 
+#[cfg(unix)]
+mod tool_present;
+
 use std::fs;
-use std::path::{Path, PathBuf};
+#[cfg(unix)]
+use std::path::Path;
+use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
 
 /// Functions that cannot have an Ada uncertainty form, each with its reason.
@@ -25,11 +31,13 @@ const REASONED: &[(&str, &str)] = &[
     ),
 ];
 
+#[cfg(unix)]
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
 /// Names the comparison tool prints for a header folder and an Ada folder.
+#[cfg(unix)]
 fn missing(header: &Path, ada: &Path) -> Vec<String> {
     let tool = root().join("tools/ada_uncertain_missing.py");
     let out = Command::new("python3")
@@ -59,6 +67,7 @@ fn bad_reasons(list: &[(&str, &str)]) -> Vec<String> {
 }
 
 /// Names that are missing and not in the list; empty when the check passes.
+#[cfg(unix)]
 fn unexplained(header: &Path, ada: &Path, list: &[(&str, &str)]) -> Vec<String> {
     missing(header, ada)
         .into_iter()
@@ -66,8 +75,12 @@ fn unexplained(header: &Path, ada: &Path, list: &[(&str, &str)]) -> Vec<String> 
         .collect()
 }
 
+#[cfg(unix)]
 #[test]
 fn each_c_uncertainty_form_has_an_ada_form() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let gone = unexplained(&root().join("capi/include"), &root().join("ada"), REASONED);
     assert!(
         gone.is_empty(),
@@ -76,8 +89,12 @@ fn each_c_uncertainty_form_has_an_ada_form() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn check_fails_when_one_form_is_removed() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("ada-cover-copy");
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp).unwrap();
@@ -107,6 +124,6 @@ fn exception_without_a_true_reason_fails() {
 
 #[test]
 fn gate_runs_the_coverage_test() {
-    let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
+    let gate = fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh")).unwrap();
     assert!(gate.contains("cargo test --offline --locked $J --workspace"));
 }
