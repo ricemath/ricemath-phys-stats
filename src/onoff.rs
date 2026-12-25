@@ -36,8 +36,8 @@
 //! Fixture rows: `tests/fixtures/cases.tsv` and `cases_f32.tsv`, `args` = `n_on, n_off, alpha`
 //! or `n_on, n_off, tau, s` (counts with `c.count(i)`); result vector `[value]`.
 
-use crate::error::{Error, check_count, check_nonneg, check_positive, no_value};
 use crate::beta::beta_cdf;
+use crate::error::{Error, check_count, check_nonneg, check_positive, no_value};
 use crate::float::Float;
 use crate::normal::z_from_p;
 
@@ -393,7 +393,9 @@ pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
         (p, false)
     };
     if tail < T::MIN_POSITIVE {
-        return Err(no_value("the smaller tail is below the smallest normal number"));
+        return Err(no_value(
+            "the smaller tail is below the smallest normal number",
+        ));
     }
     let z = z_from_p(tail).map_err(|_| no_value("no significance for this tail"))?;
     Ok(if negate { -z } else { z })

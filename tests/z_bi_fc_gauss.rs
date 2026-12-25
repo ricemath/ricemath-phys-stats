@@ -50,7 +50,7 @@ fn rel(a: f64, b: f64) -> f64 {
 }
 
 fn count(v: f64) -> u32 {
-    u32::try_from(v as u64).unwrap()
+    v.to_string().parse().unwrap()
 }
 
 #[test]
@@ -60,14 +60,26 @@ fn p_bi_and_z_bi_match_the_oracle() {
     for r in &table {
         let (n_on, n_off, tau) = (count(r.args[0]), count(r.args[1]), r.args[2]);
         let p = onoff_p_bi(n_on, n_off, tau).unwrap();
-        assert!(rel(p, r.vals[0]) < 1e-11, "{} {n_on} {n_off} {tau}: p {p} vs {}", r.kind, r.vals[0]);
+        assert!(
+            rel(p, r.vals[0]) < 1e-11,
+            "{} {n_on} {n_off} {tau}: p {p} vs {}",
+            r.kind,
+            r.vals[0]
+        );
         if n_on == 0 {
-            assert!(matches!(onoff_z_bi(n_on, n_off, tau), Err(Error::NoValue { .. })));
+            assert!(matches!(
+                onoff_z_bi(n_on, n_off, tau),
+                Err(Error::NoValue { .. })
+            ));
             continue;
         }
         let z = onoff_z_bi(n_on, n_off, tau).unwrap();
         let tol = 1e-11 * r.vals[1].abs().max(1.0);
-        assert!((z - r.vals[1]).abs() < tol, "{n_on} {n_off} {tau}: z {z} vs {}", r.vals[1]);
+        assert!(
+            (z - r.vals[1]).abs() < tol,
+            "{n_on} {n_off} {tau}: z {z} vs {}",
+            r.vals[1]
+        );
     }
 }
 
@@ -86,7 +98,10 @@ fn z_bi_of_a_tiny_p_value_is_correct() {
 fn z_bi_properties() {
     // n_on = 0: p is 1, Z is not finite.
     assert_eq!(onoff_p_bi(0, 7, 2.0_f64), Ok(1.0));
-    assert!(matches!(onoff_z_bi(0, 7, 2.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        onoff_z_bi(0, 7, 2.0_f64),
+        Err(Error::NoValue { .. })
+    ));
     // p = 1/2 gives Z = 0; a deficit gives a negative Z.
     assert!(onoff_z_bi(1, 0, 1.0_f64).unwrap().abs() < 1e-14);
     assert!(onoff_z_bi(1, 100, 1.0_f64).unwrap() < 0.0);
@@ -103,11 +118,23 @@ fn z_bi_properties() {
 #[test]
 fn z_bi_rejects_invalid_input() {
     for tau in [0.0_f64, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(onoff_p_bi(3, 3, tau), Err(Error::InvalidInput { name: "tau", .. })));
-        assert!(matches!(onoff_z_bi(3, 3, tau), Err(Error::InvalidInput { name: "tau", .. })));
+        assert!(matches!(
+            onoff_p_bi(3, 3, tau),
+            Err(Error::InvalidInput { name: "tau", .. })
+        ));
+        assert!(matches!(
+            onoff_z_bi(3, 3, tau),
+            Err(Error::InvalidInput { name: "tau", .. })
+        ));
     }
-    assert!(matches!(onoff_p_bi(1_000_001, 3, 1.0_f64), Err(Error::InvalidInput { name: "n_on", .. })));
-    assert!(matches!(onoff_z_bi(3, 1_000_001, 1.0_f64), Err(Error::InvalidInput { name: "n_off", .. })));
+    assert!(matches!(
+        onoff_p_bi(1_000_001, 3, 1.0_f64),
+        Err(Error::InvalidInput { name: "n_on", .. })
+    ));
+    assert!(matches!(
+        onoff_z_bi(3, 1_000_001, 1.0_f64),
+        Err(Error::InvalidInput { name: "n_off", .. })
+    ));
 }
 
 #[test]
@@ -115,7 +142,12 @@ fn fc_gauss_acceptance_matches_the_oracle() {
     for r in &rows("fcacc") {
         let got = fc_gauss_acceptance(r.args[0], r.args[1]).unwrap();
         for (g, w) in got.iter().zip(&r.vals) {
-            assert!((g - w).abs() < 1e-10 * w.abs().max(1.0), "{:?}: {got:?} vs {:?}", r.args, r.vals);
+            assert!(
+                (g - w).abs() < 1e-10 * w.abs().max(1.0),
+                "{:?}: {got:?} vs {:?}",
+                r.args,
+                r.vals
+            );
         }
     }
 }
@@ -127,7 +159,12 @@ fn fc_gauss_interval_matches_the_oracle() {
     for r in &table {
         let got = fc_gauss_interval(r.args[0], r.args[1]).unwrap();
         for (g, w) in got.iter().zip(&r.vals) {
-            assert!((g - w).abs() < 1e-9 * w.abs().max(1.0), "{:?}: {got:?} vs {:?}", r.args, r.vals);
+            assert!(
+                (g - w).abs() < 1e-9 * w.abs().max(1.0),
+                "{:?}: {got:?} vs {:?}",
+                r.args,
+                r.vals
+            );
         }
     }
 }
@@ -184,15 +221,39 @@ fn sigma_scales_value_and_result() {
 #[test]
 fn fc_gauss_rejects_invalid_input() {
     for cl in [0.0_f64, 1.0, -0.1, 1.5, f64::NAN] {
-        assert!(matches!(fc_gauss_interval(1.0, cl), Err(Error::InvalidInput { name: "cl", .. })));
-        assert!(matches!(fc_gauss_acceptance(1.0, cl), Err(Error::InvalidInput { name: "cl", .. })));
-        assert!(matches!(fc_gauss_interval_sigma(1.0, 1.0, cl), Err(Error::InvalidInput { name: "cl", .. })));
+        assert!(matches!(
+            fc_gauss_interval(1.0, cl),
+            Err(Error::InvalidInput { name: "cl", .. })
+        ));
+        assert!(matches!(
+            fc_gauss_acceptance(1.0, cl),
+            Err(Error::InvalidInput { name: "cl", .. })
+        ));
+        assert!(matches!(
+            fc_gauss_interval_sigma(1.0, 1.0, cl),
+            Err(Error::InvalidInput { name: "cl", .. })
+        ));
     }
-    assert!(matches!(fc_gauss_interval(f64::NAN, 0.9), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(fc_gauss_interval(f64::INFINITY, 0.9), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(fc_gauss_acceptance(-0.5, 0.9), Err(Error::InvalidInput { name: "m", .. })));
-    assert!(matches!(fc_gauss_acceptance(f64::NAN, 0.9), Err(Error::InvalidInput { name: "m", .. })));
+    assert!(matches!(
+        fc_gauss_interval(f64::NAN, 0.9),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        fc_gauss_interval(f64::INFINITY, 0.9),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        fc_gauss_acceptance(-0.5, 0.9),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
+    assert!(matches!(
+        fc_gauss_acceptance(f64::NAN, 0.9),
+        Err(Error::InvalidInput { name: "m", .. })
+    ));
     for s in [0.0_f64, -1.0, f64::NAN] {
-        assert!(matches!(fc_gauss_interval_sigma(1.0, s, 0.9), Err(Error::InvalidInput { name: "sigma", .. })));
+        assert!(matches!(
+            fc_gauss_interval_sigma(1.0, s, 0.9),
+            Err(Error::InvalidInput { name: "sigma", .. })
+        ));
     }
 }
