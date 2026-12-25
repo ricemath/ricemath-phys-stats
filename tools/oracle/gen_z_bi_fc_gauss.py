@@ -44,8 +44,18 @@ def sf(z: mp.mpf) -> mp.mpf:
     return mp.erfc(z / mp.sqrt(2)) / 2
 
 
+_ZCACHE: dict = {}
+
+
 def z_of_p(p: mp.mpf) -> mp.mpf:
     """Z with sf(Z) = p (p in (0, 1))."""
+    key = mp.nstr(p, 50)
+    if key not in _ZCACHE:
+        _ZCACHE[key] = _z_of_p(p)
+    return _ZCACHE[key]
+
+
+def _z_of_p(p: mp.mpf) -> mp.mpf:
     digits = 60 + max(0, int(-mp.log10(p))) + 20
     with mp.workdps(digits):
         return mp.sqrt(2) * mp.erfinv(1 - 2 * p)
@@ -86,7 +96,7 @@ def accept(m: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     hi, lo = mp.mpf(0), mp.mpf(-1)
     while tails(lo) > 0:
         hi, lo = lo, lo * 2
-    for _ in range(300):
+    for _ in range(135):
         mid = (lo + hi) / 2
         if tails(mid) > 0:
             hi = mid
@@ -102,7 +112,7 @@ def interval(x: mp.mpf, cl: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
 
     def bisect(g, top: mp.mpf) -> mp.mpf:
         lo, hi = mp.mpf(0), top
-        for _ in range(250):
+        for _ in range(135):
             mid = (lo + hi) / 2
             if g(mid) < 0:
                 lo = mid
