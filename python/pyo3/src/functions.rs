@@ -203,4 +203,10 @@ exports! {
     "Classical Poisson upper limit.", upper_limit, upper_limit_f32, (n: count, cl: real);
     "Classical Poisson lower limit.", lower_limit, lower_limit_f32, (n: count, cl: real);
     "Central Poisson interval, as two values.", central_interval, central_interval_f32, (n: count, cl: real);
+    // Source modules onoff and fc_gauss.
+    "Binomial on/off p-value.", onoff_p_bi, onoff_p_bi_f32, (n_on: count, n_off: count, tau: real);
+    "Binomial on/off significance.", onoff_z_bi, onoff_z_bi_f32, (n_on: count, n_off: count, tau: real);
+    "Gaussian Feldman-Cousins acceptance range, as two values.", fc_gauss_acceptance, fc_gauss_acceptance_f32, (m: real, cl: real);
+    "Gaussian Feldman-Cousins interval, as two values.", fc_gauss_interval, fc_gauss_interval_f32, (x: real, cl: real);
+    "Gaussian Feldman-Cousins interval for a standard deviation, as two values.", fc_gauss_interval_sigma, fc_gauss_interval_sigma_f32, (x: real, sigma: real, cl: real);
 }

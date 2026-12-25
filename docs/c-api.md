@@ -1335,6 +1335,139 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
 
 - **Method:** It compares the likelihood at the fitted background with the best fit.
 
+### `onoff_p_bi`
+
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_onoff_p_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_onoff_p_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n_on` | `uint32_t` | none | the count in the signal region | A whole number, 0 to 1,000,000. |
+  | `n_off` | `uint32_t` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `double` (`float` in `_f32`) | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
+  | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
+  | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
+- **Result:** the output pointer is `double *out` (`float *` in `_f32`). The p-value in 0 to 1. For `n_on = 0` it is 1.
+  - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
+- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`RM_PHYSSTATS_INVALID_INPUT`), or the incomplete beta function has no value (`RM_PHYSSTATS_NO_VALUE`).
+  - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
+  - Read the detail with `detail->field` and `detail->reason`. See Errors.
+- **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+### `onoff_z_bi`
+
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_onoff_z_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_onoff_z_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n_on` | `uint32_t` | none | the count in the signal region | A whole number, 1 to 1,000,000. |
+  | `n_off` | `uint32_t` | none | the count in the control region | A whole number, 0 to 1,000,000. |
+  | `tau` | `double` (`float` in `_f32`) | none | the ratio of the control exposure to the signal exposure | A finite number above 0. |
+  | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
+  | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
+- **Result:** the output pointer is `double *out` (`float *` in `_f32`). The significance in standard deviations. It is negative when the p-value is above 1/2.
+  - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
+- **Errors:** the function returns a code that is not 0. `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`RM_PHYSSTATS_INVALID_INPUT`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`RM_PHYSSTATS_NO_VALUE`).
+  - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
+  - Read the detail with `detail->field` and `detail->reason`. See Errors.
+- **Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
+### `fc_gauss_acceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_fc_gauss_acceptance(double m, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_fc_gauss_acceptance_f32(float m, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `double` (`float` in `_f32`) | none | the true mean | A finite number, 0 or more. |
+  | `cl` | `double` (`float` in `_f32`) | none | the confidence level | A finite number above 0 and below 1. |
+  | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
+  | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
+- **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+  - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
+- **Errors:** the function returns a code that is not 0. `m` or `cl` is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or `cl` is too near 1 for the type (`RM_PHYSSTATS_NO_VALUE`).
+  - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
+  - Read the detail with `detail->field` and `detail->reason`. See Errors.
+- **Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+### `fc_gauss_interval`
+
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_fc_gauss_interval(double x, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double` (`float` in `_f32`) | none | the measured value | A finite number of any sign. |
+  | `cl` | `double` (`float` in `_f32`) | none | the confidence level | A finite number above 0 and below 1. |
+  | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
+  | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
+- **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+  - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
+- **Errors:** the function returns a code that is not 0. `x` or `cl` is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`RM_PHYSSTATS_NO_VALUE`).
+  - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
+  - Read the detail with `detail->field` and `detail->reason`. See Errors.
+- **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+### `fc_gauss_interval_sigma`
+
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `double` (`float` in `_f32`) | none | the measured value | A finite number of any sign. |
+  | `sigma` | `double` (`float` in `_f32`) | none | the standard deviation of the measurement | A finite number above 0. |
+  | `cl` | `double` (`float` in `_f32`) | none | the confidence level | A finite number above 0 and below 1. |
+  | `out` | see Result | see Result | Output pointer. It must not be null. | Aligned, writable storage that does not overlap `detail`. |
+  | `detail` | `RmPhysstatsErrorDetail *` | none | Optional error detail. The caller owns it. | May be null. |
+- **Result:** the output pointer is `double (*out)[2]` (`float` in `_f32`). Pass `&out`. A pair `[lo, hi]` of the same type, in the unit of `x`.
+  - The caller owns the output. The library allocates nothing. Read it only when the return code is `RM_PHYSSTATS_OK`.
+- **Errors:** the function returns a code that is not 0. an input is outside its limits or is not a finite number (`RM_PHYSSTATS_INVALID_INPUT`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`RM_PHYSSTATS_NO_VALUE`).
+  - `RM_PHYSSTATS_NULL_POINTER`: `out` is null. Pass storage for the result.
+  - Read the detail with `detail->field` and `detail->reason`. See Errors.
+- **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
+
 ### `poisson_cdf`
 
 - **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
@@ -1565,7 +1698,7 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Release notes
 

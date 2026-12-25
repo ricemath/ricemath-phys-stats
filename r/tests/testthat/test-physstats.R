@@ -1,10 +1,13 @@
 root <- Sys.getenv("RICEMATH_PHYSSTATS_ROOT", "../../..")
 
+# Replayed by test-z-bi-fc-gauss.R from tests/data.
+new_functions <- c("onoff_p_bi", "onoff_z_bi", "fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma")
+
 replay <- function(file, single) {
   rows <- utils::read.delim(file.path(root, "tests", "fixtures", file), comment.char = "#",
                             colClasses = "character", quote = "")
   eps <- if (single) 2^-23 else 2^-52
-  expect_setequal(c(unique(rows$function.), "physstats_version"), getNamespaceExports("physstats"))
+  expect_setequal(c(unique(rows$function.), "physstats_version", new_functions), getNamespaceExports("physstats"))
   failures <- character()
   for (group in split(seq_len(nrow(rows)), paste(rows$function., rows$case))) {
     first <- rows[group[1], ]

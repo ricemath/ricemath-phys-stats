@@ -1,0 +1,17 @@
+function [result, err] = onoff_p_bi(n_on, n_off, tau)
+% Binomial on/off p-value.
+% Usage: result = ricemath.physstats.onoff_p_bi(n_on, n_off, tau)
+% Inputs: real numeric arrays; singleton dimensions broadcast.
+% n_on: events.
+% n_off: events.
+% tau: dimensionless (Gaussian standard deviations for z and n_sigma).
+% Outputs: C output order; named fields for multiple values.
+% A single input selects float32; count outputs remain uint32.
+% Errors: one output throws; [result, err] returns C error details.
+% Copyright (c) 2026 Kevin J. Rice
+    if nargout > 1
+        [result, err] = ricemath_physstats_call('onoff_p_bi', n_on, n_off, tau);
+    else
+        result = ricemath_physstats_call('onoff_p_bi', n_on, n_off, tau);
+    end
+end

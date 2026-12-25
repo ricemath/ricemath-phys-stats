@@ -58,6 +58,11 @@ FUNCTIONS = (
     ("upper_limit", "n cl", 1),
     ("lower_limit", "n cl", 1),
     ("central_interval", "n cl", 2),
+    ("onoff_p_bi", "n_on n_off tau", 1),
+    ("onoff_z_bi", "n_on n_off tau", 1),
+    ("fc_gauss_acceptance", "m cl", 2),
+    ("fc_gauss_interval", "x cl", 2),
+    ("fc_gauss_interval_sigma", "x sigma cl", 2),
 )
 PROTOTYPES = [
     ("rm_physstats_error_kind", [c.c_int32], c.c_int32),

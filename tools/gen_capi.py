@@ -101,7 +101,8 @@ def abi_kinds(source: str, types: dict[str, str]) -> dict[str, str]:
 def functions(source: str, types: dict[str, str]) -> Iterator[tuple[str, str]]:
     """Yield a declaration for every export and fixed function."""
     kinds = abi_kinds(source, types)
-    for line in source.splitlines():
+    for raw in source.splitlines():
+        line = raw.removeprefix("    ") if raw.startswith("    export!(") else raw
         if line.startswith("export!("):
             item = require(r'export!\("([^"\n]+)", (\w+), (\w+), \((.*?)\), \{', line)
             for name, real in ((item[2], "f64"), (item[3], "f32")):
