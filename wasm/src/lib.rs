@@ -159,7 +159,9 @@ fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
         }
         43 => {
             let r = stats::cstat_expected(&reals_of::<T>(args));
-            r.map_err(|e| fault(e, &[&["model"]]))?.map(Float::to_f64).to_vec()
+            r.map_err(|e| fault(e, &[&["model"]]))?
+                .map(Float::to_f64)
+                .to_vec()
         }
         44 => {
             let ([tau], rest) = args.split_at(args.len().min(1)) else {
@@ -171,8 +173,18 @@ fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
             }
             let (on, rest) = rest.split_at(third);
             let (off, model) = rest.split_at(third);
-            let names: &[&[&str]] = &[&["on_counts"], &["off_counts"], &["tau"], &["model_signal", "s"]];
-            let r = stats::wstat(&counts_of(on)?, &counts_of(off)?, T::from_f64(*tau), &reals_of::<T>(model));
+            let names: &[&[&str]] = &[
+                &["on_counts"],
+                &["off_counts"],
+                &["tau"],
+                &["model_signal", "s"],
+            ];
+            let r = stats::wstat(
+                &counts_of(on)?,
+                &counts_of(off)?,
+                T::from_f64(*tau),
+                &reals_of::<T>(model),
+            );
             vec![r.map_err(|e| fault(e, names))?.to_f64()]
         }
         _ => return Err(Fault::BadCall("unknown function number")),
