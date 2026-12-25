@@ -2,6 +2,9 @@
 //! then the workflow keeps its release rules and the page documents the archives.
 #![cfg(test)]
 
+#[cfg(unix)]
+mod tool_present;
+
 use std::path::Path;
 
 fn read(rel: &str) -> String {
@@ -129,6 +132,11 @@ fn page_has_archive_table_with_normal_archive_first() {
 
 #[test]
 fn cpu_program_answers_by_exit_code() {
+    // rustc links with the system C compiler on Unix.
+    #[cfg(unix)]
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let dir = std::env::temp_dir().join("c-archives-cpu-test");
     std::fs::create_dir_all(&dir).unwrap();
     let exe = dir.join("cpu");
