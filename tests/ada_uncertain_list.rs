@@ -13,7 +13,13 @@ fn run_tool(header: &str, ada: &str, tag: &str) -> (bool, String) {
     fs::write(h.join("t.h"), header).unwrap();
     fs::write(a.join("pkg-uncertain.ads"), ada).unwrap();
     let tool = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/ada_uncertain_missing.py");
-    let out = Command::new("python3").arg("-I").arg(tool).arg(&h).arg(&a).output().unwrap();
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(tool)
+        .arg(&h)
+        .arg(&a)
+        .output()
+        .unwrap();
     (out.status.success(), String::from_utf8(out.stdout).unwrap())
 }
 
@@ -26,14 +32,19 @@ int rm_phys_stats_plain(double a);\n";
 
 #[test]
 fn tool_lists_missing_ada_forms() {
-    let (ok, out) = run_tool(HEADER, "function Mid (X : Real) return Real;\n", "ada-list-1");
+    let (ok, out) = run_tool(
+        HEADER,
+        "function Mid (X : Real) return Real;\n",
+        "ada-list-1",
+    );
     assert!(ok);
     assert_eq!(out, "alpha\nzeta\n");
 }
 
 #[test]
 fn tool_prints_nothing_when_all_present() {
-    let ada = "function Alpha return Real;\nfunction ZETA return Real;\nfunction Mid return Real;\n";
+    let ada =
+        "function Alpha return Real;\nfunction ZETA return Real;\nfunction Mid return Real;\n";
     let (ok, out) = run_tool(HEADER, ada, "ada-list-2");
     assert!(ok);
     assert_eq!(out, "");
