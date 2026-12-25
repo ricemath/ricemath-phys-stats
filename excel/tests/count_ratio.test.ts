@@ -13,20 +13,26 @@ const within = (got: unknown, want: string): boolean =>
   typeof got === "number" && Math.abs(got - Number(want)) <= 1e-9 + 1e-9 * Math.abs(Number(want));
 const METHODS: Record<string, number> = { exact: 0, wilson: 1, bayes: 2 };
 
+type Call = [number, number, number, number, number, number, number, number];
+
+// The eight arguments of a reference row, with the method as a number.
+const callOf = (args: string): Call => {
+  const f = args.split("|");
+  const [a = 0, b = 0, ea = 0, eb = 0, cl = 0] = f.slice(0, 5).map(Number);
+  const [name = "", pa = "1", pb = "1"] = f.slice(5);
+  return [a, b, ea, eb, cl, METHODS[name] ?? -1, Number(pa), Number(pb)];
+};
+
 // Replay one reference row; true when the row has an absent upper limit.
 const replay = (line: string): boolean => {
   const [kind = "", args = "", values = ""] = line.split("\t");
-  const f = args.split("|");
-  const [a = 0, b = 0, ea = 0, eb = 0, cl = 0] = f.slice(0, 5).map(Number);
-  const method = METHODS[f[5] ?? ""] ?? -1;
-  const priors: [number, number] = [Number(f[6] ?? 1), Number(f[7] ?? 1)];
   const [wantLow = "", wantHigh = ""] = values.split(" ");
   if (kind === "hardness") {
-    const [cells = []] = hardnessRatioInterval(a, b, ea, eb, cl, method, ...priors);
+    const [cells = []] = hardnessRatioInterval(...callOf(args));
     assert.ok(within(cells[0], wantLow) && within(cells[1], wantHigh), line);
     return false;
   }
-  const [cells = []] = countRatioInterval(a, b, ea, eb, cl, method, ...priors);
+  const [cells = []] = countRatioInterval(...callOf(args));
   assert.ok(within(cells[0], wantLow), line);
   if (wantHigh !== "none") {
     assert.ok(within(cells[1], wantHigh), line);

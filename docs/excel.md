@@ -1274,7 +1274,7 @@ for the mathematical definitions and numerical limits.
 
 ### `count_ratio_interval`
 
-- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, where the usual error formula of a ratio is wrong.
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
 
 - **Call:** type `=PHYSSTATS.COUNT_RATIO_INTERVAL(a, b, exposureA, exposureB, cl, method, priorA, priorB)` in a cell. Use `method` 0 for exact, 1 for Wilson and 2 for Bayes; the prior cells count only for method 2, but give a value in each.
 - **Inputs:** `a` and `b` are whole counts with `a + b` from 1 to 1,000,000. `exposureA` and `exposureB` are finite and above 0. `cl` is above 0 and below 1. `priorA` and `priorB` are above 0 and at most 1,000,000.
@@ -1290,7 +1290,7 @@ for the mathematical definitions and numerical limits.
 
 ### `hardness_ratio_interval`
 
-- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of a hard and a soft count.
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 - **Call:** type `=PHYSSTATS.HARDNESS_RATIO_INTERVAL(hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB)` in a cell. The method and the priors are as for `COUNT_RATIO_INTERVAL`.
 - **Result:** one row of two cells: low and high, from -1 to 1. When the rate ratio has no upper limit, high is 1.

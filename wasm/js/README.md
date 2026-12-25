@@ -1027,7 +1027,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `countRatioInterval`
 
-- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, where the usual error formula of a ratio is wrong.
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
 
 - **Call:** `stats.f64.countRatioInterval(a, b, exposureA, exposureB, cl, method)` or `stats.f32.countRatioInterval(a, b, exposureA, exposureB, cl, method)`. Type: `countRatioInterval(a: number, b: number, exposureA: number, exposureB: number, cl: number, method: RatioMethod): RatioInterval`.
 - **Inputs:**
@@ -1067,7 +1067,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `hardnessRatioInterval`
 
-- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of a hard and a soft count. You need it for the colour of a source with few counts.
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 - **Call:** `stats.f64.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)` or `stats.f32.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)`. Type: `hardnessRatioInterval(hard: number, soft: number, exposureHard: number, exposureSoft: number, cl: number, method: RatioMethod): HardnessInterval`.
 - **Inputs:**
