@@ -1463,7 +1463,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   ```rust
   use ricemath_phys_stats::onoff_p_bi;
   let r = onoff_p_bi(10, 5, 2.0_f64)?;
-  println!("{r:?}");
+  println!("{r:.4}");
   ```
 
   It prints:
@@ -1506,7 +1506,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   ```rust
   use ricemath_phys_stats::onoff_z_bi;
   let r = onoff_z_bi(10, 5, 2.0_f64)?;
-  println!("{r:?}");
+  println!("{r:.4}");
   ```
 
   It prints:
