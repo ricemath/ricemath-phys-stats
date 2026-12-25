@@ -250,16 +250,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--list-measured", action="store_true")
     args = parser.parse_args()
     files = generate()
-    if args.list:
-        print(
-            "\n".join(
-                sorted(
-                    Path(n).stem for n in files if n.endswith(".m") and not n.endswith("/version.m")
-                )
-            )
-        )
+    if args.list or args.list_measured:
+        names = [
+            Path(n).stem
+            for n in files
+            if n.endswith(".m") and not n.endswith("/version.m")
+            and not (args.list_measured and Path(n).stem in VECTOR)
+        ]
+        print("\n".join(sorted(names)))
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = bool(stale)
