@@ -592,7 +592,6 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 `out` has 2 elements.
 
-<<<<<<< HEAD
 ### beta_cdf
 
 `CALL "rm_physstats_beta_cdf" USING BY VALUE x BY VALUE a BY VALUE b BY REFERENCE out BY REFERENCE detail RETURNING code`
@@ -686,10 +685,7 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 The four functions on arrays (`cash`, `cstat`, `cstat_expected`, `wstat`) are not in COBOL: a COBOL program has no array argument that a C call can take with its length, so the dispatch and the examples do not offer them.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat
-=======
-Not in this language: batch_kernel, onoff_profile_b_batch, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
->>>>>>> f01587943b7d26399f97bff2255a5e2213974f17
+Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Optional: inputs that are known only to a range
 

@@ -4,13 +4,9 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
-<<<<<<< HEAD
 - R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.
 - C, C#, Java and Python: the 10 functions for fractions, the beta function, and the Cash and W statistics (`beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected`, `wstat`), each with a `float` form. Arrays go in as a pointer and a length. The Python functions are in the ctypes package; the compiled module does not have them yet.
-
-=======
 - Rust: 5 new functions: `onoff_p_bi` and `onoff_z_bi` (the binomial significance of an on/off count), and `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma` (the Feldman-Cousins interval of a Gaussian mean that cannot be negative). No result of a present function changes.
->>>>>>> f01587943b7d26399f97bff2255a5e2213974f17
 - C: the release has archives for Windows on ARM64 and, for x86_64 Linux and Windows, archives for the processor levels x86-64-v3 and x86-64-v4. The normal archives stay as they are and are recommended.
 - C#: 28 new overloads with the same name that take `Measured` (value and standard deviation) for each real input and give an `UncertainResult` with the gradient and the warnings, and 28 `Propagate` methods that take spans and a correlation matrix. Plain calls do not change.
 - Documentation: a new guide page, "Numbers with an uncertainty", shows the plain call and the uncertain call side by side, and explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. `docs/pages/functions.md` names the uncertain form of each function. The README has a later section on it. Plain calls do not change.
