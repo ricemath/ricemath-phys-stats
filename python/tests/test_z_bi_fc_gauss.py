@@ -15,7 +15,9 @@ def rows(kind: str) -> list[tuple[list[float], list[float]]]:
         fields = line.split("\t")
         if line.startswith("#") or fields[0] != kind:
             continue
-        out.append(([float(v) for v in fields[1].split("|")], [float(v) for v in fields[2].split()]))
+        out.append(
+            ([float(v) for v in fields[1].split("|")], [float(v) for v in fields[2].split()])
+        )
     return out
 
 
