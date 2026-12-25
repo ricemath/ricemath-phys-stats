@@ -39,7 +39,7 @@ function test_replay()
     % The four Cash functions with vector inputs have no fixture rows.
     % test_vector_args covers them.
     pattern = ['^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_|', ...
-        'cash$|cstat$|cstat_expected$|wstat$)'];
+               'cash$|cstat$|cstat_expected$|wstat$)'];
     covered = ~cellfun(@isempty, regexp(names, pattern, 'once'));
     assert(all(all(seen(:, ~covered))), 'Every bound function needs a fixture in both precisions');
     fprintf('MATLAB replay: %d f64 + %d f32 = %d rows, %d differences\n', ...
