@@ -45,7 +45,8 @@ my @names = Replay::function_names();
 # The binomial on/off and Gaussian Feldman-Cousins functions replay tests/data in t/05-z-bi-fc-gauss.t.
 my %LATER = map { $_ => 1 }
     qw(onoff_p_bi onoff_z_bi fc_gauss_acceptance fc_gauss_interval fc_gauss_interval_sigma),
-    # The beta, fraction and Cash functions replay tests/data/fraction_cash.tsv in t/06-fraction-cash.t.
+
+# The beta, fraction and Cash functions replay tests/data/fraction_cash.tsv in t/06-fraction-cash.t.
     qw(beta_cdf beta_quantile fraction_interval_bayes fraction_median_bayes fraction_interval_exact
     fraction_interval_wilson cash cstat cstat_expected wstat);
 is( [ sort grep { !$LATER{s/_f32\z//xmsr} } @Math::RiceMath::PhysStats::EXPORT_OK ],

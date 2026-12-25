@@ -1,0 +1,36 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+require Test2::V0;
+Test2::V0->import;
+use autodie                   qw(open close);
+use FindBin                   qw($Bin);
+use Math::RiceMath::PhysStats qw(
+    beta_cdf beta_quantile fraction_interval_bayes fraction_median_bayes fraction_interval_exact
+    fraction_interval_wilson cash cstat cstat_expected wstat cash_f32 beta_cdf_f32
+    fraction_interval_wilson_f32 cstat_expected_f32
+);
+
+# Given the reference rows of tests/data, when each function is called, then it agrees to the Rust tolerance.
+my $FILE = "$Bin/../../tests/data/fraction_cash.tsv";
+plan( skip_all => 'repository checkout required' ) if !-f $FILE;
+
+sub near {
+    my ( $got, $want ) = @_;
+    my $scale = abs($want) > 1 ? abs($want) : 1;
+    return abs( $got - $want ) <= 1e-9 * $scale + 1e-14;
+}
+
+sub list {
+    my ($text) = @_;
+    return [ split /\s+/xms, $text ];
+}
+
+open my $fh, '<', $FILE;
+my @lines;
+while ( my $row = <$fh> ) {
+    chomp $row;
+    push @lines, $row if $row !~ /\A\#/xms;
+}
+close $fh;

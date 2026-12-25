@@ -50,9 +50,10 @@ for my $line (@lines) {
         ok( near( fraction_median_bayes(@a), $v[0] ), "fraction_median_bayes $args" );
     }
     elsif ( $kind eq 'bayes' || $kind eq 'exact' || $kind eq 'wilson' ) {
-        my $code = $kind eq 'bayes' ? \&fraction_interval_bayes
-                 : $kind eq 'exact' ? \&fraction_interval_exact
-                 :                    \&fraction_interval_wilson;
+        my $code
+            = $kind eq 'bayes' ? \&fraction_interval_bayes
+            : $kind eq 'exact' ? \&fraction_interval_exact
+            :                    \&fraction_interval_wilson;
         my $r = $code->(@a);
         ok( near( $r->[0], $v[0] ) && near( $r->[1], $v[1] ), "fraction_interval_$kind $args" );
     }
@@ -69,7 +70,8 @@ for my $line (@lines) {
         ok( near( $w, $v[0] ), "wstat $args" );
     }
 }
-for my $kind (qw(beta_cdf beta_quantile median bayes exact wilson cash cstat cstat_expected wstat)) {
+for my $kind (qw(beta_cdf beta_quantile median bayes exact wilson cash cstat cstat_expected wstat))
+{
     ok( $seen{$kind}, "reference rows for $kind" );
 }
 
@@ -83,15 +85,15 @@ ok( abs( cash_f32( [ 3, 0 ], [ 2.5, 1.25 ] ) - cash( [ 3, 0 ], [ 2.5, 1.25 ] ) )
 
 # Given an invalid input, when called, then InvalidInput is thrown.
 my $invalid = ['Math::RiceMath::PhysStats::Error::InvalidInput'];
-isa_ok( dies( sub { beta_cdf( 2, 1, 1 ) } ),                       $invalid, 'beta_cdf x 2' );
-isa_ok( dies( sub { fraction_interval_wilson( 9, 4, 0.5 ) } ),     $invalid, 'wilson k above n' );
-isa_ok( dies( sub { fraction_interval_exact( 1, 2, 1 ) } ),        $invalid, 'exact cl 1' );
+isa_ok( dies( sub { beta_cdf( 2, 1, 1 ) } ),                        $invalid, 'beta_cdf x 2' );
+isa_ok( dies( sub { fraction_interval_wilson( 9, 4, 0.5 ) } ),      $invalid, 'wilson k above n' );
+isa_ok( dies( sub { fraction_interval_exact( 1, 2, 1 ) } ),         $invalid, 'exact cl 1' );
 isa_ok( dies( sub { fraction_interval_bayes( 1, 2, 0.9, 0, 1 ) } ), $invalid, 'bayes prior 0' );
-isa_ok( dies( sub { fraction_median_bayes( 3, 2, 1, 1 ) } ),       $invalid, 'median k above n' );
-isa_ok( dies( sub { cash( [ 1, 2 ], [1.0] ) } ),                   $invalid, 'cash length' );
-isa_ok( dies( sub { cash( [1_000_001], [1.0] ) } ),                $invalid, 'cash count' );
-isa_ok( dies( sub { cstat_expected( [0.0] ) } ),                   $invalid, 'cstat_expected 0' );
-isa_ok( dies( sub { wstat( [1], [1], 0, [0.0] ) } ),               $invalid, 'wstat tau 0' );
+isa_ok( dies( sub { fraction_median_bayes( 3, 2, 1, 1 ) } ),        $invalid, 'median k above n' );
+isa_ok( dies( sub { cash( [ 1, 2 ], [1.0] ) } ),                    $invalid, 'cash length' );
+isa_ok( dies( sub { cash( [1_000_001], [1.0] ) } ),                 $invalid, 'cash count' );
+isa_ok( dies( sub { cstat_expected( [0.0] ) } ),                    $invalid, 'cstat_expected 0' );
+isa_ok( dies( sub { wstat( [1], [1], 0, [0.0] ) } ),                $invalid, 'wstat tau 0' );
 like( dies( sub { cash_f32( [1] ) } ), qr/needs\s2\sarguments/xms, 'argument count' );
 done_testing();
 1;
