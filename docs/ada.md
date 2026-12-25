@@ -853,6 +853,7 @@ Each function below has a same-name form in `Unc` (`Ricemath_Phys_Stats.Uncertai
 | `Lower_Limit` | `Limits.Lower_Limit (3, 0.9)` | `Unc.Lower_Limit (3, (0.9, 0.01))` |
 | `Upper_Limit` | `Limits.Upper_Limit (3, 0.9)` | `Unc.Upper_Limit (3, (0.9, 0.01))` |
 | `Central_Interval` | `Limits.Central_Interval (4, 0.9)` | `Unc.Central_Interval (4, (0.9, 0.01))` |
+| `Fc_Interval` | `Fc_Poisson.Fc_Interval (4, 3.0, 0.9, 0.01, 20.0)` | `Unc.Fc_Interval (4, (3.0, 0.1), (0.9, 0.0), (0.01, 0.0), (20.0, 0.0))` |
 | `Poisson_Pmf` | `Poisson.Poisson_Pmf (3, 2.0)` | `Unc.Poisson_Pmf (3, (2.0, 0.2))` |
 | `Poisson_Cdf` | `Poisson.Poisson_Cdf (3, 2.0)` | `Unc.Poisson_Cdf (3, (2.0, 0.2))` |
 | `Poisson_Sf` | `Poisson.Poisson_Sf (3, 2.0)` | `Unc.Poisson_Sf (3, (2.0, 0.2))` |
@@ -867,7 +868,7 @@ Each function below has a same-name form in `Unc` (`Ricemath_Phys_Stats.Uncertai
 | `Trials_Factor` | `Lee.Trials_Factor (9.0, 3.0, 1.0)` | `Unc.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1))` |
 | `Expected_Cls_Limit` | `Asymptotic.Expected_Cls_Limit (1.0, 0.95, 0.0)` | `Unc.Expected_Cls_Limit ((1.0, 0.1), (0.95, 0.01), (0.0, 0.0))` |
 
-Functions with three real inputs use `Measured_Result_3`, `Correlation_3` and `Gradient_Array_3`. The two-output functions (`P_Value_From_Q`, `P_Value_Q_Tilde`, `Discovery_P_Value`, `Central_Interval`) give a `Pair_Result`; read `Items (K)` when `Available` is `True`.
+`Fc_Interval` has four real inputs and uses `Correlation_4` and `Pair_Result_4`; its ends are grid points, so each gradient is 0 and an end that jumps within 2 standard deviations is not available. Functions with three real inputs use `Measured_Result_3`, `Correlation_3` and `Gradient_Array_3`. The two-output functions (`P_Value_From_Q`, `P_Value_Q_Tilde`, `Discovery_P_Value`, `Central_Interval`) give a `Pair_Result`; read `Items (K)` when `Available` is `True`.
 
 ### exact
 
