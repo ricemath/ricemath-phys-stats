@@ -52,8 +52,8 @@ func docsExampleProblems(doc, source string) []string {
 			outputs = append(outputs, strings.TrimPrefix(line, "\t// "))
 		}
 	}
-	if marked != 2 {
-		problems = append(problems, fmt.Sprintf("want 2 marked examples, got %d", marked))
+	if marked != 3 {
+		problems = append(problems, fmt.Sprintf("want 3 marked examples, got %d", marked))
 	}
 	const marker = "<!-- expected output of go/example_test.go -->\n\n```text\n"
 	prefix, rest, ok := strings.Cut(doc, marker)

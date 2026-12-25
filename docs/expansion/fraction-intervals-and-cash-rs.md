@@ -44,11 +44,14 @@ c = 0.683 within 0.0006 for k = 0 to 10.
 - Versions with uncertainty (`_u`, `_propagate`) and `_f32` copies are not added: no first-order rule is
   written in this task. `docs/uncertainty-scope.md` lists each function as out of scope with this reason.
   The generic `T: Float` form already covers `f32`.
-- The C API, the Go, Python, Java and other language ports are later tasks. The Go parity test lists the ten
-  functions as Rust only for now (`rustOnlyForNow` in `go/limits_test.go`); remove that list when Go has them.
+- The C API, Python, Java and other language ports are later tasks.
 
 ## Sources
 
 Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,
 row in `PROVENANCE.md`. The file is not in the published package (the `include` list of `Cargo.toml` has no
 `docs/`). All other functions are derived from their definitions.
+
+## Languages that have the functions now
+
+- Go: all ten functions (`go/beta.go`, `go/fraction.go`, `go/cash.go`), tested against `tests/data/fraction_cash.tsv`.

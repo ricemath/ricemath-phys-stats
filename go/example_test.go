@@ -71,3 +71,17 @@ func Example_errors() {
 	// argument: z; reason: must not be NaN
 	// error: invalid input z: must not be NaN
 }
+
+func ExampleFractionIntervalWilson() {
+	// docs:start
+	ci, err := physstats.FractionIntervalWilson(0, 5, 0.683)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("fraction interval = [%.6g, %.6g]\n", ci[0], ci[1])
+	// docs:end
+
+	// Output:
+	// fraction interval = [0, 0.166845]
+}
