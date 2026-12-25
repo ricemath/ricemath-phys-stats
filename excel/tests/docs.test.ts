@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const BUILD_TIMEOUT_MS = 120000;
-const documentPath =new URL("../../docs/excel.md", import.meta.url);
+const documentPath = new URL("../../docs/excel.md", import.meta.url);
 const examplePath = new URL("../examples/example.ts", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 
