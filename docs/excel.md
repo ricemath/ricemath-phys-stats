@@ -363,7 +363,7 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 ### `onoff_p_bi`
 
-- **In plain words:** Gives you the chance of a count this high or higher in the on region, when only background is present. You need it for an on/off measurement with small counts.
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 
 - **Call:** type `=PHYSSTATS.ONOFF_P_BI(n_on, n_off, tau)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
@@ -386,7 +386,7 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 ### `onoff_z_bi`
 
-- **In plain words:** Gives you the significance of an on/off measurement as a number of standard deviations. You need it to compare with a threshold such as 5.
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 - **Call:** type `=PHYSSTATS.ONOFF_Z_BI(n_on, n_off, tau)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
@@ -409,7 +409,7 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 ### `fc_gauss_acceptance`
 
-- **In plain words:** Gives you the range of measured values that Feldman-Cousins accepts for a true mean `m` and a standard deviation of 1. You need it to see how the interval is built.
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
 
 - **Call:** type `=PHYSSTATS.FC_GAUSS_ACCEPTANCE(m, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
@@ -431,7 +431,7 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 ### `fc_gauss_interval`
 
-- **In plain words:** Gives you the Feldman-Cousins interval for the true mean, from one Gaussian measurement `x` with a standard deviation of 1. You need it for a mean that cannot be below 0.
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
 
 - **Call:** type `=PHYSSTATS.FC_GAUSS_INTERVAL(x, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**
@@ -453,7 +453,7 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 
 ### `fc_gauss_interval_sigma`
 
-- **In plain words:** Gives you the Feldman-Cousins interval for a measurement `x` with a standard deviation `sigma`. You need it when the standard deviation is not 1.
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 - **Call:** type `=PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA(x, sigma, cl)` in a cell. Replace each name with a number or a cell, for example `A1`.
 - **Inputs:**

@@ -1032,7 +1032,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `onoffPBi`
 
-- **In plain words:** Gives you the chance of a count this high or higher in the on region, when only background is present. You need it for an on/off measurement with small counts.
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 
 - **Call:** `stats.f64.onoffPBi(nOn, nOff, tau)` or `stats.f32.onoffPBi(nOn, nOff, tau)`. Type: `onoffPBi(nOn: number, nOff: number, tau: number): number`.
 - **Inputs:**
@@ -1060,7 +1060,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `onoffZBi`
 
-- **In plain words:** Gives you the significance of an on/off measurement as a number of standard deviations. You need it to compare with a threshold such as 5.
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 - **Call:** `stats.f64.onoffZBi(nOn, nOff, tau)` or `stats.f32.onoffZBi(nOn, nOff, tau)`. Type: `onoffZBi(nOn: number, nOff: number, tau: number): number`.
 - **Inputs:**
@@ -1088,7 +1088,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fcGaussAcceptance`
 
-- **In plain words:** Gives you the range of measured values that Feldman-Cousins accepts for a true mean `m` and a standard deviation of 1. You need it to see how the interval is built.
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
 
 - **Call:** `stats.f64.fcGaussAcceptance(m, cl)` or `stats.f32.fcGaussAcceptance(m, cl)`. Type: `fcGaussAcceptance(m: number, cl: number): Ends`.
 - **Inputs:**
@@ -1115,7 +1115,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fcGaussInterval`
 
-- **In plain words:** Gives you the Feldman-Cousins interval for the true mean, from one Gaussian measurement `x` with a standard deviation of 1. You need it for a mean that cannot be below 0.
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
 
 - **Call:** `stats.f64.fcGaussInterval(x, cl)` or `stats.f32.fcGaussInterval(x, cl)`. Type: `fcGaussInterval(x: number, cl: number): Ends`.
 - **Inputs:**
@@ -1142,7 +1142,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 ### `fcGaussIntervalSigma`
 
-- **In plain words:** Gives you the Feldman-Cousins interval for a measurement `x` with a standard deviation `sigma`. You need it when the standard deviation is not 1.
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 - **Call:** `stats.f64.fcGaussIntervalSigma(x, sigma, cl)` or `stats.f32.fcGaussIntervalSigma(x, sigma, cl)`. Type: `fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends`.
 - **Inputs:**
