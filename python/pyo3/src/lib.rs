@@ -24,6 +24,8 @@ const NULL_POINTER: i32 = 3;
 const PANIC: i32 = 4;
 /// C status of an unrecognized core error (`RM_PHYSSTATS_UNKNOWN_ERROR`).
 const UNKNOWN_ERROR: i32 = 5;
+/// C status of an absent limit (`RM_PHYSSTATS_ABSENT_LIMIT`).
+const ABSENT_LIMIT: i32 = 6;
 
 /// Each subclass of `PhysStatsError`: name, status, second base (if any) and docstring.
 const CLASSES: [(&str, i32, Option<Base>, &str); 5] = [
@@ -84,6 +86,7 @@ fn kind_name(status: i32) -> &'static str {
         NULL_POINTER => "null_pointer",
         PANIC => "panic",
         UNKNOWN_ERROR => "unknown_error",
+        ABSENT_LIMIT => "absent_limit",
         _ => "unknown",
     }
 }
