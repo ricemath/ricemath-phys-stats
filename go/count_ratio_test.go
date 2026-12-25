@@ -1,6 +1,11 @@
 package physstats
 
-import "testing"
+import (
+	"math"
+	"strconv"
+	"strings"
+	"testing"
+)
 
 // Given 5 and 0 counts, when the ratio interval is calculated, then the upper limit is absent.
 func TestCountRatioIntervalNoUpperLimit(t *testing.T) {
@@ -16,4 +21,40 @@ func TestHardnessRatioIntervalMapsRatio(t *testing.T) {
 	requireCondition(t, err == nil && err2 == nil, "errors %v %v", err, err2)
 	d := func(x, y float64) bool { return x-y < 1e-12 && y-x < 1e-12 }
 	requireCondition(t, d(h[0], (lo-1)/(lo+1)) && d(h[1], (hi-1)/(hi+1)) && h[0] >= -1 && h[1] <= 1, "h=%v", h)
+}
+
+// Given each oracle row of tests/data/count_ratio.tsv, when it is replayed through the Go functions, then the limits agree within the tolerance and an absent limit is not a number.
+func TestCountRatioOracleReplay(t *testing.T) {
+	rows := 0
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/count_ratio.tsv")), "\n") {
+		cols := strings.Split(line, "\t")
+		if len(cols) != 4 || strings.HasPrefix(line, "#") {
+			continue
+		}
+		rows++
+		f := strings.Split(cols[1], "|")
+		a, _ := strconv.ParseUint(f[0], 10, 32)
+		b, _ := strconv.ParseUint(f[1], 10, 32)
+		num := func(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
+		m := RatioMethod[float64]{Kind: map[string]RatioKind{"exact": RatioExact, "wilson": RatioWilson, "bayes": RatioBayes}[f[5]]}
+		if m.Kind == RatioBayes {
+			m.PriorA, m.PriorB = num(f[6]), num(f[7])
+		}
+		wantLo, wantHi := num(cols[2]), num(cols[3])
+		close := func(x, y float64) bool { return math.Abs(x-y) <= 1e-9+1e-9*math.Abs(y) }
+		switch cols[0] {
+		case "ratio":
+			lo, hi, hasHigh, err := CountRatioInterval(uint32(a), uint32(b), num(f[2]), num(f[3]), num(f[4]), m)
+			requireCondition(t, err == nil && close(lo, wantLo), "row %q lo=%v err=%v", line, lo, err)
+			if math.IsNaN(wantHi) || math.IsInf(wantHi, 0) || cols[3] == "none" {
+				requireCondition(t, !hasHigh && hi == 0, "row %q: absent high must have hasHigh false", line)
+			} else {
+				requireCondition(t, hasHigh && close(hi, wantHi), "row %q hi=%v", line, hi)
+			}
+		case "hardness":
+			h, err := HardnessRatioInterval(uint32(a), uint32(b), num(f[2]), num(f[3]), num(f[4]), m)
+			requireCondition(t, err == nil && close(h[0], wantLo) && close(h[1], wantHi), "row %q h=%v err=%v", line, h, err)
+		}
+	}
+	requireCondition(t, rows == 42, "rows=%d", rows)
 }
