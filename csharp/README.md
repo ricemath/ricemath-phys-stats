@@ -179,7 +179,7 @@ Two C functions have no method, because the exception already gives their result
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
 
 `rm_physstats_version` is `PhysStats.Version()`.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Functions
 
@@ -764,6 +764,104 @@ IntervalF32 CentralInterval(uint n, float cl)
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Method:** It puts half of the missing probability in each tail.
+
+### OnoffPBi
+
+```csharp
+double OnoffPBi(uint nOn, uint nOff, double tau)
+float OnoffPBi(uint nOn, uint nOff, float tau)
+```
+
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the p-value in 0 to 1. For `n_on = 0` it is 1.
+
+**It fails when:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or the incomplete beta function has no value (`Error::NoValue`).
+
+**Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
+
+### OnoffZBi
+
+```csharp
+double OnoffZBi(uint nOn, uint nOff, double tau)
+float OnoffZBi(uint nOn, uint nOff, float tau)
+```
+
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 1 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** type `T`, the significance in standard deviations. It is negative when the p-value is above 1/2.
+
+**It fails when:** `n_on` or `n_off` is above 1,000,000, or `tau` is not above 0 or not finite (`Error::InvalidInput`), or `n_on` is 0 or the smaller tail is below the smallest normal number of the type (`Error::NoValue`).
+
+**Method:** It calls [onoff_p_bi](#onoff_p_bi) and converts the p-value with the normal quantile.
+
+### FcGaussAcceptance
+
+```csharp
+Interval FcGaussAcceptance(double m, double cl)
+IntervalF32 FcGaussAcceptance(float m, float cl)
+```
+
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+**Inputs:**
+- `m`: the true mean. A finite number, 0 or more.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[x1, x2]` of the same type, the lowest and the highest accepted value. At `m = 0` and `cl` above 1/2 the lower end is minus infinity.
+
+**It fails when:** `m` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type (`Error::NoValue`).
+
+**Method:** It builds the range from the order rule `R = exp(-(x - m)^2/2) / exp(-(x - max(0, x))^2/2)`.
+
+### FcGaussInterval
+
+```csharp
+Interval FcGaussInterval(double x, double cl)
+IntervalF32 FcGaussInterval(float x, float cl)
+```
+
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the units of the standard deviation. `lo` is 0 when no mean below `hi` is excluded.
+
+**It fails when:** `x` or `cl` is outside its limits or is not a finite number (`Error::InvalidInput`), or `cl` is too near 1 for the type, or `x` lies in no acceptance range (`Error::NoValue`).
+
+**Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
+
+### FcGaussIntervalSigma
+
+```csharp
+Interval FcGaussIntervalSigma(double x, double sigma, double cl)
+IntervalF32 FcGaussIntervalSigma(float x, float sigma, float cl)
+```
+
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+**Inputs:**
+- `x`: the measured value. A finite number of any sign.
+- `sigma`: the standard deviation of the measurement. A finite number above 0.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** a pair `[lo, hi]` of the same type, in the unit of `x`.
+
+**It fails when:** an input is outside its limits or is not a finite number (`Error::InvalidInput`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`Error::NoValue`).
+
+**Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
 
 ## Release notes
 

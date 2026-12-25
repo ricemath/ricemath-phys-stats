@@ -817,6 +817,7 @@ javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/doc java/src/ma
 step "Java: POM metadata, bundled jar and replay without a library override"
 java -cp target/java/tests com.ricemath.physstats.PackagingTest
 java -cp target/java/classes:target/java/tests com.ricemath.physstats.MeasuredTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.phys-stats.lib="$PWD/target/release/libricemath_phys_stats_capi.so" -cp target/java/classes:target/java/tests com.ricemath.physstats.ZBiFcGaussTest
 node --test java/packaging.test.mjs
 case "$(uname -s)" in
   Linux) java_os=linux; java_file=libricemath_phys_stats_capi.so ;;

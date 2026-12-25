@@ -896,6 +896,142 @@ public final class PhysStats {
         }
     }
 
+    /** Binomial on/off p-value.
+     * @param nOn nOn input; see the Java user page for its domain and units
+     * @param nOff nOff input; see the Java user page for its domain and units
+     * @param tau tau input; see the Java user page for its domain and units
+     * @return double result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static double onoffPBi(int nOn, int nOff, double tau) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "onoff_p_bi", Native.D, 1, nOn, nOff, tau);
+            return out.getAtIndex(Native.D, 0);
+        }
+    }
+
+    /** Binomial on/off p-value.
+     * @param nOn nOn input; see the Java user page for its domain and units
+     * @param nOff nOff input; see the Java user page for its domain and units
+     * @param tau tau input; see the Java user page for its domain and units
+     * @return float result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static float onoffPBi(int nOn, int nOff, float tau) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "onoff_p_bi_f32", Native.F, 1, nOn, nOff, tau);
+            return out.getAtIndex(Native.F, 0);
+        }
+    }
+
+    /** Binomial on/off significance.
+     * @param nOn nOn input; see the Java user page for its domain and units
+     * @param nOff nOff input; see the Java user page for its domain and units
+     * @param tau tau input; see the Java user page for its domain and units
+     * @return double result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static double onoffZBi(int nOn, int nOff, double tau) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "onoff_z_bi", Native.D, 1, nOn, nOff, tau);
+            return out.getAtIndex(Native.D, 0);
+        }
+    }
+
+    /** Binomial on/off significance.
+     * @param nOn nOn input; see the Java user page for its domain and units
+     * @param nOff nOff input; see the Java user page for its domain and units
+     * @param tau tau input; see the Java user page for its domain and units
+     * @return float result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static float onoffZBi(int nOn, int nOff, float tau) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "onoff_z_bi_f32", Native.F, 1, nOn, nOff, tau);
+            return out.getAtIndex(Native.F, 0);
+        }
+    }
+
+    /** Gaussian Feldman-Cousins acceptance range, as two values.
+     * @param m m input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return Interval result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fcGaussAcceptance(double m, double cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_acceptance", Native.D, 2, m, cl);
+            return new Interval(out.getAtIndex(Native.D, 0), out.getAtIndex(Native.D, 1));
+        }
+    }
+
+    /** Gaussian Feldman-Cousins acceptance range, as two values.
+     * @param m m input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return IntervalF32 result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fcGaussAcceptance(float m, float cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_acceptance_f32", Native.F, 2, m, cl);
+            return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
+        }
+    }
+
+    /** Gaussian Feldman-Cousins interval, as two values.
+     * @param x x input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return Interval result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fcGaussInterval(double x, double cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_interval", Native.D, 2, x, cl);
+            return new Interval(out.getAtIndex(Native.D, 0), out.getAtIndex(Native.D, 1));
+        }
+    }
+
+    /** Gaussian Feldman-Cousins interval, as two values.
+     * @param x x input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return IntervalF32 result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fcGaussInterval(float x, float cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_interval_f32", Native.F, 2, x, cl);
+            return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
+        }
+    }
+
+    /** Gaussian Feldman-Cousins interval for a standard deviation, as two values.
+     * @param x x input; see the Java user page for its domain and units
+     * @param sigma sigma input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return Interval result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval fcGaussIntervalSigma(double x, double sigma, double cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_interval_sigma", Native.D, 2, x, sigma, cl);
+            return new Interval(out.getAtIndex(Native.D, 0), out.getAtIndex(Native.D, 1));
+        }
+    }
+
+    /** Gaussian Feldman-Cousins interval for a standard deviation, as two values.
+     * @param x x input; see the Java user page for its domain and units
+     * @param sigma sigma input; see the Java user page for its domain and units
+     * @param cl cl input; see the Java user page for its domain and units
+     * @return IntervalF32 result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 fcGaussIntervalSigma(float x, float sigma, float cl) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "fc_gauss_interval_sigma_f32", Native.F, 2, x, sigma, cl);
+            return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
+        }
+    }
+
     /** Propagate input uncertainty through asimovDiscoveryZ, independent inputs.
      * @param s the measured input; an exact number has standard deviation 0
      * @param b the measured input; an exact number has standard deviation 0

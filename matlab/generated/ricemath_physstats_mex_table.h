@@ -479,6 +479,86 @@ static int32_t call_central_interval(const double *a, double *out, bool single,
         return code;
     }
 }
+static int32_t call_onoff_p_bi(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[1] = {0};
+        int32_t code = rm_physstats_onoff_p_bi_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[1] = {0};
+        int32_t code = rm_physstats_onoff_p_bi((uint32_t)a[0], (uint32_t)a[1], (double)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_onoff_z_bi(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[1] = {0};
+        int32_t code = rm_physstats_onoff_z_bi_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[1] = {0};
+        int32_t code = rm_physstats_onoff_z_bi((uint32_t)a[0], (uint32_t)a[1], (double)a[2], value, detail);
+        for (size_t j = 0; j < 1; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fc_gauss_acceptance(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_acceptance_f32((float)a[0], (float)a[1], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_acceptance((double)a[0], (double)a[1], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fc_gauss_interval(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_interval_f32((float)a[0], (float)a[1], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_interval((double)a[0], (double)a[1], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_fc_gauss_interval_sigma(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_interval_sigma_f32((float)a[0], (float)a[1], (float)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_fc_gauss_interval_sigma((double)a[0], (double)a[1], (double)a[2], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
 static const Binding bindings[] = {
     {"asimov_discovery_z", 2, 1, 0, false, {"out"}, call_asimov_discovery_z},
     {"asimov_discovery_z_unc", 3, 1, 0, false, {"out"}, call_asimov_discovery_z_unc},
@@ -510,4 +590,9 @@ static const Binding bindings[] = {
     {"upper_limit", 2, 1, 1, false, {"out"}, call_upper_limit},
     {"lower_limit", 2, 1, 1, false, {"out"}, call_lower_limit},
     {"central_interval", 2, 2, 1, false, {"lower", "upper"}, call_central_interval},
+    {"onoff_p_bi", 3, 1, 3, false, {"out"}, call_onoff_p_bi},
+    {"onoff_z_bi", 3, 1, 3, false, {"out"}, call_onoff_z_bi},
+    {"fc_gauss_acceptance", 2, 2, 0, false, {"lower", "upper"}, call_fc_gauss_acceptance},
+    {"fc_gauss_interval", 2, 2, 0, false, {"lower", "upper"}, call_fc_gauss_interval},
+    {"fc_gauss_interval_sigma", 3, 2, 0, false, {"lower", "upper"}, call_fc_gauss_interval_sigma},
 };

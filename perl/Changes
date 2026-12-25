@@ -1,5 +1,8 @@
 Revision history for Math-RiceMath-PhysStats
 
+v0.1.3  unreleased
+    New: onoff_p_bi, onoff_z_bi, fc_gauss_acceptance, fc_gauss_interval and fc_gauss_interval_sigma, each with an _f32 form.
+
 v0.1.2  2026-12-14
     New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
     No change to the Perl functions or their results.
