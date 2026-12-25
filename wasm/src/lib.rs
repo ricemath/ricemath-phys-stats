@@ -133,6 +133,57 @@ fn counts_of(values: &[f64]) -> Result<Vec<u32>, Fault> {
 fn reals_of<T: Float>(values: &[f64]) -> Vec<T> {
     values.iter().map(|v| T::from_f64(*v)).collect()
 }
+// The ratio functions: eight numbers, see the comment above `call_array`.
+fn call_ratio<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let fault = |e: stats::Error, names: &[&[&str]]| Fault::Core(capi::fault_of(&e, names));
+        let [a, b, ea, eb, cl, method, pa, pb] = args else {
+            return Err(Fault::BadCall("wrong argument count"));
+        };
+        let method = match count(*method)? {
+            0 => stats::RatioMethod::Exact,
+            1 => stats::RatioMethod::Wilson,
+            2 => stats::RatioMethod::Bayes {
+                prior_a: T::from_f64(*pa),
+                prior_b: T::from_f64(*pb),
+            },
+            _ => return Err(Fault::BadCall("method must be 0, 1 or 2")),
+        };
+        let (a, b) = (count(*a)?, count(*b)?);
+        let (ea, eb, cl) = (T::from_f64(*ea), T::from_f64(*eb), T::from_f64(*cl));
+        if function == 45 {
+            let names: &[&[&str]] = &[
+                &["a"],
+                &["b"],
+                &["exposure_a"],
+                &["exposure_b"],
+                &["cl"],
+                &[],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            let (low, high) = stats::count_ratio_interval(a, b, ea, eb, cl, method)
+                .map_err(|e| fault(e, names))?;
+            match high {
+                Some(h) => vec![low.to_f64(), h.to_f64(), 1.0],
+                None => vec![low.to_f64(), f64::NAN, 0.0],
+            }
+        } else {
+            let names: &[&[&str]] = &[
+                &["hard"],
+                &["soft"],
+                &["exposure_hard"],
+                &["exposure_soft"],
+                &["cl"],
+                &[],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            stats::hardness_ratio_interval(a, b, ea, eb, cl, method)
+                .map_err(|e| fault(e, names))?
+                .map(Float::to_f64)
+                .to_vec()
+        }
+}
 // The functions that take lists of bins. The argument list is flat: `cash` (41) and `cstat` (42)
 // take the counts, then the model, of equal length; `cstat_expected` (43) takes the model;
 // `wstat` (44) takes tau, then the on counts, the off counts and the signal model, of equal length.
@@ -190,55 +241,7 @@ fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
             );
             vec![r.map_err(|e| fault(e, names))?.to_f64()]
         }
-        45 | 46 => {
-            let [a, b, ea, eb, cl, method, pa, pb] = args else {
-                return Err(Fault::BadCall("wrong argument count"));
-            };
-            let method = match count(*method)? {
-                0 => stats::RatioMethod::Exact,
-                1 => stats::RatioMethod::Wilson,
-                2 => stats::RatioMethod::Bayes {
-                    prior_a: T::from_f64(*pa),
-                    prior_b: T::from_f64(*pb),
-                },
-                _ => return Err(Fault::BadCall("method must be 0, 1 or 2")),
-            };
-            let (a, b) = (count(*a)?, count(*b)?);
-            let (ea, eb, cl) = (T::from_f64(*ea), T::from_f64(*eb), T::from_f64(*cl));
-            if function == 45 {
-                let names: &[&[&str]] = &[
-                    &["a"],
-                    &["b"],
-                    &["exposure_a"],
-                    &["exposure_b"],
-                    &["cl"],
-                    &[],
-                    &["prior_a"],
-                    &["prior_b"],
-                ];
-                let (low, high) = stats::count_ratio_interval(a, b, ea, eb, cl, method)
-                    .map_err(|e| fault(e, names))?;
-                match high {
-                    Some(h) => vec![low.to_f64(), h.to_f64(), 1.0],
-                    None => vec![low.to_f64(), f64::NAN, 0.0],
-                }
-            } else {
-                let names: &[&[&str]] = &[
-                    &["hard"],
-                    &["soft"],
-                    &["exposure_hard"],
-                    &["exposure_soft"],
-                    &["cl"],
-                    &[],
-                    &["prior_a"],
-                    &["prior_b"],
-                ];
-                stats::hardness_ratio_interval(a, b, ea, eb, cl, method)
-                    .map_err(|e| fault(e, names))?
-                    .map(Float::to_f64)
-                    .to_vec()
-            }
-        }
+        45 | 46 => call_ratio::<T>(function, args)?,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     *out = value;
