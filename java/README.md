@@ -334,7 +334,7 @@ double betaCdf(double x, double a, double b)
 float betaCdf(float x, float a, float b)
 ```
 
-**In plain words:** Gives the chance that a fraction with shape `a` and `b` is at most `x`.
+**In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 
 **Inputs:**
 - `x`: the point, 0 to 1.
@@ -351,7 +351,7 @@ double betaQuantile(double p, double a, double b)
 float betaQuantile(float p, float a, float b)
 ```
 
-**In plain words:** Gives the point `x` where `betaCdf` reaches the probability `p`.
+**In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
 
 **Inputs:**
 - `p`: the probability, 0 to 1.
@@ -387,7 +387,7 @@ double fractionMedianBayes(int k, int n, double priorA, double priorB)
 float fractionMedianBayes(int k, int n, float priorA, float priorB)
 ```
 
-**In plain words:** Gives the middle value of the fraction when `k` of `n` trials succeeded.
+**In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
 
 **Inputs:**
 - `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
@@ -404,7 +404,7 @@ Interval fractionIntervalExact(int k, int n, double cl)
 IntervalF32 fractionIntervalExact(int k, int n, float cl)
 ```
 
-**In plain words:** Gives the exact (Clopper-Pearson) low and high value for a fraction when `k` of `n` trials succeeded. It is the safe choice for small counts.
+**In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 
 **Inputs:**
 - `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
@@ -421,7 +421,7 @@ Interval fractionIntervalWilson(int k, int n, double cl)
 IntervalF32 fractionIntervalWilson(int k, int n, float cl)
 ```
 
-**In plain words:** Gives the Wilson score low and high value for a fraction when `k` of `n` trials succeeded.
+**In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
 
 **Inputs:**
 - `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
@@ -438,7 +438,7 @@ double cash(int[] counts, double[] model)
 float cash(int[] counts, float[] model)
 ```
 
-**In plain words:** Tells you how badly a model fits counts in bins. Lower is better.
+**In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 
 **Inputs:**
 - `counts`: the counts of the bins. Whole numbers, 0 to 1,000,000.
@@ -455,7 +455,7 @@ double cstat(int[] counts, double[] model)
 float cstat(int[] counts, float[] model)
 ```
 
-**In plain words:** The Cash statistic with the best possible fit taken away, so a perfect fit gives about 0.
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
 
 **Inputs:** as for `cash`.
 
