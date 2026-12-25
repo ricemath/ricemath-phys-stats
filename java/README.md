@@ -149,7 +149,7 @@ Methods can be called by multiple threads wherever the C function permits it.
 
 No C functions are excluded. The current C header has no slice or callback functions.
 The Rust-only batch functions are not part of the C ABI.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Functions
 

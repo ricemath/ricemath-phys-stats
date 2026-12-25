@@ -456,7 +456,7 @@ Output:
 
 ### `onoff_p_bi`
 
-**In plain words:** Gives you the chance of seeing `n_on` or more events in the signal region when only background is present, with the exact binomial rule. You need it when the counts are small.
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 
 - **Call:** `onoff_p_bi(n_on: int, n_off: int, tau: float) -> float`
 - **Float32 form:** `onoff_p_bi_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -494,7 +494,7 @@ Output:
 
 ### `onoff_z_bi`
 
-**In plain words:** Gives you the significance, in standard deviations, that matches the binomial p-value of the same counts. You need it to report a small count as a number of sigma.
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
 - **Call:** `onoff_z_bi(n_on: int, n_off: int, tau: float) -> float`
 - **Float32 form:** `onoff_z_bi_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -532,7 +532,7 @@ Output:
 
 ### `fc_gauss_acceptance`
 
-**In plain words:** Gives you the range of measured values that the Feldman-Cousins rule accepts for a true mean `m` with a standard deviation of 1. You need it to see how the interval is built.
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
 
 - **Call:** `fc_gauss_acceptance(m: float, cl: float) -> tuple[float, float]`
 - **Float32 form:** `fc_gauss_acceptance_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -569,7 +569,7 @@ Output:
 
 ### `fc_gauss_interval`
 
-**In plain words:** Gives you the Feldman-Cousins confidence interval for a mean that cannot be below 0, from one measured value `x` with a standard deviation of 1. You need it near the boundary.
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
 
 - **Call:** `fc_gauss_interval(x: float, cl: float) -> tuple[float, float]`
 - **Float32 form:** `fc_gauss_interval_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -606,7 +606,7 @@ Output:
 
 ### `fc_gauss_interval_sigma`
 
-**In plain words:** Gives you the same interval as `fc_gauss_interval` for a measurement with standard deviation `sigma`. The result is in the unit of `x`.
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
 - **Call:** `fc_gauss_interval_sigma(x: float, sigma: float, cl: float) -> tuple[float, float]`
 - **Float32 form:** `fc_gauss_interval_sigma_f32` has the same inputs. It rounds them to 32-bit floats first.
@@ -1545,7 +1545,7 @@ The Python package returns the same bits as the Rust core.
 See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## More on numbers with an uncertainty
 

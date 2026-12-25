@@ -592,7 +592,7 @@ lost, and a long `CALL` loses its last arguments without a warning.
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: batch_kernel, onoff_profile_b_batch, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Optional: inputs that are known only to a range
 
