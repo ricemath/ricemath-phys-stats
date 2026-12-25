@@ -1,2 +1,3 @@
 start: inspect state of coverage test/gate/docs vs task; finish gaps
 10 forms still missing in Ada (tool output); writing them in ada/src uncertain pkg, then docs/gate
+P_Value_Q_Tilde done+tested (29 AUnit pass). Next: 3-input forms need Max_Inputs 3; plain Ada lacks cls_values/cls_upper_limit/cls_expected_limits so those remain
