@@ -43,7 +43,8 @@ is
       function Num (S : String) return Real
       is (Real (Fixture_Reader.Parse_Float (S)));
 
-      function Name_Of (E : Error) return String is (Image (E.Name));
+      function Name_Of (E : Error) return String
+      is (Image (E.Name));
 
       procedure Check_Rows is
          File  : Ada.Text_IO.File_Type;
@@ -72,8 +73,7 @@ is
                              Natural (Fixture_Reader.Parse_Float (A1));
                            Off : constant Natural :=
                              Natural (Fixture_Reader.Parse_Float (A2));
-                           Tau : constant Real :=
-                             Num (Field (Args, '|', 3));
+                           Tau : constant Real := Num (Field (Args, '|', 3));
                            P   : constant Z.Result :=
                              Z.Onoff_P_Bi (On, Off, Tau);
                            Zr  : constant Z.Result :=
@@ -115,12 +115,11 @@ is
                            Assert (R.Success, Label & " " & Kind & " " & Args);
                            Assert
                              (Near (Long_Float (R.Value (1)), V1, Tl * Scale)
-                              and then
-                                Near
-                                  (Long_Float (R.Value (2)),
-                                   Fixture_Reader.Parse_Float
-                                     (Field (Vals, ' ', 2)),
-                                   Tl * Scale),
+                              and then Near
+                                         (Long_Float (R.Value (2)),
+                                          Fixture_Reader.Parse_Float
+                                            (Field (Vals, ' ', 2)),
+                                          Tl * Scale),
                               Label & " " & Kind & " " & Args);
                         end;
                      end if;
@@ -133,8 +132,7 @@ is
       end Check_Rows;
 
       procedure Check_Invalid is
-         Bad : constant array (1 .. 3) of Real :=
-           [0.0, -1.0, -0.5];
+         Bad : constant array (1 .. 3) of Real := [0.0, -1.0, -0.5];
       begin
          for T of Bad loop
             Assert
@@ -183,7 +181,9 @@ is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine
-        (T, Test_Replay'Access, "f64 z_bi and Gaussian Feldman-Cousins replay");
+        (T,
+         Test_Replay'Access,
+         "f64 z_bi and Gaussian Feldman-Cousins replay");
    end Register_Tests;
 
    overriding
