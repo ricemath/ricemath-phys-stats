@@ -4,6 +4,8 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Python: a source package that builds without a prebuilt C library, and a `free-threaded` build for Python 3.14t (not on PyPI yet).
+
 - WebAssembly, JavaScript and Excel: the ten fraction and Cash functions are not available yet; they need the C library first. Present functions are unchanged.
 - Ada: 10 new functions in the packages `Beta`, `Fraction` and `Cash`: `Beta_Cdf`, `Beta_Quantile`, `Fraction_Interval_Bayes`, `Fraction_Median_Bayes`, `Fraction_Interval_Exact`, `Fraction_Interval_Wilson`, `Cash`, `Cstat`, `Cstat_Expected` and `Wstat`. Present functions are unchanged.
 - Go: 10 new functions: `BetaCdf`, `BetaQuantile`, `FractionIntervalBayes`, `FractionMedianBayes`, `FractionIntervalExact`, `FractionIntervalWilson`, `Cash`, `Cstat`, `CstatExpected` and `Wstat`. Present functions are unchanged.

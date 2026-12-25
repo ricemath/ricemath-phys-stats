@@ -106,3 +106,9 @@ A function that has a C `_propagate` entry accepts objects with `nominal` and `s
 The plain path runs first; the attributes are read only after it rejects an argument.
 The result is `value + sum(g[i] * (x[i] - x[i].nominal))`, built with the operators of the caller's type.
 The ctypes layer does this; the pyo3 module does not yet.
+
+## Source package and free-threaded Python
+
+`maturin sdist` builds the source package. It holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and it holds no built C library: `python/pyo3/src/keep.rs` (made by `tools/gen_keep.py`) keeps every C export in the pyo3 module file, and the ctypes layer loads that file as its last choice.
+Free-threaded Python (3.14t) cannot use `abi3` wheels, so the job `freethreaded` of `wheels.yml` builds with `--no-default-features --features free-threaded`; the module then declares `gil_used = false`.
+The artifacts of both jobs are named `extra-...`, and the job `publish` takes only `wheels-*`.
