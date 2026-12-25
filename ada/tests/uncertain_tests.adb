@@ -7,6 +7,7 @@ with Ricemath_Phys_Stats;
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Lee;
 with Ricemath_Phys_Stats.Poisson;
 with Ricemath_Phys_Stats.Limits;
@@ -28,6 +29,7 @@ is
    package Asi is new Ricemath_Phys_Stats.Asimov (Long_Float);
    package Lee is new Ricemath_Phys_Stats.Lee (Long_Float);
    package Po is new Ricemath_Phys_Stats.Poisson (Long_Float);
+   package Fc is new Ricemath_Phys_Stats.Fc_Poisson (Long_Float);
    use type U.Note_Kind;
 
    Tol : constant Long_Float := 1.0E-9;
@@ -590,6 +592,54 @@ is
          "near_limit for cl near 0");
    end Test_Three_Input;
 
+   procedure Test_Fc_Interval (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Plain : constant Fc.Interval_Result :=
+        Fc.Fc_Interval (3, 1.0, 0.9, 0.05, 12.0);
+      Exact : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+      Wide  : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.5), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+      Corr  : constant U.Correlation_4 :=
+        [[1.0, 0.5, 0.0, 0.0],
+         [0.5, 1.0, 0.0, 0.0],
+         [0.0, 0.0, 1.0, 0.0],
+         [0.0, 0.0, 0.0, 1.0]];
+      Cor   : constant U.Pair_Result_4 :=
+        U.Fc_Interval
+          (3, (1.0, 0.001), (0.9, 0.0001), (0.05, 0.0), (12.0, 0.0), Corr);
+      Edge  : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (0.999, 0.01), (0.05, 0.0), (12.0, 0.0));
+      Bad   : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, -1.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+      Err   : constant U.Pair_Result_4 :=
+        U.Fc_Interval (3, (1.0, 0.0), (1.5, 0.0), (0.05, 0.0), (12.0, 0.0));
+   begin
+      Assert (Plain.Success and then Exact.Success, "plain and exact succeed");
+      for K in 1 .. 2 loop
+         Assert
+           (Exact.Items (K).Available
+            and then Same_Bits (Exact.Items (K).Value, Plain.Value (K)),
+            "bits of the plain value");
+         Assert (Exact.Items (K).Std_Dev = 0.0, "exact input has no spread");
+         Assert
+           (Exact.Items (K).Gradient = [0.0, 0.0, 0.0, 0.0],
+            "ends are piecewise constant");
+      end loop;
+      Assert
+        (Wide.Success
+         and then not (Wide.Items (1).Available and Wide.Items (2).Available),
+         "an end that jumps within 2 std_dev is unavailable");
+      Assert (Cor.Success, "correlated call is accepted");
+      Assert
+        (Edge.Success
+         and then Edge.Items (1).Available
+         and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near cl = 1");
+      Assert (not Bad.Success, "negative std_dev is refused");
+      Assert (not Err.Success, "plain error stays");
+   end Test_Fc_Interval;
+
    procedure Test_Central_Interval
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
@@ -636,6 +686,7 @@ is
       Register_Routine (T, Test_P_Value_Q_Tilde'Access, "p_value_q_tilde");
       Register_Routine (T, Test_Three_Input'Access, "three-input forms");
       Register_Routine (T, Test_Central_Interval'Access, "central_interval");
+      Register_Routine (T, Test_Fc_Interval'Access, "fc_interval");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

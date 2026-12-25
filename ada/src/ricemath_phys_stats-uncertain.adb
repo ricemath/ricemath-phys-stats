@@ -1,6 +1,7 @@
 with Ricemath_Phys_Stats.Asimov;
 with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Counting;
+with Ricemath_Phys_Stats.Fc_Poisson;
 with Ricemath_Phys_Stats.Lee;
 with Ricemath_Phys_Stats.Poisson;
 with Ricemath_Phys_Stats.Float_Ops;
@@ -22,6 +23,7 @@ is
    package Plain_Count is new Ricemath_Phys_Stats.Counting (Real);
    package Plain_Lee is new Ricemath_Phys_Stats.Lee (Real);
    package Plain_Pois is new Ricemath_Phys_Stats.Poisson (Real);
+   package Plain_Fc is new Ricemath_Phys_Stats.Fc_Poisson (Real);
 
    Inv_Sqrt_Tau : constant Real := 0.39894228040143267794;
    Two          : constant Real := 2.0;
@@ -519,6 +521,96 @@ is
              One_Output (Up, Gu, Cl.Std_Dev, Note)]);
       end;
    end Central_Interval;
+
+   function Bad_Correlation_4 (R : Correlation_4) return Boolean is
+   begin
+      for I in 1 .. 4 loop
+         if R (I, I) /= 1.0 then
+            return True;
+         end if;
+         for J in 1 .. 4 loop
+            if not Ops.Is_Finite (R (I, J))
+              or else R (I, J) /= R (J, I)
+              or else abs R (I, J) > 1.0
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation_4;
+
+   function Fc_Interval
+     (N                   : Natural;
+      B, Cl, Step, Mu_Max : Measured;
+      R                   : Correlation_4 := Identity_4)
+      return Pair_Result_4
+   is
+      Plain : constant Plain_Fc.Interval_Result :=
+        Plain_Fc.Fc_Interval (N, B.Value, Cl.Value, Step.Value, Mu_Max.Value);
+      Ins   : constant array (1 .. 4) of Measured := [B, Cl, Step, Mu_Max];
+      Moved : array (1 .. 2) of Boolean := [False, False];
+      Nb    : constant Note :=
+        Range_Note ("b", B, 0.0, Real (Ricemath_Phys_Stats.Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+      Ns    : constant Note := Range_Note ("step", Step, 0.0, Real'Last);
+      Nm    : constant Note := Range_Note ("mu_max", Mu_Max, 0.0, Real'Last);
+      Warn  : constant Note :=
+        (if Nb.Kind = Near_Limit
+         then Nb
+         elsif Nc.Kind = Near_Limit
+         then Nc
+         elsif Ns.Kind = Near_Limit
+         then Ns
+         else Nm);
+   begin
+      if (for some M of Ins => Bad_Dev (M)) then
+         return
+           (False,
+            Invalid ("std_dev", "must be finite and not negative"));
+      elsif Bad_Correlation_4 (R) then
+         return
+           (False,
+            Invalid ("correlation", "must be a valid correlation matrix"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      for I in Ins'Range loop
+         if Ins (I).Std_Dev > 0.0 then
+            for Sign in 1 .. 2 loop
+               declare
+                  Y : array (1 .. 4) of Real :=
+                    [B.Value, Cl.Value, Step.Value, Mu_Max.Value];
+               begin
+                  Y (I) :=
+                    Y (I) + (if Sign = 1 then -Two else Two) * Ins (I).Std_Dev;
+                  declare
+                     W : constant Plain_Fc.Interval_Result :=
+                       Plain_Fc.Fc_Interval (N, Y (1), Y (2), Y (3), Y (4));
+                  begin
+                     if W.Success then
+                        for K in 1 .. 2 loop
+                           Moved (K) :=
+                             Moved (K) or else W.Value (K) /= Plain.Value (K);
+                        end loop;
+                     end if;
+                  end;
+               end;
+            end loop;
+         end if;
+      end loop;
+      declare
+         function Make (K : Positive) return Output_4
+         is (if Moved (K)
+             then (Available => False)
+             else (True, Plain.Value (K), 0.0, Warn, [others => 0.0]));
+      begin
+         if Moved (1) and then Moved (2) then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Make (1), Make (2)]);
+      end;
+   end Fc_Interval;
 
    --  A value with its three partial derivatives.
    type Dual is record

@@ -168,6 +168,51 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
      (Sigma, Cl, N_Sigma : Measured; R : Correlation_3 := Identity_3)
       return Measured_Result_3;
 
+   --  Functions with four real inputs and two outputs (Fc_Interval).
+   type Gradient_Array_4 is array (1 .. 4) of Real;
+   type Correlation_4 is array (1 .. 4, 1 .. 4) of Real;
+   Identity_4 : constant Correlation_4 :=
+     [[1.0, 0.0, 0.0, 0.0],
+      [0.0, 1.0, 0.0, 0.0],
+      [0.0, 0.0, 1.0, 0.0],
+      [0.0, 0.0, 0.0, 1.0]];
+
+   type Output_4 (Available : Boolean := False) is record
+      case Available is
+         when True =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Note     : Uncertain.Note;
+            Gradient : Gradient_Array_4;
+
+         when False =>
+            null;
+      end case;
+   end record;
+
+   type Output_Pair_4 is array (1 .. 2) of Output_4;
+
+   type Pair_Result_4 (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Items : Output_Pair_4;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
+   --  Feldman-Cousins interval of the signal mean; N is exact, B, Cl, Step
+   --  and Mu_Max are Measured. Items (1) is the lower and Items (2) the upper
+   --  end. The ends are grid points, so each gradient is 0. SEAM: an input
+   --  with a standard deviation above 0 is probed at value +/- 2 std_dev; an
+   --  end that moves there is unavailable, the other end stays.
+   function Fc_Interval
+     (N                    : Natural;
+      B, Cl, Step, Mu_Max  : Measured;
+      R                    : Correlation_4 := Identity_4)
+      return Pair_Result_4;
+
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global
      (P_Local, Trials : Measured; R : Correlation := Identity)
