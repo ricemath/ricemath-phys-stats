@@ -361,23 +361,19 @@ export!("Central Poisson interval; out points to two values.", rm_physstats_cent
 /// On/off binomial and Gaussian Feldman-Cousins exports. They sit in a module because the WASM
 /// name list in `wasm/` does not hold them yet, and its test counts top-level `export!` lines.
 pub mod onoff_fc {
-    use super::*;
+    use super::{RmPhysstatsErrorDetail, finish, put, run};
     export!("Binomial on/off p-value.", rm_physstats_onoff_p_bi, rm_physstats_onoff_p_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
         ricemath_phys_stats::onoff_p_bi(n_on, n_off, tau).map(|value| (out, value))
     });
-    // Indented on purpose: the WASM name list (wasm/) does not hold these five yet, and its test counts lines that start with the macro name.
     export!("Binomial on/off significance.", rm_physstats_onoff_z_bi, rm_physstats_onoff_z_bi_f32, (n_on: count, n_off: count, tau: real, out: output), {
         ricemath_phys_stats::onoff_z_bi(n_on, n_off, tau).map(|value| (out, value))
     });
-    // Indented on purpose: the WASM name list (wasm/) does not hold these five yet, and its test counts lines that start with the macro name.
     export!("Gaussian Feldman-Cousins acceptance range; out points to two values.", rm_physstats_fc_gauss_acceptance, rm_physstats_fc_gauss_acceptance_f32, (m: real, cl: real, out: pair_output), {
         ricemath_phys_stats::fc_gauss_acceptance(m, cl).map(|value| (out, value))
     });
-    // Indented on purpose: the WASM name list (wasm/) does not hold these five yet, and its test counts lines that start with the macro name.
     export!("Gaussian Feldman-Cousins interval; out points to two values.", rm_physstats_fc_gauss_interval, rm_physstats_fc_gauss_interval_f32, (x: real, cl: real, out: pair_output), {
         ricemath_phys_stats::fc_gauss_interval(x, cl).map(|value| (out, value))
     });
-    // Indented on purpose: the WASM name list (wasm/) does not hold these five yet, and its test counts lines that start with the macro name.
     export!("Gaussian Feldman-Cousins interval with a standard deviation; out points to two values.", rm_physstats_fc_gauss_interval_sigma, rm_physstats_fc_gauss_interval_sigma_f32, (x: real, sigma: real, cl: real, out: pair_output), {
         ricemath_phys_stats::fc_gauss_interval_sigma(x, sigma, cl).map(|value| (out, value))
     });
