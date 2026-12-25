@@ -423,12 +423,43 @@ is
          "near_limit near q = 0");
    end Test_P_Value_From_Q;
 
+   procedure Test_Discovery_P_Value
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Pair  : constant Fields := Split (To_String (R (2)), ':');
+         N     : constant Natural := Natural (F (Pair (1)));
+         K     : constant Positive := Positive (F (Pair (2))) + 1;
+         B     : constant Long_Float := F (R (3));
+         Plain : constant C.Pair_Result := C.Discovery_P_Value (N, B);
+         V     : constant U.Pair_Result :=
+           U.Discovery_P_Value (N, (B, 0.01));
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert
+           (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
+         Assert
+           (Same_Bits
+              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+            "bits of the plain value");
+      end Visit;
+      Edge : constant U.Pair_Result := U.Discovery_P_Value (3, (0.01, 0.01));
+   begin
+      Each_Row ("discovery_p_value", Visit'Access);
+      Assert
+        (Edge.Success and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near b = 0");
+   end Test_Discovery_P_Value;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
       Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
+      Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

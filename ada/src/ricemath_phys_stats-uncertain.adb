@@ -423,6 +423,41 @@ is
    function Poisson_Sf (N : Natural; Mu : Measured) return Measured_Result
    is (Poisson_Form (N, Mu, 2));
 
+   function Discovery_P_Value (N : Natural; B : Measured) return Pair_Result is
+      Plain : constant Plain_Count.Pair_Result :=
+        Plain_Count.Discovery_P_Value (N, B.Value);
+      Gp    : Real := 0.0;
+      Nt    : Note;
+   begin
+      if Bad_Dev (B) then
+         return
+           (False, Invalid ("std_dev", "b: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if N > 0 then
+         declare
+            Pmf : constant Plain_Pois.Result :=
+              Plain_Pois.Poisson_Pmf (N - 1, B.Value);
+         begin
+            if Pmf.Success then
+               Gp := Pmf.Value;
+            end if;
+         end;
+      end if;
+      Nt := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      declare
+         Op : constant Output := One_Output (Plain.P, Gp, B.Std_Dev, Nt);
+         Oz : constant Output :=
+           One_Output (Plain.Z, -Gp / Phi_Pdf (Plain.Z), B.Std_Dev, Nt);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end Discovery_P_Value;
+
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result
    is
       Plain : constant Plain_Count.Result :=

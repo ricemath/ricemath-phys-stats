@@ -114,6 +114,9 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    --  so a nonzero standard deviation makes both outputs unavailable.
    function P_Value_From_Q (Q : Measured) return Pair_Result;
 
+   --  N is exact; Items (1) is p and Items (2) is z. No seam.
+   function Discovery_P_Value (N : Natural; B : Measured) return Pair_Result;
+
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global
      (P_Local, Trials : Measured; R : Correlation := Identity)
