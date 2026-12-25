@@ -58,4 +58,12 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
      (S, B : Measured; R : Correlation := Identity) return Measured_Result;
    function Asimov_Exclusion_Z
      (S, B : Measured; R : Correlation := Identity) return Measured_Result;
+
+   --  Counts stay exact; only real inputs are Measured.
+   function Cls_From_Q
+     (Q, Q_Asimov : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Li_Ma_Z
+     (N_On, N_Off : Natural; Alpha : Measured) return Measured_Result;
+   function Lower_Limit (N : Natural; Cl : Measured) return Measured_Result;
 end Ricemath_Phys_Stats.Uncertain;

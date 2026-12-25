@@ -1,5 +1,8 @@
 with Ricemath_Phys_Stats.Asimov;
+with Ricemath_Phys_Stats.Asymptotic;
 with Ricemath_Phys_Stats.Float_Ops;
+with Ricemath_Phys_Stats.Limits;
+with Ricemath_Phys_Stats.Onoff;
 with Ricemath_Phys_Stats.Normal;
 
 package body Ricemath_Phys_Stats.Uncertain
@@ -8,6 +11,10 @@ is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
    package Plain_Normal is new Ricemath_Phys_Stats.Normal (Real);
    package Plain_Asimov is new Ricemath_Phys_Stats.Asimov (Real);
+
+   package Plain_Asym is new Ricemath_Phys_Stats.Asymptotic (Real);
+   package Plain_Onoff is new Ricemath_Phys_Stats.Onoff (Real);
+   package Plain_Limits is new Ricemath_Phys_Stats.Limits (Real);
 
    Inv_Sqrt_Tau : constant Real := 0.39894228040143267794;
    Two          : constant Real := 2.0;
@@ -195,4 +202,109 @@ is
    function Asimov_Exclusion_Z
      (S, B : Measured; R : Correlation := Identity) return Measured_Result
    is (Asimov_Pair (S, B, R, True));
+
+   function Phi_Pdf (X : Real) return Real
+   is (Inv_Sqrt_Tau * Ops.Exp (-0.5 * X * X));
+
+   function Cls_From_Q
+     (Q, Q_Asimov : Measured; R : Correlation := Identity)
+      return Measured_Result
+   is
+      Plain  : constant Plain_Asym.Result :=
+        Plain_Asym.Cls_From_Q (Q.Value, Q_Asimov.Value);
+      A, B   : Real;
+      N, D   : Real;
+      Gq, Ga : Real;
+      Nq     : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Na     : constant Note := Range_Note ("q_asimov", Q_Asimov, 0.0, Real'Last);
+   begin
+      if Bad_Dev (Q) or else Bad_Dev (Q_Asimov) then
+         return Fail ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation (R) then
+         return Fail ("correlation", "must be a valid correlation matrix");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      A := Ops.Sqrt (Q.Value);
+      B := Ops.Sqrt (Q_Asimov.Value);
+      N := Plain_Normal.Normal_Sf (A).Value;
+      D := Plain_Normal.Normal_Cdf (B - A).Value;
+      Gq :=
+        (if A = 0.0
+         then Real'Last * 2.0
+         else
+           (-Phi_Pdf (A) / D + N * Phi_Pdf (B - A) / (D * D)) / (Two * A));
+      Ga :=
+        (if B = 0.0
+         then -(Real'Last * 2.0)
+         else -N * Phi_Pdf (B - A) / (Two * B * D * D));
+      return
+        Finish
+          (Plain.Value,
+           [Gq, Ga],
+           [Q.Std_Dev, Q_Asimov.Std_Dev],
+           2,
+           R,
+           (if Nq.Kind = Near_Limit then Nq else Na));
+   end Cls_From_Q;
+
+   function Li_Ma_Z
+     (N_On, N_Off : Natural; Alpha : Measured) return Measured_Result
+   is
+      Plain : constant Plain_Onoff.Result :=
+        Plain_Onoff.Li_Ma_Z (N_On, N_Off, Alpha.Value);
+      C_On  : constant Real := Real (N_On);
+      C_Off : constant Real := Real (N_Off);
+      A     : constant Real := Alpha.Value;
+      G     : Real;
+   begin
+      if Bad_Dev (Alpha) then
+         return Fail ("std_dev", "alpha: must be finite and not negative");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if N_On = 0 and then N_Off = 0 then
+         G := 0.0;
+      elsif abs Plain.Value < Real'Model_Small then
+         G := -Ops.Sqrt ((C_On + C_Off) / A) / (1.0 + A);
+      else
+         G := -abs (C_On - A * C_Off) / (A * (1.0 + A) * abs Plain.Value);
+      end if;
+      return
+        Finish
+          (Plain.Value,
+           [G, 0.0],
+           [Alpha.Std_Dev, 0.0],
+           1,
+           Identity,
+           Range_Note ("alpha", Alpha, 0.0, Real'Last));
+   end Li_Ma_Z;
+
+   function Lower_Limit (N : Natural; Cl : Measured) return Measured_Result
+   is
+      Plain : constant Plain_Limits.Result :=
+        Plain_Limits.Lower_Limit (N, Cl.Value);
+      G     : Real;
+   begin
+      if Bad_Dev (Cl) then
+         return Fail ("std_dev", "cl: must be finite and not negative");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      G :=
+        (if N = 0
+         then 0.0
+         else
+           -1.0
+           / Plain_Limits.P.Pmf
+               (Plain_Limits.P.Wide_Count (N - 1), Plain.Value));
+      return
+        Finish
+          (Plain.Value,
+           [G, 0.0],
+           [Cl.Std_Dev, 0.0],
+           1,
+           Identity,
+           Range_Note ("cl", Cl, 0.0, 1.0));
+   end Lower_Limit;
 end Ricemath_Phys_Stats.Uncertain;
