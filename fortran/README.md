@@ -747,7 +747,7 @@ version of the C library.
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, count_ratio_interval, hardness_ratio_interval
+Not in this language: count_ratio_interval, hardness_ratio_interval, batch_kernel, onoff_profile_b_batch
 
 ## Numbers with an uncertainty
 
