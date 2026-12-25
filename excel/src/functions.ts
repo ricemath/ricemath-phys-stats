@@ -364,12 +364,8 @@ export const fractionIntervalBayes = (
  * @param priorB Second shape of the beta prior, finite and above 0.
  * @returns Fraction from 0 to 1.
  */
-export const fractionMedianBayes = (
-  k: number,
-  n: number,
-  priorA: number,
-  priorB: number,
-): number => call(() => engine().f64.fractionMedianBayes(k, n, priorA, priorB));
+export const fractionMedianBayes = (k: number, n: number, priorA: number, priorB: number): number =>
+  call(() => engine().f64.fractionMedianBayes(k, n, priorA, priorB));
 
 /**
  * Exact (Clopper-Pearson) confidence interval of a fraction.
