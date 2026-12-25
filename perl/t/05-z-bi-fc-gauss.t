@@ -77,6 +77,6 @@ isa_ok(
     ['Math::RiceMath::PhysStats::Error::InvalidInput'],
     'sigma 0'
 );
-like( dies( sub { onoff_p_bi_f32( 1, 1 ) } ), qr/needs 3 arguments/xms, 'argument count' );
+like( dies( sub { onoff_p_bi_f32( 1, 1 ) } ), qr/needs\s3\sarguments/xms, 'argument count' );
 done_testing();
 1;
