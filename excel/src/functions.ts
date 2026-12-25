@@ -314,3 +314,81 @@ export const lowerLimit = (n: number, cl: number): number =>
  */
 export const centralInterval = (n: number, cl: number): number[][] =>
   call(() => row(engine().f64.centralInterval(n, cl)));
+
+/**
+ * Regularized incomplete beta function, the cumulative distribution of the beta law.
+ * @customfunction BETA_CDF
+ * @param x Point, from 0 to 1.
+ * @param a First shape, finite and above 0.
+ * @param b Second shape, finite and above 0.
+ * @returns Probability, dimensionless, from 0 to 1.
+ */
+export const betaCdf = (x: number, a: number, b: number): number =>
+  call(() => engine().f64.betaCdf(x, a, b));
+
+/**
+ * Quantile of the beta law, the inverse of BETA_CDF.
+ * @customfunction BETA_QUANTILE
+ * @param p Probability, from 0 to 1.
+ * @param a First shape, finite and above 0.
+ * @param b Second shape, finite and above 0.
+ * @returns Point from 0 to 1.
+ */
+export const betaQuantile = (p: number, a: number, b: number): number =>
+  call(() => engine().f64.betaQuantile(p, a, b));
+
+/**
+ * Bayesian credible interval of a fraction from k successes in n trials.
+ * @customfunction FRACTION_INTERVAL_BAYES
+ * @param k Successes, whole number, at least 0 and at most n.
+ * @param n Trials, whole number, at least 1.
+ * @param cl Credibility level, above 0 and below 1.
+ * @param priorA First shape of the beta prior, finite and above 0.
+ * @param priorB Second shape of the beta prior, finite and above 0.
+ * @returns One row: low, high (fractions from 0 to 1).
+ */
+export const fractionIntervalBayes = (
+  k: number,
+  n: number,
+  cl: number,
+  priorA: number,
+  priorB: number,
+): number[][] => call(() => row(engine().f64.fractionIntervalBayes(k, n, cl, priorA, priorB)));
+
+/**
+ * Median of the Bayesian posterior of a fraction.
+ * @customfunction FRACTION_MEDIAN_BAYES
+ * @param k Successes, whole number, at least 0 and at most n.
+ * @param n Trials, whole number, at least 1.
+ * @param priorA First shape of the beta prior, finite and above 0.
+ * @param priorB Second shape of the beta prior, finite and above 0.
+ * @returns Fraction from 0 to 1.
+ */
+export const fractionMedianBayes = (
+  k: number,
+  n: number,
+  priorA: number,
+  priorB: number,
+): number => call(() => engine().f64.fractionMedianBayes(k, n, priorA, priorB));
+
+/**
+ * Exact (Clopper-Pearson) confidence interval of a fraction.
+ * @customfunction FRACTION_INTERVAL_EXACT
+ * @param k Successes, whole number, at least 0 and at most n.
+ * @param n Trials, whole number, at least 1.
+ * @param cl Confidence level, above 0 and below 1.
+ * @returns One row: low, high (fractions from 0 to 1).
+ */
+export const fractionIntervalExact = (k: number, n: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fractionIntervalExact(k, n, cl)));
+
+/**
+ * Wilson score confidence interval of a fraction.
+ * @customfunction FRACTION_INTERVAL_WILSON
+ * @param k Successes, whole number, at least 0 and at most n.
+ * @param n Trials, whole number, at least 1.
+ * @param cl Confidence level, above 0 and below 1.
+ * @returns One row: low, high (fractions from 0 to 1).
+ */
+export const fractionIntervalWilson = (k: number, n: number, cl: number): number[][] =>
+  call(() => row(engine().f64.fractionIntervalWilson(k, n, cl)));

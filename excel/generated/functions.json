@@ -757,6 +757,198 @@
       }
     },
     {
+      "id": "BETA_CDF",
+      "name": "BETA_CDF",
+      "description": "Regularized incomplete beta function, the cumulative distribution of the beta law.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Point, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "First shape, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Second shape, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA_QUANTILE",
+      "name": "BETA_QUANTILE",
+      "description": "Quantile of the beta law, the inverse of BETA_CDF.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Probability, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "First shape, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Second shape, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRACTION_INTERVAL_BAYES",
+      "name": "FRACTION_INTERVAL_BAYES",
+      "description": "Bayesian credible interval of a fraction from k successes in n trials.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Successes, whole number, at least 0 and at most n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Trials, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Credibility level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorA",
+          "description": "First shape of the beta prior, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorB",
+          "description": "Second shape of the beta prior, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRACTION_MEDIAN_BAYES",
+      "name": "FRACTION_MEDIAN_BAYES",
+      "description": "Median of the Bayesian posterior of a fraction.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Successes, whole number, at least 0 and at most n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Trials, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorA",
+          "description": "First shape of the beta prior, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorB",
+          "description": "Second shape of the beta prior, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRACTION_INTERVAL_EXACT",
+      "name": "FRACTION_INTERVAL_EXACT",
+      "description": "Exact (Clopper-Pearson) confidence interval of a fraction.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Successes, whole number, at least 0 and at most n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Trials, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRACTION_INTERVAL_WILSON",
+      "name": "FRACTION_INTERVAL_WILSON",
+      "description": "Wilson score confidence interval of a fraction.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Successes, whole number, at least 0 and at most n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Trials, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ASIMOV_DISCOVERY_Z_U",
       "name": "ASIMOV_DISCOVERY_Z_U",
       "description": "Median discovery significance of a signal over a known background. With a standard deviation for each input.",
