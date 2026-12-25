@@ -1180,6 +1180,124 @@
       }
     },
     {
+      "id": "COUNT_RATIO_INTERVAL",
+      "name": "COUNT_RATIO_INTERVAL",
+      "description": "Limits of the ratio of the rates of two counts. The upper limit that does not exist (b is 0 with method 0 or 1) is the Excel error #N/A, not a number.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Counts of the first source, whole number from 0 to 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Counts of the second source, whole number from 0 to 1000000; a + b is at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposureA",
+          "description": "Exposure of the first source, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposureB",
+          "description": "Exposure of the second source, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Central confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "0 for the exact interval, 1 for Wilson, 2 for Bayes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorA",
+          "description": "First Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorB",
+          "description": "Second Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HARDNESS_RATIO_INTERVAL",
+      "name": "HARDNESS_RATIO_INTERVAL",
+      "description": "Limits of the hardness ratio (Rh - Rs) / (Rh + Rs) of a hard and a soft count, inside -1 and 1.",
+      "parameters": [
+        {
+          "name": "hard",
+          "description": "Hard counts, whole number from 0 to 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soft",
+          "description": "Soft counts, whole number from 0 to 1000000; hard + soft is at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposureHard",
+          "description": "Exposure of the hard band, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposureSoft",
+          "description": "Exposure of the soft band, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Central confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "0 for the exact interval, 1 for Wilson, 2 for Bayes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorA",
+          "description": "First Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "priorB",
+          "description": "Second Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ASIMOV_DISCOVERY_Z_U",
       "name": "ASIMOV_DISCOVERY_Z_U",
       "description": "Median discovery significance of a signal over a known background. With a standard deviation for each input.",
