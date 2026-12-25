@@ -115,14 +115,22 @@ def _slice_functions(suffix: str, real: object) -> dict[str, Callable[..., objec
         """Cash statistic of counts against a model."""
         _same_length(counts, model)
         return _call(
-            cash_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts)
+            cash_native,
+            real,
+            _counts("counts", counts),
+            (real * len(model))(*model),
+            len(counts),
         )
 
     def cstat(counts: Sequence[int], model: Sequence[float]) -> float:
         """C statistic (Cash minus the saturated term) of counts against a model."""
         _same_length(counts, model)
         return _call(
-            cstat_native, real, _counts("counts", counts), (real * len(model))(*model), len(counts)
+            cstat_native,
+            real,
+            _counts("counts", counts),
+            (real * len(model))(*model),
+            len(counts),
         )
 
     def cstat_expected(model: Sequence[float]) -> tuple[float, float]:

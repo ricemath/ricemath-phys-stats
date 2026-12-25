@@ -8,6 +8,8 @@ from pyrmathphysstats import _errors
 from pyrmathphysstats._fraction_cash import FRACTION_CASH
 
 ROWS = Path(__file__).resolve().parents[2] / "tests/data/fraction_cash.tsv"
+ABSOLUTE = 1e-14
+SINGLE = 1e-5
 # The relative tolerances of tests/fraction_cash.rs.
 TOLERANCE = {
     "beta_cdf": 1e-9,
@@ -61,17 +63,26 @@ def test_row_matches_reference(name: str, args: str, want: list[float]) -> None:
     """Given a reference row, when called, then the result is within the Rust test tolerance."""
     got = run(name, args)
     got = list(got) if isinstance(got, tuple) else [got]
-    assert len(got) == len(want)
+    if len(got) != len(want):
+        message = f"{name} {args}: {len(got)} values, wanted {len(want)}"
+        raise AssertionError(message)
     for g, w in zip(got, want, strict=True):
-        assert abs(g - w) <= TOLERANCE[name] * abs(w) + 1e-14, (name, args, g, w)
+        check_close(g, w, TOLERANCE[name] * abs(w) + ABSOLUTE, f"{name} {args}")
+
+
+def check_close(got: float, want: float, bound: float, what: str) -> None:
+    """Raise when the two numbers differ by more than the bound."""
+    if abs(got - want) > bound:
+        message = f"{what}: got {got}, wanted {want}"
+        raise AssertionError(message)
 
 
 def test_f32_runs() -> None:
     """Given single precision, when called, then the result is close to double precision."""
     low, high = FRACTION_CASH["fraction_interval_wilson_f32"](3, 10, 0.9)
     want = FRACTION_CASH["fraction_interval_wilson"](3, 10, 0.9)
-    assert abs(low - want[0]) < 1e-5
-    assert abs(high - want[1]) < 1e-5
+    check_close(low, want[0], SINGLE, "wilson low")
+    check_close(high, want[1], SINGLE, "wilson high")
 
 
 def test_invalid_inputs_raise() -> None:
