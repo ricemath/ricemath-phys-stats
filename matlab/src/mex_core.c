@@ -329,7 +329,8 @@ static void run_plain(const Binding *binding, int nlhs, mxArray *plhs[], int nrh
 static uint32_t *to_counts(const double *v, size_t n)
 {
     uint32_t *out = mxCalloc(n + 1U, sizeof(uint32_t));
-    for (size_t i = 0; v != NULL && i < n; ++i) { out[i] = (uint32_t)v[i]; }
+    if (v == NULL) { return out; }
+    for (size_t i = 0; i < n; ++i) { out[i] = (uint32_t)v[i]; }
     return out;
 }
 
