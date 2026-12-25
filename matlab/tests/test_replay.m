@@ -36,7 +36,8 @@ function test_replay()
     assert(error_count, size(details, 1));
     % The beta and fraction functions replay from tests/data in test_fraction_cash.
     % The five on/off and Gaussian Feldman-Cousins functions replay in test_z_bi_fc_gauss.
-    % The four Cash functions with vector inputs have no fixture rows; test_vector_args covers them.
+    % The four Cash functions with vector inputs have no fixture rows.
+    % test_vector_args covers them.
     pattern = ['^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_|', ...
         'cash$|cstat$|cstat_expected$|wstat$)'];
     covered = ~cellfun(@isempty, regexp(names, pattern, 'once'));
