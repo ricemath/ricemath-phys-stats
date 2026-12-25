@@ -1475,13 +1475,9 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-<<<<<<< HEAD
 The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
-=======
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
 
 ## Numbers with an uncertainty
 

@@ -358,7 +358,6 @@ export!("Classical Poisson lower limit.", rm_physstats_lower_limit, rm_physstats
 export!("Central Poisson interval; out points to two values.", rm_physstats_central_interval, rm_physstats_central_interval_f32, (n: count, cl: real, out: pair_output), {
     ricemath_phys_stats::central_interval(n,cl).map(|value| (out, value))
 });
-<<<<<<< HEAD
 export!("Regularized incomplete beta function.", rm_physstats_beta_cdf, rm_physstats_beta_cdf_f32, (x: real, a: real, b: real, out: output), {
     ricemath_phys_stats::beta_cdf(x, a, b).map(|value| (out, value))
 });
@@ -637,7 +636,6 @@ pub unsafe extern "C" fn rm_physstats_wstat_f32(
         }
     )
 }
-=======
 /// On/off binomial and Gaussian Feldman-Cousins exports. They sit in a module because the WASM
 /// name list in `wasm/` does not hold them yet, and its test counts top-level `export!` lines.
 pub mod onoff_fc {
@@ -659,7 +657,6 @@ pub mod onoff_fc {
     });
 }
 pub use onoff_fc::*;
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 #[cfg(test)]
 mod tests {
     use super::{

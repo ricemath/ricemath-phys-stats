@@ -149,7 +149,6 @@ int32_t rm_physstats_lower_limit_f32(uint32_t n, float cl, float *out, RmPhyssta
 int32_t rm_physstats_central_interval(uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Central Poisson interval; out points to two values. */
 int32_t rm_physstats_central_interval_f32(uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-<<<<<<< HEAD
 /* Regularized incomplete beta function. */
 int32_t rm_physstats_beta_cdf(double x, double a, double b, double *out, RmPhysstatsErrorDetail *detail);
 /* Regularized incomplete beta function. */
@@ -182,7 +181,6 @@ int32_t rm_physstats_cstat_expected(const double *model, size_t len, double (*ou
 int32_t rm_physstats_cstat_expected_f32(const float *model, size_t len, float (*out)[2], RmPhysstatsErrorDetail *detail);
 int32_t rm_physstats_wstat(const uint32_t *on_counts, const uint32_t *off_counts, const double *model_signal, size_t len, double tau, double *out, RmPhysstatsErrorDetail *detail);
 int32_t rm_physstats_wstat_f32(const uint32_t *on_counts, const uint32_t *off_counts, const float *model_signal, size_t len, float tau, float *out, RmPhysstatsErrorDetail *detail);
-=======
 /* Binomial on/off p-value. */
 int32_t rm_physstats_onoff_p_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
 /* Binomial on/off p-value. */
@@ -203,7 +201,6 @@ int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], R
 int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Gaussian Feldman-Cousins interval with a standard deviation; out points to two values. */
 int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 #ifdef __cplusplus
 }
 #endif

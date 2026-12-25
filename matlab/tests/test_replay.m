@@ -34,14 +34,10 @@ function test_replay()
     assert(~isempty(ending), 'Missing END count');
     assert(sum(counts), str2double(ending{1}));
     assert(error_count, size(details, 1));
-<<<<<<< HEAD
     % The beta and fraction functions replay from tests/data in test_fraction_cash.
-    covered = ~cellfun(@isempty, regexp(names, '^(beta_|fraction_)', 'once'));
+    % The five on/off and Gaussian Feldman-Cousins functions replay in test_z_bi_fc_gauss.
+    covered = ~cellfun(@isempty, regexp(names, '^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_)', 'once'));
     assert(all(all(seen(:, ~covered))), 'Every bound function needs a fixture in both precisions');
-=======
-    % The five functions after the native fixture list are replayed by test_z_bi_fc_gauss.
-    assert(all(all(seen(:, 1:30))), 'Every fixture function needs a row in both precisions');
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
     fprintf('MATLAB replay: %d f64 + %d f32 = %d rows, %d differences\n', ...
             counts(1), counts(2), sum(counts), differences);
     assert(differences, 0);
