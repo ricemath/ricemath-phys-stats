@@ -916,9 +916,11 @@ The program prints this text:
 
 <!-- example-output -->
 ```text
-flow = 3.0648 m3/s
-critical depth = 0.8606 m
-error: invalid input depth: must be at least 0
+Z = 2.745666
+upper limit = 6.680783
+p = 0.001102, Z = 3.061138
+fraction interval = 0.000000 to 0.166845
+error: invalid input p: must be at least the smallest normal value and below 1
 
 ```
 
