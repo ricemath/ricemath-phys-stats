@@ -53,6 +53,7 @@ def generate() -> str:
         "use core::sync::atomic::AtomicPtr;",
         "",
         "/// One pointer to each exported C function; `#[used]` stops the linker dropping them.",
+        "#[rustfmt::skip]",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
