@@ -81,7 +81,7 @@ Each page of those languages lists the ten names under "Not in this language" un
 
 ## Sources
 
-Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `docs/sources/arxiv-1012.0566.pdf`,
+Cameron 2011, arXiv:1012.0566 (Eq. 2, 3, 5 to 8, Table 1, Section 3), file `https://arxiv.org/abs/1012.0566`,
 row in `PROVENANCE.md`. The file is not in the published package (the `include` list of `Cargo.toml` has no
 `docs/`). All other functions are derived from their definitions.
 
