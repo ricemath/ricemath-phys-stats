@@ -124,6 +124,6 @@ fn exception_without_a_true_reason_fails() {
 
 #[test]
 fn gate_runs_the_coverage_test() {
-    let gate = fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh")).unwrap();
+    let gate = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap();
     assert!(gate.contains("cargo test --offline --locked $J --workspace"));
 }
