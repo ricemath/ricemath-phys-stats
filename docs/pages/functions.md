@@ -997,6 +997,52 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Uses [z_from_p](#z_from_p). Compare [fraction_interval_exact](#fraction_interval_exact).
 
+### count_ratio_interval
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Inputs:**
+- `a`, `b`: the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `method`: `Exact`, `Wilson`, or `Bayes` with its two prior parameters.
+
+**Result:** `(low, high)` for `(a / exposure_a) / (b / exposure_b)`. `high` is absent (`None`) when the upper limit does not exist, for example `b = 0` with `Exact` or `Wilson`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** Given `a + b`, the count `a` is binomial with `p = r ea / (r ea + eb)`. It takes the limits of `p` from the fraction functions and maps them to `r = (p / (1 - p)) (eb / ea)`.
+
+**More detail:** The background is not subtracted. For a source with background, use the on/off functions. The derivation is in `docs/expansion/count-ratio.md`.
+
+**How it fits:** Uses [fraction_interval_exact](#fraction_interval_exact), [fraction_interval_wilson](#fraction_interval_wilson) and [fraction_interval_bayes](#fraction_interval_bayes).
+
+**Sources:** Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953. Not read for this row; no page or equation is cited.
+
+**Worked example:** 5 events above and 2 below, equal exposure, 90 % level, `Exact`: the ratio is from 0.518 to 17.7. With 5 above and 0 below the lower limit is 1.22 and there is no upper limit.
+
+### hardness_ratio_interval
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` above.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`: as above.
+
+**Result:** `[low, high]`, two numbers from -1 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Method:** It maps the limits `r` of the rate ratio to `(r - 1) / (r + 1)`. For equal exposure this is `2 p - 1` of the limits of the fraction. A missing upper limit of `r` gives the upper limit 1.
+
+**More detail:** The background is not subtracted; for a source with background use the on/off functions.
+
+**How it fits:** Uses [count_ratio_interval](#count_ratio_interval).
+
+**Sources:** Park, Kashyap, Siemiginowska, van Dyk, Zezas, Heinke and Wargelin (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406, for the hardness ratio; the sources of [count_ratio_interval](#count_ratio_interval) for the limits. Not read for this row.
+
+**Worked example:** 5 hard and 2 soft counts, equal exposure, 90 % level, `Exact`: the hardness ratio is from -0.317 to 0.893.
+
 ### cash
 
 **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.

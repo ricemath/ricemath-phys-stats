@@ -791,7 +791,7 @@ R : constant Counting.Triple_Result := Counting.Cls_Values (3, 2.3, 1.0);
 
 ### Functions not in Ada yet
 
-Not in this language: cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel
+Not in this language: cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
 The two CLs functions `cls_upper_limit` and `cls_expected_limits` solve for a limit with a root search and have no Ada form. The two batch functions need arrays of Rust data and have no Ada form.
 

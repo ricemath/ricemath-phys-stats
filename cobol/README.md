@@ -778,7 +778,7 @@ The four functions on arrays (`cash`, `cstat`, `cstat_expected`, `wstat`) are no
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat
+Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
 
 ## Optional: inputs that are known only to a range
 

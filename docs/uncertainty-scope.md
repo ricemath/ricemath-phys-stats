@@ -124,6 +124,8 @@ All real inputs below must be finite unless stated otherwise. MIN_POSITIVE is th
 | `fraction_median_bayes` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
 | `fraction_interval_exact` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
 | `fraction_interval_wilson` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/fraction.rs) |
+| `count_ratio_interval` | out of scope: no first-order rule is written in this task; see docs/expansion/count-ratio.md | not applicable | plain function only; [source](../src/count_ratio.rs) |
+| `hardness_ratio_interval` | out of scope: no first-order rule is written in this task; see docs/expansion/count-ratio.md | not applicable | plain function only; [source](../src/count_ratio.rs) |
 | `cash` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 | `cstat` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
 | `cstat_expected` | out of scope: no first-order rule is written in this task; see docs/expansion/fraction-intervals-and-cash-rs.md | not applicable | plain function only; [source](../src/cash.rs) |
@@ -340,6 +342,14 @@ The table gives right minus left value and partial slopes with respect to the na
 ### fraction_interval_wilson
 
 **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+
+### count_ratio_interval
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+### hardness_ratio_interval
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 ### cash
 

@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Rust: `count_ratio_interval` and `hardness_ratio_interval` give limits for the ratio of two counts and for the hardness ratio, with the methods Exact, Wilson and Bayes. An upper limit that does not exist (`b = 0`) is absent. The background is not subtracted.
 - Tests: `cargo test --workspace` passes on a computer that has only Rust. A test that needs another program prints a SKIP line when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) fails instead.
 - Excel XLL: `ONOFF_P_BI` and `ONOFF_Z_BI` (the binomial on/off p-value and significance) are now in the add-in, with the same error rules as the other functions.
 - R: the same 10 functions, each with `single = TRUE` for 32-bit numbers.

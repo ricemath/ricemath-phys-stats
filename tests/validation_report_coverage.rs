@@ -11,6 +11,14 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "no reference rows: checked by the property that it scales fc_gauss_interval by sigma",
     ),
     (
+        "count_ratio_interval",
+        "no report rows: the upper limit may be absent, so the rows are replayed by tests/count_ratio.rs against tests/data/count_ratio.tsv",
+    ),
+    (
+        "hardness_ratio_interval",
+        "no report rows: replayed by tests/count_ratio.rs against tests/data/count_ratio.tsv",
+    ),
+    (
         "batch_kernel",
         "helper with no input and no reference rows: it names the active kernel",
     ),

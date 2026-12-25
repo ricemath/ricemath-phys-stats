@@ -533,6 +533,38 @@ fn ex_fraction_interval_wilson() -> Result<String, Error> {
     Ok(out)
 }
 
+fn ex_count_ratio_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::RatioMethod;
+    use ricemath_phys_stats::count_ratio_interval;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let m = RatioMethod::Exact;
+    let (low, high) = count_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
+    println!("{low:.3} {:.3}", high.unwrap_or(f64::NAN));
+    Ok(out)
+}
+
+fn ex_hardness_ratio_interval() -> Result<String, Error> {
+    use ricemath_phys_stats::RatioMethod;
+    use ricemath_phys_stats::hardness_ratio_interval;
+    let mut out = String::new();
+    macro_rules! println {
+        ($($t:tt)*) => {{
+            use core::fmt::Write;
+            writeln!(out, $($t)*).map_err(|_| Error::NoValue { reason: "write failed" })?;
+        }};
+    }
+    let m = RatioMethod::Exact;
+    let [lo, hi] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, m)?;
+    println!("{lo:.3} {hi:.3}");
+    Ok(out)
+}
+
 fn ex_cash() -> Result<String, Error> {
     use ricemath_phys_stats::cash;
     let mut out = String::new();
@@ -733,7 +765,7 @@ fn ex_onoff_z_bi() -> Result<String, Error> {
 
 type Example = fn() -> Result<String, Error>;
 
-const EXAMPLES: [(&str, Example); 47] = [
+const EXAMPLES: [(&str, Example); 49] = [
     ("normal_sf", ex_normal_sf),
     ("normal_cdf", ex_normal_cdf),
     ("z_from_p", ex_z_from_p),
@@ -767,6 +799,8 @@ const EXAMPLES: [(&str, Example); 47] = [
     ("fraction_median_bayes", ex_fraction_median_bayes),
     ("fraction_interval_exact", ex_fraction_interval_exact),
     ("fraction_interval_wilson", ex_fraction_interval_wilson),
+    ("count_ratio_interval", ex_count_ratio_interval),
+    ("hardness_ratio_interval", ex_hardness_ratio_interval),
     ("cash", ex_cash),
     ("cstat", ex_cstat),
     ("cstat_expected", ex_cstat_expected),
@@ -904,7 +938,7 @@ fn readme_has_a_full_section_for_every_root_function() {
             }
         }
     }
-    assert_eq!(count, 45);
+    assert_eq!(count, 47);
 }
 
 fn quoted_values(text: &str) -> impl Iterator<Item = &str> {
