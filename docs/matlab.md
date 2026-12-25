@@ -1477,7 +1477,7 @@ Printed result:
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 ### `cash`
 
-- **In plain words:** Scores how well a model fits a set of counts, bin by bin. Lower is a better fit. You need it to compare a model with the observed events when the counts are small.
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 
 - **Call:** `ricemath.physstats.cash(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
 - **Inputs:**
@@ -1499,7 +1499,7 @@ r = ricemath.physstats.cash([3 5 2], [2.5 4.0 2.0]);
 
 ### `cstat`
 
-- **In plain words:** Scores a fit like `cash`, but on the Poisson deviance scale. The best fit gives 0.
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
 
 - **Call:** `ricemath.physstats.cstat(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
 - **Inputs:**
@@ -1521,7 +1521,7 @@ r = ricemath.physstats.cstat([3 5 2], [2.5 4.0 2.0]);
 
 ### `cstat_expected`
 
-- **In plain words:** Gives the average and the spread of `cstat` when the counts follow the model. You need it to know what a typical `cstat` value looks like.
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
 
 - **Call:** `ricemath.physstats.cstat_expected(model)`. Use the full name.
 - **Inputs:**
@@ -1538,11 +1538,11 @@ r = ricemath.physstats.cstat([3 5 2], [2.5 4.0 2.0]);
 r = ricemath.physstats.cstat_expected([2.5 4.0 2.0]);
 ```
 
-- **Method:** It uses the closed form of the mean and the variance of the statistic for each bin, summed over the bins.
+- **Method:** It gives the mean and the variance of `cstat` when the counts follow the model.
 
 ### `wstat`
 
-- **In plain words:** Scores an on region against an off region whose background is known from a control measurement. You need it when a signal sits on a background that you measure separately.
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
 
 - **Call:** `ricemath.physstats.wstat(on_counts, off_counts, model_signal, tau)`. Use the full name. The three vectors must have the same length; the first vector sets it.
 - **Inputs:**
@@ -1562,7 +1562,7 @@ r = ricemath.physstats.cstat_expected([2.5 4.0 2.0]);
 r = ricemath.physstats.wstat([3 5 2], [4 6 1], [0.5 1.0 0.2], 1.0);
 ```
 
-- **Method:** It uses the profile of the background in the off region, scaled by `tau`.
+- **Method:** It sums the on/off test statistic over the bins, which adds the unmodelled background of the off region.
 
 Not in this language: onoff_profile_b_batch, batch_kernel
 
