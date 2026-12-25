@@ -49,7 +49,14 @@ This file lists what is new for a user in each release. The newest release is fi
 - C library: the optional header `ricemath_phys_stats_uncertain.h` adds measured (`_u`) and propagation (`_propagate`) calls, each with an `_f32` twin, for the 21 functions with one real output. [docs/c-api.md](docs/c-api.md) describes them.
 - C library: 60 numerical entry points and three utilities. They are in this repository, in no package registry. [docs/c-api.md](docs/c-api.md) shows how to build them.
 - Perl: install with `cpanm Math::RiceMath::PhysStats`; the distribution is on CPAN. MATLAB and Octave, and Excel: guides are in this repository, in no package registry. Build from a checkout.
-- Plain-language pages for the library and for each function: [docs/pages/functions.md](docs/pages/functions.md).
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. See also [docs/pages/functions.md](docs/pages/functions.md).
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 
 ## Python 0.1.1 (2026-12-11)
 
