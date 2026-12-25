@@ -284,7 +284,7 @@ internal static partial class Native
 }
 
 /// <summary>Statistics for counting experiments.</summary>
-public static class PhysStats
+public static partial class PhysStats
 {
     static PhysStats() => Loader.Install();
 

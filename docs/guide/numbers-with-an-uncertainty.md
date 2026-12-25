@@ -54,6 +54,11 @@ double p = PhysStats.poissonSf(10, 3.2);                          // plain
 UncertainResult r = PhysStats.poissonSf(10, new Measured(3.2, 0.3)); // uncertain
 ```
 
+```csharp
+double p = PhysStats.PoissonSf(10, 3.2);                             // plain
+UncertainResult r = PhysStats.PoissonSf(10, new Measured(3.2, 0.3)); // uncertain
+```
+
 For JavaScript, Perl and MATLAB, the inputs count as independent. Each input has its own `std_dev`, and no correlation can be given.
 
 ## A warning
