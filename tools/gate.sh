@@ -572,7 +572,7 @@ step "Python: source package holds the Rust sources and no built library; instal
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/sdist-out
   cp LICENSE-MIT LICENSE-APACHE python/
-  (cd python && maturin sdist --quiet --out "$OLDPWD/target/sdist-out")
+  (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
   python3 -I - <<'PYSDIST'
 import re
 import tarfile
