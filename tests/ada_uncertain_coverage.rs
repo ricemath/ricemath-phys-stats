@@ -102,7 +102,7 @@ fn exception_without_a_true_reason_fails() {
         ("gamma", "needs a vector input"),
     ];
     assert_eq!(bad_reasons(&list), ["alpha", "beta"]);
-    assert!(bad_reasons(REASONED).is_empty());
+    assert_eq!(bad_reasons(REASONED).len(), 0);
 }
 
 #[test]
