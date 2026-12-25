@@ -233,8 +233,7 @@ is
       Gq :=
         (if A = 0.0
          then Real'Last * 2.0
-         else
-           (-Phi_Pdf (A) / D + N * Phi_Pdf (B - A) / (D * D)) / (Two * A));
+         else (-Phi_Pdf (A) / D + N * Phi_Pdf (B - A) / (D * D)) / (Two * A));
       Ga :=
         (if B = 0.0
          then -(Real'Last * 2.0)
@@ -281,8 +280,7 @@ is
            Range_Note ("alpha", Alpha, 0.0, Real'Last));
    end Li_Ma_Z;
 
-   function Lower_Limit (N : Natural; Cl : Measured) return Measured_Result
-   is
+   function Lower_Limit (N : Natural; Cl : Measured) return Measured_Result is
       Plain : constant Plain_Limits.Result :=
         Plain_Limits.Lower_Limit (N, Cl.Value);
       G     : Real;
