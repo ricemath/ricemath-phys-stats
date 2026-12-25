@@ -1145,7 +1145,7 @@ These values are measured errors. They are not a promise for all inputs. See the
 
 ### `beta_cdf`
 
-- **In plain words:** Gives the regularized incomplete beta function, the cumulative distribution of a beta distribution.
+- **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 
 - **Call:** `ricemath.physstats.beta_cdf(x, a, b)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1174,7 +1174,7 @@ Printed result:
 
 ### `beta_quantile`
 
-- **In plain words:** Gives the point where the beta distribution reaches a given probability. It is the inverse of `beta_cdf`.
+- **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
 
 - **Call:** `ricemath.physstats.beta_quantile(p, a, b)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1203,7 +1203,7 @@ Printed result:
 
 ### `fraction_interval_bayes`
 
-- **In plain words:** Gives a Bayesian interval for a fraction when you see `k` successes in `n` trials. The prior is a beta distribution.
+- **In plain words:** Gives you the range of a fraction from the Bayesian posterior. You need it for an efficiency with few trials.
 
 - **Call:** `ricemath.physstats.fraction_interval_bayes(k, n, cl, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1235,7 +1235,7 @@ Printed result:
 
 ### `fraction_median_bayes`
 
-- **In plain words:** Gives the median of the Bayesian posterior of a fraction when you see `k` successes in `n` trials.
+- **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
 
 - **Call:** `ricemath.physstats.fraction_median_bayes(k, n, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1265,7 +1265,7 @@ Printed result:
 
 ### `fraction_interval_exact`
 
-- **In plain words:** Gives the exact (Clopper-Pearson) interval for a fraction when you see `k` successes in `n` trials.
+- **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 
 - **Call:** `ricemath.physstats.fraction_interval_exact(k, n, cl)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1295,7 +1295,7 @@ Printed result:
 
 ### `fraction_interval_wilson`
 
-- **In plain words:** Gives the Wilson score interval for a fraction when you see `k` successes in `n` trials.
+- **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
 
 - **Call:** `ricemath.physstats.fraction_interval_wilson(k, n, cl)`. Use the full name. Add `single` to an input to get single precision.
 - **Inputs:**
@@ -1324,7 +1324,9 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat (the MEX gateway takes scalar inputs and not count arrays), onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
+
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Numbers with an uncertainty
 
