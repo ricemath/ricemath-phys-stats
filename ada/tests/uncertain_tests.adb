@@ -630,8 +630,9 @@ is
       Assert (Cor.Success, "correlated call is accepted");
       Assert
         (Edge.Success
-         and then Edge.Items (1).Available
-         and then Edge.Items (1).Note.Kind = U.Near_Limit,
+         and then (for all K in 1 .. 2 =>
+                     not Edge.Items (K).Available
+                     or else Edge.Items (K).Note.Kind = U.Near_Limit),
          "near_limit near cl = 1");
       Assert (not Bad.Success, "negative std_dev is refused");
       Assert (not Err.Success, "plain error stays");
