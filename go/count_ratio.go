@@ -38,6 +38,8 @@ func ratioFractionLimits[T Float](a, b uint32, cl T, method RatioMethod[T]) ([2]
 		return FractionIntervalWilson(a, n, cl)
 	case RatioBayes:
 		return FractionIntervalBayes(a, n, cl, method.PriorA, method.PriorB)
+	case RatioExact:
+		return FractionIntervalExact(a, n, cl)
 	default:
 		return FractionIntervalExact(a, n, cl)
 	}
