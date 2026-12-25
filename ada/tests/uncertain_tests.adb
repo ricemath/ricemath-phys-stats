@@ -391,11 +391,44 @@ is
       Assert (not Bad.Success, "invalid correlation is refused");
    end Test_Cases;
 
+   procedure Test_P_Value_From_Q (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Q     : constant Long_Float := F (R (3));
+         Plain : constant A.Pair_Result := A.P_Value_From_Q (Q);
+         V     : constant U.Pair_Result := U.P_Value_From_Q ((Q, 0.01));
+         K     : constant Positive := Positive'Value (To_String (R (2))) + 1;
+      begin
+         Assert (V.Success and then Plain.Success, "available");
+         Assert (V.Items (K).Available, "output available");
+         Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
+         Assert
+           (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
+         Assert
+           (Same_Bits
+              (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
+            "bits of the plain value");
+      end Visit;
+      Seam : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.01));
+      Flat : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.0));
+      Near_Zero : constant U.Pair_Result := U.P_Value_From_Q ((0.01, 0.01));
+   begin
+      Each_Row ("p_value_from_q", Visit'Access);
+      Assert (not Seam.Success, "slope at q = 0 is unavailable");
+      Assert (Flat.Success, "exact q = 0 is available");
+      Assert
+        (Near_Zero.Success
+         and then Near_Zero.Items (1).Note.Kind = U.Near_Limit,
+         "near_limit near q = 0");
+   end Test_P_Value_From_Q;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
+      Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
       Register_Routine (T, Test_Li_Ma_Z'Access, "li_ma_z reference");
       Register_Routine (T, Test_Lower_Limit'Access, "lower_limit");
       Register_Routine (T, Test_Lr_Discovery_Z'Access, "lr_discovery_z");

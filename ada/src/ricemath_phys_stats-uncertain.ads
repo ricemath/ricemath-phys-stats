@@ -47,6 +47,33 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
       end case;
    end record;
 
+   --  One output of a function with two outputs. Available is False when
+   --  the slope of this output is not finite (the other output may stay).
+   type Output (Available : Boolean := False) is record
+      case Available is
+         when True =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Note     : Uncertain.Note;
+            Gradient : Gradient_Array;
+
+         when False =>
+            null;
+      end case;
+   end record;
+
+   type Output_Pair is array (1 .. 2) of Output;
+
+   type Pair_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Items : Output_Pair;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
    --  Standard deviation of a linear combination of the inputs.
    function Std_Dev_Of
      (G, U : Gradient_Array; R : Correlation := Identity) return Real;
@@ -82,6 +109,10 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    function Onoff_Q
      (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
       return Measured_Result;
+
+   --  Items (1) is p and Items (2) is z. At q = 0 the slope is not finite,
+   --  so a nonzero standard deviation makes both outputs unavailable.
+   function P_Value_From_Q (Q : Measured) return Pair_Result;
 
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global

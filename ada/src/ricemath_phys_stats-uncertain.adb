@@ -213,6 +213,46 @@ is
    function Phi_Pdf (X : Real) return Real
    is (Inv_Sqrt_Tau * Ops.Exp (-0.5 * X * X));
 
+   function One_Output (Value, Slope : Real; U : Real; N : Note) return Output
+   is
+      G : constant Real := (if U = 0.0 then 0.0 else Slope);
+   begin
+      if not Ops.Is_Finite (G) then
+         return (Available => False);
+      end if;
+      return (True, Value, Std_Dev_Of ([G, 0.0], [U, 0.0]), N, [Slope, 0.0]);
+   end One_Output;
+
+   function P_Value_From_Q (Q : Measured) return Pair_Result is
+      Plain  : constant Plain_Asym.Pair_Result :=
+        Plain_Asym.P_Value_From_Q (Q.Value);
+      Dz, Dp : Real;
+      N      : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+   begin
+      if Bad_Dev (Q) then
+         return
+           (False, Invalid ("std_dev", "q: must be finite and not negative"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if Q.Value = 0.0 then
+         Dz := Real'Last * 2.0;
+         Dp := -(Real'Last * 2.0);
+      else
+         Dz := 0.5 / Ops.Sqrt (Q.Value);
+         Dp := -Phi_Pdf (Plain.Z) * Dz;
+      end if;
+      declare
+         Op : constant Output := One_Output (Plain.P, Dp, Q.Std_Dev, N);
+         Oz : constant Output := One_Output (Plain.Z, Dz, Q.Std_Dev, N);
+      begin
+         if not Op.Available and then not Oz.Available then
+            return (False, No_Value_Error ("uncertainty is not available"));
+         end if;
+         return (True, [Op, Oz]);
+      end;
+   end P_Value_From_Q;
+
    function Cls_From_Q
      (Q, Q_Asimov : Measured; R : Correlation := Identity)
       return Measured_Result
