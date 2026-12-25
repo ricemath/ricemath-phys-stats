@@ -49,7 +49,7 @@ static const struct { const char *name; double a[5]; } samples[] = {
     {"p_value_from_q", {4}}, {"p_value_q_tilde", {4, 1}}, {"cls_from_q", {2, 9}},
     {"expected_cls_limit", {1, 0.95, 0}}, {"gross_vitells_p_global", {9, 2, 1}}, {"trials_factor", {9, 2, 1}},
     {"sidak_p_global", {0.01, 10}}, {"li_ma_z", {10, 5, 0.5}}, {"onoff_profile_b", {10, 5, 2, 3}},
-    {"onoff_q", {10, 5, 2, 3}}, {"poisson_pmf", {3, 2.5}}, {"poisson_cdf", {3, 2.5}}, {"poisson_sf", {3, 2.5}},
+    {"onoff_q", {10, 5, 2, 3}}, {"onoff_p_bi", {10, 5, 2}}, {"onoff_z_bi", {10, 5, 2}}, {"poisson_pmf", {3, 2.5}}, {"poisson_cdf", {3, 2.5}}, {"poisson_sf", {3, 2.5}},
     {"cls_values", {5, 3, 4}}, {"cls_upper_limit", {5, 3, 0.95}}, {"cls_expected_limits", {3, 0.95}},
     {"discovery_p_value", {10, 3}}, {"lr_discovery_z", {10, 3}}, {"discovery_count", {3, 3}},
     {"fc_acceptance", {2, 3, 0.9}}, {"fc_interval", {5, 2, 0.9, 0.05, 20}},
@@ -152,7 +152,7 @@ static void test_row(HMODULE module, size_t row) {
     }
 }
 /* C exports that the add-in does not offer yet; docs/excel.md names them with the reason. */
-static const char *const not_in_addin[] = {"onoff_p_bi", "onoff_z_bi", "fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
+static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
 /* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");
