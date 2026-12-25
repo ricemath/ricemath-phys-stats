@@ -757,7 +757,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "BETA_CDF",
       "name": "BETA_CDF",
       "description": "Regularized incomplete beta function, the cumulative distribution of the beta law.",
@@ -905,7 +904,51 @@
         {
           "name": "n",
           "description": "Trials, whole number, at least 1.",
-=======
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRACTION_INTERVAL_WILSON",
+      "name": "FRACTION_INTERVAL_WILSON",
+      "description": "Wilson score confidence interval of a fraction.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Successes, whole number, at least 0 and at most n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Trials, whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cl",
+          "description": "Confidence level, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ONOFF_P_BI",
       "name": "ONOFF_P_BI",
       "description": "Binomial p-value of an on/off measurement.",
@@ -994,7 +1037,6 @@
         {
           "name": "x",
           "description": "Measured value in standard deviations, finite.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1011,15 +1053,6 @@
       }
     },
     {
-<<<<<<< HEAD
-      "id": "FRACTION_INTERVAL_WILSON",
-      "name": "FRACTION_INTERVAL_WILSON",
-      "description": "Wilson score confidence interval of a fraction.",
-      "parameters": [
-        {
-          "name": "k",
-          "description": "Successes, whole number, at least 0 and at most n.",
-=======
       "id": "FC_GAUSS_INTERVAL_SIGMA",
       "name": "FC_GAUSS_INTERVAL_SIGMA",
       "description": "Gaussian Feldman-Cousins interval of the true mean with a standard deviation.",
@@ -1027,18 +1060,12 @@
         {
           "name": "x",
           "description": "Measured value, finite.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "n",
-          "description": "Trials, whole number, at least 1.",
-=======
           "name": "sigma",
           "description": "Standard deviation of the measurement, finite and above 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },

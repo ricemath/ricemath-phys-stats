@@ -998,20 +998,17 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 | `PHYSSTATS.UPPER_LIMIT` | n (event count), cl in (0, 1) | `upper_limit` |
 | `PHYSSTATS.LOWER_LIMIT` | n (event count), cl in (0, 1) | `lower_limit` |
 | `PHYSSTATS.CENTRAL_INTERVAL` | n (event count), cl in (0, 1) | `central_interval` |
-<<<<<<< HEAD
 | `PHYSSTATS.BETA_CDF` | x in [0, 1], a > 0, b > 0 | `beta_cdf` |
 | `PHYSSTATS.BETA_QUANTILE` | p in [0, 1], a > 0, b > 0 | `beta_quantile` |
 | `PHYSSTATS.FRACTION_INTERVAL_BAYES` | k, n (counts, k ≤ n), cl in (0, 1), priorA > 0, priorB > 0 | `fraction_interval_bayes` |
 | `PHYSSTATS.FRACTION_MEDIAN_BAYES` | k, n (counts, k ≤ n), priorA > 0, priorB > 0 | `fraction_median_bayes` |
 | `PHYSSTATS.FRACTION_INTERVAL_EXACT` | k, n (counts, k ≤ n), cl in (0, 1) | `fraction_interval_exact` |
 | `PHYSSTATS.FRACTION_INTERVAL_WILSON` | k, n (counts, k ≤ n), cl in (0, 1) | `fraction_interval_wilson` |
-=======
 | `PHYSSTATS.ONOFF_P_BI` | n_on, n_off (event counts), tau > 0 | `onoff_p_bi` |
 | `PHYSSTATS.ONOFF_Z_BI` | n_on ≥ 1, n_off (event counts), tau > 0 | `onoff_z_bi` |
 | `PHYSSTATS.FC_GAUSS_ACCEPTANCE` | m ≥ 0 (standard deviations), cl in (0, 1) | `fc_gauss_acceptance` |
 | `PHYSSTATS.FC_GAUSS_INTERVAL` | x (standard deviations), cl in (0, 1) | `fc_gauss_interval` |
 | `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA` | x, sigma > 0 (same unit), cl in (0, 1) | `fc_gauss_interval_sigma` |
->>>>>>> origin/dev-002
 
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
@@ -1025,11 +1022,8 @@ Scalar functions return one cell. These functions spill one row, from left to ri
 | `CLS_EXPECTED_LIMITS` | minus_2, minus_1, median, plus_1, plus_2 (signal events) |
 | `FC_ACCEPTANCE` | n_min, n_max (event counts) |
 | `FC_INTERVAL`, `CENTRAL_INTERVAL` | mu_min, mu_max (events) |
-<<<<<<< HEAD
 | `FRACTION_INTERVAL_BAYES`, `FRACTION_INTERVAL_EXACT`, `FRACTION_INTERVAL_WILSON` | low, high (fractions from 0 to 1) |
-=======
 | `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA` | lower, upper (unit of the measurement) |
->>>>>>> origin/dev-002
 
 `UPPER_LIMIT`, `LOWER_LIMIT` and the CLs limits return events;
 `EXPECTED_CLS_LIMIT` returns the same units as sigma. `ONOFF_PROFILE_B` returns

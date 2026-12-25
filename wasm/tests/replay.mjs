@@ -56,7 +56,9 @@ for (const line of lines) {
 }
 if (rows !== Number(end.slice(4))) difference(`END count differs from ${rows}`);
 for (const type of Object.keys(seen)) {
-  // The five functions from 30 on have no row in the common stream: wasm/tests/z_bi_fc_gauss.mjs replays their own file.
+  // Functions 30 and up have no row in the common stream. The fraction and Cash C functions have
+  // tests/data/fraction_cash.tsv (read by the Rust and C tests); the five z_bi and Gaussian
+  // Feldman-Cousins functions are replayed from their own file by wasm/tests/z_bi_fc_gauss.mjs.
   for (let id = 0; id < Math.min(30, m.functionNames.length); id += 1) {
     if (!seen[type].has(id)) difference(`${type}: no fixture line for function ${id}`);
   }

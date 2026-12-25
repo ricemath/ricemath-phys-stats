@@ -4,11 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-<<<<<<< HEAD
-The package `@ricemath/phys-stats` gives you the 36 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
-=======
-The package `@ricemath/phys-stats` gives you the 35 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
->>>>>>> origin/dev-002
+The package `@ricemath/phys-stats` gives you the 41 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
 
 ## Install
 
@@ -1428,23 +1424,14 @@ The library was compared with trusted reference values. The check has 532 rows f
 - This is a check against references. It is not a promise for every possible input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-<<<<<<< HEAD
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
-=======
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
->>>>>>> origin/dev-002
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
 
 ## Release notes
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
-<<<<<<< HEAD
-- **Unreleased:** a plain-language page for the library and for each function, with an example for each function.
-- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions (the six fraction functions came after it) as a WebAssembly module, with `f64` and `f32` calls.
-=======
 - **Unreleased:** a plain-language page for the library and for each function, with an example for each function. It adds `onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval` and `fcGaussIntervalSigma`.
-- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions as a WebAssembly module, with `f64` and `f32` calls.
->>>>>>> origin/dev-002
+- **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions (the six fraction functions came after it) as a WebAssembly module, with `f64` and `f32` calls.
 
 ## Help
 
