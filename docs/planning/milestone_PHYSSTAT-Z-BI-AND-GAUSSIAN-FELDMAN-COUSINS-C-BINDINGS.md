@@ -1,0 +1,6 @@
+# Milestone PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS: PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS: physstats: significance of an on/off measurement and the Feldman-Cousins interval, in C and the languages over the C library
+
+- PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-1 | PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-1: physstats: C header, C# and the committed branch work for the on/off significance and the Feldman-Cousins interval | a32fb1ebbbe4885d67e7056315832cb6e191a5f5
+- PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-2 | PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-2: physstats: Java and Python bindings for the on/off significance and the Feldman-Cousins interval | none (closed without a recorded merge)
+- PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-3 | PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-C-BINDINGS-3: physstats: Perl, MATLAB and Octave, and R bindings for the on/off significance and the Feldman-Cousins interval | d81200eb15bd0cd648857beece7b8f60da7bcb26
+- PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS | PHYSSTAT-Z-BI-AND-GAUSSIAN-FELDMAN-COUSINS-RS: physstats: the binomial significance of an on/off measurement and the Feldman-Cousins interval of a bounded Gaussian mean (Rust) | e681b187620c6a39541ddf2e25e0384d1e7ace9d
