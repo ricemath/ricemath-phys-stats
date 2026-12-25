@@ -23,6 +23,7 @@ export type ClsExpectedLimits = Readonly<{
   plus_2: number;
 }>;
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
+export type CstatExpected = Readonly<{ mean: number; variance: number }>;
 export type FractionInterval = Readonly<{ low: number; high: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
 /** A lower and an upper end. */
@@ -132,6 +133,14 @@ export interface Functions {
   fcGaussAcceptance(m: number, cl: number): Ends;
   fcGaussInterval(x: number, cl: number): Ends;
   fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends;
+  /** The Cash statistic of the counts against the model; the lists have the same length. */
+  cash(counts: ArrayLike<number>, model: ArrayLike<number>): number;
+  /** The C-statistic of the counts against the model; the lists have the same length. */
+  cstat(counts: ArrayLike<number>, model: ArrayLike<number>): number;
+  /** The mean and variance of the C-statistic when the counts follow the model. */
+  cstatExpected(model: ArrayLike<number>): CstatExpected;
+  /** The W statistic of on and off counts with a free background; the lists have the same length. */
+  wstat(tau: number, onCounts: ArrayLike<number>, offCounts: ArrayLike<number>, modelSignal: ArrayLike<number>): number;
 }
 
 export interface Precision extends Functions {

@@ -765,11 +765,35 @@ G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
 G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval_Sigma (2.0, 2.0, 0.9);
 ```
 
+### cls_values
+
+**In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
+
+**Ada call:** `Counting.Cls_Values (N : Natural; S, B : Real) return Counting.Triple_Result`
+
+**Inputs:**
+- `n`: the number of events you counted. A whole number, 0 to 1,000,000.
+- `s`: the expected signal count. No unit. A finite number, 0 or more.
+- `b`: the expected background count. An expected count (no unit). A finite number from 0 to 10,000,000.
+- The sum `s + b` must also be at most 10,000,000.
+
+**Result:** Three values `[CLs+b, CLb, CLs]`. They are probabilities, from 0 to 1, and `CLs` is the first divided by the second.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `CLb` is too small for the type (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A triple result has `Value (1)`, `Value (2)` and `Value (3)`.
+
+**Example:**
+
+```ada
+R : constant Counting.Triple_Result := Counting.Cls_Values (3, 2.3, 1.0);
+```
+
 ### Functions not in Ada yet
 
-Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel
 
-The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
+The two CLs functions `cls_upper_limit` and `cls_expected_limits` solve for a limit with a root search and have no Ada form. The two batch functions need arrays of Rust data and have no Ada form.
 
 ### beta_cdf
 

@@ -16,6 +16,16 @@ package Ricemath_Phys_Stats.Counting with SPARK_Mode => Off, Pure is
             Fault : Error;
       end case;
    end record;
+   type Triple is array (1 .. 3) of Real;
+   type Triple_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Triple;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
    type Count_Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -40,4 +50,10 @@ package Ricemath_Phys_Stats.Counting with SPARK_Mode => Off, Pure is
    --  events. Invalid_Input: finite b in (0, Max_Mean], then finite z > 0.
    --  No_Value: the count passes Max_Count.
    function Discovery_Count (B, Z : Real) return Count_Result;
+   --  [CLs+b, CLb, CLs] for a count N, a signal S and a background B, all
+   --  in events: CLs+b = P(N<=n; s+b), CLb = P(N<=n; b), CLs = CLs+b / CLb.
+   --  The values have no units. Invalid_Input: n <= Max_Count, then finite
+   --  s >= 0, then b in [0, Max_Mean], then s+b in [0, Max_Mean] (named s).
+   --  No_Value: CLb is below the smallest normal value.
+   function Cls_Values (N : Natural; S, B : Real) return Triple_Result;
 end Ricemath_Phys_Stats.Counting;

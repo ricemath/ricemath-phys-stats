@@ -1082,6 +1082,104 @@
       }
     },
     {
+      "id": "CASH",
+      "name": "CASH",
+      "description": "Cash statistic of binned counts against a model of expected counts.",
+      "parameters": [
+        {
+          "name": "counts",
+          "description": "Observed counts of the bins, whole numbers of at least 0, in a range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "model",
+          "description": "Expected counts of the bins in a range of the same size, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CSTAT",
+      "name": "CSTAT",
+      "description": "C-statistic (Cash statistic with the saturated model removed) of binned counts.",
+      "parameters": [
+        {
+          "name": "counts",
+          "description": "Observed counts of the bins, whole numbers of at least 0, in a range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "model",
+          "description": "Expected counts of the bins in a range of the same size, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CSTAT_EXPECTED",
+      "name": "CSTAT_EXPECTED",
+      "description": "Mean and variance of the C-statistic when the counts follow the model.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Expected counts of the bins in a range, finite and above 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WSTAT",
+      "name": "WSTAT",
+      "description": "W statistic of on-region and off-region counts with a free background.",
+      "parameters": [
+        {
+          "name": "tau",
+          "description": "Ratio of the off-region exposure to the on-region exposure, finite and above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "onCounts",
+          "description": "Observed on-region counts, whole numbers of at least 0, in a range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "offCounts",
+          "description": "Observed off-region counts in a range of the same size, whole numbers of at least 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "modelSignal",
+          "description": "Expected signal counts in a range of the same size, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ASIMOV_DISCOVERY_Z_U",
       "name": "ASIMOV_DISCOVERY_Z_U",
       "description": "Median discovery significance of a signal over a known background. With a standard deviation for each input.",
