@@ -186,6 +186,8 @@ Index of the functions:
 - [`fraction_median_bayes`](#fraction_median_bayes): Gives you the middle value of the posterior of a fraction.
 - [`fraction_interval_exact`](#fraction_interval_exact): Gives you the Clopper-Pearson range of a fraction.
 - [`fraction_interval_wilson`](#fraction_interval_wilson): Gives you the Wilson score range of a fraction.
+- [`count_ratio_interval`](#count_ratio_interval): Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+- [`hardness_ratio_interval`](#hardness_ratio_interval): Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 - [`cash`](#cash): Gives you the Cash statistic of counts against a model.
 - [`cstat`](#cstat): Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit.
 - [`cstat_expected`](#cstat_expected): Gives you the mean and variance of the C-statistic when the counts follow the model.
@@ -1995,6 +1997,106 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
   ```
 
 - **Method:** It solves `(k/n - p)^2 = z^2 p (1-p) / n` for `p`, with `z = z_from_p(alpha/2)`, and finds the second root without a subtraction.
+
+
+### `count_ratio_interval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:**
+
+  ```rust
+  pub fn count_ratio_interval<T: Float>(
+      a: u32,
+      b: u32,
+      exposure_a: T,
+      exposure_b: T,
+      cl: T,
+      method: RatioMethod<T>,
+  ) -> Result<(T, Option<T>), Error>
+  ```
+
+- **Inputs:**
+
+  - `a`, `b` (unit events): the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Limits: as stated.
+  - `exposure_a`, `exposure_b` (unit of exposure): the exposures. Finite numbers above 0. Limits: as stated.
+  - `cl` (unit none): the central confidence level, above 0 and below 1. There is no default. Limits: as stated.
+  - `method` (unit none): `RatioMethod::Exact`, `Wilson` or `Bayes { prior_a, prior_b }`. Limits: priors above 0 and at most 1e6.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. The pair `(low, high)` for the ratio of the rates; `high` is `None` when the upper limit does not exist (`b = 0` with Exact or Wilson).
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or both counts are 0.
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::{count_ratio_interval, RatioMethod};
+  let (low, high) = count_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
+  println!("{low:.3} {:.3}", high.unwrap_or(f64::NAN));
+  ```
+
+  It prints:
+
+  ```text
+  0.518 17.735
+  ```
+
+- **Method:** Given `a + b`, the count `a` is binomial with `p = r ea / (r ea + eb)`. It takes the limits of `p` from `fraction_interval_exact`, `fraction_interval_wilson` or `fraction_interval_bayes`, and maps them to `r = (p / (1 - p)) (eb / ea)`. The background is not subtracted.
+
+- **Sources:** see `spec/count_ratio.yaml` and `docs/expansion/count-ratio.md`. Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953; Park et al. (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406. Not read for this row.
+
+
+### `hardness_ratio_interval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:**
+
+  ```rust
+  pub fn hardness_ratio_interval<T: Float>(
+      hard: u32,
+      soft: u32,
+      exposure_hard: T,
+      exposure_soft: T,
+      cl: T,
+      method: RatioMethod<T>,
+  ) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  - `hard`, `soft` (unit events): the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Limits: as stated.
+  - `exposure_hard`, `exposure_soft` (unit of exposure): the exposures. Finite numbers above 0. Limits: as stated.
+  - `cl` (unit none): the central confidence level, above 0 and below 1. There is no default. Limits: as stated.
+  - `method` (unit none): `RatioMethod::Exact`, `Wilson` or `Bayes { prior_a, prior_b }`. Limits: priors above 0 and at most 1e6.
+
+- **Result:** type `T` (`f64` or `f32`), or `[T; 2]` for an interval. `[low, high]`, two numbers from -1 to 1.
+
+- **Errors:**
+
+  - Cause: an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or both counts are 0.
+  - Correct: Give each input a value inside the limits of the Inputs table.
+
+- **Example:**
+
+  ```rust
+  use ricemath_phys_stats::{hardness_ratio_interval, RatioMethod};
+  let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
+  println!("{low:.3} {high:.3}");
+  ```
+
+  It prints:
+
+  ```text
+  -0.317 0.893
+  ```
+
+- **Method:** It maps the limits `r` of the rate ratio to `(r - 1) / (r + 1)`. For equal exposure this is `2 p - 1`. A missing upper limit of `r` gives 1. The background is not subtracted.
+
+- **Sources:** see `spec/count_ratio.yaml` and `docs/expansion/count-ratio.md`. Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953; Park et al. (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406. Not read for this row.
 
 
 ### `cash`
