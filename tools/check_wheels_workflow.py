@@ -3,8 +3,9 @@
 Run: python3 -I tools/check_wheels_workflow.py [--self-test]
 The workflow must start on a tag py-v* (and workflow_dispatch), never on a tag v*. The job
 publish needs every build job (a job with only extra- artifacts is not a build job), runs only
-on a py-v tag, uses the environment pypi with the pyrmathphysstats url, checks the version against the tag, and is the only job with id-token. Every
-uses: line is pinned to a 40-hex commit with a version comment.
+on a py-v tag, uses the environment pypi with the pyrmathphysstats url, checks the version
+against the tag, and is the only job with id-token. Every uses: line is pinned to a 40-hex
+commit with a version comment.
 """
 
 import re
