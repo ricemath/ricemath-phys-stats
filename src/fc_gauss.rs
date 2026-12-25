@@ -22,7 +22,7 @@
 //!    quantile of `cl` for `cl > 1/2`, else 0); `x - d` when `x >= 2 d`; else the root of the
 //!    rising curve `x2(m)` in `(0, d)` by bisection.
 //!
-//! No allocation: the work memory is on the stack. Loops are bounded (200 steps).
+//! No allocation: the work memory is on the stack. Loops are bounded (400 steps).
 
 use crate::error::{Error, check_finite, check_level, check_positive, invalid, no_value};
 use crate::float::Float;
@@ -73,12 +73,12 @@ fn accept<T: Float>(m: T, cl: T, d: T) -> Result<[T; 2], Error> {
         return Ok([m - d, m + d]);
     }
     if m <= T::ZERO {
-        let x2 = if cl > T::HALF {
-            z_from_p(T::ONE - cl)?
+        let (x1, x2) = if cl >= T::HALF {
+            (-T::INFINITY, z_from_p(T::ONE - cl)?)
         } else {
-            T::ZERO
+            (-z_from_p(T::HALF - cl)?, T::ZERO)
         };
-        return Ok([-T::INFINITY, x2]);
+        return Ok([x1, x2]);
     }
     let x1 = x1_below(m, cl)?;
     let x2 = m + (m * m - T::TWO * x1 * m).sqrt();
