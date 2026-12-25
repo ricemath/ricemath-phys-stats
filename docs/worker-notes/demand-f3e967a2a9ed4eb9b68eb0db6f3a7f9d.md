@@ -10,3 +10,5 @@ start: check what the earlier commit did for z_bi/fc_gauss bindings, then finish
 - 2026-12-25T03:30:45Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md.
 - 2026-12-25T03:31:46Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md.
 - 2026-12-25T03:32:46Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md.
+ran gen_capi.py to refresh stale header; rerunning gate
+gen_capi.py now reads indented export! in module onoff_fc; header regenerated; rerun gate
