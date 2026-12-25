@@ -76,7 +76,7 @@ All ten functions, each in `double` and `float`, are in:
   offered: a COBOL program has no array argument that a C call takes with its length. The COBOL page names them
   under "Not in this language" with this reason.
 
-Not yet in: the pyo3 module of Python, Perl, MATLAB and Octave, the Excel XLL, Go, Ada, JavaScript.
+Not yet in: the pyo3 module of Python, Perl, the array functions of MATLAB and Octave, the Excel XLL, Go, Ada, JavaScript.
 Each page of those languages lists the ten names under "Not in this language" until its port is done. No Rust fault was found.
 
 ## Sources

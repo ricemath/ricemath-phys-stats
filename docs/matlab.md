@@ -1141,8 +1141,190 @@ Each row has a bound: `|result - reference| <= k * eps * scale`. Here `eps` is t
 The report lists the largest error of each function. For double precision, the largest value in the report is 3,095,000,000, for `onoff_q`, in the units of the report.
 These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
+**Fractions and beta functions**
+
+### `beta_cdf`
+
+- **In plain words:** Gives the regularized incomplete beta function, the cumulative distribution of a beta distribution.
+
+- **Call:** `ricemath.physstats.beta_cdf(x, a, b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | double or single, real, full array; scalar or array | none | the point | A number from 0 to 1 |
+| `a` | double or single, real, full array; scalar or array | none | the first shape | A finite number above 0 |
+| `b` | double or single, real, full array; scalar or array | none | the second shape | A finite number above 0 |
+
+- **Result:** a `double` (`single` when an input is `single`): the probability below `x`.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.physstats.beta_cdf(0.5, 2, 3));
+```
+
+Printed result:
+
+```text
+0.6875
+```
+
+- **Method:** It uses a continued fraction for the incomplete beta function.
+
+### `beta_quantile`
+
+- **In plain words:** Gives the point where the beta distribution reaches a given probability. It is the inverse of `beta_cdf`.
+
+- **Call:** `ricemath.physstats.beta_quantile(p, a, b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | double or single, real, full array; scalar or array | none | the probability | A number from 0 to 1 |
+| `a` | double or single, real, full array; scalar or array | none | the first shape | A finite number above 0 |
+| `b` | double or single, real, full array; scalar or array | none | the second shape | A finite number above 0 |
+
+- **Result:** a `double` (`single` when an input is `single`): the point `x` with `beta_cdf(x, a, b) = p`.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.physstats.beta_quantile(0.5, 2, 3));
+```
+
+Printed result:
+
+```text
+0.385727568132
+```
+
+- **Method:** It inverts `beta_cdf` with a root search.
+
+### `fraction_interval_bayes`
+
+- **In plain words:** Gives a Bayesian interval for a fraction when you see `k` successes in `n` trials. The prior is a beta distribution.
+
+- **Call:** `ricemath.physstats.fraction_interval_bayes(k, n, cl, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of successes | A whole number, 0 to n |
+| `n` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of trials | A whole number, 1 to 4,294,967,295 |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A number above 0 and below 1 |
+| `prior_a` | double or single, real, full array; scalar or array | none | the first shape of the prior | A finite number above 0 |
+| `prior_b` | double or single, real, full array; scalar or array | none | the second shape of the prior | A finite number above 0 |
+
+- **Result:** a struct with the fields `lower` and `upper` (`single` when an input is `single`): the ends of the interval for the fraction, between 0 and 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fraction_interval_bayes(3, 10, 0.68, 1, 1);
+fprintf('%.12g %.12g\n', r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+0.199484763196 0.467973438948
+```
+
+- **Method:** It takes the central interval of the beta posterior.
+
+### `fraction_median_bayes`
+
+- **In plain words:** Gives the median of the Bayesian posterior of a fraction when you see `k` successes in `n` trials.
+
+- **Call:** `ricemath.physstats.fraction_median_bayes(k, n, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of successes | A whole number, 0 to n |
+| `n` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of trials | A whole number, 1 to 4,294,967,295 |
+| `prior_a` | double or single, real, full array; scalar or array | none | the first shape of the prior | A finite number above 0 |
+| `prior_b` | double or single, real, full array; scalar or array | none | the second shape of the prior | A finite number above 0 |
+
+- **Result:** a `double` (`single` when an input is `single`): the posterior median.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.physstats.fraction_median_bayes(3, 10, 1, 1));
+```
+
+Printed result:
+
+```text
+0.323804462585
+```
+
+- **Method:** It is the 0.5 quantile of the beta posterior.
+
+### `fraction_interval_exact`
+
+- **In plain words:** Gives the exact (Clopper-Pearson) interval for a fraction when you see `k` successes in `n` trials.
+
+- **Call:** `ricemath.physstats.fraction_interval_exact(k, n, cl)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of successes | A whole number, 0 to n |
+| `n` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of trials | A whole number, 1 to 4,294,967,295 |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A number above 0 and below 1 |
+
+- **Result:** a struct with the fields `lower` and `upper` (`single` when an input is `single`): the ends of the interval for the fraction, between 0 and 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fraction_interval_exact(3, 10, 0.68);
+fprintf('%.12g %.12g\n', r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+0.142213276239 0.507402435795
+```
+
+- **Method:** It uses quantiles of the beta distribution.
+
+### `fraction_interval_wilson`
+
+- **In plain words:** Gives the Wilson score interval for a fraction when you see `k` successes in `n` trials.
+
+- **Call:** `ricemath.physstats.fraction_interval_wilson(k, n, cl)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of successes | A whole number, 0 to n |
+| `n` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the number of trials | A whole number, 1 to 4,294,967,295 |
+| `cl` | double or single, real, full array; scalar or array | none | the confidence level | A number above 0 and below 1 |
+
+- **Result:** a struct with the fields `lower` and `upper` (`single` when an input is `single`): the ends of the interval for the fraction, between 0 and 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.fraction_interval_wilson(3, 10, 0.68);
+fprintf('%.12g %.12g\n', r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+0.179352475695 0.456645387544
+```
+
+- **Method:** It solves the score test for the fraction.
+
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat (the MEX gateway takes scalar inputs and not count arrays), onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Numbers with an uncertainty
 
