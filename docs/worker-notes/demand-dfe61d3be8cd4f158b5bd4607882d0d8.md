@@ -1,2 +1,3 @@
 Plan: port onoff_p_bi/z_bi + fc_gauss (3 fns) to Go first (translate Rust), then Ada, wasm/JS, excel; docs + changelog. Commit per language.
 Go port + test done, go test green. Next: Ada.
+- 2026-12-25T10:55:11Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_phys_stats-uncertain.adb, ada/src/ricemath_phys_stats-uncertain.ads, ada/src/ricemath_phys_stats-z_bi_fc_gauss.adb, ada/src/ricemath_phys_stats-z_bi_fc_gauss.ads, ada/tests/uncertain_tests.adb, docs/ada.md, docs/worker-notes/demand-dfe61d3be8cd4f158b5bd4607882d0d8.md, go/z_bi_fc_gauss.go, go/z_bi_fc_gauss_test.go, tests/ada_uncertain_coverage.rs, tests/ada_uncertain_docs.rs.
