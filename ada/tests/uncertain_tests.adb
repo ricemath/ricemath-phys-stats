@@ -430,7 +430,7 @@ is
       procedure Visit (R : Fields) is
          Pair  : constant Fields := Split (To_String (R (2)), ':');
          N     : constant Natural := Natural (F (Pair (1)));
-         K     : constant Positive := Positive (F (Pair (2))) + 1;
+         K     : constant Positive := Natural (F (Pair (2))) + 1;
          B     : constant Long_Float := F (R (3));
          Plain : constant C.Pair_Result := C.Discovery_P_Value (N, B);
          V     : constant U.Pair_Result :=
