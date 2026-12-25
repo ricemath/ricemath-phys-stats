@@ -279,6 +279,74 @@ is
       Assert (not Err.Success and then not Bad.Success, "plain error stays");
    end Test_Poisson_And_Upper;
 
+   procedure Test_Onoff (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (Name : String; R : Fields) is
+         Counts : constant Fields := Split (To_String (R (2)), ':');
+         In_V   : constant Fields := Split (To_String (R (3)), ';');
+         Grad   : constant Fields := Split (To_String (R (5)), ';');
+         N_On   : constant Natural := Natural (F (Counts (1)));
+         N_Off  : constant Natural := Natural (F (Counts (2)));
+         Tau    : constant Long_Float := F (In_V (1));
+         S      : constant Long_Float := F (In_V (2));
+         Q      : constant Boolean := Name = "onoff_q";
+         Plain  : constant O.Result :=
+           (if Q
+            then O.Onoff_Q (N_On, N_Off, Tau, S)
+            else O.Onoff_Profile_B (N_On, N_Off, Tau, S));
+         V      : constant U.Measured_Result :=
+           (if Q
+            then U.Onoff_Q (N_On, N_Off, (Tau, 0.0), (S, 0.0))
+            else U.Onoff_Profile_B (N_On, N_Off, (Tau, 0.0), (S, 0.0)));
+      begin
+         Assert (V.Success, Name & " available");
+         Assert (Near (V.Value, F (R (4))), Name & " reference value");
+         Assert (Near (V.Gradient (1), F (Grad (1))), Name & " d/dtau");
+         Assert
+           (Near (V.Gradient (2), F (Grad (2))), Name & " d/ds");
+         Assert
+           (Same_Bits (V.Value, Plain.Value), Name & " bits of plain value");
+      end Visit;
+      procedure Visit_B (R : Fields) is
+      begin
+         Visit ("onoff_profile_b", R);
+      end Visit_B;
+      procedure Visit_Q (R : Fields) is
+      begin
+         Visit ("onoff_q", R);
+      end Visit_Q;
+      Corr  : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+      Ind   : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5));
+      Cor   : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (2.0, 0.1), (3.0, 0.5), Corr);
+      G     : constant U.Gradient_Array := Cor.Gradient;
+      Want  : constant Long_Float :=
+        Ada.Numerics.Long_Elementary_Functions.Sqrt
+          ((G (1) * 0.1)**2
+           + (G (2) * 0.5)**2
+           + 2.0 * 0.5 * G (1) * 0.1 * G (2) * 0.5);
+      Seam  : constant U.Measured_Result :=
+        U.Onoff_Profile_B (4, 0, (1.0, 0.0), (1.9, 0.5));
+      Near_T : constant U.Measured_Result :=
+        U.Onoff_Profile_B (10, 20, (0.1, 0.1), (3.0, 0.5));
+      Err   : constant O.Result := O.Onoff_Q (10, 20, 0.0, 3.0);
+      Bad   : constant U.Measured_Result :=
+        U.Onoff_Q (10, 20, (0.0, 0.1), (3.0, 0.5));
+   begin
+      Each_Row ("onoff_profile_b", Visit_B'Access);
+      Each_Row ("onoff_q", Visit_Q'Access);
+      Assert (Near (Cor.Std_Dev, Want), "variance has the correlation term");
+      Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes the result");
+      Assert
+        (Seam.Success and then Seam.Note.Kind = U.Near_Limit,
+         "seam n_off = 0 has near_limit");
+      Assert
+        (Near_T.Success and then Near_T.Note.Kind = U.Near_Limit,
+         "near_limit near tau = 0");
+      Assert (not Err.Success and then not Bad.Success, "plain error stays");
+   end Test_Onoff;
+
    procedure Test_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Corr      : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
@@ -325,6 +393,7 @@ is
       Register_Routine (T, Test_Sidak'Access, "sidak_p_global");
       Register_Routine
         (T, Test_Poisson_And_Upper'Access, "poisson and upper_limit");
+      Register_Routine (T, Test_Onoff'Access, "onoff_profile_b and onoff_q");
       Register_Routine (T, Test_Cases'Access, "correlated, seam, near limit");
    end Register_Tests;
 

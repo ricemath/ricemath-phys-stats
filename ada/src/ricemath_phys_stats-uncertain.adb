@@ -446,4 +446,108 @@ is
            R,
            (if Np.Kind = Near_Limit then Np else Nt));
    end Sidak_P_Global;
+
+   --  Shared body of the two on/off forms; Q selects the statistic.
+   function Onoff_Form
+     (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation; Q : Boolean)
+      return Measured_Result
+   is
+      Plain : constant Plain_Onoff.Result :=
+        (if Q
+         then Plain_Onoff.Onoff_Q (N_On, N_Off, Tau.Value, S.Value)
+         else Plain_Onoff.Onoff_Profile_B (N_On, N_Off, Tau.Value, S.Value));
+      Prof  : constant Plain_Onoff.Result :=
+        Plain_Onoff.Onoff_Profile_B (N_On, N_Off, Tau.Value, S.Value);
+      T     : constant Real := Tau.Value;
+      Sv    : constant Real := S.Value;
+      Bf    : constant Real := (if Prof.Success then Prof.Value else 0.0);
+      Nn    : constant Real := Real (N_On) + Real (N_Off);
+      U1    : constant Real := 1.0 + T;
+      U     : constant Gradient_Array := [Tau.Std_Dev, S.Std_Dev];
+
+      function Term_Slope (N : Natural; E : Real) return Real
+      is (if N = 0 then 1.0 else 1.0 - Real (N) / E);
+
+      function Grad (Side_A : Boolean) return Gradient_Array is
+         Bt, Bs : Real;
+         Fb     : constant Real := 2.0 * U1 * Bf + U1 * Sv - Nn;
+      begin
+         if N_Off = 0 then
+            if Side_A and then Nn > 0.0 then
+               Bt := -Nn / (U1 * U1);
+               Bs := -1.0;
+            else
+               Bt := 0.0;
+               Bs := 0.0;
+            end if;
+         else
+            Bt := -(Bf * Bf + Sv * Bf) / Fb;
+            Bs := (Real (N_Off) - U1 * Bf) / Fb;
+         end if;
+         if Q then
+            declare
+               D1 : constant Real := Term_Slope (N_On, Sv + Bf);
+               D2 : constant Real := Term_Slope (N_Off, T * Bf);
+            begin
+               return
+                 [2.0 * (D1 * Bt + D2 * (Bf + T * Bt)),
+                  2.0 * (D1 * (1.0 + Bs) + D2 * T * Bs)];
+            end;
+         else
+            return [Bt, Bs];
+         end if;
+      end Grad;
+
+      Bq     : constant Real := U1 * Sv - Nn;
+      Ga, Gb : Gradient_Array;
+      G      : Gradient_Array;
+      Seam   : Boolean := False;
+      Nt     : constant Note := Range_Note ("tau", Tau, 0.0, Real'Last);
+      Ns     : constant Note := Range_Note ("s", S, 0.0, Real'Last);
+      Warn   : Note;
+   begin
+      if Bad_Dev (Tau) or else Bad_Dev (S) then
+         return Fail ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation (R) then
+         return Fail ("correlation", "must be a valid correlation matrix");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      if N_Off /= 0 then
+         G := Grad (True);
+      else
+         declare
+            Sq : constant Real := Std_Dev_Of ([Sv, U1], U, R);
+         begin
+            Ga := Grad (True);
+            Gb := Grad (False);
+            if Sq = 0.0 or else abs Bq > Two * Sq then
+               G := (if Bq <= 0.0 then Ga else Gb);
+            else
+               Seam := True;
+               G :=
+                 (if Std_Dev_Of (Ga, U, R) >= Std_Dev_Of (Gb, U, R)
+                  then Ga
+                  else Gb);
+            end if;
+         end;
+      end if;
+      Warn :=
+        (if Nt.Kind = Near_Limit
+         then Nt
+         elsif Ns.Kind = Near_Limit or else Seam
+         then (Near_Limit, To_Text ("s"))
+         else No_Input);
+      return Finish (Plain.Value, G, U, 2, R, Warn);
+   end Onoff_Form;
+
+   function Onoff_Profile_B
+     (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
+      return Measured_Result
+   is (Onoff_Form (N_On, N_Off, Tau, S, R, False));
+
+   function Onoff_Q
+     (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
+      return Measured_Result
+   is (Onoff_Form (N_On, N_Off, Tau, S, R, True));
 end Ricemath_Phys_Stats.Uncertain;
