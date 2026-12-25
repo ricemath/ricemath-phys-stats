@@ -56,7 +56,8 @@ for (const line of lines) {
 }
 if (rows !== Number(end.slice(4))) difference(`END count differs from ${rows}`);
 for (const type of Object.keys(seen)) {
-  for (let id = 0; id < m.functionNames.length; id += 1) {
+  // The five functions from 30 on have no row in the common stream: wasm/tests/z_bi_fc_gauss.mjs replays their own file.
+  for (let id = 0; id < Math.min(30, m.functionNames.length); id += 1) {
     if (!seen[type].has(id)) difference(`${type}: no fixture line for function ${id}`);
   }
   // Three named members cover scalar, pair and five-field results in both precisions.
