@@ -10,41 +10,34 @@ Each row is `kind<TAB>args<TAB>values`.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
+from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_fraction_cash import row
 
-mp.mp.dps = 60
-
-
-def fmt(v: object) -> str:
-    """Write a number with 40 digits, or the word none."""
-    if v is None:
-        return "none"
-    if isinstance(v, (int, str)):
-        return str(v)
-    return str(mp.nstr(v, 40))
+Num = Any
 
 
-def row(kind: str, args: list, vals: list) -> None:
-    """Print one row."""
-    print(kind + "\t" + "|".join(fmt(a) for a in args) + "\t" + " ".join(fmt(v) for v in vals))
+def none_or(v: Num) -> Num:
+    """Return the word none for an absent limit."""
+    return "none" if v is None else v
 
 
-def upper_tail(k: int, n: int, p: mp.mpf) -> mp.mpf:
+def upper_tail(k: int, n: int, p: Num) -> Num:
     """Return P(K >= k) for K ~ Bin(n, p) by the sum."""
     return mp.fsum(mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(k, n + 1))
 
 
-def lower_tail(k: int, n: int, p: mp.mpf) -> mp.mpf:
+def lower_tail(k: int, n: int, p: Num) -> Num:
     """Return P(K <= k) for K ~ Bin(n, p) by the sum."""
     return mp.fsum(mp.binomial(n, j) * p**j * (1 - p) ** (n - j) for j in range(k + 1))
 
 
-def bisect(f: Callable[[mp.mpf], mp.mpf], target: mp.mpf, *, increasing: bool) -> mp.mpf:
+def bisect(f: Any, target: Num, *, increasing: bool) -> Num:
     """Return x in (0, 1) with f(x) = target; f is monotone."""
     lo, hi = mp.mpf(0), mp.mpf(1)
     for _ in range(200):
@@ -56,14 +49,14 @@ def bisect(f: Callable[[mp.mpf], mp.mpf], target: mp.mpf, *, increasing: bool) -
     return (lo + hi) / 2
 
 
-def exact(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def exact(k: int, n: int, al: Num) -> tuple[Num, Num]:
     """Return the Clopper-Pearson limits of p."""
     lo = mp.mpf(0) if k == 0 else bisect(lambda p: upper_tail(k, n, p), al / 2, increasing=True)
     hi = mp.mpf(1) if k == n else bisect(lambda p: lower_tail(k, n, p), al / 2, increasing=False)
     return lo, hi
 
 
-def wilson(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def wilson(k: int, n: int, al: Num) -> tuple[Num, Num]:
     """Return the Wilson limits of p."""
     z = mp.sqrt(2) * mp.erfinv(1 - al)
     root = z * mp.sqrt(mp.mpf(k) * (n - k) / n + z * z / 4)
@@ -72,22 +65,22 @@ def wilson(k: int, n: int, al: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return lo, hi
 
 
-def bayes(k: int, n: int, al: mp.mpf, pa: mp.mpf, pb: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def bayes(k: int, n: int, al: Num, pa: Num, pb: Num) -> tuple[Num, Num]:
     """Return the equal-tailed Beta(k + pa, n - k + pb) limits of p."""
     a, b = k + pa, n - k + pb
 
-    def cdf(x: mp.mpf) -> mp.mpf:
+    def cdf(x: Num) -> Num:
         return mp.betainc(a, b, 0, x, regularized=True)
 
     return bisect(cdf, al / 2, increasing=True), bisect(cdf, 1 - al / 2, increasing=True)
 
 
-def ratio(p: mp.mpf, scale: mp.mpf) -> mp.mpf | None:
+def ratio(p: Num, scale: Num) -> Num:
     """Return p / (1 - p) * scale, or None for p = 1."""
     return None if p >= 1 else p / (1 - p) * scale
 
 
-def hardness(r: mp.mpf | None) -> mp.mpf:
+def hardness(r: Num | None) -> Num:
     """Return (r - 1) / (r + 1); an absent r is 1."""
     return mp.mpf(1) if r is None else (r - 1) / (r + 1)
 
@@ -108,14 +101,14 @@ def main() -> None:
         al = 1 - mp.mpf(cl)
         scale = mp.mpf(eb) / mp.mpf(ea)
         n = a + b
-        for method, (plo, phi), margs in [
+        for method, (plo, phi), margs in (
             ("exact", exact(a, n, al), []),
             ("wilson", wilson(a, n, al), []),
             ("bayes", bayes(a, n, al, mp.mpf("0.5"), mp.mpf("0.5")), ["0.5", "0.5"]),
-        ]:
+        ):
             r_lo, r_hi = ratio(plo, scale) or mp.mpf(0), ratio(phi, scale)
             args = [a, b, ea, eb, cl, method, *margs]
-            row("ratio", args, [r_lo, r_hi])
+            row("ratio", args, [none_or(r_lo), none_or(r_hi)])
             row("hardness", args, [hardness(r_lo), hardness(r_hi)])
 
 
