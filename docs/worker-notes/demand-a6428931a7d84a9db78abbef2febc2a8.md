@@ -1,4 +1,0 @@
-- start: resolve CHANGELOG/matlab.md conflicts, fix review findings (E501 baseline, cstat_expected.m regen, miss_hit line 2 in test_vector_args.m, matlab_coverage.rs)
-- conflicts resolved CHANGELOG + matlab.md (kept HEAD + ported count_ratio/hardness_ratio to Not-in list)
-- fixed: matlab test_vector_args.m comment split; rustfmt matlab_coverage.rs; gen check rc0; ruff clean. next: cargo matlab_coverage test
-- last: all review findings checked; cargo matlab_coverage 3/3 ok; mh_style ok; gen --check ok. Not committing (merge: launcher commits). ~5 min left
