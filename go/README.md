@@ -1135,6 +1135,64 @@ Each function returns `(value, error)`. Check the error before you use the value
 
 - **Method:** It scales `x` by `sigma`, calls `FcGaussInterval` and scales the result back.
 
+### `CountRatioInterval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:** `CountRatioInterval(a, b, exposureA, exposureB, cl, method)`. Signature: `func CountRatioInterval[T Float](a, b uint32, exposureA, exposureB, cl T, method RatioMethod[T]) (low, high T, hasHigh bool, err error)`. Single precision: pass `float32` values, for example `CountRatioInterval[float32](...)`. Counts stay `uint32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a`, `b` | `uint32` | counts | the two counts | Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error. |
+  | `exposureA`, `exposureB` | `T` | one unit for both | the exposure of each count | A finite number above 0. |
+  | `cl` | `T` | none | the central confidence level | A finite number above 0 and below 1. |
+  | `method` | `RatioMethod[T]` | none | `Kind` is `RatioExact`, `RatioWilson` or `RatioBayes`; `PriorA` and `PriorB` are the prior of `RatioBayes` | Priors from above 0 to 1,000,000. |
+
+- **Result:** `low` and `high` for `(a / exposureA) / (b / exposureB)`. The upper limit can be absent (for example `b = 0` with `RatioExact` or `RatioWilson`). Then `hasHigh` is `false` and `high` is 0: do not read `high` as a number. Check `hasHigh` first.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`).
+- **Example:**
+
+  ```go
+  low, high, hasHigh, err := physstats.CountRatioInterval(5, 2, 1.0, 1.0, 0.9, physstats.RatioMethod[float64]{Kind: physstats.RatioExact})
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g %.10g %v\n", low, high, hasHigh)
+  ```
+
+  ```text
+  0.5180529195 17.73518733 true
+  ```
+
+- **Method:** Given `a + b`, the count `a` is binomial. It takes the limits of the fraction from `FractionIntervalExact`, `FractionIntervalWilson` or `FractionIntervalBayes` and maps them to the ratio. The background is not subtracted.
+
+### `HardnessRatioInterval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:** `HardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)`. Signature: `func HardnessRatioInterval[T Float](hard, soft uint32, exposureHard, exposureSoft, cl T, method RatioMethod[T]) ([2]T, error)`. Single precision: pass `float32` values, for example `HardnessRatioInterval[float32](...)`. Counts stay `uint32`.
+- **Inputs:** as for `CountRatioInterval`, with `hard` and `soft` as the two counts.
+- **Result:** Type: `[2]T`. The lower and upper limit, from -1 to 1. A rate ratio with no upper limit (`hasHigh` false in `CountRatioInterval`) gives the upper limit 1.
+- **Errors:** an input is outside its allowed range or is not a finite number (it gives an `*physstats.InvalidInputError`).
+- **Example:**
+
+  ```go
+  result, err := physstats.HardnessRatioInterval(5, 2, 1.0, 1.0, 0.9, physstats.RatioMethod[float64]{Kind: physstats.RatioExact})
+  if err != nil {
+  	fmt.Println(err)
+  	return
+  }
+  fmt.Printf("%.10g %.10g\n", result[0], result[1])
+  ```
+
+  ```text
+  -0.3174771277 0.8932489991
+  ```
+
+- **Method:** It maps the limits `r` of the rate ratio to `(r - 1) / (r + 1)`.
+
 ### `GrossVitellsPGlobal`
 
 - **In plain words:** Tells you the chance that a peak this high shows up anywhere in your search range. You need it when you scan one parameter, such as a mass.
@@ -1279,7 +1337,7 @@ The tests compare the Go results with results of the Rust library and with value
 - The tests do not guarantee the accuracy for every input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Numbers with an uncertainty
 
@@ -1290,7 +1348,7 @@ Read the [guide on numbers with an uncertainty](https://github.com/ricemath/rice
 Newest first. These are the changes that a Go user can see.
 
 - **Released.** Install it with `go get ricemath.com/phys-stats@v0.1.2`. You can also build it from a checkout, as the Install section shows.
-- **Unreleased.** This page has a plain-language section for each function.
+- **Unreleased.** This page has a plain-language section for each function. `CountRatioInterval` and `HardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio. An upper limit that does not exist shows as `hasHigh` false, not as a number.
 
 The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
 
