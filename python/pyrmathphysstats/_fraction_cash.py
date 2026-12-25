@@ -40,14 +40,20 @@ def _run(native: Callable[..., int], out: CType, *args: object) -> object:
 
 def _call(native: Callable[..., int], out: CType, *args: object) -> float:
     """Call a function with one real result."""
-    return float(getattr(_run(native, out, *args), "value", 0.0))
+    result = _run(native, out, *args)
+    if not isinstance(result, (c.c_double, c.c_float)):
+        message = "the result is not a scalar"
+        raise TypeError(message)
+    return float(result.value)
 
 
 def _call_pair(native: Callable[..., int], out: CType, *args: object) -> tuple[float, float]:
     """Call a function with a pair of real results."""
     result = _run(native, out, *args)
-    values = tuple(result)  # type: ignore[call-overload]
-    return (float(values[0]), float(values[1]))
+    if not isinstance(result, c.Array):
+        message = "the result is not a pair"
+        raise TypeError(message)
+    return (float(result[0]), float(result[1]))
 
 
 def _scalar_functions(suffix: str, real: CType) -> dict[str, Callable[..., Any]]:
