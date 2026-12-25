@@ -824,6 +824,82 @@ public final class PhysStats {
         }
     }
 
+    /** Limits of the ratio of two counts. The upper limit may be absent: the native call then gives NaN with status absent_limit and Java throws.
+     * @param a first count
+     * @param b second count
+     * @param exposureA exposure of the first count
+     * @param exposureB exposure of the second count
+     * @param cl confidence level
+     * @param method 0 exact, 1 wilson, 2 bayes
+     * @param priorA prior for the first count
+     * @param priorB prior for the second count
+     * @return Interval result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval countRatioInterval(int a, int b, double exposureA, double exposureB, double cl, int method, double priorA, double priorB) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "count_ratio_interval", Native.D, 2, a, b, exposureA, exposureB, cl, method, priorA, priorB);
+            return new Interval(out.getAtIndex(Native.D, 0), out.getAtIndex(Native.D, 1));
+        }
+    }
+
+    /** Limits of the ratio of two counts. The upper limit may be absent: the native call then gives NaN with status absent_limit and Java throws.
+     * @param a first count
+     * @param b second count
+     * @param exposureA exposure of the first count
+     * @param exposureB exposure of the second count
+     * @param cl confidence level
+     * @param method 0 exact, 1 wilson, 2 bayes
+     * @param priorA prior for the first count
+     * @param priorB prior for the second count
+     * @return IntervalF32 result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 countRatioInterval(int a, int b, float exposureA, float exposureB, float cl, int method, float priorA, float priorB) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "count_ratio_interval_f32", Native.F, 2, a, b, exposureA, exposureB, cl, method, priorA, priorB);
+            return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
+        }
+    }
+
+    /** Limits of the hardness ratio, inside [-1, 1]. No limit is absent.
+     * @param hard first count
+     * @param soft second count
+     * @param exposureHard exposure of the first count
+     * @param exposureSoft exposure of the second count
+     * @param cl confidence level
+     * @param method 0 exact, 1 wilson, 2 bayes
+     * @param priorA prior for the first count
+     * @param priorB prior for the second count
+     * @return Interval result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static Interval hardnessRatioInterval(int hard, int soft, double exposureHard, double exposureSoft, double cl, int method, double priorA, double priorB) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "hardness_ratio_interval", Native.D, 2, hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB);
+            return new Interval(out.getAtIndex(Native.D, 0), out.getAtIndex(Native.D, 1));
+        }
+    }
+
+    /** Limits of the hardness ratio, inside [-1, 1]. No limit is absent.
+     * @param hard first count
+     * @param soft second count
+     * @param exposureHard exposure of the first count
+     * @param exposureSoft exposure of the second count
+     * @param cl confidence level
+     * @param method 0 exact, 1 wilson, 2 bayes
+     * @param priorA prior for the first count
+     * @param priorB prior for the second count
+     * @return IntervalF32 result
+     * @throws PhysStatsException if the native library rejects the input or has no result
+     */
+    public static IntervalF32 hardnessRatioInterval(int hard, int soft, float exposureHard, float exposureSoft, float cl, int method, float priorA, float priorB) {
+        try (Arena arena = Arena.ofConfined()) {
+            var out = Native.call(arena, "hardness_ratio_interval_f32", Native.F, 2, hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB);
+            return new IntervalF32(out.getAtIndex(Native.F, 0), out.getAtIndex(Native.F, 1));
+        }
+    }
+
     /** Classical Poisson upper limit.
      * @param n n input; see the Java user page for its domain and units
      * @param cl cl input; see the Java user page for its domain and units
