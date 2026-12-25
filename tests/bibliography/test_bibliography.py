@@ -106,7 +106,9 @@ class BibliographyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build(root)
-            (root / "docs/missing-citations.txt").write_text("thrice\tx\ntwice\tx\n", encoding="utf-8")
+            (root / "docs/missing-citations.txt").write_text(
+                "thrice\tx\ntwice\tx\n", encoding="utf-8"
+            )
             errors = bib.run_check(root)
         self.assertTrue(any(e.startswith("twice: complete") for e in errors), errors)
 
@@ -121,15 +123,22 @@ class BibliographyTest(unittest.TestCase):
 
     def test_entry_for_missing_function_fails(self) -> None:
         errors = self.edit("docs/bibliography/functions.toml", '["twice"]', '["twicee"]')
-        self.assertTrue(any(e.startswith("twicee: no such public function") for e in errors), errors)
+        self.assertTrue(
+            any(e.startswith("twicee: no such public function") for e in errors), errors
+        )
 
     def test_ref_without_work_fails(self) -> None:
-        errors = self.edit("docs/bibliography/functions.toml", 'work = "smith2000"', 'work = "nobody1999"')
+        errors = self.edit(
+            "docs/bibliography/functions.toml", 'work = "smith2000"', 'work = "nobody1999"'
+        )
         self.assertTrue(any("ref names no work" in e for e in errors), errors)
 
     def test_via_missing_fails(self) -> None:
-        errors = self.edit("docs/bibliography/functions.toml", 'locator = "missing", read = "none"',
-                           'locator = "p. 1", read = "via"')
+        errors = self.edit(
+            "docs/bibliography/functions.toml",
+            'locator = "missing", read = "none"',
+            'locator = "p. 1", read = "via"',
+        )
         self.assertTrue(any("via is missing" in e for e in errors), errors)
 
     def test_heading_missing_fails(self) -> None:
@@ -141,13 +150,18 @@ class BibliographyTest(unittest.TestCase):
         self.assertTrue(any("needs a locator" in e for e in errors), errors)
 
     def test_direct_ref_with_locator_is_complete(self) -> None:
-        errors = self.edit("docs/bibliography/functions.toml", 'locator = "missing", read = "none"',
-                           'locator = "Eq. 3", read = "direct"')
+        errors = self.edit(
+            "docs/bibliography/functions.toml",
+            'locator = "missing", read = "none"',
+            'locator = "Eq. 3", read = "direct"',
+        )
         self.assertTrue(any(e.startswith("thrice: complete") for e in errors), errors)
 
     def test_written_file_that_differs_fails(self) -> None:
         errors = self.edit("docs/bibliography/works.bib", "A paper", "Another paper")
-        self.assertTrue(any(e.startswith("docs/bibliography/works.bib: out of date") for e in errors), errors)
+        self.assertTrue(
+            any(e.startswith("docs/bibliography/works.bib: out of date") for e in errors), errors
+        )
 
     def test_rustdoc_that_differs_fails(self) -> None:
         errors = self.edit("src/demo.rs", "# References", "# Sources")
@@ -159,8 +173,10 @@ class BibliographyTest(unittest.TestCase):
             build(root)
             spec = root / "spec" / "demo.yaml"
             spec.parent.mkdir()
-            spec.write_text('citations:\n  - source: "Smith"\n    work: smith2000\n    read: direct\n',
-                            encoding="utf-8")
+            spec.write_text(
+                'citations:\n  - source: "Smith"\n    work: smith2000\n    read: direct\n',
+                encoding="utf-8",
+            )
             errors = bib.run_check(root)
         self.assertTrue(any("more than the register says" in e for e in errors), errors)
 

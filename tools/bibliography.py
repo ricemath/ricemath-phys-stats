@@ -1,9 +1,10 @@
 """Check and write the bibliography of the public functions.
 
-`python3 -I tools/bibliography.py --check` finds each gap in the register and each written file that is
-out of date. `--write` makes the written files: docs/bibliography/works.bib, docs/pages/bibliography.md,
-the `# References` part of each rustdoc, a Sources line in docs/pages/functions.md and one README line.
-The form of the register is in docs/bibliography/README.md. Standard library only.
+`python3 -I tools/bibliography.py --check` finds each gap in the register and each written file
+that is out of date. `--write` makes the written files: docs/bibliography/works.bib,
+docs/pages/bibliography.md, the `# References` part of each rustdoc, a Sources line in
+docs/pages/functions.md and one README line. The form of the register is in
+docs/bibliography/README.md. Standard library only.
 """
 
 from __future__ import annotations
@@ -71,6 +72,7 @@ class Register:
     """The register of one checkout."""
 
     def __init__(self, root: Path) -> None:
+        """Read the register files and scan the public functions of the modules in scope."""
         bib = root / "docs" / "bibliography"
         self.root = root
         self.works: dict = read_toml(bib / "works.toml")
@@ -113,7 +115,7 @@ class Register:
         file = self.root / path
         if not file.is_file():
             return None
-        parts = re.split(r"^(?=## )", file.read_text(encoding="utf-8"), flags=re.M)
+        parts = re.split(r"^(?=## )", file.read_text(encoding="utf-8"), flags=re.MULTILINE)
         for part in parts:
             if part.startswith("## ") and slug(part.splitlines()[0][3:]) == anchor:
                 return part
@@ -130,7 +132,10 @@ class Register:
             return self.complete(entry.get("of", ""), (*seen, name))
         if kind in SELF_CONTAINED:
             text = self.section(entry.get("method", ""))
-            return text is not None and re.search(r"^(Definition|Derivation):", text, re.M) is not None
+            return (
+                text is not None
+                and re.search(r"^(Definition|Derivation):", text, re.MULTILINE) is not None
+            )
         return any(
             r.get("read") in ("direct", "via") and r.get("locator") not in (None, "", "missing")
             for r in entry.get("refs", [])
@@ -138,7 +143,12 @@ class Register:
 
     def work_read(self, key: str) -> str:
         """Give the best read state of a work over all the refs."""
-        states = {r.get("read") for e in self.funcs.values() for r in e.get("refs", []) if r.get("work") == key}
+        states = {
+            r.get("read")
+            for e in self.funcs.values()
+            for r in e.get("refs", [])
+            if r.get("work") == key
+        }
         return next((s for s in ("direct", "via") if s in states), "none")
 
 
@@ -146,7 +156,9 @@ def check_entries(reg: Register) -> list[str]:
     """Check each entry of functions.toml."""
     errors = []
     for key, entry in reg.funcs.items():
-        if key not in reg.public and not (key.endswith("::*") and any(p.startswith(key[:-1]) for p in reg.public)):
+        if key not in reg.public and not (
+            key.endswith("::*") and any(p.startswith(key[:-1]) for p in reg.public)
+        ):
             errors.append(f"{key}: no such public function in src/; remove the entry")
         kind = entry.get("kind")
         if kind not in KINDS:
@@ -157,7 +169,10 @@ def check_entries(reg: Register) -> list[str]:
             if reg.entry(entry.get("of", "")) is None:
                 errors.append(f"{key}: of = the plain function, which must have an entry")
         elif reg.section(entry.get("method", "")) is None:
-            errors.append(f"{key}: method heading is missing; write the section {entry.get('method', '(none)')}")
+            errors.append(
+                f"{key}: method heading is missing; "
+                f"write the section {entry.get('method', '(none)')}"
+            )
         for ref in entry.get("refs", []):
             errors += check_ref(reg, key, ref)
     return errors
@@ -187,14 +202,22 @@ def check_gaps(reg: Register) -> list[str]:
         if reg.entry(name) is None and name not in reg.gaps:
             errors.append(f"{name}: no entry; add an entry to functions.toml and a method section")
         elif reg.entry(name) is not None and not reg.complete(name) and name not in reg.gaps:
-            errors.append(f"{name}: not complete; write its derivation or source, or add it to docs/missing-citations.txt")
+            errors.append(
+                f"{name}: not complete; write its derivation or source, "
+                "or add it to docs/missing-citations.txt"
+            )
     for name, reason in reg.gaps.items():
         if name not in reg.public:
-            errors.append(f"{name}: in docs/missing-citations.txt but no such public function in src/")
+            errors.append(
+                f"{name}: in docs/missing-citations.txt but no such public function in src/"
+            )
         elif reg.complete(name):
             errors.append(f"{name}: complete; remove it from docs/missing-citations.txt")
         if name not in reg.first:
-            errors.append(f"{name}: not in first-gaps.txt; the gap list may only hold the names of first-gaps.txt")
+            errors.append(
+                f"{name}: not in first-gaps.txt; "
+                "the gap list may only hold the names of first-gaps.txt"
+            )
         if not reason.strip():
             errors.append(f"{name}: the gap line needs a reason after a tab")
     return errors
@@ -213,15 +236,21 @@ def check_specs(reg: Register) -> list[str]:
                 work = match.group(1)
                 if work not in reg.works:
                     errors.append(f"{spec.name}: work {work} is not in works.toml")
-            if (match := re.match(r"\s+read:\s*(\S+)", line)) and work in reg.works:
-                if order.get(match.group(1), 0) > order[reg.work_read(work)]:
-                    errors.append(f"{spec.name}: read {match.group(1)} for {work} is more than the register says")
+            match = re.match(r"\s+read:\s*(\S+)", line)
+            if (
+                match
+                and work in reg.works
+                and order.get(match.group(1), 0) > order[reg.work_read(work)]
+            ):
+                errors.append(
+                    f"{spec.name}: read {match.group(1)} for {work} is more than the register says"
+                )
     return errors
 
 
 def person(author: str) -> str:
     """Give the family name of an author written as `Family, G.`."""
-    return author.split(",")[0]
+    return author.split(",", maxsplit=1)[0]
 
 
 def short(reg: Register, key: str) -> str:
@@ -230,7 +259,9 @@ def short(reg: Register, key: str) -> str:
     if work is None:
         return str(key)
     names = work.get("authors", [])
-    who = person(names[0]) + (" et al." if len(names) > 2 else f" and {person(names[1])}" if len(names) == 2 else "")
+    who = person(names[0]) + (
+        " et al." if len(names) > 2 else f" and {person(names[1])}" if len(names) == 2 else ""
+    )
     return f"{who} ({work.get('year')})"
 
 
@@ -246,7 +277,7 @@ def ref_text(reg: Register, ref: dict) -> str:
 
 def reference_lines(reg: Register, name: str) -> list[str]:
     """Write the text lines of the References section of one function."""
-    key, entry = reg.entry(name) or (name, {})
+    entry = (reg.entry(name) or (name, {}))[1]
     if entry.get("kind") == "same-as":
         return [f"Same method as `{entry.get('of')}`; see its entry."]
     lines = [f"Method: {entry.get('method')}."]
@@ -275,7 +306,10 @@ def rewrite_rust(reg: Register, path: Path) -> str:
         doc = lines[start + 1 : end + 1]
         if f"{indent}/// # References" in doc:
             at = doc.index(f"{indent}/// # References")
-            nxt = next((i for i in range(at + 1, len(doc)) if doc[i].lstrip().startswith("/// # ")), len(doc))
+            nxt = next(
+                (i for i in range(at + 1, len(doc)) if doc[i].lstrip().startswith("/// # ")),
+                len(doc),
+            )
             doc = doc[:at] + doc[nxt:]
         while doc and doc[-1].strip() == "///":
             doc.pop()
@@ -291,10 +325,17 @@ def render_bib(reg: Register) -> str:
     for key, work in sorted(reg.works.items()):
         out.append(f"@{BIB_TYPES.get(work.get('kind'), 'misc')}{{{key},")
         fields = {
-            "author": " and ".join(work.get("authors", [])), "title": work.get("title"),
-            "year": work.get("year"), "journal": work.get("container"), "volume": work.get("volume"),
-            "number": work.get("issue"), "pages": work.get("pages"), "publisher": work.get("publisher"),
-            "edition": work.get("edition"), "doi": work.get("doi"), "url": work.get("url"),
+            "author": " and ".join(work.get("authors", [])),
+            "title": work.get("title"),
+            "year": work.get("year"),
+            "journal": work.get("container"),
+            "volume": work.get("volume"),
+            "number": work.get("issue"),
+            "pages": work.get("pages"),
+            "publisher": work.get("publisher"),
+            "edition": work.get("edition"),
+            "doi": work.get("doi"),
+            "url": work.get("url"),
             "note": f"checked: {work.get('checked')}",
         }
         out += [f"  {k} = {{{v}}}," for k, v in fields.items() if v not in (None, "")]
@@ -304,15 +345,34 @@ def render_bib(reg: Register) -> str:
 
 def render_page(reg: Register) -> str:
     """Write docs/pages/bibliography.md."""
-    out = ["# Bibliography", "",
-           "Each work below is cited by a public function. The read state says whether the authors of this library read the work.", ""]
+    out = [
+        "# Bibliography",
+        "",
+        "Each work below is cited by a public function. "
+        "The read state says whether the authors of this library read the work.",
+        "",
+    ]
     for key, work in sorted(reg.works.items()):
-        out += [f"## {key}", "", f"{'; '.join(work.get('authors', []))} ({work.get('year')}). {work.get('title')}."]
+        out += [
+            f"## {key}",
+            "",
+            f"{'; '.join(work.get('authors', []))} ({work.get('year')}). {work.get('title')}.",
+        ]
         if work.get("doi"):
             out.append(f"DOI: {work['doi']}.")
-        out += [f"Publication data checked: {work.get('checked')}.", f"Read state: {READ_WORDS.get(reg.work_read(key), 'unknown')}.", "",
-                "Functions that use it:", ""]
-        used = [(n, r) for n, e in sorted(reg.funcs.items()) for r in e.get("refs", []) if r.get("work") == key]
+        out += [
+            f"Publication data checked: {work.get('checked')}.",
+            f"Read state: {READ_WORDS.get(reg.work_read(key), 'unknown')}.",
+            "",
+            "Functions that use it:",
+            "",
+        ]
+        used = [
+            (n, r)
+            for n, e in sorted(reg.funcs.items())
+            for r in e.get("refs", [])
+            if r.get("work") == key
+        ]
         out += [f"- `{n}` ({r.get('role')}): {ref_text(reg, r)}" for n, r in used] or ["- none"]
         out.append("")
     return "\n".join(out)
@@ -326,7 +386,7 @@ def counts(reg: Register) -> tuple[int, int, int]:
 
 def rewrite_functions_page(reg: Register, text: str) -> str:
     """Give functions.md with one Sources line in each function section."""
-    parts = re.split(r"^(?=#{2,3} )", text, flags=re.M)
+    parts = re.split(r"^(?=#{2,3} )", text, flags=re.MULTILINE)
     for i, part in enumerate(parts):
         head = part.splitlines()[0] if part else ""
         if not head.startswith("### ") or reg.entry(head[4:].strip()) is None:
@@ -349,8 +409,11 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
 def rewrite_readme(reg: Register, text: str) -> str:
     """Give README.md with the one Bibliography line under the Sources heading."""
     total, done, gaps = counts(reg)
-    line = (f"**Bibliography:** {done} of {total} public functions have a complete source or derivation and "
-            f"{gaps} are listed as gaps. See [the bibliography]({BASE}docs/pages/bibliography.md).")
+    line = (
+        f"**Bibliography:** {done} of {total} public functions have a complete source or "
+        f"derivation and {gaps} are listed as gaps. "
+        f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
+    )
     lines = text.splitlines()
     old = [i for i, x in enumerate(lines) if x.startswith("**Bibliography:**")]
     if old:
@@ -363,7 +426,10 @@ def rewrite_readme(reg: Register, text: str) -> str:
 def generated(reg: Register) -> dict[Path, str]:
     """Give the text of each file that --write makes."""
     root = reg.root
-    out = {root / "docs/bibliography/works.bib": render_bib(reg), root / "docs/pages/bibliography.md": render_page(reg)}
+    out = {
+        root / "docs/bibliography/works.bib": render_bib(reg),
+        root / "docs/pages/bibliography.md": render_page(reg),
+    }
     for path in reg.files:
         out[path] = rewrite_rust(reg, path)
     page = root / "docs/pages/functions.md"
@@ -381,7 +447,10 @@ def run_check(root: Path) -> list[str]:
     errors = check_entries(reg) + check_gaps(reg) + check_specs(reg)
     for path, text in generated(reg).items():
         if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{path.relative_to(root)}: out of date; run python3 -I tools/bibliography.py --write")
+            errors.append(
+                f"{path.relative_to(root)}: out of date; "
+                "run python3 -I tools/bibliography.py --write"
+            )
     return errors
 
 
