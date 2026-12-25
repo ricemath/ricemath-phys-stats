@@ -1241,7 +1241,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quanti
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
-- **Unreleased:** a plain-language page for the library and for each function, with an example for each function.
+- **Unreleased:** a plain-language page for the library and for each function, with an example for each function. It adds `onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval` and `fcGaussIntervalSigma`.
 - **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions as a WebAssembly module, with `f64` and `f32` calls.
 
 ## Help
