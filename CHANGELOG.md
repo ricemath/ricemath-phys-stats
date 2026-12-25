@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- WebAssembly and JavaScript: `countRatioInterval` and `hardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio, with the methods `'exact'`, `'wilson'` and `{ kind: 'bayes', priorA, priorB }`. An upper limit that does not exist is `null`, not a number. Excel add-in: `PHYSSTATS.COUNT_RATIO_INTERVAL` and `PHYSSTATS.HARDNESS_RATIO_INTERVAL`; an upper limit that does not exist is the cell error `#N/A`. Tests replay the oracle rows of the Rust functions.
 - Ada: `Count_Ratio.Count_Ratio_Interval` and `Count_Ratio.Hardness_Ratio_Interval` give limits for the ratio of two counts and for the hardness ratio, with the methods `Exact`, `Wilson` and `Bayes`. An upper limit that does not exist gives a result with `Has_High` False and no `High`, not a number. A test replays the oracle rows of the Rust function.
 - Go: `CountRatioInterval` and `HardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio, with the methods `RatioExact`, `RatioWilson` and `RatioBayes`. An upper limit that does not exist gives `hasHigh` false, not a number. A test replays the oracle rows of the Rust library.
 - Rust: `count_ratio_interval` and `hardness_ratio_interval` give limits for the ratio of two counts and for the hardness ratio, with the methods Exact, Wilson and Bayes. An upper limit that does not exist (`b = 0`) is absent. The background is not subtracted.

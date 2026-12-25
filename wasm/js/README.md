@@ -1069,7 +1069,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 - **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of a hard and a soft count. You need it for the colour of a source with few counts.
 
-- **Call:** `stats.f64.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)` or `stats.f32.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)`. Type: `hardnessRatioInterval(hard: number, soft: number, exposureHard: number, exposureSoft: number, cl: number, method: RatioMethod): Ends`.
+- **Call:** `stats.f64.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)` or `stats.f32.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method)`. Type: `hardnessRatioInterval(hard: number, soft: number, exposureHard: number, exposureSoft: number, cl: number, method: RatioMethod): HardnessInterval`.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1080,7 +1080,7 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
   | `exposureSoft` | `number` | same unit | The exposure of the soft band. | A finite number above 0. |
   | `cl` | `number` | fraction | The central confidence level. | A finite number above 0 and below 1. |
   | `method` | `RatioMethod` | none | As for `countRatioInterval`. | As for `countRatioInterval`. |
-- **Result:** `Ends`, a frozen object with these fields.
+- **Result:** `HardnessInterval`, a frozen object with these fields.
 
   - `low` (`number`): low end, from -1 to 1.
   - `high` (`number`): high end, from -1 to 1. It is 1 when the rate ratio has no upper limit.
