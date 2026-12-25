@@ -1,5 +1,5 @@
 //! The C exports of the fraction, beta, Cash and W functions agree bit for bit with the core.
-#![allow(unsafe_code)]
+#![allow(unsafe_code, reason = "the test calls the C exports")]
 use ricemath_phys_stats_capi::*;
 
 fn zero() -> RmPhysstatsErrorDetail {
@@ -80,6 +80,7 @@ fn fraction_invalid_input_and_null() {
 }
 
 #[test]
+#[allow(clippy::too_many_lines, reason = "one flat list of export calls")]
 fn cash_exports_match_core() {
     let counts = [3_u32, 0, 7, 2];
     let model = [2.5_f64, 0.4, 6.0, 2.2];
