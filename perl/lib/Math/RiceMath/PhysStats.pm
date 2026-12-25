@@ -25,6 +25,9 @@ my @TABLE = (
     [qw(discovery_count b z)],                  [qw(fc_acceptance mu b cl)],
     [qw(fc_interval n b cl step mu_max)],       [qw(upper_limit n cl)],
     [qw(lower_limit n cl)],                     [qw(central_interval n cl)],
+    [qw(onoff_p_bi n_on n_off tau)],            [qw(onoff_z_bi n_on n_off tau)],
+    [qw(fc_gauss_acceptance m cl)],             [qw(fc_gauss_interval x cl)],
+    [qw(fc_gauss_interval_sigma x sigma cl)],
 );
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
@@ -38,11 +41,15 @@ my %SHAPE = (
     fc_acceptance       => 2,
     fc_interval         => 2,
     central_interval    => 2,
+    fc_gauss_acceptance => 2,
+    fc_gauss_interval   => 2,
+    fc_gauss_interval_sigma => 2,
 );
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
 # Functions with a discrete output: no measured form.
-my %NOUNC = map { $_ => 1 } qw(discovery_count fc_acceptance);
+my %NOUNC = map { $_ => 1 }
+    qw(discovery_count fc_acceptance onoff_p_bi onoff_z_bi fc_gauss_acceptance fc_gauss_interval fc_gauss_interval_sigma);
 
 my $DETAIL = 'record(Math::RiceMath::PhysStats::FFI)*';
 
@@ -214,7 +221,7 @@ A missing explicit path throws C<Math::RiceMath::PhysStats::Error::LibraryNotFou
 
 =head1 EXPORTS
 
-Nothing is exported by default. C<@EXPORT_OK> contains all 60 names below. Import only the functions you need:
+Nothing is exported by default. C<@EXPORT_OK> contains all 70 names below. Import only the functions you need:
 
     use Math::RiceMath::PhysStats qw(normal_sf normal_sf_f32);
 
@@ -300,6 +307,46 @@ C<central_interval(3, 0.9)>. Returns an array reference C<[low, high]> of classi
 =head2 central_interval_f32
 
 C<central_interval_f32(3, 0.9)>. Single-precision form of L</central_interval>.
+
+=head2 onoff_p_bi
+
+C<onoff_p_bi(10, 3, 0.5)>. Returns the binomial p-value of C<n_on> signal-region events and C<n_off> background-region events, for the region ratio C<tau> above 0. It is 1 at C<n_on = 0>. These functions take no measured input.
+
+=head2 onoff_p_bi_f32
+
+C<onoff_p_bi_f32(10, 3, 0.5)>. Single-precision form of L</onoff_p_bi>.
+
+=head2 onoff_z_bi
+
+C<onoff_z_bi(10, 3, 0.5)>. Returns the significance in standard deviations that matches the binomial p-value of the same counts. A deficit gives a negative value. Throws C<NoValue> at C<n_on = 0> or when the p-value is not usable. These functions take no measured input.
+
+=head2 onoff_z_bi_f32
+
+C<onoff_z_bi_f32(10, 3, 0.5)>. Single-precision form of L</onoff_z_bi>.
+
+=head2 fc_gauss_acceptance
+
+C<fc_gauss_acceptance(0.5, 0.9)>. Returns an array reference C<[low, high]>, the measured values that the Feldman-Cousins rule accepts for the true mean C<m> (0 or more, standard deviation 1) at level C<cl>. These functions take no measured input.
+
+=head2 fc_gauss_acceptance_f32
+
+C<fc_gauss_acceptance_f32(0.5, 0.9)>. Single-precision form of L</fc_gauss_acceptance>.
+
+=head2 fc_gauss_interval
+
+C<fc_gauss_interval(1.0, 0.9)>. Returns an array reference C<[low, high]>, the Feldman-Cousins interval for a mean that is 0 or more, from the measured value C<x> with standard deviation 1. These functions take no measured input.
+
+=head2 fc_gauss_interval_f32
+
+C<fc_gauss_interval_f32(1.0, 0.9)>. Single-precision form of L</fc_gauss_interval>.
+
+=head2 fc_gauss_interval_sigma
+
+C<fc_gauss_interval_sigma(2.0, 2.0, 0.9)>. Returns the same interval for standard deviation C<sigma> above 0, in the unit of C<x>. These functions take no measured input.
+
+=head2 fc_gauss_interval_sigma_f32
+
+C<fc_gauss_interval_sigma_f32(2.0, 2.0, 0.9)>. Single-precision form of L</fc_gauss_interval_sigma>.
 
 =head2 asimov_discovery_z
 

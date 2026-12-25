@@ -41,7 +41,9 @@ is( $differences, 0, 'every R line agrees with the native core' );
 # Given the stream, when counted, then END agrees and each precision covers every function.
 is( scalar @{$rows}, $end, 'R count equals END' );
 my @names = Replay::function_names();
-is( [ sort @Math::RiceMath::PhysStats::EXPORT_OK ],
+# The binomial on/off and Gaussian Feldman-Cousins functions replay tests/data in t/05-z-bi-fc-gauss.t.
+my %LATER = map { $_ => 1 } qw(onoff_p_bi onoff_z_bi fc_gauss_acceptance fc_gauss_interval fc_gauss_interval_sigma);
+is( [ sort grep { !$LATER{ s/_f32\z//xmsr } } @Math::RiceMath::PhysStats::EXPORT_OK ],
     [ sort map { ( $_, "${_}_f32" ) } @names ],
     'table covers the entire public API'
 );
