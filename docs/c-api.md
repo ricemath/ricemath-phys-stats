@@ -1291,7 +1291,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
 
 ### `count_ratio_interval`
 
-- **In plain words:** Gives you limits for the ratio of the rates of two Poisson counts. The background is not subtracted.
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
 
 - **Call:**
 
@@ -1307,7 +1307,7 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
 
 ### `hardness_ratio_interval`
 
-- **In plain words:** Gives you limits for the hardness ratio (Rh - Rs) / (Rh + Rs) of a hard and a soft count. The background is not subtracted.
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 - **Call:**
 
