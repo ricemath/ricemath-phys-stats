@@ -77,7 +77,7 @@ func fcGaussX1Below[T Float](m, cl T) (T, error) {
 	hi, lo := T(0), T(-1)
 	for tails(lo) > target {
 		hi = lo
-		lo = lo * 2
+		lo *= 2
 		if !isFinite(lo) {
 			return 0, &NoValueError{Reason: "the acceptance interval has no lower end"}
 		}
