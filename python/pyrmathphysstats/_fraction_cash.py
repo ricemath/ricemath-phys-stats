@@ -9,7 +9,7 @@ from ._errors import check
 from ._native import LIB, ErrorDetail
 
 U32_LIMIT = 2**32
-CType = type  # a ctypes type object
+CType = Any  # a ctypes type object
 
 
 def _uint(name: str, value: float) -> int:
@@ -31,7 +31,7 @@ def _prototype(name: str, args: list[CType], out: CType) -> Callable[..., int]:
     return native
 
 
-def _call(native: Callable[..., int], out: CType, *args: object) -> float | tuple[float, ...]:
+def _call(native: Callable[..., int], out: CType, *args: object) -> Any:
     """Call with fresh output and detail storage; raise PhysStatsError on failure."""
     result, detail = out(), ErrorDetail()
     check(native(*args, c.byref(result), c.byref(detail)), detail)
