@@ -14,6 +14,30 @@ const numbers = (text: string): number[] => text.split(" ").map(Number);
 // A column range, as Excel passes it.
 const column = (text: string): number[][] => numbers(text).map((v) => [v]);
 
+const nan = (x: number | undefined): number => x ?? Number.NaN;
+const part = (a: string[], i: number): string => a[i] ?? "";
+
+// Check one reference row; false when the row is of another kind.
+const checkRow = (line: string): boolean => {
+  const [kind, args = "", values = ""] = line.split("\t");
+  const a = args.split("|");
+  const v = numbers(values);
+  if (kind === "cash" || kind === "cstat") {
+    const fn = kind === "cash" ? cash : cstat;
+    assert.ok(near(fn(column(part(a, 0)), column(part(a, 1))), nan(v[0])), line);
+  } else if (kind === "cstat_expected") {
+    const [[mean, variance] = []] = cstatExpected(column(part(a, 0)));
+    assert.ok(near(nan(mean), nan(v[0])), line);
+    assert.ok(near(nan(variance), nan(v[1])), line);
+  } else if (kind === "wstat") {
+    const got = wstat(Number(a[2]), column(part(a, 0)), column(part(a, 1)), column(part(a, 3)));
+    assert.ok(near(got, nan(v[0])), line);
+  } else {
+    return false;
+  }
+  return true;
+};
+
 await test("cash, cstat, cstat_expected and wstat match the reference data", async (): Promise<void> => {
   const path = process.env.RICEMATH_PHYS_STATS_WASM;
   assert.ok(path !== undefined && path !== "", "RICEMATH_PHYS_STATS_WASM is not set");
@@ -21,23 +45,9 @@ await test("cash, cstat, cstat_expected and wstat match the reference data", asy
   const text = await readFile(new URL("../../tests/data/fraction_cash.tsv", import.meta.url), "utf8");
   let checked = 0;
   for (const line of text.split("\n")) {
-    const [kind, args = "", values = ""] = line.split("\t");
-    const a = args.split("|");
-    const v = numbers(values);
-    if (kind === "cash" || kind === "cstat") {
-      const fn = kind === "cash" ? cash : cstat;
-      assert.ok(near(fn(column(a[0] ?? ""), column(a[1] ?? "")), v[0] ?? Number.NaN), line);
-    } else if (kind === "cstat_expected") {
-      const [[mean, variance] = []] = cstatExpected(column(a[0] ?? ""));
-      assert.ok(near(mean ?? Number.NaN, v[0] ?? Number.NaN), line);
-      assert.ok(near(variance ?? Number.NaN, v[1] ?? Number.NaN), line);
-    } else if (kind === "wstat") {
-      const got = wstat(Number(a[2]), column(a[0] ?? ""), column(a[1] ?? ""), column(a[3] ?? ""));
-      assert.ok(near(got, v[0] ?? Number.NaN), line);
-    } else {
-      continue;
+    if (checkRow(line)) {
+      checked += 1;
     }
-    checked += 1;
   }
   assert.ok(checked >= 7, "the reference rows were read");
 });

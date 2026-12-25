@@ -1,0 +1,1 @@
+- start: fix excel/tests/fraction_cash.test.ts complexity lint (20 max) and d5_cross_binding_bit_equality failure
