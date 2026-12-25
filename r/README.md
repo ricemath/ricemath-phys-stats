@@ -167,9 +167,9 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### cash
 **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 ### cstat
-**In plain words:** Gives you the C statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+**In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
 ### cstat_expected
-**In plain words:** Gives you the mean and variance of the C statistic when the counts follow the model. You need it to judge a fit.
+**In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
 ### wstat
 **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
 
