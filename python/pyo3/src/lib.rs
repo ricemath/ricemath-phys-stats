@@ -12,6 +12,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_phys_stats::Error;
 
 mod functions;
+mod keep;
 
 /// C status of an invalid input (`RM_PHYSSTATS_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
@@ -181,8 +182,8 @@ fn raise_core_error(
 }
 
 /// The module `pyrmathphysstats._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = py.get_type::<PhysStatsError>();
