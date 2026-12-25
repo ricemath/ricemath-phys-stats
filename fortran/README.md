@@ -526,7 +526,6 @@ version of the C library.
 
 `out` has 2 elements.
 
-<<<<<<< HEAD
 ### beta_cdf
 
 `code = physstats_beta_cdf(x, a, b, out, detail)`
@@ -675,8 +674,7 @@ version of the C library.
 
 `out` is one value.
 
-Not in this language: fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma, onoff_p_bi, onoff_z_bi, batch_kernel, onoff_profile_b_batch
-=======
+Not in this language: batch_kernel, onoff_profile_b_batch
 ### onoff_p_bi
 
 `code = physstats_onoff_p_bi(n_on, n_off, tau, out, detail)`
@@ -750,8 +748,6 @@ Not in this language: fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_
 
 `out` has 2 elements.
 
-Not in this language: beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, batch_kernel, onoff_profile_b_batch
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 
 ## Numbers with an uncertainty
 

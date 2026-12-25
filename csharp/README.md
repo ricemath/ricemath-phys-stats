@@ -179,11 +179,7 @@ Two C functions have no method, because the exception already gives their result
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
 
 `rm_physstats_version` is `PhysStats.Version()`.
-<<<<<<< HEAD
-Not in this language: onoff_profile_b_batch, batch_kernel, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
-=======
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -769,7 +765,6 @@ IntervalF32 CentralInterval(uint n, float cl)
 
 **Method:** It puts half of the missing probability in each tail.
 
-<<<<<<< HEAD
 ### BetaCdf
 
 ```csharp
@@ -919,7 +914,6 @@ float Wstat(ReadOnlySpan<uint> onCounts, ReadOnlySpan<uint> offCounts, float tau
 **Result:** A number, 0 or more.
 
 **It fails when:** an input is outside its allowed range (`PhysStatsException`), or the arrays differ in length (`ArgumentException`).
-=======
 ### OnoffPBi
 
 ```csharp
@@ -1017,7 +1011,6 @@ IntervalF32 FcGaussIntervalSigma(float x, float sigma, float cl)
 **It fails when:** an input is outside its limits or is not a finite number (`Error::InvalidInput`), or the result is not finite or has no value as for [fc_gauss_interval](#fc_gauss_interval) (`Error::NoValue`).
 
 **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
 
 ## Release notes
 

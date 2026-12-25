@@ -152,7 +152,6 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
 ### sidak_p_global
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
-<<<<<<< HEAD
 ### beta_cdf
 **In plain words:** Gives you the chance that a beta-distributed number is at most `x`. You need it for the posterior of a fraction.
 ### beta_quantile
@@ -174,8 +173,6 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### wstat
 **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
-=======
 ### onoff_p_bi
 **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
 ### onoff_z_bi
@@ -187,8 +184,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel, onoff_z_bi, onoff_p_b
 ### fc_gauss_interval_sigma
 **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
->>>>>>> c805572491aaee1f15acab6580d6f79bfb103e89
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Numbers with uncertainty
 The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:
