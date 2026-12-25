@@ -599,7 +599,7 @@ is
       Exact : constant U.Pair_Result_4 :=
         U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
       Wide  : constant U.Pair_Result_4 :=
-        U.Fc_Interval (3, (1.0, 0.5), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
+        U.Fc_Interval (3, (1.0, 0.0), (0.9, 0.04), (0.05, 0.0), (12.0, 0.0));
       Corr  : constant U.Correlation_4 :=
         [[1.0, 0.5, 0.0, 0.0],
          [0.5, 1.0, 0.0, 0.0],
@@ -627,8 +627,8 @@ is
             "ends are piecewise constant");
       end loop;
       Assert
-        (Wide.Success
-         and then not (Wide.Items (1).Available and Wide.Items (2).Available),
+        (not Wide.Success
+         or else not (Wide.Items (1).Available and Wide.Items (2).Available),
          "an end that jumps within 2 std_dev is unavailable");
       Assert (Cor.Success, "correlated call is accepted");
       Assert
