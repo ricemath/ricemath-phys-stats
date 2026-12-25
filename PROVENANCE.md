@@ -52,6 +52,6 @@ Poisson distributions and from likelihood ratios.
 | Loader, C. (2000), Fast and accurate computation of binomial probabilities | `spec/poisson.yaml` | none |
 | Garwood, F. (1936), Fiducial limits for the Poisson distribution | `spec/limits.yaml` | none |
 | mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause) | all specs (reference values) | none (called, source not read) |
-| https://arxiv.org/pdf/1007.1727 | 2026-12-15 | 618783cfea3355b83423609bde70a4b085762353ffc4386cda2621de295df6dd | docs/sources/cowan-2011-asymptotic.pdf |
-| https://arxiv.org/pdf/physics/9711021 | 2026-12-15 | be73bc5d702935aec2135ec5bb00be6a7113b9a17f2bed2b7753ad1ff9c42007 | docs/sources/feldman-cousins-1998.pdf |
-| https://arxiv.org/pdf/1005.1891 | 2026-12-15 | edd8948d1fbba4b7082ffe63c5846474bdb4a51a3a09cca122ba53d7eb786fd3 | docs/sources/gross-vitells-2010.pdf |
+| https://arxiv.org/pdf/1007.1727 | 2026-12-15 | 618783cfea3355b83423609bde70a4b085762353ffc4386cda2621de295df6dd | not kept: docs/sources/cowan-2011-asymptotic.pdf |
+| https://arxiv.org/pdf/physics/9711021 | 2026-12-15 | be73bc5d702935aec2135ec5bb00be6a7113b9a17f2bed2b7753ad1ff9c42007 | not kept: docs/sources/feldman-cousins-1998.pdf |
+| https://arxiv.org/pdf/1005.1891 | 2026-12-15 | edd8948d1fbba4b7082ffe63c5846474bdb4a51a3a09cca122ba53d7eb786fd3 | not kept: docs/sources/gross-vitells-2010.pdf |
