@@ -407,12 +407,12 @@ pub unsafe extern "C" fn rm_physstats_cash(
             (out, out.is_null())
         ],
         [&["counts"], &["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cash(
-                core::slice::from_raw_parts(counts, len),
-                core::slice::from_raw_parts(model, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(counts, len) };
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cash(s0, s1).map(|value| (out, value))
         }
     )
 }
@@ -437,12 +437,12 @@ pub unsafe extern "C" fn rm_physstats_cash_f32(
             (out, out.is_null())
         ],
         [&["counts"], &["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cash(
-                core::slice::from_raw_parts(counts, len),
-                core::slice::from_raw_parts(model, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(counts, len) };
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cash(s0, s1).map(|value| (out, value))
         }
     )
 }
@@ -467,12 +467,12 @@ pub unsafe extern "C" fn rm_physstats_cstat(
             (out, out.is_null())
         ],
         [&["counts"], &["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cstat(
-                core::slice::from_raw_parts(counts, len),
-                core::slice::from_raw_parts(model, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(counts, len) };
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cstat(s0, s1).map(|value| (out, value))
         }
     )
 }
@@ -497,12 +497,12 @@ pub unsafe extern "C" fn rm_physstats_cstat_f32(
             (out, out.is_null())
         ],
         [&["counts"], &["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cstat(
-                core::slice::from_raw_parts(counts, len),
-                core::slice::from_raw_parts(model, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(counts, len) };
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cstat(s0, s1).map(|value| (out, value))
         }
     )
 }
@@ -521,9 +521,10 @@ pub unsafe extern "C" fn rm_physstats_cstat_expected(
         detail,
         [(model, model.is_null()), (len, false), (out, out.is_null())],
         [&["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len))
-                .map(|value| (out, value))
+        {
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cstat_expected(s0).map(|value| (out, value))
         }
     )
 }
@@ -542,9 +543,10 @@ pub unsafe extern "C" fn rm_physstats_cstat_expected_f32(
         detail,
         [(model, model.is_null()), (len, false), (out, out.is_null())],
         [&["model"], &["len"], &["out"]],
-        unsafe {
-            ricemath_phys_stats::cstat_expected(core::slice::from_raw_parts(model, len))
-                .map(|value| (out, value))
+        {
+            // SAFETY: `model` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(model, len) };
+            ricemath_phys_stats::cstat_expected(s0).map(|value| (out, value))
         }
     )
 }
@@ -580,14 +582,14 @@ pub unsafe extern "C" fn rm_physstats_wstat(
             &["tau"],
             &["out"]
         ],
-        unsafe {
-            ricemath_phys_stats::wstat(
-                core::slice::from_raw_parts(on_counts, len),
-                core::slice::from_raw_parts(off_counts, len),
-                tau,
-                core::slice::from_raw_parts(model_signal, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `on_counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(on_counts, len) };
+            // SAFETY: `off_counts` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(off_counts, len) };
+            // SAFETY: `model_signal` was checked for null; the caller guarantees `len` values.
+            let s2 = unsafe { core::slice::from_raw_parts(model_signal, len) };
+            ricemath_phys_stats::wstat(s0, s1, tau, s2).map(|value| (out, value))
         }
     )
 }
@@ -623,14 +625,14 @@ pub unsafe extern "C" fn rm_physstats_wstat_f32(
             &["tau"],
             &["out"]
         ],
-        unsafe {
-            ricemath_phys_stats::wstat(
-                core::slice::from_raw_parts(on_counts, len),
-                core::slice::from_raw_parts(off_counts, len),
-                tau,
-                core::slice::from_raw_parts(model_signal, len),
-            )
-            .map(|value| (out, value))
+        {
+            // SAFETY: `on_counts` was checked for null; the caller guarantees `len` values.
+            let s0 = unsafe { core::slice::from_raw_parts(on_counts, len) };
+            // SAFETY: `off_counts` was checked for null; the caller guarantees `len` values.
+            let s1 = unsafe { core::slice::from_raw_parts(off_counts, len) };
+            // SAFETY: `model_signal` was checked for null; the caller guarantees `len` values.
+            let s2 = unsafe { core::slice::from_raw_parts(model_signal, len) };
+            ricemath_phys_stats::wstat(s0, s1, tau, s2).map(|value| (out, value))
         }
     )
 }
