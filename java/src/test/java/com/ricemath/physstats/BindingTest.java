@@ -25,6 +25,7 @@ public final class BindingTest {
         replay(true);
         errors();
         threads();
+        fractionCash();
         page();
         System.out.println("Java binding tests passed");
     }
@@ -203,6 +204,79 @@ public final class BindingTest {
             require(executor.awaitTermination(5, TimeUnit.SECONDS), "Thread shutdown");
         }
         System.out.println("Java concurrency: 4 threads passed");
+    }
+
+    private static void close(String what, double got, double want, double tolerance) {
+        require(Math.abs(got - want) <= tolerance * Math.abs(want) + 1e-14, what + ": " + got + " vs " + want);
+    }
+
+    private static double[] reals(String text) {
+        return java.util.Arrays.stream(text.split(" ")).mapToDouble(Double::parseDouble).toArray();
+    }
+
+    private static int[] counts(String text) {
+        return java.util.Arrays.stream(text.split(" ")).mapToInt(Integer::parseInt).toArray();
+    }
+
+    private static void expectFailure(Runnable call, Class<? extends RuntimeException> type, String what) {
+        try {
+            call.run();
+        } catch (RuntimeException error) {
+            require(type.isInstance(error), what + ": " + error);
+            return;
+        }
+        throw new AssertionError("No error for " + what);
+    }
+
+    private static void fractionCash() throws Exception {
+        int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/fraction_cash.tsv"))) {
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            String[] f = line.split("\t");
+            String[] p = f[1].split("\\|");
+            double[] want = reals(f[2]);
+            String what = f[0] + " " + f[1];
+            switch (f[0]) {
+                case "beta_cdf" -> close(what, PhysStats.betaCdf(Double.parseDouble(p[0]),
+                    Double.parseDouble(p[1]), Double.parseDouble(p[2])), want[0], 1e-9);
+                case "beta_quantile" -> close(what, PhysStats.betaQuantile(Double.parseDouble(p[0]),
+                    Double.parseDouble(p[1]), Double.parseDouble(p[2])), want[0], 1e-12);
+                case "bayes" -> {
+                    var r = PhysStats.fractionIntervalBayes(Integer.parseInt(p[0]), Integer.parseInt(p[1]),
+                        Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4]));
+                    close(what, r.lower(), want[0], 1e-11);
+                    close(what, r.upper(), want[1], 1e-11);
+                }
+                case "median" -> close(what, PhysStats.fractionMedianBayes(Integer.parseInt(p[0]),
+                    Integer.parseInt(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3])), want[0], 1e-11);
+                case "exact", "wilson" -> {
+                    int k = Integer.parseInt(p[0]);
+                    int n = Integer.parseInt(p[1]);
+                    double cl = Double.parseDouble(p[2]);
+                    var r = f[0].equals("exact") ? PhysStats.fractionIntervalExact(k, n, cl)
+                        : PhysStats.fractionIntervalWilson(k, n, cl);
+                    close(what, r.lower(), want[0], 1e-10);
+                    close(what, r.upper(), want[1], 1e-10);
+                }
+                case "cash" -> close(what, PhysStats.cash(counts(p[0]), reals(p[1])), want[0], 1e-13);
+                case "cstat" -> close(what, PhysStats.cstat(counts(p[0]), reals(p[1])), want[0], 1e-13);
+                case "cstat_expected" -> {
+                    var r = PhysStats.cstatExpected(reals(f[1]));
+                    close(what, r.lower(), want[0], 1e-9);
+                    close(what, r.upper(), want[1], 1e-9);
+                }
+                case "wstat" -> close(what, PhysStats.wstat(counts(p[0]), counts(p[1]), reals(p[3]),
+                    Double.parseDouble(p[2])), want[0], 1e-12);
+                default -> throw new AssertionError("Unknown row " + f[0]);
+            }
+            rows++;
+        }
+        expectFailure(() -> PhysStats.fractionIntervalExact(11, 10, 0.9), PhysStatsException.class, "k above n");
+        expectFailure(() -> PhysStats.cash(new int[] {1, 2}, new double[] {1.0, -1.0}),
+            PhysStatsException.class, "negative model");
+        expectFailure(() -> PhysStats.cstat(new int[] {1, 2}, new double[] {1.0}),
+            IllegalArgumentException.class, "length mismatch");
+        System.out.println("Java fraction and cash: " + rows + " rows");
     }
 
     private static void page() throws Exception {
