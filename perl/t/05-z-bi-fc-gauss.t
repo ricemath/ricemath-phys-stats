@@ -22,7 +22,11 @@ sub near {
 }
 
 open my $fh, '<', $FILE;
-my @lines = grep { !/\A\#/xms } map { chomp; $_ } <$fh>;
+my @lines;
+while ( my $row = <$fh> ) {
+    chomp $row;
+    push @lines, $row if $row !~ /\A\#/xms;
+}
 close $fh;
 my $rows = 0;
 for my $line (@lines) {
@@ -61,3 +65,4 @@ isa_ok( dies( sub { fc_gauss_interval( 1, 2 ) } ),        ['Math::RiceMath::Phys
 isa_ok( dies( sub { fc_gauss_interval_sigma( 1, 0, 0.9 ) } ), ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'sigma 0' );
 like( dies( sub { onoff_p_bi_f32( 1, 1 ) } ), qr/needs 3 arguments/xms, 'argument count' );
 done_testing();
+1;

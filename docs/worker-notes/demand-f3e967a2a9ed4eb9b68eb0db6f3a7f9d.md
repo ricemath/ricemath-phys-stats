@@ -16,3 +16,4 @@ gen_capi.py now reads indented export! in module onoff_fc; header regenerated; r
 - 2026-12-25T03:35:48Z launcher: no commit for 60 s; 879 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md, tools/gen_capi.py.
 - 2026-12-25T03:36:48Z launcher: no commit for 60 s; 940 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md, tools/gen_capi.py.
 - 2026-12-25T03:37:49Z launcher: no commit for 60 s; 1000 s elapsed. Files changed so far: docs/worker-notes/demand-f3e967a2a9ed4eb9b68eb0db6f3a7f9d.md, tools/gen_capi.py.
+fixed perlcritic issues in perl/t/05; rerun gate
