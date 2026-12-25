@@ -216,7 +216,8 @@ is
       N, D   : Real;
       Gq, Ga : Real;
       Nq     : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
-      Na     : constant Note := Range_Note ("q_asimov", Q_Asimov, 0.0, Real'Last);
+      Na     : constant Note :=
+        Range_Note ("q_asimov", Q_Asimov, 0.0, Real'Last);
    begin
       if Bad_Dev (Q) or else Bad_Dev (Q_Asimov) then
          return Fail ("std_dev", "must be finite and not negative");
