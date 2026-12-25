@@ -966,12 +966,46 @@ macro_rules! count_ratio_export {
         /// # Safety
         /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(a: u32, b: u32, exposure_a: $t, exposure_b: $t, cl: $t, method: u32, prior_a: $t, prior_b: $t, out: *mut [$t; 2], detail: *mut RmPhysstatsErrorDetail) -> i32 {
-            let params: &[&[&str]] = &[&["a"], &["b"], &["exposure_a"], &["exposure_b"], &["cl"], &["method"], &["prior_a"], &["prior_b"]];
-            let result = run(&[(false, "a"), (false, "b"), (false, "exposure_a"), (false, "exposure_b"), (false, "cl"), (false, "method"), (false, "prior_a"), (false, "prior_b"), (out.is_null(), "out")], params, || {
-                let m = ratio_method(method, prior_a, prior_b)?;
-                ricemath_phys_stats::count_ratio_interval(a, b, exposure_a, exposure_b, cl, m)
-            });
+        pub unsafe extern "C" fn $name(
+            a: u32,
+            b: u32,
+            exposure_a: $t,
+            exposure_b: $t,
+            cl: $t,
+            method: u32,
+            prior_a: $t,
+            prior_b: $t,
+            out: *mut [$t; 2],
+            detail: *mut RmPhysstatsErrorDetail,
+        ) -> i32 {
+            let params: &[&[&str]] = &[
+                &["a"],
+                &["b"],
+                &["exposure_a"],
+                &["exposure_b"],
+                &["cl"],
+                &["method"],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            let result = run(
+                &[
+                    (false, "a"),
+                    (false, "b"),
+                    (false, "exposure_a"),
+                    (false, "exposure_b"),
+                    (false, "cl"),
+                    (false, "method"),
+                    (false, "prior_a"),
+                    (false, "prior_b"),
+                    (out.is_null(), "out"),
+                ],
+                params,
+                || {
+                    let m = ratio_method(method, prior_a, prior_b)?;
+                    ricemath_phys_stats::count_ratio_interval(a, b, exposure_a, exposure_b, cl, m)
+                },
+            );
             let mut absent = false;
             let result = result.map(|(low, high)| {
                 absent = high.is_none();
@@ -981,7 +1015,11 @@ macro_rules! count_ratio_export {
             let result = unsafe { put(result) };
             let result = result.and_then(|()| {
                 if absent {
-                    Err(Fault { code: RM_PHYSSTATS_ABSENT_LIMIT, field: "b", reason: "the upper limit does not exist" })
+                    Err(Fault {
+                        code: RM_PHYSSTATS_ABSENT_LIMIT,
+                        field: "b",
+                        reason: "the upper limit does not exist",
+                    })
                 } else {
                     Ok(())
                 }
@@ -991,20 +1029,70 @@ macro_rules! count_ratio_export {
         }
     };
 }
-count_ratio_export!("Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).", rm_physstats_count_ratio_interval, f64);
-count_ratio_export!("Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).", rm_physstats_count_ratio_interval_f32, f32);
+count_ratio_export!(
+    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    rm_physstats_count_ratio_interval,
+    f64
+);
+count_ratio_export!(
+    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    rm_physstats_count_ratio_interval_f32,
+    f32
+);
 macro_rules! hardness_export {
     ($doc:literal, $name:ident, $t:ty) => {
         #[doc = $doc]
         /// # Safety
         /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(hard: u32, soft: u32, exposure_hard: $t, exposure_soft: $t, cl: $t, method: u32, prior_a: $t, prior_b: $t, out: *mut [$t; 2], detail: *mut RmPhysstatsErrorDetail) -> i32 {
-            let params: &[&[&str]] = &[&["hard"], &["soft"], &["exposure_hard"], &["exposure_soft"], &["cl"], &["method"], &["prior_a"], &["prior_b"]];
-            let result = run(&[(false, "hard"), (false, "soft"), (false, "exposure_hard"), (false, "exposure_soft"), (false, "cl"), (false, "method"), (false, "prior_a"), (false, "prior_b"), (out.is_null(), "out")], params, || {
-                let m = ratio_method(method, prior_a, prior_b)?;
-                ricemath_phys_stats::hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, m).map(|value| (out, value))
-            });
+        pub unsafe extern "C" fn $name(
+            hard: u32,
+            soft: u32,
+            exposure_hard: $t,
+            exposure_soft: $t,
+            cl: $t,
+            method: u32,
+            prior_a: $t,
+            prior_b: $t,
+            out: *mut [$t; 2],
+            detail: *mut RmPhysstatsErrorDetail,
+        ) -> i32 {
+            let params: &[&[&str]] = &[
+                &["hard"],
+                &["soft"],
+                &["exposure_hard"],
+                &["exposure_soft"],
+                &["cl"],
+                &["method"],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            let result = run(
+                &[
+                    (false, "hard"),
+                    (false, "soft"),
+                    (false, "exposure_hard"),
+                    (false, "exposure_soft"),
+                    (false, "cl"),
+                    (false, "method"),
+                    (false, "prior_a"),
+                    (false, "prior_b"),
+                    (out.is_null(), "out"),
+                ],
+                params,
+                || {
+                    let m = ratio_method(method, prior_a, prior_b)?;
+                    ricemath_phys_stats::hardness_ratio_interval(
+                        hard,
+                        soft,
+                        exposure_hard,
+                        exposure_soft,
+                        cl,
+                        m,
+                    )
+                    .map(|value| (out, value))
+                },
+            );
             // SAFETY: Required pointers were checked; the caller guarantees valid output storage.
             let result = unsafe { put(result) };
             // SAFETY: The caller guarantees valid detail storage or a null pointer.
@@ -1012,5 +1100,13 @@ macro_rules! hardness_export {
         }
     };
 }
-hardness_export!("Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).", rm_physstats_hardness_ratio_interval, f64);
-hardness_export!("Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).", rm_physstats_hardness_ratio_interval_f32, f32);
+hardness_export!(
+    "Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    rm_physstats_hardness_ratio_interval,
+    f64
+);
+hardness_export!(
+    "Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).",
+    rm_physstats_hardness_ratio_interval_f32,
+    f32
+);

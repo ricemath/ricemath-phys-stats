@@ -20,6 +20,7 @@ extern "C" {
 #define RM_PHYSSTATS_NULL_POINTER 3
 #define RM_PHYSSTATS_PANIC 4
 #define RM_PHYSSTATS_UNKNOWN_ERROR 5
+#define RM_PHYSSTATS_ABSENT_LIMIT 6
 #define RM_PHYSSTATS_DETAIL_EXPECTED 1
 #define RM_PHYSSTATS_DETAIL_FOUND 2
 #define RM_PHYSSTATS_DETAIL_INDEX 4
@@ -201,6 +202,14 @@ int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], R
 int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Gaussian Feldman-Cousins interval with a standard deviation; out points to two values. */
 int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors). */
+int32_t rm_physstats_count_ratio_interval(uint32_t a, uint32_t b, double exposure_a, double exposure_b, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is RM_PHYSSTATS_ABSENT_LIMIT when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors). */
+int32_t rm_physstats_count_ratio_interval_f32(uint32_t a, uint32_t b, float exposure_a, float exposure_b, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors). */
+int32_t rm_physstats_hardness_ratio_interval(uint32_t hard, uint32_t soft, double exposure_hard, double exposure_soft, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
+/* Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors). */
+int32_t rm_physstats_hardness_ratio_interval_f32(uint32_t hard, uint32_t soft, float exposure_hard, float exposure_soft, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
 #ifdef __cplusplus
 }
 #endif
