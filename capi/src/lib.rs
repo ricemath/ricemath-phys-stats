@@ -676,12 +676,8 @@ fn ratio_method<T: ricemath_phys_stats::Float>(
     }
 }
 macro_rules! count_ratio_export {
-    ($doc:literal, $name:ident, $t:ty) => {
-        #[doc = $doc]
-        /// # Safety
-        /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(
+    ($name:ident, $t:ty) => {
+        unsafe extern "C" fn $name(
             a: u32,
             b: u32,
             exposure_a: $t,
@@ -744,23 +740,57 @@ macro_rules! count_ratio_export {
         }
     };
 }
-count_ratio_export!(
-    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
-    rm_physstats_count_ratio_interval,
-    f64
-);
-count_ratio_export!(
-    "Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).",
-    rm_physstats_count_ratio_interval_f32,
-    f32
-);
+count_ratio_export!(rm_physstats_count_ratio_interval_impl, f64);
+count_ratio_export!(rm_physstats_count_ratio_interval_f32_impl, f32);
+/// Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_count_ratio_interval(
+    a: u32,
+    b: u32,
+    exposure_a: f64,
+    exposure_b: f64,
+    cl: f64,
+    method: u32,
+    prior_a: f64,
+    prior_b: f64,
+    out: *mut [f64; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_count_ratio_interval_impl(
+            a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, out, detail,
+        )
+    }
+}
+/// Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_count_ratio_interval_f32(
+    a: u32,
+    b: u32,
+    exposure_a: f32,
+    exposure_b: f32,
+    cl: f32,
+    method: u32,
+    prior_a: f32,
+    prior_b: f32,
+    out: *mut [f32; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_count_ratio_interval_f32_impl(
+            a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, out, detail,
+        )
+    }
+}
 macro_rules! hardness_export {
-    ($doc:literal, $name:ident, $t:ty) => {
-        #[doc = $doc]
-        /// # Safety
-        /// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(
+    ($name:ident, $t:ty) => {
+        unsafe extern "C" fn $name(
             hard: u32,
             soft: u32,
             exposure_hard: $t,
@@ -815,16 +845,72 @@ macro_rules! hardness_export {
         }
     };
 }
-hardness_export!(
-    "Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).",
-    rm_physstats_hardness_ratio_interval,
-    f64
-);
-hardness_export!(
-    "Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).",
-    rm_physstats_hardness_ratio_interval_f32,
-    f32
-);
+hardness_export!(rm_physstats_hardness_ratio_interval_impl, f64);
+hardness_export!(rm_physstats_hardness_ratio_interval_f32_impl, f32);
+/// Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval(
+    hard: u32,
+    soft: u32,
+    exposure_hard: f64,
+    exposure_soft: f64,
+    cl: f64,
+    method: u32,
+    prior_a: f64,
+    prior_b: f64,
+    out: *mut [f64; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_hardness_ratio_interval_impl(
+            hard,
+            soft,
+            exposure_hard,
+            exposure_soft,
+            cl,
+            method,
+            prior_a,
+            prior_b,
+            out,
+            detail,
+        )
+    }
+}
+/// Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval_f32(
+    hard: u32,
+    soft: u32,
+    exposure_hard: f32,
+    exposure_soft: f32,
+    cl: f32,
+    method: u32,
+    prior_a: f32,
+    prior_b: f32,
+    out: *mut [f32; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_hardness_ratio_interval_f32_impl(
+            hard,
+            soft,
+            exposure_hard,
+            exposure_soft,
+            cl,
+            method,
+            prior_a,
+            prior_b,
+            out,
+            detail,
+        )
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::{
