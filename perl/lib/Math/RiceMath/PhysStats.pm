@@ -27,11 +27,14 @@ my @TABLE = (
     [qw(lower_limit n cl)],                     [qw(central_interval n cl)],
     [qw(onoff_p_bi n_on n_off tau)],            [qw(onoff_z_bi n_on n_off tau)],
     [qw(fc_gauss_acceptance m cl)],             [qw(fc_gauss_interval x cl)],
-    [qw(fc_gauss_interval_sigma x sigma cl)],
+    [qw(fc_gauss_interval_sigma x sigma cl)],   [qw(beta_cdf x a b)],
+    [qw(beta_quantile p a b)],                  [qw(fraction_median_bayes k n prior_a prior_b)],
+    [qw(fraction_interval_bayes k n cl prior_a prior_b)],
+    [qw(fraction_interval_exact k n cl)],       [qw(fraction_interval_wilson k n cl)],
 );
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
 
-my %COUNT = map { $_ => 1 } qw(n n_on n_off);
+my %COUNT = map { $_ => 1 } qw(n n_on n_off k);
 
 # Functions that fill a list of values, and those whose outputs are counts.
 my %SHAPE = (
@@ -44,6 +47,9 @@ my %SHAPE = (
     fc_gauss_acceptance     => 2,
     fc_gauss_interval       => 2,
     fc_gauss_interval_sigma => 2,
+    fraction_interval_bayes => 2,
+    fraction_interval_exact => 2,
+    fraction_interval_wilson => 2,
 );
 my %UINT = map { $_ => 1 } qw(discovery_count fc_acceptance);
 
