@@ -61,12 +61,20 @@ const TABLE = [
   ['upperLimit', 'upper_limit', ['n', 'cl'], null],
   ['lowerLimit', 'lower_limit', ['n', 'cl'], null],
   ['centralInterval', 'central_interval', ['n', 'cl'], ['mu_min', 'mu_max']],
+  ['onoffPBi', 'onoff_p_bi', ['nOn', 'nOff', 'tau'], null],
+  ['onoffZBi', 'onoff_z_bi', ['nOn', 'nOff', 'tau'], null],
+  ['fcGaussAcceptance', 'fc_gauss_acceptance', ['m', 'cl'], ['lower', 'upper']],
+  ['fcGaussInterval', 'fc_gauss_interval', ['x', 'cl'], ['lower', 'upper']],
+  ['fcGaussIntervalSigma', 'fc_gauss_interval_sigma', ['x', 'sigma', 'cl'], ['lower', 'upper']],
 ];
 
 /** Names of the count arguments: they stay exact. */
 const COUNT_ARGS = new Set(['n', 'nOn', 'nOff']);
 /** Functions with an integer result: no measured form. */
-const NO_MEASURED_FORM = new Set(['discovery_count', 'fc_acceptance']);
+const NO_MEASURED_FORM = new Set([
+  'discovery_count', 'fc_acceptance',
+  'onoff_p_bi', 'onoff_z_bi', 'fc_gauss_acceptance', 'fc_gauss_interval', 'fc_gauss_interval_sigma',
+]);
 
 /**
  * A measured record or a RiceMath Uncertain object (a class instance named Uncertain).

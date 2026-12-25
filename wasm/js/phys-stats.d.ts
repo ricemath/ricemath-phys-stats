@@ -24,6 +24,8 @@ export type ClsExpectedLimits = Readonly<{
 }>;
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
+/** A lower and an upper end. */
+export type Ends = Readonly<{ lower: number; upper: number }>;
 
 /** A measured input: nominal value and standard deviation. */
 export type MeasuredInput = { value: number; stdDev: number };
@@ -118,6 +120,11 @@ export interface Functions {
   lowerLimit(n: number, cl: Input): Measured;
   centralInterval(n: number, cl: number): Interval;
   centralInterval(n: number, cl: Input): MeasuredInterval;
+  onoffPBi(nOn: number, nOff: number, tau: number): number;
+  onoffZBi(nOn: number, nOff: number, tau: number): number;
+  fcGaussAcceptance(m: number, cl: number): Ends;
+  fcGaussInterval(x: number, cl: number): Ends;
+  fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends;
 }
 
 export interface Precision extends Functions {

@@ -38,10 +38,10 @@ crate; exact fractions for `n_on + n_off <= 60`).
 - `_u`, `_propagate` forms: no first-order rule is written. The p-value and the Feldman-Cousins ends
   are not smooth in the counts and at the boundary `x = 0`; `docs/uncertainty-scope.md` lists each function as out of scope.
 - `_f32` forms: the functions are generic over `T`, so `f32` works; a separate `_f32` name exists only for the uncertain forms.
-- Go, JavaScript and TypeScript, Ada, and the Excel add-in: a later task ports the functions; the `Not in this language:` lines name them. Excel and JavaScript share one number list in `wasm/`, which this task may not change.
+- Excel XLL: a later task ports the functions. Go, Ada, WebAssembly, JavaScript and the Excel add-in have them now.
 
 ## Languages that have the functions now
 
 C (`rm_physstats_onoff_p_bi`, `rm_physstats_onoff_z_bi`, `rm_physstats_fc_gauss_acceptance`, `rm_physstats_fc_gauss_interval`,
 `rm_physstats_fc_gauss_interval_sigma`, each with an `_f32` form), C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave,
-R, Fortran and COBOL. Each has a test that replays `tests/data/z_bi_fc_gauss.tsv` and one test of invalid input.
+R, Fortran and COBOL, and the native ports Go (`OnoffPBi`, `OnoffZBi`, `FcGaussAcceptance`, `FcGaussInterval`, `FcGaussIntervalSigma`) and Ada (package `Z_Bi_Fc_Gauss`). WebAssembly and JavaScript (`onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval`, `fcGaussIntervalSigma`) and the Excel add-in (`PHYSSTATS.ONOFF_P_BI` and four more) have them too; they replay the same file in `wasm/tests/z_bi_fc_gauss.mjs` and `excel/tests/z_bi_fc_gauss.test.ts`. The Excel XLL does not have them yet. Each has a test that replays `tests/data/z_bi_fc_gauss.tsv` and one test of invalid input.

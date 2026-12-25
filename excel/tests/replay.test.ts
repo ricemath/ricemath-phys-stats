@@ -55,6 +55,7 @@ await test("every f64 result line replays through its custom function", async ()
     const values = typeof result === "number" ? [result] : (result[0] ?? []);
     assert.deepEqual(values.map(hexBits), row.values.map(hexBits), where);
   }
-  assert.equal(replayed.size, members.length, "functions replayed");
+  // The five functions after the common stream are replayed by z_bi_fc_gauss.test.ts from their own file.
+  assert.equal(replayed.size, members.length - 5, "functions replayed");
   console.log(`replayed ${String(rows.length - skipped)} lines, skipped ${String(skipped)}`);
 });

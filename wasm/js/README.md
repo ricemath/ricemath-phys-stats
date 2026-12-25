@@ -4,7 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-The package `@ricemath/phys-stats` gives you the 30 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
+The package `@ricemath/phys-stats` gives you the 35 functions of the library as a WebAssembly module (a small program that runs in Node and in browsers). It has a thin JavaScript wrapper and TypeScript types. The wrapper computes nothing: every number comes from the module.
 
 ## Install
 
@@ -97,6 +97,11 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 | [`sidakPGlobal`](#sidakpglobal) | Tells you the chance that at least one of several independent trials gives a p-value this small. |
 | [`trialsFactor`](#trialsfactor) | Tells you how many times larger the global p-value is than the local one. |
 | [`centralInterval`](#centralinterval) | Gives you a low and a high value for the average that fit a count of `n` events. |
+| [`onoffPBi`](#onoffpbi) | Gives you the chance of a count this high or higher in an on/off measurement, by the binomial method. |
+| [`onoffZBi`](#onoffzbi) | Gives you the significance, in standard deviations, of an on/off measurement, by the binomial method. |
+| [`fcGaussAcceptance`](#fcgaussacceptance) | Gives you the Feldman-Cousins acceptance range of a Gaussian measurement for a true mean `m`. |
+| [`fcGaussInterval`](#fcgaussinterval) | Gives you the Feldman-Cousins interval of the true mean for a Gaussian measurement `x` with a standard deviation of 1. |
+| [`fcGaussIntervalSigma`](#fcgaussintervalsigma) | Gives you the same interval for a measurement `x` with a standard deviation `sigma`. |
 | [`lowerLimit`](#lowerlimit) | Tells you the smallest average that still fits a count of `n` events at your confidence level. |
 | [`upperLimit`](#upperlimit) | Tells you the largest average that still fits a count of `n` events at your confidence level. |
 | [`normalCdf`](#normalcdf) | Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. |
@@ -1025,6 +1030,144 @@ Both objects also have `call(name, args)`. It takes the C name of a function and
 
 - **Method:** It uses the upper tail directly, so a small tail keeps its digits.
 
+### `onoffPBi`
+
+- **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+- **Call:** `stats.f64.onoffPBi(nOn, nOff, tau)` or `stats.f32.onoffPBi(nOn, nOff, tau)`. Type: `onoffPBi(nOn: number, nOff: number, tau: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `number` (whole number) | events | The events counted in the on region. | A whole number, 0 to 1,000,000. |
+  | `nOff` | `number` (whole number) | events | The events counted in the off region. | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | The ratio of the off exposure to the on exposure. | A finite number above 0. |
+- **Result:** `number`, the p-value, from 0 to 1. A count of 0 on gives 1.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`). A measured input (a record with `stdDev`) throws `bad_call`: this function has no measured form.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.onoffPBi(10, 5, 2));
+  console.log(stats.f32.onoffPBi(10, 5, 2));
+  ```
+
+  ```text
+  0.008504271440326424
+  0.008504278026521206
+  ```
+
+- **Method:** It sums the binomial tail of `nOn` out of `nOn + nOff` events, with the chance `1 / (1 + tau)`.
+
+### `onoffZBi`
+
+- **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+- **Call:** `stats.f64.onoffZBi(nOn, nOff, tau)` or `stats.f32.onoffZBi(nOn, nOff, tau)`. Type: `onoffZBi(nOn: number, nOff: number, tau: number): number`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nOn` | `number` (whole number) | events | The events counted in the on region. | A whole number, 0 to 1,000,000. |
+  | `nOff` | `number` (whole number) | events | The events counted in the off region. | A whole number, 0 to 1,000,000. |
+  | `tau` | `number` | none | The ratio of the off exposure to the on exposure. | A finite number above 0. |
+- **Result:** `number`, the significance in standard deviations. It is negative when the count is below the background.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range (`invalid_input`), or `nOn` is 0 and there is no value (`no_value`). A measured input throws `bad_call`.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.onoffZBi(10, 5, 2));
+  console.log(stats.f32.onoffZBi(10, 5, 2));
+  ```
+
+  ```text
+  2.3865230117372382
+  2.3865227699279785
+  ```
+
+- **Method:** It turns the p-value of `onoffPBi` into a normal significance, from the smaller tail.
+
+### `fcGaussAcceptance`
+
+- **In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+- **Call:** `stats.f64.fcGaussAcceptance(m, cl)` or `stats.f32.fcGaussAcceptance(m, cl)`. Type: `fcGaussAcceptance(m: number, cl: number): Ends`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `m` | `number` | standard deviations | The true mean, which is not below 0. | A finite number, 0 or more. |
+  | `cl` | `number` | fraction | The confidence level (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `Ends`, a frozen object with `lower` and `upper`, the ends of the range, in the unit of `m`.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`). A measured input throws `bad_call`.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fcGaussAcceptance(1, 0.9));
+  console.log(stats.f32.fcGaussAcceptance(1, 0.9));
+  ```
+
+  ```text
+  { lower: -0.7312508088412646, upper: 2.5692359980839496 }
+  { lower: -0.7312506437301636, upper: 2.5692358016967773 }
+  ```
+
+- **Method:** It takes the values with the highest likelihood ratio until the range holds `cl` of the probability.
+
+### `fcGaussInterval`
+
+- **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+- **Call:** `stats.f64.fcGaussInterval(x, cl)` or `stats.f32.fcGaussInterval(x, cl)`. Type: `fcGaussInterval(x: number, cl: number): Ends`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `number` | standard deviations | The measured value. | Any finite number. |
+  | `cl` | `number` | fraction | The confidence level (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `Ends`, a frozen object with `lower` and `upper`, the ends of the interval, in the unit of `x`.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the interval has no value (`no_value`). A measured input throws `bad_call`.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fcGaussInterval(1, 0.9));
+  console.log(stats.f32.fcGaussInterval(1, 0.9));
+  ```
+
+  ```text
+  { lower: 0, upper: 2.6448536269514724 }
+  { lower: 0, upper: 2.6448535919189453 }
+  ```
+
+- **Method:** It finds the means whose acceptance range holds `x`.
+
+### `fcGaussIntervalSigma`
+
+- **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+- **Call:** `stats.f64.fcGaussIntervalSigma(x, sigma, cl)` or `stats.f32.fcGaussIntervalSigma(x, sigma, cl)`. Type: `fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `number` | unit of the measurement | The measured value. | Any finite number. |
+  | `sigma` | `number` | unit of the measurement | The standard deviation of the measurement. | A finite number above 0. |
+  | `cl` | `number` | fraction | The confidence level (0.9 means 90 percent). | A finite number above 0 and below 1. |
+- **Result:** `Ends`, a frozen object with `lower` and `upper`, the ends of the interval, in the unit of `x`.
+- **Errors:** the call throws `PhysStatsError`. an input is outside its allowed range or is not a finite number (`invalid_input`), or the interval has no value (`no_value`). A measured input throws `bad_call`.
+- **Example:**
+
+  ```js
+  console.log(stats.f64.fcGaussIntervalSigma(2, 2, 0.9));
+  console.log(stats.f32.fcGaussIntervalSigma(2, 2, 0.9));
+  ```
+
+  ```text
+  { lower: 0, upper: 5.289707253902945 }
+  { lower: 0, upper: 5.289707183837891 }
+  ```
+
+- **Method:** It scales `x` by `sigma`, runs `fcGaussInterval` and scales the result back.
+
 ## Errors
 
 A failed call throws `PhysStatsError`. It is a subclass of `Error`. It has these members:
@@ -1092,13 +1235,13 @@ The library was compared with trusted reference values. The check has 532 rows f
 - This is a check against references. It is not a promise for every possible input.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Release notes
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
-- **Unreleased:** a plain-language page for the library and for each function, with an example for each function.
+- **Unreleased:** a plain-language page for the library and for each function, with an example for each function. It adds `onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval` and `fcGaussIntervalSigma`.
 - **0.1.1 (2026-12-10):** first release of the npm package `@ricemath/phys-stats`. It gives the same 30 functions as a WebAssembly module, with `f64` and `f32` calls.
 
 ## Help

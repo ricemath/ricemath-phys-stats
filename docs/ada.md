@@ -650,9 +650,122 @@ R : constant Poisson.Result := Poisson.Poisson_Pmf (3, 2.5);
 R : constant Poisson.Result := Poisson.Poisson_Sf (3, 2.5);
 ```
 
+### onoff_p_bi
+
+**In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
+
+**Ada call:** `Z_Bi_Fc_Gauss.Onoff_P_Bi (N_On, N_Off : Natural; Tau : Real) return Z_Bi_Fc_Gauss.Result`
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** The exact binomial p-value, a probability from 0 to 1. No unit. `n_on` of 0 gives 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A pair result has `Value (1)` and `Value (2)`.
+
+**Example:**
+
+```ada
+P : constant Zbi.Result := Zbi.Onoff_P_Bi (10, 3, 0.5);
+```
+
+### onoff_z_bi
+
+**In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
+
+**Ada call:** `Z_Bi_Fc_Gauss.Onoff_Z_Bi (N_On, N_Off : Natural; Tau : Real) return Z_Bi_Fc_Gauss.Result`
+
+**Inputs:**
+- `n_on`: the count in the signal region. A whole number, 0 to 1,000,000.
+- `n_off`: the count in the control region. A whole number, 0 to 1,000,000.
+- `tau`: the ratio of the control exposure to the signal exposure. A finite number above 0.
+
+**Result:** The significance in standard deviations, from the smaller tail of the p-value. It is negative for a deficit.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `n_on` is 0 or the tail is too small for the type (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A pair result has `Value (1)` and `Value (2)`.
+
+**Example:**
+
+```ada
+Z : constant Zbi.Result := Zbi.Onoff_Z_Bi (10, 3, 0.5);
+```
+
+### fc_gauss_acceptance
+
+**In plain words:** Gives you the range of measured values that Feldman and Cousins accept for a mean that cannot be negative. You need it to check the coverage of the interval.
+
+**Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Acceptance (M, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
+
+**Inputs:**
+- `m`: the true mean, in standard deviations. A finite number, 0 or more.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** The two ends of the Feldman-Cousins acceptance interval of the measurement, in standard deviations. The lower end is minus infinity for `m` of 0 and `cl` of 0.5 or more.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or the level is too close to 1 for the type (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A pair result has `Value (1)` and `Value (2)`.
+
+**Example:**
+
+```ada
+A : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Acceptance (1.0, 0.9);
+```
+
+### fc_gauss_interval
+
+**In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
+
+**Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Interval (X, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
+
+**Inputs:**
+- `x`: the measurement, in standard deviations. A finite number.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** The lower and upper end of the Feldman-Cousins interval of the mean, in standard deviations. The mean cannot be below 0.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or `x` is in no acceptance interval, or the level is too close to 1 (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A pair result has `Value (1)` and `Value (2)`.
+
+**Example:**
+
+```ada
+G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
+```
+
+### fc_gauss_interval_sigma
+
+**In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
+
+**Ada call:** `Z_Bi_Fc_Gauss.Fc_Gauss_Interval_Sigma (X, Sigma, Cl : Real) return Z_Bi_Fc_Gauss.Pair_Result`
+
+**Inputs:**
+- `x`: the measurement. A finite number, in any unit.
+- `sigma`: the standard deviation, in the same unit. A finite number above 0.
+- `cl`: the confidence level. A finite number above 0 and below 1.
+
+**Result:** The Feldman-Cousins interval of the mean, in the unit of `x`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`), or a scaled end is not finite (`Error::NoValue`).
+
+**Ada types:** counts are `Natural`; the other inputs are `Real`. Read the result as a record with `Success`, then `Value` or `Fault`. A pair result has `Value (1)` and `Value (2)`.
+
+**Example:**
+
+```ada
+G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval_Sigma (2.0, 2.0, 0.9);
+```
+
 ### Functions not in Ada yet
 
-Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
+Not in this language: cls_values, cls_upper_limit, cls_expected_limits, onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 The three CLs functions are not ported to Ada yet. The two batch functions need arrays of Rust data and have no Ada form.
 
@@ -884,7 +997,7 @@ Gives the standard deviation of the result from the gradient `G`, the deviations
 
 ## Example
 
-The program below is in `ada/examples/doc_example.adb`, with a main program in `ada/examples/example.adb`. It computes the median discovery significance, a classical upper limit, a discovery p-value, a Wilson interval of a fraction and one error.
+The program below is in `ada/examples/doc_example.adb`, with a main program in `ada/examples/example.adb`. It computes the median discovery significance, a classical upper limit, a discovery p-value, a Wilson interval of a fraction, a binomial on/off significance, a Feldman-Cousins interval and one error.
 
 <!-- example-code -->
 ```ada
@@ -896,6 +1009,7 @@ with Ricemath_Phys_Stats.Counting;
 with Ricemath_Phys_Stats.Fraction;
 with Ricemath_Phys_Stats.Limits;
 with Ricemath_Phys_Stats.Normal;
+with Ricemath_Phys_Stats.Z_Bi_Fc_Gauss;
 
 package body Doc_Example is
 
@@ -904,6 +1018,7 @@ package body Doc_Example is
    package Fraction is new Ricemath_Phys_Stats.Fraction (Long_Float);
    package Limits is new Ricemath_Phys_Stats.Limits (Long_Float);
    package Normal is new Ricemath_Phys_Stats.Normal (Long_Float);
+   package Zbi is new Ricemath_Phys_Stats.Z_Bi_Fc_Gauss (Long_Float);
 
    LF : constant Character := ASCII.LF;
 
@@ -921,6 +1036,8 @@ package body Doc_Example is
         Counting.Discovery_P_Value (10, 3.0);
       F    : constant Fraction.Interval_Result :=
         Fraction.Fraction_Interval_Wilson (0, 5, 0.683);
+      B    : constant Zbi.Result := Zbi.Onoff_Z_Bi (10, 3, 0.5);
+      G    : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
       Bad  : constant Normal.Result := Normal.Z_From_P (1.5);
       Text : constant String :=
         (if Z.Success then "Z = " & Num (Z.Value) & LF else "")
@@ -934,6 +1051,15 @@ package body Doc_Example is
              & Num (F.Value.Low)
              & " to "
              & Num (F.Value.High)
+             & LF
+           else "")
+        & (if B.Success then "binomial Z = " & Num (B.Value) & LF else "")
+        & (if G.Success
+           then
+             "Feldman-Cousins interval = "
+             & Num (G.Value (1))
+             & " to "
+             & Num (G.Value (2))
              & LF
            else "");
    begin
@@ -954,6 +1080,8 @@ Z = 2.745666
 upper limit = 6.680783
 p = 0.001102, Z = 3.061138
 fraction interval = 0.000000 to 0.166845
+binomial Z = 0.460931
+Feldman-Cousins interval = 0.000000 to 2.644854
 error: invalid input p: must be at least the smallest normal value and below 1
 
 ```
@@ -974,6 +1102,7 @@ Newest first. These are the changes that an Ada user can see.
 
 - **Unreleased.** The Ada package is in this repository. It is not on the Alire index yet. Build it from a clone, as the Install section shows.
 - **Unreleased.** This page has a section for each function.
+- **Unreleased.** The Ada package has `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma`.
 
 The full list for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
 
