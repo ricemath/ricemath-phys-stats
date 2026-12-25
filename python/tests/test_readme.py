@@ -81,7 +81,10 @@ def test_readme_has_a_section_for_each_function() -> None:
     names = list(
         dict.fromkeys(n for n in defs if not n.endswith("_f32")),
     )  # overloads repeat a name
-    require(len(names) == FUNCTION_COUNT, f"Expected {FUNCTION_COUNT} functions in the stub: {len(names)}")
+    require(
+        len(names) == FUNCTION_COUNT,
+        f"Expected {FUNCTION_COUNT} functions in the stub: {len(names)}",
+    )
     for name in names:
         pattern = rf"^### `{name}`\n(.*?)(?=^#{{2,3}} |\Z)"
         match = re.search(pattern, text, flags=re.MULTILINE | re.DOTALL)
