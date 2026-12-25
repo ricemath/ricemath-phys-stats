@@ -933,7 +933,7 @@ The report lists the largest error of each function. For double precision, the l
 These values are measured errors. They are not a promise for all inputs. See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The functions `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma` are not in the add-in yet. The add-in keeps its functions in the same order as the number list of the browser package, and that list is outside the files of this change. A later change adds both together.
+The functions `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma` are not in the add-in yet. The add-in keeps its functions in the same order as the number list of the browser package (`wasm/`), and that list has no entry for them yet. A later change adds both together.
 Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, onoff_z_bi, onoff_p_bi, fc_gauss_acceptance, fc_gauss_interval, fc_gauss_interval_sigma
 
 ## Uncertainty

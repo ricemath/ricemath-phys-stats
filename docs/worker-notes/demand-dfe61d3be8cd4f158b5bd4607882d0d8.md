@@ -5,3 +5,4 @@ Go port + test done, go test green. Next: Ada.
 - 2026-12-25T10:59:13Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: CHANGELOG.md, ada/examples/doc_example.adb, ada/src/ricemath_phys_stats-uncertain.adb, ada/src/ricemath_phys_stats-uncertain.ads, ada/src/ricemath_phys_stats-z_bi_fc_gauss.adb, ada/src/ricemath_phys_stats-z_bi_fc_gauss.ads, ada/tests/run_tests.adb, ada/tests/uncertain_tests.adb, ada/tests/z_bi_fc_gauss_tests.adb, ada/tests/z_bi_fc_gauss_tests.ads, docs/ada.md, docs/worker-notes/demand-dfe61d3be8cd4f158b5bd4607882d0d8.md.
 Ada unit Z_Bi_Fc_Gauss + test + docs/ada.md done, tests pass. Next: wasm/excel, docs/go.md, functions.md, CHANGELOG, note.
 Go docs/test coverage map done; go test green. Next: functions.md, CHANGELOG, then wasm+excel if time.
+Wasm/JS and Excel NOT done (replay fixture stream shared with python/perl/matlab; out of turn budget). Pages name the five functions with reason. Final: Go+Ada done and tested.
