@@ -469,11 +469,17 @@ mod tests {
     check_row!(27, upper_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(28, lower_limit, real, (n: count = 3, cl: real = 0.9));
     check_row!(29, central_interval, array, (n: count = 3, cl: real = 0.9));
-    check_row!(30, onoff_p_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
-    check_row!(31, onoff_z_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
-    check_row!(32, fc_gauss_acceptance, array, (m: real = 1.0, cl: real = 0.9));
-    check_row!(33, fc_gauss_interval, array, (x: real = 1.0, cl: real = 0.9));
-    check_row!(34, fc_gauss_interval_sigma, array, (x: real = 2.0, sigma: real = 2.0, cl: real = 0.9));
+    check_row!(30, beta_cdf, real, (x: real = 0.4, a: real = 2.0, b: real = 3.0));
+    check_row!(31, beta_quantile, real, (p: real = 0.4, a: real = 2.0, b: real = 3.0));
+    check_row!(32, fraction_interval_bayes, array, (k: count = 3, n: count = 10, cl: real = 0.9, prior_a: real = 1.0, prior_b: real = 1.0));
+    check_row!(33, fraction_median_bayes, real, (k: count = 3, n: count = 10, prior_a: real = 1.0, prior_b: real = 1.0));
+    check_row!(34, fraction_interval_exact, array, (k: count = 3, n: count = 10, cl: real = 0.9));
+    check_row!(35, fraction_interval_wilson, array, (k: count = 3, n: count = 10, cl: real = 0.9));
+    check_row!(36, onoff_p_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
+    check_row!(37, onoff_z_bi, real, (n_on: count = 10, n_off: count = 5, tau: real = 2.0));
+    check_row!(38, fc_gauss_acceptance, array, (m: real = 1.0, cl: real = 0.9));
+    check_row!(39, fc_gauss_interval, array, (x: real = 1.0, cl: real = 0.9));
+    check_row!(40, fc_gauss_interval_sigma, array, (x: real = 2.0, sigma: real = 2.0, cl: real = 0.9));
     #[test]
     fn measured_calls() {
         // Exact inputs reproduce the plain bits with zero deviation and the full gradient.
