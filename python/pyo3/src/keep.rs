@@ -4,7 +4,7 @@
 
 use core::sync::atomic::AtomicPtr;
 
-/// One pointer to each exported C function; the linker keeps what a `#[used]` static refers to.
+/// One pointer to each exported C function; `#[used]` stops the linker dropping them.
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; 176] = [
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_propagate as *mut ()),

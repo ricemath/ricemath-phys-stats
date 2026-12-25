@@ -12,7 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_physstats.h", "capi/include/ricemath_phys_stats_uncertain.h")
-SOURCES = (("lib.rs", ""), ("multi_u.rs", "multi_u::"), ("scalar_u.rs", "scalar_u::"), ("uncertain.rs", "uncertain::"))
+SOURCES = (
+    ("lib.rs", ""),
+    ("multi_u.rs", "multi_u::"),
+    ("scalar_u.rs", "scalar_u::"),
+    ("uncertain.rs", "uncertain::"),
+)
 OUTPUT = Path("python/pyo3/src/keep.rs")
 CRATE = "ricemath_phys_stats_capi"
 
@@ -47,12 +52,13 @@ def generate() -> str:
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
-        "/// One pointer to each exported C function; the linker keeps what a `#[used]` static refers to.",
+        "/// One pointer to each exported C function; `#[used]` stops the linker dropping them.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
     for name in names:
-        lines.append(f"    AtomicPtr::new({CRATE}::{module_of(name, sources)}{name} as *mut ()),")
+        path = f"{CRATE}::{module_of(name, sources)}{name}"
+        lines.append(f"    AtomicPtr::new({path} as *mut ()),")
     lines.extend(["];", ""])
     return "\n".join(lines)
 
