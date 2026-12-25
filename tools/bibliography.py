@@ -226,7 +226,9 @@ def person(author: str) -> str:
 
 def short(reg: Register, key: str) -> str:
     """Give `Cowan et al. (2011)` for a work."""
-    work = reg.works[key]
+    work = reg.works.get(key)
+    if work is None:
+        return str(key)
     names = work.get("authors", [])
     who = person(names[0]) + (" et al." if len(names) > 2 else f" and {person(names[1])}" if len(names) == 2 else "")
     return f"{who} ({work.get('year')})"
@@ -239,15 +241,15 @@ def ref_text(reg: Register, ref: dict) -> str:
     """Write one ref in plain words."""
     loc = ref.get("locator")
     where = "no locator yet" if loc in (None, "", "missing") else loc
-    return f"{short(reg, ref['work'])}: {where}; {READ_WORDS[ref['read']]}"
+    return f"{short(reg, ref.get('work'))}: {where}; {READ_WORDS.get(ref.get('read'), 'unknown')}"
 
 
 def reference_lines(reg: Register, name: str) -> list[str]:
     """Write the text lines of the References section of one function."""
     key, entry = reg.entry(name) or (name, {})
     if entry.get("kind") == "same-as":
-        return [f"Same method as `{entry['of']}`; see its entry."]
-    lines = [f"Method: {entry['method']}."]
+        return [f"Same method as `{entry.get('of')}`; see its entry."]
+    lines = [f"Method: {entry.get('method')}."]
     lines += [f"Source: {ref_text(reg, r)}." for r in entry.get("refs", [])]
     if not entry.get("refs"):
         lines.append("The definition or the derivation is in the method section.")
@@ -308,10 +310,10 @@ def render_page(reg: Register) -> str:
         out += [f"## {key}", "", f"{'; '.join(work.get('authors', []))} ({work.get('year')}). {work.get('title')}."]
         if work.get("doi"):
             out.append(f"DOI: {work['doi']}.")
-        out += [f"Publication data checked: {work.get('checked')}.", f"Read state: {READ_WORDS[reg.work_read(key)]}.", "",
+        out += [f"Publication data checked: {work.get('checked')}.", f"Read state: {READ_WORDS.get(reg.work_read(key), 'unknown')}.", "",
                 "Functions that use it:", ""]
         used = [(n, r) for n, e in sorted(reg.funcs.items()) for r in e.get("refs", []) if r.get("work") == key]
-        out += [f"- `{n}` ({r['role']}): {ref_text(reg, r)}" for n, r in used] or ["- none"]
+        out += [f"- `{n}` ({r.get('role')}): {ref_text(reg, r)}" for n, r in used] or ["- none"]
         out.append("")
     return "\n".join(out)
 
@@ -339,7 +341,7 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
         status = "complete" if reg.complete(name) else "a gap"
         line = f"**Sources:** {'; '.join(said)}. [How it works]({link}) ({status})."
         if entry.get("kind") == "same-as":
-            line = f"**Sources:** same method as `{entry['of']}` ({status})."
+            line = f"**Sources:** same method as `{entry.get('of')}` ({status})."
         parts[i] = "\n".join([*body, "", line]) + "\n\n"
     return "".join(parts)
 
@@ -392,6 +394,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     if args.write:
         for path, text in generated(Register(args.root)).items():
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         return 0
     errors = run_check(args.root)
