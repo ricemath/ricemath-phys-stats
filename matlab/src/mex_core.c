@@ -329,7 +329,7 @@ static void run_plain(const Binding *binding, int nlhs, mxArray *plhs[], int nrh
 static uint32_t *to_counts(const double *v, size_t n)
 {
     uint32_t *out = mxCalloc(n + 1U, sizeof(uint32_t));
-    for (size_t i = 0; i < n; ++i) { out[i] = (uint32_t)v[i]; }
+    for (size_t i = 0; v != NULL && i < n; ++i) { out[i] = (uint32_t)v[i]; }
     return out;
 }
 
@@ -370,8 +370,7 @@ static int32_t vector_call(const char *name, const double *const *in, size_t n, 
     return code;
 }
 
-static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], int nrhs,
-    const mxArray *prhs[])
+static void check_vector_flag(const VectorBinding *binding, int nrhs, const mxArray *prhs[])
 {
     const size_t inputs = strlen(binding->kinds);
     if (inputs > 4U) { invalid("Too many inputs for a vector call"); }
@@ -381,8 +380,22 @@ static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], 
     if (mxIsLogicalScalarTrue(prhs[1])) {
         invalid_input(binding->name, "vector calls are double precision only");
     }
-    const double *in[4] = {NULL, NULL, NULL, NULL};
-    double scalars[4] = {0.0, 0.0, 0.0, 0.0};
+}
+
+static void check_counts(const char *label, const double *v, size_t count)
+{
+    for (size_t i = 0; v != NULL && i < count; ++i) {
+        if (!whole_count(v[i])) {
+            invalid_input(label, "a count must be a whole number from 0 to 4294967295");
+        }
+    }
+}
+
+/* Fills in[] and scalars[] from the inputs and returns the common vector length. */
+static size_t gather_vector_inputs(const VectorBinding *binding, const mxArray *prhs[],
+    const double *in[], double scalars[])
+{
+    const size_t inputs = strlen(binding->kinds);
     size_t n = 0;
     bool have_length = false;
     for (size_t j = 0; j < inputs; ++j) {
@@ -405,20 +418,25 @@ static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], 
             invalid_input(label, "vectors must have the same length");
         }
         in[j] = mxGetPr(item);
-        if (binding->kinds[j] == 'U') {
-            for (size_t i = 0; i < count; ++i) {
-                if (!whole_count(in[j][i])) {
-                    invalid_input(label, "a count must be a whole number from 0 to 4294967295");
-                }
-            }
-        }
+        if (binding->kinds[j] == 'U') { check_counts(label, in[j], count); }
     }
+    return n;
+}
+
+static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], int nrhs,
+    const mxArray *prhs[])
+{
+    check_vector_flag(binding, nrhs, prhs);
+    const double *in[4] = {NULL, NULL, NULL, NULL};
+    double scalars[4] = {0.0, 0.0, 0.0, 0.0};
+    const size_t n = gather_vector_inputs(binding, prhs, in, scalars);
     double out[2] = {0.0, 0.0};
     RmPhysstatsErrorDetail detail = {0};
     const int32_t code = vector_call(binding->name, in, n, out, &detail);
     if (code != 0) { (void)failed_call(code, &detail, NULL, NULL, 0); }
     plhs[0] = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
-    for (int j = 0; j < binding->outputs; ++j) { mxGetPr(plhs[0])[j] = out[j]; }
+    double *dst = mxGetPr(plhs[0]);
+    for (int j = 0; dst != NULL && j < binding->outputs; ++j) { dst[j] = out[j]; }
     if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
 }
 
