@@ -608,8 +608,8 @@ static const Binding bindings[] = {
     {"central_interval", 2, 2, 1, false, {"lower", "upper"}, call_central_interval},
     {"beta_cdf", 3, 1, 0, false, {"out"}, call_beta_cdf},
     {"beta_quantile", 3, 1, 0, false, {"out"}, call_beta_quantile},
-    {"fraction_interval_bayes", 5, 2, 3, false, {"p", "z"}, call_fraction_interval_bayes},
+    {"fraction_interval_bayes", 5, 2, 3, false, {"lower", "upper"}, call_fraction_interval_bayes},
     {"fraction_median_bayes", 4, 1, 3, false, {"out"}, call_fraction_median_bayes},
-    {"fraction_interval_exact", 3, 2, 3, false, {"p", "z"}, call_fraction_interval_exact},
-    {"fraction_interval_wilson", 3, 2, 3, false, {"p", "z"}, call_fraction_interval_wilson},
+    {"fraction_interval_exact", 3, 2, 3, false, {"lower", "upper"}, call_fraction_interval_exact},
+    {"fraction_interval_wilson", 3, 2, 3, false, {"lower", "upper"}, call_fraction_interval_wilson},
 };
