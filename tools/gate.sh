@@ -511,6 +511,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node wasm/tests/z_bi_fc_gauss.mjs target/wasm/ricemath_phys_stats_wasm.wasm
+node wasm/tests/count_ratio.mjs target/wasm/ricemath_phys_stats_wasm.wasm
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/measured.mjs target/wasm/ricemath_phys_stats_wasm.wasm
 
