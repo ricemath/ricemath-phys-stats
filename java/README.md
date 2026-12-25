@@ -147,9 +147,9 @@ The f32 records have the suffix `F32`, except `CountInterval`, which always hold
 Each numerical call uses its own confined arena. No native memory remains after that call.
 Methods can be called by multiple threads wherever the C function permits it.
 
-No C functions are excluded. The current C header has no slice or callback functions.
+No C functions are excluded. A C pointer with a length is a Java array; the header has no callback functions.
 The Rust-only batch functions are not part of the C ABI.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -320,6 +320,176 @@ IntervalF32 centralInterval(int n, float cl)
 **It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
 
 **Method:** It puts half of the missing probability in each tail.
+
+### betaCdf
+
+```java
+double betaCdf(double x, double a, double b)
+float betaCdf(float x, float a, float b)
+```
+
+**In plain words:** Gives the chance that a fraction with shape `a` and `b` is at most `x`.
+
+**Inputs:**
+- `x`: the point, 0 to 1.
+- `a`, `b`: the two shapes. Finite numbers above 0.
+
+**Result:** A probability, 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### betaQuantile
+
+```java
+double betaQuantile(double p, double a, double b)
+float betaQuantile(float p, float a, float b)
+```
+
+**In plain words:** Gives the point `x` where `betaCdf` reaches the probability `p`.
+
+**Inputs:**
+- `p`: the probability, 0 to 1.
+- `a`, `b`: the two shapes. Finite numbers above 0.
+
+**Result:** A point from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### fractionIntervalBayes
+
+```java
+Interval fractionIntervalBayes(int k, int n, double cl, double priorA, double priorB)
+IntervalF32 fractionIntervalBayes(int k, int n, float cl, float priorA, float priorB)
+```
+
+**In plain words:** Gives a low and a high value for a fraction when `k` of `n` trials succeeded. Use 1 and 1 for `priorA` and `priorB` when you have no prior knowledge.
+
+**Inputs:**
+- `k`: the number of successes. A whole number, 0 to `n`.
+- `n`: the number of trials. A whole number, 0 to 1,000,000.
+- `cl`: the credible level, as a fraction. A number above 0 and below 1.
+- `priorA`, `priorB`: the shapes of the beta prior. Numbers above 0.
+
+**Result:** A pair `lower`, `upper` of fractions, 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### fractionMedianBayes
+
+```java
+double fractionMedianBayes(int k, int n, double priorA, double priorB)
+float fractionMedianBayes(int k, int n, float priorA, float priorB)
+```
+
+**In plain words:** Gives the middle value of the fraction when `k` of `n` trials succeeded.
+
+**Inputs:**
+- `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
+- `priorA`, `priorB`: the shapes of the beta prior. Numbers above 0.
+
+**Result:** A fraction, 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### fractionIntervalExact
+
+```java
+Interval fractionIntervalExact(int k, int n, double cl)
+IntervalF32 fractionIntervalExact(int k, int n, float cl)
+```
+
+**In plain words:** Gives the exact (Clopper-Pearson) low and high value for a fraction when `k` of `n` trials succeeded. It is the safe choice for small counts.
+
+**Inputs:**
+- `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
+- `cl`: the confidence level, as a fraction. A number above 0 and below 1.
+
+**Result:** A pair `lower`, `upper` of fractions, 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### fractionIntervalWilson
+
+```java
+Interval fractionIntervalWilson(int k, int n, double cl)
+IntervalF32 fractionIntervalWilson(int k, int n, float cl)
+```
+
+**In plain words:** Gives the Wilson score low and high value for a fraction when `k` of `n` trials succeeded.
+
+**Inputs:**
+- `k`, `n`: the successes and the trials, as for `fractionIntervalBayes`.
+- `cl`: the confidence level, as a fraction. A number above 0 and below 1.
+
+**Result:** A pair `lower`, `upper` of fractions, 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`Error::InvalidInput`).
+
+### cash
+
+```java
+double cash(int[] counts, double[] model)
+float cash(int[] counts, float[] model)
+```
+
+**In plain words:** Tells you how badly a model fits counts in bins. Lower is better.
+
+**Inputs:**
+- `counts`: the counts of the bins. Whole numbers, 0 to 1,000,000.
+- `model`: the expected counts of the bins. Numbers above 0, as many as `counts`.
+
+**Result:** The Cash statistic.
+
+**It fails when:** an input is outside its allowed range (`PhysStatsException`), or the arrays have different lengths (`IllegalArgumentException`).
+
+### cstat
+
+```java
+double cstat(int[] counts, double[] model)
+float cstat(int[] counts, float[] model)
+```
+
+**In plain words:** The Cash statistic with the best possible fit taken away, so a perfect fit gives about 0.
+
+**Inputs:** as for `cash`.
+
+**Result:** The C statistic.
+
+**It fails when:** as for `cash`.
+
+### cstatExpected
+
+```java
+Interval cstatExpected(double[] model)
+IntervalF32 cstatExpected(float[] model)
+```
+
+**In plain words:** Gives the value that `cstat` has on average if the model is right, and its spread.
+
+**Inputs:**
+- `model`: the expected counts of the bins. Numbers above 0, at most 900,000.
+
+**Result:** `lower` is the expected value and `upper` is the standard deviation.
+
+**It fails when:** an input is outside its allowed range (`Error::InvalidInput`).
+
+### wstat
+
+```java
+double wstat(int[] onCounts, int[] offCounts, double[] modelSignal, double tau)
+float wstat(int[] onCounts, int[] offCounts, float[] modelSignal, float tau)
+```
+
+**In plain words:** Tells you how well a signal model fits on and off counts when you also measure the background in an off region.
+
+**Inputs:**
+- `onCounts`, `offCounts`: the counts in the on and off regions. Whole numbers, as many in each.
+- `modelSignal`: the expected signal of the bins, as many as the counts.
+- `tau`: the off exposure divided by the on exposure. A number above 0.
+
+**Result:** The W statistic.
+
+**It fails when:** an input is outside its allowed range (`PhysStatsException`), or the arrays have different lengths (`IllegalArgumentException`).
 
 ### asimovDiscoveryZ
 
@@ -1090,6 +1260,16 @@ Each `_f32` name maps to the overload with `float` inputs. This table lists ever
 | `rm_physstats_lower_limit_f32` | `lowerLimit` |
 | `rm_physstats_central_interval` | `centralInterval` |
 | `rm_physstats_central_interval_f32` | `centralInterval` |
+| `rm_physstats_beta_cdf`, `rm_physstats_beta_cdf_f32` | `betaCdf` |
+| `rm_physstats_beta_quantile`, `rm_physstats_beta_quantile_f32` | `betaQuantile` |
+| `rm_physstats_fraction_interval_bayes`, `rm_physstats_fraction_interval_bayes_f32` | `fractionIntervalBayes` |
+| `rm_physstats_fraction_median_bayes`, `rm_physstats_fraction_median_bayes_f32` | `fractionMedianBayes` |
+| `rm_physstats_fraction_interval_exact`, `rm_physstats_fraction_interval_exact_f32` | `fractionIntervalExact` |
+| `rm_physstats_fraction_interval_wilson`, `rm_physstats_fraction_interval_wilson_f32` | `fractionIntervalWilson` |
+| `rm_physstats_cash`, `rm_physstats_cash_f32` | `cash` |
+| `rm_physstats_cstat`, `rm_physstats_cstat_f32` | `cstat` |
+| `rm_physstats_cstat_expected`, `rm_physstats_cstat_expected_f32` | `cstatExpected` |
+| `rm_physstats_wstat`, `rm_physstats_wstat_f32` | `wstat` |
 
 ## More on numbers with an uncertainty
 
