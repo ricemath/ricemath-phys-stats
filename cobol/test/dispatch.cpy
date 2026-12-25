@@ -63,6 +63,16 @@
              WHEN "lower_limit:32" PERFORM FN-lower-limit-32
              WHEN "central_interval:64" PERFORM FN-central-interval-64
              WHEN "central_interval:32" PERFORM FN-central-interval-32
+             WHEN "onoff_p_bi:64" PERFORM FN-onoff-p-bi-64
+             WHEN "onoff_p_bi:32" PERFORM FN-onoff-p-bi-32
+             WHEN "onoff_z_bi:64" PERFORM FN-onoff-z-bi-64
+             WHEN "onoff_z_bi:32" PERFORM FN-onoff-z-bi-32
+             WHEN "fc_gauss_acceptance:64" PERFORM FN-fc-gauss-acceptance-64
+             WHEN "fc_gauss_acceptance:32" PERFORM FN-fc-gauss-acceptance-32
+             WHEN "fc_gauss_interval:64" PERFORM FN-fc-gauss-interval-64
+             WHEN "fc_gauss_interval:32" PERFORM FN-fc-gauss-interval-32
+             WHEN "fc_gauss_interval_sigma:64" PERFORM FN-fc-gauss-interval-sigma-64
+             WHEN "fc_gauss_interval_sigma:32" PERFORM FN-fc-gauss-interval-sigma-32
            END-EVALUATE
            .
        FN-asimov-discovery-z-64.
@@ -1073,6 +1083,186 @@
            MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_central_interval_f32" USING BY VALUE IN-U-1 BY VALUE FD-1
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-onoff-p-bi-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_onoff_p_bi" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           .
+       FN-onoff-p-bi-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE SENTINEL TO OUT-F (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_onoff_p_bi_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           .
+       FN-onoff-z-bi-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE SENTINEL TO OUT-D (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_onoff_z_bi" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           .
+       FN-onoff-z-bi-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE SENTINEL TO OUT-F (1)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_onoff_z_bi_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 1 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           .
+       FN-fc-gauss-acceptance-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_acceptance" USING BY VALUE IN-D-1 BY VALUE IN-D-2
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fc-gauss-acceptance-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_acceptance_f32" USING BY VALUE FD-1 BY VALUE FD-2
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-fc-gauss-interval-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_interval" USING BY VALUE IN-D-1 BY VALUE IN-D-2
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fc-gauss-interval-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_interval_f32" USING BY VALUE FD-1 BY VALUE FD-2
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-fc-gauss-interval-sigma-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_interval_sigma" USING BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-fc-gauss-interval-sigma-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_fc_gauss_interval_sigma_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES
