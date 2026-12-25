@@ -61,12 +61,21 @@ const TABLE = [
   ['upperLimit', 'upper_limit', ['n', 'cl'], null],
   ['lowerLimit', 'lower_limit', ['n', 'cl'], null],
   ['centralInterval', 'central_interval', ['n', 'cl'], ['mu_min', 'mu_max']],
+  ['betaCdf', 'beta_cdf', ['x', 'a', 'b'], null],
+  ['betaQuantile', 'beta_quantile', ['p', 'a', 'b'], null],
+  ['fractionIntervalBayes', 'fraction_interval_bayes', ['k', 'n', 'cl', 'priorA', 'priorB'], ['low', 'high']],
+  ['fractionMedianBayes', 'fraction_median_bayes', ['k', 'n', 'priorA', 'priorB'], null],
+  ['fractionIntervalExact', 'fraction_interval_exact', ['k', 'n', 'cl'], ['low', 'high']],
+  ['fractionIntervalWilson', 'fraction_interval_wilson', ['k', 'n', 'cl'], ['low', 'high']],
 ];
 
 /** Names of the count arguments: they stay exact. */
-const COUNT_ARGS = new Set(['n', 'nOn', 'nOff']);
+const COUNT_ARGS = new Set(['k', 'n', 'nOn', 'nOff']);
 /** Functions with an integer result: no measured form. */
-const NO_MEASURED_FORM = new Set(['discovery_count', 'fc_acceptance']);
+const NO_MEASURED_FORM = new Set([
+  'discovery_count', 'fc_acceptance', 'beta_cdf', 'beta_quantile', 'fraction_interval_bayes',
+  'fraction_median_bayes', 'fraction_interval_exact', 'fraction_interval_wilson',
+]);
 
 /**
  * A measured record or a RiceMath Uncertain object (a class instance named Uncertain).

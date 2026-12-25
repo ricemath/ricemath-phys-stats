@@ -23,6 +23,7 @@ export type ClsExpectedLimits = Readonly<{
   plus_2: number;
 }>;
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
+export type FractionInterval = Readonly<{ low: number; high: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
 
 /** A measured input: nominal value and standard deviation. */
@@ -118,6 +119,12 @@ export interface Functions {
   lowerLimit(n: number, cl: Input): Measured;
   centralInterval(n: number, cl: number): Interval;
   centralInterval(n: number, cl: Input): MeasuredInterval;
+  betaCdf(x: number, a: number, b: number): number;
+  betaQuantile(p: number, a: number, b: number): number;
+  fractionIntervalBayes(k: number, n: number, cl: number, priorA: number, priorB: number): FractionInterval;
+  fractionMedianBayes(k: number, n: number, priorA: number, priorB: number): number;
+  fractionIntervalExact(k: number, n: number, cl: number): FractionInterval;
+  fractionIntervalWilson(k: number, n: number, cl: number): FractionInterval;
 }
 
 export interface Precision extends Functions {
