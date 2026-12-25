@@ -24,6 +24,12 @@ export type ClsExpectedLimits = Readonly<{
 }>;
 export type CountRange = Readonly<{ n_min: number; n_max: number }>;
 export type CstatExpected = Readonly<{ mean: number; variance: number }>;
+/** The method of the ratio functions: 'exact', 'wilson' or a Bayes prior. */
+export type RatioMethod = 'exact' | 'wilson' | Readonly<{ kind: 'bayes'; priorA: number; priorB: number }>;
+/** Limits of a ratio of rates; `high` is null when the upper limit does not exist. */
+export type RatioInterval = Readonly<{ low: number; high: number | null }>;
+/** Limits of the hardness ratio, from -1 to 1. */
+export type HardnessInterval = Readonly<{ low: number; high: number }>;
 export type FractionInterval = Readonly<{ low: number; high: number }>;
 export type Interval = Readonly<{ mu_min: number; mu_max: number }>;
 /** A lower and an upper end. */
@@ -133,6 +139,10 @@ export interface Functions {
   fcGaussAcceptance(m: number, cl: number): Ends;
   fcGaussInterval(x: number, cl: number): Ends;
   fcGaussIntervalSigma(x: number, sigma: number, cl: number): Ends;
+  /** Limits of the ratio of the rates of two counts; `high` is null when it does not exist (b = 0 with exact or wilson). */
+  countRatioInterval(a: number, b: number, exposureA: number, exposureB: number, cl: number, method: RatioMethod): RatioInterval;
+  /** Limits of the hardness ratio, inside [-1, 1]; an absent upper rate limit gives high 1. */
+  hardnessRatioInterval(hard: number, soft: number, exposureHard: number, exposureSoft: number, cl: number, method: RatioMethod): HardnessInterval;
   /** The Cash statistic of the counts against the model; the lists have the same length. */
   cash(counts: ArrayLike<number>, model: ArrayLike<number>): number;
   /** The C-statistic of the counts against the model; the lists have the same length. */

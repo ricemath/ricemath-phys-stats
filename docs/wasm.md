@@ -122,6 +122,10 @@ Function numbers follow the C export declaration order. All arguments and result
 | 27 | `upper_limit` | n, cl | value |
 | 28 | `lower_limit` | n, cl | value |
 | 29 | `central_interval` | n, cl | mu_min, mu_max |
+| 45 | `count_ratio_interval` | a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b | low, high, has_high |
+| 46 | `hardness_ratio_interval` | hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b | low, high |
+
+The method of numbers 45 and 46 is 0 (exact), 1 (Wilson) or 2 (Bayes, with the two priors; they are ignored for the others). For number 45, `has_high` is 0 when the upper limit does not exist, and `high` is then NaN. The JavaScript wrapper turns this into `high: null` in `countRatioInterval(a, b, exposureA, exposureB, cl, method)`; `hardnessRatioInterval` gives the upper limit 1 in that case.
 
 ## JavaScript wrapper
 `wasm/js/phys-stats.js` is an ES module for Node 22 and browsers. It has no import and no network use, and it computes nothing: every number comes from the module. Types are in `wasm/js/phys-stats.d.ts`; `wasm/js/package.json` names the package `@ricemath/phys-stats` (private).

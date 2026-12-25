@@ -54,6 +54,8 @@ export const registrations = {
   CSTAT: functions.cstat,
   CSTAT_EXPECTED: functions.cstatExpected,
   WSTAT: functions.wstat,
+  COUNT_RATIO_INTERVAL: functions.countRatioInterval,
+  HARDNESS_RATIO_INTERVAL: functions.hardnessRatioInterval,
   ASIMOV_DISCOVERY_Z_U: functionsU.asimovDiscoveryZU,
   ASIMOV_DISCOVERY_Z_UNC_U: functionsU.asimovDiscoveryZUncU,
   ASIMOV_EXCLUSION_Z_U: functionsU.asimovExclusionZU,
