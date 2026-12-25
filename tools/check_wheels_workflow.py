@@ -2,9 +2,10 @@
 
 Run: python3 -I tools/check_wheels_workflow.py [--self-test]
 The workflow must start on a tag py-v* (and workflow_dispatch), never on a tag v*. The job
-publish needs every build job, runs only on a py-v tag, uses the environment pypi with the
-pyrmathphysstats url, checks the version against the tag, and is the only job with id-token. Every
-uses: line is pinned to a 40-hex commit with a version comment.
+publish needs every build job (a job with only extra- artifacts is not a build job), runs only
+on a py-v tag, uses the environment pypi with the pyrmathphysstats url, checks the version
+against the tag, and is the only job with id-token. Every uses: line is pinned to a 40-hex
+commit with a version comment.
 """
 
 import re
@@ -17,6 +18,7 @@ PIN = re.compile(r"^[ \t]*(- )?uses: [^\s@]+@[0-9a-f]{40} # \S")
 JOB = re.compile(r"^  [A-Za-z0-9_-]+:\s*$")
 NEEDS = re.compile(r"^    needs:\s*(.+)$", re.MULTILINE)
 # GitHub has retired these runner labels: a job on them never starts.
+ARTIFACT = re.compile(r"uses: actions/upload-artifact@\S+[^\n]*\n\s+with:\n\s+name: (\S+)")
 RETIRED = re.compile(r"macos-1[34](?![0-9])")
 
 
@@ -28,6 +30,12 @@ def split_jobs(lines: list[str], start: int) -> dict[str, str]:
         lines[s].strip().rstrip(":"): "\n".join(lines[s:e])
         for s, e in zip(starts, ends, strict=True)
     }
+
+
+def extra_only(body: str) -> bool:
+    """Return True for a job that uploads artifacts and names every one of them extra-*."""
+    names = ARTIFACT.findall(body)
+    return bool(names) and all(name.startswith("extra-") for name in names)
 
 
 def trigger_faults(lines: list[str]) -> list[str]:
@@ -94,7 +102,8 @@ def check(text: str) -> list[str]:
     faults = trigger_faults(lines)
     jobs_at = lines.index("jobs:")
     jobs = split_jobs(lines, jobs_at)
-    build = [name for name in jobs if name != "publish"]
+    # A job whose artifacts are all named extra-* is not published, so publish need not wait for it.
+    build = [name for name, body in jobs.items() if name != "publish" and not extra_only(body)]
     if "publish" not in jobs:
         return [*faults, "job publish is missing"]
     if not build:
@@ -135,6 +144,7 @@ def self_test(text: str) -> list[str]:
             "jobs:\n  wheels:", "jobs:\n  wheels:\n    permissions:\n      id-token: write", 1
         ),
         "no version check": text.replace("python/pyproject.toml", "x.toml"),
+        "extra job without extra- artifact": text.replace("name: extra-sdist", "name: sdist", 1),
         "publish without needs": text.replace("needs: wheels", "needs: []", 1),
     }
     errors.extend(

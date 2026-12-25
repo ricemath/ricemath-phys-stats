@@ -68,8 +68,8 @@ def test_pyo3_crate_builds_on_its_own() -> None:
     require(manifest["lib"]["name"] == "_native_pyo3", "library name is not _native_pyo3")
     pyo3 = manifest["dependencies"]["pyo3"]
     require(pyo3["version"].startswith("="), "pyo3 is not pinned")
-    features = {"abi3-py311", "extension-module"}
-    require(set(pyo3["features"]) == features, "pyo3 features differ")
+    require(set(pyo3["features"]) == {"extension-module"}, "pyo3 features differ")
+    require(manifest["features"]["default"] == ["abi3"], "abi3 is not the default feature")
 
 
 def test_root_workspace_excludes_the_pyo3_crate() -> None:

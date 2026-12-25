@@ -364,6 +364,8 @@ fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_keep.py --check
+python3 -I tools/gen_keep.py --self-test
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-phys-stats-capi
@@ -562,6 +564,35 @@ if command -v maturin >/dev/null 2>&1; then
       "$WHEEL_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
       "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
+else
+  echo "SKIPPED: maturin is not installed"
+fi
+
+step "Python: source package holds the Rust sources and no built library; install it with no C library"
+if command -v maturin >/dev/null 2>&1; then
+  rm -rf target/sdist-out
+  cp LICENSE-MIT LICENSE-APACHE python/
+  (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
+  python3 -I - <<'PYSDIST'
+import re
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path("target/sdist-out").glob("pyrmathphysstats-*.tar.gz"))
+assert len(archives) == 1, f"expected one source package, found {archives}"
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
+for needed in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+               "python/pyo3/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    assert needed in names, f"source package lacks {needed}"
+bad = [n for n in names if re.search(r"\.(so|dylib|dll|a|lib|pyd)$", n)]
+assert not bad, f"source package holds built files: {bad}"
+PYSDIST
+  start=$SECONDS
+  env -u RICEMATH_PHYS_STATS_LIB -u PYTHONPATH bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+  (( SECONDS - start < 120 )) || fail "the source package install check took $((SECONDS - start)) seconds (limit 120)"
+  (cd python/pyo3 && cargo check --offline --locked --quiet --no-default-features --features free-threaded)
 else
   echo "SKIPPED: maturin is not installed"
 fi

@@ -2,6 +2,7 @@
 """C ABI declarations in export order; no numerical implementation."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -77,8 +78,17 @@ for _name, _params, _width in FUNCTIONS:
         )
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None when it is absent."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin).resolve() if spec and spec.origin else None
+
+
 def load() -> c.CDLL:
-    """Load the explicit path, else the wheel's _lib/ copy, else the checkout release library."""
+    """Load the explicit path, else _lib/, else the checkout library, else the module file."""
     filename = {
         "darwin": "libricemath_phys_stats_capi.dylib",
         "win32": "ricemath_phys_stats_capi.dll",
@@ -89,12 +99,20 @@ def load() -> c.CDLL:
     explicit = os.environ.get("RICEMATH_PHYS_STATS_LIB")
     found = bundled if bundled.is_file() else default
     path = Path(explicit).resolve() if explicit else found
+    module = module_file()
     try:
-        library = c.CDLL(str(path))
+        try:
+            library = c.CDLL(str(path))
+        except OSError:
+            # The pyo3 module file holds the same C exports (python/pyo3/src/keep.rs).
+            if explicit or module is None:
+                raise
+            library = c.CDLL(str(module))
     except OSError as error:
         message = (
             f"Cannot load RICEMATH_PHYS_STATS_LIB={explicit!r}; "
-            f"installed wheel library: {bundled}; checkout default: {default}"
+            f"installed wheel library: {bundled}; checkout default: {default}; "
+            f"pyo3 module file: {module}"
         )
         raise LibraryNotFoundError(message) from error
     for name, args, result in PROTOTYPES:
