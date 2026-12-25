@@ -304,7 +304,7 @@ A missing explicit path throws C<Math::RiceMath::PhysStats::Error::LibraryNotFou
 
 =head1 EXPORTS
 
-Nothing is exported by default. C<@EXPORT_OK> contains all 70 names below. Import only the functions you need:
+Nothing is exported by default. C<@EXPORT_OK> contains all 92 names below. Import only the functions you need:
 
     use Math::RiceMath::PhysStats qw(normal_sf normal_sf_f32);
 
@@ -598,6 +598,86 @@ C<sidak_p_global(0.01, 5.0)>. Returns the probability that at least one independ
 =head2 sidak_p_global_f32
 
 C<sidak_p_global_f32(0.01, 5.0)>. Single-precision form of L</sidak_p_global>.
+
+=head2 beta_cdf
+
+C<beta_cdf(0.9, 50, 5)>. Returns the regularized incomplete beta function, from 0 to 1. C<x> is from 0 to 1. The shapes C<a> and C<b> are above 0, up to 2,000,000. Throws C<NoValue> if the series does not converge. These functions take no array input.
+
+=head2 beta_cdf_f32
+
+C<beta_cdf_f32(0.9, 50, 5)>. Single-precision form of L</beta_cdf>.
+
+=head2 beta_quantile
+
+C<beta_quantile(0.1587, 3, 7)>. Returns the smallest C<x> with C<beta_cdf(x, a, b) E<gt>= p>. C<p> is above 0 and below 1. Throws C<NoValue> if the result is below the smallest normal value.
+
+=head2 beta_quantile_f32
+
+C<beta_quantile_f32(0.1587, 3, 7)>. Single-precision form of L</beta_quantile>.
+
+=head2 fraction_interval_bayes
+
+C<fraction_interval_bayes(3, 10, 0.9, 1, 1)>. Returns an array reference C<[low, high]>, the central Bayesian interval of a fraction for C<k> successes in C<n> trials with the prior shapes C<prior_a> and C<prior_b>. Throws C<NoValue> if a quantile has no value.
+
+=head2 fraction_interval_bayes_f32
+
+C<fraction_interval_bayes_f32(3, 10, 0.9, 1, 1)>. Single-precision form of L</fraction_interval_bayes>.
+
+=head2 fraction_median_bayes
+
+C<fraction_median_bayes(7, 30, 1, 1)>. Returns the median of the posterior of a fraction. Throws C<NoValue> if the quantile has no value.
+
+=head2 fraction_median_bayes_f32
+
+C<fraction_median_bayes_f32(7, 30, 1, 1)>. Single-precision form of L</fraction_median_bayes>.
+
+=head2 fraction_interval_exact
+
+C<fraction_interval_exact(3, 10, 0.9)>. Returns an array reference C<[low, high]>, the Clopper-Pearson interval. Throws C<NoValue> if a quantile has no value.
+
+=head2 fraction_interval_exact_f32
+
+C<fraction_interval_exact_f32(3, 10, 0.9)>. Single-precision form of L</fraction_interval_exact>.
+
+=head2 fraction_interval_wilson
+
+C<fraction_interval_wilson(10, 10, 0.95)>. Returns an array reference C<[low, high]>, the Wilson score interval.
+
+=head2 fraction_interval_wilson_f32
+
+C<fraction_interval_wilson_f32(10, 10, 0.95)>. Single-precision form of L</fraction_interval_wilson>.
+
+=head2 cash
+
+C<cash([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Returns the Cash statistic of the counts against the model. Both arguments are array references of the same length. Throws C<NoValue> for a bin with a model of 0 and a count above 0. A list of different length throws C<InvalidInput>.
+
+=head2 cash_f32
+
+C<cash_f32([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Single-precision form of L</cash>.
+
+=head2 cstat
+
+C<cstat([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Returns the C-statistic, 0 for a perfect fit. The arguments are the same as for L</cash>.
+
+=head2 cstat_f32
+
+C<cstat_f32([3, 0, 12, 5], [2.5, 1.25, 9, 6.5])>. Single-precision form of L</cstat>.
+
+=head2 cstat_expected
+
+C<cstat_expected([55])>. Returns an array reference C<[mean, variance]> of the C-statistic when the counts follow the model. Each model value is above 0, up to 900,000.
+
+=head2 cstat_expected_f32
+
+C<cstat_expected_f32([55])>. Single-precision form of L</cstat_expected>.
+
+=head2 wstat
+
+C<wstat([10, 3, 0, 7], [20, 4, 5, 0], 2, [3, 1, 0, 2.5])>. Returns the W statistic for on counts, off counts, the exposure ratio C<tau> above 0 and the model signal per bin. The lists have the same length. Throws C<NoValue> if a bin gives no value.
+
+=head2 wstat_f32
+
+C<wstat_f32([10, 3, 0, 7], [20, 4, 5, 0], 2, [3, 1, 0, 2.5])>. Single-precision form of L</wstat>.
 
 
 
