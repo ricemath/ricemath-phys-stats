@@ -276,17 +276,17 @@ is
      (Q, Mu_Over_Sigma : Measured; R : Correlation := Identity)
       return Pair_Result
    is
-      Plain  : constant Plain_Asym.Pair_Result :=
+      Plain : constant Plain_Asym.Pair_Result :=
         Plain_Asym.P_Value_Q_Tilde (Q.Value, Mu_Over_Sigma.Value);
-      M      : constant Real := Mu_Over_Sigma.Value;
-      Dzq    : Real;
-      Dzm    : Real;
-      Nq     : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
-      Nm     : constant Note :=
+      M     : constant Real := Mu_Over_Sigma.Value;
+      Dzq   : Real;
+      Dzm   : Real;
+      Nq    : constant Note := Range_Note ("q", Q, 0.0, Real'Last);
+      Nm    : constant Note :=
         Range_Note
           ("mu_over_sigma", Mu_Over_Sigma, Real'Model_Small, Real'Last);
-      N      : constant Note := (if Nq.Kind = Near_Limit then Nq else Nm);
-      U      : constant Gradient_Array := [Q.Std_Dev, Mu_Over_Sigma.Std_Dev];
+      N     : constant Note := (if Nq.Kind = Near_Limit then Nq else Nm);
+      U     : constant Gradient_Array := [Q.Std_Dev, Mu_Over_Sigma.Std_Dev];
    begin
       if Bad_Dev (Q) or else Bad_Dev (Mu_Over_Sigma) then
          return
@@ -309,8 +309,7 @@ is
       declare
          Pdf : constant Real := Phi_Pdf (Plain.Z);
          Op  : constant Output :=
-           Two_Input_Output
-             (Plain.P, [-Pdf * Dzq, -Pdf * Dzm], U, R, N);
+           Two_Input_Output (Plain.P, [-Pdf * Dzq, -Pdf * Dzm], U, R, N);
          Oz  : constant Output :=
            Two_Input_Output (Plain.Z, [Dzq, Dzm], U, R, N);
       begin
@@ -321,8 +320,7 @@ is
       end;
    end P_Value_Q_Tilde;
 
-   function Std_Dev_3
-     (G, U : Gradient_Array_3; R : Correlation_3) return Real
+   function Std_Dev_3 (G, U : Gradient_Array_3; R : Correlation_3) return Real
    is
       Var  : Real := 0.0;
       A, B : Real;
@@ -358,8 +356,7 @@ is
    --  A slope of an exact input may be nonfinite; the others must be finite.
    function Finish_3
      (Value : Real; G, U : Gradient_Array_3; R : Correlation_3; N : Note)
-      return Measured_Result_3
-   is
+      return Measured_Result_3 is
    begin
       for I in Gradient_Array_3'Range loop
          if U (I) /= 0.0 and then not Ops.Is_Finite (G (I)) then
@@ -377,8 +374,7 @@ is
    end Finish_3;
 
    function Check_3
-     (A, B, C : Measured; R : Correlation_3) return Measured_Result_3
-   is
+     (A, B, C : Measured; R : Correlation_3) return Measured_Result_3 is
    begin
       if Bad_Dev (A) or else Bad_Dev (B) or else Bad_Dev (C) then
          return Fail_3 ("std_dev", "must be finite and not negative");
@@ -389,30 +385,23 @@ is
    end Check_3;
 
    function First_Note (A, B, C : Note) return Note
-   is (if A.Kind = Near_Limit
-       then A
-       elsif B.Kind = Near_Limit
-       then B
-       else C);
+   is (if A.Kind = Near_Limit then A elsif B.Kind = Near_Limit then B else C);
 
    function Lee_Form
-     (Trials         : Boolean;
-      Q, N_Ref, Q_Ref : Measured;
-      R              : Correlation_3) return Measured_Result_3
+     (Trials : Boolean; Q, N_Ref, Q_Ref : Measured; R : Correlation_3)
+      return Measured_Result_3
    is
       Plain : constant Plain_Lee.Result :=
         (if Trials
          then Plain_Lee.Trials_Factor (Q.Value, N_Ref.Value, Q_Ref.Value)
-         else Plain_Lee.Gross_Vitells_P_Global
-                (Q.Value, N_Ref.Value, Q_Ref.Value));
+         else
+           Plain_Lee.Gross_Vitells_P_Global
+             (Q.Value, N_Ref.Value, Q_Ref.Value));
       Bad   : constant Measured_Result_3 := Check_3 (Q, N_Ref, Q_Ref, R);
-      E     : constant Real :=
-        Ops.Exp (-(Q.Value - Q_Ref.Value) * 0.5);
+      E     : constant Real := Ops.Exp (-(Q.Value - Q_Ref.Value) * 0.5);
       Z     : constant Real := Ops.Sqrt (Q.Value);
       Dp    : constant Real :=
-        (if Q.Value = 0.0
-         then -Ops.Infinity
-         else -Phi_Pdf (Z) / (Two * Z));
+        (if Q.Value = 0.0 then -Ops.Infinity else -Phi_Pdf (Z) / (Two * Z));
       P     : constant Real := Plain_Normal.Normal_Sf (Z).Value;
       Gv    : constant Real := P + N_Ref.Value * E;
       Dg    : constant Gradient_Array_3 :=
@@ -429,8 +418,7 @@ is
       end if;
       G :=
         (if Trials
-         then
-           [Dg (1) / P - Gv * Dp / (P * P), Dg (2) / P, Dg (3) / P]
+         then [Dg (1) / P - Gv * Dp / (P * P), Dg (2) / P, Dg (3) / P]
          else Dg);
       return
         Finish_3
@@ -543,8 +531,7 @@ is
    function Fc_Interval
      (N                   : Natural;
       B, Cl, Step, Mu_Max : Measured;
-      R                   : Correlation_4 := Identity_4)
-      return Pair_Result_4
+      R                   : Correlation_4 := Identity_4) return Pair_Result_4
    is
       Plain : constant Plain_Fc.Interval_Result :=
         Plain_Fc.Fc_Interval (N, B.Value, Cl.Value, Step.Value, Mu_Max.Value);
@@ -566,8 +553,7 @@ is
    begin
       if (for some M of Ins => Bad_Dev (M)) then
          return
-           (False,
-            Invalid ("std_dev", "must be finite and not negative"));
+           (False, Invalid ("std_dev", "must be finite and not negative"));
       elsif Bad_Correlation_4 (R) then
          return
            (False,
@@ -677,17 +663,17 @@ is
          G := [1.0 / Ops.Sqrt (Bf + S2f), 0.0, 0.0];
       else
          declare
-            Ds  : constant Dual := Var (Sf, 1);
-            Db  : constant Dual := Var (Bf, 2);
-            Dg  : constant Dual := Var (Sigma_B.Value, 3);
-            S2  : constant Dual := Dg * Dg;
-            Sb  : constant Dual := Ds + Db;
-            D   : constant Dual := Db * Db + Sb * S2;
-            A   : constant Dual := Ds * Db / D;
-            C   : constant Dual := Db + S2;
-            Bb  : constant Dual := S2 * Ds / (Db * C);
-            Cc  : constant Dual := Db * Db / S2;
-            Q2  : Dual;
+            Ds : constant Dual := Var (Sf, 1);
+            Db : constant Dual := Var (Bf, 2);
+            Dg : constant Dual := Var (Sigma_B.Value, 3);
+            S2 : constant Dual := Dg * Dg;
+            Sb : constant Dual := Ds + Db;
+            D  : constant Dual := Db * Db + Sb * S2;
+            A  : constant Dual := Ds * Db / D;
+            C  : constant Dual := Db + S2;
+            Bb : constant Dual := S2 * Ds / (Db * C);
+            Cc : constant Dual := Db * Db / S2;
+            Q2 : Dual;
          begin
             if Sf <= 0.5 * Bf then
                declare
@@ -700,8 +686,7 @@ is
                Q2 := Sb * Ln1p_Of (A) - Cc * Ln1p_Of (Bb);
             end if;
             if Q2.V <= 0.0 then
-               return
-                 (False, No_Value_Error ("uncertainty is not available"));
+               return (False, No_Value_Error ("uncertainty is not available"));
             end if;
             declare
                Zf : constant Real := Ops.Sqrt (Two * Q2.V);

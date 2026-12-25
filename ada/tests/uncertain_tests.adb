@@ -414,8 +414,8 @@ is
               (V.Items (K).Value, (if K = 1 then Plain.P else Plain.Z)),
             "bits of the plain value");
       end Visit;
-      Seam : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.01));
-      Flat : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.0));
+      Seam      : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.01));
+      Flat      : constant U.Pair_Result := U.P_Value_From_Q ((0.0, 0.0));
       Near_Zero : constant U.Pair_Result := U.P_Value_From_Q ((0.01, 0.01));
    begin
       Each_Row ("p_value_from_q", Visit'Access);
@@ -437,16 +437,14 @@ is
          K     : constant Positive := Natural (F (Pair (2))) + 1;
          B     : constant Long_Float := F (R (3));
          Plain : constant C.Pair_Result := C.Discovery_P_Value (N, B);
-         V     : constant U.Pair_Result :=
-           U.Discovery_P_Value (N, (B, 0.01));
+         V     : constant U.Pair_Result := U.Discovery_P_Value (N, (B, 0.01));
       begin
          Assert (V.Success and then Plain.Success, "available");
          Assert (Near (V.Items (K).Value, F (R (4))), "reference value");
          Assert
            (Near (V.Items (K).Gradient (1), F (R (5))), "reference slope");
          Assert
-           (Same_Bits
-              (V.Items (K).Value, Plain.Value (K)),
+           (Same_Bits (V.Items (K).Value, Plain.Value (K)),
             "bits of the plain value");
       end Visit;
       Edge : constant U.Pair_Result := U.Discovery_P_Value (3, (0.01, 0.01));
@@ -457,8 +455,7 @@ is
          "near_limit near b = 0");
    end Test_Discovery_P_Value;
 
-   procedure Test_P_Value_Q_Tilde
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_P_Value_Q_Tilde (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       procedure Visit (R : Fields) is
@@ -492,7 +489,8 @@ is
    begin
       Each_Row ("p_value_q_tilde", Visit'Access);
       Assert
-        (Ind.Success and then Cor.Success
+        (Ind.Success
+         and then Cor.Success
          and then Ind.Items (2).Std_Dev /= Cor.Items (2).Std_Dev,
          "correlation changes the standard deviation");
       Assert (not Zero.Success, "slope at q = 0 is unavailable");
@@ -505,7 +503,8 @@ is
    --  gradient "ga;gb;gc"; the std_dev of every input is 0.01.
    procedure Three_Rows
      (Name  : String;
-      Plain : not null access function (A, B, C : Long_Float) return Long_Float;
+      Plain :
+        not null access function (A, B, C : Long_Float) return Long_Float;
       Form  :
         not null access function
           (A, B, C : U.Measured; R : U.Correlation_3)
@@ -576,9 +575,7 @@ is
          U.Asimov_Discovery_Z_Unc'Access);
       Three_Rows ("trials_factor", Plain_Tf'Access, U.Trials_Factor'Access);
       Three_Rows
-        ("expected_cls_limit",
-         Plain_Ecl'Access,
-         U.Expected_Cls_Limit'Access);
+        ("expected_cls_limit", Plain_Ecl'Access, U.Expected_Cls_Limit'Access);
       Assert (Ind.Success and then Cor.Success, "available");
       Assert (Ind.Std_Dev /= Cor.Std_Dev, "correlation changes std_dev");
       Assert (not Zero.Success, "slope at q = 0 is unavailable");
@@ -609,7 +606,7 @@ is
         U.Fc_Interval
           (3, (1.0, 0.001), (0.9, 0.0001), (0.05, 0.0), (12.0, 0.0), Corr);
       Edge  : constant U.Pair_Result_4 :=
-        U.Fc_Interval (3, (1.0, 0.0), (0.999, 0.01), (0.05, 0.0), (12.0, 0.0));
+        U.Fc_Interval (3, (1.0, 0.0), (0.9999, 0.00005), (0.05, 0.0), (12.0, 0.0));
       Bad   : constant U.Pair_Result_4 :=
         U.Fc_Interval (3, (1.0, -1.0), (0.9, 0.0), (0.05, 0.0), (12.0, 0.0));
       Err   : constant U.Pair_Result_4 :=
@@ -644,14 +641,14 @@ is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      H      : constant Long_Float := 1.0E-6;
-      Cl     : constant Long_Float := 0.9;
-      V      : constant U.Pair_Result := U.Central_Interval (4, (Cl, 0.01));
-      Plain  : constant L.Pair_Result := L.Central_Interval (4, Cl);
-      Up     : constant L.Pair_Result := L.Central_Interval (4, Cl + H);
-      Down   : constant L.Pair_Result := L.Central_Interval (4, Cl - H);
-      Zero   : constant U.Pair_Result := U.Central_Interval (0, (Cl, 0.01));
-      Edge   : constant U.Pair_Result := U.Central_Interval (4, (0.99, 0.01));
+      H     : constant Long_Float := 1.0E-6;
+      Cl    : constant Long_Float := 0.9;
+      V     : constant U.Pair_Result := U.Central_Interval (4, (Cl, 0.01));
+      Plain : constant L.Pair_Result := L.Central_Interval (4, Cl);
+      Up    : constant L.Pair_Result := L.Central_Interval (4, Cl + H);
+      Down  : constant L.Pair_Result := L.Central_Interval (4, Cl - H);
+      Zero  : constant U.Pair_Result := U.Central_Interval (0, (Cl, 0.01));
+      Edge  : constant U.Pair_Result := U.Central_Interval (4, (0.99, 0.01));
    begin
       Assert (V.Success and then Plain.Success, "available");
       for K in 1 .. 2 loop

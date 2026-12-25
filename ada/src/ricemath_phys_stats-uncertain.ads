@@ -208,10 +208,9 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    --  with a standard deviation above 0 is probed at value +/- 2 std_dev; an
    --  end that moves there is unavailable, the other end stays.
    function Fc_Interval
-     (N                    : Natural;
-      B, Cl, Step, Mu_Max  : Measured;
-      R                    : Correlation_4 := Identity_4)
-      return Pair_Result_4;
+     (N                   : Natural;
+      B, Cl, Step, Mu_Max : Measured;
+      R                   : Correlation_4 := Identity_4) return Pair_Result_4;
 
    function Lr_Discovery_Z (N : Natural; B : Measured) return Measured_Result;
    function Sidak_P_Global
