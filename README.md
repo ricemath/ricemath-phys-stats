@@ -2033,7 +2033,8 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Example:**
 
   ```rust
-  use ricemath_phys_stats::{count_ratio_interval, RatioMethod};
+  use ricemath_phys_stats::count_ratio_interval;
+  use ricemath_phys_stats::RatioMethod;
   let (low, high) = count_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
   println!("{low:.3} {:.3}", high.unwrap_or(f64::NAN));
   ```
@@ -2083,7 +2084,8 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
 - **Example:**
 
   ```rust
-  use ricemath_phys_stats::{hardness_ratio_interval, RatioMethod};
+  use ricemath_phys_stats::hardness_ratio_interval;
+  use ricemath_phys_stats::RatioMethod;
   let [low, high] = hardness_ratio_interval(5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact)?;
   println!("{low:.3} {high:.3}");
   ```

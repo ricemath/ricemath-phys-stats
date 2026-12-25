@@ -534,7 +534,8 @@ fn ex_fraction_interval_wilson() -> Result<String, Error> {
 }
 
 fn ex_count_ratio_interval() -> Result<String, Error> {
-    use ricemath_phys_stats::{RatioMethod, count_ratio_interval};
+    use ricemath_phys_stats::count_ratio_interval;
+    use ricemath_phys_stats::RatioMethod;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
@@ -548,7 +549,8 @@ fn ex_count_ratio_interval() -> Result<String, Error> {
 }
 
 fn ex_hardness_ratio_interval() -> Result<String, Error> {
-    use ricemath_phys_stats::{RatioMethod, hardness_ratio_interval};
+    use ricemath_phys_stats::hardness_ratio_interval;
+    use ricemath_phys_stats::RatioMethod;
     let mut out = String::new();
     macro_rules! println {
         ($($t:tt)*) => {{
