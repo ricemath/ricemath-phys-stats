@@ -1116,6 +1116,110 @@ case ('fc_gauss_interval_sigma:32')
     nvalues = 2
     values(1:nvalues) = real(out, c_double)
   end block
+case ('count_ratio_interval:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: a4
+    real(c_double) :: a5
+    integer(c_int32_t) :: a6
+    real(c_double) :: a7
+    real(c_double) :: a8
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    read (args(6), *) a6
+    read (args(7), *) a7
+    read (args(8), *) a8
+    out = sentinel
+    code = physstats_count_ratio_interval(a1, a2, a3, a4, &
+        a5, a6, a7, a8, &
+        out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('count_ratio_interval:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: a4
+    real(c_float) :: a5
+    integer(c_int32_t) :: a6
+    real(c_float) :: a7
+    real(c_float) :: a8
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    read (args(6), *) a6
+    read (args(7), *) a7
+    read (args(8), *) a8
+    out = sentinel
+    code = physstats_count_ratio_interval(a1, a2, a3, a4, &
+        a5, a6, a7, a8, &
+        out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('hardness_ratio_interval:64')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_double) :: a3
+    real(c_double) :: a4
+    real(c_double) :: a5
+    integer(c_int32_t) :: a6
+    real(c_double) :: a7
+    real(c_double) :: a8
+    real(c_double) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    read (args(6), *) a6
+    read (args(7), *) a7
+    read (args(8), *) a8
+    out = sentinel
+    code = physstats_hardness_ratio_interval(a1, a2, a3, a4, &
+        a5, a6, a7, a8, &
+        out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
+case ('hardness_ratio_interval:32')
+  block
+    integer(c_int32_t) :: a1
+    integer(c_int32_t) :: a2
+    real(c_float) :: a3
+    real(c_float) :: a4
+    real(c_float) :: a5
+    integer(c_int32_t) :: a6
+    real(c_float) :: a7
+    real(c_float) :: a8
+    real(c_float) :: out(2)
+    read (args(1), *) a1
+    read (args(2), *) a2
+    read (args(3), *) a3
+    read (args(4), *) a4
+    read (args(5), *) a5
+    read (args(6), *) a6
+    read (args(7), *) a7
+    read (args(8), *) a8
+    out = sentinel
+    code = physstats_hardness_ratio_interval(a1, a2, a3, a4, &
+        a5, a6, a7, a8, &
+        out, detail)
+    nvalues = 2
+    values(1:nvalues) = real(out, c_double)
+  end block
 case default
   nvalues = 0
 end select

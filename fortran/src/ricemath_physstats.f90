@@ -335,6 +335,16 @@ module ricemath_physstats
     module procedure fc_gauss_interval_sigma_f64, fc_gauss_interval_sigma_f32
   end interface
 
+  public :: physstats_count_ratio_interval
+  interface physstats_count_ratio_interval
+    module procedure count_ratio_interval_f64, count_ratio_interval_f32
+  end interface
+
+  public :: physstats_hardness_ratio_interval
+  interface physstats_hardness_ratio_interval
+    module procedure hardness_ratio_interval_f64, hardness_ratio_interval_f32
+  end interface
+
   interface
     function c_asimov_discovery_z_f64(s, b, out, detail) &
         bind(c, name="rm_physstats_asimov_discovery_z") result(code)
@@ -1248,6 +1258,74 @@ module ricemath_physstats
       type(physstats_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_fc_gauss_interval_sigma_f32
+    function c_count_ratio_interval_f64(a, b, exposure_a, exposure_b, &
+        cl, method, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_count_ratio_interval") result(code)
+      import
+      integer(c_int32_t), value :: a
+      integer(c_int32_t), value :: b
+      real(c_double), value :: exposure_a
+      real(c_double), value :: exposure_b
+      real(c_double), value :: cl
+      integer(c_int32_t), value :: method
+      real(c_double), value :: prior_a
+      real(c_double), value :: prior_b
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_count_ratio_interval_f64
+    function c_count_ratio_interval_f32(a, b, exposure_a, exposure_b, &
+        cl, method, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_count_ratio_interval_f32") result(code)
+      import
+      integer(c_int32_t), value :: a
+      integer(c_int32_t), value :: b
+      real(c_float), value :: exposure_a
+      real(c_float), value :: exposure_b
+      real(c_float), value :: cl
+      integer(c_int32_t), value :: method
+      real(c_float), value :: prior_a
+      real(c_float), value :: prior_b
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_count_ratio_interval_f32
+    function c_hardness_ratio_interval_f64(hard, soft, exposure_hard, exposure_soft, &
+        cl, method, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_hardness_ratio_interval") result(code)
+      import
+      integer(c_int32_t), value :: hard
+      integer(c_int32_t), value :: soft
+      real(c_double), value :: exposure_hard
+      real(c_double), value :: exposure_soft
+      real(c_double), value :: cl
+      integer(c_int32_t), value :: method
+      real(c_double), value :: prior_a
+      real(c_double), value :: prior_b
+      real(c_double), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hardness_ratio_interval_f64
+    function c_hardness_ratio_interval_f32(hard, soft, exposure_hard, exposure_soft, &
+        cl, method, prior_a, prior_b, &
+        out, detail) &
+        bind(c, name="rm_physstats_hardness_ratio_interval_f32") result(code)
+      import
+      integer(c_int32_t), value :: hard
+      integer(c_int32_t), value :: soft
+      real(c_float), value :: exposure_hard
+      real(c_float), value :: exposure_soft
+      real(c_float), value :: cl
+      integer(c_int32_t), value :: method
+      real(c_float), value :: prior_a
+      real(c_float), value :: prior_b
+      real(c_float), intent(inout) :: out(2)
+      type(physstats_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_hardness_ratio_interval_f32
     function c_asimov_discovery_z_prop(value, std_dev, corr, out, &
         out_grad, detail) &
         bind(c, name="rm_phys_stats_asimov_discovery_z_propagate") result(code)
@@ -3237,6 +3315,142 @@ contains
     code = c_fc_gauss_interval_sigma_f32(x, sigma, cl, out, &
         detail)
   end function fc_gauss_interval_sigma_f32
+
+  function count_ratio_interval_f64(a, b, exposure_a, exposure_b, &
+      cl, method, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: a
+    integer(c_int32_t), intent(in) :: b
+    real(c_double), intent(in) :: exposure_a
+    real(c_double), intent(in) :: exposure_b
+    real(c_double), intent(in) :: cl
+    integer(c_int32_t), intent(in) :: method
+    real(c_double), intent(in) :: prior_a
+    real(c_double), intent(in) :: prior_b
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (a < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'a', 'must not be negative', detail)
+      return
+    end if
+    if (b < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'b', 'must not be negative', detail)
+      return
+    end if
+    if (method < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 6
+      call reject(code, 'method', 'must not be negative', detail)
+      return
+    end if
+    code = c_count_ratio_interval_f64(a, b, exposure_a, exposure_b, &
+        cl, method, prior_a, prior_b, &
+        out, detail)
+  end function count_ratio_interval_f64
+
+  function count_ratio_interval_f32(a, b, exposure_a, exposure_b, &
+      cl, method, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: a
+    integer(c_int32_t), intent(in) :: b
+    real(c_float), intent(in) :: exposure_a
+    real(c_float), intent(in) :: exposure_b
+    real(c_float), intent(in) :: cl
+    integer(c_int32_t), intent(in) :: method
+    real(c_float), intent(in) :: prior_a
+    real(c_float), intent(in) :: prior_b
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (a < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'a', 'must not be negative', detail)
+      return
+    end if
+    if (b < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'b', 'must not be negative', detail)
+      return
+    end if
+    if (method < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 6
+      call reject(code, 'method', 'must not be negative', detail)
+      return
+    end if
+    code = c_count_ratio_interval_f32(a, b, exposure_a, exposure_b, &
+        cl, method, prior_a, prior_b, &
+        out, detail)
+  end function count_ratio_interval_f32
+
+  function hardness_ratio_interval_f64(hard, soft, exposure_hard, exposure_soft, &
+      cl, method, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: hard
+    integer(c_int32_t), intent(in) :: soft
+    real(c_double), intent(in) :: exposure_hard
+    real(c_double), intent(in) :: exposure_soft
+    real(c_double), intent(in) :: cl
+    integer(c_int32_t), intent(in) :: method
+    real(c_double), intent(in) :: prior_a
+    real(c_double), intent(in) :: prior_b
+    real(c_double), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (hard < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'hard', 'must not be negative', detail)
+      return
+    end if
+    if (soft < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'soft', 'must not be negative', detail)
+      return
+    end if
+    if (method < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 6
+      call reject(code, 'method', 'must not be negative', detail)
+      return
+    end if
+    code = c_hardness_ratio_interval_f64(hard, soft, exposure_hard, exposure_soft, &
+        cl, method, prior_a, prior_b, &
+        out, detail)
+  end function hardness_ratio_interval_f64
+
+  function hardness_ratio_interval_f32(hard, soft, exposure_hard, exposure_soft, &
+      cl, method, prior_a, prior_b, &
+      out, detail) result(code)
+    integer(c_int32_t), intent(in) :: hard
+    integer(c_int32_t), intent(in) :: soft
+    real(c_float), intent(in) :: exposure_hard
+    real(c_float), intent(in) :: exposure_soft
+    real(c_float), intent(in) :: cl
+    integer(c_int32_t), intent(in) :: method
+    real(c_float), intent(in) :: prior_a
+    real(c_float), intent(in) :: prior_b
+    real(c_float), intent(inout) :: out(2)
+    type(physstats_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    if (hard < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 1
+      call reject(code, 'hard', 'must not be negative', detail)
+      return
+    end if
+    if (soft < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 2
+      call reject(code, 'soft', 'must not be negative', detail)
+      return
+    end if
+    if (method < 0) then
+      code = PHYSSTATS_INVALID_INPUT + 256 * 6
+      call reject(code, 'method', 'must not be negative', detail)
+      return
+    end if
+    code = c_hardness_ratio_interval_f32(hard, soft, exposure_hard, exposure_soft, &
+        cl, method, prior_a, prior_b, &
+        out, detail)
+  end function hardness_ratio_interval_f32
 
   function asimov_discovery_z_m64(s, b, res, detail, &
       corr) result(code)
