@@ -3,3 +3,5 @@
 - Tests first: compare to tests/data/fraction_cash.tsv; coverage test reading capi/include headers.
 - Docs: matlab user page, docs/pages/functions.md, CHANGELOG.md line.
 - Only run focused tests (no whole gate).
+- Found branch already has matlab files, gen_mex vector table, coverage test, docs. Added MATLAB to functions.md line 883. Now checking generator output and tests.
+- Generator --check clean, matlab_coverage 3/3 pass, check_pages ok. Committing; MATLAB .m tests not run (no Octave check here).
