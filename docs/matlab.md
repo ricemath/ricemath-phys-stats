@@ -1475,9 +1475,9 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
+The functions `cash`, `cstat`, `cstat_expected` and `wstat` take vectors. Pass the vectors of equal length, for example `ricemath.physstats.cash(counts, model)`. The first vector sets the length. Each count must be a whole number from 0 to 4294967295. A bad call stops with an error that names the input. These functions use double precision only.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Numbers with an uncertainty
 
