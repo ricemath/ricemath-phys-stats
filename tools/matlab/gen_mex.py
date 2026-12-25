@@ -22,7 +22,8 @@ FIELDS = {"cls_values": ["cl_sb", "cl_b", "cls"],
 # Hand-kept table for the four Cash functions with vector inputs (owner decision, option 1).
 # Kinds: U = vector of counts (whole numbers 0 to 4294967295), D = vector of reals, S = one real.
 # The length comes from the first vector input; all vectors must have that length.
-# capi/ has no vector form of these functions; the MEX gateway (matlab/src/mex_core.c) makes the calls.
+# capi/ has no vector form of these functions; the MEX gateway (matlab/src/mex_core.c)
+# makes the calls.
 VECTOR = {
     "cash": {"help": "Cash statistic of counts against a model, one value.",
              "inputs": [("counts", "U", "events"), ("model", "D", "events")],
@@ -42,7 +43,7 @@ VECTOR = {
 
 
 def vector_file(name: str) -> str:
-    """Render the .m wrapper of a vector function: it passes the vectors to the gateway as they are."""
+    """Render the .m wrapper of a vector function: it passes the vectors to the gateway."""
     spec = VECTOR[name]
     inputs = ", ".join(p for p, _, _ in spec["inputs"])
     units = [f"% {p}: " + ("whole numbers from 0 to 4294967295 (counts); vectors have one length."
