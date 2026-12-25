@@ -21,7 +21,7 @@ def _uint(name: str, value: float) -> int:
     return value
 
 
-def _prototype(name: str, args: list[Any], out: Any) -> Callable[..., int]:
+def _prototype(name: str, args: list[type], out: type) -> Callable[..., int]:
     """Set the argument and result types of one native function and return it."""
     native = getattr(LIB, "rm_physstats_" + name)
     native.argtypes = [*args, c.POINTER(out), c.POINTER(ErrorDetail)]
@@ -29,14 +29,14 @@ def _prototype(name: str, args: list[Any], out: Any) -> Callable[..., int]:
     return native
 
 
-def _call(native: Callable[..., int], out: Any, *args: Any) -> Any:
+def _call(native: Callable[..., int], out: type, *args: object) -> object:
     """Call with fresh output and detail storage; raise PhysStatsError on failure."""
     result, detail = out(), ErrorDetail()
     check(native(*args, c.byref(result), c.byref(detail)), detail)
     return tuple(result) if isinstance(result, c.Array) else result.value
 
 
-def _scalar_functions(suffix: str, real: Any) -> dict[str, Callable[..., Any]]:
+def _scalar_functions(suffix: str, real: type) -> dict[str, Callable[..., Any]]:
     """Build the beta and fraction functions of one precision."""
     pair = real * 2
     beta_cdf = _prototype("beta_cdf" + suffix, [real] * 3, real)
@@ -99,7 +99,7 @@ def _counts(name: str, values: Sequence[int]) -> object:
     return (c.c_uint32 * len(values))(*(_uint(name, v) for v in values))
 
 
-def _slice_functions(suffix: str, real: Any) -> dict[str, Callable[..., Any]]:
+def _slice_functions(suffix: str, real: type) -> dict[str, Callable[..., Any]]:
     """Build the Cash, C and W statistics of one precision."""
     pointer, count_pointer = c.POINTER(real), c.POINTER(c.c_uint32)
     sizes = [c.c_size_t]
