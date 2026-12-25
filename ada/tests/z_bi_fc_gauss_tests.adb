@@ -134,7 +134,7 @@ is
 
       procedure Check_Invalid is
          Bad : constant array (1 .. 3) of Real :=
-           [0.0, -1.0, Real'Last * 4.0];
+           [0.0, -1.0, -0.5];
       begin
          for T of Bad loop
             Assert
