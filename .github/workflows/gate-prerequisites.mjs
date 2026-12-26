@@ -323,3 +323,28 @@ test('a release workflow whose check job runs the full gate fails the check', ()
   );
   assert.throws(() => checkRelease(workflow));
 });
+
+function releaseCiJobs() {
+  const text = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8');
+  const parts = text.split(/^  (native|musl|emulated):$/m);
+  return { native: parts[2], musl: parts[4], emulated: parts[6] };
+}
+
+for (const [job, body] of Object.entries(releaseCiJobs())) {
+  test(`release-ci.yml: the ${job} job tests the unpacked package`, () => {
+    assert.match(body, /cargo package --no-verify --allow-dirty --locked/);
+    assert.match(body, /tar -xzf/);
+    assert.match(body, /cd [^\n]*\$LIB_CRATE"?-\*/);
+  });
+}
+
+test('release-ci.yml: the native and the Alpine job check for exactly one .crate file', () => {
+  const jobs = releaseCiJobs();
+  for (const job of ['native', 'musl', 'emulated']) {
+    assert.match(jobs[job], /expected exactly one \.crate file/, job);
+  }
+});
+
+test('release-ci.yml: the Windows path of the unpacked package goes through cygpath', () => {
+  assert.match(releaseCiJobs().native, /RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"/);
+});

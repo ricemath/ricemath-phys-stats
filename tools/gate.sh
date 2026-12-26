@@ -180,6 +180,69 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+ROOT_GATE="$PWD"
+rm -rf target/package-gate
+# The tests bake in CARGO_MANIFEST_DIR; a build kept from an earlier temporary folder would read
+# fixtures at a path that no longer exists.
+rm -rf target/package-test
+pkg_tmp="$(mktemp -d "${TMPDIR:-/tmp}/physstats-package.XXXXXX")"
+mkdir "$pkg_tmp/src" "$pkg_tmp/bin"
+if cargo package --no-verify --allow-dirty --offline --target-dir target/package-gate >/dev/null 2>&1; then
+  pkg_crates=(target/package-gate/package/ricemath-phys-stats-*.crate)
+  { [[ ${#pkg_crates[@]} -eq 1 && -f "${pkg_crates[0]}" ]]; } || fail "expected exactly one .crate file"
+  tar -xzf "${pkg_crates[0]}" -C "$pkg_tmp/src"
+else
+  # The shared number crate is not on the registry yet, so cargo cannot make the .crate file.
+  # Copy the files that `cargo package --list` names; point the patch at the checked copy.
+  echo "NOTE: cargo package cannot resolve ricemath-core; using the file list of the package"
+  python3 -I - "$ROOT_GATE" "$pkg_tmp/src/ricemath-phys-stats-copy" <<'PY_COPY'
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+root, dest = Path(sys.argv[1]), Path(sys.argv[2])
+listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=True, cwd=root).stdout
+for name in listing.split():
+    if name in ("Cargo.toml.orig", ".cargo_vcs_info.json"):
+        continue
+    target = dest / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(root / name, target)
+manifest = (dest / "Cargo.toml").read_text()
+manifest = re.sub(r"(?m)^(members|exclude) = .*\n", "", manifest)
+manifest = manifest.replace('path = "vendor/generated/num-core"',
+                            f'path = "{root / "vendor/generated/num-core"}"')
+(dest / "Cargo.toml").write_text(manifest)
+PY_COPY
+fi
+for tool_name in cargo rustc cc gcc ld as ar; do
+  tool_path="$(command -v "$tool_name" || true)"
+  if [[ -n "$tool_path" ]]; then ln -s "$tool_path" "$pkg_tmp/bin/$tool_name"; fi
+done
+for tool_name in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool_name" > "$pkg_tmp/bin/$tool_name"
+  chmod +x "$pkg_tmp/bin/$tool_name"
+done
+pkg_dirs=("$pkg_tmp"/src/ricemath-phys-stats-*)
+pkg_log="$pkg_tmp/test.log"
+pkg_status=0
+(cd "${pkg_dirs[0]}" && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$ROOT_GATE/target/package-test" cargo test --offline) > "$pkg_log" 2>&1 || pkg_status=$?
+if [[ $pkg_status -ne 0 ]]; then cat "$pkg_log"; fi
+pkg_total=0
+while IFS= read -r pkg_line; do
+  if [[ "$pkg_line" =~ ^test\ result:\ ok\.\ ([0-9]+)\ passed ]]; then pkg_total=$((pkg_total + BASH_REMATCH[1])); fi
+done < "$pkg_log"
+rm -f "$pkg_tmp/bin/"* "$pkg_tmp/test.log"
+rm -rf "$pkg_tmp/src"
+rmdir "$pkg_tmp/bin" "$pkg_tmp"
+[[ $pkg_status -eq 0 ]] || fail "tests of the unpacked package failed (exit $pkg_status)"
+echo "unpacked package: $pkg_total tests passed"
+[[ $pkg_total -gt 0 ]] || fail "the unpacked package ran 0 tests"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
