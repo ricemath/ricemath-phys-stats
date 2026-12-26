@@ -20,7 +20,9 @@ function test_count_ratio()
         name = ['ricemath.physstats.', names.(cols{1})];
         if strcmp(want{2}, 'none')
             [result, fault] = feval(name, args{:});
-            assert(isempty(result));
+            assert(isnan(result.upper), lines{index});
+            low = str2double(want{1});
+            assert(abs(result.lower - low) <= 1e-10 * abs(low) + 1e-14, lines{index});
             assert(strcmp(fault.kind_name, 'absent_limit'), lines{index});
             absent = absent + 1;
         else
