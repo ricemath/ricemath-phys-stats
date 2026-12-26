@@ -167,9 +167,13 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### fraction_interval_wilson
 **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
 ### count_ratio_interval
-**In plain words:** Gives you limits for the ratio of two counts, scaled by their exposures. You need it to compare the rates of two sources. The upper limit may not exist, for example when `b` is 0 with the `"exact"` method. Then `high` is `NA_real_` and `attr(result, "kind")` is `"absent_limit"`. It is never a large number. When both limits exist the kind is `"ok"`.
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+The upper limit may not exist, for example when `b` is 0 with the `"exact"` method. Then `high` is `NA_real_` and `attr(result, "kind")` is `"absent_limit"`. It is never a large number. When both limits exist the kind is `"ok"`.
 ### hardness_ratio_interval
-**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts. You need it to compare two energy bands. Both limits always exist, so the kind is `"ok"`. The upper limit is 1 when the rate ratio has no upper limit.
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+Both limits always exist, so the kind is `"ok"`. The upper limit is 1 when the rate ratio has no upper limit.
 ### cash
 **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 ### cstat

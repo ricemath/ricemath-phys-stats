@@ -1522,7 +1522,7 @@ fraction_interval_wilson(k, n, cl) -> tuple[float, float]
 count_ratio_interval(a, b, exposure_a, exposure_b, cl, method="exact", prior_a=0.5, prior_b=0.5) -> RatioInterval
 ```
 
-**In plain words:** Gives you limits for the ratio of two counts, scaled by their exposures. You need it to compare the rates of two sources.
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
 
 **Inputs:** `a` and `b` whole counts; exposures above 0; `cl` above 0 and below 1; `method` `"exact"`, `"wilson"` or `"bayes"` (or 0, 1, 2); priors above 0, used by `"bayes"` only.
 
@@ -1536,7 +1536,7 @@ count_ratio_interval(a, b, exposure_a, exposure_b, cl, method="exact", prior_a=0
 hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method="exact", prior_a=0.5, prior_b=0.5) -> RatioInterval
 ```
 
-**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts. You need it to compare two energy bands.
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
 
 **Inputs:** as for `count_ratio_interval`.
 
