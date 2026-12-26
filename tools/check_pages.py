@@ -89,6 +89,32 @@ def crate_functions(root: Path) -> list[str]:
     return [name for name in names if name.islower()]
 
 
+HEADER = "capi/include/ricemath_physstats.h"
+
+
+def header_functions(root: Path) -> set[str]:
+    """Return the function names that the C header declares (rm_physstats_<name>)."""
+    text = (root / HEADER).read_text()
+    names = re.findall(r"\brm_physstats_(\w+)\s*\(", text)
+    return {n[:-4] if n.endswith("_f32") else n for n in names}
+
+
+def check_missing_claims(root: Path, pages: list[str], names: set[str]) -> list[str]:
+    """Fault when a page says a function is missing that the C header declares."""
+    errs = []
+    for rel in pages:
+        f = root / rel
+        if not f.is_file():
+            continue
+        for num, line in enumerate(f.read_text().splitlines(), 1):
+            if not re.search(r"\b(does not|do not|doesn't|don't) have\b|\bnot yet\b|\bnot available\b", line):
+                continue
+            for name in re.findall(r"`(\w+)`", line):
+                if name in names:
+                    errs.append(f"{rel}:{num}: says {name} is missing, but {HEADER} declares it")
+    return errs
+
+
 def sections(text: str) -> dict[str, str]:
     """Map each header name to the text below it, up to the next header."""
     out, name, buf = {}, None, []
@@ -184,6 +210,8 @@ def run(root: Path) -> list[str]:
         if f.name in SPECIAL or MARK in text:
             errs += check_page(rel, text, funcs, ref)
     errs += check_uncertainty_guide(root, ftext)
+    all_pages = [str(f.relative_to(root)) for f in files if f.is_file()]
+    errs += check_missing_claims(root, all_pages, header_functions(root))
     return errs
 
 
@@ -243,6 +271,13 @@ def self_test() -> None:
     assert check_page("p.md", skip, funcs, ref) == []
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
     assert check_page("p.md", tech, funcs, ref) == []
+    hdr = {"beta_cdf", "cash"}
+    assert check_missing_claims(ROOT, [], hdr) == []
+    tmp = Path(__import__("tempfile").mkdtemp())
+    (tmp / "p.md").write_text("The library does not have `beta_cdf` yet.\n")
+    assert check_missing_claims(tmp, ["p.md"], hdr), "missing claim not found"
+    (tmp / "p.md").write_text("The library has `beta_cdf`. `cash` is not available in Ada.\n")
+    assert check_missing_claims(tmp, ["p.md"], hdr) == [], "false fault"
     assert check_functions(good.replace("### slope", "### x"), funcs)
     assert check_functions(good.replace("**In plain words:** Says how steep.", "Text."), funcs)
     print("check_pages self-test ok")
