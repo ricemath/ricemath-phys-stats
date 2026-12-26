@@ -34,7 +34,9 @@ def _method(method: "int | str") -> int:
 
 
 def _build(
-    prefix: str, suffix: str, real: type[c.c_double] | type[c.c_float],
+    prefix: str,
+    suffix: str,
+    real: type[c.c_double] | type[c.c_float],
 ) -> Callable[..., RatioInterval]:
     """Build one limit function of one precision."""
     native = getattr(LIB, f"rm_physstats_{prefix}_ratio_interval{suffix}")
