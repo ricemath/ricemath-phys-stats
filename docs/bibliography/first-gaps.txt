@@ -1,7 +1,4 @@
 # The functions that were not complete when the register began. This list only gets shorter.
-Measured::*
-Measured::exact
-Measured::new
 asimov_discovery_z
 asimov_discovery_z_propagate
 asimov_discovery_z_u

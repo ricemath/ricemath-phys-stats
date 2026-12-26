@@ -1724,7 +1724,7 @@ for warnings, correlated inputs and outputs that are unavailable.
 
 ## Sources
 
-**Bibliography:** 78 of 108 public functions have a complete source or derivation and 30 are listed as gaps. See [the bibliography](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/bibliography.md).
+**Bibliography:** 74 of 104 public functions have a complete source or derivation and 30 are listed as gaps. See [the bibliography](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/bibliography.md).
 
 The formulas come from the mathematics of the normal and Poisson distributions and of likelihood ratios. The methods and their sources are:
 
