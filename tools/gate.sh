@@ -180,6 +180,39 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
+ROOT_GATE="$PWD"
+rm -rf target/package-gate
+cargo package --no-verify --allow-dirty --offline --target-dir target/package-gate >/dev/null
+pkg_tmp="$(mktemp -d "${TMPDIR:-/tmp}/physstats-package.XXXXXX")"
+pkg_crates=(target/package-gate/package/ricemath-phys-stats-*.crate)
+{ [[ ${#pkg_crates[@]} -eq 1 && -f "${pkg_crates[0]}" ]]; } || fail "expected exactly one .crate file"
+mkdir "$pkg_tmp/src" "$pkg_tmp/bin"
+tar -xzf "${pkg_crates[0]}" -C "$pkg_tmp/src"
+for tool_name in cargo rustc cc gcc ld as ar; do
+  tool_path="$(command -v "$tool_name" || true)"
+  if [[ -n "$tool_path" ]]; then ln -s "$tool_path" "$pkg_tmp/bin/$tool_name"; fi
+done
+for tool_name in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool_name" > "$pkg_tmp/bin/$tool_name"
+  chmod +x "$pkg_tmp/bin/$tool_name"
+done
+pkg_dirs=("$pkg_tmp"/src/ricemath-phys-stats-*)
+pkg_log="$pkg_tmp/test.log"
+pkg_status=0
+(cd "${pkg_dirs[0]}" && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$ROOT_GATE/target/package-test" cargo test --offline) > "$pkg_log" 2>&1 || pkg_status=$?
+if [[ $pkg_status -ne 0 ]]; then cat "$pkg_log"; fi
+pkg_total=0
+while IFS= read -r pkg_line; do
+  if [[ "$pkg_line" =~ ^test\ result:\ ok\.\ ([0-9]+)\ passed ]]; then pkg_total=$((pkg_total + BASH_REMATCH[1])); fi
+done < "$pkg_log"
+rm -f "$pkg_tmp/bin/"* "$pkg_tmp/test.log"
+rm -rf "$pkg_tmp/src"
+rmdir "$pkg_tmp/bin" "$pkg_tmp"
+[[ $pkg_status -eq 0 ]] || fail "tests of the unpacked package failed (exit $pkg_status)"
+echo "unpacked package: $pkg_total tests passed"
+[[ $pkg_total -gt 0 ]] || fail "the unpacked package ran 0 tests"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

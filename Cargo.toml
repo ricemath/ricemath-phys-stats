@@ -16,6 +16,16 @@ include = [
     # Tests of the repository (documents, tools, other language folders), not of the crate.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
     "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
+    # Tests that read a file outside the package or start python3, node, git, bash or a
+    # compiler, with the support files that only they use. The gate still runs them.
+    "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_docs.rs",
+    "!/tests/ada_uncertain_list.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/cobol_uncertain_list.rs", "!/tests/binding_coverage.rs",
+    "!/tests/matlab_coverage.rs", "!/tests/poisson_method_docs.rs",
+    "!/tests/uncertainty_guide.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/wheels_manylinux.rs", "!/tests/gate_gnatcheck.rs",
+    "!/tests/tool_present/**", "!/tests/sverif/**", "!/tests/bibliography/**",
+    "!/tests/features/**", "!/tests/c/**", "!/tests/c-archives/**", "!/tests/*.py",
 ]
 
 [lib]
