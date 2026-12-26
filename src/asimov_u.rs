@@ -138,6 +138,10 @@ fn exclusion_slopes(s: f64, b: f64, z: f64) -> [f64; 2] {
 /// # See also
 ///
 /// [`asimov_exclusion_z_u`], [`asimov_discovery_z_unc_u`].
+///
+/// # References
+///
+/// Same method as `asimov_discovery_z`; see its entry.
 pub fn asimov_discovery_z_u<T: Float>(
     s: Measured<T>,
     b: Measured<T>,
@@ -173,6 +177,10 @@ pub fn asimov_discovery_z_u<T: Float>(
 /// # See also
 ///
 /// [`asimov_exclusion_z_propagate`].
+///
+/// # References
+///
+/// Same method as `asimov_discovery_z`; see its entry.
 pub fn asimov_discovery_z_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -219,6 +227,10 @@ pub fn asimov_discovery_z_propagate<T: Float>(
 /// # See also
 ///
 /// [`asimov_discovery_z_u`].
+///
+/// # References
+///
+/// Same method as `asimov_exclusion_z`; see its entry.
 pub fn asimov_exclusion_z_u<T: Float>(
     s: Measured<T>,
     b: Measured<T>,
@@ -253,6 +265,10 @@ pub fn asimov_exclusion_z_u<T: Float>(
 /// # See also
 ///
 /// [`asimov_discovery_z_propagate`].
+///
+/// # References
+///
+/// Same method as `asimov_exclusion_z`; see its entry.
 pub fn asimov_exclusion_z_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -301,6 +317,10 @@ pub fn asimov_exclusion_z_propagate<T: Float>(
 /// # See also
 ///
 /// [`asimov_discovery_z_u`].
+///
+/// # References
+///
+/// Same method as `asimov_discovery_z_unc`; see its entry.
 pub fn asimov_discovery_z_unc_u<T: Float>(
     s: Measured<T>,
     b: Measured<T>,
@@ -340,6 +360,10 @@ pub fn asimov_discovery_z_unc_u<T: Float>(
 /// # See also
 ///
 /// [`asimov_discovery_z_propagate`].
+///
+/// # References
+///
+/// Same method as `asimov_discovery_z_unc`; see its entry.
 pub fn asimov_discovery_z_unc_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],

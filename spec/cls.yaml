@@ -14,6 +14,7 @@ formula: "CLs = P(N <= n; s + b) / P(N <= n; b); s_up solves CLs(s_up) = 1 - cl;
 range_note: "n <= 1e6; s finite >= 0; b finite, 0 <= b <= 1e7 (b > 0 for the expected limits); cl finite in (0, 1)"
 citations:
   - source: "Read, A. L. (2002), Presentation of search results: the CLs technique; not read in the seed session"
+    work: read2002
     locator: "missing"
     read: none
   - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"

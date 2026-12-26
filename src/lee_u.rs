@@ -84,6 +84,10 @@ fn lee_propagate<T: Float>(
 /// # See also
 ///
 /// [`trials_factor_u`], [`sidak_p_global_u`].
+///
+/// # References
+///
+/// Same method as `gross_vitells_p_global`; see its entry.
 pub fn gross_vitells_p_global_u<T: Float>(
     q: Measured<T>,
     n_ref: Measured<T>,
@@ -125,6 +129,10 @@ pub fn gross_vitells_p_global_u<T: Float>(
 /// # See also
 ///
 /// [`trials_factor_propagate`].
+///
+/// # References
+///
+/// Same method as `gross_vitells_p_global`; see its entry.
 pub fn gross_vitells_p_global_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -162,6 +170,10 @@ pub fn gross_vitells_p_global_propagate<T: Float>(
 /// # See also
 ///
 /// [`gross_vitells_p_global_u`].
+///
+/// # References
+///
+/// Same method as `trials_factor`; see its entry.
 pub fn trials_factor_u<T: Float>(
     q: Measured<T>,
     n_ref: Measured<T>,
@@ -203,6 +215,10 @@ pub fn trials_factor_u<T: Float>(
 /// # See also
 ///
 /// [`gross_vitells_p_global_propagate`].
+///
+/// # References
+///
+/// Same method as `trials_factor`; see its entry.
 pub fn trials_factor_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
@@ -240,6 +256,10 @@ pub fn trials_factor_propagate<T: Float>(
 /// # See also
 ///
 /// [`gross_vitells_p_global_u`].
+///
+/// # References
+///
+/// Same method as `sidak_p_global`; see its entry.
 pub fn sidak_p_global_u<T: Float>(
     p_local: Measured<T>,
     trials: Measured<T>,
@@ -278,6 +298,10 @@ pub fn sidak_p_global_u<T: Float>(
 /// # See also
 ///
 /// [`trials_factor_propagate`].
+///
+/// # References
+///
+/// Same method as `sidak_p_global`; see its entry.
 pub fn sidak_p_global_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],

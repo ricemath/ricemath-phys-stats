@@ -38,6 +38,10 @@ const TOP: f64 = MAX_MEAN as f64;
 /// # See also
 ///
 /// [`lr_discovery_z_u`].
+///
+/// # References
+///
+/// Same method as `discovery_p_value`; see its entry.
 pub fn discovery_p_value_u<T: Float>(
     n: u32,
     b: Measured<T>,
@@ -72,6 +76,10 @@ pub fn discovery_p_value_u<T: Float>(
 /// # See also
 ///
 /// [`lr_discovery_z_propagate`].
+///
+/// # References
+///
+/// Same method as `discovery_p_value`; see its entry.
 pub fn discovery_p_value_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -123,6 +131,10 @@ pub fn discovery_p_value_propagate<T: Float>(
 /// # See also
 ///
 /// [`discovery_p_value_u`].
+///
+/// # References
+///
+/// Same method as `lr_discovery_z`; see its entry.
 pub fn lr_discovery_z_u<T: Float>(n: u32, b: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     lr_discovery_z_propagate(n, [b.value()], [b.std_dev()], None).map(|p| p.output)
 }
@@ -153,6 +165,10 @@ pub fn lr_discovery_z_u<T: Float>(n: u32, b: Measured<T>) -> Result<Uncertain<T>
 /// # See also
 ///
 /// [`discovery_p_value_propagate`].
+///
+/// # References
+///
+/// Same method as `lr_discovery_z`; see its entry.
 pub fn lr_discovery_z_propagate<T: Float>(
     n: u32,
     value: [T; 1],

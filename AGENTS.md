@@ -9,7 +9,11 @@
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** ROOT and RooFit/RooStats code (LGPL), Numerical
    Recipes (any edition, book code or text), GSL, the R `stats` sources and any other GPL or LGPL code.
-   Papers, reports and books may be read.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source
+   works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others),
+   a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula
+   and number to a source that was read; a number from memory is not a source. A free paper gives us the
+   formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    Do not write the code of a statistics package (pyhf, scipy, ROOT, `statrs`) from memory. mpmath, numpy
    and scipy are reference value sources only: call them, do not read their source.
@@ -98,6 +102,10 @@ or the lint tables.
    goes through `libm` (through the `Float` trait), so results are bit-identical on every platform.
 3. Every public function has a spec in `spec/` with the routes O, X and P, all three tested through
    `tests/common/` and the test file of the spec.
+3a. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`. `python3 -I tools/bibliography.py --check` (in the gate) fails without them. A function
+   that is not complete goes in `docs/missing-citations.txt`; a function whose only named source is a paid
+   standard stays there with the reason "only a paid standard; closed by the owner's decision of 2026-12-25".
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo, python3 (standard library) and the lint tools it finds on `PATH`.
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's

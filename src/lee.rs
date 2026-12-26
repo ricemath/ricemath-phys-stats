@@ -86,6 +86,12 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
 ///
 /// [`trials_factor`] divides this bound by the local p-value;
 /// [`sidak_p_global`] combines independent trials.
+///
+/// # References
+///
+/// Method: `docs/methods/lee.md#gross_vitells_p_global`.
+/// Source: Gross and Vitells (2010): no locator yet; not read.
+/// Status: a gap; its source or derivation is not complete.
 pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     global_and_local(q, n_ref, q_ref).map(|(g, _)| g)
 }
@@ -129,6 +135,11 @@ pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, E
 ///
 /// [`gross_vitells_p_global`] returns the global bound;
 /// [`sidak_p_global`] combines a specified number of independent trials.
+///
+/// # References
+///
+/// Method: `docs/methods/lee.md#trials_factor`.
+/// Source: Gross and Vitells (2010): no locator yet; not read.
 pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     let (g, p_local) = global_and_local(q, n_ref, q_ref)?;
     if p_local < T::MIN_POSITIVE {
@@ -180,6 +191,11 @@ pub fn trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
 ///
 /// [`gross_vitells_p_global`] uses an up-crossing bound;
 /// [`trials_factor`] gives the ratio of that bound to its local p-value.
+///
+/// # References
+///
+/// Method: `docs/methods/lee.md#sidak_p_global`.
+/// The definition or the derivation is in the method section.
 pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error> {
     if !p_local.is_finite() || p_local < T::ZERO || p_local > T::ONE {
         return Err(invalid("p_local", "must be finite and in [0, 1]"));

@@ -41,6 +41,10 @@ const TOP: f64 = MAX_MEAN as f64;
 /// # See also
 ///
 /// [`cls_upper_limit_u`].
+///
+/// # References
+///
+/// Same method as `cls_values`; see its entry.
 pub fn cls_values_u<T: Float>(
     n: u32,
     s: Measured<T>,
@@ -80,6 +84,10 @@ pub fn cls_values_u<T: Float>(
 /// # See also
 ///
 /// [`cls_upper_limit_propagate`].
+///
+/// # References
+///
+/// Same method as `cls_values`; see its entry.
 pub fn cls_values_propagate<T: Float>(
     n: u32,
     value: [T; 2],
@@ -152,6 +160,10 @@ fn upper_slopes(count: u32, bf: f64, cl: f64, s: f64) -> [f64; 2] {
 /// # See also
 ///
 /// [`cls_expected_limits_u`].
+///
+/// # References
+///
+/// Same method as `cls_upper_limit`; see its entry.
 pub fn cls_upper_limit_u<T: Float>(
     n: u32,
     b: Measured<T>,
@@ -192,6 +204,10 @@ pub fn cls_upper_limit_u<T: Float>(
 /// # See also
 ///
 /// [`cls_values_propagate`].
+///
+/// # References
+///
+/// Same method as `cls_upper_limit`; see its entry.
 pub fn cls_upper_limit_propagate<T: Float>(
     n: u32,
     value: [T; 2],
@@ -271,6 +287,10 @@ fn seam_at(k0: u32, q: f64, b0: f64, other: f64) -> f64 {
 /// # See also
 ///
 /// [`cls_upper_limit_u`].
+///
+/// # References
+///
+/// Same method as `cls_expected_limits`; see its entry.
 pub fn cls_expected_limits_u<T: Float>(
     b: Measured<T>,
     cl: Measured<T>,
@@ -311,6 +331,10 @@ pub fn cls_expected_limits_u<T: Float>(
 /// # See also
 ///
 /// [`cls_upper_limit_propagate`].
+///
+/// # References
+///
+/// Same method as `cls_expected_limits`; see its entry.
 pub fn cls_expected_limits_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
