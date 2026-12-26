@@ -64,6 +64,8 @@ The C function column omits its output pointer and optional error detail pointer
 | `PHYSSTATS.FRACTION_MEDIAN_BAYES` | k ≤ n (counts), n ≥ 1, priorA > 0, priorB > 0 | `rm_physstats_fraction_median_bayes` |
 | `PHYSSTATS.FRACTION_INTERVAL_EXACT` | k ≤ n (counts), n ≥ 1, cl in (0, 1) | `rm_physstats_fraction_interval_exact` |
 | `PHYSSTATS.FRACTION_INTERVAL_WILSON` | k ≤ n (counts), n ≥ 1, cl in (0, 1) | `rm_physstats_fraction_interval_wilson` |
+| `PHYSSTATS.COUNT_RATIO_INTERVAL` | a, b (counts, a + b ≥ 1), exposureA, exposureB > 0, cl in (0, 1), method (0 exact, 1 Wilson, 2 Bayes), priorA, priorB > 0 | `rm_physstats_count_ratio_interval` |
+| `PHYSSTATS.HARDNESS_RATIO_INTERVAL` | hard, soft (counts, hard + soft ≥ 1), exposureHard, exposureSoft > 0, cl in (0, 1), method, priorA, priorB > 0 | `rm_physstats_hardness_ratio_interval` |
 
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
@@ -77,6 +79,8 @@ Scalar functions return one cell. These functions spill one row, from left to ri
 | `CLS_EXPECTED_LIMITS` | minus_2, minus_1, median, plus_1, plus_2 (signal events) |
 | `FC_ACCEPTANCE` | n_min, n_max (event counts) |
 | `FC_INTERVAL`, `CENTRAL_INTERVAL` | mu_min, mu_max (events) |
+| `COUNT_RATIO_INTERVAL` | low, high (rate ratio); high is the cell error `#N/A` when the upper limit does not exist |
+| `HARDNESS_RATIO_INTERVAL` | low, high (from -1 to 1); high is 1 when the rate ratio has no upper limit |
 
 `UPPER_LIMIT`, `LOWER_LIMIT` and the CLs limits return events;
 `EXPECTED_CLS_LIMIT` returns the same units as sigma. `ONOFF_PROFILE_B` returns

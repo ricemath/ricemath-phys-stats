@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Fortran, MATLAB, COBOL, Perl and Excel XLL: `count_ratio_interval` and `hardness_ratio_interval` give limits for the ratio of two counts and for the hardness ratio. A limit that does not exist is NaN with a status or kind (Fortran, MATLAB, COBOL), `undef` with the kind `absent_limit` (Perl) or the cell error `#N/A` (XLL). The hardness upper limit is 1 when the rate ratio has none.
 - Python, R, Java and C#: `count_ratio_interval` and `hardness_ratio_interval` (C#: `CountRatioInterval`, `HardnessRatioInterval`; Java: `RatioLimits.count`, `RatioLimits.hardness`) give limits for the ratio of two counts and for the hardness ratio, with the methods exact, wilson and bayes. An upper limit that does not exist is `None` (Python), `NA_real_` (R), an empty `OptionalDouble` (Java) or `null` (C#), each with the kind `absent_limit`, never a number. Tests replay the oracle rows of the Rust functions.
 - Docs: the WebAssembly page no longer says that the C library lacks the ten functions `beta_cdf` to `wstat`; the gate's page check now fails on a page that says the C library lacks a function the C header declares.
 - MATLAB and Octave: `cash`, `cstat`, `cstat_expected` and `wstat` take vectors of counts and reals (double precision). A bad call names the bad input. A coverage test fails when a function of the C header has no MATLAB file.

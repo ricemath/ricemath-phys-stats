@@ -2048,6 +2048,8 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-phys-stats/blob/main/PR
   0.518 17.735
   ```
 
+- **Other languages:** Fortran, MATLAB, COBOL, Perl and the Excel XLL have both functions over the C library. A limit that does not exist is NaN with a status or kind in Fortran, MATLAB and COBOL, `undef` with the kind `absent_limit` in Perl, and the cell error `#N/A` in the XLL.
+
 - **Method:** Given `a + b`, the count `a` is binomial with `p = r ea / (r ea + eb)`. It takes the limits of `p` from `fraction_interval_exact`, `fraction_interval_wilson` or `fraction_interval_bayes`, and maps them to `r = (p / (1 - p)) (eb / ea)`. The background is not subtracted.
 
 - **Sources:** see `spec/count_ratio.yaml` and `docs/expansion/count-ratio.md`. Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953; Park et al. (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406. Not read for this row.

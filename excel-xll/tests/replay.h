@@ -1,6 +1,7 @@
 #ifndef RICEMATH_XLL_TEST_REPLAY_H
 #define RICEMATH_XLL_TEST_REPLAY_H
 #include <errno.h>
+#include <math.h>
 #include <limits.h>
 /* Replay of the results file through the UDFs. Included by harness.c; uses its rows table.
  * Line format: R, type, function number, label, argument bits, result bits, status, field. */
@@ -11,6 +12,7 @@ union entry {
     XLOPER12 *(*f3)(double, double, double);
     XLOPER12 *(*f4)(double, double, double, double);
     XLOPER12 *(*f5)(double, double, double, double, double);
+    XLOPER12 *(*f8)(double, double, double, double, double, double, double, double);
 };
 struct replay_stats { unsigned replayed, skipped, unregistered, differences; };
 static XLOPER12 *invoke(FARPROC address, size_t count, const double *a) {
@@ -21,6 +23,7 @@ static XLOPER12 *invoke(FARPROC address, size_t count, const double *a) {
     case 3: return e.f3(a[0], a[1], a[2]);
     case 4: return e.f4(a[0], a[1], a[2], a[3]);
     case 5: return e.f5(a[0], a[1], a[2], a[3], a[4]);
+    case 8: return e.f8(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
     default: return NULL;
     }
 }
@@ -33,7 +36,7 @@ static int same_bits(double x, double y) {
 static int parse_bits(const char *text, double *out) {
     if (strcmp(text, "-") == 0) { return 0; }
     int count = 0;
-    for (const char *p = text; count < 5; ++count) {
+    for (const char *p = text; count < 8; ++count) {
         char digits[17] = {0};
         if (strspn(p, "0123456789abcdef") != 16) { return -1; }
         memcpy(digits, p, 16);
@@ -46,20 +49,29 @@ static int parse_bits(const char *text, double *out) {
     }
     return -1;
 }
-static int result_matches(const XLOPER12 *result, int status, const double *expected, int count) {
-    if (result == NULL) { return 0; }
-    if (status != 0) {
-        int32_t kind = rm_physstats_error_kind(status);
-        int32_t err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
-        return result->xltype == xltypeErr && result->val.err == err;
-    }
-    if (count == 1) { return result->xltype == xltypeNum && same_bits(result->val.num, expected[0]); }
+static int cell_matches(const XLOPER12 *cell, double expected) {
+    if (isnan(expected)) { return cell->xltype == xltypeErr && cell->val.err == xlerrNA; }
+    return cell->xltype == xltypeNum && same_bits(cell->val.num, expected);
+}
+static int array_matches(const XLOPER12 *result, const double *expected, int count) {
     if (result->xltype != xltypeMulti || result->val.array.rows != 1 || result->val.array.columns != count) { return 0; }
     for (int i = 0; i < count; ++i) {
-        const XLOPER12 *cell = &result->val.array.lparray[i];
-        if (cell->xltype != xltypeNum || !same_bits(cell->val.num, expected[i])) { return 0; }
+        if (cell_matches(&result->val.array.lparray[i], expected[i]) == 0) { return 0; }
     }
     return 1;
+}
+static int error_matches(const XLOPER12 *result, int status) {
+    int32_t kind = rm_physstats_error_kind(status);
+    int32_t err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
+    return result->xltype == xltypeErr && result->val.err == err;
+}
+/* The limit that does not exist is #N/A in its cell; the other cells keep their numbers. */
+static int result_matches(const XLOPER12 *result, int status, const double *expected, int count) {
+    if (result == NULL) { return 0; }
+    if (rm_physstats_error_kind(status) == RM_PHYSSTATS_ABSENT_LIMIT) { return array_matches(result, expected, count); }
+    if (status != 0) { return error_matches(result, status); }
+    if (count == 1) { return result->xltype == xltypeNum && same_bits(result->val.num, expected[0]); }
+    return array_matches(result, expected, count);
 }
 static void note(struct replay_stats *stats, const char *label, const char *what) {
     ++stats->differences;
@@ -84,7 +96,7 @@ static void replay_line(HMODULE module, char *const *f, struct replay_stats *sta
     }
     if ((size_t)id >= sizeof(rows) / sizeof(rows[0])) { ++stats->unregistered; return; }
     FARPROC address = GetProcAddress(module, rows[id].proc);
-    double args[5] = {0}; double expected[5] = {0};
+    double args[8] = {0}; double expected[8] = {0};
     int arg_count = parse_bits(f[4], args);
     int count = parse_bits(f[5], expected);
     int status = (int)parsed_status;

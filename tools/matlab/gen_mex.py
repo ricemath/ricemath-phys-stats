@@ -23,6 +23,11 @@ FIELDS = {
     "count_ratio_interval": ["lower", "upper"],
     "hardness_ratio_interval": ["lower", "upper"],
 }
+# Prototypes in the header that carry no comment line get their help text here.
+HELP = {"count_ratio_interval": "Limits of the ratio of two counts; upper is NaN when absent "
+        "(kind absent_limit).",
+        "hardness_ratio_interval": "Limits of the hardness ratio (hard - soft) / (hard + soft)."}
+
 
 
 # Hand-kept table for the four Cash functions with vector inputs (owner decision, option 1).
@@ -187,12 +192,13 @@ def measured_bindings() -> tuple[str, str]:
 def generate() -> dict[str, str]:
     """Parse paired numerical exports and render every owned generated file."""
     header = (ROOT / "capi/include/ricemath_physstats.h").read_text()
-    pattern = r"/\* ([^\n]+) \*/\nint32_t rm_physstats_(\w+)\(([^;]+)\);"
+    pattern = r"(?:/\* ([^\n]+) \*/\n)?int32_t rm_physstats_(\w+)\(([^;]+)\);"
     files = {"miss_hit.cfg": "enable: false\n"}
     bodies, entries = [], []
-    for help_text, name, signature in re.findall(pattern, header):
-        if name.endswith("_f32"):
+    for found_help, name, signature in re.findall(pattern, header):
+        if name.endswith("_f32") or not (found_help or name in HELP):
             continue
+        help_text = found_help or HELP[name]
         params = signature.split(", ")[:-2]
         output = signature.split(", ")[-2]
         body, entry = adapter(name, params, output)
