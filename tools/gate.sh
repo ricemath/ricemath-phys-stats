@@ -183,6 +183,9 @@ PY_PACKAGE
 step "crates.io package: unpack the .crate file and run its tests with no python3, node or git"
 ROOT_GATE="$PWD"
 rm -rf target/package-gate
+# The tests bake in CARGO_MANIFEST_DIR; a build kept from an earlier temporary folder would read
+# fixtures at a path that no longer exists.
+rm -rf target/package-test
 pkg_tmp="$(mktemp -d "${TMPDIR:-/tmp}/physstats-package.XXXXXX")"
 mkdir "$pkg_tmp/src" "$pkg_tmp/bin"
 if cargo package --no-verify --allow-dirty --offline --target-dir target/package-gate >/dev/null 2>&1; then
