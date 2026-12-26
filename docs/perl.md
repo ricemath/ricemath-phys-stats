@@ -210,7 +210,10 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 | `trials_factor_f32` | `q n_ref q_ref` | number | [trials_factor](#trials_factor) |
 | `sidak_p_global` | `p_local trials` | number | [sidak_p_global](#sidak_p_global) |
 | `sidak_p_global_f32` | `p_local trials` | number | [sidak_p_global](#sidak_p_global) |
-| `count_ratio_interval` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) | | `count_ratio_interval_f32` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) | | `hardness_ratio_interval` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) | | `hardness_ratio_interval_f32` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) |
+| `count_ratio_interval` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) |
+| `count_ratio_interval_f32` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) |
+| `hardness_ratio_interval` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) |
+| `hardness_ratio_interval_f32` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) |
 
 ### `normal_sf`
 
