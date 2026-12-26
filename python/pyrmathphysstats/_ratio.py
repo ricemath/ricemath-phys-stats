@@ -23,7 +23,7 @@ class RatioInterval(NamedTuple):
     kind: str
 
 
-def _method(method: "int | str") -> int:
+def _method(method: object) -> int:
     """Return the C method code of a name or a code."""
     if isinstance(method, str) and method in METHODS:
         return METHODS[method]
@@ -68,9 +68,9 @@ def _build(
         args = (_uint("first", first), _uint("second", second), exposure_first, exposure_second)
         code = native(*args, cl, _method(method), prior_a, prior_b, c.byref(out), c.byref(detail))
         if code & 255 == ABSENT_LIMIT:
-            return RatioInterval(float(out[0]), None, "absent_limit")
+            return RatioInterval(out[0], None, "absent_limit")
         check(code, detail)
-        return RatioInterval(float(out[0]), float(out[1]), "ok")
+        return RatioInterval(out[0], out[1], "ok")
 
     return limits
 
