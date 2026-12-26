@@ -87,6 +87,8 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 | `fraction_median_bayes(k, n, prior_a, prior_b)` | as for `fraction_interval_bayes`, no `cl` | fraction, 0 to 1 |
 | `fraction_interval_exact(k, n, cl)` | `k`, `n`, `cl` as above | named pair `low`, `high`, fractions |
 | `fraction_interval_wilson(k, n, cl)` | `k`, `n`, `cl` as above | named pair `low`, `high`, fractions |
+| `count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b)` | `a`, `b` whole counts; exposures above 0; `cl` above 0, below 1; `method` `"exact"`, `"wilson"` or `"bayes"` (or 0, 1, 2); priors above 0, used by `"bayes"` only | named pair `low`, `high` with the attribute `kind` |
+| `hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b)` | as for `count_ratio_interval` | named pair `low`, `high`, inside -1 to 1, with the attribute `kind` |
 | `cash(counts, model)` | `counts`, whole numbers; `model`, expected counts above 0; same length | Cash statistic |
 | `cstat(counts, model)` | as for `cash` | C statistic, 0 for a perfect fit |
 | `cstat_expected(model)` | `model`, expected counts above 0 | named pair `mean`, `variance` |
@@ -164,6 +166,10 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 **In plain words:** Gives you the Clopper-Pearson range of a fraction. You need it when the range must cover the true value at least `cl` of the time.
 ### fraction_interval_wilson
 **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
+### count_ratio_interval
+**In plain words:** Gives you limits for the ratio of two counts, scaled by their exposures. You need it to compare the rates of two sources. The upper limit may not exist, for example when `b` is 0 with the `"exact"` method. Then `high` is `NA_real_` and `attr(result, "kind")` is `"absent_limit"`. It is never a large number. When both limits exist the kind is `"ok"`.
+### hardness_ratio_interval
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts. You need it to compare two energy bands. Both limits always exist, so the kind is `"ok"`. The upper limit is 1 when the rate ratio has no upper limit.
 ### cash
 **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
 ### cstat
@@ -184,7 +190,7 @@ Each input is one number. Counts are whole numbers. Each function also takes `si
 ### fc_gauss_interval_sigma
 **In plain words:** Gives you the interval of a mean that cannot be negative, for a measured value with standard deviation `sigma`. You need it when the value is not in units of its standard deviation.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Numbers with uncertainty
 The calls above take plain numbers. The same functions also take a number with an uncertainty. Plain calls do not change: they keep their signatures, errors, return types and result bits, and the package has no `Imports` entry. The name of the function and the order of the inputs are the same. An uncertain input is an object of S3 class `uncertain` with the helpers `nominal()` and `std_dev()` and the operators `+`, `-` and `*`. This program shows both calls side by side with a small class that has one independent source:

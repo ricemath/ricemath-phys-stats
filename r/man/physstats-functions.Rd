@@ -12,6 +12,7 @@
 \alias{beta_cdf} \alias{beta_quantile} \alias{fraction_interval_bayes} \alias{fraction_median_bayes}
 \alias{fraction_interval_exact} \alias{fraction_interval_wilson} \alias{cash} \alias{cstat}
 \alias{cstat_expected} \alias{wstat}
+\alias{count_ratio_interval} \alias{hardness_ratio_interval}
 \title{Statistics for counting experiments}
 \description{
 Probabilities, significances, limits and intervals for experiments that count rare events.
