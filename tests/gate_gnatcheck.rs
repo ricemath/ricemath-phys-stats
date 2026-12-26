@@ -26,9 +26,9 @@ fn run_step(name: &str, fake: &str, stale_report: Option<&str>) -> Output {
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
-    fs::create_dir_all(dir.join("target/ada")).unwrap();
+    fs::create_dir_all(dir.join("target/ada/lib")).unwrap();
     if let Some(text) = stale_report {
-        fs::write(dir.join("target/ada/gnatcheck.out"), text).unwrap();
+        fs::write(dir.join("target/ada/lib/gnatcheck.out"), text).unwrap();
     }
     let fake_path = bin.join("gnatcheck");
     fs::write(&fake_path, format!("#!/usr/bin/env bash\n{fake}\n")).unwrap();
@@ -62,7 +62,7 @@ fn gnatcheck_findings_are_printed_with_file_line_and_rule() {
         return;
     }
     // Given a gnatcheck run with a finding in its report, when the gate step runs, then it prints the file, line, column and rule text and fails.
-    let fake = "printf 'ada/src/x.adb:3:5: rule Broken_Rule\\n' > \"$PWD/target/ada/gnatcheck.out\"\nexit 1";
+    let fake = "printf 'ada/src/x.adb:3:5: rule Broken_Rule\\n' > \"$PWD/target/ada/lib/gnatcheck.out\"\nexit 1";
     let output = run_step("findings", fake, None);
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -84,7 +84,7 @@ fn gnatcheck_without_report_prints_the_path_and_fails() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stdout}{stderr}");
-    assert!(stderr.contains("target/ada/gnatcheck.out"), "{stderr}");
+    assert!(stderr.contains("target/ada/lib/gnatcheck.out"), "{stderr}");
     assert!(stderr.contains("gnatcheck: some message"), "{stderr}");
 }
 
