@@ -43,6 +43,8 @@ module ricemath_physstats
   integer(c_int32_t), parameter, public :: PHYSSTATS_NULL_POINTER = 3
   integer(c_int32_t), parameter, public :: PHYSSTATS_PANIC = 4
   integer(c_int32_t), parameter, public :: PHYSSTATS_UNKNOWN_ERROR = 5
+  !> A limit does not exist: the value is IEEE NaN and the call gives this status.
+  integer(c_int32_t), parameter, public :: PHYSSTATS_ABSENT_LIMIT = 6
 
   !> Optional error detail of a call; the layout of RmPhysstatsErrorDetail.
   type, bind(c) :: physstats_detail
