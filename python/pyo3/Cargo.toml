@@ -17,6 +17,8 @@ ricemath-phys-stats = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 # The C exports are linked into the module file (src/keep.rs), so a source package needs no built C library.
 ricemath-phys-stats-capi = { path = "../../capi" }
+# Named here so that the source package holds the checked copy that the patch below uses.
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 # Until ricemath-core 0.1.3 is published: the checked copy written by the factory import step.
 [patch.crates-io]

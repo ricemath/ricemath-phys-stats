@@ -103,6 +103,7 @@ name = "pyrmathphysstats-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-phys-stats",
  "ricemath-phys-stats-capi",
 ]
