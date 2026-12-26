@@ -134,7 +134,7 @@ end
 function check_coverage(root)
     % Every function with a measured form accepts a record, and none is missed.
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
-    [status, listed] = system(['python3 -I "', generator, '" --list']);
+    [status, listed] = system(['python3 -I "', generator, '" --list-measured']);
     assert(status, 0);
     names = strsplit(strtrim(listed), '\n');
     scope = fileread(fullfile(root, 'docs', 'uncertainty-scope.md'));
