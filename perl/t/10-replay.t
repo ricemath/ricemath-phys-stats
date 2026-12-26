@@ -48,7 +48,10 @@ my %LATER = map { $_ => 1 }
 
 # The beta, fraction and Cash functions replay tests/data/fraction_cash.tsv in t/06-fraction-cash.t.
     qw(beta_cdf beta_quantile fraction_interval_bayes fraction_median_bayes fraction_interval_exact
-    fraction_interval_wilson cash cstat cstat_expected wstat);
+    fraction_interval_wilson cash cstat cstat_expected wstat),
+
+    # The ratio-of-counts and hardness-ratio functions replay tests/data in t/07-ratio.t.
+    qw(count_ratio_interval hardness_ratio_interval);
 is( [ sort grep { !$LATER{s/_f32\z//xmsr} } @Math::RiceMath::PhysStats::EXPORT_OK ],
     [ sort map { ( $_, "${_}_f32" ) } @names ],
     'table covers the entire public API'

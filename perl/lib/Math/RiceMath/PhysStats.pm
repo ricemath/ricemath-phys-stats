@@ -204,6 +204,57 @@ our @EXPORT_OK;
 }
 ## use critic
 
+# Limits of the ratio of two counts and of the hardness ratio. Each returns a hash reference
+# with lower, upper and kind. A limit that does not exist is undef and the kind is 'absent_limit'.
+my %RATIO_ARGS = (
+    count_ratio_interval    => [qw(a b exposure_a exposure_b cl method prior_a prior_b)],
+    hardness_ratio_interval =>
+        [qw(hard soft exposure_hard exposure_soft cl method prior_a prior_b)],
+);
+my %RATIO_METHOD = ( exact => 0, wilson => 1, bayes => 2 );
+my $ABSENT_LIMIT = 6;
+
+sub _ratio_method {
+    my ($method) = @_;
+    return $RATIO_METHOD{$method} if defined $method && exists $RATIO_METHOD{$method};
+    return $method                if defined $method && $method =~ /\A[0-9]+\z/xms;
+    return _array_fault( 'method', 'must be exact, wilson, bayes, or 0, 1, 2' );
+}
+
+sub _make_ratio {
+    my ( $name, $suffix ) = @_;
+    my $type = $suffix ? 'float' : 'double';
+    my @in   = ( 'uint32', 'uint32', ($type) x 3, 'uint32', ($type) x 2 );
+    my $call;
+    return sub {
+        croak "$name$suffix needs 8 arguments" if @_ != 8;
+        my @args = @_;
+        $args[5] = _ratio_method( $args[5] );
+        $call ||= ffi()
+            ->function( "rm_physstats_$name$suffix" => [ @in, "$type\[2]", $DETAIL ] => 'sint32' );
+        my $detail = Math::RiceMath::PhysStats::FFI->new;
+        my $value  = [ 0, 0 ];
+        my $status = $call->call( @args, $value, $detail );
+        if ( ( $status & 255 ) == $ABSENT_LIMIT ) {
+            return { lower => $value->[0], upper => undef, kind => 'absent_limit' };
+        }
+        check( $status, $detail );
+        return { lower => $value->[0], upper => $value->[1], kind => 'ok' };
+    };
+}
+
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- the subs are made from one table
+{
+    no strict 'refs';
+    for my $name ( sort keys %RATIO_ARGS ) {
+        for my $suffix ( q{}, '_f32' ) {
+            *{ __PACKAGE__ . "::$name$suffix" } = _make_ratio( $name, $suffix );
+            push @EXPORT_OK, "$name$suffix";
+        }
+    }
+}
+## use critic
+
 # Functions over arrays of bins. Each input is an array reference, or the number tau.
 # 'u' is a list of counts, 'r' a list of reals, 't' a real number; the output is one real or a pair.
 my %ARRAY = (
@@ -453,6 +504,22 @@ C<fc_gauss_interval_sigma(2.0, 2.0, 0.9)>. Returns the same interval for standar
 =head2 fc_gauss_interval_sigma_f32
 
 C<fc_gauss_interval_sigma_f32(2.0, 2.0, 0.9)>. Single-precision form of L</fc_gauss_interval_sigma>.
+
+=head2 count_ratio_interval
+
+C<count_ratio_interval(5, 2, 1.0, 1.0, 0.9, 'exact', 1, 1)>. Returns a hash reference C<{lower, upper, kind}>: the limits of the ratio of the rate of C<a> counts (exposure C<exposure_a>) to the rate of C<b> counts (exposure C<exposure_b>) at central level C<cl>. C<method> is C<exact>, C<wilson> or C<bayes> (or 0, 1, 2); C<prior_a> and C<prior_b> are used by C<bayes>. When the upper limit does not exist (C<b> is 0 with C<exact> or C<wilson>), C<upper> is C<undef> and C<kind> is C<absent_limit>; it is never 0. Otherwise C<kind> is C<ok>. These functions take no measured input.
+
+=head2 count_ratio_interval_f32
+
+Single-precision form of L</count_ratio_interval>.
+
+=head2 hardness_ratio_interval
+
+C<hardness_ratio_interval(5, 2, 1.0, 1.0, 0.9, 'exact', 1, 1)>. Returns a hash reference C<{lower, upper, kind}> for the hardness ratio C<(Rh - Rs) / (Rh + Rs)> from C<hard> and C<soft> counts. Both limits are in [-1, 1] and C<kind> is C<ok>; when the upper limit of the rate ratio does not exist, C<upper> is 1. These functions take no measured input.
+
+=head2 hardness_ratio_interval_f32
+
+Single-precision form of L</hardness_ratio_interval>.
 
 =head2 asimov_discovery_z
 

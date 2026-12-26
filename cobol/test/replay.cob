@@ -102,6 +102,7 @@
        01 WANT-KIND PIC X(40).
        01 FIELD-NAME PIC X(40).
        01 MODE-FRAC PIC 9 VALUE 0.
+       01 ABSENT-ROWS BINARY-LONG VALUE 0.
        01 REL COMP-2.
        01 KEY-NAME PIC X(40).
        01 DETAIL-FIELD PIC X(32).
@@ -122,6 +123,14 @@
            MOVE "64" TO BITS
            PERFORM REPLAY-FILE
            MOVE 0 TO MODE-FRAC
+           MOVE 2 TO MODE-FRAC
+           MOVE "tests/data/count_ratio.tsv" TO FIXTURE-PATH
+           PERFORM REPLAY-FILE
+           MOVE 0 TO MODE-FRAC
+           IF ABSENT-ROWS = 0
+               MOVE "no absent row" TO WHAT
+               PERFORM EXPECT-FAIL
+           END-IF
            PERFORM CHECK-REJECTIONS
            DISPLAY "failures: " FAILURES
            IF FAILURES > 0
@@ -160,6 +169,10 @@
                PERFORM FRACTION-LINE
                EXIT PARAGRAPH
            END-IF
+           IF MODE-FRAC = 2
+               PERFORM RATIO-LINE
+               EXIT PARAGRAPH
+           END-IF
            IF HEADER-SEEN = 0
                MOVE 1 TO HEADER-SEEN
                EXIT PARAGRAPH
@@ -188,6 +201,81 @@
                ELSE
                    PERFORM CHECK-REJECTED
                END-IF
+           END-IF
+           .
+
+      *> A row of tests/data/count_ratio.tsv: kind, arguments with "|", two values or "none".
+      *> The tolerance is that of the Rust test: 1e-9 absolute plus 1e-9 relative. A limit that
+      *> does not exist gives the status RM-ABSENT-LIMIT and a NaN, never a number that looks real.
+       RATIO-LINE.
+           MOVE SPACES TO FIELD-TABLE ARG-TEXTS KEY-NAME
+           UNSTRING FIXTURE-LINE DELIMITED BY X"09" INTO
+               FLD (1) FLD (2) FLD (3)
+           EVALUATE FUNCTION TRIM(FLD (1))
+               WHEN "ratio"
+                   MOVE "count_ratio_interval" TO KEY-NAME
+               WHEN "hardness"
+                   MOVE "hardness_ratio_interval" TO KEY-NAME
+               WHEN OTHER
+                   EXIT PARAGRAPH
+           END-EVALUATE
+           MOVE "1" TO ARG-TEXT-7 ARG-TEXT-8
+           UNSTRING FLD (2) DELIMITED BY "|" INTO
+               ARG-TEXT-1 ARG-TEXT-2 ARG-TEXT-3 ARG-TEXT-4 ARG-TEXT-5 ARG-TEXT-6
+               ARG-TEXT-7 ARG-TEXT-8
+           EVALUATE FUNCTION TRIM(ARG-TEXT-6)
+               WHEN "exact"
+                   MOVE "0" TO ARG-TEXT-6
+               WHEN "wilson"
+                   MOVE "1" TO ARG-TEXT-6
+               WHEN OTHER
+                   MOVE "2" TO ARG-TEXT-6
+           END-EVALUATE
+           MOVE SPACES TO FN-KEY
+           STRING FUNCTION TRIM(KEY-NAME) ":64" DELIMITED BY SIZE
+               INTO FN-KEY
+           MOVE SPACES TO WHAT
+           STRING FUNCTION TRIM(KEY-NAME) "(" FUNCTION TRIM(FLD (2)) ")"
+               DELIMITED BY SIZE INTO WHAT
+           MOVE SPACES TO FLD (4) FLD (5)
+           UNSTRING FLD (3) DELIMITED BY SPACE INTO FLD (4) FLD (5)
+           PERFORM CALL-FUNCTION
+           ADD 1 TO ROWS
+           MOVE 1.0E-9 TO REL
+           MOVE FLD (4) TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO WANT
+           IF FUNCTION TRIM(FLD (5)) = "none"
+               ADD 1 TO ABSENT-ROWS
+               IF RC NOT = RM-ABSENT-LIMIT OR VAL (2) = VAL (2)
+                   MOVE "absent limit not marked" TO WHAT
+                   PERFORM EXPECT-FAIL
+               END-IF
+               MOVE 1 TO IDX
+               PERFORM CHECK-RATIO-CLOSE
+               EXIT PARAGRAPH
+           END-IF
+           IF RC NOT = RM-OK
+               MOVE "returned an error" TO WHAT
+               PERFORM EXPECT-FAIL
+               EXIT PARAGRAPH
+           END-IF
+           MOVE 1 TO IDX
+           PERFORM CHECK-RATIO-CLOSE
+           MOVE FLD (5) TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO WANT
+           MOVE 2 TO IDX
+           PERFORM CHECK-RATIO-CLOSE
+           .
+
+       CHECK-RATIO-CLOSE.
+           COMPUTE DIFF = FUNCTION ABS(VAL (IDX) - WANT)
+           COMPUTE BOUND = 1.0E-9 + 1.0E-9 * FUNCTION ABS(WANT)
+           IF DIFF > BOUND
+               DISPLAY "got " VAL (IDX) " want " WANT
+               MOVE "differs" TO WHAT
+               PERFORM EXPECT-FAIL
            END-IF
            .
 

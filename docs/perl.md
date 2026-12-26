@@ -210,6 +210,10 @@ All arguments are positional. A call with the wrong number of arguments stops wi
 | `trials_factor_f32` | `q n_ref q_ref` | number | [trials_factor](#trials_factor) |
 | `sidak_p_global` | `p_local trials` | number | [sidak_p_global](#sidak_p_global) |
 | `sidak_p_global_f32` | `p_local trials` | number | [sidak_p_global](#sidak_p_global) |
+| `count_ratio_interval` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) |
+| `count_ratio_interval_f32` | `a b exposure_a exposure_b cl method prior_a prior_b` | `{...}` | [count_ratio_interval](#count_ratio_interval) |
+| `hardness_ratio_interval` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) |
+| `hardness_ratio_interval_f32` | `hard soft exposure_hard exposure_soft cl method prior_a prior_b` | `{...}` | [hardness_ratio_interval](#hardness_ratio_interval) |
 
 ### `normal_sf`
 
@@ -1476,7 +1480,37 @@ printf "%.15g\n%.15g\n", normal_sf(1.96), normal_sf_f32(1.96);
 The module returns the numbers of the C library without change. The C library comes from the Rust library, and the tests compare each of its results with the Rust result and with a high-precision reference. The Perl tests replay every test row through the module and compare the values, the codes and the error details with the Rust results. The tests do not guarantee the accuracy for every input. The function sections of the Rust library give the limits of each function. The single-precision forms have less precision, about 7 decimal digits.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+### count_ratio_interval
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Call:** `count_ratio_interval($a, $b, $exposure_a, $exposure_b, $cl, $method, $prior_a, $prior_b)`; the form `count_ratio_interval_f32` gives single precision.
+
+**Inputs:**
+- `a`, `b`: the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `method`: 0 for exact, 1 for Wilson, 2 for Bayes (Perl also takes `exact`, `wilson`, `bayes`). `prior_a` and `prior_b` are the Bayes prior parameters, above 0.
+
+**Result:** a hash reference `{lower, upper, kind}`. A limit that does not exist is `undef` and `kind` is `'absent_limit'`; otherwise `kind` is `'ok'`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (an exception object).
+
+### hardness_ratio_interval
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Call:** `hardness_ratio_interval($hard, $soft, $exposure_hard, $exposure_soft, $cl, $method, $prior_a, $prior_b)`; the form `hardness_ratio_interval_f32` gives single precision.
+
+**Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` of `count_ratio_interval`.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`, `prior_a`, `prior_b`: as above.
+
+**Result:** a hash reference `{lower, upper, kind}`, from -1 to 1. No hardness limit is absent: when the rate ratio has no upper limit, `upper` is 1 and `kind` is `'ok'`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (an exception object).
+
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## More on numbers with an uncertainty
 

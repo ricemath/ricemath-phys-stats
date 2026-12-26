@@ -21,4 +21,5 @@ t/01-smoke.t
 t/04-uncertain.t
 t/05-z-bi-fc-gauss.t
 t/06-fraction-cash.t
+t/07-ratio.t
 t/22-pod.t

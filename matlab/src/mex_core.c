@@ -119,12 +119,34 @@ static mxArray *failed_call(int32_t code, const RmPhysstatsErrorDetail *detail,
         detail->field, detail->reason);
     return NULL;
 }
+static void read_args(const Binding *binding, const mxArray *prhs[], size_t i, double *args)
+{
+    for (int j = 0; j < binding->inputs; ++j) {
+        args[j] = mxGetPr(prhs[j + 2])[i];
+        if ((binding->counts & (1U << (unsigned int)j)) != 0U &&
+            (!isfinite(args[j]) || args[j] < 0 || args[j] > UINT32_MAX ||
+             floor(args[j]) != args[j])) {
+            invalid("Counts must be integers in uint32 range");
+        }
+    }
+}
+static mxArray *pack_outputs(const Binding *binding, mxArray **outputs)
+{
+    if (binding->outputs == 1) { return outputs[0]; }
+    const char *fields[5] = {NULL};
+    for (int j = 0; j < binding->outputs; ++j) { fields[j] = binding->fields[j]; }
+    mxArray *result = mxCreateStructMatrix(1, 1, binding->outputs, fields);
+    for (int j = 0; j < binding->outputs; ++j) { mxSetFieldByNumber(result, 0, j, outputs[j]); }
+    return result;
+}
 static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray **error_out)
 {
     const bool single = mxIsLogicalScalarTrue(prhs[1]);
     mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     if (binding->count_output) { type = mxUINT32_CLASS; }
     mxArray *outputs[5] = {NULL};
+    int32_t absent_code = 0;
+    RmPhysstatsErrorDetail absent_detail = {0};
     for (int j = 0; j < binding->outputs; ++j) {
         outputs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[2]),
             mxGetDimensions(prhs[2]), type, mxREAL);
@@ -133,28 +155,24 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray 
         double args[5] = {0};
         double values[5] = {0};
         RmPhysstatsErrorDetail detail = {0};
-        for (int j = 0; j < binding->inputs; ++j) {
-            args[j] = mxGetPr(prhs[j + 2])[i];
-            if ((binding->counts & (1U << (unsigned int)j)) != 0U &&
-                (!isfinite(args[j]) || args[j] < 0 || args[j] > UINT32_MAX ||
-                 floor(args[j]) != args[j])) {
-                invalid("Counts must be integers in uint32 range");
-            }
-        }
+        read_args(binding, prhs, i, args);
         const int32_t code = binding->call(args, values, single, &detail);
-        if (code != 0) {
+        const bool absent = rm_physstats_error_kind(code) == RM_PHYSSTATS_ABSENT_LIMIT;
+        if (absent) {
+            /* A limit that does not exist: the value is NaN and the kind says absent_limit. */
+            absent_code = code;
+            absent_detail = detail;
+        }
+        if (code != 0 && !absent) {
             return failed_call(code, &detail, error_out, outputs, binding->outputs);
         }
         for (int j = 0; j < binding->outputs; ++j) { write_value(outputs[j], i, values[j]); }
     }
-    if (binding->outputs == 1) { return outputs[0]; }
-    const char *fields[5] = {NULL};
-    for (int j = 0; j < binding->outputs; ++j) { fields[j] = binding->fields[j]; }
-    mxArray *result = mxCreateStructMatrix(1, 1, binding->outputs, fields);
-    for (int j = 0; j < binding->outputs; ++j) {
-        mxSetFieldByNumber(result, 0, j, outputs[j]);
+    if (absent_code != 0 && error_out != NULL) {
+        mxDestroyArray(*error_out);
+        *error_out = error_detail(absent_code, &absent_detail);
     }
-    return result;
+    return pack_outputs(binding, outputs);
 }
 static bool plain_double(const mxArray *item)
 {
