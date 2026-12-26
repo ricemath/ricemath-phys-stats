@@ -89,6 +89,34 @@ def crate_functions(root: Path) -> list[str]:
     return [name for name in names if name.islower()]
 
 
+HEADER = "capi/include/ricemath_physstats.h"
+
+
+def header_functions(root: Path) -> set[str]:
+    """Return the function names that the C header declares (rm_physstats_<name>)."""
+    text = (root / HEADER).read_text()
+    names = re.findall(r"\brm_physstats_(\w+)\s*\(", text)
+    return {n.removesuffix("_f32") for n in names}
+
+
+def check_missing_claims(root: Path, pages: list[str], names: set[str]) -> list[str]:
+    """Fault when a page says the C library lacks a function that the C header declares."""
+    errs = []
+    for rel in pages:
+        f = root / rel
+        if not f.is_file():
+            continue
+        for num, line in enumerate(f.read_text().splitlines(), 1):
+            pat = r"\bC library\b[^.]*\b(does not|do not|doesn't|don't|not yet)\b"
+            if not re.search(pat, line):
+                continue
+            for name in re.findall(r"`(\w+)`", line):
+                if name in names:
+                    msg = f"{rel}:{num}: says {name} is missing, but {HEADER} declares it"
+                    errs.append(msg)
+    return errs
+
+
 def sections(text: str) -> dict[str, str]:
     """Map each header name to the text below it, up to the next header."""
     out, name, buf = {}, None, []
@@ -184,6 +212,8 @@ def run(root: Path) -> list[str]:
         if f.name in SPECIAL or MARK in text:
             errs += check_page(rel, text, funcs, ref)
     errs += check_uncertainty_guide(root, ftext)
+    all_pages = [str(f.relative_to(root)) for f in files if f.is_file()]
+    errs += check_missing_claims(root, all_pages, header_functions(root))
     return errs
 
 
@@ -226,8 +256,8 @@ def self_test() -> None:
     )
     page = good.replace("rafter_length", "RafterLength").replace("slope", "NewSlope")
     ref = {"rafter_length": "Says how long.", "slope": "Says how steep."}
-    assert check_functions(good, funcs) == []
-    assert check_page("p.md", page, funcs, ref) == []
+    assert not check_functions(good, funcs)
+    assert not check_page("p.md", page, funcs, ref)
     cases = {
         "missing section": (page.replace("### NewSlope", "### other"), "not documented"),
         "changed words": (page.replace("how long", "how far"), "plain words differ"),
@@ -240,9 +270,16 @@ def self_test() -> None:
         errs = check_page("p.md", text, funcs, ref)
         assert any(want in e and "p.md" in e for e in errs), label
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
-    assert check_page("p.md", skip, funcs, ref) == []
+    assert not check_page("p.md", skip, funcs, ref)
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
-    assert check_page("p.md", tech, funcs, ref) == []
+    assert not check_page("p.md", tech, funcs, ref)
+    hdr = {"beta_cdf", "cash"}
+    assert not check_missing_claims(ROOT, [], hdr)
+    tmp = Path(__import__("tempfile").mkdtemp())
+    (tmp / "p.md").write_text("The C library does not have `beta_cdf` yet.\n")
+    assert check_missing_claims(tmp, ["p.md"], hdr), "missing claim not found"
+    (tmp / "p.md").write_text("The library has `beta_cdf`. `cash` is not available in Ada.\n")
+    assert not check_missing_claims(tmp, ["p.md"], hdr), "false fault"
     assert check_functions(good.replace("### slope", "### x"), funcs)
     assert check_functions(good.replace("**In plain words:** Says how steep.", "Text."), funcs)
     print("check_pages self-test ok")

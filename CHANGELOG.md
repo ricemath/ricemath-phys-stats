@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- Docs: the WebAssembly page no longer says that the C library lacks the ten functions `beta_cdf` to `wstat`; the gate's page check now fails on a page that says the C library lacks a function the C header declares.
 - MATLAB and Octave: `cash`, `cstat`, `cstat_expected` and `wstat` take vectors of counts and reals (double precision). A bad call names the bad input. A coverage test fails when a function of the C header has no MATLAB file.
 - WebAssembly and JavaScript: `countRatioInterval` and `hardnessRatioInterval` give limits for the ratio of two counts and for the hardness ratio, with the methods `'exact'`, `'wilson'` and `{ kind: 'bayes', priorA, priorB }`. An upper limit that does not exist is `null`, not a number. Excel add-in: `PHYSSTATS.COUNT_RATIO_INTERVAL` and `PHYSSTATS.HARDNESS_RATIO_INTERVAL`; an upper limit that does not exist is the cell error `#N/A`. Tests replay the oracle rows of the Rust functions.
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line, column and rule text) from `target/ada/gnatcheck.out`, deletes that report before each run, and prints the gnatcheck output and the report path when no finding is there.
