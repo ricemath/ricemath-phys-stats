@@ -82,7 +82,10 @@ func TestFcGaussReplay(t *testing.T) {
 		}
 	}
 	got, err := FcGaussIntervalSigma(16.0, 2.0, 0.9)
-	want, _ := FcGaussInterval(8.0, 0.9)
+	want, werr := FcGaussInterval(8.0, 0.9)
+	if werr != nil {
+		t.Fatalf("base interval: %v", werr)
+	}
 	if err != nil || !near(got[0], 2*want[0], 1e-12) || !near(got[1], 2*want[1], 1e-12) {
 		t.Fatalf("sigma %v vs %v (%v)", got, want, err)
 	}

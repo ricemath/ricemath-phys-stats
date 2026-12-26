@@ -390,9 +390,16 @@ def wrapper(name: str, inputs: list, otype: str, size: int) -> str:
     for other in arrays[1:]:
         text += f"    if (size({other}) /= size({arrays[0]})) then\n"
         text += "      code = PHYSSTATS_INVALID_INPUT\n"
-        text += f"      call reject(code, '{other}', 'must have the same length as {arrays[0]}', detail)\n"
+        text += (
+            f"      call reject(code, '{other}', "
+            f"'must have the same length as {arrays[0]}', detail)\n"
+        )
         text += "      return\n    end if\n"
-    call = ["int(size(" + arrays[0] + "), c_size_t)" if n == "len" and arrays else n for n in (*(n for _, n in inputs), "out", "detail")]
+    call_names = (*(n for _, n in inputs), "out", "detail")
+    call = [
+        "int(size(" + arrays[0] + "), c_size_t)" if n == "len" and arrays else n
+        for n in call_names
+    ]
     if count_out:
         call[-2] = "raw"
         text += "    raw = 0\n"
