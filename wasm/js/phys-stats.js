@@ -289,12 +289,13 @@ function makePrecision(ex, names, callName, callUName) {
   for (const [member, fn, listNames, fields, front] of ARRAY_TABLE) {
     /** @param {...any} values */
     precision[member] = (...values) => {
+      /** @type {any[]} */
       const lists = values.slice(front.length);
       const head = values.slice(0, front.length);
       if (values.length !== front.length + listNames.length) {
         throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
       }
-      lists.forEach((list, i) => {
+      lists.forEach((/** @type {any} */ list, /** @type {number} */ i) => {
         if (!Array.isArray(list) && !ArrayBuffer.isView(list)) {
           throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', listNames[i], 'must be an array of numbers');
         }

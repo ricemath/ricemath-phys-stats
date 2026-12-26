@@ -154,9 +154,9 @@ func FcGaussInterval[T Float](x, cl T) ([2]T, error) {
 	if x >= 0 {
 		mHi = x + d
 	} else {
-		a0, err := fcGaussAccept(0, cl, d)
-		if err != nil {
-			return [2]T{}, err
+		a0, err0 := fcGaussAccept(0, cl, d)
+		if err0 != nil {
+			return [2]T{}, err0
 		}
 		if a0[0] > x {
 			return [2]T{}, &NoValueError{Reason: "x lies in no acceptance interval"}
