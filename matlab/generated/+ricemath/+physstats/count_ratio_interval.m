@@ -1,5 +1,5 @@
 function [result, err] = count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b)
-% Interval for the ratio of two Poisson counts with exposures; out points to two values.
+% Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).
 % Usage: result = ricemath.physstats.count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
 % a: dimensionless (Gaussian standard deviations for z and n_sigma).
