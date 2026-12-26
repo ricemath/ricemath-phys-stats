@@ -107,11 +107,13 @@ def check_missing_claims(root: Path, pages: list[str], names: set[str]) -> list[
         if not f.is_file():
             continue
         for num, line in enumerate(f.read_text().splitlines(), 1):
-            if not re.search(r"\bC library\b[^.]*\b(does not|do not|doesn't|don't|not yet)\b", line):
+            pat = r"\bC library\b[^.]*\b(does not|do not|doesn't|don't|not yet)\b"
+            if not re.search(pat, line):
                 continue
             for name in re.findall(r"`(\w+)`", line):
                 if name in names:
-                    errs.append(f"{rel}:{num}: says {name} is missing, but {HEADER} declares it")
+                    msg = f"{rel}:{num}: says {name} is missing, but {HEADER} declares it"
+                    errs.append(msg)
     return errs
 
 
