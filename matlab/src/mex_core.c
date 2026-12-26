@@ -118,6 +118,8 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray 
     mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     if (binding->count_output) { type = mxUINT32_CLASS; }
     mxArray *outputs[5] = {NULL};
+    int32_t absent_code = 0;
+    RmPhysstatsErrorDetail absent_detail = {0};
     for (int j = 0; j < binding->outputs; ++j) {
         outputs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[2]),
             mxGetDimensions(prhs[2]), type, mxREAL);
@@ -135,10 +137,18 @@ static mxArray *evaluate(const Binding *binding, const mxArray *prhs[], mxArray 
             }
         }
         const int32_t code = binding->call(args, values, single, &detail);
-        if (code != 0) {
+        if (rm_physstats_error_kind(code) == RM_PHYSSTATS_ABSENT_LIMIT) {
+            /* A limit that does not exist: the value is NaN and the kind says absent_limit. */
+            absent_code = code;
+            absent_detail = detail;
+        } else if (code != 0) {
             return failed_call(code, &detail, error_out, outputs, binding->outputs);
         }
         for (int j = 0; j < binding->outputs; ++j) { write_value(outputs[j], i, values[j]); }
+    }
+    if (absent_code != 0 && error_out != NULL) {
+        mxDestroyArray(*error_out);
+        *error_out = error_detail(absent_code, &absent_detail);
     }
     if (binding->outputs == 1) { return outputs[0]; }
     const char *fields[5] = {NULL};
