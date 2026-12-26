@@ -84,10 +84,10 @@ def generate() -> dict[str, str]:
     pattern = r"(?:/\* ([^\n]+) \*/\n)?int32_t rm_physstats_(\w+)\(([^;]+)\);"
     files = {"miss_hit.cfg": "enable: false\n"}
     bodies, entries = [], []
-    for help_text, name, signature in re.findall(pattern, header):
-        if name.endswith("_f32") or not (help_text or name in HELP):
+    for found_help, name, signature in re.findall(pattern, header):
+        if name.endswith("_f32") or not (found_help or name in HELP):
             continue
-        help_text = help_text or HELP[name]
+        help_text = found_help or HELP[name]
         params = signature.split(", ")[:-2]
         output = signature.split(", ")[-2]
         body, entry = adapter(name, params, output)
