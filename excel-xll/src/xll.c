@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_physstats.h"
@@ -16,7 +17,7 @@ static XLOPER12 *finish(int32_t code, const double *values, int32_t count) {
         /* A limit that does not exist is the Excel error #N/A in its cell; the other cell is a number. */
         for (int32_t i = 0; i < count; ++i) {
             cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = values[i]};
-            if (values[i] != values[i]) { cells[i] = (XLOPER12){.xltype = xltypeErr, .val.err = xlerrNA}; }
+            if (isnan(values[i])) { cells[i] = (XLOPER12){.xltype = xltypeErr, .val.err = xlerrNA}; }
         }
         output = (XLOPER12){.xltype = xltypeMulti, .val.array = {.lparray = cells, .rows = 1, .columns = count}};
     } else if (code != RM_PHYSSTATS_OK) {

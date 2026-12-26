@@ -1,6 +1,7 @@
 #ifndef RICEMATH_XLL_TEST_REPLAY_H
 #define RICEMATH_XLL_TEST_REPLAY_H
 #include <errno.h>
+#include <math.h>
 #include <limits.h>
 /* Replay of the results file through the UDFs. Included by harness.c; uses its rows table.
  * Line format: R, type, function number, label, argument bits, result bits, status, field. */
@@ -48,31 +49,29 @@ static int parse_bits(const char *text, double *out) {
     }
     return -1;
 }
-static int result_matches(const XLOPER12 *result, int status, const double *expected, int count) {
-    if (result == NULL) { return 0; }
-    if (rm_physstats_error_kind(status) == RM_PHYSSTATS_ABSENT_LIMIT) {
-        /* The limit that does not exist is #N/A in its cell; the other cells keep their numbers. */
-        if (result->xltype != xltypeMulti || result->val.array.columns != count) { return 0; }
-        for (int i = 0; i < count; ++i) {
-            const XLOPER12 *cell = &result->val.array.lparray[i];
-            int good = expected[i] != expected[i] ? cell->xltype == xltypeErr && cell->val.err == xlerrNA
-                                                  : cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i]);
-            if (good == 0) { return 0; }
-        }
-        return 1;
-    }
-    if (status != 0) {
-        int32_t kind = rm_physstats_error_kind(status);
-        int32_t err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
-        return result->xltype == xltypeErr && result->val.err == err;
-    }
-    if (count == 1) { return result->xltype == xltypeNum && same_bits(result->val.num, expected[0]); }
+static int cell_matches(const XLOPER12 *cell, double expected) {
+    if (isnan(expected)) { return cell->xltype == xltypeErr && cell->val.err == xlerrNA; }
+    return cell->xltype == xltypeNum && same_bits(cell->val.num, expected);
+}
+static int array_matches(const XLOPER12 *result, const double *expected, int count) {
     if (result->xltype != xltypeMulti || result->val.array.rows != 1 || result->val.array.columns != count) { return 0; }
     for (int i = 0; i < count; ++i) {
-        const XLOPER12 *cell = &result->val.array.lparray[i];
-        if (cell->xltype != xltypeNum || !same_bits(cell->val.num, expected[i])) { return 0; }
+        if (cell_matches(&result->val.array.lparray[i], expected[i]) == 0) { return 0; }
     }
     return 1;
+}
+static int error_matches(const XLOPER12 *result, int status) {
+    int32_t kind = rm_physstats_error_kind(status);
+    int32_t err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
+    return result->xltype == xltypeErr && result->val.err == err;
+}
+/* The limit that does not exist is #N/A in its cell; the other cells keep their numbers. */
+static int result_matches(const XLOPER12 *result, int status, const double *expected, int count) {
+    if (result == NULL) { return 0; }
+    if (rm_physstats_error_kind(status) == RM_PHYSSTATS_ABSENT_LIMIT) { return array_matches(result, expected, count); }
+    if (status != 0) { return error_matches(result, status); }
+    if (count == 1) { return result->xltype == xltypeNum && same_bits(result->val.num, expected[0]); }
+    return array_matches(result, expected, count);
 }
 static void note(struct replay_stats *stats, const char *label, const char *what) {
     ++stats->differences;
