@@ -30,18 +30,23 @@ function [result, err] = ricemath_physstats_call(name, varargin)
     end
     [result, err] = ricemath_physstats_mex(name, use_single, varargin{:});
     if ~isempty(err)
-        if strcmp(err.kind_name, 'absent_limit')
-            % The value holds NaN for the limit that does not exist; the kind says why.
-            err.message = ['absent limit: ', err.reason];
-        elseif strcmp(err.kind_name, 'invalid_input')
-            err.message = ['invalid input ', err.field, ': ', err.reason];
-        elseif strcmp(err.kind_name, 'no_value')
-            err.message = ['no value: ', err.reason];
-        else
-            err.message = [err.kind_name, ': ', err.field, ': ', err.reason];
-        end
+        err.message = physstats_message(err);
         if nargout < 2 && ~strcmp(err.kind_name, 'absent_limit')
             error(['ricemath:physstats:', err.kind_name], '%s', err.message);
         end
+    end
+end
+
+function message = physstats_message(err)
+    % Build the text of one error record; absent_limit keeps NaN in the value.
+    switch err.kind_name
+        case 'absent_limit'
+            message = ['absent limit: ', err.reason];
+        case 'invalid_input'
+            message = ['invalid input ', err.field, ': ', err.reason];
+        case 'no_value'
+            message = ['no value: ', err.reason];
+        otherwise
+            message = [err.kind_name, ': ', err.field, ': ', err.reason];
     end
 end
