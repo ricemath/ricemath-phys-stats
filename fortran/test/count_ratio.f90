@@ -57,6 +57,12 @@ contains
     end do
   end function piece
 
+  function number_of(text) result(x)
+    character(len=*), intent(in) :: text
+    real(c_double) :: x
+    read (text, *) x
+  end function number_of
+
   function method_of(name) result(m)
     character(len=*), intent(in) :: name
     integer(c_int32_t) :: m
@@ -90,16 +96,16 @@ contains
       sp = index(want, ' ')
       low_text = want(1:sp - 1)
       high_text = trim(want(sp + 1:))
-      read (low_text, *) want_low
-      read (piece(args, '|', 1), *) a
-      read (piece(args, '|', 2), *) b
-      read (piece(args, '|', 3), *) e(1)
-      read (piece(args, '|', 4), *) e(2)
-      read (piece(args, '|', 5), *) e(3)
+      want_low = number_of(low_text)
+      a = nint(number_of(piece(args, '|', 1)))
+      b = nint(number_of(piece(args, '|', 2)))
+      e(1) = number_of(piece(args, '|', 3))
+      e(2) = number_of(piece(args, '|', 4))
+      e(3) = number_of(piece(args, '|', 5))
       prior = 1.0_c_double
       if (method_of(piece(args, '|', 6)) == 2) then
-        read (piece(args, '|', 7), *) prior(1)
-        read (piece(args, '|', 8), *) prior(2)
+        prior(1) = number_of(piece(args, '|', 7))
+        prior(2) = number_of(piece(args, '|', 8))
       end if
       pair = -17
       if (kind == 'ratio') then
@@ -115,7 +121,7 @@ contains
         call expect(code == PHYSSTATS_ABSENT_LIMIT .and. ieee_is_nan(pair(2)) .and. close_to(pair(1), want_low), &
                     kind // ' absent ' // args)
       else
-        read (high_text, *) want_high
+        want_high = number_of(high_text)
         call expect(code == PHYSSTATS_OK .and. close_to(pair(1), want_low) .and. close_to(pair(2), want_high), &
                     kind // ' ' // args)
       end if
