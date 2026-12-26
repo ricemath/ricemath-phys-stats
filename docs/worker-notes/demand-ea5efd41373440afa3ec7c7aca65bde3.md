@@ -2,3 +2,4 @@ Plan: Java already wraps ratio fns (throws on absent). Add Python, R, C# wrapper
 py: _ratio.py added + registered; next tests, R, C#, docs
 R wrapper+test written; need to build/run R test; then C#, docs
 R+Python docs done; next C# wrapper
+C# written; run dotnet test next

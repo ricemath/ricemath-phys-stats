@@ -180,11 +180,9 @@ Some C functions have no method, because the exception already gives their resul
 
 - `rm_physstats_error_kind`: the kind of a status code. The exception holds the kind as `Kind`, and no status code reaches the caller.
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
-- `rm_physstats_count_ratio_interval` and `rm_physstats_count_ratio_interval_f32`: no C# method yet. A later task adds it.
-- `rm_physstats_hardness_ratio_interval` and `rm_physstats_hardness_ratio_interval_f32`: no C# method yet. A later task adds it.
 
 `rm_physstats_version` is `PhysStats.Version()`.
-Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -857,6 +855,36 @@ IntervalF32 FractionIntervalWilson(uint k, uint n, float cl)
 **Inputs:** `k` successes from 0 to `n`; `n` trials; `cl` above 0 and below 1.
 
 **Result:** `Lower` and `Upper`, fractions from 0 to 1.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### CountRatioInterval
+
+```csharp
+RatioInterval CountRatioInterval(uint a, uint b, double exposureA, double exposureB, double cl, RatioMethod method = RatioMethod.Exact, double priorA = 0.5, double priorB = 0.5)
+RatioIntervalF32 CountRatioInterval(uint a, uint b, float exposureA, float exposureB, float cl, RatioMethod method = RatioMethod.Exact, float priorA = 0.5f, float priorB = 0.5f)
+```
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Inputs:** `a` and `b` counts; exposures above 0; `cl` above 0 and below 1; `method` `Exact`, `Wilson` or `Bayes`; priors above 0, used by `Bayes` only.
+
+**Result:** `Lower`, `Upper` and `Kind`. The upper limit may not exist, for example when `b` is 0. Then `Upper` is `null` and `Kind` is `RatioKind.AbsentLimit`. It is never a large number or 0. Otherwise `Kind` is `RatioKind.Ok`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
+
+### HardnessRatioInterval
+
+```csharp
+RatioInterval HardnessRatioInterval(uint hard, uint soft, double exposureHard, double exposureSoft, double cl, RatioMethod method = RatioMethod.Exact, double priorA = 0.5, double priorB = 0.5)
+RatioIntervalF32 HardnessRatioInterval(uint hard, uint soft, float exposureHard, float exposureSoft, float cl, RatioMethod method = RatioMethod.Exact, float priorA = 0.5f, float priorB = 0.5f)
+```
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Inputs:** as for `CountRatioInterval`.
+
+**Result:** `Lower` and `Upper` inside -1 to 1. Both limits always exist, so `Kind` is `RatioKind.Ok`.
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`PhysStatsException`).
 
