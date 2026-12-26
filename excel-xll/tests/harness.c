@@ -150,7 +150,7 @@ static void test_row(HMODULE module, size_t row) {
     check_invalid(address, row, sample, 0, NAN);
     if (strcmp(rows[row].c_name, "count_ratio_interval") == 0) {
         /* b is 0 with the exact method: the upper limit does not exist and its cell is #N/A. */
-        double absent[8] = {5, 0, 1, 1, 0.9, 0, 1, 1};
+        const double absent[8] = {5, 0, 1, 1, 0.9, 0, 1, 1};
         const XLOPER12 *result = invoke(address, rows[row].nargs, absent);
         check(result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 2, "absent limit is an array");
         if (result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 2) {
