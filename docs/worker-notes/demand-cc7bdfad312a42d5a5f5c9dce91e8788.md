@@ -1,0 +1,3 @@
+- Plan: resolve single CHANGELOG.md conflict in Unreleased by keeping both bullets (additive), no markers left.
+- Done: markers removed, both bullets kept in order (HEAD first, then dev-002 MATLAB bullet). Checked: grep finds 0 markers.
+- Last: no other conflicted files; final message next.
