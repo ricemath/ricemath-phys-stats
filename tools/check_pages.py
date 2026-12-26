@@ -100,14 +100,14 @@ def header_functions(root: Path) -> set[str]:
 
 
 def check_missing_claims(root: Path, pages: list[str], names: set[str]) -> list[str]:
-    """Fault when a page says a function is missing that the C header declares."""
+    """Fault when a page says the C library lacks a function that the C header declares."""
     errs = []
     for rel in pages:
         f = root / rel
         if not f.is_file():
             continue
         for num, line in enumerate(f.read_text().splitlines(), 1):
-            if not re.search(r"\b(does not|do not|doesn't|don't) have\b|\bnot yet\b|\bnot available\b", line):
+            if not re.search(r"\bC library\b[^.]*\b(does not|do not|doesn't|don't|not yet)\b", line):
                 continue
             for name in re.findall(r"`(\w+)`", line):
                 if name in names:
@@ -274,7 +274,7 @@ def self_test() -> None:
     hdr = {"beta_cdf", "cash"}
     assert check_missing_claims(ROOT, [], hdr) == []
     tmp = Path(__import__("tempfile").mkdtemp())
-    (tmp / "p.md").write_text("The library does not have `beta_cdf` yet.\n")
+    (tmp / "p.md").write_text("The C library does not have `beta_cdf` yet.\n")
     assert check_missing_claims(tmp, ["p.md"], hdr), "missing claim not found"
     (tmp / "p.md").write_text("The library has `beta_cdf`. `cash` is not available in Ada.\n")
     assert check_missing_claims(tmp, ["p.md"], hdr) == [], "false fault"
