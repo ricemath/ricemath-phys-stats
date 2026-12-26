@@ -8,7 +8,7 @@ fn shared_value_goes_into_u_function() {
     let shared: num_core::measured::Measured<f64> =
         num_core::measured::Measured::new(4.0, 0.5).expect("valid std_dev");
     let same: LocalPath<f64> = shared;
-    let out = ricemath_phys_stats::asymptotic_u::p_value_from_q_u(same);
+    let out = ricemath_phys_stats::asymptotic::p_value_from_q_u(same);
     assert!(out.is_ok());
 }
 
