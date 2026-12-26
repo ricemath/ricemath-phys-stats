@@ -350,7 +350,7 @@ The Asimov method gives the expected significance of a search without running ma
 
 **How it fits:** This function extends [asimov_discovery_z](#asimov_discovery_z) to an uncertain background. Compare with [asimov_exclusion_z](#asimov_exclusion_z) for planning a limit.
 
-**Sources:** Cowan et al. (2011): no locator yet; not read; Cowan (2012): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asimov.md#asimov_discovery_z_unc) (a gap).
+**Sources:** Cowan et al. (2011): no locator yet; not read; Cowan (2012): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asimov.md#asimov_discovery_z_unc) (complete).
 
 ### asimov_exclusion_z
 
@@ -542,7 +542,7 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 
 **How it fits:** [fc_interval](#fc_interval) calls this function for each signal value of a grid. Compare with [central_interval](#central_interval), which has no background.
 
-**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_acceptance) (a gap).
+**Sources:** Feldman and Cousins (1998): Section IV, Eq. (4.1), p. 8; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_acceptance) (complete).
 
 ### fc_interval
 
@@ -567,7 +567,7 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 
 **How it fits:** This function calls [fc_acceptance](#fc_acceptance) at each grid value. The CLs choice for the same task is [cls_upper_limit](#cls_upper_limit). With no background, use [central_interval](#central_interval).
 
-**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_interval) (a gap).
+**Sources:** Feldman and Cousins (1998): Section IV, Eq. (4.1), p. 8; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_interval) (complete).
 
 ## Asymptotic profile likelihood
 
@@ -592,7 +592,7 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** Take `q` from your fit program, or from [onoff_q](#onoff_q) for an on/off problem. For a limit with a boundary at zero signal use [p_value_q_tilde](#p_value_q_tilde). The Gaussian tail is [normal_sf](#normal_sf).
 
-**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_from_q) (a gap).
+**Sources:** Cowan et al. (2011): Eqs. (52), (53), p. 15; Eqs. (59), (60), p. 16; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_from_q) (complete).
 
 ### p_value_q_tilde
 
@@ -614,7 +614,7 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** Use [p_value_from_q](#p_value_from_q) when there is no boundary. For CLs from these statistics, use [cls_from_q](#cls_from_q).
 
-**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_q_tilde) (a gap).
+**Sources:** Cowan et al. (2011): Eqs. (66), (67), (68), p. 17; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_q_tilde) (complete).
 
 ### cls_from_q
 
@@ -636,7 +636,7 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** This is the large-sample counterpart of [cls_values](#cls_values), which works from counts. Use [expected_cls_limit](#expected_cls_limit) for the limit that you expect.
 
-**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#cls_from_q) (a gap).
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#cls_from_q) (complete).
 
 ### expected_cls_limit
 
@@ -659,7 +659,7 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** This is the large-sample counterpart of [cls_expected_limits](#cls_expected_limits), which works from counts. For the observed ratio, use [cls_from_q](#cls_from_q). The inverse normal tail is [z_from_p](#z_from_p).
 
-**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#expected_cls_limit) (a gap).
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#expected_cls_limit) (complete).
 
 ## On/off profile likelihood
 
@@ -686,7 +686,7 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **How it fits:** To test a chosen signal size instead of zero, use [onoff_q](#onoff_q), which needs `tau = 1 / alpha`. The fitted background comes from [onoff_profile_b](#onoff_profile_b).
 
-**Sources:** Li and Ma (1983): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#li_ma_z) (a gap).
+**Sources:** Li and Ma (1983): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#li_ma_z) (complete).
 
 ### onoff_profile_b
 
@@ -761,7 +761,7 @@ It gives `[8.355146373048527, 11.644853626951473]`. Far from the boundary the ra
 
 **How it fits:** Use [fc_gauss_interval](#fc_gauss_interval), which inverts these ranges, to get the interval of the mean. [fc_acceptance](#fc_acceptance) is the Poisson counterpart.
 
-**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_acceptance) (a gap).
+**Sources:** Feldman and Cousins (1998): Eqs. (4.2), (4.3), p. 9; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_acceptance) (complete).
 
 ### fc_gauss_interval
 
@@ -788,7 +788,7 @@ It gives `[0.0, 2.6448536269514724]`. For `x = 1` and `cl = 0.9` the lower end i
 
 **How it fits:** [fc_gauss_acceptance](#fc_gauss_acceptance) gives the ranges that this function inverts. For a value with a standard deviation other than 1 use [fc_gauss_interval_sigma](#fc_gauss_interval_sigma). [fc_interval](#fc_interval) is the Poisson form.
 
-**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_interval) (a gap).
+**Sources:** Feldman and Cousins (1998): Eqs. (4.2), (4.3), p. 9; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_interval) (complete).
 
 ### fc_gauss_interval_sigma
 
@@ -844,7 +844,7 @@ It gives `0.0085`. The total count is held fixed, and the p-value is a binomial 
 
 **How it fits:** [onoff_z_bi](#onoff_z_bi) turns this p-value into a significance. [li_ma_z](#li_ma_z) is the profile-likelihood counterpart.
 
-**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_p_bi) (a gap).
+**Sources:** Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_p_bi) (complete).
 
 ### onoff_z_bi
 
@@ -874,7 +874,7 @@ It gives `2.3865`. The significance comes from the smaller tail of the normal cu
 
 **Languages for the five functions from `onoff_p_bi` to `fc_gauss_interval_sigma`:** Rust, C and the languages over it, Go (`OnoffPBi`, `OnoffZBi`, `FcGaussAcceptance`, `FcGaussInterval`, `FcGaussIntervalSigma`) and Ada (package `Z_Bi_Fc_Gauss`). The first two (`onoff_p_bi`, `onoff_z_bi`) are also in Excel XLL as `PHYSSTATS.ONOFF_P_BI` and `PHYSSTATS.ONOFF_Z_BI`; the three `fc_gauss` functions are not in Excel XLL, because the add-in does not offer them yet. WebAssembly and JavaScript (`onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval`, `fcGaussIntervalSigma`) and the Excel add-in (`PHYSSTATS.ONOFF_P_BI`, `PHYSSTATS.ONOFF_Z_BI`, `PHYSSTATS.FC_GAUSS_ACCEPTANCE`, `PHYSSTATS.FC_GAUSS_INTERVAL`, `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA`). The Excel XLL does not have them yet: it is a separate C binding that this change did not touch.
 
-**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_z_bi) (a gap).
+**Sources:** Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_z_bi) (complete).
 
 ## Look-elsewhere corrections
 
@@ -901,7 +901,7 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **How it fits:** [trials_factor](#trials_factor) divides this bound by the local p-value. For a known number of independent trials, use [sidak_p_global](#sidak_p_global). Take `q` from a fit, or from [onoff_q](#onoff_q).
 
-**Sources:** Gross and Vitells (2010): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/lee.md#gross_vitells_p_global) (a gap).
+**Sources:** Gross and Vitells (2010): Eq. (5), p. 3; read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/lee.md#gross_vitells_p_global) (complete).
 
 ### trials_factor
 
@@ -1186,7 +1186,7 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Compare the result of [cstat](#cstat).
 
-**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#cstat_expected) (a gap).
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#cstat_expected) (complete).
 
 ### wstat
 

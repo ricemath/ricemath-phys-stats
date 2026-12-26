@@ -90,8 +90,7 @@ fn global_and_local<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<(T, T), Error>
 /// # References
 ///
 /// Method: `docs/methods/lee.md#gross_vitells_p_global`.
-/// Source: Gross and Vitells (2010): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
+/// Source: Gross and Vitells (2010): Eq. (5), p. 3; read directly.
 pub fn gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error> {
     global_and_local(q, n_ref, q_ref).map(|(g, _)| g)
 }

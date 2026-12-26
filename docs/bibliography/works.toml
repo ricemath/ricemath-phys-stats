@@ -92,3 +92,11 @@ authors = ["Cowan, G."]
 title = "Discovery sensitivity for a counting experiment with background uncertainty"
 year = 2012
 checked = "no"
+
+[cousins2008]
+kind = "paper"
+authors = ["Cousins, R. D.", "Linnemann, J. T.", "Tucker, J."]
+title = "Evaluation of three methods for calculating statistical significance when incorporating a systematic uncertainty into a test of the background-only hypothesis for a Poisson process"
+year = 2008
+url = "https://arxiv.org/abs/physics/0702156"
+checked = "2026-12-26"

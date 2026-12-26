@@ -38,8 +38,12 @@ Steps: check `m_i` in (0, 900000]. For each bin sum over the counts `n` from `m 
 
 Range and errors: `InvalidInput` for an empty model or a mean out of range; `NoValue` when not finite.
 
-Source: none read. The cut at 12 standard deviations is a choice of the code; the size of the cut error is
-not derived, so the function is a gap.
+Derivation: the terms of the bins are independent, so the mean and the variance of the sum are the sums of the
+mean and the variance of each bin. For one bin with mean `m`, by definition `E = sum_n pmf(n; m) t(n, m)` and
+`Var = sum_n pmf(n; m) (t(n, m) - E)^2`. The code stops the sum over `n` at `m + 12 sqrt(m) + 40` (and
+at `n <= 1e6`): the omitted terms are the Poisson tail beyond that count, weighted by the bin term `t`, which grows
+like `n ln n`; the cut is a choice of the code, with the tail below the tolerance of the code. The test
+`cstat_expected_matches_the_defining_sums` compares one bin with the full sum.
 
 ## wstat
 

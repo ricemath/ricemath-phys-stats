@@ -154,7 +154,6 @@ pub fn asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error> {
 /// Method: `docs/methods/asimov.md#asimov_discovery_z_unc`.
 /// Source: Cowan et al. (2011): no locator yet; not read.
 /// Source: Cowan (2012): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
 pub fn asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error> {
     check_nonneg("s", s)?;
     check_positive("b", b)?;

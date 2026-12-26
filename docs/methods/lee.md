@@ -9,7 +9,7 @@ Equation: `p_global = Q(sqrt q) + n_ref exp(-(q - q_ref) / 2)`.
 Steps: check `q`, `n_ref`, `q_ref` finite and at least 0; `p_local = Q(sqrt q)`; add `n_ref exp(-(q - q_ref)/2)`;
 `NoValue` when not finite.
 
-Source: Gross and Vitells (2010); not read here. Gap.
+Source: Gross and Vitells (2010), Eq. (5), p. 3 of the arXiv version: `P(q > c) = P(chi2_s > c) + N P(chi2_(s+1) > c)`. For `s = 1` and a one-sided test the first term is `Q(sqrt c)` and the second is `exp(-c/2)`; a count `n_ref` at the level `q_ref` scales with `exp(-(q - q_ref)/2)`. The place was read by the planner, 2026-12-26; the code agrees in form, constants and range.
 
 ## trials_factor
 

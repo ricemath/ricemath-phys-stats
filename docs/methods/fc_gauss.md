@@ -15,7 +15,7 @@ Steps: check `m >= 0` finite and `cl` in (0, 1). For `m >= d`: `[m - d, m + d]`.
 when `cl >= 1/2`, else `[-Q^-1(1/2 - cl), 0]`. Otherwise find `x1 < 0` by doubling a bracket and
 bisection (at most 400 halvings) on `Q(x2 - m) + Q(m - x1) = 1 - cl`, then `x2` from the relation above.
 
-Source: Feldman and Cousins (1998) give this ordering; the paper was not read here. Gap.
+Source: Feldman and Cousins (1998), Eqs. (4.2), (4.3), p. 9 of the arXiv version: `mu_best = max(0, x)`, `R(x) = exp(-(x - mu)^2 / 2)` for `x >= 0` and `exp(x mu - mu^2 / 2)` for `x < 0`. The place was read by the planner, 2026-12-26; the code agrees in form, constants and range.
 
 ## fc_gauss_interval
 
@@ -26,7 +26,7 @@ end of the acceptance interval at `m = 0`, otherwise it finds the `m` in [0, d] 
 `x1(m)` meets `x` by bisection. `m_lo`: 0 when `x` is at most the upper end at `m = 0`; `x - d` when
 `x >= 2 d`; otherwise bisection on the upper end `x2(m)` over [0, d].
 
-Source: Feldman and Cousins (1998), not read. Gap.
+Source: Feldman and Cousins (1998), Eqs. (4.2), (4.3), p. 9 of the arXiv version (the interval is the set of means whose acceptance interval holds `x`). The place was read by the planner, 2026-12-26; the code agrees in form, constants and range.
 
 ## fc_gauss_interval_sigma
 
