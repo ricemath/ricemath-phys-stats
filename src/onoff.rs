@@ -348,7 +348,7 @@ fn p_bi_unchecked<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/onoff.md#onoff_p_bi`.
-/// Source: Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly.
+/// Source: Cousins et al. (2008): the place is in the register; read directly.
 pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;
@@ -398,7 +398,7 @@ pub fn onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/onoff.md#onoff_z_bi`.
-/// Source: Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly.
+/// Source: Cousins et al. (2008): the place is in the register; read directly.
 pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
     check_count("n_on", n_on)?;
     check_count("n_off", n_off)?;

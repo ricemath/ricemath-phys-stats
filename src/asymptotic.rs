@@ -76,7 +76,7 @@ use crate::normal::{normal_cdf, sf, z_from_p};
 /// # References
 ///
 /// Method: `docs/methods/asymptotic.md#p_value_from_q`.
-/// Source: Cowan et al. (2011): Eqs. (52), (53), p. 15; Eqs. (59), (60), p. 16; read directly.
+/// Source: Cowan et al. (2011): the place is in the register; read directly.
 pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     let z = q.sqrt();
@@ -125,7 +125,7 @@ pub fn p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/asymptotic.md#p_value_q_tilde`.
-/// Source: Cowan et al. (2011): Eqs. (66), (67), (68), p. 17; read directly.
+/// Source: Cowan et al. (2011): the place is in the register; read directly.
 pub fn p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error> {
     check_nonneg("q", q)?;
     check_positive("mu_over_sigma", mu_over_sigma)?;
