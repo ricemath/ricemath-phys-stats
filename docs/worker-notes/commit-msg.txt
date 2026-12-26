@@ -1,0 +1,7 @@
+PHYSSTAT-REFACTORY-13: keep unsafe_code exception in capi/tests/fraction_cash_abi.rs
+
+The exception stays at capi/tests/fraction_cash_abi.rs:2 (rust::unsafe_code).
+The test calls unsafe extern "C" exports, and removing the exception needs a
+product change, which this test-only row may not make. The reason now says so.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

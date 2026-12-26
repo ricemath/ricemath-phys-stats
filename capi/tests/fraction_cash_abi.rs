@@ -1,5 +1,5 @@
 //! The C exports of the fraction, beta, Cash and W functions agree bit for bit with the core.
-#![expect(unsafe_code, reason = "the test calls the C exports")]
+#![expect(unsafe_code, reason = "stays: the C exports are `unsafe extern \"C\"` functions taking raw pointers, and a test of their ABI cannot call them without unsafe; a safe wrapper would need a product change, which this test-only row may not make")]
 use ricemath_phys_stats_capi::*;
 
 fn zero() -> RmPhysstatsErrorDetail {
