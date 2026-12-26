@@ -1,5 +1,5 @@
 function [result, err] = hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b)
-% Limits of the hardness ratio (hard - soft) / (hard + soft).
+% Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).
 % Usage: result = ricemath.physstats.hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b)
 % Inputs: real numeric arrays; singleton dimensions broadcast.
 % hard: dimensionless (Gaussian standard deviations for z and n_sigma).
