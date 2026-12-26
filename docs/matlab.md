@@ -1474,10 +1474,34 @@ Printed result:
 
 - **Method:** It solves the score test for the fraction.
 
+### `count_ratio_interval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:** `ricemath.physstats.count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b)`.
+- **Inputs:**
+- `a`, `b`: the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `method`: 0 for exact, 1 for Wilson, 2 for Bayes (Perl also takes `exact`, `wilson`, `bayes`). `prior_a` and `prior_b` are the Bayes prior parameters, above 0.
+- **Result:** a struct with `lower` and `upper`. A limit that does not exist is `NaN` and the kind is `absent_limit` (read it as `err.kind_name` with two outputs). With one output the `NaN` is returned and no error is raised.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`).
+
+### `hardness_ratio_interval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:** `ricemath.physstats.hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b)`.
+- **Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` of `count_ratio_interval`.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`, `prior_a`, `prior_b`: as above.
+- **Result:** a struct with `lower` and `upper`, from -1 to 1. No hardness limit is absent: when the rate ratio has no upper limit, `upper` is 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`).
+
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
 
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat
 
 ## Numbers with an uncertainty
 

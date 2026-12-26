@@ -778,7 +778,37 @@ The four functions on arrays (`cash`, `cstat`, `cstat_expected`, `wstat`) are no
 
 `out` has 2 elements.
 
-Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
+### count_ratio_interval
+
+`CALL "rm_physstats_count_ratio_interval" USING BY VALUE a BY VALUE b BY VALUE exposure_a BY VALUE exposure_b BY VALUE cl BY VALUE method BY VALUE prior_a BY VALUE prior_b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Inputs:**
+- `a`, `b`: the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `method`: 0 for exact, 1 for Wilson, 2 for Bayes (Perl also takes `exact`, `wilson`, `bayes`). `prior_a` and `prior_b` are the Bayes prior parameters, above 0.
+
+**Result:** `(low, high)`. A limit that does not exist gives the status `RM-ABSENT-LIMIT` (6) in `code`, and the upper value is NaN, not a number that looks real. Test `code` before you use `out`.
+
+`out` has 2 values.
+
+### hardness_ratio_interval
+
+`CALL "rm_physstats_hardness_ratio_interval" USING BY VALUE hard BY VALUE soft BY VALUE exposure_hard BY VALUE exposure_soft BY VALUE cl BY VALUE method BY VALUE prior_a BY VALUE prior_b BY REFERENCE out BY REFERENCE detail RETURNING code`
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` of `count_ratio_interval`.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`, `prior_a`, `prior_b`: as above.
+
+**Result:** `[low, high]`, two numbers from -1 to 1. No hardness limit is absent: when the rate ratio has no upper limit, the upper value is 1 and `code` is 0.
+
+`out` has 2 values.
+
+Not in this language: batch_kernel, onoff_profile_b_batch, cash, cstat, cstat_expected, wstat
 
 ## Optional: inputs that are known only to a range
 
