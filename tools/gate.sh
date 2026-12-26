@@ -490,6 +490,8 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c t
 target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c -L target/release -lricemath_phys_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/smoke-shared
 target/capi/smoke-shared
+cc -std=c99 -Wall -Wextra -Werror -pedantic -DOVERFLOW=3 -DUNDERFLOW=4 -DDOMAIN=1 -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke-predefined
+target/capi/smoke-predefined
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/capi/example-static
