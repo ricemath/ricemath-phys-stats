@@ -140,6 +140,12 @@ final class Native {
 
     static MemorySegment call(Arena arena, String name, ValueLayout result, int length,
                               Object... inputs) {
+        return callWith(null, arena, name, result, length, inputs);
+    }
+
+    /** Like call; an absent-limit status (6) is stored in status[0] and does not throw. */
+    static MemorySegment callWith(int[] status, Arena arena, String name, ValueLayout result,
+                                  int length, Object... inputs) {
         MemorySegment out = arena.allocate(result, length);
         MemorySegment detail = arena.allocate(208, 8);
         var layouts = new java.lang.foreign.MemoryLayout[inputs.length + 2];
@@ -166,7 +172,12 @@ final class Native {
         layouts[inputs.length + 1] = ValueLayout.ADDRESS;
         args[inputs.length] = out;
         args[inputs.length + 1] = detail;
-        check((int) invoke(name, FunctionDescriptor.of(I, layouts), args), detail);
+        int code = (int) invoke(name, FunctionDescriptor.of(I, layouts), args);
+        if (status != null && (code & 255) == 6) {
+            status[0] = code;
+            return out;
+        }
+        check(code, detail);
         return out;
     }
 
