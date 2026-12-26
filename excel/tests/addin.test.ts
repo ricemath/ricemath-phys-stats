@@ -29,14 +29,14 @@ function failure(result: ReturnType<typeof spawnSync>): string {
     return `time limit of ${String(BUILD_TIMEOUT_MS)} ms reached (stopped by ${result.signal})`;
   return String(result.stderr);
 }
-await test("Given generated metadata, when checked, then all 73 functions match", (): void => {
+await test("Given generated metadata, when checked, then all 75 functions match", (): void => {
   sandbox((root) => {
     const result = run(root, "functions-json", "--check");
     assert.equal(result.status, 0, failure(result));
     const metadata = JSON.parse(read("generated/functions.json")) as {
       functions: { description: string }[];
     };
-    assert.equal(metadata.functions.length, 73);
+    assert.equal(metadata.functions.length, 75);
     for (const fn of metadata.functions) assert.doesNotMatch(fn.description, /[{}*]/);
   });
 });

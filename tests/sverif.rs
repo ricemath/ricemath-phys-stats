@@ -1331,7 +1331,7 @@ fn d5_cross_binding_bit_equality() {
     std::fs::write(dir.join("driver.mjs"), node).unwrap();
     let out = run(Command::new("node").arg(dir.join("driver.mjs")).arg(format!("{root}/target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm")).arg(&jobs_file), "node driver");
     let (head, rest) = out.split_once('\n').unwrap();
-    assert_eq!(head, "names\tmatch\t45\t45", "wasm export names against the d.ts");
+    assert_eq!(head, "names\tmatch\t47\t47", "wasm export names against the d.ts");
     compare("wasm", &all, rest);
 
     // Go: its own implementation, from a module in the target directory

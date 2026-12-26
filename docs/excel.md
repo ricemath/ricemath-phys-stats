@@ -4,7 +4,7 @@
 
 This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
 
-In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names. The Office add-in also has more: `ONOFF_P_BI`, `ONOFF_Z_BI`, `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA`, `BETA_CDF`, `BETA_QUANTILE`, `FRACTION_INTERVAL_BAYES`, `FRACTION_MEDIAN_BAYES`, `FRACTION_INTERVAL_EXACT`, `FRACTION_INTERVAL_WILSON`, `CASH`, `CSTAT`, `CSTAT_EXPECTED` and `WSTAT`. The XLL does not have them.
+In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.NORMAL_SF(3)`. There are two add-ins: an Office add-in and an XLL. Both give the same 30 functions with the same names. The Office add-in also has more: `ONOFF_P_BI`, `ONOFF_Z_BI`, `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA`, `BETA_CDF`, `BETA_QUANTILE`, `FRACTION_INTERVAL_BAYES`, `FRACTION_MEDIAN_BAYES`, `FRACTION_INTERVAL_EXACT`, `FRACTION_INTERVAL_WILSON`, `CASH`, `CSTAT`, `CSTAT_EXPECTED`, `WSTAT`, `COUNT_RATIO_INTERVAL` and `HARDNESS_RATIO_INTERVAL`. The XLL does not have them.
 
 ## Install
 
@@ -1008,6 +1008,8 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 | `PHYSSTATS.CSTAT` | counts (range of whole numbers), model (range of the same size, each ≥ 0) | `cstat` |
 | `PHYSSTATS.CSTAT_EXPECTED` | model (range, each in (0, 900,000]) | `cstat_expected` |
 | `PHYSSTATS.WSTAT` | tau > 0, onCounts, offCounts (ranges of whole numbers), modelSignal (range, each ≥ 0), all of the same size | `wstat` |
+| `PHYSSTATS.COUNT_RATIO_INTERVAL` | a, b (counts, a + b ≥ 1), exposureA, exposureB > 0, cl in (0, 1), method (0 exact, 1 Wilson, 2 Bayes), priorA, priorB > 0 | `count_ratio_interval` |
+| `PHYSSTATS.HARDNESS_RATIO_INTERVAL` | hard, soft (counts, hard + soft ≥ 1), exposureHard, exposureSoft > 0, cl in (0, 1), method, priorA, priorB > 0 | `hardness_ratio_interval` |
 | `PHYSSTATS.ONOFF_P_BI` | n_on, n_off (event counts), tau > 0 | `onoff_p_bi` |
 | `PHYSSTATS.ONOFF_Z_BI` | n_on ≥ 1, n_off (event counts), tau > 0 | `onoff_z_bi` |
 | `PHYSSTATS.FC_GAUSS_ACCEPTANCE` | m ≥ 0 (standard deviations), cl in (0, 1) | `fc_gauss_acceptance` |
@@ -1030,6 +1032,8 @@ Scalar functions return one cell. These functions spill one row, from left to ri
 | `FC_INTERVAL`, `CENTRAL_INTERVAL` | mu_min, mu_max (events) |
 | `FRACTION_INTERVAL_BAYES`, `FRACTION_INTERVAL_EXACT`, `FRACTION_INTERVAL_WILSON` | low, high (fractions from 0 to 1) |
 | `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL`, `FC_GAUSS_INTERVAL_SIGMA` | lower, upper (unit of the measurement) |
+| `COUNT_RATIO_INTERVAL` | low, high (rate ratio); high is the cell error `#N/A` when the upper limit does not exist |
+| `HARDNESS_RATIO_INTERVAL` | low, high (from -1 to 1); high is 1 when the rate ratio has no upper limit |
 
 `UPPER_LIMIT`, `LOWER_LIMIT` and the CLs limits return events;
 `EXPECTED_CLS_LIMIT` returns the same units as sigma. `ONOFF_PROFILE_B` returns
@@ -1269,6 +1273,37 @@ for the mathematical definitions and numerical limits.
 ```
 
 - **Method:** It sums [onoff_q](#onoff_q) over the bins; each background is at its best value.
+
+### `count_ratio_interval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:** type `=PHYSSTATS.COUNT_RATIO_INTERVAL(a, b, exposureA, exposureB, cl, method, priorA, priorB)` in a cell. Use `method` 0 for exact, 1 for Wilson and 2 for Bayes; the prior cells count only for method 2, but give a value in each.
+- **Inputs:** `a` and `b` are whole counts with `a + b` from 1 to 1,000,000. `exposureA` and `exposureB` are finite and above 0. `cl` is above 0 and below 1. `priorA` and `priorB` are above 0 and at most 1,000,000.
+- **Result:** one row of two cells: low and high. When the upper limit does not exist (`b` is 0 with method 0 or 1), the high cell is the error `#N/A`, not a number.
+- **Errors:** cell `#NUM!` means an input is out of range; hover over the cell to read the input name. Cell `#VALUE!` means a wrong argument.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.COUNT_RATIO_INTERVAL(5,2,1,1,0.9,0,0.5,0.5) = 0.518052919451985, 17.7351873273322
+```
+
+- **Method:** It takes the limits of the fraction `a / (a + b)` and maps them to the ratio of the rates.
+
+### `hardness_ratio_interval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:** type `=PHYSSTATS.HARDNESS_RATIO_INTERVAL(hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB)` in a cell. The method and the priors are as for `COUNT_RATIO_INTERVAL`.
+- **Result:** one row of two cells: low and high, from -1 to 1. When the rate ratio has no upper limit, high is 1.
+- **Errors:** as for `COUNT_RATIO_INTERVAL`.
+- **Example:** type this formula in a cell:
+
+```text
+=PHYSSTATS.HARDNESS_RATIO_INTERVAL(5,2,1,1,0.9,0,0.5,0.5) = -0.317477127689328, 0.893248999059526
+```
+
+- **Method:** It maps the limits `r` of the rate ratio to `(r - 1) / (r + 1)`.
 
 ## Errors
 
