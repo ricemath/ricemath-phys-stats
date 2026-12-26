@@ -1,4 +1,6 @@
-import { call, engine } from "./engine.ts";
+import { badInput, call, engine, naError } from "./engine.ts";
+import type { Cell } from "./engine.ts";
+import type { RatioMethod } from "../../wasm/js/phys-stats.js";
 
 /** Struct as a one-row array, in field order. */
 const row = (v: object): number[][] => [Object.values(v).map(Number)];
@@ -490,3 +492,82 @@ export const wstat = (
   modelSignal: number[][],
 ): number =>
   call(() => engine().f64.wstat(tau, list(onCounts), list(offCounts), list(modelSignal)));
+
+// The method number of the ratio functions: 0 exact, 1 Wilson, 2 Bayes with the two priors.
+const ratioMethod = (method: number, priorA: number, priorB: number): RatioMethod => {
+  if (method === 0) return "exact";
+  if (method === 1) return "wilson";
+  if (method === 2) return { kind: "bayes", priorA, priorB };
+  return badInput("method", "must be 0 (exact), 1 (Wilson) or 2 (Bayes)");
+};
+
+/**
+ * Limits of the ratio of the rates of two counts. The upper limit that does not exist (b is 0 with method 0 or 1) is the Excel error #N/A, not a number.
+ * @customfunction COUNT_RATIO_INTERVAL
+ * @param a Counts of the first source, whole number from 0 to 1000000.
+ * @param b Counts of the second source, whole number from 0 to 1000000; a + b is at least 1.
+ * @param exposureA Exposure of the first source, finite and above 0.
+ * @param exposureB Exposure of the second source, finite and above 0.
+ * @param cl Central confidence level, above 0 and below 1.
+ * @param method 0 for the exact interval, 1 for Wilson, 2 for Bayes.
+ * @param priorA First Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.
+ * @param priorB Second Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.
+ * @returns One row: low, high (rate ratio; high is #N/A when it does not exist).
+ */
+export const countRatioInterval = (
+  a: number,
+  b: number,
+  exposureA: number,
+  exposureB: number,
+  cl: number,
+  method: number,
+  priorA: number,
+  priorB: number,
+): Cell[][] =>
+  call((): Cell[][] => {
+    const r = engine().f64.countRatioInterval(
+      a,
+      b,
+      exposureA,
+      exposureB,
+      cl,
+      ratioMethod(method, priorA, priorB),
+    );
+    return [[r.low, r.high ?? naError("the upper limit does not exist")]];
+  });
+
+/**
+ * Limits of the hardness ratio (Rh - Rs) / (Rh + Rs) of a hard and a soft count, inside -1 and 1.
+ * @customfunction HARDNESS_RATIO_INTERVAL
+ * @param hard Hard counts, whole number from 0 to 1000000.
+ * @param soft Soft counts, whole number from 0 to 1000000; hard + soft is at least 1.
+ * @param exposureHard Exposure of the hard band, finite and above 0.
+ * @param exposureSoft Exposure of the soft band, finite and above 0.
+ * @param cl Central confidence level, above 0 and below 1.
+ * @param method 0 for the exact interval, 1 for Wilson, 2 for Bayes.
+ * @param priorA First Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.
+ * @param priorB Second Beta prior parameter for method 2, above 0 and at most 1000000; not used otherwise.
+ * @returns One row: low, high (from -1 to 1; high is 1 when the rate ratio has no upper limit).
+ */
+export const hardnessRatioInterval = (
+  hard: number,
+  soft: number,
+  exposureHard: number,
+  exposureSoft: number,
+  cl: number,
+  method: number,
+  priorA: number,
+  priorB: number,
+): number[][] =>
+  call(() =>
+    row(
+      engine().f64.hardnessRatioInterval(
+        hard,
+        soft,
+        exposureHard,
+        exposureSoft,
+        cl,
+        ratioMethod(method, priorA, priorB),
+      ),
+    ),
+  );

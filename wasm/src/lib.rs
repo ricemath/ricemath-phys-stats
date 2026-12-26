@@ -60,10 +60,10 @@ fn count(v: f64) -> Result<u32, Fault> {
 macro_rules! functions {
     ($($id:literal: $name:ident ($($p:ident: $kind:ident),+) => $shape:ident;)+) => {
         /// Function numbers in C export declaration order.
-        pub const FUNCTION_NAMES: [&CStr; 45] = [$({
+        pub const FUNCTION_NAMES: [&CStr; 47] = [$({
             const NAME: &str = concat!(stringify!($name), "\0");
             match CStr::from_bytes_with_nul(NAME.as_bytes()) { Ok(n) => n, Err(_) => c"" }
-        }),+, c"cash", c"cstat", c"cstat_expected", c"wstat"];
+        }),+, c"cash", c"cstat", c"cstat_expected", c"wstat", c"count_ratio_interval", c"hardness_ratio_interval"];
         /// Dispatch a core call, replacing the result list. No formulas live here.
         /// # Errors
         /// Returns `BadCall` for malformed calls and `Core` for mathematical errors.
@@ -133,9 +133,63 @@ fn counts_of(values: &[f64]) -> Result<Vec<u32>, Fault> {
 fn reals_of<T: Float>(values: &[f64]) -> Vec<T> {
     values.iter().map(|v| T::from_f64(*v)).collect()
 }
+// The ratio functions: eight numbers, see the comment above `call_array`.
+fn call_ratio<T: Float>(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let fault = |e: stats::Error, names: &[&[&str]]| Fault::Core(capi::fault_of(&e, names));
+    let [a, b, ea, eb, cl, method, pa, pb] = args else {
+        return Err(Fault::BadCall("wrong argument count"));
+    };
+    let method = match count(*method)? {
+        0 => stats::RatioMethod::Exact,
+        1 => stats::RatioMethod::Wilson,
+        2 => stats::RatioMethod::Bayes {
+            prior_a: T::from_f64(*pa),
+            prior_b: T::from_f64(*pb),
+        },
+        _ => return Err(Fault::BadCall("method must be 0, 1 or 2")),
+    };
+    let (a, b) = (count(*a)?, count(*b)?);
+    let (ea, eb, cl) = (T::from_f64(*ea), T::from_f64(*eb), T::from_f64(*cl));
+    Ok(if function == 45 {
+        let names: &[&[&str]] = &[
+            &["a"],
+            &["b"],
+            &["exposure_a"],
+            &["exposure_b"],
+            &["cl"],
+            &[],
+            &["prior_a"],
+            &["prior_b"],
+        ];
+        let (low, high) =
+            stats::count_ratio_interval(a, b, ea, eb, cl, method).map_err(|e| fault(e, names))?;
+        match high {
+            Some(h) => vec![low.to_f64(), h.to_f64(), 1.0],
+            None => vec![low.to_f64(), f64::NAN, 0.0],
+        }
+    } else {
+        let names: &[&[&str]] = &[
+            &["hard"],
+            &["soft"],
+            &["exposure_hard"],
+            &["exposure_soft"],
+            &["cl"],
+            &[],
+            &["prior_a"],
+            &["prior_b"],
+        ];
+        stats::hardness_ratio_interval(a, b, ea, eb, cl, method)
+            .map_err(|e| fault(e, names))?
+            .map(Float::to_f64)
+            .to_vec()
+    })
+}
 // The functions that take lists of bins. The argument list is flat: `cash` (41) and `cstat` (42)
 // take the counts, then the model, of equal length; `cstat_expected` (43) takes the model;
 // `wstat` (44) takes tau, then the on counts, the off counts and the signal model, of equal length.
+// `count_ratio_interval` (45) and `hardness_ratio_interval` (46) take a, b, exposure_a, exposure_b, cl,
+// the method (0 exact, 1 Wilson, 2 Bayes) and the two prior parameters (ignored but for method 2).
+// Function 45 gives low, high and has_high (0 when the upper limit does not exist: high is then NaN).
 fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("argument list too long"));
@@ -187,6 +241,7 @@ fn call_array<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
             );
             vec![r.map_err(|e| fault(e, names))?.to_f64()]
         }
+        45 | 46 => call_ratio::<T>(function, args)?,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     *out = value;
@@ -437,7 +492,7 @@ export! {
     rm_physstats_wasm_result_ptr() -> u32, "Address of the f64 result list.", STATE.with(|s| address(s.borrow().result.as_ptr()));
     rm_physstats_wasm_result_len() -> u32, "Number of f64 results.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0));
     rm_physstats_wasm_error_ptr() -> u32, "Address of the C error detail record.", STATE.with(|s| address(&raw const s.borrow().detail));
-    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 45;
+    rm_physstats_wasm_function_count() -> u32, "Number of numbered core functions.", 47;
     rm_physstats_wasm_function_name(function: u32) -> u32, "Static C name address, or zero for an unknown number.", {
         usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
     };
@@ -547,6 +602,32 @@ mod tests {
     check_row!(39, fc_gauss_interval, array, (x: real = 1.0, cl: real = 0.9));
     check_row!(40, fc_gauss_interval_sigma, array, (x: real = 2.0, sigma: real = 2.0, cl: real = 0.9));
     #[test]
+    fn count_ratio_calls() {
+        let mut out = vec![];
+        // Exact with b = 0: no upper limit, flag 0 and NaN, never a plain number.
+        call::<f64>(45, &[5.0, 0.0, 1.0, 1.0, 0.9, 0.0, 0.5, 0.5], &mut out).unwrap();
+        assert_eq!(out.len(), 3);
+        assert!(out[0] > 0.0 && out[1].is_nan() && out[2].to_bits() == 0.0_f64.to_bits());
+        call::<f64>(45, &[5.0, 2.0, 1.0, 1.0, 0.9, 2.0, 0.5, 0.5], &mut out).unwrap();
+        assert!(out[1].is_finite() && out[2].to_bits() == 1.0_f64.to_bits());
+        call::<f64>(46, &[5.0, 0.0, 1.0, 1.0, 0.9, 1.0, 0.5, 0.5], &mut out).unwrap();
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[1].to_bits(), 1.0_f64.to_bits());
+        // A bad method, a wrong count of arguments and a bad input.
+        assert!(matches!(
+            call::<f64>(45, &[5.0, 2.0, 1.0, 1.0, 0.9, 3.0, 0.5, 0.5], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call::<f64>(46, &[5.0, 2.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call::<f64>(45, &[5.0, 2.0, 0.0, 1.0, 0.9, 0.0, 0.5, 0.5], &mut out),
+            Err(Fault::Core(_))
+        ));
+    }
+    #[test]
     fn measured_calls() {
         // Exact inputs reproduce the plain bits with zero deviation and the full gradient.
         let mut out = vec![];
@@ -614,11 +695,11 @@ mod tests {
                 rest.split(',').next().unwrap()
             })
             .collect();
-        assert_eq!(FUNCTION_NAMES.len(), names.len() + 4);
+        assert_eq!(FUNCTION_NAMES.len(), names.len() + 6);
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) {
             assert_eq!(actual.to_str().unwrap(), expected);
         }
-        for f in [45, u32::MAX] {
+        for f in [47, u32::MAX] {
             assert_eq!(run::<f64>(f), 100);
             assert_eq!(rm_physstats_wasm_result_len(), 0);
         }

@@ -307,6 +307,36 @@ function makePrecision(ex, names, callName, callUName) {
       return Object.freeze(Object.fromEntries(fields.map((f, i) => [f, out[i]])));
     };
   }
+  // The ratio functions take a method: 'exact', 'wilson' or { kind: 'bayes', priorA, priorB }.
+  // The module takes eight numbers (see call_array in wasm/src/lib.rs).
+  /**
+   * @param {any} method
+   * @returns {number[]} The method number and the two prior parameters.
+   */
+  const methodArgs = (method) => {
+    if (method === 'exact') return [0, 0, 0];
+    if (method === 'wilson') return [1, 0, 0];
+    if (method !== null && typeof method === 'object' && method.kind === 'bayes') {
+      return [2, Number(method.priorA), Number(method.priorB)];
+    }
+    throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', 'method',
+      "must be 'exact', 'wilson' or { kind: 'bayes', priorA, priorB }");
+  };
+  /** @param {...any} values */
+  precision.countRatioInterval = (...values) => {
+    if (values.length !== 6) throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+    const [a, b, exposureA, exposureB, cl, method] = values;
+    const out = raw('count_ratio_interval', [a, b, exposureA, exposureB, cl, ...methodArgs(method)]);
+    // A limit that does not exist is null, never a number.
+    return Object.freeze({ low: out[0], high: out[2] === 1 ? out[1] : null });
+  };
+  /** @param {...any} values */
+  precision.hardnessRatioInterval = (...values) => {
+    if (values.length !== 6) throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+    const [hard, soft, exposureHard, exposureSoft, cl, method] = values;
+    const out = raw('hardness_ratio_interval', [hard, soft, exposureHard, exposureSoft, cl, ...methodArgs(method)]);
+    return Object.freeze({ low: out[0], high: out[1] });
+  };
   return Object.freeze(precision);
 }
 
