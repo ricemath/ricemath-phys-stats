@@ -355,9 +355,9 @@ fi
 
 step "Ada: gnatcheck"
 if have_ada gnatcheck "rules check"; then
-  gnatcheck_out="$ADA_OBJ/gnatcheck.out"
+  gnatcheck_out="$ADA_OBJ/lib/gnatcheck.out"
   rm -f "$gnatcheck_out"
-  if ! gnatcheck_log="$(gnatcheck -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" -rules -from=ada/gnatcheck.rules 2>&1)"; then
+  if ! gnatcheck_log="$(gnatcheck -q -P ada/ricemath_phys_stats.gpr -XADA_OBJ_DIR="$ADA_OBJ" -rules -from="$PWD/ada/gnatcheck.rules" 2>&1)"; then
     # gnatcheck -q prints no finding; its findings are in the report file of the object folder.
     if [[ -f "$gnatcheck_out" ]] && grep -E '[^[:space:]]+\.(ads|adb|ada):[0-9]+:[0-9]+' "$gnatcheck_out"; then
       printf 'gate: findings of gnatcheck in %s are listed above\n' "$gnatcheck_out"

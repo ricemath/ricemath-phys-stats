@@ -5,8 +5,12 @@ package body Ricemath_Phys_Stats.Checks
 is
    package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
 
-   function Bad (Name, Reason : String) return Verdict
-   is (False, Invalid (Name, Reason));
+   function Bad (Name, Reason : String) return Verdict is
+   begin
+      goto L;
+      <<L>>
+      return (False, Invalid (Name, Reason));
+   end Bad;
 
    function Check_Count (Name : String; N : Natural) return Verdict
    is (if N <= Max_Count
