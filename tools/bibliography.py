@@ -268,7 +268,7 @@ def short(reg: Register, key: str) -> str:
 READ_WORDS = {"direct": "read directly", "via": "read through another work", "none": "not read"}
 
 
-def ref_text(reg: Register, ref: dict, place: bool = True) -> str:
+def ref_text(reg: Register, ref: dict, *, place: bool = True) -> str:
     """Write one ref in plain words; place=False leaves the locator out (the register keeps it)."""
     loc = ref.get("locator")
     where = "no locator yet" if loc in (None, "", "missing") else loc
