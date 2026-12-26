@@ -148,6 +148,16 @@ static void test_row(HMODULE module, size_t row) {
     check(rows[row].reference(sample, expected) == 0, "C valid");
     check(result_matches(invoke(address, rows[row].nargs, sample), 0, expected, rows[row].outputs), "C result bits");
     check_invalid(address, row, sample, 0, NAN);
+    if (strcmp(rows[row].c_name, "count_ratio_interval") == 0) {
+        /* b is 0 with the exact method: the upper limit does not exist and its cell is #N/A. */
+        double absent[8] = {5, 0, 1, 1, 0.9, 0, 1, 1};
+        const XLOPER12 *result = invoke(address, rows[row].nargs, absent);
+        check(result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 2, "absent limit is an array");
+        if (result != NULL && result->xltype == xltypeMulti && result->val.array.columns == 2) {
+            check(result->val.array.lparray[0].xltype == xltypeNum, "absent limit keeps the lower number");
+            check(result->val.array.lparray[1].xltype == xltypeErr && result->val.array.lparray[1].val.err == xlerrNA, "absent limit is #N/A");
+        }
+    }
     for (size_t k = 0; k < rows[row].nargs; ++k) {
         if (((rows[row].counts >> k) & 1U) != 0U) { check_invalid(address, row, sample, k, 1.5); check_invalid(address, row, sample, k, -1); }
     }
