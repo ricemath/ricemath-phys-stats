@@ -20,13 +20,12 @@ function test_ratio()
         if numel(parts) >= 8
             priors = str2double(parts(7:8));
         end
+        a = num2cell([args(1:5), priors(1:2)]);
         want = strsplit(cols{3}, ' ');
         if strcmp(cols{1}, 'ratio')
-            [r, err] = ricemath.physstats.count_ratio_interval(args(1), args(2), args(3), ...
-                args(4), args(5), method, priors(1), priors(2));
+            [r, err] = ricemath.physstats.count_ratio_interval(a{1:5}, method, a{6:7});
         else
-            [r, err] = ricemath.physstats.hardness_ratio_interval(args(1), args(2), args(3), ...
-                args(4), args(5), method, priors(1), priors(2));
+            [r, err] = ricemath.physstats.hardness_ratio_interval(a{1:5}, method, a{6:7});
         end
         assert(near(r.lower, str2double(want{1})), ['lower ', line]);
         if strcmp(want{2}, 'none')
