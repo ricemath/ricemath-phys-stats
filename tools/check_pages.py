@@ -254,8 +254,8 @@ def self_test() -> None:
     )
     page = good.replace("rafter_length", "RafterLength").replace("slope", "NewSlope")
     ref = {"rafter_length": "Says how long.", "slope": "Says how steep."}
-    assert check_functions(good, funcs) == []
-    assert check_page("p.md", page, funcs, ref) == []
+    assert not check_functions(good, funcs)
+    assert not check_page("p.md", page, funcs, ref)
     cases = {
         "missing section": (page.replace("### NewSlope", "### other"), "not documented"),
         "changed words": (page.replace("how long", "how far"), "plain words differ"),
@@ -268,7 +268,7 @@ def self_test() -> None:
         errs = check_page("p.md", text, funcs, ref)
         assert any(want in e and "p.md" in e for e in errs), label
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
-    assert check_page("p.md", skip, funcs, ref) == []
+    assert not check_page("p.md", skip, funcs, ref)
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
     assert not check_page("p.md", tech, funcs, ref)
     hdr = {"beta_cdf", "cash"}
