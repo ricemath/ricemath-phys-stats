@@ -43,7 +43,7 @@ static const struct {
 #undef UDFU
 };
 /* One valid input per UDF, by C name. */
-static const struct { const char *name; double a[5]; } samples[] = {
+static const struct { const char *name; double a[8]; } samples[] = {
     {"asimov_discovery_z", {5, 10}}, {"asimov_discovery_z_unc", {5, 10, 2}}, {"asimov_exclusion_z", {5, 10}},
     {"normal_sf", {1}}, {"normal_cdf", {1}}, {"z_from_p", {0.05}},
     {"p_value_from_q", {4}}, {"p_value_q_tilde", {4, 1}}, {"cls_from_q", {2, 9}},
@@ -57,6 +57,7 @@ static const struct { const char *name; double a[5]; } samples[] = {
     {"beta_cdf", {0.5, 2, 3}}, {"beta_quantile", {0.5, 2, 3}}, {"fraction_interval_bayes", {3, 10, 0.9, 1, 1}},
     {"fraction_median_bayes", {3, 10, 1, 1}}, {"fraction_interval_exact", {3, 10, 0.9}},
     {"fraction_interval_wilson", {3, 10, 0.9}},
+    {"count_ratio_interval", {5, 2, 1, 1, 0.9, 0, 1, 1}}, {"hardness_ratio_interval", {5, 2, 1, 1, 0.9, 0, 1, 1}},
 };
 static unsigned seen[sizeof(rows) / sizeof(rows[0])];
 static unsigned seen_u[sizeof(urows) / sizeof(urows[0])];
@@ -130,7 +131,7 @@ static void test_replay_decimal(void) {
 }
 
 static void check_invalid(FARPROC address, size_t row, const double *sample, size_t position, double value) {
-    double bad[5] = {0};
+    double bad[8] = {0};
     memcpy(bad, sample, sizeof(bad));
     bad[position] = value;
     check(result_matches(invoke(address, rows[row].nargs, bad), RM_PHYSSTATS_INVALID_INPUT, bad, 1), "invalid input #NUM!");
@@ -143,7 +144,7 @@ static void test_row(HMODULE module, size_t row) {
     }
     check(sample != NULL, "valid input for the UDF");
     if (address == NULL || sample == NULL) { return; }
-    double expected[5] = {0};
+    double expected[8] = {0};
     check(rows[row].reference(sample, expected) == 0, "C valid");
     check(result_matches(invoke(address, rows[row].nargs, sample), 0, expected, rows[row].outputs), "C result bits");
     check_invalid(address, row, sample, 0, NAN);
@@ -152,7 +153,7 @@ static void test_row(HMODULE module, size_t row) {
     }
 }
 /* C exports that the add-in does not offer yet; docs/excel.md names them with the reason. */
-static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma", "count_ratio_interval", "hardness_ratio_interval"};
+static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
 /* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");

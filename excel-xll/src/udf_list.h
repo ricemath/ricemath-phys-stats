@@ -17,6 +17,7 @@
 #define N_CCRR 4
 #define N_CRRRR 5
 #define N_CCRRR 5
+#define N_CCRRRCRR 8
 #define M_R1 0U
 #define M_R2 0U
 #define M_R3 0U
@@ -27,6 +28,7 @@
 #define M_CCRR 3U
 #define M_CRRRR 1U
 #define M_CCRRR 3U
+#define M_CCRRRCRR 35U
 #define CALL_R1 d[0]
 #define CALL_R2 d[0], d[1]
 #define CALL_RR d[0], d[1]
@@ -37,6 +39,7 @@
 #define CALL_CCRR u[0], u[1], d[2], d[3]
 #define CALL_CRRRR u[0], d[1], d[2], d[3], d[4]
 #define CALL_CCRRR u[0], u[1], d[2], d[3], d[4]
+#define CALL_CCRRRCRR u[0], u[1], d[2], d[3], d[4], u[5], d[6], d[7]
 #define OUTN_S 1
 #define OUTN_U 1
 #define OUTN_A2 2
@@ -46,7 +49,7 @@
 #define OUT_SHAPE(type, count, ptr, fn, ...) \
     type v[count] = {0}; \
     int32_t code = rm_physstats_##fn(__VA_ARGS__, ptr, NULL); \
-    for (size_t k = 0; code == RM_PHYSSTATS_OK && k < (count); ++k) { res[k] = (double)v[k]; } \
+    for (size_t k = 0; (code == RM_PHYSSTATS_OK || code == RM_PHYSSTATS_ABSENT_LIMIT) && k < (count); ++k) { res[k] = (double)v[k]; } \
     return code;
 #define OUT_S(fn, ...) OUT_SHAPE(double, 1, v, fn, __VA_ARGS__)
 #define OUT_U(fn, ...) OUT_SHAPE(uint32_t, 1, v, fn, __VA_ARGS__)
@@ -64,6 +67,8 @@
 #define ARGS_3 "a,b,c"
 #define ARGS_4 "a,b,c,d"
 #define ARGS_5 "a,b,c,d,e"
+#define TYPE_8 "QBBBBBBBB$"
+#define ARGS_8 "a,b,c,d,e,f,g,h"
 /* A count argument must be finite, whole and in range; else the call is invalid input. */
 static int count_arg(double value, uint32_t *out) {
     if (!(value >= 0.0 && value <= 4294967295.0) || value != (double)(uint32_t)value) { return 0; }
@@ -73,7 +78,7 @@ static int count_arg(double value, uint32_t *out) {
 /* The C call of one row: converts the arguments, returns the C status and fills res. */
 #define UDF_REF(fn, args, out) \
     static int32_t ref_##fn(const double *a, double *res) { \
-        double d[5] = {0}; uint32_t u[5] = {0}; \
+        double d[8] = {0}; uint32_t u[8] = {0}; \
         for (size_t i = 0; i < (size_t)CAT(N_, args); ++i) { \
             if (((CAT(M_, args) >> i) & 1U) == 0U) { d[i] = a[i]; } \
             else if (count_arg(a[i], &u[i]) == 0) { return RM_PHYSSTATS_INVALID_INPUT; } \
@@ -119,3 +124,5 @@ UDF(fraction_interval_exact, FRACTION_INTERVAL_EXACT, CCR, A2, "Exact (Clopper-P
 UDF(fraction_interval_wilson, FRACTION_INTERVAL_WILSON, CCR, A2, "Wilson fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")
 UDF(onoff_p_bi, ONOFF_P_BI, CCR, S, "Binomial on/off p-value; a=n_on,b=n_off: events,c=tau: exposure ratio; result: probability.")
 UDF(onoff_z_bi, ONOFF_Z_BI, CCR, S, "Binomial on/off significance; a=n_on,b=n_off: events,c=tau: exposure ratio; result: Gaussian standard deviations.")
+UDF(count_ratio_interval, COUNT_RATIO_INTERVAL, CCRRRCRR, A2, "Limits of the ratio of two counts; a=a,b=b: counts,c,d: exposures,e=cl: probability,f=method: 0 exact 1 Wilson 2 Bayes,g,h: priors; result: [low, high], high is #N/A when it does not exist.")
+UDF(hardness_ratio_interval, HARDNESS_RATIO_INTERVAL, CCRRRCRR, A2, "Limits of the hardness ratio; a=hard,b=soft: counts,c,d: exposures,e=cl: probability,f=method: 0 exact 1 Wilson 2 Bayes,g,h: priors; result: [low, high] from -1 to 1.")

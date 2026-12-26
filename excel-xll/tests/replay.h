@@ -11,6 +11,7 @@ union entry {
     XLOPER12 *(*f3)(double, double, double);
     XLOPER12 *(*f4)(double, double, double, double);
     XLOPER12 *(*f5)(double, double, double, double, double);
+    XLOPER12 *(*f8)(double, double, double, double, double, double, double, double);
 };
 struct replay_stats { unsigned replayed, skipped, unregistered, differences; };
 static XLOPER12 *invoke(FARPROC address, size_t count, const double *a) {
@@ -21,6 +22,7 @@ static XLOPER12 *invoke(FARPROC address, size_t count, const double *a) {
     case 3: return e.f3(a[0], a[1], a[2]);
     case 4: return e.f4(a[0], a[1], a[2], a[3]);
     case 5: return e.f5(a[0], a[1], a[2], a[3], a[4]);
+    case 8: return e.f8(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
     default: return NULL;
     }
 }
@@ -33,7 +35,7 @@ static int same_bits(double x, double y) {
 static int parse_bits(const char *text, double *out) {
     if (strcmp(text, "-") == 0) { return 0; }
     int count = 0;
-    for (const char *p = text; count < 5; ++count) {
+    for (const char *p = text; count < 8; ++count) {
         char digits[17] = {0};
         if (strspn(p, "0123456789abcdef") != 16) { return -1; }
         memcpy(digits, p, 16);
@@ -48,6 +50,17 @@ static int parse_bits(const char *text, double *out) {
 }
 static int result_matches(const XLOPER12 *result, int status, const double *expected, int count) {
     if (result == NULL) { return 0; }
+    if (rm_physstats_error_kind(status) == RM_PHYSSTATS_ABSENT_LIMIT) {
+        /* The limit that does not exist is #N/A in its cell; the other cells keep their numbers. */
+        if (result->xltype != xltypeMulti || result->val.array.columns != count) { return 0; }
+        for (int i = 0; i < count; ++i) {
+            const XLOPER12 *cell = &result->val.array.lparray[i];
+            int good = expected[i] != expected[i] ? cell->xltype == xltypeErr && cell->val.err == xlerrNA
+                                                  : cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i]);
+            if (good == 0) { return 0; }
+        }
+        return 1;
+    }
     if (status != 0) {
         int32_t kind = rm_physstats_error_kind(status);
         int32_t err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
@@ -84,7 +97,7 @@ static void replay_line(HMODULE module, char *const *f, struct replay_stats *sta
     }
     if ((size_t)id >= sizeof(rows) / sizeof(rows[0])) { ++stats->unregistered; return; }
     FARPROC address = GetProcAddress(module, rows[id].proc);
-    double args[5] = {0}; double expected[5] = {0};
+    double args[8] = {0}; double expected[8] = {0};
     int arg_count = parse_bits(f[4], args);
     int count = parse_bits(f[5], expected);
     int status = (int)parsed_status;

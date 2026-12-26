@@ -12,7 +12,14 @@ static _Thread_local XLOPER12 output;
 static _Thread_local XLOPER12 cells[5];
 /* One value is a number; more values are a one-row array without xlbitDLLFree. */
 static XLOPER12 *finish(int32_t code, const double *values, int32_t count) {
-    if (code != RM_PHYSSTATS_OK) {
+    if (rm_physstats_error_kind(code) == RM_PHYSSTATS_ABSENT_LIMIT) {
+        /* A limit that does not exist is the Excel error #N/A in its cell; the other cell is a number. */
+        for (int32_t i = 0; i < count; ++i) {
+            cells[i] = (XLOPER12){.xltype = xltypeNum, .val.num = values[i]};
+            if (values[i] != values[i]) { cells[i] = (XLOPER12){.xltype = xltypeErr, .val.err = xlerrNA}; }
+        }
+        output = (XLOPER12){.xltype = xltypeMulti, .val.array = {.lparray = cells, .rows = 1, .columns = count}};
+    } else if (code != RM_PHYSSTATS_OK) {
         int32_t kind = rm_physstats_error_kind(code);
         output = (XLOPER12){.xltype = xltypeErr};
         output.val.err = (kind == RM_PHYSSTATS_INVALID_INPUT || kind == RM_PHYSSTATS_NO_VALUE) ? xlerrNum : xlerrValue;
@@ -30,12 +37,14 @@ static XLOPER12 *finish(int32_t code, const double *values, int32_t count) {
 #define PARAMS_3 double a, double b, double c
 #define PARAMS_4 double a, double b, double c, double d
 #define PARAMS_5 double a, double b, double c, double d, double e
+#define PARAMS_8 double a, double b, double c, double d, double e, double f, double g, double h
 #define INITS(n) CAT(INITS_, n)
 #define INITS_1 a
 #define INITS_2 a, b
 #define INITS_3 a, b, c
 #define INITS_4 a, b, c, d
 #define INITS_5 a, b, c, d, e
+#define INITS_8 a, b, c, d, e, f, g, h
 #define DEFINE(fn, n, out) \
     __declspec(dllexport) XLOPER12 *xll_##fn(PARAMS(n)); \
     XLOPER12 *xll_##fn(PARAMS(n)) { \
