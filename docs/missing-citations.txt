@@ -1,0 +1,30 @@
+asimov_discovery_z_unc	the source is not read; Cowan et al. (2011); Cowan (2012) has no locator, and no full derivation is written
+asimov_discovery_z_unc_propagate	the plain function asimov_discovery_z_unc is a gap
+asimov_discovery_z_unc_u	the plain function asimov_discovery_z_unc is a gap
+cls_from_q	the source is not read; Cowan et al. (2011) has no locator, and no full derivation is written
+cls_from_q_propagate	the plain function cls_from_q is a gap
+cls_from_q_u	the plain function cls_from_q is a gap
+cstat_expected	Mean and variance by a sum over the counts within 12 standard deviations of the model; the error of the cut is not derived.
+expected_cls_limit	the source is not read; Cowan et al. (2011) has no locator, and no full derivation is written
+expected_cls_limit_propagate	the plain function expected_cls_limit is a gap
+expected_cls_limit_u	the plain function expected_cls_limit is a gap
+fc_acceptance	the source is not read; Feldman and Cousins (1998) has no locator, and no full derivation is written
+fc_gauss_acceptance	the source is not read; Feldman and Cousins (1998) has no locator, and no full derivation is written
+fc_gauss_interval	the source is not read; Feldman and Cousins (1998) has no locator, and no full derivation is written
+fc_interval	the source is not read; Feldman and Cousins (1998) has no locator, and no full derivation is written
+fc_interval_propagate	the plain function fc_interval is a gap
+fc_interval_u	the plain function fc_interval is a gap
+gross_vitells_p_global	the source is not read; Gross and Vitells (2010) has no locator, and no full derivation is written
+gross_vitells_p_global_propagate	the plain function gross_vitells_p_global is a gap
+gross_vitells_p_global_u	the plain function gross_vitells_p_global is a gap
+li_ma_z	the source is not read; Li and Ma (1983) has no locator, and no full derivation is written
+li_ma_z_propagate	the plain function li_ma_z is a gap
+li_ma_z_u	the plain function li_ma_z is a gap
+onoff_p_bi	The binomial form of the on/off test has no source in this register and no derivation yet.
+onoff_z_bi	The binomial form of the on/off test has no source in this register and no derivation yet.
+p_value_from_q	the source is not read; Cowan et al. (2011) has no locator, and no full derivation is written
+p_value_from_q_propagate	the plain function p_value_from_q is a gap
+p_value_from_q_u	the plain function p_value_from_q is a gap
+p_value_q_tilde	the source is not read; Cowan et al. (2011) has no locator, and no full derivation is written
+p_value_q_tilde_propagate	the plain function p_value_q_tilde is a gap
+p_value_q_tilde_u	the plain function p_value_q_tilde is a gap

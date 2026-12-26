@@ -59,6 +59,11 @@ use crate::uncertain::{self, Field, Measured, Propagated, Unavailable, Uncertain
 /// [`lower_limit`] gives a one-sided lower bound;
 /// [`central_interval`] splits the excluded probability equally between tails;
 /// [`crate::cls_upper_limit`] includes a known background using CLs.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#upper_limit`.
+/// Source: Garwood (1936): no locator yet; not read.
 pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;
@@ -105,6 +110,11 @@ pub fn upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// [`upper_limit`] gives a one-sided upper bound;
 /// [`central_interval`] gives both central endpoints.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#lower_limit`.
+/// Source: Garwood (1936): no locator yet; not read.
 pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;
@@ -152,6 +162,11 @@ pub fn lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error> {
 ///
 /// [`upper_limit`] and [`lower_limit`] give one-sided bounds;
 /// [`crate::fc_interval`] gives Feldman-Cousins bounds with known background.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#central_interval`.
+/// Source: Garwood (1936): no locator yet; not read.
 pub fn central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;
     check_level("cl", cl)?;
@@ -221,6 +236,10 @@ fn cl_result<T: Float>(
 /// # See also
 ///
 /// [`lower_limit_u`] for the other limit.
+///
+/// # References
+///
+/// Same method as `upper_limit`; see its entry.
 pub fn upper_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     upper_limit_propagate(n, [cl.value()], [cl.std_dev()], None).map(|p| p.output)
 }
@@ -252,6 +271,10 @@ pub fn upper_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// [`lower_limit_u`] for the other limit.
+///
+/// # References
+///
+/// Same method as `upper_limit`; see its entry.
 pub fn upper_limit_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -298,6 +321,10 @@ pub fn upper_limit_propagate<T: Float>(
 /// # See also
 ///
 /// [`upper_limit_u`] for the other limit.
+///
+/// # References
+///
+/// Same method as `lower_limit`; see its entry.
 pub fn lower_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     lower_limit_propagate(n, [cl.value()], [cl.std_dev()], None).map(|p| p.output)
 }
@@ -329,6 +356,10 @@ pub fn lower_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, 
 /// # See also
 ///
 /// [`upper_limit_u`] for the other limit.
+///
+/// # References
+///
+/// Same method as `lower_limit`; see its entry.
 pub fn lower_limit_propagate<T: Float>(
     n: u32,
     value: [T; 1],
@@ -376,6 +407,10 @@ pub fn lower_limit_propagate<T: Float>(
 /// # See also
 ///
 /// [`upper_limit_u`] for one side.
+///
+/// # References
+///
+/// Same method as `central_interval`; see its entry.
 pub fn central_interval_u<T: Float>(
     n: u32,
     cl: Measured<T>,
@@ -413,6 +448,10 @@ pub fn central_interval_u<T: Float>(
 /// # See also
 ///
 /// [`upper_limit_propagate`] for one side.
+///
+/// # References
+///
+/// Same method as `central_interval`; see its entry.
 pub fn central_interval_propagate<T: Float>(
     n: u32,
     value: [T; 1],

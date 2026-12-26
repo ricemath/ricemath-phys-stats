@@ -142,6 +142,10 @@ fn p_value_from_q_impl<T: Float>(
 /// # See also
 ///
 /// [`p_value_q_tilde_u`].
+///
+/// # References
+///
+/// Same method as `p_value_from_q`; see its entry.
 pub fn p_value_from_q_u<T: Float>(q: Measured<T>) -> Result<[Field<T>; 2], UncertainError> {
     to_fields(p_value_from_q_impl([q.value()], [q.std_dev()], None, true)?)
 }
@@ -172,6 +176,10 @@ pub fn p_value_from_q_u<T: Float>(q: Measured<T>) -> Result<[Field<T>; 2], Uncer
 /// # See also
 ///
 /// [`p_value_q_tilde_propagate`].
+///
+/// # References
+///
+/// Same method as `p_value_from_q`; see its entry.
 pub fn p_value_from_q_propagate<T: Float>(
     value: [T; 1],
     std_dev: [T; 1],
@@ -286,6 +294,10 @@ fn p_value_q_tilde_impl<T: Float>(
 /// # See also
 ///
 /// [`p_value_from_q_u`].
+///
+/// # References
+///
+/// Same method as `p_value_q_tilde`; see its entry.
 pub fn p_value_q_tilde_u<T: Float>(
     q: Measured<T>,
     mu_over_sigma: Measured<T>,
@@ -323,6 +335,10 @@ pub fn p_value_q_tilde_u<T: Float>(
 /// # See also
 ///
 /// [`p_value_from_q_propagate`].
+///
+/// # References
+///
+/// Same method as `p_value_q_tilde`; see its entry.
 pub fn p_value_q_tilde_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -393,6 +409,10 @@ fn cls_from_q_impl<T: Float>(
 /// # See also
 ///
 /// [`expected_cls_limit_u`].
+///
+/// # References
+///
+/// Same method as `cls_from_q`; see its entry.
 pub fn cls_from_q_u<T: Float>(
     q: Measured<T>,
     q_asimov: Measured<T>,
@@ -432,6 +452,10 @@ pub fn cls_from_q_u<T: Float>(
 /// # See also
 ///
 /// [`expected_cls_limit_propagate`].
+///
+/// # References
+///
+/// Same method as `cls_from_q`; see its entry.
 pub fn cls_from_q_propagate<T: Float>(
     value: [T; 2],
     std_dev: [T; 2],
@@ -499,6 +523,10 @@ fn expected_cls_limit_impl<T: Float>(
 /// # See also
 ///
 /// [`cls_from_q_u`].
+///
+/// # References
+///
+/// Same method as `expected_cls_limit`; see its entry.
 pub fn expected_cls_limit_u<T: Float>(
     sigma: Measured<T>,
     cl: Measured<T>,
@@ -539,6 +567,10 @@ pub fn expected_cls_limit_u<T: Float>(
 /// # See also
 ///
 /// [`cls_from_q_propagate`].
+///
+/// # References
+///
+/// Same method as `expected_cls_limit`; see its entry.
 pub fn expected_cls_limit_propagate<T: Float>(
     value: [T; 3],
     std_dev: [T; 3],
