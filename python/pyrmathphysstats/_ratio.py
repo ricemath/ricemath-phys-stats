@@ -25,20 +25,21 @@ def _method(method: "int | str") -> int:
     """Return the C method code of a name or a code."""
     if isinstance(method, str) and method in METHODS:
         return METHODS[method]
-    if isinstance(method, int) and not isinstance(method, bool) and 0 <= method <= 2:  # noqa: PLR2004
+    if isinstance(method, int) and not isinstance(method, bool) and 0 <= method <= 2:
         return method
     message = "method must be 0 (exact), 1 (wilson), 2 (bayes) or its name"
     raise ValueError(message)
 
 
-def _build(prefix: str, suffix: str, real: Any) -> Callable[..., RatioInterval]:  # noqa: ANN401
+def _build(prefix: str, suffix: str, real: Any) -> Callable[..., RatioInterval]:
     """Build one limit function of one precision."""
     native = getattr(LIB, f"rm_physstats_{prefix}_ratio_interval{suffix}")
-    native.argtypes = [c.c_uint32] * 2 + [real] * 3 + [c.c_uint32] + [real] * 2
-    native.argtypes += [c.POINTER(real * 2), c.POINTER(ErrorDetail)]
-    native.restype = c.c_int32
+    signature = [c.c_uint32] * 2 + [real] * 3 + [c.c_uint32] + [real] * 2
+    signature += [c.POINTER(real * 2), c.POINTER(ErrorDetail)]
+    for attribute, value in (("argtypes", signature), ("restype", c.c_int32)):
+        setattr(native, attribute, value)
 
-    def limits(  # noqa: PLR0913
+    def limits(
         first: int,
         second: int,
         exposure_first: float,

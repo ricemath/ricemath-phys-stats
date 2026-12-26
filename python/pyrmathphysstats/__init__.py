@@ -13,7 +13,6 @@ except ImportError:
 
     __version__ = LIB.rm_physstats_version().decode()
     from ._fraction_cash import FRACTION_CASH
-
     from ._ratio import RATIO
 
     globals().update(FRACTION_CASH | RATIO)
