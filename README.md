@@ -1708,6 +1708,8 @@ You can give an input as a measured number: a value and its standard
 deviation (`std_dev`). The call returns the result and its `std_dev`.
 The plain call above does not change.
 
+The `Measured` type is shared by the ricemath libraries (it comes from `ricemath-core`), so one measured value goes into a `_u` function of any of them with no conversion.
+
 ```rust
 use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};
 use ricemath_phys_stats::uncertain::Measured;

@@ -16,6 +16,8 @@ The plain call keeps its name, its arguments, its types and its error messages. 
 
 Rust. The blocks need `use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};` and `use ricemath_phys_stats::uncertain::Measured;`. The plain call comes first. The uncertain call uses the same name with `_u`, and takes one `Measured` for each real input, in the same order. The count `n` stays a plain integer.
 
+The type `Measured` (and `Uncertain`, `Warning`, `Unavailable`, `Field`) is shared by the ricemath libraries: it comes from `ricemath-core`, so one measured value goes into a `_u` function of any of them with no conversion.
+
 ```rust
 let p = poisson_sf(10, 3.2_f64).unwrap();
 println!("p = {p:.6}");
