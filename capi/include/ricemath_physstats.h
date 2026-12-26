@@ -202,10 +202,8 @@ int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], R
 int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 /* Gaussian Feldman-Cousins interval with a standard deviation; out points to two values. */
 int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-/* Interval for the ratio of two Poisson counts with exposures; out points to two values. */
 int32_t rm_physstats_count_ratio_interval(uint32_t a, uint32_t b, double exposure_a, double exposure_b, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
 int32_t rm_physstats_count_ratio_interval_f32(uint32_t a, uint32_t b, float exposure_a, float exposure_b, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
-/* Interval for the hardness ratio of hard and soft counts with exposures; out points to two values. */
 int32_t rm_physstats_hardness_ratio_interval(uint32_t hard, uint32_t soft, double exposure_hard, double exposure_soft, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
 int32_t rm_physstats_hardness_ratio_interval_f32(uint32_t hard, uint32_t soft, float exposure_hard, float exposure_soft, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
 #ifdef __cplusplus
