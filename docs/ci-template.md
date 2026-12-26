@@ -21,6 +21,10 @@ Each file has one `env` block at the top. Change only these values for another l
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 
+## Package test
+
+In `release-ci.yml` the jobs `native`, `musl` and `emulated` test the core crate (`LIB_CRATE`) from its unpacked `.crate` file, not from the repository. The native and Alpine jobs check that there is exactly one `.crate` file. On Windows the path goes through `cygpath`. The emulated job needs `.github/cross.toml` (set as `CROSS_CONFIG`): one table for each target, with `runner = "native"` for s390x and powerpc64le.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
