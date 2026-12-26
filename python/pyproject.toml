@@ -47,4 +47,10 @@ bindings = "pyo3"
 module-name = "pyrmathphysstats._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathphysstats"]
-include = ["pyrmathphysstats/py.typed", "pyrmathphysstats/*.pyi"]
+include = [
+    "pyrmathphysstats/py.typed",
+    "pyrmathphysstats/*.pyi",
+    # The checked copy of ricemath-core that Cargo.toml patches in (it is not in the crate package).
+    { path = "../vendor/generated/num-core/**/*", format = "sdist" },
+    { path = "../vendor/generated/num-core/SNAPSHOT", format = "sdist" },
+]
