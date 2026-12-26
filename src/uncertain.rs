@@ -1,5 +1,8 @@
 //! Numbers with an uncertainty: the types of the `_u` and `_propagate` functions.
 //!
+//! The types [`Measured`], [`Uncertain`], [`Warning`], [`WarningKind`], [`Unavailable`] and
+//! [`Field`] are shared with the other ricemath libraries (`ricemath-core`).
+//!
 //! A [`Measured`] is a value with a standard deviation. A `_u` function takes one `Measured` for
 //! each real input and gives an [`Uncertain`] result. The value of the result has the bits of the
 //! plain call. The standard deviation comes from the exact partial derivatives of the function
@@ -7,196 +10,10 @@
 
 use crate::{Error, Float};
 use core::fmt;
+use num_core::measured::UncertainError as SharedError;
 
-/// A value with a standard deviation (same unit as the value).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// A measured number.
-    ///
-    /// # Usage
-    ///
-    /// Give the value and its standard deviation (same unit as the value).
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or `NaN`. The value is
-    /// not checked here: the function that receives it checks its range.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_phys_stats::uncertain::Measured;
-    /// let m = Measured::new(2.0_f64, 0.1).unwrap();
-    /// assert_eq!(m.value(), 2.0);
-    /// assert!(Measured::new(2.0_f64, -1.0).is_err());
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::exact`] for a number without uncertainty.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measurednew`.
-    /// The definition or the derivation is in the method section.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// An exact number (`std_dev` 0).
-    ///
-    /// # Usage
-    ///
-    /// Use for an input that has no uncertainty.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_phys_stats::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::new`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredexact`.
-    /// The definition or the derivation is in the method section.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The value.
-    ///
-    /// # Usage
-    ///
-    /// Reads the value.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_phys_stats::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5_f64).value(), 1.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::std_dev`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measured-accessors`.
-    /// The definition or the derivation is in the method section.
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Reads the standard deviation.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_phys_stats::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.5_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::value`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measured-accessors`.
-    /// The definition or the derivation is in the method section.
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The value plus or minus 2 standard deviations of an input leaves its range, or is near a
-    /// corner of the function.
-    NearLimit,
-}
-
-/// A warning that names the input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// A result with an uncertainty.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value (the bits of the plain result).
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that has no valid uncertainty, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// The reason.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -235,6 +52,18 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<SharedError> for UncertainError {
+    fn from(e: SharedError) -> Self {
+        match e {
+            SharedError::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            SharedError::Unavailable(u) => Self::Unavailable(u),
+            // `BadStdDev` and any later variant of the non-exhaustive shared error.
+            SharedError::BadStdDev { input } => Self::BadStdDev { input },
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
