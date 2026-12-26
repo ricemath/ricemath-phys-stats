@@ -1,33 +1,17 @@
 function [result, err] = ricemath_physstats_call(name, varargin)
     % Broadcast real arrays and call the shared C-library gateway.
     % Copyright (c) 2026 Kevin J. Rice
-    shape = 0;
-    use_single = false;
-    for index = 1:numel(varargin)
-        value = varargin{index};
-        if isstruct(value)
-            % A plain call never reaches this branch; the gateway reads the records.
-            if nargout > 1
-                [result, err] = ricemath_physstats_mex(name, false, varargin{:});
-            else
-                result = ricemath_physstats_mex(name, false, varargin{:});
-                err = [];
-            end
-            return
+    if any(cellfun(@isstruct, varargin))
+        % A plain call never reaches this branch; the gateway reads the records.
+        if nargout > 1
+            [result, err] = ricemath_physstats_mex(name, false, varargin{:});
+        else
+            result = ricemath_physstats_mex(name, false, varargin{:});
+            err = [];
         end
-        if ~isnumeric(value) || ~isreal(value) || issparse(value)
-            error('ricemath:physstats:invalid_input', 'Inputs must be full real numeric arrays');
-        end
-        use_single = use_single || isa(value, 'single');
-        try
-            shape = bsxfun(@plus, shape, zeros(size(value)));
-        catch
-            error('ricemath:physstats:invalid_input', 'Input shapes cannot broadcast');
-        end
+        return
     end
-    for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@plus, double(varargin{index}), shape);
-    end
+    [varargin, use_single] = physstats_broadcast(varargin);
     [result, err] = ricemath_physstats_mex(name, use_single, varargin{:});
     if ~isempty(err)
         err.message = physstats_message(err);
@@ -48,5 +32,26 @@ function message = physstats_message(err)
             message = ['no value: ', err.reason];
         otherwise
             message = [err.kind_name, ': ', err.field, ': ', err.reason];
+    end
+end
+
+function [values, use_single] = physstats_broadcast(values)
+    % Check that each input is a full real array and broadcast all to one shape.
+    shape = 0;
+    use_single = false;
+    for index = 1:numel(values)
+        value = values{index};
+        if ~isnumeric(value) || ~isreal(value) || issparse(value)
+            error('ricemath:physstats:invalid_input', 'Inputs must be full real numeric arrays');
+        end
+        use_single = use_single || isa(value, 'single');
+        try
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        catch
+            error('ricemath:physstats:invalid_input', 'Input shapes cannot broadcast');
+        end
+    end
+    for index = 1:numel(values)
+        values{index} = bsxfun(@plus, double(values{index}), shape);
     end
 end
