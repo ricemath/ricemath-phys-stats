@@ -747,7 +747,37 @@ version of the C library.
 
 `out` has 2 elements.
 
-Not in this language: count_ratio_interval, hardness_ratio_interval, batch_kernel, onoff_profile_b_batch
+### count_ratio_interval
+
+`code = physstats_count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, out, detail)`
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Inputs:**
+- `a`, `b`: the two counts. Whole numbers; `a + b` is 1 to 1,000,000. Both 0 is an error.
+- `exposure_a`, `exposure_b`: the exposure of each count. Finite numbers above 0, in one unit.
+- `cl`: the central confidence level, above 0 and below 1. There is no default.
+- `method`: `Exact`, `Wilson`, or `Bayes` with its two prior parameters.
+
+**Result:** `(low, high)` for `(a / exposure_a) / (b / exposure_b)`. `high` is absent (`None`) when the upper limit does not exist, for example `b = 0` with `Exact` or `Wilson`.
+
+`out` has 2 elements.
+
+### hardness_ratio_interval
+
+`code = physstats_hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b, out, detail)`
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Inputs:**
+- `hard`, `soft`: the hard and soft counts, as `a` and `b` above.
+- `exposure_hard`, `exposure_soft`, `cl`, `method`: as above.
+
+**Result:** `[low, high]`, two numbers from -1 to 1.
+
+`out` has 2 elements.
+
+Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Numbers with an uncertainty
 

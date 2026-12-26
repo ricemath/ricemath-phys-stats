@@ -1289,6 +1289,38 @@ Each numerical function returns an `int32_t` status. Its last two arguments are 
 
 - **Method:** It solves a quadratic equation in closed form.
 
+### `count_ratio_interval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_count_ratio_interval(uint32_t a, uint32_t b, double exposure_a, double exposure_b, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_count_ratio_interval_f32(uint32_t a, uint32_t b, float exposure_a, float exposure_b, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:** `a` and `b` are counts (both not 0); `exposure_a` and `exposure_b` are exposures above 0; `cl` is the central level in (0, 1); `method` is 0 (exact), 1 (wilson) or 2 (bayes, with `prior_a` and `prior_b` above 0; the priors are ignored for 0 and 1); `out` must not be null; `detail` may be null.
+- **Result:** `out` is `[low, high]`. `low` is 0 when `a` is 0.
+- **Absent limit:** when the upper limit does not exist (`b` is 0 with exact or wilson), the function sets `out[1]` to NaN, writes `out[0]`, and returns `RM_PHYSSTATS_ABSENT_LIMIT`. It never gives 0 for an absent limit. When both limits exist it returns `RM_PHYSSTATS_OK`.
+- **Errors:** a negative count cannot be passed (`uint32_t`); a count above 1,000,000, both counts 0, an exposure not above 0, `cl` outside (0, 1) or a `method` above 2 give `RM_PHYSSTATS_INVALID_INPUT`; a null `out` gives `RM_PHYSSTATS_NULL_POINTER`. Then no number is written.
+
+### `hardness_ratio_interval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:**
+
+  ```c
+  int32_t rm_physstats_hardness_ratio_interval(uint32_t hard, uint32_t soft, double exposure_hard, double exposure_soft, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
+  int32_t rm_physstats_hardness_ratio_interval_f32(uint32_t hard, uint32_t soft, float exposure_hard, float exposure_soft, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
+  ```
+
+- **Inputs:** `hard` and `soft` are counts (both not 0); `exposure_hard` and `exposure_soft` are exposures above 0; `cl` is the central level in (0, 1); `method` is 0 (exact), 1 (wilson) or 2 (bayes, with `prior_a` and `prior_b` above 0; the priors are ignored for 0 and 1); `out` must not be null; `detail` may be null.
+- **Result:** `out` is `[low, high]`. Both are inside [-1, 1].
+- **Absent limit:** no limit is absent. When the upper limit of the rate ratio does not exist, the upper hardness limit is 1. The function returns `RM_PHYSSTATS_OK`.
+- **Errors:** a negative count cannot be passed (`uint32_t`); a count above 1,000,000, both counts 0, an exposure not above 0, `cl` outside (0, 1) or a `method` above 2 give `RM_PHYSSTATS_INVALID_INPUT`; a null `out` gives `RM_PHYSSTATS_NULL_POINTER`. Then no number is written.
+
 ### `onoff_q`
 
 - **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
@@ -1618,6 +1650,7 @@ kind = rm_physstats_error_kind(code)
 | `RM_PHYSSTATS_NULL_POINTER` | 3 | `null_pointer` | The output pointer is null. | Pass real storage. |
 | `RM_PHYSSTATS_PANIC` | 4 | `panic` | An internal panic was caught (default build). | Report it as a fault. |
 | `RM_PHYSSTATS_UNKNOWN_ERROR` | 5 | `unknown_error` | An error that this version does not know. | Report it as a fault. |
+| `RM_PHYSSTATS_ABSENT_LIMIT` | 6 | `absent_limit` | A limit does not exist (for example the upper limit of a ratio when `b` is 0). The output for that limit is NaN, never a number such as 0. | Treat the limit as absent. The other limit is valid. |
 
 An unknown kind has the name `unknown`. The library checks a null output pointer before the numerical inputs. Only `detail` may be null. A non-null pointer that is not valid cannot be found by these codes. Non-null pointers must point to aligned, writable storage of the declared type, and `out` and `detail` must not overlap.
 
@@ -1698,7 +1731,7 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
 ## Release notes
 

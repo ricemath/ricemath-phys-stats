@@ -258,6 +258,7 @@ pub extern "C" fn rm_physstats_error_kind_name(code: i32) -> *const c_char {
         RM_PHYSSTATS_NULL_POINTER => c"null_pointer".as_ptr(),
         RM_PHYSSTATS_PANIC => c"panic".as_ptr(),
         RM_PHYSSTATS_UNKNOWN_ERROR => c"unknown_error".as_ptr(),
+        RM_PHYSSTATS_ABSENT_LIMIT => c"absent_limit".as_ptr(),
         _ => c"unknown".as_ptr(),
     }
 }
@@ -657,6 +658,259 @@ pub mod onoff_fc {
     });
 }
 pub use onoff_fc::*;
+/// The upper limit of a ratio does not exist; the limit output is NaN.
+pub const RM_PHYSSTATS_ABSENT_LIMIT: i32 = 6;
+fn ratio_method<T: ricemath_phys_stats::Float>(
+    method: u32,
+    prior_a: T,
+    prior_b: T,
+) -> Result<ricemath_phys_stats::RatioMethod<T>, Error> {
+    match method {
+        0 => Ok(ricemath_phys_stats::RatioMethod::Exact),
+        1 => Ok(ricemath_phys_stats::RatioMethod::Wilson),
+        2 => Ok(ricemath_phys_stats::RatioMethod::Bayes { prior_a, prior_b }),
+        _ => Err(Error::InvalidInput {
+            name: "method",
+            reason: "method must be 0 (exact), 1 (wilson) or 2 (bayes)",
+        }),
+    }
+}
+macro_rules! count_ratio_export {
+    ($name:ident, $t:ty) => {
+        unsafe extern "C" fn $name(
+            a: u32,
+            b: u32,
+            exposure_a: $t,
+            exposure_b: $t,
+            cl: $t,
+            method: u32,
+            prior_a: $t,
+            prior_b: $t,
+            out: *mut [$t; 2],
+            detail: *mut RmPhysstatsErrorDetail,
+        ) -> i32 {
+            let params: &[&[&str]] = &[
+                &["a"],
+                &["b"],
+                &["exposure_a"],
+                &["exposure_b"],
+                &["cl"],
+                &["method"],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            let result = run(
+                &[
+                    (false, "a"),
+                    (false, "b"),
+                    (false, "exposure_a"),
+                    (false, "exposure_b"),
+                    (false, "cl"),
+                    (false, "method"),
+                    (false, "prior_a"),
+                    (false, "prior_b"),
+                    (out.is_null(), "out"),
+                ],
+                params,
+                || {
+                    let m = ratio_method(method, prior_a, prior_b)?;
+                    ricemath_phys_stats::count_ratio_interval(a, b, exposure_a, exposure_b, cl, m)
+                },
+            );
+            let mut absent = false;
+            let result = result.map(|(low, high)| {
+                absent = high.is_none();
+                (out, [low, high.unwrap_or(<$t>::NAN)])
+            });
+            // SAFETY: Required pointers were checked; the caller guarantees valid output storage.
+            let result = unsafe { put(result) };
+            let result = result.and_then(|()| {
+                if absent {
+                    Err(Fault {
+                        code: RM_PHYSSTATS_ABSENT_LIMIT,
+                        field: "b",
+                        reason: "the upper limit does not exist",
+                    })
+                } else {
+                    Ok(())
+                }
+            });
+            // SAFETY: The caller guarantees valid detail storage or a null pointer.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+count_ratio_export!(rm_physstats_count_ratio_interval_impl, f64);
+count_ratio_export!(rm_physstats_count_ratio_interval_f32_impl, f32);
+/// Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_count_ratio_interval(
+    a: u32,
+    b: u32,
+    exposure_a: f64,
+    exposure_b: f64,
+    cl: f64,
+    method: u32,
+    prior_a: f64,
+    prior_b: f64,
+    out: *mut [f64; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_count_ratio_interval_impl(
+            a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, out, detail,
+        )
+    }
+}
+/// Limits of the ratio of two counts; out is [low, high]. high is NaN and the status is `RM_PHYSSTATS_ABSENT_LIMIT` when the upper limit does not exist. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_count_ratio_interval_f32(
+    a: u32,
+    b: u32,
+    exposure_a: f32,
+    exposure_b: f32,
+    cl: f32,
+    method: u32,
+    prior_a: f32,
+    prior_b: f32,
+    out: *mut [f32; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_count_ratio_interval_f32_impl(
+            a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, out, detail,
+        )
+    }
+}
+macro_rules! hardness_export {
+    ($name:ident, $t:ty) => {
+        unsafe extern "C" fn $name(
+            hard: u32,
+            soft: u32,
+            exposure_hard: $t,
+            exposure_soft: $t,
+            cl: $t,
+            method: u32,
+            prior_a: $t,
+            prior_b: $t,
+            out: *mut [$t; 2],
+            detail: *mut RmPhysstatsErrorDetail,
+        ) -> i32 {
+            let params: &[&[&str]] = &[
+                &["hard"],
+                &["soft"],
+                &["exposure_hard"],
+                &["exposure_soft"],
+                &["cl"],
+                &["method"],
+                &["prior_a"],
+                &["prior_b"],
+            ];
+            let result = run(
+                &[
+                    (false, "hard"),
+                    (false, "soft"),
+                    (false, "exposure_hard"),
+                    (false, "exposure_soft"),
+                    (false, "cl"),
+                    (false, "method"),
+                    (false, "prior_a"),
+                    (false, "prior_b"),
+                    (out.is_null(), "out"),
+                ],
+                params,
+                || {
+                    let m = ratio_method(method, prior_a, prior_b)?;
+                    ricemath_phys_stats::hardness_ratio_interval(
+                        hard,
+                        soft,
+                        exposure_hard,
+                        exposure_soft,
+                        cl,
+                        m,
+                    )
+                    .map(|value| (out, value))
+                },
+            );
+            // SAFETY: Required pointers were checked; the caller guarantees valid output storage.
+            let result = unsafe { put(result) };
+            // SAFETY: The caller guarantees valid detail storage or a null pointer.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+hardness_export!(rm_physstats_hardness_ratio_interval_impl, f64);
+hardness_export!(rm_physstats_hardness_ratio_interval_f32_impl, f32);
+/// Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval(
+    hard: u32,
+    soft: u32,
+    exposure_hard: f64,
+    exposure_soft: f64,
+    cl: f64,
+    method: u32,
+    prior_a: f64,
+    prior_b: f64,
+    out: *mut [f64; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_hardness_ratio_interval_impl(
+            hard,
+            soft,
+            exposure_hard,
+            exposure_soft,
+            cl,
+            method,
+            prior_a,
+            prior_b,
+            out,
+            detail,
+        )
+    }
+}
+/// Limits of the hardness ratio; out is [low, high] inside [-1, 1]; the upper limit is 1 when the rate ratio has none, so no limit is absent. method: 0 exact, 1 wilson, 2 bayes (priors).
+/// # Safety
+/// Pointers must be aligned, writable and non-overlapping. Only `detail` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval_f32(
+    hard: u32,
+    soft: u32,
+    exposure_hard: f32,
+    exposure_soft: f32,
+    cl: f32,
+    method: u32,
+    prior_a: f32,
+    prior_b: f32,
+    out: *mut [f32; 2],
+    detail: *mut RmPhysstatsErrorDetail,
+) -> i32 {
+    // SAFETY: The caller upholds the pointer rules of this export.
+    unsafe {
+        rm_physstats_hardness_ratio_interval_f32_impl(
+            hard,
+            soft,
+            exposure_hard,
+            exposure_soft,
+            cl,
+            method,
+            prior_a,
+            prior_b,
+            out,
+            detail,
+        )
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::{
@@ -906,6 +1160,7 @@ mod tests {
             c"null_pointer",
             c"panic",
             c"unknown_error",
+            c"absent_limit",
             c"unknown",
         ];
         for (name, kind) in expected.into_iter().zip(0_i32..) {

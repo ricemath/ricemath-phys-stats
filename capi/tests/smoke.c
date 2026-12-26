@@ -393,10 +393,10 @@ static void layout(void)
 static void fixed_functions(void)
 {
     static const char *const names[] = {
-        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error", "unknown"
+        "ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error", "absent_limit", "unknown"
     };
     int32_t kind;
-    for (kind = 0; kind < 7; ++kind) {
+    for (kind = 0; kind < 8; ++kind) {
         check(rm_physstats_error_kind(768 + kind) == kind, "error kind low byte");
         check(strcmp(rm_physstats_error_kind_name(768 + kind), names[kind]) == 0, "error kind name");
     }

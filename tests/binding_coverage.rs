@@ -101,7 +101,19 @@ fn perl_has(text: &str, name: &str) -> bool {
     text.contains(name)
 }
 
-const ADA_EXCEPTIONS: [(&str, &str); 2] = [
+/// The two ratio functions are in the C library first; the other languages follow in later tasks.
+const RATIO_PENDING: [(&str, &str); 2] = [
+    (
+        "count_ratio_interval",
+        "the binding is made over the C library in a later task",
+    ),
+    (
+        "hardness_ratio_interval",
+        "the binding is made over the C library in a later task",
+    ),
+];
+
+const ADA_EXCEPTIONS: [(&str, &str); 4] = [
     (
         "cls_upper_limit",
         "solves for a limit with a root search; the Ada page lists it as not in Ada",
@@ -110,6 +122,8 @@ const ADA_EXCEPTIONS: [(&str, &str); 2] = [
         "cls_expected_limits",
         "solves for limits with a root search; the Ada page lists it as not in Ada",
     ),
+    RATIO_PENDING[0],
+    RATIO_PENDING[1],
 ];
 
 #[test]
@@ -130,17 +144,17 @@ fn every_c_function_is_in_each_folder() {
         "ada/"
     );
     assert_eq!(
-        missing(&names, &js, js_has, &[]),
+        missing(&names, &js, js_has, &RATIO_PENDING),
         Vec::<String>::new(),
         "wasm/"
     );
     assert_eq!(
-        missing(&names, &excel, excel_has, &[]),
+        missing(&names, &excel, excel_has, &RATIO_PENDING),
         Vec::<String>::new(),
         "excel/"
     );
     assert_eq!(
-        missing(&names, &perl, perl_has, &[]),
+        missing(&names, &perl, perl_has, &RATIO_PENDING),
         Vec::<String>::new(),
         "perl/"
     );
@@ -151,12 +165,12 @@ fn a_folder_without_a_function_fails_and_names_it() {
     let names = c_names();
     let js = files("wasm/js", "phys-stats.js").replace("'cstatExpected'", "'removed'");
     assert_eq!(
-        missing(&names, &js, js_has, &[]),
+        missing(&names, &js, js_has, &RATIO_PENDING),
         vec!["cstat_expected".to_string()]
     );
     let excel = files("excel/src", ".ts").replace("@customfunction CASH\n", "");
     assert_eq!(
-        missing(&names, &excel, excel_has, &[]),
+        missing(&names, &excel, excel_has, &RATIO_PENDING),
         vec!["cash".to_string()]
     );
     let ada = files("ada/src", ".ads")

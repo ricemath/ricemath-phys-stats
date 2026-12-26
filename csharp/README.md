@@ -176,10 +176,12 @@ Methods can be called from many threads at the same time.
 ## C functions without a method
 
 The C library has no function that takes a slice or a callback, so no method needs a `ReadOnlySpan` or a delegate.
-Two C functions have no method, because the exception already gives their result:
+Some C functions have no method, because the exception already gives their result:
 
 - `rm_physstats_error_kind`: the kind of a status code. The exception holds the kind as `Kind`, and no status code reaches the caller.
 - `rm_physstats_error_kind_name`: the name of a kind. Use `Kind.ToString()`.
+- `rm_physstats_count_ratio_interval` and `rm_physstats_count_ratio_interval_f32`: no C# method yet. A later task adds it.
+- `rm_physstats_hardness_ratio_interval` and `rm_physstats_hardness_ratio_interval_f32`: no C# method yet. A later task adds it.
 
 `rm_physstats_version` is `PhysStats.Version()`.
 Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval

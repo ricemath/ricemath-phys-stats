@@ -20,6 +20,8 @@ FIELDS = {
     "fc_gauss_acceptance": ["lower", "upper"],
     "fc_gauss_interval": ["lower", "upper"],
     "fc_gauss_interval_sigma": ["lower", "upper"],
+    "count_ratio_interval": ["lower", "upper"],
+    "hardness_ratio_interval": ["lower", "upper"],
 }
 
 

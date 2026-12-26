@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 /// One pointer to each exported C function; `#[used]` stops the linker dropping them.
 #[rustfmt::skip]
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 206] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 210] = [
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_propagate as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_f32_u as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::scalar_u::rm_phys_stats_asimov_discovery_z_propagate as *mut ()),
@@ -143,6 +143,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 206] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_upper_limit_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_values as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cls_values_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_count_ratio_interval as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_count_ratio_interval_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat_expected as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_cstat_expected_f32 as *mut ()),
@@ -175,6 +177,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 206] = [
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_fraction_median_bayes_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_gross_vitells_p_global as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_gross_vitells_p_global_f32 as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_hardness_ratio_interval as *mut ()),
+    AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_hardness_ratio_interval_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_li_ma_z as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_li_ma_z_f32 as *mut ()),
     AtomicPtr::new(ricemath_phys_stats_capi::rm_physstats_lower_limit as *mut ()),

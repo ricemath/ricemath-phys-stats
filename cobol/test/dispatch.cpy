@@ -85,6 +85,10 @@
              WHEN "fc_gauss_interval:32" PERFORM FN-fc-gauss-interval-32
              WHEN "fc_gauss_interval_sigma:64" PERFORM FN-fc-gauss-interval-sigma-64
              WHEN "fc_gauss_interval_sigma:32" PERFORM FN-fc-gauss-interval-sigma-32
+             WHEN "count_ratio_interval:64" PERFORM FN-count-ratio-interval-64
+             WHEN "count_ratio_interval:32" PERFORM FN-count-ratio-interval-32
+             WHEN "hardness_ratio_interval:64" PERFORM FN-hardness-ratio-interval-64
+             WHEN "hardness_ratio_interval:32" PERFORM FN-hardness-ratio-interval-32
            END-EVALUATE
            .
        FN-asimov-discovery-z-64.
@@ -1521,6 +1525,146 @@
            MOVE SENTINEL TO OUT-F (2)
            INITIALIZE RM-DETAIL
            CALL "rm_physstats_fc_gauss_interval_sigma_f32" USING BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-count-ratio-interval-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE ARG-TEXT-6 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-3
+           MOVE ARG-TEXT-7 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-4
+           MOVE ARG-TEXT-8 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-5
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_count_ratio_interval" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3 BY VALUE IN-U-3 BY VALUE IN-D-4 BY VALUE IN-D-5
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-count-ratio-interval-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE ARG-TEXT-6 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-3
+           MOVE ARG-TEXT-7 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-4
+           MOVE ARG-TEXT-8 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-5
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_count_ratio_interval_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3 BY VALUE IN-U-3 BY VALUE FD-4 BY VALUE FD-5
+               BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-F (1) TO VAL (1)
+           MOVE OUT-F (2) TO VAL (2)
+           .
+       FN-hardness-ratio-interval-64.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-3
+           MOVE ARG-TEXT-6 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-3
+           MOVE ARG-TEXT-7 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-4
+           MOVE ARG-TEXT-8 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-D-5
+           MOVE SENTINEL TO OUT-D (1)
+           MOVE SENTINEL TO OUT-D (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_hardness_ratio_interval" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE IN-D-1 BY VALUE IN-D-2 BY VALUE IN-D-3 BY VALUE IN-U-3 BY VALUE IN-D-4 BY VALUE IN-D-5
+               BY REFERENCE OUT-D-G BY REFERENCE RM-DETAIL
+               RETURNING RC
+           MOVE 2 TO NVALUES
+           MOVE OUT-D (1) TO VAL (1)
+           MOVE OUT-D (2) TO VAL (2)
+           .
+       FN-hardness-ratio-interval-32.
+           MOVE ARG-TEXT-1 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-1
+           MOVE ARG-TEXT-2 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-2
+           MOVE ARG-TEXT-3 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-1
+           MOVE ARG-TEXT-4 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-2
+           MOVE ARG-TEXT-5 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-3
+           MOVE ARG-TEXT-6 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO IN-U-3
+           MOVE ARG-TEXT-7 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-4
+           MOVE ARG-TEXT-8 TO ARG-TEXT
+           PERFORM PARSE-ARG
+           MOVE PARSED TO FV-5
+           MOVE SENTINEL TO OUT-F (1)
+           MOVE SENTINEL TO OUT-F (2)
+           INITIALIZE RM-DETAIL
+           CALL "rm_physstats_hardness_ratio_interval_f32" USING BY VALUE IN-U-1 BY VALUE IN-U-2 BY VALUE FD-1 BY VALUE FD-2 BY VALUE FD-3 BY VALUE IN-U-3 BY VALUE FD-4 BY VALUE FD-5
                BY REFERENCE OUT-F-G BY REFERENCE RM-DETAIL
                RETURNING RC
            MOVE 2 TO NVALUES

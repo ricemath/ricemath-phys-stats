@@ -152,7 +152,7 @@ static void test_row(HMODULE module, size_t row) {
     }
 }
 /* C exports that the add-in does not offer yet; docs/excel.md names them with the reason. */
-static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
+static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma", "count_ratio_interval", "hardness_ratio_interval"};
 /* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");

@@ -33,6 +33,9 @@
           05 ARG-TEXT-3 PIC X(64).
           05 ARG-TEXT-4 PIC X(64).
           05 ARG-TEXT-5 PIC X(64).
+          05 ARG-TEXT-6 PIC X(64).
+          05 ARG-TEXT-7 PIC X(64).
+          05 ARG-TEXT-8 PIC X(64).
        01 ARG-TEXT PIC X(64).
        01 PARSED COMP-2.
        01 PRC BINARY-LONG.
@@ -46,6 +49,7 @@
        01 IN-D-5 COMP-2.
        01 IN-U-1 BINARY-LONG UNSIGNED.
        01 IN-U-2 BINARY-LONG UNSIGNED.
+       01 IN-U-3 BINARY-LONG UNSIGNED.
       *> A float passed BY VALUE: GnuCOBOL 3.2 widens a COMP-1 to a double,
       *> so the float sits in the low four bytes of a COMP-2 (FD-n).
        01 FARG-1.
@@ -165,7 +169,8 @@
                FLD (1) FLD (2) FLD (3) FLD (4) FLD (5)
                FLD (6) FLD (7) FLD (8) FLD (9)
            UNSTRING FLD (3) DELIMITED BY "," INTO
-               ARG-TEXT-1 ARG-TEXT-2 ARG-TEXT-3 ARG-TEXT-4 ARG-TEXT-5
+               ARG-TEXT-1 ARG-TEXT-2 ARG-TEXT-3 ARG-TEXT-4 ARG-TEXT-5 ARG-TEXT-6
+               ARG-TEXT-7 ARG-TEXT-8
            MOVE SPACES TO FN-KEY
            STRING FUNCTION TRIM(FLD (1)) ":" BITS DELIMITED BY SIZE
                INTO FN-KEY

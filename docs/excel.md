@@ -1016,6 +1016,8 @@ These are the 35 functions of the Office add-in. Select a name to read its secti
 | `PHYSSTATS.FC_GAUSS_INTERVAL` | x (standard deviations), cl in (0, 1) | `fc_gauss_interval` |
 | `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA` | x, sigma > 0 (same unit), cl in (0, 1) | `fc_gauss_interval_sigma` |
 
+The C functions `count_ratio_interval` and `hardness_ratio_interval` return two limits and an absent-limit status. The add-in does not offer them: a cell holds one number.
+
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
 
