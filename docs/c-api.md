@@ -1698,7 +1698,7 @@ sha256sum -c SHA256SUMS.txt
 ```
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The C library has the ten functions `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`, as the C header declares them. Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes, count_ratio_interval, hardness_ratio_interval
 
 ## Release notes
 
