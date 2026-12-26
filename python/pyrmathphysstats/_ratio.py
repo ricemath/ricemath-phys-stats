@@ -33,7 +33,9 @@ def _method(method: "int | str") -> int:
     raise ValueError(message)
 
 
-def _build(prefix: str, suffix: str, real: type[c.c_double] | type[c.c_float]) -> Callable[..., RatioInterval]:
+def _build(
+    prefix: str, suffix: str, real: type[c.c_double] | type[c.c_float],
+) -> Callable[..., RatioInterval]:
     """Build one limit function of one precision."""
     native = getattr(LIB, f"rm_physstats_{prefix}_ratio_interval{suffix}")
     signature = [c.c_uint32] * 2 + [real] * 3 + [c.c_uint32] + [real] * 2
@@ -47,11 +49,19 @@ def _build(prefix: str, suffix: str, real: type[c.c_double] | type[c.c_float]) -
         exposure_first: float,
         exposure_second: float,
         cl: float,
-        method: "int | str" = "exact",
-        *priors: float,
+        *rest: "int | str | float",
     ) -> RatioInterval:
-        """Limits of the ratio; the upper limit is None when it does not exist."""
-        prior_a, prior_b = priors if len(priors) == PRIOR_COUNT else (0.5, 0.5)
+        """Limits of the ratio; the upper limit is None when it does not exist.
+
+        `rest` is `method` (default "exact"), then `prior_a` and `prior_b` (default 0.5 each).
+        """
+        method = rest[0] if rest else "exact"
+        prior_a, prior_b = (
+            (float(v) for v in rest[1:]) if len(rest) == PRIOR_COUNT + 1 else (0.5, 0.5)
+        )
+        if len(rest) not in (0, 1, PRIOR_COUNT + 1):
+            message = "expected method, then prior_a and prior_b"
+            raise TypeError(message)
         out, detail = (real * 2)(), ErrorDetail()
         args = (_uint("first", first), _uint("second", second), exposure_first, exposure_second)
         code = native(*args, cl, _method(method), prior_a, prior_b, c.byref(out), c.byref(detail))

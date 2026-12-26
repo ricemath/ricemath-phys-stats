@@ -26,7 +26,13 @@ def call(name: str, args: list[str], suffix: str = "") -> tuple[float, float | N
     a, b = int(args[0]), int(args[1])
     priors = [float(v) for v in args[6:]] or [0.5, 0.5]
     return RATIO[NAMES[name] + suffix](
-        a, b, float(args[2]), float(args[3]), float(args[4]), args[5], *priors,
+        a,
+        b,
+        float(args[2]),
+        float(args[3]),
+        float(args[4]),
+        args[5],
+        *priors,
     )
 
 
