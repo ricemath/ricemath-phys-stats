@@ -96,7 +96,7 @@ def header_functions(root: Path) -> set[str]:
     """Return the function names that the C header declares (rm_physstats_<name>)."""
     text = (root / HEADER).read_text()
     names = re.findall(r"\brm_physstats_(\w+)\s*\(", text)
-    return {n[:-4] if n.endswith("_f32") else n for n in names}
+    return {n.removesuffix("_f32") for n in names}
 
 
 def check_missing_claims(root: Path, pages: list[str], names: set[str]) -> list[str]:
@@ -270,14 +270,14 @@ def self_test() -> None:
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
     assert check_page("p.md", skip, funcs, ref) == []
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
-    assert check_page("p.md", tech, funcs, ref) == []
+    assert not check_page("p.md", tech, funcs, ref)
     hdr = {"beta_cdf", "cash"}
-    assert check_missing_claims(ROOT, [], hdr) == []
+    assert not check_missing_claims(ROOT, [], hdr)
     tmp = Path(__import__("tempfile").mkdtemp())
     (tmp / "p.md").write_text("The C library does not have `beta_cdf` yet.\n")
     assert check_missing_claims(tmp, ["p.md"], hdr), "missing claim not found"
     (tmp / "p.md").write_text("The library has `beta_cdf`. `cash` is not available in Ada.\n")
-    assert check_missing_claims(tmp, ["p.md"], hdr) == [], "false fault"
+    assert not check_missing_claims(tmp, ["p.md"], hdr), "false fault"
     assert check_functions(good.replace("### slope", "### x"), funcs)
     assert check_functions(good.replace("**In plain words:** Says how steep.", "Text."), funcs)
     print("check_pages self-test ok")
