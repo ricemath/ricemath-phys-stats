@@ -320,7 +320,7 @@ NAN_REAL_BOTH(central_interval, array, 2, 1, "cl", "must be finite")
 
 /* Given finite f32 inputs whose ratio overflows, when each Asimov export is
  * called, then NO_VALUE leaves the output unchanged and clears numeric flags. */
-#define OVERFLOW(name, args) \
+#define SMOKE_OVERFLOW(name, args) \
 static void overflow_##name(void) \
 { \
     float out = 17; \
@@ -335,9 +335,9 @@ static void overflow_##name(void) \
     check(unchanged(&out, saved, sizeof out), #name " overflow optional preserves output"); \
 }
 
-OVERFLOW(asimov_discovery_z, (FLT_MAX, FLT_MIN))
-OVERFLOW(asimov_exclusion_z, (FLT_MAX, FLT_MIN))
-OVERFLOW(asimov_discovery_z_unc, (FLT_MAX, FLT_MIN, 0.0F))
+SMOKE_OVERFLOW(asimov_discovery_z, (FLT_MAX, FLT_MIN))
+SMOKE_OVERFLOW(asimov_exclusion_z, (FLT_MAX, FLT_MIN))
+SMOKE_OVERFLOW(asimov_discovery_z_unc, (FLT_MAX, FLT_MIN, 0.0F))
 
 static void error_variants(void)
 {
