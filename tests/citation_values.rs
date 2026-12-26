@@ -84,7 +84,11 @@ fn asimov_discovery_z_unc_starting_equation() {
     let slope = (ln_l(n, m, t, 0.0, b1 + h) - ln_l(n, m, t, 0.0, b1 - h)) / (2.0 * h);
     assert!(slope.abs() < 1e-7, "slope {slope}");
     let q0 = -2.0 * (ln_l(n, m, t, 0.0, b1) - ln_l(n, m, t, s, b));
-    close(asimov_discovery_z_unc(s, b, sigma_b).unwrap(), libm::sqrt(q0), 1e-11);
+    close(
+        asimov_discovery_z_unc(s, b, sigma_b).unwrap(),
+        libm::sqrt(q0),
+        1e-11,
+    );
 }
 
 /// Poisson ordering of Feldman and Cousins (1998), Eq. (4.1).
@@ -111,7 +115,10 @@ fn fc_accept_reference(mu: f64, b: f64, cl: f64) -> [u32; 2] {
 #[test]
 fn feldman1998_fc_acceptance_eq_4_1() {
     for mu in [0.5, 2.0, 4.5] {
-        assert_eq!(fc_acceptance(mu, 3.0, 0.9).unwrap(), fc_accept_reference(mu, 3.0, 0.9));
+        assert_eq!(
+            fc_acceptance(mu, 3.0, 0.9).unwrap(),
+            fc_accept_reference(mu, 3.0, 0.9)
+        );
     }
 }
 
@@ -132,7 +139,13 @@ fn feldman1998_fc_interval_is_the_set_of_accepting_mu() {
 fn feldman1998_fc_gauss_acceptance_eqs_4_2_4_3() {
     let (m, cl) = (1.0, 0.9);
     let [x1, x2] = fc_gauss_acceptance(m, cl).unwrap();
-    let ln_r = |x: f64| if x >= 0.0 { -(x - m) * (x - m) / 2.0 } else { x * m - m * m / 2.0 };
+    let ln_r = |x: f64| {
+        if x >= 0.0 {
+            -(x - m) * (x - m) / 2.0
+        } else {
+            x * m - m * m / 2.0
+        }
+    };
     assert!(x1 < 0.0);
     assert!((ln_r(x1) - ln_r(x2)).abs() < 1e-9);
     close(phi(x2 - m) - phi(x1 - m), cl, 1e-9);
@@ -151,7 +164,11 @@ fn feldman1998_fc_gauss_interval_ends_touch_the_acceptance_band() {
 fn gross2010_gross_vitells_p_global_eq_5() {
     let (q, n_ref, q_ref) = (9.0, 3.0, 4.0);
     let expected = q_tail(libm::sqrt(q)) + n_ref * libm::exp(-(q - q_ref) / 2.0);
-    close(gross_vitells_p_global(q, n_ref, q_ref).unwrap(), expected, 1e-12);
+    close(
+        gross_vitells_p_global(q, n_ref, q_ref).unwrap(),
+        expected,
+        1e-12,
+    );
 }
 
 #[test]
@@ -164,7 +181,9 @@ fn cousins2008_onoff_p_bi_eqs_13_14() {
         let ln_c = libm::lgamma(f64::from(n_tot) + 1.0)
             - libm::lgamma(f64::from(j) + 1.0)
             - libm::lgamma(f64::from(n_tot - j) + 1.0);
-        p += libm::exp(ln_c + f64::from(j) * libm::log(rho) + f64::from(n_tot - j) * libm::log(1.0 - rho));
+        p += libm::exp(
+            ln_c + f64::from(j) * libm::log(rho) + f64::from(n_tot - j) * libm::log(1.0 - rho),
+        );
     }
     close(onoff_p_bi(n_on, n_off, tau).unwrap(), p, 1e-10);
     close(q_tail(onoff_z_bi(n_on, n_off, tau).unwrap()), p, 1e-9);
@@ -186,7 +205,11 @@ fn cstat_expected_matches_the_defining_sums() {
     let m = 3.0;
     let term = |n: u32| {
         let k = f64::from(n);
-        if n == 0 { 2.0 * m } else { 2.0 * (m - k + k * libm::log(k / m)) }
+        if n == 0 {
+            2.0 * m
+        } else {
+            2.0 * (m - k + k * libm::log(k / m))
+        }
     };
     let mean: f64 = (0..200).map(|n| pmf(n, m) * term(n)).sum();
     let var: f64 = (0..200).map(|n| pmf(n, m) * (term(n) - mean).powi(2)).sum();
