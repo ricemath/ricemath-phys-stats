@@ -308,18 +308,6 @@ of = "lr_discovery_z"
 kind = "same-as"
 of = "lr_discovery_z"
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
 ["normal_cdf"]
 kind = "definition"
 method = "docs/methods/normal.md#normal_cdf"

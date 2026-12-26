@@ -1708,6 +1708,8 @@ You can give an input as a measured number: a value and its standard
 deviation (`std_dev`). The call returns the result and its `std_dev`.
 The plain call above does not change.
 
+The `Measured` type is shared by the ricemath libraries (it comes from `ricemath-core`), so one measured value goes into a `_u` function of any of them with no conversion.
+
 ```rust
 use ricemath_phys_stats::poisson::{poisson_sf, poisson_sf_u};
 use ricemath_phys_stats::uncertain::Measured;
@@ -1722,7 +1724,7 @@ for warnings, correlated inputs and outputs that are unavailable.
 
 ## Sources
 
-**Bibliography:** 78 of 108 public functions have a complete source or derivation and 30 are listed as gaps. See [the bibliography](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/bibliography.md).
+**Bibliography:** 74 of 104 public functions have a complete source or derivation and 30 are listed as gaps. See [the bibliography](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/bibliography.md).
 
 The formulas come from the mathematics of the normal and Poisson distributions and of likelihood ratios. The methods and their sources are:
 

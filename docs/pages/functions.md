@@ -6,6 +6,8 @@
 
 This library helps you decide if a <abbr title="The number of events that you observed.">count</abbr> of rare <abbr title="Individual things that you count, such as flashes in a detector.">events</abbr> is real or only chance. You give it a count and the <abbr title="Events that happen without the effect you look for.">background</abbr> that you expect, and it gives you a [probability](https://en.wikipedia.org/wiki/Probability), a measure of how strong the evidence is, or a <abbr title="An upper or lower bound for the average number of events at a given confidence level.">limit</abbr>.
 
+The measured-value type of the `_u` functions is shared by the ricemath libraries (it comes from `ricemath-core`).
+
 **What you can do with it:**
 - Turn a count into a [p-value](https://en.wikipedia.org/wiki/P-value) and a [significance](https://en.wikipedia.org/wiki/Statistical_significance): [discovery_p_value](#discovery_p_value) and [lr_discovery_z](#lr_discovery_z).
 - Switch between a p-value and a number of [standard deviations](https://en.wikipedia.org/wiki/Standard_deviation): [normal_sf](#normal_sf) and [z_from_p](#z_from_p).

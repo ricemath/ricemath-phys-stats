@@ -205,6 +205,10 @@ step "exact numbers: no rounded decimal literal in the files of tools/exact_scop
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
+step "vendored ricemath-core matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
