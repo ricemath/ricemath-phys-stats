@@ -26,7 +26,7 @@ def call(name: str, args: list[str], suffix: str = "") -> tuple[float, float | N
     a, b = int(args[0]), int(args[1])
     priors = [float(v) for v in args[6:]] or [0.5, 0.5]
     return RATIO[NAMES[name] + suffix](
-        a, b, float(args[2]), float(args[3]), float(args[4]), args[5], *priors
+        a, b, float(args[2]), float(args[3]), float(args[4]), args[5], *priors,
     )
 
 
@@ -35,28 +35,35 @@ def close(got: float, want: float, tolerance: float) -> bool:
     return abs(got - want) <= tolerance * (1 + abs(want))
 
 
+def expect(condition: object, what: object) -> None:
+    """Raise AssertionError with `what` when `condition` is false."""
+    if not condition:
+        message = str(what)
+        raise AssertionError(message)
+
+
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_oracle_rows(suffix: str) -> None:
     """Each oracle row agrees; an absent upper limit is None with kind absent_limit."""
     tolerance = 1e-9 if suffix == "" else 2e-4
     for name, args, want in rows():
         low, high, kind = call(name, args, suffix)
-        assert close(low, float(want[0]), tolerance), (name, args, low)
+        expect(close(low, float(want[0]), tolerance), (name, args, low))
         if want[1] == "none":
-            assert high is None, (name, args, high)
-            assert kind == "absent_limit"
+            expect(high is None, (name, args, high))
+            expect(kind == "absent_limit", kind)
         else:
-            assert high is not None
-            assert close(high, float(want[1]), tolerance), (name, args, high)
-            assert kind == "ok"
+            expect(high is not None, (name, args))
+            expect(close(float(high or 0.0), float(want[1]), tolerance), (name, args, high))
+            expect(kind == "ok", kind)
 
 
 def test_absent_limit_is_not_a_number() -> None:
     """Zero second count gives an upper limit of None, never a finite number."""
     result = RATIO["count_ratio_interval"](5, 0, 1.0, 1.0, 0.9, "exact")
-    assert result.high is None
-    assert result.kind == "absent_limit"
-    assert result.low > 0
+    expect(result.high is None, result)
+    expect(result.kind == "absent_limit", result)
+    expect(result.low > 0, result)
 
 
 def test_invalid_input_raises() -> None:

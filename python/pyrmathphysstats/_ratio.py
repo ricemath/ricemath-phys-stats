@@ -3,7 +3,7 @@
 
 import ctypes as c
 from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 from ._errors import check
 from ._fraction_cash import _uint
@@ -11,6 +11,8 @@ from ._native import LIB, ErrorDetail
 
 ABSENT_LIMIT = 6  # RM_PHYSSTATS_ABSENT_LIMIT of the C header
 METHODS = {"exact": 0, "wilson": 1, "bayes": 2}
+LAST_METHOD = 2
+PRIOR_COUNT = 2
 
 
 class RatioInterval(NamedTuple):
@@ -25,13 +27,13 @@ def _method(method: "int | str") -> int:
     """Return the C method code of a name or a code."""
     if isinstance(method, str) and method in METHODS:
         return METHODS[method]
-    if isinstance(method, int) and not isinstance(method, bool) and 0 <= method <= 2:
+    if isinstance(method, int) and not isinstance(method, bool) and 0 <= method <= LAST_METHOD:
         return method
     message = "method must be 0 (exact), 1 (wilson), 2 (bayes) or its name"
     raise ValueError(message)
 
 
-def _build(prefix: str, suffix: str, real: Any) -> Callable[..., RatioInterval]:
+def _build(prefix: str, suffix: str, real: type[c.c_double] | type[c.c_float]) -> Callable[..., RatioInterval]:
     """Build one limit function of one precision."""
     native = getattr(LIB, f"rm_physstats_{prefix}_ratio_interval{suffix}")
     signature = [c.c_uint32] * 2 + [real] * 3 + [c.c_uint32] + [real] * 2
@@ -46,10 +48,10 @@ def _build(prefix: str, suffix: str, real: Any) -> Callable[..., RatioInterval]:
         exposure_second: float,
         cl: float,
         method: "int | str" = "exact",
-        prior_a: float = 0.5,
-        prior_b: float = 0.5,
+        *priors: float,
     ) -> RatioInterval:
         """Limits of the ratio; the upper limit is None when it does not exist."""
+        prior_a, prior_b = priors if len(priors) == PRIOR_COUNT else (0.5, 0.5)
         out, detail = (real * 2)(), ErrorDetail()
         args = (_uint("first", first), _uint("second", second), exposure_first, exposure_second)
         code = native(*args, cl, _method(method), prior_a, prior_b, c.byref(out), c.byref(detail))
