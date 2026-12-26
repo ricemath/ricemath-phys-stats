@@ -1,8 +1,8 @@
 # WebAssembly module and JavaScript wrapper
 
-## Not available yet
+## What is available
 
-The module and the add-in call the C library, and the C library does not have these ten functions yet, so they are not available here: `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`. They are available in Rust, Go and Ada.
+The module and the JavaScript wrapper have the ten functions `beta_cdf`, `beta_quantile`, `fraction_interval_bayes`, `fraction_median_bayes`, `fraction_interval_exact`, `fraction_interval_wilson`, `cash`, `cstat`, `cstat_expected` and `wstat`, as the C header declares them. The Excel add-in has the same ten names; see [the Excel page](excel.md).
 
 ## Status
 | Part | Scope | Status |
