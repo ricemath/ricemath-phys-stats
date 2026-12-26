@@ -194,6 +194,10 @@ step "user pages: function sections, plain words, footer (standard-library check
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bibliography register: entries, method sections, gap list, written files (standard-library check)"
+python3 -I tests/bibliography/test_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "public function rustdoc sections"
 python3 -I tools/lint/check_fn_docs.py
 

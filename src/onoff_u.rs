@@ -36,6 +36,10 @@ use crate::uncertain::{
 /// # See also
 ///
 /// [`onoff_q`].
+///
+/// # References
+///
+/// Same method as `li_ma_z`; see its entry.
 pub fn li_ma_z_u<T: Float>(
     n_on: u32,
     n_off: u32,
@@ -69,6 +73,10 @@ pub fn li_ma_z_u<T: Float>(
 /// # See also
 ///
 /// [`li_ma_z_u`].
+///
+/// # References
+///
+/// Same method as `li_ma_z`; see its entry.
 pub fn li_ma_z_propagate<T: Float>(
     n_on: u32,
     n_off: u32,
@@ -209,6 +217,10 @@ fn onoff_finish<T: Float>(
 /// # See also
 ///
 /// [`onoff_q_u`].
+///
+/// # References
+///
+/// Same method as `onoff_profile_b`; see its entry.
 pub fn onoff_profile_b_u<T: Float>(
     n_on: u32,
     n_off: u32,
@@ -251,6 +263,10 @@ pub fn onoff_profile_b_u<T: Float>(
 /// # See also
 ///
 /// [`onoff_q_propagate`].
+///
+/// # References
+///
+/// Same method as `onoff_profile_b`; see its entry.
 pub fn onoff_profile_b_propagate<T: Float>(
     n_on: u32,
     n_off: u32,
@@ -295,6 +311,10 @@ pub fn onoff_profile_b_propagate<T: Float>(
 /// # See also
 ///
 /// [`onoff_profile_b_u`].
+///
+/// # References
+///
+/// Same method as `onoff_q`; see its entry.
 pub fn onoff_q_u<T: Float>(
     n_on: u32,
     n_off: u32,
@@ -336,6 +356,10 @@ pub fn onoff_q_u<T: Float>(
 /// # See also
 ///
 /// [`onoff_profile_b_propagate`].
+///
+/// # References
+///
+/// Same method as `onoff_q`; see its entry.
 pub fn onoff_q_propagate<T: Float>(
     n_on: u32,
     n_off: u32,

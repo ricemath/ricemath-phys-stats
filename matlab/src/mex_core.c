@@ -23,8 +23,15 @@ typedef struct {
     int32_t (*call)(const double *, const double *, const double *, rm_measured_out *, double *,
         RmPhysstatsErrorDetail *);
 } MeasuredBinding;
+typedef struct {
+    const char *name;
+    const char *kinds;
+    int outputs;
+    const char *inputs[4];
+} VectorBinding;
 #include "ricemath_physstats_mex_table.h"
 #include "ricemath_physstats_mex_measured.h"
+#include "ricemath_physstats_mex_vector.h"
 static void invalid(const char *text)
 {
     mexErrMsgIdAndTxt("ricemath:physstats:invalid_input", "%s", text);
@@ -317,20 +324,155 @@ static void run_plain(const Binding *binding, int nlhs, mxArray *plhs[], int nrh
     if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     plhs[0] = evaluate(binding, prhs, nlhs > 1 ? &plhs[1] : NULL);
 }
+/* Vector calls (Cash functions). The length is the length of the first vector; counts are
+ * whole numbers from 0 to 4294967295. The adapters copy counts into uint32_t buffers. */
+static uint32_t *to_counts(const double *v, size_t n)
+{
+    uint32_t *out = mxCalloc(n + 1U, sizeof(uint32_t));
+    if (v == NULL) { return out; }
+    for (size_t i = 0; i < n; ++i) { out[i] = (uint32_t)v[i]; }
+    return out;
+}
+
+static bool whole_count(double v)
+{
+    return v >= 0.0 && v <= 4294967295.0 && floor(v) == v;
+}
+
+static int32_t vector_call(const char *name, const double *const *in, size_t n, double *out,
+    RmPhysstatsErrorDetail *detail)
+{
+    int32_t code = 0;
+    if (strcmp(name, "cstat_expected") == 0) {
+        double pair[2] = {0};
+        code = rm_physstats_cstat_expected(in[0], n, &pair, detail);
+        out[0] = pair[0];
+        out[1] = pair[1];
+        return code;
+    }
+    uint32_t *first = to_counts(in[0], n);
+    if (strcmp(name, "cash") == 0) {
+        double value = 0.0;
+        code = rm_physstats_cash(first, in[1], n, &value, detail);
+        out[0] = value;
+    } else if (strcmp(name, "cstat") == 0) {
+        double value = 0.0;
+        code = rm_physstats_cstat(first, in[1], n, &value, detail);
+        out[0] = value;
+    } else {
+        uint32_t *second = to_counts(in[1], n);
+        double value = 0.0;
+        const double tau = (in[3] != NULL) ? in[3][0] : 0.0;
+        code = rm_physstats_wstat(first, second, in[2], n, tau, &value, detail);
+        out[0] = value;
+        mxFree(second);
+    }
+    mxFree(first);
+    return code;
+}
+
+static void check_vector_flag(const VectorBinding *binding, int nrhs, const mxArray *prhs[])
+{
+    const size_t inputs = strlen(binding->kinds);
+    if (inputs > 4U) { invalid("Too many inputs for a vector call"); }
+    if (nrhs != (int)inputs + 2 || !mxIsLogicalScalar(prhs[1])) {
+        invalid("Expected a logical single flag and the inputs");
+    }
+    if (mxIsLogicalScalarTrue(prhs[1])) {
+        invalid_input(binding->name, "vector calls are double precision only");
+    }
+}
+
+static void check_counts(const char *label, const double *v, size_t count)
+{
+    for (size_t i = 0; v != NULL && i < count; ++i) {
+        if (!whole_count(v[i])) {
+            invalid_input(label, "a count must be a whole number from 0 to 4294967295");
+        }
+    }
+}
+
+/* Fills in[] and scalars[] from the inputs and returns the common vector length. */
+static size_t gather_vector_inputs(const VectorBinding *binding, const mxArray *prhs[],
+    const double *in[], double scalars[])
+{
+    const size_t inputs = strlen(binding->kinds);
+    size_t n = 0;
+    bool have_length = false;
+    for (size_t j = 0; j < inputs && j < 4U; ++j) {
+        const mxArray *item = prhs[j + 2];
+        const char *label = binding->inputs[j];
+        if (binding->kinds[j] == 'S') {
+            if (!plain_double(item) || mxGetNumberOfElements(item) != 1) {
+                invalid_input(label, "a real double scalar is needed");
+            }
+            scalars[j] = mxGetScalar(item);
+            in[j] = &scalars[j];
+            continue;
+        }
+        if (!plain_double(item)) { invalid_input(label, "a real double vector is needed"); }
+        const size_t count = mxGetNumberOfElements(item);
+        if (!have_length) {
+            n = count;
+            have_length = true;
+        } else if (count != n) {
+            invalid_input(label, "vectors must have the same length");
+        }
+        in[j] = mxGetPr(item);
+        if (binding->kinds[j] == 'U') { check_counts(label, in[j], count); }
+    }
+    return n;
+}
+
+/* Writes the 1 x outputs result row, and an empty second output when asked for. */
+static void store_vector_output(const VectorBinding *binding, int nlhs, mxArray *plhs[],
+    const double out[2])
+{
+    plhs[0] = mxCreateDoubleMatrix(1, (mwSize)binding->outputs, mxREAL);
+    double *dst = mxGetPr(plhs[0]);
+    for (int j = 0; dst != NULL && j < binding->outputs; ++j) { dst[j] = out[j]; }
+    if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+}
+
+static void run_vector(const VectorBinding *binding, int nlhs, mxArray *plhs[], int nrhs,
+    const mxArray *prhs[])
+{
+    check_vector_flag(binding, nrhs, prhs);
+    const double *in[4] = {NULL, NULL, NULL, NULL};
+    double scalars[4] = {0.0, 0.0, 0.0, 0.0};
+    const size_t n = gather_vector_inputs(binding, prhs, in, scalars);
+    double out[2] = {0.0, 0.0};
+    RmPhysstatsErrorDetail detail = {0};
+    const int32_t code = vector_call(binding->name, in, n, out, &detail);
+    if (code != 0) { (void)failed_call(code, &detail, NULL, NULL, 0); }
+    store_vector_output(binding, nlhs, plhs, out);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected function name"); }
     const mwSize length = sizeof(bindings) / sizeof(bindings[0]);
+    const size_t vector_length = sizeof(vector_bindings) / sizeof(vector_bindings[0]);
+    for (size_t v = 0; v < vector_length; ++v) {
+        if (strcmp(name, vector_bindings[v].name) == 0) {
+            run_vector(&vector_bindings[v], nlhs, plhs, nrhs, prhs);
+            return;
+        }
+    }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_physstats_version());
         return;
     }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(length, 1);
+        const mwSize vector_count = (mwSize)(sizeof(vector_bindings) / sizeof(vector_bindings[0]));
+        plhs[0] = mxCreateCellMatrix(length + vector_count, 1);
         for (mwSize j = 0; j < length; ++j) {
             mxSetCell(plhs[0], j, mxCreateString(bindings[j].name));
+        }
+        for (mwSize v = 0; v < vector_count; ++v) {
+            mxSetCell(plhs[0], length + v, mxCreateString(vector_bindings[v].name));
         }
         return;
     }

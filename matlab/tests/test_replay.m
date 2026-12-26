@@ -36,7 +36,12 @@ function test_replay()
     assert(error_count, size(details, 1));
     % The beta and fraction functions replay from tests/data in test_fraction_cash.
     % The five on/off and Gaussian Feldman-Cousins functions replay in test_z_bi_fc_gauss.
-    pattern = '^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_)';
+    % The two count ratio functions replay from tests/data in test_count_ratio.
+    % The four Cash functions with vector inputs have no fixture rows.
+    % test_vector_args covers them.
+    pattern = ['^(beta_|fraction_|onoff_p_bi$|onoff_z_bi$|fc_gauss_|', ...
+               'cash$|cstat$|cstat_expected$|wstat$|', ...
+               'count_ratio_interval$|hardness_ratio_interval$)'];
     covered = ~cellfun(@isempty, regexp(names, pattern, 'once'));
     assert(all(all(seen(:, ~covered))), 'Every bound function needs a fixture in both precisions');
     fprintf('MATLAB replay: %d f64 + %d f32 = %d rows, %d differences\n', ...

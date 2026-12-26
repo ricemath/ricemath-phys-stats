@@ -1475,9 +1475,168 @@ Printed result:
 - **Method:** It solves the score test for the fraction.
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-The functions `cash`, `cstat`, `cstat_expected` and `wstat` take arrays of counts. The MEX gateway takes scalar inputs only, so they are not in this language.
+### `cash`
 
-Not in this language: onoff_profile_b_batch, batch_kernel, cash, cstat, cstat_expected, wstat, count_ratio_interval, hardness_ratio_interval
+- **In plain words:** Gives you the Cash statistic of counts against a model. You need it to fit a model to binned counts.
+
+- **Call:** `ricemath.physstats.cash(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | double, real, full vector | events (count) | the observed count in each bin | Whole numbers from 0 to 4294967295 |
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers; same length as `counts` |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cash([3 5 2], [2.5 4.0 2.0]);
+```
+
+- **Method:** It is 2 times the sum over the bins of the model count minus the observed count times the natural logarithm of the model count. A bin with an observed count of 0 adds 2 times its model count.
+
+### `cstat`
+
+- **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
+
+- **Call:** `ricemath.physstats.cstat(counts, model)`. Use the full name. Vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `counts` | double, real, full vector | events (count) | the observed count in each bin | Whole numbers from 0 to 4294967295 |
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers; same length as `counts` |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cstat([3 5 2], [2.5 4.0 2.0]);
+```
+
+- **Method:** It is 2 times the sum over the bins of the model count minus the observed count plus the observed count times the natural logarithm of the observed count divided by the model count. It is 0 when the model equals the counts.
+
+### `cstat_expected`
+
+- **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
+
+- **Call:** `ricemath.physstats.cstat_expected(model)`. Use the full name.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `model` | double, real, full vector | events | the expected count in each bin | Real numbers |
+
+- **Result:** a `1x2` `double` array: the mean and the variance.
+- **Errors:** a model that is not a real vector stops with an error that names the input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.cstat_expected([2.5 4.0 2.0]);
+```
+
+- **Method:** It gives the mean and the variance of `cstat` when the counts follow the model.
+
+### `wstat`
+
+- **In plain words:** Gives you the W statistic for on/off counts with a free background. You need it when the background has no model.
+
+- **Call:** `ricemath.physstats.wstat(on_counts, off_counts, model_signal, tau)`. Use the full name. The three vectors must have the same length; the first vector sets it.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `on_counts` | double, real, full vector | events (count) | the counts in the on region of each bin | Whole numbers from 0 to 4294967295 |
+| `off_counts` | double, real, full vector | events (count) | the counts in the off region of each bin | Whole numbers from 0 to 4294967295 |
+| `model_signal` | double, real, full vector | events | the expected signal in each bin | Real numbers; same length as `on_counts` |
+| `tau` | double, real, scalar | ratio of the on and off exposures (dimensionless) | the ratio of the on and off exposures | A finite number above 0 |
+
+- **Result:** one `double` value.
+- **Errors:** a call with vectors of unequal length, or with a count that is not a whole number from 0 to 4294967295, stops with an error that names the bad input. Correct the input, then call again.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.wstat([3 5 2], [4 6 1], [0.5 1.0 0.2], 1.0);
+```
+
+- **Method:** It sums the on/off test statistic over the bins, which adds the unmodelled background of the off region.
+
+### `count_ratio_interval`
+
+- **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+- **Call:** `ricemath.physstats.count_ratio_interval(a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the first count | A whole number, 0 to 1,000,000; both counts are not 0 |
+| `b` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the second count | A whole number, 0 to 1,000,000 |
+| `exposure_a` | double or single, real, full array; scalar or array | one unit for both exposures | the exposure of the first count | A finite number above 0 |
+| `exposure_b` | double or single, real, full array; scalar or array | one unit for both exposures | the exposure of the second count | A finite number above 0 |
+| `cl` | double or single, real, full array; scalar or array | none | the central confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+| `method` | numeric (double, single or an integer class), real, full array; scalar or array | none | the method: 0 is exact, 1 is Wilson, 2 is Bayes | A whole number, 0 to 2 |
+| `prior_a` | double or single, real, full array; scalar or array | none | the first prior parameter of the Bayes method; the other methods ignore it | A finite number above 0 |
+| `prior_b` | double or single, real, full array; scalar or array | none | the second prior parameter of the Bayes method; the other methods ignore it | A finite number above 0 |
+
+- **Result:** a scalar struct. Each field has the size of the broadcast inputs and class `double` (`single` when an input is `single`). The limits of `(a / exposure_a) / (b / exposure_b)`. Fields: `lower`, `upper`. The lower limit is 0 when `a` is 0.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`. The upper limit may not exist (`b` is 0 with the exact or the Wilson method). Then the call stops with the identifier `ricemath:physstats:absent_limit`, and it never returns 0 for the missing limit. With `[result, fault] = ...` the `result` is empty and `fault.kind_name` is `absent_limit`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.count_ratio_interval(5, 2, 1, 1, 0.9, 0, 1, 1);
+fprintf('lower=%.12g upper=%.12g\n', ...
+        r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+lower=0.518052919452 upper=17.7351873273
+```
+
+- **Method:** It takes the limits of the fraction `a / (a + b)` from the exact, Wilson or Bayes method and maps them to the ratio of the rates.
+
+### `hardness_ratio_interval`
+
+- **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+- **Call:** `ricemath.physstats.hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b)`. Use the full name. Add `single` to an input to get single precision.
+- **Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hard` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the hard count | A whole number, 0 to 1,000,000; both counts are not 0 |
+| `soft` | numeric (double, single or an integer class), real, full array; scalar or array | events (count) | the soft count | A whole number, 0 to 1,000,000 |
+| `exposure_hard` | double or single, real, full array; scalar or array | one unit for both exposures | the exposure of the hard count | A finite number above 0 |
+| `exposure_soft` | double or single, real, full array; scalar or array | one unit for both exposures | the exposure of the soft count | A finite number above 0 |
+| `cl` | double or single, real, full array; scalar or array | none | the central confidence level, as a fraction (0.9 means 90 percent) | A finite number above 0 and below 1 |
+| `method` | numeric (double, single or an integer class), real, full array; scalar or array | none | the method: 0 is exact, 1 is Wilson, 2 is Bayes | A whole number, 0 to 2 |
+| `prior_a` | double or single, real, full array; scalar or array | none | the first prior parameter of the Bayes method; the other methods ignore it | A finite number above 0 |
+| `prior_b` | double or single, real, full array; scalar or array | none | the second prior parameter of the Bayes method; the other methods ignore it | A finite number above 0 |
+
+- **Result:** a scalar struct. Each field has the size of the broadcast inputs and class `double` (`single` when an input is `single`). The limits of the hardness ratio, both from -1 to 1. Fields: `lower`, `upper`. No limit is absent: when the upper limit of the rate ratio does not exist, `upper` is 1.
+- **Errors:** it fails when an input is outside its allowed range or is not a finite number (identifier `ricemath:physstats:invalid_input`). Correct the input so that it is inside the limits. Catch it with `try ... catch err`, then read `err.identifier`, or use `[result, fault] = ...` and read `fault.kind_name`.
+- **Example:**
+
+```matlab
+r = ricemath.physstats.hardness_ratio_interval(5, 2, 1, 1, 0.9, 0, 1, 1);
+fprintf('lower=%.12g upper=%.12g\n', ...
+        r.lower, r.upper);
+```
+
+Printed result:
+
+```text
+lower=-0.317477127689 upper=0.89324899906
+```
+
+- **Method:** It maps the limits of `count_ratio_interval` to `(r - 1) / (r + 1)`.
+
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Numbers with an uncertainty
 

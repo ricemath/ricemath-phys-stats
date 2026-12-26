@@ -655,6 +655,38 @@ static int32_t call_fc_gauss_interval_sigma(const double *a, double *out, bool s
         return code;
     }
 }
+static int32_t call_count_ratio_interval(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_count_ratio_interval_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], (float)a[3], (float)a[4], (uint32_t)a[5], (float)a[6], (float)a[7], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_count_ratio_interval((uint32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (uint32_t)a[5], (double)a[6], (double)a[7], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
+static int32_t call_hardness_ratio_interval(const double *a, double *out, bool single,
+    RmPhysstatsErrorDetail *detail)
+{
+    if (single) {
+        float value[2] = {0};
+        int32_t code = rm_physstats_hardness_ratio_interval_f32((uint32_t)a[0], (uint32_t)a[1], (float)a[2], (float)a[3], (float)a[4], (uint32_t)a[5], (float)a[6], (float)a[7], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+    {
+        double value[2] = {0};
+        int32_t code = rm_physstats_hardness_ratio_interval((uint32_t)a[0], (uint32_t)a[1], (double)a[2], (double)a[3], (double)a[4], (uint32_t)a[5], (double)a[6], (double)a[7], &value, detail);
+        for (size_t j = 0; j < 2; ++j) { out[j] = (double)value[j]; }
+        return code;
+    }
+}
 static const Binding bindings[] = {
     {"asimov_discovery_z", 2, 1, 0, false, {"out"}, call_asimov_discovery_z},
     {"asimov_discovery_z_unc", 3, 1, 0, false, {"out"}, call_asimov_discovery_z_unc},
@@ -697,4 +729,6 @@ static const Binding bindings[] = {
     {"fc_gauss_acceptance", 2, 2, 0, false, {"lower", "upper"}, call_fc_gauss_acceptance},
     {"fc_gauss_interval", 2, 2, 0, false, {"lower", "upper"}, call_fc_gauss_interval},
     {"fc_gauss_interval_sigma", 3, 2, 0, false, {"lower", "upper"}, call_fc_gauss_interval_sigma},
+    {"count_ratio_interval", 8, 2, 35, false, {"lower", "upper"}, call_count_ratio_interval},
+    {"hardness_ratio_interval", 8, 2, 35, false, {"lower", "upper"}, call_hardness_ratio_interval},
 };
