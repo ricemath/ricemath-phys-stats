@@ -208,6 +208,42 @@ fraction_median_bayes <- .def("fraction_median_bayes", "k n prior_a prior_b")
 fraction_interval_exact <- .def("fraction_interval_exact", "k n cl", "low high")
 fraction_interval_wilson <- .def("fraction_interval_wilson", "k n cl", "low high")
 
+# ---- Ratio of two counts and hardness ratio ----
+# Result: c(low, high) with the attribute "kind" ("ok" or "absent_limit"). An absent upper limit is NA_real_.
+.ratio_method <- function(method) {
+  codes <- c(exact = 0, wilson = 1, bayes = 2)
+  if (is.character(method) && length(method) == 1L && method %in% names(codes)) return(codes[[method]])
+  if (is.numeric(method) && length(method) == 1L && method %in% 0:2) return(as.double(method))
+  .raise("invalid_input", "method", "must be 0 (exact), 1 (wilson), 2 (bayes) or its name")
+}
+.ratio <- function(fn, first, second, exposure_first, exposure_second, cl, method, prior_a, prior_b, single) {
+  one <- function(x, name) {
+    if (!is.numeric(x) || length(x) != 1L || is.na(x)) .raise("invalid_input", name, "must be one number")
+    as.double(x)
+  }
+  counts <- c(one(first, "first"), one(second, "second"))
+  if (any(counts < 0 | counts > 4294967295 | counts != floor(counts))) {
+    .raise("invalid_input", "counts", "must be whole numbers, 0 or more")
+  }
+  symbol <- paste0("w_", fn, if (isTRUE(single)) "_f32")
+  r <- .Call(symbol, counts[1], counts[2], one(exposure_first, "exposure_first"),
+             one(exposure_second, "exposure_second"), one(cl, "cl"), .ratio_method(method),
+             one(prior_a, "prior_a"), one(prior_b, "prior_b"), PACKAGE = "physstats")
+  if (r$code != 0L && r$code %% 256L != 6L) .raise(r$kind, r$field, r$reason, r$code)
+  absent <- r$code != 0L
+  values <- stats::setNames(r$values, c("low", "high"))
+  if (absent) values[["high"]] <- NA_real_
+  structure(values, kind = if (absent) "absent_limit" else "ok")
+}
+count_ratio_interval <- function(a, b, exposure_a, exposure_b, cl, method = "exact",
+                                 prior_a = 0.5, prior_b = 0.5, single = FALSE) {
+  .ratio("count_ratio_interval", a, b, exposure_a, exposure_b, cl, method, prior_a, prior_b, single)
+}
+hardness_ratio_interval <- function(hard, soft, exposure_hard, exposure_soft, cl, method = "exact",
+                                    prior_a = 0.5, prior_b = 0.5, single = FALSE) {
+  .ratio("hardness_ratio_interval", hard, soft, exposure_hard, exposure_soft, cl, method, prior_a, prior_b, single)
+}
+
 # Check a vector of counts or of model values; every entry must be one number.
 .vector <- function(x, name, counts = FALSE) {
   if (!is.numeric(x)) .raise("invalid_input", name, "must be a numeric vector")

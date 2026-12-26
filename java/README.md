@@ -743,7 +743,7 @@ IntervalF32 countRatioInterval(int a, int b, float exposureA, float exposureB, f
 
 **Result:** An `Interval` of `[low, high]`.
 
-**It fails when:** an input is out of range (the upper limit may not exist: the C library gives NaN with status `absent_limit`, and Java throws).
+**It fails when:** an input is out of range. The upper limit may not exist. Then `countRatioInterval` throws, because its `Interval` has no empty form. To read an absent limit as a value, call `RatioLimits.count(a, b, exposureA, exposureB, cl, method, priorA, priorB)`. It gives `Limits(low, high, kind)`. `high` is an empty `OptionalDouble`, never 0, and `kind` is `"absent_limit"`. When both limits exist, `kind` is `"ok"`.
 
 ### hardnessRatioInterval
 
@@ -763,7 +763,7 @@ IntervalF32 hardnessRatioInterval(int hard, int soft, float exposureHard, float 
 
 **Result:** An `Interval` of `[low, high]`.
 
-**It fails when:** an input is out of range (no limit is absent for the hardness ratio).
+**It fails when:** an input is out of range (no limit is absent for the hardness ratio). `RatioLimits.hardness(hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB)` gives the same `Limits` form with `kind` `"ok"`.
 
 ### pValueFromQ
 

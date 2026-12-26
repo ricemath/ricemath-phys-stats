@@ -10,12 +10,14 @@ static SEXP result(int32_t code, const double *v, int n, const RmPhysstatsErrorD
     const char *names[] = {"code", "kind", "values", "field", "reason", ""};
     SEXP out = PROTECT(Rf_mkNamed(VECSXP, names));
     SEXP values;
-    int i;
+    int i, keep;
     SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(code));
     SET_VECTOR_ELT(out, 1, Rf_mkString(rm_physstats_error_kind_name(code)));
-    values = Rf_allocVector(REALSXP, code == 0 ? n : 0);
+    /* An absent limit (status 6) keeps its values: the missing limit is NaN. */
+    keep = code == 0 || (code & 255) == 6;
+    values = Rf_allocVector(REALSXP, keep ? n : 0);
     SET_VECTOR_ELT(out, 2, values);
-    for (i = 0; code == 0 && i < n; i++)
+    for (i = 0; keep && i < n; i++)
         REAL(values)[i] = v[i];
     SET_VECTOR_ELT(out, 3, Rf_mkString(code == 0 ? "" : d->field));
     SET_VECTOR_ELT(out, 4, Rf_mkString(code == 0 ? "" : d->reason));
@@ -75,6 +77,12 @@ REALS(fraction_interval_exact, 2, (SEXP a, SEXP b, SEXP c), U(a), U(b), D(c))
 REALS(fraction_interval_wilson, 2, (SEXP a, SEXP b, SEXP c), U(a), U(b), D(c))
 REALS(fraction_interval_bayes, 2, (SEXP a, SEXP b, SEXP c, SEXP e, SEXP f), U(a), U(b), D(c), D(e), D(f))
 REALS(fraction_median_bayes, 1, (SEXP a, SEXP b, SEXP c, SEXP e), U(a), U(b), D(c), D(e))
+
+/* Ratio limits: the inputs are two counts, two exposures, cl, a method code and two priors. */
+#define RATIO_ARGS (SEXP a, SEXP b, SEXP c, SEXP e, SEXP f, SEXP g, SEXP h, SEXP k)
+#define RATIO_CALL U(a), U(b), D(c), D(e), D(f), U(g), D(h), D(k)
+REALS(count_ratio_interval, 2, RATIO_ARGS, RATIO_CALL)
+REALS(hardness_ratio_interval, 2, RATIO_ARGS, RATIO_CALL)
 
 /* Array inputs: numeric vectors, checked by the R code. A float prototype converts the model to float. */
 static uint32_t *to_counts(SEXP x)

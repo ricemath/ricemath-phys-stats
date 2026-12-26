@@ -1516,6 +1516,34 @@ fraction_interval_wilson(k, n, cl) -> tuple[float, float]
 
 **It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
 
+### count_ratio_interval
+
+```python
+count_ratio_interval(a, b, exposure_a, exposure_b, cl, method="exact", prior_a=0.5, prior_b=0.5) -> RatioInterval
+```
+
+**In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
+
+**Inputs:** `a` and `b` whole counts; exposures above 0; `cl` above 0 and below 1; `method` `"exact"`, `"wilson"` or `"bayes"` (or 0, 1, 2); priors above 0, used by `"bayes"` only.
+
+**Result:** A named tuple `(low, high, kind)`. The upper limit may not exist, for example when `b` is 0. Then `high` is `None` and `kind` is `"absent_limit"`. It is never a large number. Otherwise `kind` is `"ok"`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
+### hardness_ratio_interval
+
+```python
+hardness_ratio_interval(hard, soft, exposure_hard, exposure_soft, cl, method="exact", prior_a=0.5, prior_b=0.5) -> RatioInterval
+```
+
+**In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.
+
+**Inputs:** as for `count_ratio_interval`.
+
+**Result:** A named tuple `(low, high, kind)` inside -1 to 1. Both limits always exist, so `kind` is `"ok"`.
+
+**It fails when:** an input is outside its allowed range or is not a finite number (`InvalidInputError`).
+
 ### cash
 
 ```python
@@ -1693,7 +1721,7 @@ The Python package returns the same bits as the Rust core.
 See the [validation report](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/validation-report.json).
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
-Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## More on numbers with an uncertainty
 

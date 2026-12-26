@@ -13,8 +13,9 @@ except ImportError:
 
     __version__ = LIB.rm_physstats_version().decode()
     from ._fraction_cash import FRACTION_CASH
+    from ._ratio import RATIO
 
-    globals().update(FRACTION_CASH)
+    globals().update(FRACTION_CASH | RATIO)
 else:
     _FUNCTIONS = {name: getattr(_backend, name) for name in _backend.NAMES}
     __version__ = _backend.__version__

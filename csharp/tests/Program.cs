@@ -210,6 +210,7 @@ Coverage();
 Loader();
 failures += UncertainTests.Run("tests/data/uncertain_reference.tsv");
 failures += FractionCashTests.Run("tests/data/fraction_cash.tsv");
+failures += RatioTests.Run("tests/data/count_ratio.tsv");
 failures += ZBiFcGaussTests.Run("tests/data/z_bi_fc_gauss.tsv");
 Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
 return failures == 0 ? 0 : 1;
