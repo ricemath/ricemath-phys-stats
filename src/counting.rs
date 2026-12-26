@@ -82,6 +82,11 @@ use crate::poisson::sf;
 ///
 /// [`lr_discovery_z`] gives the signed likelihood-ratio significance;
 /// [`discovery_count`] finds the count required for a target significance.
+///
+/// # References
+///
+/// Method: `docs/methods/counting.md#discovery_p_value`.
+/// The definition or the derivation is in the method section.
 pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
     if n < 1 {
         return Err(invalid("n", "must be at least 1"));
@@ -148,6 +153,11 @@ pub fn discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error> {
 ///
 /// [`discovery_p_value`] uses the exact Poisson tail;
 /// [`crate::asimov_discovery_z`] estimates median discovery sensitivity.
+///
+/// # References
+///
+/// Method: `docs/methods/counting.md#lr_discovery_z`.
+/// Source: Cowan et al. (2011): no locator yet; not read.
 pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_positive("b", b)?;
@@ -211,6 +221,11 @@ pub fn lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error> {
 ///
 /// [`discovery_p_value`] assesses an observed count;
 /// [`crate::asimov_discovery_z`] forecasts median sensitivity for a signal mean.
+///
+/// # References
+///
+/// Method: `docs/methods/counting.md#discovery_count`.
+/// The definition or the derivation is in the method section.
 pub fn discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error> {
     check_positive("b", b)?;
     check_mean("b", b)?;

@@ -1,0 +1,523 @@
+# One table for each public function. The form is in docs/bibliography/README.md.
+
+["asimov_discovery_z"]
+kind = "derived"
+method = "docs/methods/asimov.md#asimov_discovery_z"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "see-also" },
+]
+
+["asimov_discovery_z_propagate"]
+kind = "same-as"
+of = "asimov_discovery_z"
+
+["asimov_discovery_z_u"]
+kind = "same-as"
+of = "asimov_discovery_z"
+
+["asimov_discovery_z_unc"]
+kind = "published"
+method = "docs/methods/asimov.md#asimov_discovery_z_unc"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+  { work = "cowan2012", locator = "missing", read = "none", role = "formula" },
+]
+note = "The specification says the form is derived from the likelihood of n ~ Pois(s + b) and m ~ Pois(tau b); that derivation is not written here, so the function stays a gap."
+
+["asimov_discovery_z_unc_propagate"]
+kind = "same-as"
+of = "asimov_discovery_z_unc"
+
+["asimov_discovery_z_unc_u"]
+kind = "same-as"
+of = "asimov_discovery_z_unc"
+
+["asimov_exclusion_z"]
+kind = "derived"
+method = "docs/methods/asimov.md#asimov_exclusion_z"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "see-also" },
+]
+
+["asimov_exclusion_z_propagate"]
+kind = "same-as"
+of = "asimov_exclusion_z"
+
+["asimov_exclusion_z_u"]
+kind = "same-as"
+of = "asimov_exclusion_z"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["beta_cdf"]
+kind = "definition"
+method = "docs/methods/beta.md#beta_cdf"
+
+["beta_quantile"]
+kind = "definition"
+method = "docs/methods/beta.md#beta_quantile"
+
+["cash"]
+kind = "derived"
+method = "docs/methods/cash.md#cash"
+
+["central_interval"]
+kind = "definition"
+method = "docs/methods/limits.md#central_interval"
+refs = [
+  { work = "garwood1936", locator = "missing", read = "none", role = "see-also" },
+]
+
+["central_interval_propagate"]
+kind = "same-as"
+of = "central_interval"
+
+["central_interval_u"]
+kind = "same-as"
+of = "central_interval"
+
+["cls_expected_limits"]
+kind = "definition"
+method = "docs/methods/cls.md#cls_expected_limits"
+refs = [
+  { work = "read2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cls_expected_limits_propagate"]
+kind = "same-as"
+of = "cls_expected_limits"
+
+["cls_expected_limits_u"]
+kind = "same-as"
+of = "cls_expected_limits"
+
+["cls_from_q"]
+kind = "published"
+method = "docs/methods/asymptotic.md#cls_from_q"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+]
+
+["cls_from_q_propagate"]
+kind = "same-as"
+of = "cls_from_q"
+
+["cls_from_q_u"]
+kind = "same-as"
+of = "cls_from_q"
+
+["cls_upper_limit"]
+kind = "definition"
+method = "docs/methods/cls.md#cls_upper_limit"
+refs = [
+  { work = "read2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cls_upper_limit_propagate"]
+kind = "same-as"
+of = "cls_upper_limit"
+
+["cls_upper_limit_u"]
+kind = "same-as"
+of = "cls_upper_limit"
+
+["cls_values"]
+kind = "definition"
+method = "docs/methods/cls.md#cls_values"
+refs = [
+  { work = "read2002", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cls_values_propagate"]
+kind = "same-as"
+of = "cls_values"
+
+["cls_values_u"]
+kind = "same-as"
+of = "cls_values"
+
+["cstat"]
+kind = "derived"
+method = "docs/methods/cash.md#cstat"
+
+["cstat_expected"]
+kind = "algorithm"
+method = "docs/methods/cash.md#cstat_expected"
+note = "Mean and variance by a sum over the counts within 12 standard deviations of the model; the error of the cut is not derived."
+
+["discovery_count"]
+kind = "definition"
+method = "docs/methods/counting.md#discovery_count"
+
+["discovery_p_value"]
+kind = "definition"
+method = "docs/methods/counting.md#discovery_p_value"
+
+["discovery_p_value_propagate"]
+kind = "same-as"
+of = "discovery_p_value"
+
+["discovery_p_value_u"]
+kind = "same-as"
+of = "discovery_p_value"
+
+["expected_cls_limit"]
+kind = "published"
+method = "docs/methods/asymptotic.md#expected_cls_limit"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+]
+
+["expected_cls_limit_propagate"]
+kind = "same-as"
+of = "expected_cls_limit"
+
+["expected_cls_limit_u"]
+kind = "same-as"
+of = "expected_cls_limit"
+
+["fc_acceptance"]
+kind = "published"
+method = "docs/methods/fc_poisson.md#fc_acceptance"
+refs = [
+  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["fc_gauss_acceptance"]
+kind = "published"
+method = "docs/methods/fc_gauss.md#fc_gauss_acceptance"
+refs = [
+  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+]
+note = "The specification gives read: via for this work, but names no work that was read, so the register says none."
+
+["fc_gauss_interval"]
+kind = "published"
+method = "docs/methods/fc_gauss.md#fc_gauss_interval"
+refs = [
+  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+]
+note = "The specification gives read: via for this work, but names no work that was read, so the register says none."
+
+["fc_gauss_interval_sigma"]
+kind = "derived"
+method = "docs/methods/fc_gauss.md#fc_gauss_interval_sigma"
+refs = [
+  { work = "feldman1998", locator = "missing", read = "none", role = "see-also" },
+]
+
+["fc_interval"]
+kind = "published"
+method = "docs/methods/fc_poisson.md#fc_interval"
+refs = [
+  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+]
+
+["fc_interval_propagate"]
+kind = "same-as"
+of = "fc_interval"
+
+["fc_interval_u"]
+kind = "same-as"
+of = "fc_interval"
+
+["fraction_interval_bayes"]
+kind = "published"
+method = "docs/methods/fraction.md#fraction_interval_bayes"
+refs = [
+  { work = "cameron2011", locator = "Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior)", read = "direct", role = "formula" },
+]
+
+["fraction_interval_exact"]
+kind = "published"
+method = "docs/methods/fraction.md#fraction_interval_exact"
+refs = [
+  { work = "cameron2011", locator = "Eq. 5 to 8 (Clopper and Pearson)", read = "direct", role = "formula" },
+]
+
+["fraction_interval_wilson"]
+kind = "derived"
+method = "docs/methods/fraction.md#fraction_interval_wilson"
+
+["fraction_median_bayes"]
+kind = "published"
+method = "docs/methods/fraction.md#fraction_median_bayes"
+refs = [
+  { work = "cameron2011", locator = "Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior)", read = "direct", role = "formula" },
+]
+
+["gross_vitells_p_global"]
+kind = "published"
+method = "docs/methods/lee.md#gross_vitells_p_global"
+refs = [
+  { work = "gross2010", locator = "missing", read = "none", role = "formula" },
+]
+
+["gross_vitells_p_global_propagate"]
+kind = "same-as"
+of = "gross_vitells_p_global"
+
+["gross_vitells_p_global_u"]
+kind = "same-as"
+of = "gross_vitells_p_global"
+
+["li_ma_z"]
+kind = "published"
+method = "docs/methods/onoff.md#li_ma_z"
+refs = [
+  { work = "li1983", locator = "missing", read = "none", role = "formula" },
+]
+
+["li_ma_z_propagate"]
+kind = "same-as"
+of = "li_ma_z"
+
+["li_ma_z_u"]
+kind = "same-as"
+of = "li_ma_z"
+
+["lower_limit"]
+kind = "definition"
+method = "docs/methods/limits.md#lower_limit"
+refs = [
+  { work = "garwood1936", locator = "missing", read = "none", role = "see-also" },
+]
+
+["lower_limit_propagate"]
+kind = "same-as"
+of = "lower_limit"
+
+["lower_limit_u"]
+kind = "same-as"
+of = "lower_limit"
+
+["lr_discovery_z"]
+kind = "derived"
+method = "docs/methods/counting.md#lr_discovery_z"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "see-also" },
+]
+
+["lr_discovery_z_propagate"]
+kind = "same-as"
+of = "lr_discovery_z"
+
+["lr_discovery_z_u"]
+kind = "same-as"
+of = "lr_discovery_z"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["normal_cdf"]
+kind = "definition"
+method = "docs/methods/normal.md#normal_cdf"
+
+["normal_cdf_propagate"]
+kind = "same-as"
+of = "normal_cdf"
+
+["normal_cdf_u"]
+kind = "same-as"
+of = "normal_cdf"
+
+["normal_sf"]
+kind = "definition"
+method = "docs/methods/normal.md#normal_sf"
+
+["normal_sf_propagate"]
+kind = "same-as"
+of = "normal_sf"
+
+["normal_sf_u"]
+kind = "same-as"
+of = "normal_sf"
+
+["onoff_p_bi"]
+kind = "algorithm"
+method = "docs/methods/onoff.md#onoff_p_bi"
+note = "The binomial form of the on/off test has no source in this register and no derivation yet."
+
+["onoff_profile_b"]
+kind = "derived"
+method = "docs/methods/onoff.md#onoff_profile_b"
+
+["onoff_profile_b_batch"]
+kind = "same-as"
+of = "onoff_profile_b"
+
+["onoff_profile_b_propagate"]
+kind = "same-as"
+of = "onoff_profile_b"
+
+["onoff_profile_b_u"]
+kind = "same-as"
+of = "onoff_profile_b"
+
+["onoff_q"]
+kind = "derived"
+method = "docs/methods/onoff.md#onoff_q"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "see-also" },
+]
+
+["onoff_q_propagate"]
+kind = "same-as"
+of = "onoff_q"
+
+["onoff_q_u"]
+kind = "same-as"
+of = "onoff_q"
+
+["onoff_z_bi"]
+kind = "algorithm"
+method = "docs/methods/onoff.md#onoff_z_bi"
+note = "The binomial form of the on/off test has no source in this register and no derivation yet."
+
+["p_value_from_q"]
+kind = "published"
+method = "docs/methods/asymptotic.md#p_value_from_q"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+]
+
+["p_value_from_q_propagate"]
+kind = "same-as"
+of = "p_value_from_q"
+
+["p_value_from_q_u"]
+kind = "same-as"
+of = "p_value_from_q"
+
+["p_value_q_tilde"]
+kind = "published"
+method = "docs/methods/asymptotic.md#p_value_q_tilde"
+refs = [
+  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+]
+
+["p_value_q_tilde_propagate"]
+kind = "same-as"
+of = "p_value_q_tilde"
+
+["p_value_q_tilde_u"]
+kind = "same-as"
+of = "p_value_q_tilde"
+
+["poisson_cdf"]
+kind = "definition"
+method = "docs/methods/poisson.md#poisson_cdf"
+refs = [
+  { work = "loader2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["poisson_cdf_propagate"]
+kind = "same-as"
+of = "poisson_cdf"
+
+["poisson_cdf_u"]
+kind = "same-as"
+of = "poisson_cdf"
+
+["poisson_pmf"]
+kind = "definition"
+method = "docs/methods/poisson.md#poisson_pmf"
+refs = [
+  { work = "loader2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["poisson_pmf_propagate"]
+kind = "same-as"
+of = "poisson_pmf"
+
+["poisson_pmf_u"]
+kind = "same-as"
+of = "poisson_pmf"
+
+["poisson_sf"]
+kind = "definition"
+method = "docs/methods/poisson.md#poisson_sf"
+refs = [
+  { work = "loader2000", locator = "missing", read = "none", role = "see-also" },
+]
+
+["poisson_sf_propagate"]
+kind = "same-as"
+of = "poisson_sf"
+
+["poisson_sf_u"]
+kind = "same-as"
+of = "poisson_sf"
+
+["sidak_p_global"]
+kind = "derived"
+method = "docs/methods/lee.md#sidak_p_global"
+
+["sidak_p_global_propagate"]
+kind = "same-as"
+of = "sidak_p_global"
+
+["sidak_p_global_u"]
+kind = "same-as"
+of = "sidak_p_global"
+
+["testing::force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#testingforce_scalar_kernel"
+
+["trials_factor"]
+kind = "definition"
+method = "docs/methods/lee.md#trials_factor"
+refs = [
+  { work = "gross2010", locator = "missing", read = "none", role = "see-also" },
+]
+
+["trials_factor_propagate"]
+kind = "same-as"
+of = "trials_factor"
+
+["trials_factor_u"]
+kind = "same-as"
+of = "trials_factor"
+
+["upper_limit"]
+kind = "definition"
+method = "docs/methods/limits.md#upper_limit"
+refs = [
+  { work = "garwood1936", locator = "missing", read = "none", role = "see-also" },
+]
+
+["upper_limit_propagate"]
+kind = "same-as"
+of = "upper_limit"
+
+["upper_limit_u"]
+kind = "same-as"
+of = "upper_limit"
+
+["wstat"]
+kind = "derived"
+method = "docs/methods/cash.md#wstat"
+
+["z_from_p"]
+kind = "definition"
+method = "docs/methods/normal.md#z_from_p"
+
+["z_from_p_propagate"]
+kind = "same-as"
+of = "z_from_p"
+
+["z_from_p_u"]
+kind = "same-as"
+of = "z_from_p"

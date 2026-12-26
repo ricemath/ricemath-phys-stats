@@ -78,6 +78,11 @@ use crate::solve::root_decreasing;
 ///
 /// [`cls_upper_limit`] solves for an upper bound;
 /// [`crate::discovery_p_value`] uses the Poisson upper tail for discovery.
+///
+/// # References
+///
+/// Method: `docs/methods/cls.md#cls_values`.
+/// Source: Read (2002): no locator yet; not read.
 pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
     check_count("n", n)?;
     check_nonneg("s", s)?;
@@ -135,6 +140,11 @@ pub fn cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error> {
 /// [`cls_values`] evaluates a proposed signal;
 /// [`cls_expected_limits`] gives background-only bands;
 /// [`crate::upper_limit`] gives a classical Poisson-mean bound without background.
+///
+/// # References
+///
+/// Method: `docs/methods/cls.md#cls_upper_limit`.
+/// Source: Read (2002): no locator yet; not read.
 pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
     check_count("n", n)?;
     check_mean("b", b)?;
@@ -188,6 +198,11 @@ pub fn cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error> {
 ///
 /// [`cls_upper_limit`] uses an observed count;
 /// [`crate::expected_cls_limit`] gives asymptotic expected limits.
+///
+/// # References
+///
+/// Method: `docs/methods/cls.md#cls_expected_limits`.
+/// Source: Read (2002): no locator yet; not read.
 pub fn cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error> {
     check_positive("b", b)?;
     check_mean("b", b)?;

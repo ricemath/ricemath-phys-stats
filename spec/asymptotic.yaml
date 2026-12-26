@@ -15,6 +15,7 @@ formula: "p = 1 - Phi(sqrt q); q~: p = 1 - Phi((q + mu^2/sigma^2) / (2 mu / sigm
 range_note: "q, q_asimov finite >= 0; mu_over_sigma, sigma finite > 0; cl finite in (0, 1); n_sigma finite; NoValue when a denominator is below the smallest normal value"
 citations:
   - source: "Cowan, G., Cranmer, K., Gross, E. and Vitells, O. (2011), Asymptotic formulae for likelihood-based tests of new physics; not read in the seed session"
+    work: cowan2011
     locator: "missing"
     read: none
   - source: "The normal and Poisson distributions and the likelihood ratio, as the textbooks of statistics give them; no source text was read in the seed session"

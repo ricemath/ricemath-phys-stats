@@ -54,6 +54,11 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_phys_stats::batch_kernel()));
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+/// The definition or the derivation is in the method section.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -82,6 +87,11 @@ pub mod testing {
     /// assert_eq!(ricemath_phys_stats::batch_kernel(), "scalar");
     /// ricemath_phys_stats::batch::testing::force_scalar_kernel(false);
     /// ```
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/batch.md#testingforce_scalar_kernel`.
+    /// The definition or the derivation is in the method section.
     #[cfg(feature = "simd")]
     pub fn force_scalar_kernel(force: bool) {
         crate::simd::force_scalar(force);
@@ -121,6 +131,10 @@ pub mod testing {
 /// assert_eq!(out[0], onoff_profile_b(10, 20, 2.0, 3.0));
 /// # Ok::<(), ricemath_phys_stats::BatchError>(())
 /// ```
+///
+/// # References
+///
+/// Same method as `onoff_profile_b`; see its entry.
 pub fn onoff_profile_b_batch<T: Float>(
     n_on: &[u32],
     n_off: &[u32],

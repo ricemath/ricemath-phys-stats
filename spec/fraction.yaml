@@ -15,6 +15,7 @@ formula: "bayes: quantiles at alpha/2 and 1 - alpha/2 of Beta(k + prior_a, n - k
 range_note: "1 <= n <= 1e6, k <= n; cl in (0, 1); priors in (0, 1e6]"
 citations:
   - source: "Cameron, E. (2011), On the Estimation of Confidence Intervals for Binomial Population Proportions in Astronomy, arXiv:1012.0566"
+    work: cameron2011
     locator: "Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior), Eq. 5 to 8 (Clopper and Pearson), Table 1 row n = 10"
     read: direct
   - source: "Wilson interval (derived from the definition; no paper is a source)"

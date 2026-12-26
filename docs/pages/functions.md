@@ -115,6 +115,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **How it fits:** Use [normal_cdf](#normal_cdf) for the lower tail. Use [z_from_p](#z_from_p) to go back from a p-value to a significance. [p_value_from_q](#p_value_from_q) and [gross_vitells_p_global](#gross_vitells_p_global) use this tail.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/normal.md#normal_sf) (complete).
+
 ### normal_cdf
 
 **In plain words:** Tells you how likely it is to land at most `z` standard deviations above the middle of a bell curve. You need it when you want the lower tail.
@@ -134,6 +136,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 
 **How it fits:** Use [normal_sf](#normal_sf) for the upper tail. Use [z_from_p](#z_from_p) to invert an upper-tail p-value. [cls_expected_limits](#cls_expected_limits) and [cls_from_q](#cls_from_q) use this function inside.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/normal.md#normal_cdf) (complete).
+
 ### z_from_p
 
 **In plain words:** Tells you how many standard deviations a p-value is worth. You need it to report a rare result as a significance.
@@ -152,6 +156,8 @@ A Gaussian (bell curve) tail tells how rare a result is.
 **More detail:** The result is the significance `Z` that solves `Q(Z) = p`: the number of standard deviations that gives an upper-tail probability `p`. A p-value of 0.5 gives 0, and one above 0.5 gives a negative `Z` (not an error). For example, `p = 2.8665e-7` gives `Z = 5`. The code starts at `sqrt(-2 ln p)`, which is a bound from above, and then takes steps of [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) on `ln Q(z) - ln p`. Because `ln Q` is concave, the steps fall steadily to the root, and the loop stops when a step no longer lowers `z` (at most 100 steps). The input `p` must be at least the smallest normal number of the type, so use `f64` for a very small p-value.
 
 **How it fits:** This function inverts [normal_sf](#normal_sf). [discovery_p_value](#discovery_p_value) calls it to turn a Poisson p-value into a significance. Use [poisson_sf](#poisson_sf) first when you start from a count.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/normal.md#z_from_p) (complete).
 
 ## Poisson probabilities
 
@@ -179,6 +185,8 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **How it fits:** Use [poisson_cdf](#poisson_cdf) for `n` events or fewer and [poisson_sf](#poisson_sf) for `n` events or more. The other Poisson functions of this library build on the same probabilities, for example [upper_limit](#upper_limit) and [cls_values](#cls_values).
 
+**Sources:** Loader (2000): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/poisson.md#poisson_pmf) (complete).
+
 ### poisson_cdf
 
 **In plain words:** Tells you how likely it is to count `n` events or fewer when you expect `mu`. You need it to judge a count against a known average.
@@ -199,6 +207,8 @@ A Poisson distribution describes how often rare events happen when you count the
 
 **How it fits:** Use [poisson_pmf](#poisson_pmf) for exactly `n` events and [poisson_sf](#poisson_sf) for the upper tail. [cls_values](#cls_values) uses this lower tail to build CLs.
 
+**Sources:** Loader (2000): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/poisson.md#poisson_cdf) (complete).
+
 ### poisson_sf
 
 **In plain words:** Tells you how likely it is to count `n` events or more when you expect `mu`. You need it to judge a count against a known average.
@@ -218,6 +228,8 @@ A Poisson distribution describes how often rare events happen when you count the
 **More detail:** The result is `P(N >= n)`: the chance of `n` events or more when the average is `mu`. The sum includes `n`, so it is the p-value of an observed count `n`, and it is not `1 - poisson_cdf(n, mu)`. At `n = 0` it is 1. For `n = 1` and `mu = 1e-9` it is about `1e-9`, with all its digits. When `n` is above `mu`, the code sums the upper tail directly. Otherwise it subtracts the lower tail from 1.
 
 **How it fits:** This is the p-value of a count. Use [z_from_p](#z_from_p) to turn it into a significance, or call [discovery_p_value](#discovery_p_value), which does both. Use [poisson_cdf](#poisson_cdf) for `n` events or fewer.
+
+**Sources:** Loader (2000): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/poisson.md#poisson_sf) (complete).
 
 ## Classical Poisson limits
 
@@ -243,6 +255,8 @@ These functions turn a count into a range for the true average. They use the cla
 
 **How it fits:** Use [lower_limit](#lower_limit) for a floor and [central_interval](#central_interval) for both ends. With a known background, use [cls_upper_limit](#cls_upper_limit) or [fc_interval](#fc_interval) instead.
 
+**Sources:** Garwood (1936): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/limits.md#upper_limit) (complete).
+
 ### lower_limit
 
 **In plain words:** Tells you the smallest average that still fits a count of `n` events at your confidence level. You need it when you want a floor.
@@ -263,6 +277,8 @@ These functions turn a count into a range for the true average. They use the cla
 
 **How it fits:** Use [upper_limit](#upper_limit) for a ceiling and [central_interval](#central_interval) for both ends. With a known background, use [fc_interval](#fc_interval).
 
+**Sources:** Garwood (1936): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/limits.md#lower_limit) (complete).
+
 ### central_interval
 
 **In plain words:** Gives you a low and a high value for the average that fit a count of `n` events. You need it for a two-sided range.
@@ -282,6 +298,8 @@ These functions turn a count into a range for the true average. They use the cla
 **More detail:** The result `[low, high]` is the central [confidence interval](https://en.wikipedia.org/wiki/Confidence_interval) of the Poisson mean. It puts `(1 - cl) / 2` of the probability in each tail, so the two ends are not the one-sided limits at the same `cl`. For `n = 0` and `cl = 0.9` it is `[0, ln 20]`, with `ln 20` about 2.996. The two ends come from the same root search as [upper_limit](#upper_limit) and [lower_limit](#lower_limit), run at the smaller tail probability. There is no background in this model.
 
 **How it fits:** Use [upper_limit](#upper_limit) or [lower_limit](#lower_limit) when you need only one side. With a known background, use [fc_interval](#fc_interval).
+
+**Sources:** Garwood (1936): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/limits.md#central_interval) (complete).
 
 ## Asimov significance
 
@@ -307,6 +325,8 @@ The Asimov method gives the expected significance of a search without running ma
 
 **How it fits:** Use [asimov_discovery_z_unc](#asimov_discovery_z_unc) when the background is uncertain. Use [asimov_exclusion_z](#asimov_exclusion_z) to plan a limit. After you have data, use [discovery_p_value](#discovery_p_value).
 
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asimov.md#asimov_discovery_z) (complete).
+
 ### asimov_discovery_z_unc
 
 **In plain words:** Does the same as `asimov_discovery_z`, and also counts the doubt about the background. You need it when you know `b` only roughly.
@@ -328,6 +348,8 @@ The Asimov method gives the expected significance of a search without running ma
 
 **How it fits:** This function extends [asimov_discovery_z](#asimov_discovery_z) to an uncertain background. Compare with [asimov_exclusion_z](#asimov_exclusion_z) for planning a limit.
 
+**Sources:** Cowan et al. (2011): no locator yet; not read; Cowan (2012): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asimov.md#asimov_discovery_z_unc) (a gap).
+
 ### asimov_exclusion_z
 
 **In plain words:** Tells you how strongly an experiment can rule out a signal of size `s` over a background `b`. You need it to plan a limit search.
@@ -347,6 +369,8 @@ The Asimov method gives the expected significance of a search without running ma
 **More detail:** The result is the median significance with which the experiment would rule out the signal `s`, when only the background `b` is present. The formula is `Z1 = sqrt(-2 b g(s / b))` with `g(x) = ln(1 + x) - x`. It uses the Asimov data set, which is the data set that equals the expected counts, in place of many trial experiments. For `s = 0` the result is 0, and for `s = 0.5` and `b = 1` it is about 0.435. A larger value means that the experiment excludes `s` more strongly.
 
 **How it fits:** Use [asimov_discovery_z](#asimov_discovery_z) to plan a discovery instead. For the expected limit as a signal size, use [cls_expected_limits](#cls_expected_limits).
+
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asimov.md#asimov_exclusion_z) (complete).
 
 ## Observed count significance
 
@@ -372,6 +396,8 @@ These functions judge a count that you really saw against a known background.
 
 **How it fits:** This function calls [poisson_sf](#poisson_sf) and [z_from_p](#z_from_p) for you. Use [lr_discovery_z](#lr_discovery_z) for a smooth likelihood-ratio significance, and [discovery_count](#discovery_count) to plan how many events you need.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/counting.md#discovery_p_value) (complete).
+
 ### lr_discovery_z
 
 **In plain words:** Tells you the significance of `n` events over a background `b` by the likelihood ratio. You need it for a quick, smooth significance.
@@ -392,6 +418,8 @@ These functions judge a count that you really saw against a known background.
 
 **How it fits:** Use [discovery_p_value](#discovery_p_value) for the exact Poisson tail. The expected value of this statistic for a planned signal is [asimov_discovery_z](#asimov_discovery_z).
 
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/counting.md#lr_discovery_z) (complete).
+
 ### discovery_count
 
 **In plain words:** Tells you the smallest count that would be a discovery at significance `z` over a background `b`. You need it to know how many events you must see.
@@ -411,6 +439,8 @@ These functions judge a count that you really saw against a known background.
 **More detail:** The result is the smallest whole count `n` of at least 1 with `P(N >= n; b) <= Q(z)`, where `Q(z)` is the upper tail of the [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution). For a background of 1 and a significance of 5, the answer is 10. The code finds it by doubling a bound and then halving the bracket, with whole numbers only. The function fails with `NoValue` when the count would pass 1,000,000.
 
 **How it fits:** This is the planning counterpart of [discovery_p_value](#discovery_p_value): that function judges a count, and this one tells you the count you need. For a planned signal size, see [asimov_discovery_z](#asimov_discovery_z).
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/counting.md#discovery_count) (complete).
 
 ## CLs method and expected bands
 
@@ -438,6 +468,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **How it fits:** Use [cls_upper_limit](#cls_upper_limit) to solve for the signal that gives a chosen `CLs`. [discovery_p_value](#discovery_p_value) uses the upper tail and is for discovery, not exclusion.
 
+**Sources:** Read (2002): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cls.md#cls_values) (complete).
+
 ### cls_upper_limit
 
 **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
@@ -459,6 +491,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 **How it fits:** Use [cls_values](#cls_values) to test one signal value. Use [cls_expected_limits](#cls_expected_limits) to see the limits that you expect with no signal. With no background in the model, [upper_limit](#upper_limit) is the classical choice.
 
+**Sources:** Read (2002): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cls.md#cls_upper_limit) (complete).
+
 ### cls_expected_limits
 
 **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
@@ -478,6 +512,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 **More detail:** The five results are the limits that [cls_upper_limit](#cls_upper_limit) gives at five background-only counts. Those counts are the quantiles of the background-only Poisson distribution at the normal probabilities `Phi(-2)`, `Phi(-1)`, 0.5, `Phi(1)` and `Phi(2)`. So the five numbers run from the minus-two-sigma band to the plus-two-sigma band, and the median is third. Counts are whole numbers, so neighbouring limits can be equal. For `b = 0.001` and `cl = 0.5`, all five are `ln 2`. This is the usual "expected band" of a limit plot, from the [CLs method](https://en.wikipedia.org/wiki/CLs_method_(particle_physics)).
 
 **How it fits:** Use [cls_upper_limit](#cls_upper_limit) when you have a real count. For the same bands from the large-sample formulas, use [expected_cls_limit](#expected_cls_limit).
+
+**Sources:** Read (2002): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cls.md#cls_expected_limits) (complete).
 
 ## Feldman-Cousins Poisson intervals
 
@@ -504,6 +540,8 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 
 **How it fits:** [fc_interval](#fc_interval) calls this function for each signal value of a grid. Compare with [central_interval](#central_interval), which has no background.
 
+**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_acceptance) (a gap).
+
 ### fc_interval
 
 **In plain words:** Gives you the range of signal values that fit your count `n` over a background `b`. You need it to report a signal with a proper range.
@@ -526,6 +564,8 @@ The Feldman-Cousins method builds a range for a signal that is never empty and n
 **More detail:** The result is the first and the last grid value `k * step` whose acceptance interval holds your count `n`. This is the <abbr title="A method that ranks counts by a likelihood ratio to build a confidence interval.">Feldman-Cousins</abbr> confidence interval for a signal over a known background. It is never empty and never negative. For `n = 0`, `b = 0`, `cl = 0.9`, `step = 0.01` and `mu_max = 10.005`, the upper end is 2.43, which is the 243rd step. The answer is a grid value, so it is only as fine as `step`: choose a small step. Choose `mu_max` above the interval, or the function gives `NoValue`.
 
 **How it fits:** This function calls [fc_acceptance](#fc_acceptance) at each grid value. The CLs choice for the same task is [cls_upper_limit](#cls_upper_limit). With no background, use [central_interval](#central_interval).
+
+**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_poisson.md#fc_interval) (a gap).
 
 ## Asymptotic profile likelihood
 
@@ -550,6 +590,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** Take `q` from your fit program, or from [onoff_q](#onoff_q) for an on/off problem. For a limit with a boundary at zero signal use [p_value_q_tilde](#p_value_q_tilde). The Gaussian tail is [normal_sf](#normal_sf).
 
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_from_q) (a gap).
+
 ### p_value_q_tilde
 
 **In plain words:** Does the same for the one-sided limit statistic, which cannot go below zero signal. You need it when the signal must be positive.
@@ -569,6 +611,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **More detail:** The statistic `q~` is for a limit when the signal cannot be negative. With `m = mu_over_sigma`, the significance is `z = sqrt(q)` when `q <= m^2`, and `z = (q + m^2) / (2 m)` above that. The p-value is `p = 1 - Phi(z)`. For `q = 3` and `m = 1`, `z = 2`. The boundary at zero changes the shape of the distribution of the statistic, which is why the formula has two parts. It follows from the large-sample [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
 
 **How it fits:** Use [p_value_from_q](#p_value_from_q) when there is no boundary. For CLs from these statistics, use [cls_from_q](#cls_from_q).
+
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#p_value_q_tilde) (a gap).
 
 ### cls_from_q
 
@@ -590,6 +634,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 
 **How it fits:** This is the large-sample counterpart of [cls_values](#cls_values), which works from counts. Use [expected_cls_limit](#expected_cls_limit) for the limit that you expect.
 
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#cls_from_q) (a gap).
+
 ### expected_cls_limit
 
 **In plain words:** Tells you the limit that you expect, at a chosen band, from the spread of the signal estimate. You need it to draw the expected band of a limit.
@@ -610,6 +656,8 @@ These functions use the large-sample (asymptotic) formulas, so they need only a 
 **More detail:** The result is `sigma * (Phi^-1(1 - (1 - cl) * Phi(n_sigma)) + n_sigma)`. Here `sigma` is the spread of the signal estimate and `n_sigma` is the band: 0 for the median, and for example 1 or -1 for the one-sigma bands. For `sigma = 1`, `cl = 0.5` and `n_sigma = 0`, the result equals `z_from_p(0.25)`. The result has the unit of `sigma`. It is a closed formula, so it needs no root search.
 
 **How it fits:** This is the large-sample counterpart of [cls_expected_limits](#cls_expected_limits), which works from counts. For the observed ratio, use [cls_from_q](#cls_from_q). The inverse normal tail is [z_from_p](#z_from_p).
+
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/asymptotic.md#expected_cls_limit) (a gap).
 
 ## On/off profile likelihood
 
@@ -636,6 +684,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **How it fits:** To test a chosen signal size instead of zero, use [onoff_q](#onoff_q), which needs `tau = 1 / alpha`. The fitted background comes from [onoff_profile_b](#onoff_profile_b).
 
+**Sources:** Li and Ma (1983): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#li_ma_z) (a gap).
+
 ### onoff_profile_b
 
 **In plain words:** Tells you the best fit for the background when the signal is fixed to `s`. You need it as a step in an on/off fit.
@@ -658,6 +708,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 
 **How it fits:** [onoff_q](#onoff_q) calls this function. For many inputs at once, use [onoff_profile_b_batch](#onoff_profile_b_batch).
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_profile_b) (complete).
+
 ### onoff_q
 
 **In plain words:** Gives you the test statistic for a signal `s` in an on/off search. You need it to test one signal value.
@@ -679,6 +731,8 @@ An on/off search counts events in a signal region (on) and in a background-only 
 **More detail:** The result is the profile likelihood-ratio statistic `q(s) = 2 (e_on h(n_on / e_on - 1) + e_off h(n_off / e_off - 1))`, with `h(x) = (1 + x) ln(1 + x) - x`. Here `e_on = s + b` and `e_off = tau b`, and `b` is the fitted background of [onoff_profile_b](#onoff_profile_b). The statistic is 0 at the best-fit signal: for `n_on = 40`, `n_off = 100` and `tau = 4`, the value at `s = 15` is 0. The statistic is never negative, and it has no sign. A larger value means that the data fits `s` worse. It is the [profile likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Profile_likelihood) form of the [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test).
 
 **How it fits:** This function calls [onoff_profile_b](#onoff_profile_b). Turn the result into a p-value with [p_value_from_q](#p_value_from_q). At zero signal, [li_ma_z](#li_ma_z) gives the signed root.
+
+**Sources:** Cowan et al. (2011): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_q) (complete).
 
 ### fc_gauss_acceptance
 
@@ -705,6 +759,8 @@ It gives `[8.355146373048527, 11.644853626951473]`. Far from the boundary the ra
 
 **How it fits:** Use [fc_gauss_interval](#fc_gauss_interval), which inverts these ranges, to get the interval of the mean. [fc_acceptance](#fc_acceptance) is the Poisson counterpart.
 
+**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_acceptance) (a gap).
+
 ### fc_gauss_interval
 
 **In plain words:** Gives you the confidence interval of a mean that cannot be negative, from one measured value with standard deviation 1. You need it for a limit near the physical boundary at 0.
@@ -729,6 +785,8 @@ It gives `[0.0, 2.6448536269514724]`. For `x = 1` and `cl = 0.9` the lower end i
 **Method:** It solves for the two means where `x` is at the end of the acceptance range, with a bracket.
 
 **How it fits:** [fc_gauss_acceptance](#fc_gauss_acceptance) gives the ranges that this function inverts. For a value with a standard deviation other than 1 use [fc_gauss_interval_sigma](#fc_gauss_interval_sigma). [fc_interval](#fc_interval) is the Poisson form.
+
+**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_interval) (a gap).
 
 ### fc_gauss_interval_sigma
 
@@ -756,6 +814,8 @@ It gives `[0.0, 5.289707253902945]`. The result is `sigma` times the interval of
 
 **How it fits:** This is a scaled form of [fc_gauss_interval](#fc_gauss_interval).
 
+**Sources:** Feldman and Cousins (1998): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fc_gauss.md#fc_gauss_interval_sigma) (complete).
+
 ### onoff_p_bi
 
 **In plain words:** Gives you the binomial p-value of an on/off count. You need it when the control region has few events.
@@ -781,6 +841,8 @@ It gives `0.0085`. The total count is held fixed, and the p-value is a binomial 
 **Method:** It evaluates the regularised incomplete beta function `I_rho(n_on, 1 + n_off)`.
 
 **How it fits:** [onoff_z_bi](#onoff_z_bi) turns this p-value into a significance. [li_ma_z](#li_ma_z) is the profile-likelihood counterpart.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_p_bi) (a gap).
 
 ### onoff_z_bi
 
@@ -810,6 +872,8 @@ It gives `2.3865`. The significance comes from the smaller tail of the normal cu
 
 **Languages for the five functions from `onoff_p_bi` to `fc_gauss_interval_sigma`:** Rust, C and the languages over it, Go (`OnoffPBi`, `OnoffZBi`, `FcGaussAcceptance`, `FcGaussInterval`, `FcGaussIntervalSigma`) and Ada (package `Z_Bi_Fc_Gauss`). The first two (`onoff_p_bi`, `onoff_z_bi`) are also in Excel XLL as `PHYSSTATS.ONOFF_P_BI` and `PHYSSTATS.ONOFF_Z_BI`; the three `fc_gauss` functions are not in Excel XLL, because the add-in does not offer them yet. WebAssembly and JavaScript (`onoffPBi`, `onoffZBi`, `fcGaussAcceptance`, `fcGaussInterval`, `fcGaussIntervalSigma`) and the Excel add-in (`PHYSSTATS.ONOFF_P_BI`, `PHYSSTATS.ONOFF_Z_BI`, `PHYSSTATS.FC_GAUSS_ACCEPTANCE`, `PHYSSTATS.FC_GAUSS_INTERVAL`, `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA`). The Excel XLL does not have them yet: it is a separate C binding that this change did not touch.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/onoff.md#onoff_z_bi) (a gap).
+
 ## Look-elsewhere corrections
 
 A search that looks in many places finds a chance peak more easily. These functions correct for that.
@@ -835,6 +899,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **How it fits:** [trials_factor](#trials_factor) divides this bound by the local p-value. For a known number of independent trials, use [sidak_p_global](#sidak_p_global). Take `q` from a fit, or from [onoff_q](#onoff_q).
 
+**Sources:** Gross and Vitells (2010): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/lee.md#gross_vitells_p_global) (a gap).
+
 ### trials_factor
 
 **In plain words:** Tells you how many times larger the global p-value is than the local one. You need it to say how big the look-elsewhere effect is.
@@ -856,6 +922,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 
 **How it fits:** This function calls [gross_vitells_p_global](#gross_vitells_p_global). For independent trials, [sidak_p_global](#sidak_p_global) is the direct choice. See the [look-elsewhere effect](https://en.wikipedia.org/wiki/Look-elsewhere_effect).
 
+**Sources:** Gross and Vitells (2010): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/lee.md#trials_factor) (complete).
+
 ### sidak_p_global
 
 **In plain words:** Tells you the chance that at least one of several independent trials gives a p-value this small. You need it when you ran a known number of separate tests.
@@ -875,6 +943,8 @@ A search that looks in many places finds a chance peak more easily. These functi
 **More detail:** The result is `1 - (1 - p_local)^trials`: the chance that at least one of `trials` independent tests gives a p-value as small as `p_local`. For `p_local = 1e-12` and 100 trials, the result is about `1e-10`. The code computes it as `-expm1(trials * ln(1 - p_local))`, so a small result keeps its digits. This is the [Sidak correction](https://en.wikipedia.org/wiki/%C5%A0id%C3%A1k_correction). It is right for independent trials only, not for correlated ones. The limits `p_local = 0` and `p_local = 1` are allowed, and `trials` is a number, not a count.
 
 **How it fits:** For a search over a continuous parameter, use [gross_vitells_p_global](#gross_vitells_p_global). Take `p_local` from [poisson_sf](#poisson_sf) or [discovery_p_value](#discovery_p_value).
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/lee.md#sidak_p_global) (complete).
 
 ## Intervals for fractions and small counts
 
@@ -901,6 +971,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** [beta_quantile](#beta_quantile) is the inverse. [fraction_interval_bayes](#fraction_interval_bayes) uses both.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/beta.md#beta_cdf) (complete).
+
 ### beta_quantile
 
 **In plain words:** Gives you the `x` where the beta chance reaches `p`. You need it for the ends of an interval.
@@ -919,6 +991,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 **More detail:** `beta_quantile(0.25, 1.0, 1.0)` is 0.25. Feeding the result back to [beta_cdf](#beta_cdf) returns `p` within 1e-12.
 
 **How it fits:** This function inverts [beta_cdf](#beta_cdf). The interval functions below call it.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/beta.md#beta_quantile) (complete).
 
 ### fraction_interval_bayes
 
@@ -940,6 +1014,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Uses [beta_quantile](#beta_quantile). [fraction_median_bayes](#fraction_median_bayes) gives the middle of the same posterior.
 
+**Sources:** Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fraction.md#fraction_interval_bayes) (complete).
+
 ### fraction_median_bayes
 
 **In plain words:** Gives you the middle value of the posterior of a fraction. You need it as a point estimate when `k` is 0 or `n`.
@@ -958,6 +1034,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 **More detail:** For `k = 0` it is above 0, and for `k = n` it is below 1, so it never claims a certain result.
 
 **How it fits:** Uses [beta_quantile](#beta_quantile).
+
+**Sources:** Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fraction.md#fraction_median_bayes) (complete).
 
 ### fraction_interval_exact
 
@@ -978,6 +1056,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Uses [beta_quantile](#beta_quantile). Compare [fraction_interval_wilson](#fraction_interval_wilson).
 
+**Sources:** Cameron (2011): Eq. 5 to 8 (Clopper and Pearson); read directly. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fraction.md#fraction_interval_exact) (complete).
+
 ### fraction_interval_wilson
 
 **In plain words:** Gives you the Wilson score range of a fraction. You need a quick range that stays inside 0 to 1.
@@ -996,6 +1076,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 **More detail:** `low` is exactly 0 for `k = 0` and `high` is exactly 1 for `k = n`. For `k = 0`, `high = z^2 / (n + z^2)`.
 
 **How it fits:** Uses [z_from_p](#z_from_p). Compare [fraction_interval_exact](#fraction_interval_exact).
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/fraction.md#fraction_interval_wilson) (complete).
 
 ### count_ratio_interval
 
@@ -1063,6 +1145,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** [cstat](#cstat) adds the data terms, so that the best fit is 0.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#cash) (complete).
+
 ### cstat
 
 **In plain words:** Gives you the C-statistic: how far counts are from a model, with 0 for a perfect fit. You need it for a goodness of fit.
@@ -1081,6 +1165,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** [cstat_expected](#cstat_expected) gives the mean and variance of this value.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#cstat) (complete).
+
 ### cstat_expected
 
 **In plain words:** Gives you the mean and variance of the C-statistic when the counts follow the model. You need it to judge a fit.
@@ -1097,6 +1183,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 **More detail:** The omitted probability is below 2^-80. For `m = 10000` the mean is within 0.0001 of 1 and the variance is within 0.001 of 2.
 
 **How it fits:** Compare the result of [cstat](#cstat).
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#cstat_expected) (a gap).
 
 ### wstat
 
@@ -1117,6 +1205,8 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 **More detail:** The best background can be 0 when the off count is 0. W then does not follow the chi-square law closely. For one bin with `s = 0` the value is [li_ma_z](#li_ma_z) squared.
 
 **How it fits:** Calls [onoff_profile_b](#onoff_profile_b) through [onoff_q](#onoff_q).
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#wstat) (complete).
 
 ## Exact numbers
 
@@ -1145,6 +1235,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **How it fits:** Use this function when you have many on/off inputs in slices. For one input, use [onoff_profile_b](#onoff_profile_b). Use [batch_kernel](#batch_kernel) to see the active kernel.
 
+**Sources:** same method as `onoff_profile_b` (complete).
+
 ### batch_kernel
 
 **In plain words:** Names the kernel used by the Rust batch functions.
@@ -1169,3 +1261,6 @@ citation. The gate checks this rule for the files that the new functions live in
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
+
