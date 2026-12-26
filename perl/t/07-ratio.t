@@ -4,9 +4,10 @@ use strict;
 use warnings;
 require Test2::V0;
 Test2::V0->import;
-use autodie                   qw(open close);
-use FindBin                   qw($Bin);
-use Math::RiceMath::PhysStats qw(count_ratio_interval hardness_ratio_interval count_ratio_interval_f32);
+use autodie qw(open close);
+use FindBin qw($Bin);
+use Math::RiceMath::PhysStats
+    qw(count_ratio_interval hardness_ratio_interval count_ratio_interval_f32);
 
 # Given the oracle rows of tests/data/count_ratio.tsv, when each limit is read, then it agrees to the
 # Rust tolerance, and a limit that does not exist is undef with the kind absent_limit.
@@ -52,11 +53,13 @@ my $hard = hardness_ratio_interval( 3, 0, 1, 1, 0.9, 'exact', 1, 1 );
 is( $hard->{upper}, 1, 'hardness upper limit is 1' );
 isa_ok(
     dies( sub { count_ratio_interval( 0, 0, 1, 1, 0.9, 'exact', 1, 1 ) } ),
-    ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'both counts 0'
+    ['Math::RiceMath::PhysStats::Error::InvalidInput'],
+    'both counts 0'
 );
 isa_ok(
     dies( sub { count_ratio_interval( 1, 1, 1, 1, 0.9, 'other', 1, 1 ) } ),
-    ['Math::RiceMath::PhysStats::Error::InvalidInput'], 'bad method name'
+    ['Math::RiceMath::PhysStats::Error::InvalidInput'],
+    'bad method name'
 );
 done_testing();
 1;

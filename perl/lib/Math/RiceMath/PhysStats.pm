@@ -208,7 +208,8 @@ our @EXPORT_OK;
 # with lower, upper and kind. A limit that does not exist is undef and the kind is 'absent_limit'.
 my %RATIO_ARGS = (
     count_ratio_interval    => [qw(a b exposure_a exposure_b cl method prior_a prior_b)],
-    hardness_ratio_interval => [qw(hard soft exposure_hard exposure_soft cl method prior_a prior_b)],
+    hardness_ratio_interval =>
+        [qw(hard soft exposure_hard exposure_soft cl method prior_a prior_b)],
 );
 my %RATIO_METHOD = ( exact => 0, wilson => 1, bayes => 2 );
 my $ABSENT_LIMIT = 6;
@@ -229,8 +230,8 @@ sub _make_ratio {
         croak "$name$suffix needs 8 arguments" if @_ != 8;
         my @args = @_;
         $args[5] = _ratio_method( $args[5] );
-        $call ||= ffi()->function(
-            "rm_physstats_$name$suffix" => [ @in, "$type\[2]", $DETAIL ] => 'sint32' );
+        $call ||= ffi()
+            ->function( "rm_physstats_$name$suffix" => [ @in, "$type\[2]", $DETAIL ] => 'sint32' );
         my $detail = Math::RiceMath::PhysStats::FFI->new;
         my $value  = [ 0, 0 ];
         my $status = $call->call( @args, $value, $detail );
