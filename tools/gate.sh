@@ -338,6 +338,8 @@ fi
 # Ada (ada/): every step prints one SKIPPED line when its tool is missing. Objects go to target/ada.
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 ADA_OBJ="$PWD/target/ada"
+# The gnatcheck wrapper is not on the default PATH; put it first when its folder exists.
+[[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]] && export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 have_ada() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed; $2"; return 1; }; }
 
 step "Ada: build with warnings as errors (ada/)"
@@ -373,11 +375,12 @@ if have_ada gnatprove "proof"; then
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if have_ada gprbuild "tests" && [[ -f /usr/share/gpr/aunit.gpr || -n "${ADA_AUNIT:-}" ]]; then
+if have_ada gprbuild "tests"; then
+  if [[ ! -f /usr/share/gpr/aunit.gpr && -z "${ADA_AUNIT:-}" ]]; then
+    fail "AUnit is not installed (no /usr/share/gpr/aunit.gpr); the Ada tests cannot be built"
+  fi
   gprbuild -q -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
   "$ADA_OBJ/tests/run_tests"
-else
-  echo "SKIPPED: AUnit is not installed; tests"
 fi
 [[ -z "$(find ada \( -name "*.o" -o -name "*.ali" -o -name obj -o -name alire \) -print -quit)" ]] || fail "the Ada build left files under ada/"
 
