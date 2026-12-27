@@ -34,9 +34,21 @@ func TestCountRatioOracleReplay(t *testing.T) {
 		vals := strings.Fields(cols[2])
 		rows++
 		f := strings.Split(cols[1], "|")
-		a, _ := strconv.ParseUint(f[0], 10, 32)
-		b, _ := strconv.ParseUint(f[1], 10, 32)
-		num := func(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
+		a, errA := strconv.ParseUint(f[0], 10, 32)
+		b, errB := strconv.ParseUint(f[1], 10, 32)
+		if errA != nil || errB != nil {
+			t.Fatalf("bad count in row %q", line)
+		}
+		num := func(s string) float64 {
+			if s == "none" {
+				return 0
+			}
+			v, errF := strconv.ParseFloat(s, 64)
+			if errF != nil {
+				t.Fatalf("bad number %q in row %q", s, line)
+			}
+			return v
+		}
 		m := RatioMethod[float64]{Kind: map[string]RatioKind{"exact": RatioExact, "wilson": RatioWilson, "bayes": RatioBayes}[f[5]]}
 		if m.Kind == RatioBayes {
 			m.PriorA, m.PriorB = num(f[6]), num(f[7])

@@ -299,7 +299,7 @@ function makePrecision(ex, names, callName, callUName) {
         if (!Array.isArray(list) && !ArrayBuffer.isView(list)) {
           throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', listNames[i], 'must be an array of numbers');
         }
-        if (list.length !== lists[0].length && fn !== 'cstat_expected') {
+        if (/** @type {any} */ (list).length !== lists[0].length && fn !== 'cstat_expected') {
           throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', listNames[i], 'must have the same length as the other lists');
         }
       });
