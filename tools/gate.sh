@@ -677,6 +677,14 @@ fi
 step "Python: source package holds the Rust sources and no built library; install it with no C library"
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/sdist-out
+  python3 -I - <<'PY_CLEAN_LICENSE_COPIES'
+from pathlib import Path
+
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    copied = Path("python") / name
+    if copied.is_file():
+        copied.unlink()
+PY_CLEAN_LICENSE_COPIES
   (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
   python3 -I - <<'PYSDIST'
 import re
