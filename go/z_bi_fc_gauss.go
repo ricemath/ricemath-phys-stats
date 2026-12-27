@@ -167,9 +167,9 @@ func FcGaussInterval[T Float](x, cl T) ([2]T, error) {
 			if mid <= lo || mid >= hi {
 				break
 			}
-			x1, err := fcGaussX1Below(mid, cl)
-			if err != nil {
-				return [2]T{}, err
+			x1, err1 := fcGaussX1Below(mid, cl)
+			if err1 != nil {
+				return [2]T{}, err1
 			}
 			if x1 < x {
 				lo = mid

@@ -58,7 +58,7 @@ func ratioOf[T Float](p, scale T) (T, bool) {
 // background is not subtracted. InvalidInputError checks the exposures above 0
 // and finite, a and b in [0,1e6] and not both 0, cl in (0,1), then the prior.
 func CountRatioInterval[T Float](a, b uint32, exposureA, exposureB, cl T, method RatioMethod[T]) (low, high T, hasHigh bool, err error) {
-	if err = firstError(checkPositive("exposure_a", exposureA), checkPositive("exposure_b", exposureB)); err != nil {
+	if err := firstError(checkPositive("exposure_a", exposureA), checkPositive("exposure_b", exposureB)); err != nil {
 		return 0, 0, false, err
 	}
 	p, err := ratioFractionLimits(a, b, cl, method)
