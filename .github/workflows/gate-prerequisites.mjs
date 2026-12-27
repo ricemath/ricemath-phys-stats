@@ -31,7 +31,7 @@ exit 73`;
       : `printf '%s\\n' ${targets.filter(target => target !== options.missingTarget).join(' ')}`;
     if (tool === 'perl') body = `[[ "$1" != '-M${options.missingModule ?? ''}' ]]`;
     if (tool === 'python3') body = options.missingPytest ? 'exit 9'
-      : '[[ "$1" == -c ]] && exit 0\nexit 74';
+      : '[[ "$1" == -c || ( "$1" == -I && "$2" == tools/third_party_notices.py && "$3" == --check ) ]] && exit 0\nexit 74';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
     chmodSync(join(bin, tool), 0o755);
   }
