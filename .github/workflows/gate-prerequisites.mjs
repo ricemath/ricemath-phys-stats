@@ -192,12 +192,49 @@ test('CI runs the gate on push and pull request with pinned actions', () => {
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24.04$/m);
   const uses = workflow.split('\n').filter(line => /\buses:/.test(line));
-  assert.equal(uses.length, 2);
+  assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /@[a-f0-9]{40} # v[0-9.]+$/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
-  assert.match(workflow, /rustup default 1\.100\.1/);
-  assert.match(workflow, /node-version: 22/);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+});
+
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+
+test('gate job runs in the shared image by its sha256 digest', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const gate = workflow.split(/^  gate:$/m)[1];
+  assert.match(gate, new RegExp(`^    container:\\n      image: ${gateImage.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}$`, 'm'));
+  assert.doesNotMatch(gate, /ghcr\.io\/ricemath\/ricemath-gate(?!@sha256:[a-f0-9]{64})/);
+});
+
+test('gate job checkout has fetch-depth 0', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[a-f0-9]{40} # v[0-9.]+\n        with:\n          fetch-depth: 0\n/);
+});
+
+test('gate job adds the workspace to safe.directory', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes('run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n'));
+});
+
+test('gate job installs no tool in its steps', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-python|apt-get|npm install|pip install|cargo install/);
+});
+
+test('gate-setup.sh installs no tool', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.doesNotMatch(setup, /apt-get|apt |npm |pip|python3 -m|rustup|cargo install|sudo |install /);
+});
+
+test('gate-setup.sh fetches every tracked Cargo.lock', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.ok(setup.includes("for lock in $(git ls-files '*Cargo.lock'); do"));
+  assert.ok(setup.includes('cargo fetch --locked --manifest-path "$folder/Cargo.toml"'));
+  const run = spawnSync('git', ['ls-files', '*Cargo.lock'], {
+    cwd: new URL('../..', import.meta.url), encoding: 'utf8',
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.split('\n').includes('python/pyo3/Cargo.lock'));
 });
 
 const packageStep = 'step "crates.io package: file list and size"';
