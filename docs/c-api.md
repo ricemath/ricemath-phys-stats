@@ -33,6 +33,8 @@ cc -std=c99 -I capi/include main.c \
   target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o main
 ```
 
+Or link with the shared library. The library names itself by its file name (SONAME on Linux, install name `@rpath/...` on macOS), so a program finds it through the `-rpath` below or a standard folder of the loader, not through the build folder.
+
 Or link with the shared library, and save its directory for the loader:
 
 ```sh

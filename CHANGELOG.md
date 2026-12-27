@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+- C library: the shared library now names itself by its file name (SONAME on Linux, install name `@rpath/...` on macOS), so a program linked with it starts on another computer and no longer looks for the build folder.
 - Gate and C tests: the macro `OVERFLOW` of `capi/tests/smoke.c` is now `SMOKE_OVERFLOW`, so the smoke program builds on macOS, whose `math.h` defines `OVERFLOW`. The gate also builds the smoke program with `-DOVERFLOW=3 -DUNDERFLOW=4 -DDOMAIN=1`, so such a clash is found on Linux too. No check changed.
 - Gate and CI: the tests of the core crate now run on the unpacked crate package, as a user gets it, with no python3, node or git. Tests of the repository itself (documents, other language folders, tools) are left out of the package by `include` in `Cargo.toml` and still run in `tools/gate.sh`.
 - Gate: the Ada step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on the PATH when the folder exists, so gnatcheck runs there and is skipped only where it is not installed. `ada/gnatcheck.rules` now has the four valid rules. A missing AUnit is an error when gprbuild is found.
