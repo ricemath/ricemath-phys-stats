@@ -262,7 +262,7 @@ def self_test() -> None:
         + "\n"
     )
     page = good.replace("rafter_length", "RafterLength").replace("slope", "NewSlope")
-    ref = {"rafter_length": "Says how long.", "slope": "Says how steep."}
+    ref: dict[str, str | None] = {"rafter_length": "Says how long.", "slope": "Says how steep."}
     assert not check_functions(good, funcs)
     assert not check_page("p.md", page, funcs, ref)
     cases = {
