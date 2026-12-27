@@ -31,7 +31,9 @@ fn bracketed(text: &str, label: &str) -> Vec<String> {
 
 /// Returns the shared library of the build, in release or debug, built by cargo.
 fn library() -> PathBuf {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("target");
     for profile in ["release", "debug"] {
         let p = root.join(profile).join(SHORT);
         if p.exists() {
