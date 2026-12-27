@@ -97,8 +97,8 @@ def kname(name: str) -> str:
 
 def clean_doc(text: str) -> str:
     """Return a Javadoc text on one line with the Kotlin page words."""
-    joined = " ".join(line.strip().lstrip("*").strip() for line in text.splitlines())
-    return joined.replace("the Java user page", "the Kotlin user page").strip()
+    lines = (line.strip().lstrip("*").strip() for line in text.splitlines())
+    return " ".join(lines).replace("the Java user page", "the Kotlin user page").strip()
 
 
 def split_doc(raw: str | None) -> tuple[str, dict[str, str], str]:
