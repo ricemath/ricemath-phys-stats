@@ -17,6 +17,7 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+
 require_target() {
   local installed target
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -104,6 +105,9 @@ try:
 except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
+
+step "third-party compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 
 step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
 python3 -I tools/check_wheels_workflow.py
@@ -641,6 +645,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install, import and replay"
 if command -v maturin >/dev/null 2>&1; then
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   rm -rf target/wheels target/wheel-venv target/wheel-run
   # Run in python/ so that maturin reads python/pyproject.toml; offline and locked like the rest.
   (cd python && maturin build --quiet --release --offline --locked --compatibility linux -i python3 \
@@ -672,7 +677,14 @@ fi
 step "Python: source package holds the Rust sources and no built library; install it with no C library"
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/sdist-out
-  cp LICENSE-MIT LICENSE-APACHE python/
+  python3 -I - <<'PY_CLEAN_LICENSE_COPIES'
+from pathlib import Path
+
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    copied = Path("python") / name
+    if copied.is_file():
+        copied.unlink()
+PY_CLEAN_LICENSE_COPIES
   (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
   python3 -I - <<'PYSDIST'
 import re
@@ -685,7 +697,7 @@ with tarfile.open(archives[0]) as tar:
     names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
 for needed in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
                "python/pyo3/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     assert needed in names, f"source package lacks {needed}"
 bad = [n for n in names if re.search(r"\.(so|dylib|dll|a|lib|pyd)$", n)]
 assert not bad, f"source package holds built files: {bad}"
@@ -698,7 +710,7 @@ else
   echo "SKIPPED: maturin is not installed"
 fi
 
-mapfile -d '' PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
+mapfile -d '' PERL_FILES < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do

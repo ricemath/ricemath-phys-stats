@@ -97,6 +97,14 @@ test('build-npm.sh output is present and git-ignored', () => {
   }
 });
 
+test('npm tarball carries the root licence texts byte for byte', async () => {
+  for (const file of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    const rootText = await readFile(join(root, file));
+    const packageText = execFileSync('tar', ['-xOf', join(work, packed.filename), `package/${file}`]);
+    assert.deepEqual(packageText, rootText, `${file} in the npm package differs from the repository root`);
+  }
+});
+
 test('the tarball lists the .wasm file and no file outside the files list', () => {
   const paths = packed.files.map((f) => f.path).sort();
   assert.ok(paths.includes('phys-stats.wasm'), 'tarball must hold phys-stats.wasm');
