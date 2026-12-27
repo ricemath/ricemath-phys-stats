@@ -11,12 +11,12 @@ The MATLAB and Octave package is `ricemath.physstats`. It calls the same Rust co
 The package is in this repository only. It is in no package registry. You build it from a checkout.
 
 - **Octave:** version 8 or later. You need `mkoctfile`, a C compiler, Python 3, `tar` and Rust.
-- **MATLAB:** you need a configured C compiler. The commands below are for Linux. Other platforms need their own library file names and linker options. The project has no MATLAB licence, so the MATLAB build is a step for the owner of a licence.
+- **MATLAB:** you need a configured C compiler. The commands below are for Linux. Other platforms need their own library file names and linker options. You need a MATLAB licence to build with MATLAB.
 - **Import line:** MATLAB and Octave have no import line. Write the full name, `ricemath.physstats.<function>(...)`, in each call. In Octave, run `pkg('load', 'ricemath-physstats')` once in each session.
 
 ### Build and install with Octave
 
-Use Octave 8+, `mkoctfile`, a C compiler, Python 3, `tar`, and Rust with locked dependencies available offline. From the checkout root, the gate builds with:
+Use Octave 8+, `mkoctfile`, a C compiler, Python 3, `tar`, and Rust with locked dependencies available offline. From the checkout root, build with:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-phys-stats-capi
@@ -62,7 +62,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
 ```
 
 `-R2017b` selects the gateway's separate-complex API. Compile a fresh MATLAB MEX; MATLAB does not use Octave's binary or `pkg` installer.
-The gate has no MATLAB licence. MATLAB compilation, execution and `checkcode` on wrappers, the shared helper and example are owner steps (D54).
+Compile and run the MATLAB code on your computer. Run `checkcode` on the wrappers, the shared helper and the example.
 
 ## Quick start
 
