@@ -92,6 +92,6 @@ await test("Given the guide, when checked, then source and all function ids are 
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Do these steps by hand on your computer\./);
   assert.doesNotMatch(document, /TODO/);
 });
