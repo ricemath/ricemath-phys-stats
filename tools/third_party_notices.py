@@ -16,28 +16,8 @@ Copyright (c) The Rust Project Contributors
 The permission notice is the MIT text of LICENSE-MIT."""
 
 
-def tree(folder: Path) -> str:
-    """Return one line for each crate that the workspace in folder links."""
-    return subprocess.run(
-        [
-            "/usr/bin/env",
-            "cargo",
-            "tree",
-            "--workspace",
-            "--edges=normal,no-proc-macro",
-            "--prefix=none",
-            "--locked",
-            "--offline",
-        ],
-        cwd=folder,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-
-
-def packages(folder: Path) -> list[dict]:
-    """Return the package entries of cargo metadata for the workspace in folder."""
+def metadata(folder: Path) -> dict:
+    """Return Cargo metadata for the workspace or manifest rooted at folder."""
     text = subprocess.run(
         ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
         cwd=folder,
@@ -45,26 +25,37 @@ def packages(folder: Path) -> list[dict]:
         text=True,
         check=True,
     ).stdout
-    return json.loads(text)["packages"]
+    return json.loads(text)
 
 
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
-    """Return (name, version) -> (licence, source folder) of each crate in a compiled package."""
+    """Return third-party packages in each locked build's resolved dependency closure."""
     found = {}
-    locks = sorted(ROOT.rglob("Cargo.lock"))
-    for lock in sorted(locks):
-        if not lock.with_name("Cargo.toml").is_file():
-            continue
-        lines = tree(lock.parent).splitlines()
-        used = set()
-        for line in lines:
-            fields = line.split()
-            if fields and not fields[0].startswith(("(", "[")):
-                used.add(tuple(fields[:2]))
-        for package in packages(lock.parent):
-            key = (package["name"], package["version"])
+    locks = sorted(
+        p
+        for pattern in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock")
+        for p in ROOT.glob(pattern)
+        if p.with_name("Cargo.toml").is_file()
+    )
+    for lock in locks:
+        data = metadata(lock.parent)
+        packages = {p["id"]: p for p in data["packages"]}
+        resolve = data.get("resolve") or {}
+        nodes = {n["id"]: n for n in resolve.get("nodes", [])}
+        roots = [p["id"] for p in data["packages"] if p["source"] is None]
+        seen = set()
+        pending = list(roots)
+        while pending:
+            package_id = pending.pop()
+            if package_id in seen:
+                continue
+            seen.add(package_id)
+            pending.extend(dep["pkg"] for dep in nodes.get(package_id, {}).get("deps", []))
+        for package_id in seen:
+            package = packages[package_id]
             own = package["source"] is None or package["name"].startswith("ricemath")
-            if not own and (key[0], "v" + key[1]) in used:
+            if not own:
+                key = (package["name"], package["version"])
                 folder = Path(package["manifest_path"]).parent
                 found[key] = (package["license"] or "see the text", folder)
     return found

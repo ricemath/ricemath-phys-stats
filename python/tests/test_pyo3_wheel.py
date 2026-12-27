@@ -97,8 +97,7 @@ def test_wheel_contents() -> None:
     missing = [name for name in CTYPES_LAYER if name not in names]
     require(not missing, f"wheel lacks ctypes layer files {missing}")
     expected = {
-        name: (ROOT / name).read_bytes()
-        for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+        name: (ROOT / name).read_bytes() for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
     }
     with zipfile.ZipFile(wheel) as archive:
         for name, data in expected.items():
