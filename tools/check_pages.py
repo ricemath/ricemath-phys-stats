@@ -242,7 +242,10 @@ def check_uncertainty_guide(root: Path, ftext: str) -> list[str]:
         file = root / name
         if name == "csharp/README.md":
             continue  # C# has no uncertain calls in scope
-        if file.is_file() and "numbers-with-an-uncertainty" not in file.read_text():
+        if not file.is_file():
+            continue
+        body = file.read_text()
+        if PREP not in body and "numbers-with-an-uncertainty" not in body:
             errs.append(name + ": no link to the uncertainty guide")
     return errs
 
@@ -275,7 +278,8 @@ def self_test() -> None:
         assert any(want in e and "p.md" in e for e in errs), label
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
     assert not check_page("p.md", skip, funcs, ref)
-    prep = "# T\n" + LANGUAGES + "\n" + PREP + "\n\n## Release notes\nNo release yet.\n\n" + FOOTER
+    notes = "\n\n## Release notes\nNo release yet.\n\n"
+    prep = "# T\n" + LANGUAGES + "\n" + PREP + notes + FOOTER
     assert not check_page("p.md", prep + MARK + "\n", funcs, ref)
     assert check_page("p.md", prep.replace(PREP, "") + MARK + "\n", funcs, ref), "page without marker"
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
