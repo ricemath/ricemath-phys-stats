@@ -1244,7 +1244,7 @@ ricemath:physstats:invalid_input
 - A `single` input (counts too) makes the call use single precision. The result is `single`. Any other floating input gives `double`.
 - Counts must fit `uint32`. The largest count is 1,000,000. A count result is `uint32`.
 - Inputs are full, real, numeric arrays. A single value expands to fit the other inputs (broadcast).
-- The gateway keeps the exact bits of the core result, including a negative zero. Decimal output rounds, so compare with `num2hex` or `typecast`.
+- The MEX file keeps the exact bits of the core result, including a negative zero. Decimal output rounds, so compare with `num2hex` or `typecast`.
 
 ## Measured inputs
 
