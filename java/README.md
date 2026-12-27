@@ -76,15 +76,6 @@ java --enable-native-access=ALL-UNNAMED \
 
 On macOS use `libricemath_phys_stats_capi.dylib`; on Windows use
 `ricemath_phys_stats_capi.dll` and `;` between class path entries.
-From a checkout, `tools/gate.sh` builds and tests a jar for the current platform offline in
-`target/java/ricemath-phys-stats.jar`.
-
-The `Maven jar` workflow builds one jar containing every platform above and replays it on
-each native runner. Manual runs build and test only. A pushed `v*` tag matching the POM and
-Cargo version can publish through the protected `maven-central` environment, using the existing
-`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored signing key) and
-`MAVEN_GPG_PASSPHRASE` secrets. An existing Maven Central version is skipped. The workflow also
-attaches source and Javadoc jars and signs the publication. No account or secret is created by it.
 
 ## Complete example
 
@@ -1441,6 +1432,18 @@ The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-
 Uncertainty propagation: `Measured` overloads and `Propagate` methods for every in-scope function.
 
 Java 22 binding for all C functions, with f64 and f32 overloads, immutable result records and detailed exceptions.
+
+## Technical notes
+
+From a checkout, `tools/gate.sh` builds and tests a jar for the current platform offline in
+`target/java/ricemath-phys-stats.jar`.
+
+The `Maven jar` workflow builds one jar containing every platform above and replays it on
+each native runner. Manual runs build and test only. A pushed `v*` tag matching the POM and
+Cargo version can publish through the protected `maven-central` environment, using the existing
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_KEY` (armored signing key) and
+`MAVEN_GPG_PASSPHRASE` secrets. An existing Maven Central version is skipped. The workflow also
+attaches source and Javadoc jars and signs the publication. No account or secret is created by it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

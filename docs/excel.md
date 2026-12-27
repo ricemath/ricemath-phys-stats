@@ -22,14 +22,14 @@ Supported inputs and results are numbers in double precision. The import line is
 
 ### Install the Office add-in
 
-These are **owner steps**, not sideload operations run by the gate. Use an Excel
+Do these steps by hand on your computer. Use an Excel
 host that supports custom functions and SharedRuntime 1.1. The manifest's
 `https://localhost:3000` URLs are placeholders for local development; no service
 is deployed by this repository.
 
 1. Install the Rust wasm target and build the module as described in
    [docs/wasm.md](wasm.md). Copy the resulting module to
-   `target/wasm/ricemath_phys_stats_wasm.wasm` (the gate also builds and copies it).
+   `target/wasm/ricemath_phys_stats_wasm.wasm`.
 2. With `tsc` on PATH, run from the repository root:
 
    ```sh
@@ -49,9 +49,7 @@ is deployed by this repository.
    functions with spilled results.
 
 The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-command is an additional owner check. The offline gate runs the repository's
-local manifest checker; it does not contact that online validator or sideload
-Excel. Publishing and deployment remain owner operations.
+command is a check that you can run.
 
 ### Install the XLL
 
@@ -1416,6 +1414,10 @@ If you find a fault or have a question, open an issue on the [issues page](https
 ## Technical notes
 
 These notes are for people who work on the add-in. The private `excel/` add-in exposes 35 numerical functions through Office.js custom functions. Nothing is published to AppSource or npm. The native Excel XLL chain follows this Office.js chain; it is a separate binding. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) holds the XLL install and technical text.
+
+The offline gate runs the repository's
+local manifest checker; it does not contact that online validator or sideload
+Excel. Publishing and deployment remain owner operations.
 
 ### How it works
 

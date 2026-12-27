@@ -1,9 +1,51 @@
 # Excel XLL
 
-## Status
+This add-in provides statistics functions as Excel formulas.
 
-This private add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. The XLL is never code-signed (owner decision D55).
+## Install
+
+This private add-in supports **64-bit Excel for Windows only**. It is not
+published. The XLL is never code-signed.
+
+### Build
+
+Build from the checkout root with mingw-w64 and the Rust
+`x86_64-pc-windows-gnu` target:
+
+```sh
+mkdir -p target/xll
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-phys-stats-capi
+XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-phys-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_phys_stats_capi.a"
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_physstats.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+node excel-xll/tests/check-imports.mjs target/xll/ricemath_physstats.xll
+```
+
+The output is `target/xll/ricemath_physstats.xll`; compiler support is linked
+statically, so no MinGW runtime DLL needs to be installed alongside the XLL.
+Keep the XLL and its C static library from the same build together when testing.
+
+### Install and unblock
+
+1. Copy `ricemath_physstats.xll` to a trusted folder on the Windows machine.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock**, and select **Apply**, then **OK**. If Unblock is absent, Windows
+   has not exposed that flag for this file. Unblock before adding it to Excel.
+3. In 64-bit Excel, select **File > Options > Add-ins**. Choose **Excel Add-ins**
+   in the Manage list, select **Go > Browse**, and select the copied XLL.
+   Enable its checkbox and select **OK**.
+4. Try `=PHYSSTATS.NORMAL_SF(3)` in a worksheet.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
+never signed.
+Only unblock a file whose origin you trust. Follow local policy if Excel still
+blocks the add-in, and use the Office.js route where the XLL is not permitted.
 
 ## Which route
 
@@ -152,7 +194,21 @@ before calling the UDF; an Excel argument error can therefore occur before the
 XLL runs. The XLL returns cell error codes without the Office.js hover messages.
 The ABI error numbers are 36 (`#NUM!`) and 15 (`#VALUE!`).
 
-## Build
+## Example
+
+Enter these formulas in Excel. The last formula shows an error.
+
+<!-- expected output of the XLL harness example -->
+```text
+=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
+=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
+=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM!
+```
+
+## Technical notes
+
+### Build checks
 
 From the checkout root, run the project gate:
 
@@ -164,44 +220,8 @@ The XLL steps need mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
 `x86_64-pc-windows-gnu` target, Node, clang-tidy, cppcheck and wine.
 Check that these steps actually run: the gate reports unavailable XLL tools as
 skipped. A successful complete gate ends with `GATE GREEN`.
-The output is `target/xll/ricemath_physstats.xll`; compiler support is linked
-statically, so no MinGW runtime DLL needs to be installed alongside the XLL.
-Keep the XLL and its C static library from the same build together when testing.
 
-These are the build commands used by the gate (run from the checkout root):
-
-```sh
-mkdir -p target/xll
-XLL_TARGET=x86_64-pc-windows-gnu
-XLL_CC=x86_64-w64-mingw32-gcc
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
-cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-phys-stats-capi
-XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-phys-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
-NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
-NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-XLL_LIB="target/$XLL_TARGET/release/libricemath_phys_stats_capi.a"
-$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_physstats.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-node excel-xll/tests/check-imports.mjs target/xll/ricemath_physstats.xll
-```
-
-## Install and unblock (owner steps)
-
-1. Copy `ricemath_physstats.xll` to a trusted folder on the Windows machine.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock**, and select **Apply**, then **OK**. If Unblock is absent, Windows
-   has not exposed that flag for this file. Unblock before adding it to Excel.
-3. In 64-bit Excel, select **File > Options > Add-ins**. Choose **Excel Add-ins**
-   in the Manage list, select **Go > Browse**, and select the copied XLL.
-   Enable its checkbox and select **OK**.
-4. Try `=PHYSSTATS.NORMAL_SF(3)` in a worksheet.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
-never signed (D55); the build has no signing step or certificate placeholder.
-Only unblock a file whose origin you trust. Follow local policy if Excel still
-blocks the add-in, and use the Office.js route where the XLL is not permitted.
-
-## The declarations
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains our own declarations of the small subset of
 the public Excel C API reference needed by this binding. They are repository
@@ -220,7 +240,7 @@ consume a result before the next call on that thread. The harness copies or
 compares each result immediately. The XLL registers all 36 functions as thread
 safe and implements add-in open, close and manager-name entry points.
 
-## Lint and tests
+### Lint and tests
 
 The gate uses C11 and `-O2`, with `-Wall -Wextra -Wpedantic -Werror`, conversion,
 sign-conversion, shadow, prototype, cast, format, undefined-macro, null-pointer,
@@ -249,16 +269,13 @@ with expected and actual text. Self-tests cover changed lines, missing markers,
 wrong fences, truncated blocks and extra output. Each new check runs under one
 minute. The harness does not replace the owner's installation check in real Excel.
 
-## Example
+### Example checks
 
 The harness prints three scalar results from different modules and one deliberate
 `#NUM!` case. Numbers use 12 significant digits (`%.12g`); the formula before ` = `
 can be entered directly in Excel. Other harness diagnostics appear separately.
 
-<!-- expected output of the XLL harness example -->
-```text
-=PHYSSTATS.NORMAL_SF(3) = 0.00134989803163
-=PHYSSTATS.ASIMOV_DISCOVERY_Z(10,100) = 0.983991644757
-=PHYSSTATS.POISSON_PMF(10,3.2) = 0.00126472006344
-=PHYSSTATS.ASIMOV_DISCOVERY_Z(1,0) = #NUM!
-```
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
