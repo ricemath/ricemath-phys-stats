@@ -125,8 +125,7 @@ fn accept<T: Float>(m: T, cl: T, d: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/fc_gauss.md#fc_gauss_acceptance`.
-/// Source: Feldman and Cousins (1998): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
+/// Source: Feldman and Cousins (1998): the place is in the register; read directly.
 pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error> {
     check_finite("m", m)?;
     if m < T::ZERO {
@@ -179,8 +178,7 @@ pub fn fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/fc_gauss.md#fc_gauss_interval`.
-/// Source: Feldman and Cousins (1998): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
+/// Source: Feldman and Cousins (1998): the place is in the register; read directly.
 pub fn fc_gauss_interval<T: Float>(x: T, cl: T) -> Result<[T; 2], Error> {
     check_finite("x", x)?;
     check_level("cl", cl)?;

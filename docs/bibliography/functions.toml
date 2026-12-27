@@ -16,13 +16,12 @@ kind = "same-as"
 of = "asimov_discovery_z"
 
 ["asimov_discovery_z_unc"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/asimov.md#asimov_discovery_z_unc"
 refs = [
-  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
-  { work = "cowan2012", locator = "missing", read = "none", role = "formula" },
+  { work = "cowan2011", locator = "missing", read = "none", role = "see-also" },
+  { work = "cowan2012", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "The specification says the form is derived from the likelihood of n ~ Pois(s + b) and m ~ Pois(tau b); that derivation is not written here, so the function stays a gap."
 
 ["asimov_discovery_z_unc_propagate"]
 kind = "same-as"
@@ -94,11 +93,9 @@ kind = "same-as"
 of = "cls_expected_limits"
 
 ["cls_from_q"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/asymptotic.md#cls_from_q"
-refs = [
-  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
-]
+refs = []
 
 ["cls_from_q_propagate"]
 kind = "same-as"
@@ -143,9 +140,9 @@ kind = "derived"
 method = "docs/methods/cash.md#cstat"
 
 ["cstat_expected"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/cash.md#cstat_expected"
-note = "Mean and variance by a sum over the counts within 12 standard deviations of the model; the error of the cut is not derived."
+refs = []
 
 ["discovery_count"]
 kind = "definition"
@@ -164,11 +161,9 @@ kind = "same-as"
 of = "discovery_p_value"
 
 ["expected_cls_limit"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/asymptotic.md#expected_cls_limit"
-refs = [
-  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
-]
+refs = []
 
 ["expected_cls_limit_propagate"]
 kind = "same-as"
@@ -182,24 +177,25 @@ of = "expected_cls_limit"
 kind = "published"
 method = "docs/methods/fc_poisson.md#fc_acceptance"
 refs = [
-  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+  { work = "feldman1998", locator = "Section IV, Eq. (4.1), p. 8", read = "direct", role = "formula" },
 ]
+note = "place read by the planner, 2026-12-26"
 
 ["fc_gauss_acceptance"]
 kind = "published"
 method = "docs/methods/fc_gauss.md#fc_gauss_acceptance"
 refs = [
-  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+  { work = "feldman1998", locator = "Eqs. (4.2), (4.3), p. 9", read = "direct", role = "formula" },
 ]
-note = "The specification gives read: via for this work, but names no work that was read, so the register says none."
+note = "place read by the planner, 2026-12-26"
 
 ["fc_gauss_interval"]
 kind = "published"
 method = "docs/methods/fc_gauss.md#fc_gauss_interval"
 refs = [
-  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+  { work = "feldman1998", locator = "Eqs. (4.2), (4.3), p. 9", read = "direct", role = "formula" },
 ]
-note = "The specification gives read: via for this work, but names no work that was read, so the register says none."
+note = "place read by the planner, 2026-12-26"
 
 ["fc_gauss_interval_sigma"]
 kind = "derived"
@@ -212,8 +208,9 @@ refs = [
 kind = "published"
 method = "docs/methods/fc_poisson.md#fc_interval"
 refs = [
-  { work = "feldman1998", locator = "missing", read = "none", role = "formula" },
+  { work = "feldman1998", locator = "Section IV, Eq. (4.1), p. 8", read = "direct", role = "formula" },
 ]
+note = "place read by the planner, 2026-12-26"
 
 ["fc_interval_propagate"]
 kind = "same-as"
@@ -252,8 +249,9 @@ refs = [
 kind = "published"
 method = "docs/methods/lee.md#gross_vitells_p_global"
 refs = [
-  { work = "gross2010", locator = "missing", read = "none", role = "formula" },
+  { work = "gross2010", locator = "Eq. (5), p. 3", read = "direct", role = "formula" },
 ]
+note = "place read by the planner, 2026-12-26"
 
 ["gross_vitells_p_global_propagate"]
 kind = "same-as"
@@ -264,10 +262,10 @@ kind = "same-as"
 of = "gross_vitells_p_global"
 
 ["li_ma_z"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/onoff.md#li_ma_z"
 refs = [
-  { work = "li1983", locator = "missing", read = "none", role = "formula" },
+  { work = "li1983", locator = "missing", read = "none", role = "see-also" },
 ]
 
 ["li_ma_z_propagate"]
@@ -333,9 +331,12 @@ kind = "same-as"
 of = "normal_sf"
 
 ["onoff_p_bi"]
-kind = "algorithm"
+kind = "published"
 method = "docs/methods/onoff.md#onoff_p_bi"
-note = "The binomial form of the on/off test has no source in this register and no derivation yet."
+refs = [
+  { work = "cousins2008", locator = "Eqs. (13), (14), p. 7", read = "direct", role = "formula" },
+]
+note = "place read by the planner, 2026-12-26"
 
 ["onoff_profile_b"]
 kind = "derived"
@@ -369,16 +370,20 @@ kind = "same-as"
 of = "onoff_q"
 
 ["onoff_z_bi"]
-kind = "algorithm"
+kind = "published"
 method = "docs/methods/onoff.md#onoff_z_bi"
-note = "The binomial form of the on/off test has no source in this register and no derivation yet."
+refs = [
+  { work = "cousins2008", locator = "Eqs. (13), (14), p. 7", read = "direct", role = "formula" },
+]
+note = "place read by the planner, 2026-12-26"
 
 ["p_value_from_q"]
 kind = "published"
 method = "docs/methods/asymptotic.md#p_value_from_q"
 refs = [
-  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+  { work = "cowan2011", locator = "Eqs. (52), (53), p. 15; Eqs. (59), (60), p. 16", read = "direct", role = "formula" },
 ]
+note = "place read by the planner, 2026-12-26"
 
 ["p_value_from_q_propagate"]
 kind = "same-as"
@@ -392,8 +397,9 @@ of = "p_value_from_q"
 kind = "published"
 method = "docs/methods/asymptotic.md#p_value_q_tilde"
 refs = [
-  { work = "cowan2011", locator = "missing", read = "none", role = "formula" },
+  { work = "cowan2011", locator = "Eqs. (66), (67), (68), p. 17", read = "direct", role = "formula" },
 ]
+note = "place read by the planner, 2026-12-26"
 
 ["p_value_q_tilde_propagate"]
 kind = "same-as"

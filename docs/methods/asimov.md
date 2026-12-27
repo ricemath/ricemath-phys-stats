@@ -39,9 +39,21 @@ sum is `(s b)^2 / (D c) + (s + b) g(A) - C g(B)`, which avoids loss of digits; o
 
 Range and errors: as `asimov_discovery_z`, and `sigma_b` finite and at least 0.
 
-Source: the form is attributed to Cowan et al. (2011) and a note of Cowan (2012); neither was read here, so
-the function stays in the gap list. The derivation from `n ~ Pois(s + b)`, `m ~ Pois(tau b)` with
-`tau = b / sigma_b^2` is not written in this row.
+Derivation: let `n ~ Pois(s + b)` in the signal region and `m ~ Pois(t b)` in an auxiliary region with
+`t = b / sigma_b^2`, so that the relative error of `b` is `sigma_b / b`. Without constant terms
+`ln L(s, b) = n ln(s + b) - (s + b) + m ln(t b) - t b`. 1. The free fit gives `b^ = m / t`, `s^ = n - m / t`.
+For the Asimov data `n = s + b`, `m = t b` these are `s` and `b`. 2. For `s = 0` set the derivative with
+respect to `b` to 0: `n / b1 - 1 + m / b1 - t = 0`, thus `b1 = (n + m) / (1 + t)`. The test
+`asimov_discovery_z_unc_starting_equation` checks this by central differences. 3. `q0 = -2 ln(L(0, b1) / L(s, b))`
+(Cowan et al. (2011), Sections 3.2 and 4.1, with `med Z = sqrt(q0_A)`, Eq. (79)). The linear terms are
+`-(1 + t) b1 + (s + b) + t b = 0` because `(1 + t) b1 = n + m = s + b + t b`. What is left is
+`q0 = 2 ((s + b) ln((s + b)/b1) + t b ln(b / b1))`. 4. With `D = b^2 + (s + b) sigma_b^2`:
+`b1 = D / (b + sigma_b^2)`, so `(s + b)/b1 = (s + b)(b + sigma_b^2) / D = 1 + s b / D = 1 + A` (the product
+`(s + b)(b + sigma_b^2)` is `s b + D`), and `b1 / b = 1 + sigma_b^2 s / (b (b + sigma_b^2)) = 1 + B`, thus
+`ln(b / b1) = -ln(1 + B)`. With `C = t b = b^2 / sigma_b^2` this is `q0 = 2 ((s + b) ln(1 + A) - C ln(1 + B))`
+and `Z0 = sqrt(q0)`, the equation of this section. 5. For `sigma_b -> 0`: `A -> s / b`, `C B -> s`, so `q0` tends to
+`2 ((s + b) ln(1 + s/b) - s)`, the value of `asimov_discovery_z` (Cowan et al. (2011), Eq. (97), p. 26).
+Cowan et al. (2011) and Cowan (2012) are listed as see-also; no place of them was read.
 
 ## asimov_exclusion_z
 

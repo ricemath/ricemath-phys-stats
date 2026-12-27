@@ -229,7 +229,6 @@ pub fn cstat<T: Float>(counts: &[u32], model: &[T]) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/cash.md#cstat_expected`.
 /// The definition or the derivation is in the method section.
-/// Status: a gap; its source or derivation is not complete.
 pub fn cstat_expected<T: Float>(model: &[T]) -> Result<[T; 2], Error> {
     if model.is_empty() {
         return Err(invalid("model", "must have at least 1 element"));

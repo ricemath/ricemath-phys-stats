@@ -91,7 +91,7 @@ fn order<T: Float>(low: T, high: T) -> [T; 2] {
 /// # References
 ///
 /// Method: `docs/methods/fraction.md#fraction_interval_bayes`.
-/// Source: Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly.
+/// Source: Cameron (2011): the place is in the register; read directly.
 pub fn fraction_interval_bayes<T: Float>(
     k: u32,
     n: u32,
@@ -149,7 +149,7 @@ pub fn fraction_interval_bayes<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fraction.md#fraction_median_bayes`.
-/// Source: Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly.
+/// Source: Cameron (2011): the place is in the register; read directly.
 pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -> Result<T, Error> {
     check_fraction(k, n)?;
     check_prior("prior_a", prior_a)?;
@@ -202,7 +202,7 @@ pub fn fraction_median_bayes<T: Float>(k: u32, n: u32, prior_a: T, prior_b: T) -
 /// # References
 ///
 /// Method: `docs/methods/fraction.md#fraction_interval_exact`.
-/// Source: Cameron (2011): Eq. 5 to 8 (Clopper and Pearson); read directly.
+/// Source: Cameron (2011): the place is in the register; read directly.
 pub fn fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error> {
     check_fraction(k, n)?;
     check_level("cl", cl)?;

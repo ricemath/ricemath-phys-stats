@@ -12,7 +12,7 @@ Start at the integer of the larger `R` among `floor(mean)` and `floor(mean) + 1`
 ends and the sum of `P`. While the sum is below `cl`, take the next count on the left when `R(left - 1) >=
 R(right + 1)` (and `left > 0`), otherwise on the right; add its probability.
 
-Source: Feldman and Cousins (1998) give the ordering; not read here. Gap.
+Source: Feldman and Cousins (1998), Section IV, Eq. (4.1), p. 8 of the arXiv version: `R(n) = P(n | mu) / P(n | mu_best)`, `mu_best = max(0, n - b)`; counts are added in decreasing order of `R` until the sum of `P` is at least the level. The place was read by the planner, 2026-12-26; the code agrees in form, constants and range.
 
 ## fc_interval
 
@@ -22,4 +22,4 @@ Steps: check `n`, `b`, `cl`, `step > 0`, `mu_max >= 0` and `mu_max / step <= 1e6
 up to `mu_max`. The interval runs from the first grid value whose acceptance interval holds `n` to the last
 such value. `NoValue` when no grid value accepts `n` or the last accepting value is the last grid point.
 
-Source: Feldman and Cousins (1998), not read. Gap.
+Source: Feldman and Cousins (1998), Section IV, Eq. (4.1), p. 8 of the arXiv version: the interval for a measured `n` is the set of `mu` whose acceptance interval holds `n`. The place was read by the planner, 2026-12-26; the code agrees in form, constants and range.

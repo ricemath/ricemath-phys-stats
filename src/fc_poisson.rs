@@ -149,8 +149,7 @@ fn accept<T: Float>(mu: T, b: T, cl: T) -> [u32; 2] {
 /// # References
 ///
 /// Method: `docs/methods/fc_poisson.md#fc_acceptance`.
-/// Source: Feldman and Cousins (1998): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
+/// Source: Feldman and Cousins (1998): the place is in the register; read directly.
 pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
     check_mean("mu", mu)?;
     check_mean("b", b)?;
@@ -216,8 +215,7 @@ pub fn fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error> {
 /// # References
 ///
 /// Method: `docs/methods/fc_poisson.md#fc_interval`.
-/// Source: Feldman and Cousins (1998): no locator yet; not read.
-/// Status: a gap; its source or derivation is not complete.
+/// Source: Feldman and Cousins (1998): the place is in the register; read directly.
 pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error> {
     check_count("n", n)?;
     check_mean("b", b)?;

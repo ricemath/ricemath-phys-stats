@@ -268,10 +268,12 @@ def short(reg: Register, key: str) -> str:
 READ_WORDS = {"direct": "read directly", "via": "read through another work", "none": "not read"}
 
 
-def ref_text(reg: Register, ref: dict) -> str:
-    """Write one ref in plain words."""
+def ref_text(reg: Register, ref: dict, *, place: bool = True) -> str:
+    """Write one ref in plain words; place=False leaves the locator out (the register keeps it)."""
     loc = ref.get("locator")
     where = "no locator yet" if loc in (None, "", "missing") else loc
+    if not place and loc not in (None, "", "missing"):
+        where = "the place is in the register"
     work = str(ref.get("work"))
     read = str(ref.get("read"))
     return f"{short(reg, work)}: {where}; {READ_WORDS.get(read, 'unknown')}"
@@ -283,7 +285,7 @@ def reference_lines(reg: Register, name: str) -> list[str]:
     if entry.get("kind") == "same-as":
         return [f"Same method as `{entry.get('of')}`; see its entry."]
     lines = [f"Method: `{entry.get('method')}`."]
-    lines += [f"Source: {ref_text(reg, r)}." for r in entry.get("refs", [])]
+    lines += [f"Source: {ref_text(reg, r, place=False)}." for r in entry.get("refs", [])]
     if not entry.get("refs"):
         lines.append("The definition or the derivation is in the method section.")
     if not reg.complete(name):

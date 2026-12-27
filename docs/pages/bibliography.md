@@ -15,24 +15,33 @@ Functions that use it:
 - `fraction_interval_exact` (formula): Cameron (2011): Eq. 5 to 8 (Clopper and Pearson); read directly
 - `fraction_median_bayes` (formula): Cameron (2011): Eq. 2, 3 (uniform prior), Section 3 (Jeffreys prior); read directly
 
+## cousins2008
+
+Cousins, R. D.; Linnemann, J. T.; Tucker, J. (2008). Evaluation of three methods for calculating statistical significance when incorporating a systematic uncertainty into a test of the background-only hypothesis for a Poisson process.
+Publication data checked: 2026-12-26.
+Read state: read directly.
+
+Functions that use it:
+
+- `onoff_p_bi` (formula): Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly
+- `onoff_z_bi` (formula): Cousins et al. (2008): Eqs. (13), (14), p. 7; read directly
+
 ## cowan2011
 
 Cowan, G.; Cranmer, K.; Gross, E.; Vitells, O. (2011). Asymptotic formulae for likelihood-based tests of new physics.
 DOI: 10.1140/epjc/s10052-011-1554-0.
 Publication data checked: Crossref register, 2026-12-25.
-Read state: not read.
+Read state: read directly.
 
 Functions that use it:
 
 - `asimov_discovery_z` (see-also): Cowan et al. (2011): no locator yet; not read
-- `asimov_discovery_z_unc` (formula): Cowan et al. (2011): no locator yet; not read
+- `asimov_discovery_z_unc` (see-also): Cowan et al. (2011): no locator yet; not read
 - `asimov_exclusion_z` (see-also): Cowan et al. (2011): no locator yet; not read
-- `cls_from_q` (formula): Cowan et al. (2011): no locator yet; not read
-- `expected_cls_limit` (formula): Cowan et al. (2011): no locator yet; not read
 - `lr_discovery_z` (see-also): Cowan et al. (2011): no locator yet; not read
 - `onoff_q` (see-also): Cowan et al. (2011): no locator yet; not read
-- `p_value_from_q` (formula): Cowan et al. (2011): no locator yet; not read
-- `p_value_q_tilde` (formula): Cowan et al. (2011): no locator yet; not read
+- `p_value_from_q` (formula): Cowan et al. (2011): Eqs. (52), (53), p. 15; Eqs. (59), (60), p. 16; read directly
+- `p_value_q_tilde` (formula): Cowan et al. (2011): Eqs. (66), (67), (68), p. 17; read directly
 
 ## cowan2012
 
@@ -42,22 +51,22 @@ Read state: not read.
 
 Functions that use it:
 
-- `asimov_discovery_z_unc` (formula): Cowan (2012): no locator yet; not read
+- `asimov_discovery_z_unc` (see-also): Cowan (2012): no locator yet; not read
 
 ## feldman1998
 
 Feldman, G. J.; Cousins, R. D. (1998). Unified approach to the classical statistical analysis of small signals.
 DOI: 10.1103/physrevd.57.3873.
 Publication data checked: Crossref register, 2026-12-25.
-Read state: not read.
+Read state: read directly.
 
 Functions that use it:
 
-- `fc_acceptance` (formula): Feldman and Cousins (1998): no locator yet; not read
-- `fc_gauss_acceptance` (formula): Feldman and Cousins (1998): no locator yet; not read
-- `fc_gauss_interval` (formula): Feldman and Cousins (1998): no locator yet; not read
+- `fc_acceptance` (formula): Feldman and Cousins (1998): Section IV, Eq. (4.1), p. 8; read directly
+- `fc_gauss_acceptance` (formula): Feldman and Cousins (1998): Eqs. (4.2), (4.3), p. 9; read directly
+- `fc_gauss_interval` (formula): Feldman and Cousins (1998): Eqs. (4.2), (4.3), p. 9; read directly
 - `fc_gauss_interval_sigma` (see-also): Feldman and Cousins (1998): no locator yet; not read
-- `fc_interval` (formula): Feldman and Cousins (1998): no locator yet; not read
+- `fc_interval` (formula): Feldman and Cousins (1998): Section IV, Eq. (4.1), p. 8; read directly
 
 ## garwood1936
 
@@ -77,11 +86,11 @@ Functions that use it:
 Gross, E.; Vitells, O. (2010). Trial factors for the look elsewhere effect in high energy physics.
 DOI: 10.1140/epjc/s10052-010-1470-8.
 Publication data checked: Crossref register, 2026-12-25.
-Read state: not read.
+Read state: read directly.
 
 Functions that use it:
 
-- `gross_vitells_p_global` (formula): Gross and Vitells (2010): no locator yet; not read
+- `gross_vitells_p_global` (formula): Gross and Vitells (2010): Eq. (5), p. 3; read directly
 - `trials_factor` (see-also): Gross and Vitells (2010): no locator yet; not read
 
 ## li1983
@@ -92,7 +101,7 @@ Read state: not read.
 
 Functions that use it:
 
-- `li_ma_z` (formula): Li and Ma (1983): no locator yet; not read
+- `li_ma_z` (see-also): Li and Ma (1983): no locator yet; not read
 
 ## loader2000
 
