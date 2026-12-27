@@ -45,7 +45,8 @@ DEFAULTS = {
 }
 RATIO_DEFAULT_FUNCTIONS = {"count", "hardness", "countRatioInterval", "hardnessRatioInterval"}
 METHOD_RE = re.compile(
-    r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?public static ([\w.]+(?:<[\w.]+>)?(?:\[\])*) (\w+)\(([^)]*)\)\s*\{",
+    r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?public static "
+    r"([\w.]+(?:<[\w.]+>)?(?:\[\])*) (\w+)\(([^)]*)\)\s*\{",
     re.DOTALL,
 )
 RECORD_RE = re.compile(r"public record (\w+)\(")
@@ -145,7 +146,8 @@ def signature(method: Method) -> str:
     args = []
     for p in method.params:
         text = kname(p.name) + ": " + ktype(p.jtype)
-        if p.name in DEFAULTS and (p.name == "correlation" or method.name in RATIO_DEFAULT_FUNCTIONS):
+        ratio = method.name in RATIO_DEFAULT_FUNCTIONS
+        if p.name in DEFAULTS and (p.name == "correlation" or ratio):
             text = text.replace(": Array<DoubleArray>", ": Array<DoubleArray>?")
             text += " = " + DEFAULTS[p.name]
         args.append(text)
@@ -193,7 +195,8 @@ def types_source(ps_records: list[str]) -> str:
          "A note with `kind` and `input`."),
         ("PhysStatsException", "com.ricemath.physstats.PhysStatsException",
          "The error of a call, with `kind` and `detail`."),
-        ("ErrorKind", "com.ricemath.physstats.PhysStatsException.Kind", "The category of an error."),
+        ("ErrorKind", "com.ricemath.physstats.PhysStatsException.Kind",
+         "The category of an error."),
         ("Limits", "JavaRatioLimits.Limits", "A ratio interval with `low`, `high` and `kind`."),
     ]
     for name, target, doc in plain:
@@ -289,21 +292,28 @@ def sections(text: str) -> dict[str, str]:
 
 def keep_blocks(body: str) -> list[str]:
     """Return the blocks of a function section that the Kotlin page keeps."""
-    wanted = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
+    wanted = (
+        "**In plain words:**",
+        "**Inputs:**",
+        "**Result:**",
+        "**It fails when:**",
+        "**Method:**",
+    )
     blocks = [b.strip() for b in re.split(r"\n\s*\n", body)]
     return [b for b in blocks if b.startswith(wanted)]
 
 
 def first_sentence(text: str) -> str:
     """Return the text up to its first full stop."""
-    return text.split(". ")[0].rstrip(".").replace("|", "/")
+    return text.split(". ", 1)[0].rstrip(".").replace("|", "/")
 
 
 def inputs_cell(blocks: list[str]) -> str:
     """Return the table cell with the inputs and their units."""
     for block in blocks:
         if block.startswith("**Inputs:**"):
-            items = [first_sentence(line[2:]) for line in block.splitlines()[1:] if line[:2] == "- "]
+            lines = block.splitlines()[1:]
+            items = [first_sentence(line[2:]) for line in lines if line[:2] == "- "]
             return "; ".join(items)
     return "none"
 
@@ -363,8 +373,8 @@ def function_sections(methods: list[Method], funcs: dict[str, str]) -> str:
         if m.owner == "PhysStats" and m.name not in seen and not m.name.endswith("Propagate"):
             seen.append(m.name)
     for name in seen:
-        signatures = [signature(m) for m in methods if m.owner == "PhysStats"
-                      and m.name in {name, name + "Propagate"}]
+        group = {name, name + "Propagate"}
+        signatures = [signature(m) for m in methods if m.owner == "PhysStats" and m.name in group]
         blocks = keep_blocks(funcs.get(norm(name), ""))
         if not blocks:
             first = next(m for m in methods if m.name == name)
