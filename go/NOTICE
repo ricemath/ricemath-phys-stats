@@ -24,7 +24,7 @@ repository: the Rust code is written new from the mathematical relations.
    Used only for route X values (scipy.stats, scipy.optimize.brentq). No code of it is in this
    repository; its source was not read.
 
-5. libm (Rust crate), MIT. Its licence text is included below.
+5. libm (Rust crate), MIT. Its licence text is in the section below.
 
 ==== Licence texts of the code that compiled packages contain ====
 
