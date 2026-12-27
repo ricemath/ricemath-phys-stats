@@ -137,7 +137,6 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           python -m pip install "maturin>=1.7,<2" pytest
           (cd python && python -m maturin sdist --out ../sdist-out)
           mkdir -p target

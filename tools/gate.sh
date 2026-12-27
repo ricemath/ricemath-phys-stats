@@ -677,7 +677,6 @@ fi
 step "Python: source package holds the Rust sources and no built library; install it with no C library"
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/sdist-out
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
   python3 -I - <<'PYSDIST'
 import re
@@ -690,7 +689,7 @@ with tarfile.open(archives[0]) as tar:
     names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
 for needed in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
                "python/pyo3/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+               "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     assert needed in names, f"source package lacks {needed}"
 bad = [n for n in names if re.search(r"\.(so|dylib|dll|a|lib|pyd)$", n)]
 assert not bad, f"source package holds built files: {bad}"
