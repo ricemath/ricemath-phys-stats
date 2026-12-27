@@ -97,8 +97,8 @@ def kname(name: str) -> str:
 
 def clean_doc(text: str) -> str:
     """Return a Javadoc text on one line with the Kotlin page words."""
-    text = " ".join(line.strip().lstrip("*").strip() for line in text.splitlines())
-    return text.replace("the Java user page", "the Kotlin user page").strip()
+    joined = " ".join(line.strip().lstrip("*").strip() for line in text.splitlines())
+    return joined.replace("the Java user page", "the Kotlin user page").strip()
 
 
 def split_doc(raw: str | None) -> tuple[str, dict[str, str], str]:
@@ -368,10 +368,13 @@ def table_rows(methods: list[Method], funcs: dict[str, str]) -> str:
 def function_sections(methods: list[Method], funcs: dict[str, str]) -> str:
     """Return the page sections, one for each Kotlin function name."""
     out = ""
-    seen: list[str] = []
-    for m in methods:
-        if m.owner == "PhysStats" and m.name not in seen and not m.name.endswith("Propagate"):
-            seen.append(m.name)
+    seen = list(
+        dict.fromkeys(
+            m.name
+            for m in methods
+            if m.owner == "PhysStats" and not m.name.endswith("Propagate")
+        )
+    )
     for name in seen:
         group = {name, name + "Propagate"}
         signatures = [signature(m) for m in methods if m.owner == "PhysStats" and m.name in group]
