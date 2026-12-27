@@ -1,2 +1,3 @@
 - Plan: ci.yml and gate-setup.sh already in image form. Restore deleted gate-setup.test.mjs from base (review finding), replace tool-install cases with digest/fetch-depth/safe.directory/no-install cases.
 - Keep missing-tool failure cases. Run node --test on .github/workflows only.
+- Committed. Node tests pass: gate-setup.test.mjs 1/1, gate-prerequisites.mjs 74/74. Whole gate not run (time).
