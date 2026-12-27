@@ -97,9 +97,9 @@ test('build-npm.sh output is present and git-ignored', () => {
   }
 });
 
-test('npm tarball carries the root licence texts byte for byte', () => {
+test('npm tarball carries the root licence texts byte for byte', async () => {
   for (const file of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
-    const rootText = execFileSync('cat', [join(root, file)]);
+    const rootText = await readFile(join(root, file));
     const packageText = execFileSync('tar', ['-xOf', join(work, packed.filename), `package/${file}`]);
     assert.deepEqual(packageText, rootText, `${file} in the npm package differs from the repository root`);
   }

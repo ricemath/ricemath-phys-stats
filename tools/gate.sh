@@ -18,8 +18,6 @@ require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 
-step "third-party compiled crate licence texts"
-python3 -I tools/third_party_notices.py --check
 require_target() {
   local installed target
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -32,6 +30,8 @@ require_target() {
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
   require_tool "$tool"
 done
+step "third-party compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
