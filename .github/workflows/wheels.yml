@@ -55,6 +55,7 @@ jobs:
           script="$RUNNER_TEMP/wheel-in-image.sh"
           cat > "$script" <<'SH'
           set -euxo pipefail
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           py=/opt/python/cp312-cp312/bin
           curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
           . "$HOME/.cargo/env"
@@ -93,6 +94,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
           RUSTUP_TOOLCHAIN: stable
         run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           python -m pip install "maturin>=1.7,<2" pytest
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
@@ -135,8 +137,9 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin sdist --out ../sdist-out)
           mkdir -p target
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv

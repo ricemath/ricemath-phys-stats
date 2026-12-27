@@ -17,6 +17,9 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+
+step "third-party compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 require_target() {
   local installed target
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -641,6 +644,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install, import and replay"
 if command -v maturin >/dev/null 2>&1; then
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   rm -rf target/wheels target/wheel-venv target/wheel-run
   # Run in python/ so that maturin reads python/pyproject.toml; offline and locked like the rest.
   (cd python && maturin build --quiet --release --offline --locked --compatibility linux -i python3 \
@@ -672,7 +676,7 @@ fi
 step "Python: source package holds the Rust sources and no built library; install it with no C library"
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/sdist-out
-  cp LICENSE-MIT LICENSE-APACHE python/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin sdist --out "$OLDPWD/target/sdist-out")
   python3 -I - <<'PYSDIST'
 import re

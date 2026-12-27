@@ -227,7 +227,25 @@ jobs:
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "include/$LIB_UNCERTAIN_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
+            grep -q "NOTICE" listing.txt
             grep -q "lib/" listing.txt
+            python - "$f" <<'PY'
+          from pathlib import Path
+          import sys
+          import tarfile
+          import zipfile
+
+          archive_path = Path(sys.argv[1])
+          expected = {name: Path(name).read_bytes() for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")}
+          if archive_path.suffix == ".zip":
+              with zipfile.ZipFile(archive_path) as archive:
+                  files = {Path(name).name: archive.read(name) for name in archive.namelist() if Path(name).name in expected}
+          else:
+              with tarfile.open(archive_path, "r:gz") as archive:
+                  files = {Path(member.name).name: archive.extractfile(member).read() for member in archive.getmembers() if Path(member.name).name in expected and member.isfile()}
+          if files != expected:
+              raise SystemExit(f"archive licence texts differ from root files: {archive_path}")
+          PY
             rm -f listing.txt
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

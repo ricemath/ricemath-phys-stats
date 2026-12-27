@@ -96,6 +96,12 @@ def test_wheel_contents() -> None:
     require(".abi3." in extension[0] or extension[0].endswith(".pyd"), extension[0])
     missing = [name for name in CTYPES_LAYER if name not in names]
     require(not missing, f"wheel lacks ctypes layer files {missing}")
+    expected = {name: (ROOT / name).read_bytes() for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")}
+    with zipfile.ZipFile(wheel) as archive:
+        for name, data in expected.items():
+            matches = [path for path in archive.namelist() if path.endswith(f"/licenses/{name}")]
+            require(len(matches) == 1, f"wheel must contain one {name} in dist-info/licenses")
+            require(archive.read(matches[0]) == data, f"wheel {name} differs from the repository root")
 
 
 def test_pyproject_uses_maturin() -> None:
