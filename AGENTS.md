@@ -157,3 +157,7 @@ Text names the core field (or null pointer argument); truncate UTF-8 at characte
    `ada/gnatcheck.rules` or the switches in `ada/ricemath_phys_stats.gpr`. A unit with float arithmetic uses
    `SPARK_Mode => Off` with a one-line reason.
 In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
+
+## 7. Language folders kotlin, php, swift, vb
+
+1. Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

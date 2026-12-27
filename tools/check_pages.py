@@ -9,7 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-phys-stats/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 
 
 def _lang(label: str, url: str) -> str:
@@ -28,15 +27,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         _lang("Perl", BASE + "docs/perl.md"),
         _lang("Java", BASE + "java/README.md"),
         _lang("Ada", BASE + "docs/ada.md"),
-        _lang("Kotlin (under construction)", UC + "kotlin"),
+        _lang("Kotlin", BASE + "kotlin/README.md"),
         _lang("Fortran", BASE + "fortran/README.md"),
         _lang("COBOL", BASE + "cobol/README.md"),
         _lang("MATLAB and Octave", BASE + "docs/matlab.md"),
         _lang("C# and .NET", BASE + "csharp/README.md"),
         _lang("Excel", BASE + "docs/excel.md"),
-        _lang("PHP (under construction)", UC + "php"),
-        _lang("Swift (under construction)", UC + "swift"),
-        _lang("Visual Basic (under construction)", UC + "vb"),
+        _lang("PHP", BASE + "php/README.md"),
+        _lang("Swift", BASE + "swift/README.md"),
+        _lang("Visual Basic", BASE + "vb/README.md"),
     ]
 )
 FOOTER = (
@@ -70,7 +69,12 @@ PAGES = [
     "fortran/README.md",
     "cobol/README.md",
     "r/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 ]
+PREP = "<!-- package: in preparation -->"
 SPECIAL = ("functions.md", "under-construction.md")
 
 
@@ -180,7 +184,7 @@ def check_shell(page: str, text: str) -> list[str]:
 def check_page(page: str, text: str, funcs: list[str], ref: dict[str, str | None]) -> list[str]:
     """Check one user page against functions.md."""
     errs = check_shell(page, text)
-    if page.endswith(SPECIAL):
+    if page.endswith(SPECIAL) or PREP in text:
         return errs
     secs = sections(text)
     skipped: set[str] = set()
@@ -238,7 +242,10 @@ def check_uncertainty_guide(root: Path, ftext: str) -> list[str]:
         file = root / name
         if name == "csharp/README.md":
             continue  # C# has no uncertain calls in scope
-        if file.is_file() and "numbers-with-an-uncertainty" not in file.read_text():
+        if not file.is_file():
+            continue
+        body = file.read_text()
+        if PREP not in body and "numbers-with-an-uncertainty" not in body:
             errs.append(name + ": no link to the uncertainty guide")
     return errs
 
@@ -255,7 +262,7 @@ def self_test() -> None:
         + "\n"
     )
     page = good.replace("rafter_length", "RafterLength").replace("slope", "NewSlope")
-    ref = {"rafter_length": "Says how long.", "slope": "Says how steep."}
+    ref: dict[str, str | None] = {"rafter_length": "Says how long.", "slope": "Says how steep."}
     assert not check_functions(good, funcs)
     assert not check_page("p.md", page, funcs, ref)
     cases = {
@@ -271,6 +278,11 @@ def self_test() -> None:
         assert any(want in e and "p.md" in e for e in errs), label
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
     assert not check_page("p.md", skip, funcs, ref)
+    notes = "\n\n## Release notes\nNo release yet.\n\n"
+    prep = "# T\n" + LANGUAGES + "\n" + PREP + notes + FOOTER
+    assert not check_page("p.md", prep + MARK + "\n", funcs, ref)
+    bare = prep.replace(PREP, "") + MARK + "\n"
+    assert check_page("p.md", bare, funcs, ref), "page without marker"
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
     assert not check_page("p.md", tech, funcs, ref)
     hdr = {"beta_cdf", "cash"}

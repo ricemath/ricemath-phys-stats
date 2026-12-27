@@ -1060,5 +1060,13 @@ for number, line in enumerate(text.splitlines(), start=1):
         assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", match[1]), f"nuget.yml:{number}: action is not pinned to a full commit id"
 PYNUGET
 printf 'C# steps: %s seconds\n' "$((SECONDS - CSHARP_START))"
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
 printf '\nGATE GREEN\n'
