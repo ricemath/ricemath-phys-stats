@@ -1415,6 +1415,10 @@ If you find a fault or have a question, open an issue on the [issues page](https
 
 These notes are for people who work on the add-in. The private `excel/` add-in exposes 35 numerical functions through Office.js custom functions. Nothing is published to AppSource or npm. The native Excel XLL chain follows this Office.js chain; it is a separate binding. The [XLL page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel-xll.md) holds the XLL install and technical text.
 
+The offline gate runs the repository's
+local manifest checker; it does not contact that online validator or sideload
+Excel. Publishing and deployment remain owner operations.
+
 ### How it works
 
 `excel/src/functions.html` is the shared runtime page. It loads Office.js and
