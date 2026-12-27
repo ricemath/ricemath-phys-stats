@@ -54,9 +54,6 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
-step "third-party compiled crate licence texts"
-python3 -I tools/third_party_notices.py --check
-
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
 import json
@@ -108,6 +105,9 @@ try:
 except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
+
+step "third-party compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 
 step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions (plain-text check)"
 python3 -I tools/check_wheels_workflow.py
