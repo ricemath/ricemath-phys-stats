@@ -61,7 +61,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-`-R2017b` selects the gateway's separate-complex API. Compile a fresh MATLAB MEX; MATLAB does not use Octave's binary or `pkg` installer.
+`-R2017b` selects the separate-complex API. Compile a fresh MATLAB MEX; MATLAB does not use Octave's binary or `pkg` installer.
 Compile and run the MATLAB code on your computer. Run `checkcode` on the wrappers, the shared helper and the example.
 
 ## Quick start
