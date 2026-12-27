@@ -51,12 +51,16 @@ def packages(folder: Path) -> list[dict]:
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     """Return (name, version) -> (licence, source folder) of each crate in a compiled package."""
     found = {}
-    locks = [p for g in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock") for p in ROOT.glob(g)]
+    locks = sorted(ROOT.rglob("Cargo.lock"))
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
         lines = tree(lock.parent).splitlines()
-        used = {tuple(line.split()[:2]) for line in lines if line.strip()}
+        used = set()
+        for line in lines:
+            fields = line.split()
+            if fields and not fields[0].startswith(("(", "[")):
+                used.add(tuple(fields[:2]))
         for package in packages(lock.parent):
             key = (package["name"], package["version"])
             own = package["source"] is None or package["name"].startswith("ricemath")
