@@ -16,6 +16,27 @@ Copyright (c) The Rust Project Contributors
 The permission notice is the MIT text of LICENSE-MIT."""
 
 
+def tree(folder: Path) -> set[tuple[str, str]]:
+    """Return normal non-proc-macro crates selected by Cargo for this workspace."""
+    text = subprocess.run(
+        [
+            "/usr/bin/env",
+            "cargo",
+            "tree",
+            "--workspace",
+            "--edges=normal,no-proc-macro",
+            "--prefix=none",
+            "--locked",
+            "--offline",
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return {tuple(line.split()[:2]) for line in text.splitlines() if line.strip()}
+
+
 def metadata(folder: Path) -> dict:
     """Return Cargo metadata for the workspace or manifest rooted at folder."""
     text = subprocess.run(
@@ -39,22 +60,10 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     )
     for lock in locks:
         data = metadata(lock.parent)
-        packages = {p["id"]: p for p in data["packages"]}
-        resolve = data.get("resolve") or {}
-        nodes = {n["id"]: n for n in resolve.get("nodes", [])}
-        roots = [p["id"] for p in data["packages"] if p["source"] is None]
-        seen = set()
-        pending = list(roots)
-        while pending:
-            package_id = pending.pop()
-            if package_id in seen:
-                continue
-            seen.add(package_id)
-            pending.extend(dep["pkg"] for dep in nodes.get(package_id, {}).get("deps", []))
-        for package_id in seen:
-            package = packages[package_id]
+        used = tree(lock.parent)
+        for package in data["packages"]:
             own = package["source"] is None or package["name"].startswith("ricemath")
-            if not own:
+            if not own and (package["name"], "v" + package["version"]) in used:
                 key = (package["name"], package["version"])
                 folder = Path(package["manifest_path"]).parent
                 found[key] = (package["license"] or "see the text", folder)
