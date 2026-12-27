@@ -223,7 +223,7 @@ test('gate job installs no tool in its steps', () => {
 
 test('gate-setup.sh installs no tool', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.doesNotMatch(setup, /apt-get|apt |npm |pip|python3 -m|rustup|cargo install|sudo |install /);
+  assert.doesNotMatch(setup, /apt-get|\bapt\b|\bnpm\b|\bpip\b|python3 -m|rustup|cargo install|\bsudo\b|\binstall\b/);
 });
 
 test('gate-setup.sh fetches every tracked Cargo.lock', () => {
