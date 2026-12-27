@@ -40,6 +40,9 @@ func TestCountRatioOracleReplay(t *testing.T) {
 			t.Fatalf("bad count in row %q", line)
 		}
 		num := func(s string) float64 {
+			if s == "none" {
+				return 0
+			}
 			v, errF := strconv.ParseFloat(s, 64)
 			if errF != nil {
 				t.Fatalf("bad number %q in row %q", s, line)
