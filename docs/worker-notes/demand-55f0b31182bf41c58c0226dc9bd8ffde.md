@@ -1,5 +1,0 @@
-- Plan: add pyright --verifytypes gate step, fix incomplete types in python/pyrmathphysstats, keep names and behaviour.
-- Why: 6 of 82 public names lack complete types; py.typed present.
-- Edited _errors.py annotations (6 ambiguous). Re-running verifytypes.
-- gate step added before python pytest step; exit code check next
-- Last: verifytypes 100% exit 0; C lib not built so pytest not run (annotation-only change). Committing.
