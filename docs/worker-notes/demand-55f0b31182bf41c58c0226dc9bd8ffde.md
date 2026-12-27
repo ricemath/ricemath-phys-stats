@@ -1,0 +1,3 @@
+- Plan: add pyright --verifytypes gate step, fix incomplete types in python/pyrmathphysstats, keep names and behaviour.
+- Why: 6 of 82 public names lack complete types; py.typed present.
+- Edited _errors.py annotations (6 ambiguous). Re-running verifytypes.
