@@ -30,8 +30,6 @@ require_target() {
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
   require_tool "$tool"
 done
-step "third-party compiled crate licence texts"
-python3 -I tools/third_party_notices.py --check
 require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
@@ -43,6 +41,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "third-party compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 
 step "workflow actions are pinned by full commit hash"
 uses_pattern='^[[:space:]]*(-[[:space:]]*)?uses:'
