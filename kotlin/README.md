@@ -2,6 +2,97 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-phys-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-phys-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-phys-stats/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-phys-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-phys-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-phys-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-phys-stats/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-phys-stats/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-phys-stats/blob/main/vb/README.md)
 
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations. It does this in Rust, and in other languages through the same code.
+
+This package is a thin layer over the Java package. It needs a Java virtual machine of version 22 or later (desktop or server). It does not run on Android.
+The Kotlin names use named and default arguments, and each result has field names. The package does no calculation and makes no native call of its own: every call goes to the Java classes, and these call the C library.
+
+## Install
+
+The package is not on Maven Central. Build it from the source folder of this repository. You need Java 22 or later (`javac`), `kotlinc` and Rust (`cargo`).
+
+```sh
+cargo build --release -p ricemath-phys-stats-capi
+mkdir -p target/kotlin/java target/kotlin/main
+javac --release 22 -d target/kotlin/java $(find java/src/main/java -name '*.java')
+kotlinc -jvm-target 22 -cp target/kotlin/java -d target/kotlin/main kotlin/src/main/kotlin/com/ricemath/physstats/kotlin/*.kt
+```
+
+Put `target/kotlin/main`, `target/kotlin/java` and `kotlin-stdlib.jar` on the class path. Set the system property `ricemath.phys-stats.lib` to the full path of the C library that `cargo build` made in `target/release/`. Run your program with native access enabled:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.phys-stats.lib=/absolute/path/libricemath_phys_stats_capi.so \
+  -cp 'target/kotlin/main:target/kotlin/java:kotlin-stdlib.jar:your-classes' ExampleKt
+```
+
+On macOS use `libricemath_phys_stats_capi.dylib`. On Windows use `ricemath_phys_stats_capi.dll` and `;` between class path entries.
+
+## Complete example
+
+Save this as `Example.kt`:
+
+```kotlin
+import com.ricemath.physstats.kotlin.PhysStats
+import com.ricemath.physstats.kotlin.PhysStatsException
+import com.ricemath.physstats.kotlin.measured
+
+fun main() {
+    println("Normal upper tail at zero = ${PhysStats.normalSf(0.0)}")
+    val result = PhysStats.discoveryPValue(n = 10, b = 3.2)
+    println("p = %.6e".format(java.util.Locale.ROOT, result.p))
+    println("Z = %.4f".format(java.util.Locale.ROOT, result.z))
+    val wilson = PhysStats.fractionIntervalWilson(k = 3, n = 10, cl = 0.9)
+    println("Wilson interval = %.4f to %.4f".format(java.util.Locale.ROOT, wilson.lower, wilson.upper))
+    val cash = PhysStats.cash(intArrayOf(3, 0, 12, 5), doubleArrayOf(2.5, 1.25, 9.0, 6.5))
+    println("Cash = %.4f".format(java.util.Locale.ROOT, cash))
+    val tail = PhysStats.normalSf(measured(0.5, 0.1))
+    println("Tail with deviation = %.4f +/- %.4f".format(java.util.Locale.ROOT, tail.value, tail.stdDev))
+    try {
+        PhysStats.zFromP(-1.0)
+    } catch (error: PhysStatsException) {
+        println("${error.kind()}: ${error.detail().field}")
+    }
+}
+```
+
+Compile it with `kotlinc -jvm-target 22 -cp target/kotlin/main:target/kotlin/java -d target/kotlin/example Example.kt`. Run it with the command above, with `ExampleKt` as the class. It prints:
+
+```output
+Normal upper tail at zero = 0.5
+p = 1.761888e-03
+Z = 2.9179
+Wilson interval = 0.1269 to 0.5583
+Cash = -38.4492
+Tail with deviation = 0.3085 +/- 0.0352
+INVALID_INPUT: p
+```
+
+## Errors
+
+Each call returns a value or throws `PhysStatsException`. The exception has `kind()` and `detail()`.
+`kind()` is one of `OK`, `INVALID_INPUT`, `NO_VALUE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, `BAD_STD_DEV`, `BAD_CORRELATION` or `UNAVAILABLE`.
+`detail()` has `code`, `set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`, `field` and `reason`.
+The example catches an invalid p-value and prints the kind and the name of the input in `field`.
+A list of arrays with the wrong length throws `IllegalArgumentException`. No call returns a status code.
+
+## Results with a standard deviation and a note
+
+Use the `Measured` form when an input has a standard deviation: `measured(0.5, 0.1)` is a value with a standard deviation, and `measured(0.5)` is an exact value.
+A call with `Measured` inputs returns an `UncertainResult` with `value`, `stdDev`, `gradient()` and `warnings()`.
+`value` is the same number that the plain call gives. `stdDev` is the first-order standard deviation of the result. `gradient()` has one number for each real input.
+A warning is a note: it has `kind` and `input`. The note `NEAR_LIMIT` says that the interval of two standard deviations leaves the range of an input, so `stdDev` is less sure. The note `UNAVAILABLE` says that an output has no value.
+A function with more than one output returns a `List<UncertainOutput>`. Call `get()` on an output to get its `UncertainResult`; `get()` throws `PhysStatsException` with kind `UNAVAILABLE` when the output has no value, and `reason()` tells why.
+The call with the name ending in `Propagate` takes arrays: `values`, `stdDevs` and an optional `correlation` matrix (default `null`, no correlation).
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method. Without uncertainty nothing changes: the plain calls above stay as they are.
+
+## Types, units and threads
+
+Use `Double` for the 64-bit form and `Float` for the 32-bit form. Counts are `Int` from 0 to 1,000,000. Means are expected event counts. Probabilities and ratios have no unit. A significance is in Gaussian standard deviations.
+The input names follow the mathematics, and the Java rule for names applies: `sigma_b` is `sigmaB`.
+Results with more than one number are records with field names: `PValueZ(p, z)`, `Interval(lower, upper)`, `CountInterval(lower, upper)`, `ClsValues(clsb, clb, cls)`, `ExpectedLimits(minusTwoSigma, minusOneSigma, median, plusOneSigma, plusTwoSigma)` and `Limits(low, high, kind)`. The 32-bit forms have the suffix `F32`.
+A call can run on many threads wherever the C function allows it. A C function that the Java package does not have is a line in `kotlin/not-in-this-package.tsv`.
+
 <!-- generated: functions begin -->
 
 ## Function table
@@ -1068,7 +1159,7 @@ Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Release notes
 
-No release yet.
+No release yet. The package is not on a package index; build it from the source folder.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
