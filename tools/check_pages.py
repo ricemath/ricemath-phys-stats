@@ -281,7 +281,8 @@ def self_test() -> None:
     notes = "\n\n## Release notes\nNo release yet.\n\n"
     prep = "# T\n" + LANGUAGES + "\n" + PREP + notes + FOOTER
     assert not check_page("p.md", prep + MARK + "\n", funcs, ref)
-    assert check_page("p.md", prep.replace(PREP, "") + MARK + "\n", funcs, ref), "page without marker"
+    bare = prep.replace(PREP, "") + MARK + "\n"
+    assert check_page("p.md", bare, funcs, ref), "page without marker"
     tech = page.replace(MARK, "## Technical notes\nSee PLAN.md.\n" + MARK)
     assert not check_page("p.md", tech, funcs, ref)
     hdr = {"beta_cdf", "cash"}
