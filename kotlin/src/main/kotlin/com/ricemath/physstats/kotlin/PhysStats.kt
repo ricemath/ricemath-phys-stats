@@ -567,7 +567,7 @@ object PhysStats {
      * @param priorB prior for the second count
      * @return IntervalF32 result
      */
-    fun countRatioInterval(a: Int, b: Int, exposureA: Float, exposureB: Float, cl: Float, method: Int = 0, priorA: Float = 0.5, priorB: Float = 0.5): IntervalF32 = JavaPhysStats.countRatioInterval(a, b, exposureA, exposureB, cl, method, priorA, priorB)
+    fun countRatioInterval(a: Int, b: Int, exposureA: Float, exposureB: Float, cl: Float, method: Int = 0, priorA: Float = 0.5f, priorB: Float = 0.5f): IntervalF32 = JavaPhysStats.countRatioInterval(a, b, exposureA, exposureB, cl, method, priorA, priorB)
 
     /**
      * Limits of the hardness ratio, inside [-1, 1]. No limit is absent.
@@ -597,7 +597,7 @@ object PhysStats {
      * @param priorB prior for the second count
      * @return IntervalF32 result
      */
-    fun hardnessRatioInterval(hard: Int, soft: Int, exposureHard: Float, exposureSoft: Float, cl: Float, method: Int = 0, priorA: Float = 0.5, priorB: Float = 0.5): IntervalF32 = JavaPhysStats.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB)
+    fun hardnessRatioInterval(hard: Int, soft: Int, exposureHard: Float, exposureSoft: Float, cl: Float, method: Int = 0, priorA: Float = 0.5f, priorB: Float = 0.5f): IntervalF32 = JavaPhysStats.hardnessRatioInterval(hard, soft, exposureHard, exposureSoft, cl, method, priorA, priorB)
 
     /**
      * Classical Poisson upper limit.

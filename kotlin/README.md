@@ -667,7 +667,7 @@ fcIntervalPropagate(n: Int, values: DoubleArray, stdDevs: DoubleArray, correlati
 
 ```kotlin
 countRatioInterval(a: Int, b: Int, exposureA: Double, exposureB: Double, cl: Double, method: Int = 0, priorA: Double = 0.5, priorB: Double = 0.5): Interval
-countRatioInterval(a: Int, b: Int, exposureA: Float, exposureB: Float, cl: Float, method: Int = 0, priorA: Float = 0.5, priorB: Float = 0.5): IntervalF32
+countRatioInterval(a: Int, b: Int, exposureA: Float, exposureB: Float, cl: Float, method: Int = 0, priorA: Float = 0.5f, priorB: Float = 0.5f): IntervalF32
 ```
 
 **In plain words:** Gives you limits for the ratio of the rates of two counts. You need it for small counts, such as 5 events above and 2 below, where the usual error formula of a ratio is wrong.
@@ -688,7 +688,7 @@ countRatioInterval(a: Int, b: Int, exposureA: Float, exposureB: Float, cl: Float
 
 ```kotlin
 hardnessRatioInterval(hard: Int, soft: Int, exposureHard: Double, exposureSoft: Double, cl: Double, method: Int = 0, priorA: Double = 0.5, priorB: Double = 0.5): Interval
-hardnessRatioInterval(hard: Int, soft: Int, exposureHard: Float, exposureSoft: Float, cl: Float, method: Int = 0, priorA: Float = 0.5, priorB: Float = 0.5): IntervalF32
+hardnessRatioInterval(hard: Int, soft: Int, exposureHard: Float, exposureSoft: Float, cl: Float, method: Int = 0, priorA: Float = 0.5f, priorB: Float = 0.5f): IntervalF32
 ```
 
 **In plain words:** Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of an X-ray source from its hard and soft counts.

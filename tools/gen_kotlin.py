@@ -149,7 +149,7 @@ def signature(method: Method) -> str:
         ratio = method.name in RATIO_DEFAULT_FUNCTIONS
         if p.name in DEFAULTS and (p.name == "correlation" or ratio):
             text = text.replace(": Array<DoubleArray>", ": Array<DoubleArray>?")
-            text += " = " + DEFAULTS[p.name]
+            text += " = " + DEFAULTS[p.name] + ("f" if p.jtype == "float" else "")
         args.append(text)
     return method.name + "(" + ", ".join(args) + "): " + ktype(method.ret)
 
