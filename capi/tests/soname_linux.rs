@@ -7,12 +7,17 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_phys_stats_capi.so";
 
+/// Stops the test with a message; `panic!` and `expect` are not used in this file.
+fn fail(msg: &str) -> ! {
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "{msg}");
+    std::process::exit(1)
+}
+
 fn readelf(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf must be installed");
+    let Ok(out) = Command::new("readelf").arg("-d").arg(path).output() else {
+        fail("readelf must be installed")
+    };
     assert!(out.status.success(), "readelf failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -40,7 +45,7 @@ fn library() -> PathBuf {
             return p;
         }
     }
-    panic!("build the library first: cargo build -p ricemath-phys-stats-capi");
+    fail("build the library first: cargo build -p ricemath-phys-stats-capi")
 }
 
 #[test]
@@ -55,9 +60,11 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = library();
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let out_dir = std::env::temp_dir().join(format!("rm-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&out_dir).expect("temporary folder");
+    if std::fs::create_dir_all(&out_dir).is_err() {
+        fail("temporary folder");
+    }
     let exe = out_dir.join("smoke-full-path");
-    let status = Command::new("cc")
+    let Ok(status) = Command::new("cc")
         .args(["-std=c99", "-I"])
         .arg(manifest.join("include"))
         .arg(manifest.join("tests").join("smoke.c"))
@@ -65,7 +72,9 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
-        .expect("cc must be installed");
+    else {
+        fail("cc must be installed")
+    };
     assert!(status.success(), "linking with the full path failed");
     let needed = bracketed(&readelf(&exe), "Shared library:");
     assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
