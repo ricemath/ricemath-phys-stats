@@ -30,9 +30,8 @@ exit 73`;
     if (tool === 'rustup') body = options.rustupFails ? 'exit 9'
       : `printf '%s\\n' ${targets.filter(target => target !== options.missingTarget).join(' ')}`;
     if (tool === 'perl') body = `[[ "$1" != '-M${options.missingModule ?? ''}' ]]`;
-    if (tool === 'python3') body = `
-if [[ "$1" == -I && "$2" == tools/third_party_notices.py && "$3" == --check ]]; then exit 0; fi
-${options.missingPytest ? 'exit 9' : '[[ "$1" == -c ]] && exit 0\nexit 74'}`;
+    if (tool === 'python3') body = options.missingPytest ? 'exit 9'
+      : '[[ "$1" == -c ]] && exit 0\nexit 74';
     writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
     chmodSync(join(bin, tool), 0o755);
   }
