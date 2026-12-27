@@ -630,6 +630,10 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 cargo clippy --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml -- -D warnings
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 
+step "Python: public names of pyrmathphysstats have complete types (pyright --verifytypes, 100 percent)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathphysstats --ignoreexternal
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/python/fixture_results.tsv
