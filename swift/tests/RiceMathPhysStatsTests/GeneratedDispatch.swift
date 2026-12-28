@@ -358,120 +358,148 @@ func dispatchPlain(_ name: String, single: Bool, _ a: [Double]) throws -> [Doubl
 /// Call the measured form and the propagate form by the C name; nil when unknown.
 func dispatchUncertain(
     _ name: String, _ c: [UInt32], _ v: [Double], _ d: [Double]
-) throws -> ([UncertainResult], PropagationResult)? {
+) throws -> UncertainCase? {
     switch name {
     case "asimov_discovery_z":
         let m = try PhysStats.asimovDiscoveryZ(s: Measured(value: v[0], stdDev: d[0]), b: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.asimovDiscoveryZPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "asimov_discovery_z_unc":
         let m = try PhysStats.asimovDiscoveryZUnc(s: Measured(value: v[0], stdDev: d[0]), b: Measured(value: v[1], stdDev: d[1]), sigmaB: Measured(value: v[2], stdDev: d[2]))
         let p = try PhysStats.asimovDiscoveryZUncPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "asimov_exclusion_z":
         let m = try PhysStats.asimovExclusionZ(s: Measured(value: v[0], stdDev: d[0]), b: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.asimovExclusionZPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "normal_sf":
         let m = try PhysStats.normalSf(z: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.normalSfPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "normal_cdf":
         let m = try PhysStats.normalCdf(z: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.normalCdfPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "z_from_p":
         let m = try PhysStats.zFromP(p: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.zFromPPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "cls_from_q":
         let m = try PhysStats.clsFromQ(q: Measured(value: v[0], stdDev: d[0]), qAsimov: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.clsFromQPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "expected_cls_limit":
         let m = try PhysStats.expectedClsLimit(sigma: Measured(value: v[0], stdDev: d[0]), cl: Measured(value: v[1], stdDev: d[1]), nSigma: Measured(value: v[2], stdDev: d[2]))
         let p = try PhysStats.expectedClsLimitPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "gross_vitells_p_global":
         let m = try PhysStats.grossVitellsPGlobal(q: Measured(value: v[0], stdDev: d[0]), nRef: Measured(value: v[1], stdDev: d[1]), qRef: Measured(value: v[2], stdDev: d[2]))
         let p = try PhysStats.grossVitellsPGlobalPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "trials_factor":
         let m = try PhysStats.trialsFactor(q: Measured(value: v[0], stdDev: d[0]), nRef: Measured(value: v[1], stdDev: d[1]), qRef: Measured(value: v[2], stdDev: d[2]))
         let p = try PhysStats.trialsFactorPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "sidak_p_global":
         let m = try PhysStats.sidakPGlobal(pLocal: Measured(value: v[0], stdDev: d[0]), trials: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.sidakPGlobalPropagate(values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 0)
     case "li_ma_z":
         let m = try PhysStats.liMaZ(nOn: c[0], nOff: c[1], alpha: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.liMaZPropagate(nOn: c[0], nOff: c[1], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 2 ? Int(c[2]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 2)
     case "onoff_profile_b":
         let m = try PhysStats.onoffProfileB(nOn: c[0], nOff: c[1], tau: Measured(value: v[0], stdDev: d[0]), s: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.onoffProfileBPropagate(nOn: c[0], nOff: c[1], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 2 ? Int(c[2]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 2)
     case "onoff_q":
         let m = try PhysStats.onoffQ(nOn: c[0], nOff: c[1], tau: Measured(value: v[0], stdDev: d[0]), s: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.onoffQPropagate(nOn: c[0], nOff: c[1], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 2 ? Int(c[2]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 2)
     case "poisson_pmf":
         let m = try PhysStats.poissonPmf(n: c[0], mu: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.poissonPmfPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "poisson_cdf":
         let m = try PhysStats.poissonCdf(n: c[0], mu: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.poissonCdfPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "poisson_sf":
         let m = try PhysStats.poissonSf(n: c[0], mu: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.poissonSfPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "cls_upper_limit":
         let m = try PhysStats.clsUpperLimit(n: c[0], b: Measured(value: v[0], stdDev: d[0]), cl: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.clsUpperLimitPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "lr_discovery_z":
         let m = try PhysStats.lrDiscoveryZ(n: c[0], b: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.lrDiscoveryZPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "upper_limit":
         let m = try PhysStats.upperLimit(n: c[0], cl: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.upperLimitPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "lower_limit":
         let m = try PhysStats.lowerLimit(n: c[0], cl: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.lowerLimitPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return ([m], p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: [m], propagated: p, output: out, counts: 1)
     case "p_value_from_q":
         let m = try PhysStats.pValueFromQ(q: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.pValueFromQPropagate(values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 0)
     case "p_value_q_tilde":
         let m = try PhysStats.pValueQTilde(q: Measured(value: v[0], stdDev: d[0]), muOverSigma: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.pValueQTildePropagate(values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 0)
     case "discovery_p_value":
         let m = try PhysStats.discoveryPValue(n: c[0], b: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.discoveryPValuePropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 1)
     case "fc_interval":
         let m = try PhysStats.fcInterval(n: c[0], b: Measured(value: v[0], stdDev: d[0]), cl: Measured(value: v[1], stdDev: d[1]), step: Measured(value: v[2], stdDev: d[2]), muMax: Measured(value: v[3], stdDev: d[3]))
         let p = try PhysStats.fcIntervalPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 1)
     case "central_interval":
         let m = try PhysStats.centralInterval(n: c[0], cl: Measured(value: v[0], stdDev: d[0]))
         let p = try PhysStats.centralIntervalPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 1)
     case "cls_values":
         let m = try PhysStats.clsValues(n: c[0], s: Measured(value: v[0], stdDev: d[0]), b: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.clsValuesPropagate(n: c[0], values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 1 ? Int(c[1]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 1)
     case "cls_expected_limits":
         let m = try PhysStats.clsExpectedLimits(b: Measured(value: v[0], stdDev: d[0]), cl: Measured(value: v[1], stdDev: d[1]))
         let p = try PhysStats.clsExpectedLimitsPropagate(values: v, stdDevs: d, correlation: nil)
-        return (m, p)
+        let out = c.count > 0 ? Int(c[0]) : 0
+        return UncertainCase(measured: m, propagated: p, output: out, counts: 0)
     default:
         return nil
     }
