@@ -21,8 +21,8 @@ final class ReplayTests: XCTestCase {
             let inputs = try c[2].split(separator: ",").map { try number(String($0)) }
             Self.replayed.insert(c[0])
             do {
-                let result = try XCTUnwrap(
-                    dispatchPlain(c[0], single: single, inputs), "\(at): no Swift call")
+                let found = try dispatchPlain(c[0], single: single, inputs)
+                let result = try XCTUnwrap(found, "\(at): no Swift call")
                 XCTAssertEqual(c[4], "-", "\(at): expected \(c[4])")
                 let oracle = try number(c[5])
                 let bound = try number(c[7]) * (eps * (try number(c[6])))
@@ -206,8 +206,9 @@ final class ReplayTests: XCTestCase {
             let devs = values.map { $0 == 0.0 ? 0.0 : 0.01 * abs($0) }
             let found = try dispatchUncertain(f[0], parts, values, devs)
             let item = try XCTUnwrap(found, "no Swift call for \(f[0])")
-            let nominal = try XCTUnwrap(dispatchPlain(
-                f[0], single: false, parts.prefix(item.counts).map { Double($0) } + values))
+            let plain = try dispatchPlain(
+                f[0], single: false, parts.prefix(item.counts).map { Double($0) } + values)
+            let nominal = try XCTUnwrap(plain)
             let got = item.measured[item.output]
             XCTAssertEqual(got.value.bitPattern, nominal[item.output].bitPattern, "\(f[0]): nominal bits \(f[1])")
             XCTAssertEqual(got, item.propagated.outputs[item.output], "\(f[0]): both forms agree")
