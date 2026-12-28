@@ -1,0 +1,6 @@
+module CRiceMathPhysStats [system] {
+    header "../../../capi/include/ricemath_physstats.h"
+    header "../../../capi/include/ricemath_phys_stats_uncertain.h"
+    link "ricemath_phys_stats_capi"
+    export *
+}
