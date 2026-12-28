@@ -169,7 +169,11 @@ def result_type(func: Func) -> str:
         return "PropagationResult" + func.suffix
     if func.form.endswith("u"):
         unit = "UncertainResult" + func.suffix
-        return unit if out.size == 1 and out.kind == "mout" and not is_array(func) else "[" + unit + "]"
+        return (
+            unit
+            if out.size == 1 and out.kind == "mout" and not is_array(func)
+            else "[" + unit + "]"
+        )
     if out.kind == "out":
         return ELEM[out.ctype]
     return struct_name(func, out)
@@ -228,7 +232,9 @@ def c_args(func: Func) -> str:
         elif p.kind == "len" and first is not None:
             args.append(camel(first.name) + ".count")
         elif p.kind in {"array", "vals"}:
-            args.append(p.label + ".baseAddress" if p.kind == "vals" else camel(p.name) + ".baseAddress")
+            args.append(
+                p.label + ".baseAddress" if p.kind == "vals" else camel(p.name) + ".baseAddress"
+            )
         elif p.kind == "measured":
             label = camel(p.name)
             type_name = "rm_measured" + ("_f32" if func.suffix else "")
@@ -251,7 +257,9 @@ def out_decl(func: Func) -> list[str]:
     lines = []
     if func.form.endswith("u") or func.form.endswith("propagate"):
         unit = "rm_measured_out" + ("_f32" if func.suffix else "")
-        lines.append("var out = [" + unit + "](repeating: " + unit + "(), count: " + str(out.size) + ")")
+        lines.append(
+            "var out = [" + unit + "](repeating: " + unit + "(), count: " + str(out.size) + ")"
+        )
         if func.form.endswith("propagate"):
             reals = func.of("vals")[0].size
             lines.append(
@@ -262,7 +270,7 @@ def out_decl(func: Func) -> list[str]:
     else:
         tup = "(" + ", ".join([ELEM[out.ctype]] * out.size) + ")"
         lines.append("var out: " + tup + " = (" + ", ".join(["0"] * out.size) + ")")
-    return lines + ["var detail = RmPhysstatsErrorDetail()"]
+    return [*lines, "var detail = RmPhysstatsErrorDetail()"]
 
 
 def guards(func: Func) -> list[str]:
@@ -283,7 +291,9 @@ def guards(func: Func) -> list[str]:
         lines.append("guard stdDevs.count == " + str(size) + " else {")
         lines.append('    throw PhysStatsError.lengthMismatch("std_dev")')
         lines.append("}")
-        lines.append("guard correlation == nil || correlation?.count == " + str(size * size) + " else {")
+        lines.append(
+            "guard correlation == nil || correlation?.count == " + str(size * size) + " else {"
+        )
         lines.append('    throw PhysStatsError.lengthMismatch("corr")')
         lines.append("}")
     return lines
@@ -291,8 +301,10 @@ def guards(func: Func) -> list[str]:
 
 def call_lines(func: Func) -> list[str]:
     """Return the Swift lines that call the C function and keep its code."""
-    openers = [camel(p.name) + ".withUnsafeBufferPointer { " + camel(p.name) + " in"
-               for p in func.of("array")]
+    openers = [
+        camel(p.name) + ".withUnsafeBufferPointer { " + camel(p.name) + " in"
+        for p in func.of("array")
+    ]
     openers += [p.label + ".withUnsafeBufferPointer { " + p.label + " in" for p in func.of("vals")]
     if func.of("corr"):
         openers.append("withOptionalPointer(correlation) { correlation in")
@@ -324,7 +336,9 @@ def return_lines(func: Func) -> list[str]:
         ]
     lines = ["try PhysStats.check(code, detail)"]
     if func.form.endswith("propagate"):
-        lines.append("return PropagationResult" + suffix + "(outputs: out.map" + build + ", gradient: grad)")
+        lines.append(
+            "return PropagationResult" + suffix + "(outputs: out.map" + build + ", gradient: grad)"
+        )
     elif func.form.endswith("u"):
         mapped = "out.map" + build
         lines.append("return " + (mapped if result_type(func).startswith("[") else mapped + "[0]"))
@@ -369,7 +383,14 @@ def struct_source(name: str, ctype: str) -> str:
     for n in names:
         optional = "?" if name.startswith("RatioInterval") and n == "upper" else ""
         out += "    public let " + n + ": " + one + optional + "\n"
-    out += "\n    public init(" + ", ".join(n + ": " + one + ("?" if name.startswith("RatioInterval") and n == "upper" else "") for n in names) + ") {\n"
+    out += (
+        "\n    public init("
+        + ", ".join(
+            n + ": " + one + ("?" if name.startswith("RatioInterval") and n == "upper" else "")
+            for n in names
+        )
+        + ") {\n"
+    )
     out += "".join("        self." + n + " = " + n + "\n" for n in names)
     return out + "    }\n}\n"
 
@@ -409,17 +430,24 @@ def to_double(func: Func, out: Param) -> str:
     return "[" + ", ".join("Double(r." + n + ")" for n in names) + "]"
 
 
-def plain_case(func: Func, single: bool) -> list[str]:
+def plain_case(func: Func, *, single: bool) -> list[str]:
     """Return the Swift lines of one case of the plain dispatch for one type."""
     out = func.of("out", "out_arr")[0]
     args = []
     index = 0
     for p in func.params:
         if p.kind == "real":
-            args.append(p.label + ": " + ("Float(a[" if single else "a[") + str(index) + "]" + (")" if single else ""))
+            args.append(
+                p.label
+                + ": "
+                + ("Float(a[" if single else "a[")
+                + str(index)
+                + "]"
+                + (")" if single else "")
+            )
             index += 1
         elif p.kind == "count":
-            args.append(camel(p.name) + ': try count(a[' + str(index) + '], "' + p.name + '")')
+            args.append(camel(p.name) + ": try count(a[" + str(index) + '], "' + p.name + '")')
             index += 1
     call = "try PhysStats." + func.name + "(" + ", ".join(args) + ")"
     return ["let r = " + call, "return " + to_double(func, out)]
@@ -431,7 +459,9 @@ def dispatch_source(funcs: list[Func]) -> str:
     singles = {f.base: f for f in funcs if f.form == "f32" and not f.of("array")}
     text = NOTICE + "import RiceMathPhysStats\n\n"
     text += "/// Call a plain function by its C name; nil when the name is unknown.\n"
-    text += "func dispatchPlain(_ name: String, single: Bool, _ a: [Double]) throws -> [Double]? {\n"
+    text += (
+        "func dispatchPlain(_ name: String, single: Bool, _ a: [Double]) throws -> [Double]? {\n"
+    )
     text += "    switch name {\n"
     for func in plain:
         need = len([p for p in func.params if p.kind in {"real", "count"}])
@@ -439,11 +469,13 @@ def dispatch_source(funcs: list[Func]) -> str:
         text += "        guard a.count == " + str(need) + " else { throw arity(name, a.count) }\n"
         text += "        if single {\n"
         if func.base in singles:
-            text += "".join("            " + line + "\n" for line in plain_case(singles[func.base], True))
+            text += "".join(
+                "            " + line + "\n" for line in plain_case(singles[func.base], single=True)
+            )
         else:
             text += "            return nil\n"
         text += "        }\n"
-        text += "".join("        " + line + "\n" for line in plain_case(func, False))
+        text += "".join("        " + line + "\n" for line in plain_case(func, single=False))
     text += "    default:\n        return nil\n    }\n}\n\n"
     return text + uncertain_dispatch(funcs)
 
@@ -463,7 +495,11 @@ def uncertain_case(func: Func, prop: Func) -> list[str]:
         "let m = try PhysStats." + func.name + "(" + first + ")",
         "let p = try PhysStats." + prop.name + "(" + second + ")",
         "let out = c.count > " + size + " ? Int(c[" + size + "]) : 0",
-        "return UncertainCase(measured: " + wrap + ", propagated: p, output: out, counts: " + size + ")",
+        "return UncertainCase(measured: "
+        + wrap
+        + ", propagated: p, output: out, counts: "
+        + size
+        + ")",
     ]
 
 
@@ -489,8 +525,11 @@ def wrapped(funcs: list[Func], cname: str) -> bool:
 
 def tsv_source(funcs: list[Func]) -> str:
     """Return the text of swift/not-in-this-package.tsv."""
-    rows = [n + "\tno Swift call is written for this function"
-            for n in header_names() if not wrapped(funcs, n)]
+    rows = [
+        n + "\tno Swift call is written for this function"
+        for n in header_names()
+        if not wrapped(funcs, n)
+    ]
     return "".join(row + "\n" for row in rows)
 
 
@@ -575,7 +614,12 @@ def table_rows(funcs: list[Func], texts: dict[str, str]) -> str:
     rows = []
     for base, group in bases(funcs).items():
         blocks = keep_blocks(texts.get(norm(base), ""))
-        cells = ["`" + camel(base) + "`", form_text(group), inputs_cell(blocks), result_cell(blocks)]
+        cells = [
+            "`" + camel(base) + "`",
+            form_text(group),
+            inputs_cell(blocks),
+            result_cell(blocks),
+        ]
         rows.append("| " + " | ".join(cells) + " |")
     return "\n".join(rows) + "\n"
 
