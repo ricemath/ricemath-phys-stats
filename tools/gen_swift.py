@@ -11,6 +11,16 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import (
+    camel,
+    inputs_cell,
+    keep_blocks,
+    norm,
+    result_cell,
+    sections,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathPhysStats"
 TESTS = ROOT / "swift/tests/RiceMathPhysStatsTests"
@@ -82,17 +92,6 @@ class Func:
     def of(self, *kinds: str) -> list[Param]:
         """Return the parameters of the given kinds."""
         return [p for p in self.params if p.kind in kinds]
-
-
-def camel(snake: str) -> str:
-    """Return the camel case form of a snake case name."""
-    head, *rest = snake.split("_")
-    return head + "".join(part.capitalize() for part in rest)
-
-
-def norm(name: str) -> str:
-    """Return a name without case and without underscores."""
-    return name.replace("_", "").lower()
 
 
 def parse_param(text: str) -> Param:
@@ -222,32 +221,26 @@ def signature(func: Func) -> str:
     return "public static func " + func.name + "(" + args + ") throws -> " + result_type(func)
 
 
+def c_arg(func: Func, p: Param, first: Param | None) -> str:
+    """Return the C call argument for one parameter."""
+    fixed = {"corr": "correlation", "grad": "&grad", "detail": "&detail"}
+    if p.kind in {"count", "real"}:
+        return camel(p.name) if p.kind == "count" else p.label
+    if p.kind == "len" and first is not None:
+        return camel(first.name) + ".count"
+    if p.kind in {"vals", "array"}:
+        return p.label + ".baseAddress" if p.kind == "vals" else camel(p.name) + ".baseAddress"
+    if p.kind == "measured":
+        label = camel(p.name)
+        type_name = "rm_measured" + ("_f32" if func.suffix else "")
+        return type_name + "(value: " + label + ".value, std_dev: " + label + ".stdDev)"
+    return fixed.get(p.kind, "&out")
+
+
 def c_args(func: Func) -> str:
     """Return the argument list of the C call."""
     first = (func.of("array") or [None])[0]
-    args = []
-    for p in func.params:
-        if p.kind in {"real", "count"}:
-            args.append(camel(p.name) if p.kind == "count" else p.label)
-        elif p.kind == "len" and first is not None:
-            args.append(camel(first.name) + ".count")
-        elif p.kind in {"array", "vals"}:
-            args.append(
-                p.label + ".baseAddress" if p.kind == "vals" else camel(p.name) + ".baseAddress"
-            )
-        elif p.kind == "measured":
-            label = camel(p.name)
-            type_name = "rm_measured" + ("_f32" if func.suffix else "")
-            args.append(type_name + "(value: " + label + ".value, std_dev: " + label + ".stdDev)")
-        elif p.kind == "corr":
-            args.append("correlation")
-        elif p.kind == "grad":
-            args.append("&grad")
-        elif p.kind == "detail":
-            args.append("&detail")
-        else:
-            args.append("&out")
-    return ", ".join(args)
+    return ", ".join(c_arg(func, p, first) for p in func.params)
 
 
 def out_decl(func: Func) -> list[str]:
@@ -255,7 +248,7 @@ def out_decl(func: Func) -> list[str]:
     out = func.of("out", "out_arr", "mout")[0]
     one = func.single
     lines = []
-    if func.form.endswith("u") or func.form.endswith("propagate"):
+    if func.form.endswith(("u", "propagate")):
         unit = "rm_measured_out" + ("_f32" if func.suffix else "")
         lines.append(
             "var out = [" + unit + "](repeating: " + unit + "(), count: " + str(out.size) + ")"
@@ -276,26 +269,32 @@ def out_decl(func: Func) -> list[str]:
 def guards(func: Func) -> list[str]:
     """Return the Swift lines that check the lengths of the array arguments."""
     arrays = func.of("array")
-    lines = []
+    lines: list[str] = []
     for other in arrays[1:]:
         label = camel(other.name)
-        lines.append("guard " + camel(arrays[0].name) + ".count == " + label + ".count else {")
-        lines.append('    throw PhysStatsError.lengthMismatch("' + other.name + '")')
-        lines.append("}")
+        lines.extend(
+            (
+                "guard " + camel(arrays[0].name) + ".count == " + label + ".count else {",
+                '    throw PhysStatsError.lengthMismatch("' + other.name + '")',
+                "}",
+            )
+        )
     vals = func.of("vals")
     if vals:
-        size = vals[0].size
-        lines.append("guard values.count == " + str(size) + " else {")
-        lines.append('    throw PhysStatsError.lengthMismatch("value")')
-        lines.append("}")
-        lines.append("guard stdDevs.count == " + str(size) + " else {")
-        lines.append('    throw PhysStatsError.lengthMismatch("std_dev")')
-        lines.append("}")
-        lines.append(
-            "guard correlation == nil || correlation?.count == " + str(size * size) + " else {"
-        )
-        lines.append('    throw PhysStatsError.lengthMismatch("corr")')
-        lines.append("}")
+        size = str(vals[0].size)
+        square = str(vals[0].size * vals[0].size)
+        for cond, label in (
+            ("values.count == " + size, "value"),
+            ("stdDevs.count == " + size, "std_dev"),
+            ("correlation == nil || correlation?.count == " + square, "corr"),
+        ):
+            lines.extend(
+                (
+                    "guard " + cond + " else {",
+                    '    throw PhysStatsError.lengthMismatch("' + label + '")',
+                    "}",
+                )
+            )
     return lines
 
 
@@ -531,61 +530,6 @@ def tsv_source(funcs: list[Func]) -> str:
         if not wrapped(funcs, n)
     ]
     return "".join(row + "\n" for row in rows)
-
-
-def sections(text: str) -> dict[str, str]:
-    """Map each normalised header name of a page to the text below it."""
-    out: dict[str, str] = {}
-    name = None
-    buf: list[str] = []
-    for line in text.splitlines():
-        head = re.match(r"#{1,6}\s+(.*)", line)
-        if head:
-            if name is not None:
-                out[name] = "\n".join(buf)
-            name = norm(re.sub(r"[`()\s]", "", head[1]))
-            buf = []
-        else:
-            buf.append(line)
-    if name is not None:
-        out[name] = "\n".join(buf)
-    return out
-
-
-def keep_blocks(body: str) -> list[str]:
-    """Return the blocks of a function section that the Swift page keeps."""
-    wanted = (
-        "**In plain words:**",
-        "**Inputs:**",
-        "**Result:**",
-        "**It fails when:**",
-        "**Method:**",
-    )
-    blocks = [b.strip() for b in re.split(r"\n\s*\n", body)]
-    return [b for b in blocks if b.startswith(wanted)]
-
-
-def first_sentence(text: str) -> str:
-    """Return the text up to its first full stop."""
-    return text.split(". ", 1)[0].rstrip(".").replace("|", "/")
-
-
-def inputs_cell(blocks: list[str]) -> str:
-    """Return the table cell with the inputs and their units."""
-    for block in blocks:
-        if block.startswith("**Inputs:**"):
-            lines = block.splitlines()[1:]
-            items = [first_sentence(line[2:]) for line in lines if line[:2] == "- "]
-            return "; ".join(items)
-    return "none"
-
-
-def result_cell(blocks: list[str]) -> str:
-    """Return the table cell with the result and its unit."""
-    for block in blocks:
-        if block.startswith("**Result:**"):
-            return first_sentence(block.removeprefix("**Result:**").strip())
-    return "text"
 
 
 def bases(funcs: list[Func]) -> dict[str, list[Func]]:
