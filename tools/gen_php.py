@@ -361,7 +361,8 @@ def render_method(func: Func) -> list[str]:
     lines.append("    {")
     lines += ["        " + text for text in prelude(func)]
     call = f"$f->{func.cname}({', '.join(cargs)})"
-    lines.append(f"        Native::check({call}, $d);")
+    checker = "checkAbsent" if "ratio_interval" in func.cname else "check"
+    lines.append(f"        Native::{checker}({call}, $d);")
     lines.append(f"        return {expr};")
     lines.append("    }")
     return lines
@@ -372,7 +373,7 @@ def direct_method(func: Func, name: str, php: list[str], doc: list[str]) -> list
     ret = "string" if "char" in func.ret else "int"
     cargs = ", ".join("$" + camel(p.name) for p in func.params)
     call = f"Native::ffi()->{func.cname}({cargs})"
-    body = f"\\FFI::string({call})" if ret == "string" else call
+    body = call
     signature = ", ".join(php)
     lines = [*doc, f"    public static function {name}({signature}): {ret}", "    {"]
     lines.append(f"        return {body};")

@@ -21,14 +21,14 @@ final class Stats
      */
     public static function errorKindName(int $code): string
     {
-        return \FFI::string(Native::ffi()->rm_physstats_error_kind_name($code));
+        return Native::ffi()->rm_physstats_error_kind_name($code);
     }
 
     /** version
      */
     public static function version(): string
     {
-        return \FFI::string(Native::ffi()->rm_physstats_version());
+        return Native::ffi()->rm_physstats_version();
     }
 
     /** Median discovery significance in Gaussian standard deviations.
@@ -1114,7 +1114,7 @@ final class Stats
         $f = Native::ffi();
         $d = Native::detail();
         $out = $f->new('double[2]');
-        Native::check($f->rm_physstats_count_ratio_interval(Native::u32($a, 'a'), Native::u32($b, 'b'), $exposureA, $exposureB, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
+        Native::checkAbsent($f->rm_physstats_count_ratio_interval(Native::u32($a, 'a'), Native::u32($b, 'b'), $exposureA, $exposureB, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
         return Native::list($out, 2);
     }
 
@@ -1127,7 +1127,7 @@ final class Stats
         $f = Native::ffi();
         $d = Native::detail();
         $out = $f->new('float[2]');
-        Native::check($f->rm_physstats_count_ratio_interval_f32(Native::u32($a, 'a'), Native::u32($b, 'b'), $exposureA, $exposureB, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
+        Native::checkAbsent($f->rm_physstats_count_ratio_interval_f32(Native::u32($a, 'a'), Native::u32($b, 'b'), $exposureA, $exposureB, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
         return Native::list($out, 2);
     }
 
@@ -1140,7 +1140,7 @@ final class Stats
         $f = Native::ffi();
         $d = Native::detail();
         $out = $f->new('double[2]');
-        Native::check($f->rm_physstats_hardness_ratio_interval(Native::u32($hard, 'hard'), Native::u32($soft, 'soft'), $exposureHard, $exposureSoft, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
+        Native::checkAbsent($f->rm_physstats_hardness_ratio_interval(Native::u32($hard, 'hard'), Native::u32($soft, 'soft'), $exposureHard, $exposureSoft, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
         return Native::list($out, 2);
     }
 
@@ -1153,7 +1153,7 @@ final class Stats
         $f = Native::ffi();
         $d = Native::detail();
         $out = $f->new('float[2]');
-        Native::check($f->rm_physstats_hardness_ratio_interval_f32(Native::u32($hard, 'hard'), Native::u32($soft, 'soft'), $exposureHard, $exposureSoft, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
+        Native::checkAbsent($f->rm_physstats_hardness_ratio_interval_f32(Native::u32($hard, 'hard'), Native::u32($soft, 'soft'), $exposureHard, $exposureSoft, $cl, Native::u32($method, 'method'), $priorA, $priorB, \FFI::addr($out), \FFI::addr($d)), $d);
         return Native::list($out, 2);
     }
 
@@ -2645,6 +2645,6 @@ final class Stats
      */
     public static function noteText(int $note): string
     {
-        return \FFI::string(Native::ffi()->rm_phys_stats_note_text($note));
+        return Native::ffi()->rm_phys_stats_note_text($note);
     }
 }

@@ -95,6 +95,14 @@ final class Native
         throw new PhysStatsException($kind, $text, intdiv($code, 256), $info);
     }
 
+    /** Like check, but a return code of 6 (no upper limit) is not an error: the value is NAN. */
+    public static function checkAbsent(int $code, \FFI\CData $detail): void
+    {
+        if ($code % 256 !== 6) {
+            self::check($code, $detail);
+        }
+    }
+
     /**
      * Copy the fields of an error detail record.
      *
