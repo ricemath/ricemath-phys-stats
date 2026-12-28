@@ -45,7 +45,7 @@ In a web server, `ffi.enable` has the default value `preload`. Then FFI works on
 Use one of these ways:
 
 - Set `ffi.enable=1` in the `php.ini` of the web server. Do this only when no user can run their own PHP code on that server, because FFI can call any native code.
-- Or keep `ffi.enable=preload`, and preload a file with `opcache.preload`. The file calls `FFI::load()` or `FFI::scope()` for your own header. The package builds its own FFI object with `FFI::cdef`, which `preload` does not allow in a request. For this reason, use the first way for this package, or run the calculation in a command line script that the web server starts.
+- Or keep `ffi.enable=preload`. FFI then works only in a script that `opcache.preload` loads when the server starts. The package makes its FFI object with `FFI::cdef` at run time, so this way does not work for the package as it is. Then run the calculation in a command line script that the web server starts, or use the first way.
 
 ## Complete example
 
