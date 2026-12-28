@@ -1,10 +1,10 @@
 # Batch timings
 
-Measured on 2026-12-15 with an Intel Xeon E5-2699 v4 processor (Broadwell,
+Measured on 2026-12-27 with an Intel Xeon E5-2699 v4 processor (Broadwell,
 x86 family 6, model 79). Compiler: `rustc 1.100.1 (20ddd0171 2026-11-25)`.
 The active kernel was AVX2. These are native measurements. NEON was not measured.
 
-Each cell is the median of seven samples. Each sample runs for at least 15 ms.
+Each cell is the median of five runs of the program (each run takes its own median of seven samples). Each sample runs for at least 15 ms.
 Times are nanoseconds per element. Lower is better. Input and output storage is
 allocated before timing. Each call reads inputs and writes caller-owned output.
 The scalar loop calls `onoff_profile_b` for each element. The scalar batch uses
@@ -13,17 +13,29 @@ hardware dispatch. The program checks both batch outputs against the scalar bits
 
 | Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) | Kernel |
 |---|---|---|---|---|---|---|
-| onoff_profile_b_batch | f32 | 64 | 37.39 | 45.29 | 37.32 | avx2 |
-| onoff_profile_b_batch | f64 | 64 | 22.87 | 26.67 | 36.50 | avx2 |
-| onoff_profile_b_batch | f32 | 1000 | 43.48 | 47.93 | 38.18 | avx2 |
-| onoff_profile_b_batch | f64 | 1000 | 20.64 | 41.50 | 33.97 | avx2 |
-| onoff_profile_b_batch | f32 | 100000 | 44.29 | 48.76 | 31.96 | avx2 |
-| onoff_profile_b_batch | f64 | 100000 | 19.70 | 30.32 | 38.50 | avx2 |
+| onoff_profile_b_batch | f32 | 64 | 37.92 | 46.18 | 8.34 | avx2 |
+| onoff_profile_b_batch | f64 | 64 | 19.83 | 24.70 | 11.92 | avx2 |
+| onoff_profile_b_batch | f32 | 1000 | 36.61 | 43.09 | 6.83 | avx2 |
+| onoff_profile_b_batch | f64 | 1000 | 19.25 | 24.82 | 10.96 | avx2 |
+| onoff_profile_b_batch | f32 | 100000 | 43.22 | 46.96 | 7.52 | avx2 |
+| onoff_profile_b_batch | f64 | 100000 | 19.18 | 27.89 | 11.35 | avx2 |
 
-The gain is small. For 100,000 `f32` elements, SIMD is about 1.39 times as fast
-as the scalar loop. For `f64`, SIMD is slower than the scalar loop at every size.
-At 100,000 `f64` elements, it is also slower than the scalar batch. There is no
-speed guarantee. Processor load and inputs can change the result.
+Before the repair (same machine, median of five runs), the SIMD batch took 32 to 38 ns
+per `f64` element and 29 to 38 ns per `f32` element. For `f64` it was 1.4 to 1.9 times
+slower than the scalar loop (for example 33.0 against 19.3 ns at 1000 elements). The
+`f32` kernel was about as fast as the loop (about 33 ns against 37 ns at 1000 elements).
+
+Cause: the arithmetic was correct, but each operation of a group went through small
+functions and closures, arrays and a per-element check, called from code without
+`#[target_feature(enable = "avx2")]`. Each vector then passed through memory. The
+repair is one `unsafe` AVX2 kernel for `f32` and one for `f64` with the whole loop inside. It
+loads the slices directly, checks a full group with vector compares and one mask, and
+uses the scalar function only for a group that has an invalid lane or a non-finite
+result. The bits stay equal to the scalar function (no fused multiply-add, same order).
+After the repair, SIMD is faster than the scalar loop in all six rows: about 5 times
+for `f32` and 1.7 to 1.8 times for `f64` at 1000 elements. Both x86-64 kernels (`f32`
+and `f64`) keep AVX2. The NEON kernel was not changed or measured. Processor load and
+inputs can change the result; there is no speed guarantee, and no test asserts a time.
 
 Inputs vary by lane index `i`: `n_on = 10 + i % 101`, `n_off = 20 + i % 79`,
 `tau = 0.5 + i % 11`, and `s = i % 37`. All inputs are valid. These timings do
