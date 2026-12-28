@@ -110,8 +110,11 @@ final class ReplayTests: XCTestCase {
             default:
                 XCTFail("unknown row \(f[0])")
             }
-            Self.replayed.insert(f[0] == "bayes" || f[0] == "median" || f[0] == "exact" || f[0] == "wilson"
-                ? "fraction" : f[0])
+            let names = [
+                "bayes": "fraction_interval_bayes", "median": "fraction_median_bayes",
+                "exact": "fraction_interval_exact", "wilson": "fraction_interval_wilson",
+            ]
+            Self.replayed.insert(names[f[0]] ?? f[0])
             used += 1
         }
         XCTAssertGreaterThan(used, 0)
