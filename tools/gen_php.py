@@ -357,14 +357,11 @@ def render_method(func: Func) -> list[str]:
         return direct_method(func, name, php, lines)
     signature = ", ".join(php)
     suffix = f": {ret}" if ret else ""
-    lines.append(f"    public static function {name}({signature}){suffix}")
-    lines.append("    {")
+    lines.extend((f"    public static function {name}({signature}){suffix}", "    {"))
     lines += ["        " + text for text in prelude(func)]
     call = f"$f->{func.cname}({', '.join(cargs)})"
     checker = "checkAbsent" if "ratio_interval" in func.cname else "check"
-    lines.append(f"        Native::{checker}({call}, $d);")
-    lines.append(f"        return {expr};")
-    lines.append("    }")
+    lines.extend((f"        Native::{checker}({call}, $d);", f"        return {expr};", "    }"))
     return lines
 
 
@@ -376,8 +373,7 @@ def direct_method(func: Func, name: str, php: list[str], doc: list[str]) -> list
     body = call
     signature = ", ".join(php)
     lines = [*doc, f"    public static function {name}({signature}): {ret}", "    {"]
-    lines.append(f"        return {body};")
-    lines.append("    }")
+    lines.extend((f"        return {body};", "    }"))
     return lines
 
 
