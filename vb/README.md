@@ -74,6 +74,8 @@ Console.WriteLine("p = " & r.Value.ToString("0.000000", Globalization.CultureInf
 
 It prints `p = 0.001762 +/- 0.001186`.
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) explains `std_dev`, warnings, unavailable outputs, correlated inputs and the first-order method.
+
 A function with more than one output gives an `IReadOnlyList(Of UncertainOutput)`. `IsAvailable` tells if an output has a result. `Get()` throws a `PhysStatsException` of kind `Unavailable` for an output that is not available.
 
 When the value plus or minus two standard deviations of an input leaves its range, the result is complete and has a warning that names the input. A negative, infinite or NaN standard deviation throws a `PhysStatsException` of kind `BadStdDev`.
