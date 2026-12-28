@@ -31,7 +31,7 @@ dotnet add reference csharp/src/RiceMath.PhysStats.csproj
 
 Run `dotnet add reference` in the folder of your own project, and give the path of the project file in the copy.
 To build the package from the source, run `bash csharp/pack.sh` after `cargo build --release -p ricemath-phys-stats-capi`.
-It writes `target/csharp/pkg/RiceMath.PhysStats.<version>.nupkg` and replays the fixtures against that package.
+It writes `target/csharp/pkg/RiceMath.PhysStats.<version>.nupkg` and runs the C# test program against that package.
 
 Reference `RiceMath.PhysStats.dll` from your project. The assembly needs .NET 10 or later.
 It finds the native library in this order:
