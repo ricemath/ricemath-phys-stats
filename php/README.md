@@ -2,9 +2,139 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-phys-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-phys-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-phys-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-phys-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-phys-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-phys-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-phys-stats/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-phys-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-phys-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-phys-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-phys-stats/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-phys-stats/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-phys-stats/blob/main/vb/README.md)
 
-<!-- package: in preparation -->
+This library does statistics for experiments that count rare events. You count events, for example the flashes in a detector, and you want to know if the count is only chance. The library gives you the probability of such a count and the strength of the evidence. It also gives you limits: the largest signal that your data still allows. Scientists in physics and astronomy use it, and so can anyone who counts rare events. For example: a detector counts 12 events when the background should give only 4. The library tells you how rare this is, as a p-value and as a significance in standard deviations.
 
-The PHP package is in preparation. A PHP program can call the C library of this project now with the FFI extension of PHP. Use the page [C](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md) now.
+PHP 8.2 or later calls the same native statistics library through the FFI extension (`ext-ffi`).
+The package has no other PHP dependency. The class `RiceMath\PhysStats\Stats` has one static method for each function of the C library.
+
+## Install
+
+The package is not on a package index. Use the files of this repository.
+
+1. Copy the `php/` folder of this repository into your project.
+2. Build the C library with cargo:
+
+   ```sh
+   cargo build --release -p ricemath-phys-stats-capi
+   ```
+
+   This makes `target/release/libricemath_phys_stats_capi.so` (`.dylib` on macOS, `ricemath_phys_stats_capi.dll` on Windows).
+3. Tell Composer where the folder is. In the `composer.json` of your project:
+
+   ```json
+   {
+       "repositories": [{"type": "path", "url": "php"}],
+       "require": {"ricemath/phys-stats": "*"}
+   }
+   ```
+
+   Then run `composer update`. Without Composer, use `require 'php/src/autoload.php';`.
+4. Turn on FFI. In `php.ini` set `ffi.enable=1` for a command line program, or run `php -d ffi.enable=1 script.php`.
+
+The package looks for the library in this order:
+
+1. The file that the environment variable `RICEMATH_PHYS_STATS_LIB` names.
+2. The folder `php/lib/` of the package. Put a copy of the library there.
+3. The search of the system (for example `LD_LIBRARY_PATH`).
+
+When no place works, the exception names each place that it tried.
+
+### Web server
+
+In a web server, `ffi.enable` has the default value `preload`. Then FFI works only in a preloaded script, not in a page request.
+Use one of these ways:
+
+- Set `ffi.enable=1` in the `php.ini` of the web server. Do this only when no user can run their own PHP code on that server, because FFI can call any native code.
+- Or keep `ffi.enable=preload`, and preload a file with `opcache.preload`. The file calls `FFI::load()` or `FFI::scope()` for your own header. The package builds its own FFI object with `FFI::cdef`, which `preload` does not allow in a request. For this reason, use the first way for this package, or run the calculation in a command line script that the web server starts.
+
+## Complete example
+
+Save this as `example.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/../src/autoload.php';
+
+use RiceMath\PhysStats\Measured;
+use RiceMath\PhysStats\PhysStatsException;
+use RiceMath\PhysStats\Stats;
+
+echo 'Normal upper tail at zero = ', Stats::normalSf(0.0), "\n";
+[$p, $z] = Stats::discoveryPValue(10, 3.2);
+printf("p = %.6e\nZ = %.4f\n", $p, $z);
+[$low, $high] = Stats::fractionIntervalWilson(3, 10, 0.9);
+printf("Wilson interval = %.4f to %.4f\n", $low, $high);
+printf("Cash = %.4f\n", Stats::cash([3, 0, 12, 5], [2.5, 1.25, 9.0, 6.5]));
+$result = Stats::asimovDiscoveryZU(new Measured(10.0, 1.0), new Measured(100.0, 5.0));
+printf("Z = %.4f +- %.4f, note %d\n", $result->value, $result->stdDev, $result->note);
+try {
+    Stats::zFromP(-1.0);
+} catch (PhysStatsException $error) {
+    echo $error->kind->name, ': ', $error->field(), "\n";
+}
+```
+
+Run it with:
+
+```sh
+RICEMATH_PHYS_STATS_LIB=target/release/libricemath_phys_stats_capi.so php -d ffi.enable=1 php/examples/example.php
+```
+
+It prints:
+
+```output
+Normal upper tail at zero = 0.5
+p = 1.761888e-3
+Z = 2.9179
+Wilson interval = 0.1269 to 0.5583
+Cash = -38.4492
+Z = 0.9840 +- 0.0997, note 0
+InvalidInput: p
+```
+
+## Errors
+
+Every call either returns a value or throws `RiceMath\PhysStats\PhysStatsException`. No call returns a status code.
+The exception has these fields:
+
+- `kind`: a case of the enum `ErrorKind`: `Ok`, `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `BadStdDev`, `BadCorrelation`, `Unavailable`, or `Package`. `Package` means that the package found the fault: a bad argument (a negative count, a list of the wrong length) or a library that did not load.
+- `position`: the one-based place of the input that the library blames, or 0.
+- `detail`: the fields of the C error detail that were set: `set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`, `field` and `reason`. The methods `field()` and `reason()` give the two texts.
+- `getMessage()`: the kind, the code, the field and the reason in one text.
+
+The example above catches an invalid p-value and prints its kind and field.
+
+## Numbers with a standard deviation
+
+A call whose name ends in `U` takes `Measured` inputs and gives the result with its standard deviation.
+`new Measured($value, $stdDev)` holds a number and its standard deviation, in the unit of the number.
+`Measured::exact($value)` is a number with a standard deviation of 0. Count inputs stay plain integers.
+
+A `MeasuredResult` has `value`, `stdDev` and `note`. The note is 0 when there is no warning.
+When the note is not 0, the result is complete and valid, but the interval of plus or minus two standard deviations of one input leaves its range.
+`noteKind()` is 1 for "near a limit" and 2 for "unavailable". `noteInput()` is the one-based place of that real input.
+`noteText()` gives the note as text.
+
+A call whose name ends in `Propagate` takes a list of values, a list of standard deviations and an optional matrix of correlations (a list of rows; `null` means independent inputs).
+It gives a `Propagated` object: `result` (a `MeasuredResult`, or a list of them when the function has several results) and `gradient` (the partial derivatives; for several results, one row of inputs for each result, one after the other).
+A negative standard deviation gives `BadStdDev`. A matrix that is not valid gives `BadCorrelation`.
+
+## Types, units and names
+
+Use `float` for real numbers and `int` for counts. Counts go from 0 to 4,294,967,295 in the package; the C library has smaller limits for each function (see the sections below).
+A function with the end `F32` works in single precision (`float` in C). The other functions work in double precision.
+Means are expected event counts. Probabilities and ratios have no unit. Significances are Gaussian standard deviations.
+Several results are a list: `[$p, $z]`, `[$lower, $upper]`, and so on. A function that gives counts gives a list of integers.
+A count ratio or hardness ratio limit may have no upper limit. The upper value is then `NAN`.
+An array input (for example the counts of `cash`) is a PHP list. All lists of one call must have the same length.
+Input names follow the mathematical notation; PHP changes underscores to camel case, for example `sigma_b` becomes `$sigmaB` and `mu_max` becomes `$muMax`.
+The calls keep no state, so many requests can call them at the same time in different processes.
+
+No C functions are excluded. The Rust-only batch functions are not part of the C library.
+Not in this language: onoff_profile_b_batch, batch_kernel
 
 ## Functions
 
@@ -1487,7 +1617,9 @@ Stats::wstatF32(array $onCounts, array $offCounts, array $modelSignal, float $ta
 
 ## Release notes
 
-No release yet.
+### 0.1.2
+
+The PHP package over the C library with FFI: a static method for each C function, in double and in single precision, the measured and propagate forms with standard deviations and notes, and one exception class.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

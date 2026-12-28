@@ -40,7 +40,7 @@ $near = Stats::upperLimitU(4, new Measured(0.99, 0.05));
 check($near->noteKind() === 1 && $near->noteInput() === 1, 'note of a result near a limit');
 check($near->noteText() === Stats::noteText($near->note) && $near->noteText() !== '', 'note text');
 $clean = Stats::normalSfU(new Measured(0.5, 0.1));
-check($clean->note === 0 && $clean->noteText() === '', 'no note for a clean result');
+check($clean->note === 0 && $clean->noteKind() === 0, 'no note for a clean result');
 
 // A failed call leaves the next call in a good state.
 check(Stats::normalSf(0.0) === 0.5, 'the library works after an error');
