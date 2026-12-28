@@ -41,7 +41,7 @@ Module Program
         Dim list As New List(Of String())
         For Each line In File.ReadAllLines(path)
             If line.Length > 0 AndAlso line(0) <> "#"c Then
-                Dim f = line.Split(vbTab(0))
+                Dim f = line.Split(ControlChars.Tab)
                 If f(0) = name Then
                     list.Add(f)
                 End If
@@ -95,8 +95,7 @@ Module Program
         Dim eps = Math.Pow(2, If(single1, -23, -52))
         For Each c In table
             Dim at = path & ": " & c(0) & " " & c(1) & "[" & c(3) & "]"
-            Dim args = Reals(c(2).Replace("_", ",").Split(","c).Last(), ","c)
-            If c(2).Contains("_") Then args = Reals(c(2).Split("_"c).Last(), ","c)
+            Dim args = Reals(c(2), ","c)
             Try
                 Dim result = If(single1, CallSingle(name, args), CallDouble(name, args))
                 If c(4) <> "-" Then
