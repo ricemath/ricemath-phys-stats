@@ -464,7 +464,7 @@ def render_blocks(funcs: list[Func], root: Path) -> tuple[str, str]:
         code = "\n".join(signature_line(f) for f in groups[name])
         sections.append(f"### {camel(name)}\n\n```php\n{code}\n```\n\n{link_fix(body)}\n")
     for name, forms in groups.items():
-        if name not in docs and not name.startswith(("error_kind", "version", "note_text")):
+        if name not in docs:
             table.append(f"| `{camel(name)}` | see the C header | {forms[0].doc} |")
     return "\n".join(table) + "\n", "\n".join(sections)
 

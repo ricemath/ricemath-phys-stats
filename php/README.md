@@ -59,6 +59,10 @@ The PHP package is in preparation. A PHP program can call the C library of this 
 | `cstat` | `counts`: the observed counts per bin; `model`: the expected count per bin | A number, 0 or more |
 | `cstatExpected` | `model`: the expected counts | `[mean, variance]`, two numbers |
 | `wstat` | `on_counts`: the counts in the signal region; `off_counts`: the counts in the control region; `tau`: the control exposure divided by the signal exposure; `model_signal`: the expected signal per bin | A number, 0 or more |
+| `errorKind` | see the C header |  |
+| `errorKindName` | see the C header |  |
+| `version` | see the C header |  |
+| `noteText` | see the C header | Static zero-terminated text for a note; never null. |
 
 <!-- END GENERATED: tools/gen_php.py table -->
 
