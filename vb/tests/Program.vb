@@ -90,7 +90,7 @@ Module Program
     End Function
 
     Private Sub Replay(label As String, path As String, name As String, single1 As Boolean)
-        Dim table = Rows(path, If(single1, name & "_f32", name))
+        Dim table = Rows(path, name)
         Check(table.Count > 0, "no rows for " & name & " in " & path)
         Dim eps = Math.Pow(2, If(single1, -23, -52))
         For Each c In table
