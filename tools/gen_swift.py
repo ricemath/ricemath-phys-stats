@@ -437,10 +437,12 @@ def dispatch_source(funcs: list[Func]) -> str:
         need = len([p for p in func.params if p.kind in {"real", "count"}])
         text += '    case "' + func.base + '":\n'
         text += "        guard a.count == " + str(need) + " else { throw arity(name, a.count) }\n"
+        text += "        if single {\n"
         if func.base in singles:
-            text += "        if single {\n"
             text += "".join("            " + line + "\n" for line in plain_case(singles[func.base], True))
-            text += "        }\n"
+        else:
+            text += "            return nil\n"
+        text += "        }\n"
         text += "".join("        " + line + "\n" for line in plain_case(func, False))
     text += "    default:\n        return nil\n    }\n}\n\n"
     return text + uncertain_dispatch(funcs)
@@ -456,10 +458,12 @@ def uncertain_case(func: Func, prop: Func) -> list[str]:
     first = ", ".join(counts + reals)
     second = ", ".join([*counts, "values: v", "stdDevs: d", "correlation: nil"])
     wrap = "m" if result_type(func).startswith("[") else "[m]"
+    size = str(len(func.of("count")))
     return [
         "let m = try PhysStats." + func.name + "(" + first + ")",
         "let p = try PhysStats." + prop.name + "(" + second + ")",
-        "return (" + wrap + ", p)",
+        "let out = c.count > " + size + " ? Int(c[" + size + "]) : 0",
+        "return UncertainCase(measured: " + wrap + ", propagated: p, output: out, counts: " + size + ")",
     ]
 
 
@@ -469,7 +473,7 @@ def uncertain_dispatch(funcs: list[Func]) -> str:
     text = "/// Call the measured form and the propagate form by the C name; nil when unknown.\n"
     text += "func dispatchUncertain(\n"
     text += "    _ name: String, _ c: [UInt32], _ v: [Double], _ d: [Double]\n"
-    text += ") throws -> ([UncertainResult], PropagationResult)? {\n    switch name {\n"
+    text += ") throws -> UncertainCase? {\n    switch name {\n"
     for func in funcs:
         if func.form != "u":
             continue
