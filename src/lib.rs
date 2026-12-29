@@ -18,6 +18,8 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate has two dependencies: `libm`, and `ricemath-core`, which supplies the shared
+//! measured-value types (`Measured`, `Uncertain`, `Fraction`) used by the `_u` functions.
 //!
 //! ```
 //! use ricemath_phys_stats::{poisson_sf, z_from_p};

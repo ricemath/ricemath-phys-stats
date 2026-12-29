@@ -32,7 +32,7 @@ Supported versions and platforms:
 
 - Rust 1.85 or later. The crate uses edition 2024.
 - The code is pure Rust. It has no system library and no build script. It builds on each target that Rust supports.
-- The only dependency is `libm`. All results are the same on every platform.
+- The crate has two dependencies: `libm`, for the elementary functions, and `ricemath-core`, which supplies the shared measured-value types (`Measured`, `Uncertain`, `Fraction` and the warnings) used by the `_u` functions. All results are the same on every platform.
 - The tests also build the crate for `thumbv7em-none-eabihf` (a small embedded chip) and for `wasm32-unknown-unknown` (WebAssembly), without `std`.
 
 For `no_std`, add `default-features = false` to the dependency entry. The same public functions stay available.
