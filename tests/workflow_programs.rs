@@ -22,7 +22,7 @@ fn workflows() -> Option<Vec<(String, String)>> {
     Some(out)
 }
 
-/// Names of the form LIB_X that occur in `text` (not at the start of a longer word).
+/// Names of the form `LIB_X` that occur in `text` (not at the start of a longer word).
 fn lib_names(text: &str) -> BTreeSet<String> {
     let bytes = text.as_bytes();
     let mut set = BTreeSet::new();
@@ -89,9 +89,11 @@ fn given_a_workflow_when_a_lib_name_is_used_then_it_is_defined() {
                 (key.starts_with("LIB_") && !key.contains(' ')).then(|| key.to_string())
             })
             .collect();
-        for u in used.difference(&defined) {
-            panic!("{name}: {u} is used but defined nowhere");
-        }
+        let missing: Vec<&String> = used.difference(&defined).collect();
+        assert!(
+            missing.is_empty(),
+            "{name}: {missing:?} used but defined nowhere"
+        );
     }
 }
 
