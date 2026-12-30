@@ -1,0 +1,1 @@
+- Repository: the gate checks the small rules of the repository (files, one version for each package, pinned workflows, links, plain words, crate file); the release workflows add a parts list (SBOM) and a build proof for the crate file and the C archives, and the C archives hold a pkg-config file.

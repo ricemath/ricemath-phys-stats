@@ -442,9 +442,10 @@ def signature_line(func: Func) -> str:
 
 def link_fix(body: str) -> str:
     """Return a section body with links that point to the PHP names."""
+    # docs/pages/ and php/ are in different folders: a link into docs/guide/ changes with it.
     return re.sub(
         r"\[(\w+)\]\(#(\w+)\)", lambda m: f"[{camel(m[1])}](#{camel(m[2]).lower()})", body
-    )
+    ).replace("](../guide/", "](../docs/guide/")
 
 
 def render_blocks(funcs: list[Func], root: Path) -> tuple[str, str]:
