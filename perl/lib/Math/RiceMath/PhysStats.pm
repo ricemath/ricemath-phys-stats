@@ -53,6 +53,7 @@ my @TABLE = (
     [qw(fraction_interval_wilson k n cl)],
 );
 my %PAIR = map { $_ => 1 } qw(p_value_from_q p_value_q_tilde);
+
 my %COUNT = map { $_ => 1 } qw(n n_on n_off k);
 
 # Functions that fill a list of values, and those whose outputs are counts.
