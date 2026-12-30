@@ -106,6 +106,11 @@ except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
 
+step "joined files of the tasks"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
+
 step "third-party compiled crate licence texts"
 python3 -I tools/third_party_notices.py --check
 
@@ -256,10 +261,6 @@ python3 -I tools/check_specs.py
 step "user text: no plan row, no task name in the pages, the citations and the doc comments"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
-
-step "user pages: function sections, plain words, footer (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "bibliography register: entries, method sections, gap list, written files (standard-library check)"
 python3 -I tests/bibliography/test_bibliography.py
@@ -1026,4 +1027,12 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

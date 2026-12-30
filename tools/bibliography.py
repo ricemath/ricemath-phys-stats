@@ -3,7 +3,7 @@
 `python3 -I tools/bibliography.py --check` finds each gap in the register and each written file
 that is out of date. `--write` makes the written files: docs/bibliography/works.bib,
 docs/pages/bibliography.md, the `# References` part of each rustdoc, a Sources line in
-docs/pages/functions.md and one README line. The form of the register is in
+docs/pages/functions.md. The form of the register is in
 docs/bibliography/README.md. Standard library only.
 """
 
@@ -386,12 +386,6 @@ def render_page(reg: Register) -> str:
     return "\n".join(out)
 
 
-def counts(reg: Register) -> tuple[int, int, int]:
-    """Count the public functions, the complete ones and the gaps."""
-    names = list(reg.public)
-    return len(names), sum(reg.complete(n) for n in names), sum(n in reg.gaps for n in names)
-
-
 def rewrite_functions_page(reg: Register, text: str) -> str:
     """Give functions.md with one Sources line in each function section."""
     parts = re.split(r"^(?=#{2,3} )", text, flags=re.MULTILINE)
@@ -416,21 +410,7 @@ def rewrite_functions_page(reg: Register, text: str) -> str:
     return "".join(parts)
 
 
-def rewrite_readme(reg: Register, text: str) -> str:
-    """Give README.md with the one Bibliography line under the Sources heading."""
-    total, done, gaps = counts(reg)
-    line = (
-        f"**Bibliography:** {done} of {total} public functions have a complete source or "
-        f"derivation and {gaps} are listed as gaps. "
-        f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
-    )
-    lines = text.splitlines()
-    old = [i for i, x in enumerate(lines) if x.startswith("**Bibliography:**")]
-    if old:
-        del lines[old[0] - 1 : old[0] + 1]
-    at = lines.index("## Sources")
-    lines[at + 1 : at + 1] = ["", line]
-    return "\n".join(lines) + "\n"
+NOT_IN_GIT = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def generated(reg: Register) -> dict[Path, str]:
@@ -445,9 +425,6 @@ def generated(reg: Register) -> dict[Path, str]:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         out[page] = rewrite_functions_page(reg, page.read_text(encoding="utf-8"))
-    readme = root / "README.md"
-    if readme.is_file() and "## Sources" in readme.read_text(encoding="utf-8").splitlines():
-        out[readme] = rewrite_readme(reg, readme.read_text(encoding="utf-8"))
     return out
 
 
@@ -456,7 +433,10 @@ def run_check(root: Path) -> list[str]:
     reg = Register(root)
     errors = check_entries(reg) + check_gaps(reg) + check_specs(reg)
     for path, text in generated(reg).items():
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if path.relative_to(root).as_posix() in NOT_IN_GIT:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
             errors.append(
                 f"{path.relative_to(root)}: out of date; "
                 "run python3 -I tools/bibliography.py --write"

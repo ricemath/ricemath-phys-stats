@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository (documents, tools, other language folders), not of the crate.
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs", "!/tests/readme_for_users.rs",
     # Tests that read a file outside the package or start python3, node, git, bash or a
     # compiler, with the support files that only they use. The gate still runs them.
     "!/tests/ada_uncertain_coverage.rs", "!/tests/ada_uncertain_docs.rs",
