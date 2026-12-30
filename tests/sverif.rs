@@ -823,6 +823,17 @@ fn repo_text(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
+/// The text of a joined file: `tools/parts.py --show` makes it, so a fresh clone needs no earlier write.
+fn joined_text(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "{name}: tools/parts.py --show failed");
+    String::from_utf8(out.stdout).expect("utf-8 text")
+}
+
 /// The ten modules of the scope list, in the order of the bullets of `PLAN.md`.
 const SCOPE_MODULES: [(&str, &str); 10] = [
     ("Gaussian tails", "normal"),
@@ -933,7 +944,7 @@ fn d6_4_citations_match_specs_and_no_locator() {
             }
         }
     }
-    let provenance = repo_text("PROVENANCE.md");
+    let provenance = joined_text("PROVENANCE.md");
     let tail = &provenance[provenance.find("## Citations in the specs").expect("citations section")..];
     for line in tail.lines().filter(|l| l.starts_with("| ") && l.contains("`spec/")) {
         let surname = line[2..].split(',').next().unwrap();

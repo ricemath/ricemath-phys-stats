@@ -174,9 +174,9 @@ def test_direct_ref_with_locator_is_complete() -> None:
 
 
 def test_written_file_that_differs_fails() -> None:
-    """Written bib file and written rustdoc that differ both fail."""
+    """A rustdoc that differs fails; the bib file is written, not compared."""
     bib_errors = edit("docs/bibliography/works.bib", "A paper", "Another paper")
-    assert any(e.startswith("docs/bibliography/works.bib: out of date") for e in bib_errors)
+    assert not any(e.startswith("docs/bibliography/works.bib") for e in bib_errors), bib_errors
     doc_errors = edit("src/demo.rs", "# References", "# Sources")
     assert any(e.startswith("src/demo.rs: out of date") for e in doc_errors), doc_errors
 
