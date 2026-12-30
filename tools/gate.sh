@@ -262,10 +262,6 @@ step "user text: no plan row, no task name in the pages, the citations and the d
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
-step "user pages: function sections, plain words, footer (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "bibliography register: entries, method sections, gap list, written files (standard-library check)"
 python3 -I tests/bibliography/test_bibliography.py
 python3 -I tools/bibliography.py --check
@@ -1036,4 +1032,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
