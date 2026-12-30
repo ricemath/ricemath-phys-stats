@@ -290,12 +290,6 @@ c::rm_physstats_asimov_discovery_z_unc	int32_t rm_physstats_asimov_discovery_z_u
 c::rm_physstats_asimov_discovery_z_unc_f32	int32_t rm_physstats_asimov_discovery_z_unc_f32(float s, float b, float sigma_b, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_asimov_exclusion_z	int32_t rm_physstats_asimov_exclusion_z(double s, double b, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_asimov_exclusion_z_f32	int32_t rm_physstats_asimov_exclusion_z_f32(float s, float b, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_beta_cdf	int32_t rm_physstats_beta_cdf(double x, double a, double b, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_beta_cdf_f32	int32_t rm_physstats_beta_cdf_f32(float x, float a, float b, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_beta_quantile	int32_t rm_physstats_beta_quantile(double p, double a, double b, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_beta_quantile_f32	int32_t rm_physstats_beta_quantile_f32(float p, float a, float b, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cash	int32_t rm_physstats_cash(const uint32_t *counts, const double *model, size_t len, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cash_f32	int32_t rm_physstats_cash_f32(const uint32_t *counts, const float *model, size_t len, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_central_interval	int32_t rm_physstats_central_interval(uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_central_interval_f32	int32_t rm_physstats_central_interval_f32(uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_cls_expected_limits	int32_t rm_physstats_cls_expected_limits(double b, double cl, double (*out)[5], RmPhysstatsErrorDetail *detail);
@@ -306,12 +300,6 @@ c::rm_physstats_cls_upper_limit	int32_t rm_physstats_cls_upper_limit(uint32_t n,
 c::rm_physstats_cls_upper_limit_f32	int32_t rm_physstats_cls_upper_limit_f32(uint32_t n, float b, float cl, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_cls_values	int32_t rm_physstats_cls_values(uint32_t n, double s, double b, double (*out)[3], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_cls_values_f32	int32_t rm_physstats_cls_values_f32(uint32_t n, float s, float b, float (*out)[3], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_count_ratio_interval	int32_t rm_physstats_count_ratio_interval(uint32_t a, uint32_t b, double exposure_a, double exposure_b, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_count_ratio_interval_f32	int32_t rm_physstats_count_ratio_interval_f32(uint32_t a, uint32_t b, float exposure_a, float exposure_b, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cstat	int32_t rm_physstats_cstat(const uint32_t *counts, const double *model, size_t len, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cstat_expected	int32_t rm_physstats_cstat_expected(const double *model, size_t len, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cstat_expected_f32	int32_t rm_physstats_cstat_expected_f32(const float *model, size_t len, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_cstat_f32	int32_t rm_physstats_cstat_f32(const uint32_t *counts, const float *model, size_t len, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_discovery_count	int32_t rm_physstats_discovery_count(double b, double z, uint32_t *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_discovery_count_f32	int32_t rm_physstats_discovery_count_f32(float b, float z, uint32_t *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_discovery_p_value	int32_t rm_physstats_discovery_p_value(uint32_t n, double b, double (*out)[2], RmPhysstatsErrorDetail *detail);
@@ -322,26 +310,10 @@ c::rm_physstats_expected_cls_limit	int32_t rm_physstats_expected_cls_limit(doubl
 c::rm_physstats_expected_cls_limit_f32	int32_t rm_physstats_expected_cls_limit_f32(float sigma, float cl, float n_sigma, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_fc_acceptance	int32_t rm_physstats_fc_acceptance(double mu, double b, double cl, uint32_t (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_fc_acceptance_f32	int32_t rm_physstats_fc_acceptance_f32(float mu, float b, float cl, uint32_t (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_acceptance	int32_t rm_physstats_fc_gauss_acceptance(double m, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_acceptance_f32	int32_t rm_physstats_fc_gauss_acceptance_f32(float m, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_interval	int32_t rm_physstats_fc_gauss_interval(double x, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_interval_f32	int32_t rm_physstats_fc_gauss_interval_f32(float x, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_interval_sigma	int32_t rm_physstats_fc_gauss_interval_sigma(double x, double sigma, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fc_gauss_interval_sigma_f32	int32_t rm_physstats_fc_gauss_interval_sigma_f32(float x, float sigma, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_fc_interval	int32_t rm_physstats_fc_interval(uint32_t n, double b, double cl, double step, double mu_max, double (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_fc_interval_f32	int32_t rm_physstats_fc_interval_f32(uint32_t n, float b, float cl, float step, float mu_max, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_bayes	int32_t rm_physstats_fraction_interval_bayes(uint32_t k, uint32_t n, double cl, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_bayes_f32	int32_t rm_physstats_fraction_interval_bayes_f32(uint32_t k, uint32_t n, float cl, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_exact	int32_t rm_physstats_fraction_interval_exact(uint32_t k, uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_exact_f32	int32_t rm_physstats_fraction_interval_exact_f32(uint32_t k, uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_wilson	int32_t rm_physstats_fraction_interval_wilson(uint32_t k, uint32_t n, double cl, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_interval_wilson_f32	int32_t rm_physstats_fraction_interval_wilson_f32(uint32_t k, uint32_t n, float cl, float (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_median_bayes	int32_t rm_physstats_fraction_median_bayes(uint32_t k, uint32_t n, double prior_a, double prior_b, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_fraction_median_bayes_f32	int32_t rm_physstats_fraction_median_bayes_f32(uint32_t k, uint32_t n, float prior_a, float prior_b, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_gross_vitells_p_global	int32_t rm_physstats_gross_vitells_p_global(double q, double n_ref, double q_ref, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_gross_vitells_p_global_f32	int32_t rm_physstats_gross_vitells_p_global_f32(float q, float n_ref, float q_ref, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_hardness_ratio_interval	int32_t rm_physstats_hardness_ratio_interval(uint32_t hard, uint32_t soft, double exposure_hard, double exposure_soft, double cl, uint32_t method, double prior_a, double prior_b, double (*out)[2], RmPhysstatsErrorDetail *detail);
-c::rm_physstats_hardness_ratio_interval_f32	int32_t rm_physstats_hardness_ratio_interval_f32(uint32_t hard, uint32_t soft, float exposure_hard, float exposure_soft, float cl, uint32_t method, float prior_a, float prior_b, float (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_li_ma_z	int32_t rm_physstats_li_ma_z(uint32_t n_on, uint32_t n_off, double alpha, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_li_ma_z_f32	int32_t rm_physstats_li_ma_z_f32(uint32_t n_on, uint32_t n_off, float alpha, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_lower_limit	int32_t rm_physstats_lower_limit(uint32_t n, double cl, double *out, RmPhysstatsErrorDetail *detail);
@@ -352,14 +324,10 @@ c::rm_physstats_normal_cdf	int32_t rm_physstats_normal_cdf(double z, double *out
 c::rm_physstats_normal_cdf_f32	int32_t rm_physstats_normal_cdf_f32(float z, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_normal_sf	int32_t rm_physstats_normal_sf(double z, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_normal_sf_f32	int32_t rm_physstats_normal_sf_f32(float z, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_onoff_p_bi	int32_t rm_physstats_onoff_p_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_onoff_p_bi_f32	int32_t rm_physstats_onoff_p_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_onoff_profile_b	int32_t rm_physstats_onoff_profile_b(uint32_t n_on, uint32_t n_off, double tau, double s, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_onoff_profile_b_f32	int32_t rm_physstats_onoff_profile_b_f32(uint32_t n_on, uint32_t n_off, float tau, float s, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_onoff_q	int32_t rm_physstats_onoff_q(uint32_t n_on, uint32_t n_off, double tau, double s, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_onoff_q_f32	int32_t rm_physstats_onoff_q_f32(uint32_t n_on, uint32_t n_off, float tau, float s, float *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_onoff_z_bi	int32_t rm_physstats_onoff_z_bi(uint32_t n_on, uint32_t n_off, double tau, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_onoff_z_bi_f32	int32_t rm_physstats_onoff_z_bi_f32(uint32_t n_on, uint32_t n_off, float tau, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_p_value_from_q	int32_t rm_physstats_p_value_from_q(double q, double (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_p_value_from_q_f32	int32_t rm_physstats_p_value_from_q_f32(float q, float (*out)[2], RmPhysstatsErrorDetail *detail);
 c::rm_physstats_p_value_q_tilde	int32_t rm_physstats_p_value_q_tilde(double q, double mu_over_sigma, double (*out)[2], RmPhysstatsErrorDetail *detail);
@@ -377,8 +345,6 @@ c::rm_physstats_trials_factor_f32	int32_t rm_physstats_trials_factor_f32(float q
 c::rm_physstats_upper_limit	int32_t rm_physstats_upper_limit(uint32_t n, double cl, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_upper_limit_f32	int32_t rm_physstats_upper_limit_f32(uint32_t n, float cl, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_version	const char *rm_physstats_version(void);
-c::rm_physstats_wstat	int32_t rm_physstats_wstat(const uint32_t *on_counts, const uint32_t *off_counts, const double *model_signal, size_t len, double tau, double *out, RmPhysstatsErrorDetail *detail);
-c::rm_physstats_wstat_f32	int32_t rm_physstats_wstat_f32(const uint32_t *on_counts, const uint32_t *off_counts, const float *model_signal, size_t len, float tau, float *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_z_from_p	int32_t rm_physstats_z_from_p(double p, double *out, RmPhysstatsErrorDetail *detail);
 c::rm_physstats_z_from_p_f32	int32_t rm_physstats_z_from_p_f32(float p, float *out, RmPhysstatsErrorDetail *detail);
 rust::Float::abs	fn abs(self) -> Self;
@@ -400,24 +366,10 @@ rust::Float::to_f64	fn to_f64(self) -> f64;
 rust::asimov::asimov_discovery_z	asimov_discovery_z<T: Float>(s: T, b: T) -> Result<T, Error>
 rust::asimov::asimov_discovery_z_unc	asimov_discovery_z_unc<T: Float>(s: T, b: T, sigma_b: T) -> Result<T, Error>
 rust::asimov::asimov_exclusion_z	asimov_exclusion_z<T: Float>(s: T, b: T) -> Result<T, Error>
-rust::asimov_u::asimov_discovery_z_propagate	asimov_discovery_z_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::asimov_u::asimov_discovery_z_u	asimov_discovery_z_u<T: Float>( s: Measured<T>, b: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::asimov_u::asimov_discovery_z_unc_propagate	asimov_discovery_z_unc_propagate<T: Float>( value: [T; 3], std_dev: [T; 3], correlation: Option<&[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
-rust::asimov_u::asimov_discovery_z_unc_u	asimov_discovery_z_unc_u<T: Float>( s: Measured<T>, b: Measured<T>, sigma_b: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::asimov_u::asimov_exclusion_z_propagate	asimov_exclusion_z_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::asimov_u::asimov_exclusion_z_u	asimov_exclusion_z_u<T: Float>( s: Measured<T>, b: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 rust::asymptotic::cls_from_q	cls_from_q<T: Float>(q: T, q_asimov: T) -> Result<T, Error>
 rust::asymptotic::expected_cls_limit	expected_cls_limit<T: Float>(sigma: T, cl: T, n_sigma: T) -> Result<T, Error>
 rust::asymptotic::p_value_from_q	p_value_from_q<T: Float>(q: T) -> Result<[T; 2], Error>
 rust::asymptotic::p_value_q_tilde	p_value_q_tilde<T: Float>(q: T, mu_over_sigma: T) -> Result<[T; 2], Error>
-rust::asymptotic_u::cls_from_q_propagate	cls_from_q_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::asymptotic_u::cls_from_q_u	cls_from_q_u<T: Float>( q: Measured<T>, q_asimov: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::asymptotic_u::expected_cls_limit_propagate	expected_cls_limit_propagate<T: Float>( value: [T; 3], std_dev: [T; 3], correlation: Option<&[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
-rust::asymptotic_u::expected_cls_limit_u	expected_cls_limit_u<T: Float>( sigma: Measured<T>, cl: Measured<T>, n_sigma: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::asymptotic_u::p_value_from_q_propagate	p_value_from_q_propagate<T: Float>( value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<[Result<Propagated<T, 1>, Unavailable>; 2], UncertainError>
-rust::asymptotic_u::p_value_from_q_u	p_value_from_q_u<T: Float>(q: Measured<T>) -> Result<[Field<T>; 2], UncertainError>
-rust::asymptotic_u::p_value_q_tilde_propagate	p_value_q_tilde_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<[Result<Propagated<T, 2>, Unavailable>; 2], UncertainError>
-rust::asymptotic_u::p_value_q_tilde_u	p_value_q_tilde_u<T: Float>( q: Measured<T>, mu_over_sigma: Measured<T>, ) -> Result<[Field<T>; 2], UncertainError>
 rust::batch::batch_kernel	batch_kernel() -> &'static str
 rust::batch::force_scalar_kernel	force_scalar_kernel(force: bool)
 rust::batch::onoff_profile_b_batch	onoff_profile_b_batch<T: Float>( n_on: &[u32], n_off: &[u32], tau: &[T], s: &[T], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
@@ -430,28 +382,16 @@ rust::cash::wstat	wstat<T: Float>( on_counts: &[u32], off_counts: &[u32], tau: T
 rust::cls::cls_expected_limits	cls_expected_limits<T: Float>(b: T, cl: T) -> Result<[T; 5], Error>
 rust::cls::cls_upper_limit	cls_upper_limit<T: Float>(n: u32, b: T, cl: T) -> Result<T, Error>
 rust::cls::cls_values	cls_values<T: Float>(n: u32, s: T, b: T) -> Result<[T; 3], Error>
-rust::cls_u::cls_expected_limits_propagate	cls_expected_limits_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<[Result<Propagated<T, 2>, Unavailable>; 5], UncertainError>
-rust::cls_u::cls_expected_limits_u	cls_expected_limits_u<T: Float>( b: Measured<T>, cl: Measured<T>, ) -> Result<[Field<T>; 5], UncertainError>
-rust::cls_u::cls_upper_limit_propagate	cls_upper_limit_propagate<T: Float>( n: u32, value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::cls_u::cls_upper_limit_u	cls_upper_limit_u<T: Float>( n: u32, b: Measured<T>, cl: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::cls_u::cls_values_propagate	cls_values_propagate<T: Float>( n: u32, value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<[Result<Propagated<T, 2>, Unavailable>; 3], UncertainError>
-rust::cls_u::cls_values_u	cls_values_u<T: Float>( n: u32, s: Measured<T>, b: Measured<T>, ) -> Result<[Field<T>; 3], UncertainError>
 rust::count_ratio::count_ratio_interval	count_ratio_interval<T: Float>( a: u32, b: u32, exposure_a: T, exposure_b: T, cl: T, method: RatioMethod<T>, ) -> Result<(T, Option<T>), Error>
 rust::count_ratio::hardness_ratio_interval	hardness_ratio_interval<T: Float>( hard: u32, soft: u32, exposure_hard: T, exposure_soft: T, cl: T, method: RatioMethod<T>, ) -> Result<[T; 2], Error>
 rust::counting::discovery_count	discovery_count<T: Float>(b: T, z: T) -> Result<u32, Error>
 rust::counting::discovery_p_value	discovery_p_value<T: Float>(n: u32, b: T) -> Result<[T; 2], Error>
 rust::counting::lr_discovery_z	lr_discovery_z<T: Float>(n: u32, b: T) -> Result<T, Error>
-rust::counting_u::discovery_p_value_propagate	discovery_p_value_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<[Result<Propagated<T, 1>, Unavailable>; 2], UncertainError>
-rust::counting_u::discovery_p_value_u	discovery_p_value_u<T: Float>( n: u32, b: Measured<T>, ) -> Result<[Field<T>; 2], UncertainError>
-rust::counting_u::lr_discovery_z_propagate	lr_discovery_z_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::counting_u::lr_discovery_z_u	lr_discovery_z_u<T: Float>(n: u32, b: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::fc_gauss::fc_gauss_acceptance	fc_gauss_acceptance<T: Float>(m: T, cl: T) -> Result<[T; 2], Error>
 rust::fc_gauss::fc_gauss_interval	fc_gauss_interval<T: Float>(x: T, cl: T) -> Result<[T; 2], Error>
 rust::fc_gauss::fc_gauss_interval_sigma	fc_gauss_interval_sigma<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2], Error>
 rust::fc_poisson::fc_acceptance	fc_acceptance<T: Float>(mu: T, b: T, cl: T) -> Result<[u32; 2], Error>
 rust::fc_poisson::fc_interval	fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<[T; 2], Error>
-rust::fc_poisson_u::fc_interval_propagate	fc_interval_propagate<T: Float>( n: u32, value: [T; 4], std_dev: [T; 4], correlation: Option<&[[T; 4]; 4]>, ) -> Result<[Result<Propagated<T, 4>, Unavailable>; 2], UncertainError>
-rust::fc_poisson_u::fc_interval_u	fc_interval_u<T: Float>( n: u32, b: Measured<T>, cl: Measured<T>, step: Measured<T>, mu_max: Measured<T>, ) -> Result<[Field<T>; 2], UncertainError>
 rust::fraction::fraction_interval_bayes	fraction_interval_bayes<T: Float>( k: u32, n: u32, cl: T, prior_a: T, prior_b: T, ) -> Result<[T; 2], Error>
 rust::fraction::fraction_interval_exact	fraction_interval_exact<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
 rust::fraction::fraction_interval_wilson	fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2], Error>
@@ -459,47 +399,17 @@ rust::fraction::fraction_median_bayes	fraction_median_bayes<T: Float>(k: u32, n:
 rust::lee::gross_vitells_p_global	gross_vitells_p_global<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
 rust::lee::sidak_p_global	sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error>
 rust::lee::trials_factor	trials_factor<T: Float>(q: T, n_ref: T, q_ref: T) -> Result<T, Error>
-rust::lee_u::gross_vitells_p_global_propagate	gross_vitells_p_global_propagate<T: Float>( value: [T; 3], std_dev: [T; 3], correlation: Option<&[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
-rust::lee_u::gross_vitells_p_global_u	gross_vitells_p_global_u<T: Float>( q: Measured<T>, n_ref: Measured<T>, q_ref: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::lee_u::sidak_p_global_propagate	sidak_p_global_propagate<T: Float>( value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::lee_u::sidak_p_global_u	sidak_p_global_u<T: Float>( p_local: Measured<T>, trials: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::lee_u::trials_factor_propagate	trials_factor_propagate<T: Float>( value: [T; 3], std_dev: [T; 3], correlation: Option<&[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
-rust::lee_u::trials_factor_u	trials_factor_u<T: Float>( q: Measured<T>, n_ref: Measured<T>, q_ref: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 rust::limits::central_interval	central_interval<T: Float>(n: u32, cl: T) -> Result<[T; 2], Error>
-rust::limits::central_interval_propagate	central_interval_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<[Result<Propagated<T, 1>, Unavailable>; 2], UncertainError>
-rust::limits::central_interval_u	central_interval_u<T: Float>( n: u32, cl: Measured<T>, ) -> Result<[Field<T>; 2], UncertainError>
 rust::limits::lower_limit	lower_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
-rust::limits::lower_limit_propagate	lower_limit_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::limits::lower_limit_u	lower_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::limits::upper_limit	upper_limit<T: Float>(n: u32, cl: T) -> Result<T, Error>
-rust::limits::upper_limit_propagate	upper_limit_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::limits::upper_limit_u	upper_limit_u<T: Float>(n: u32, cl: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::normal::normal_cdf	normal_cdf<T: Float>(z: T) -> Result<T, Error>
-rust::normal::normal_cdf_propagate	normal_cdf_propagate<T: Float>( value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::normal::normal_cdf_u	normal_cdf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::normal::normal_sf	normal_sf<T: Float>(z: T) -> Result<T, Error>
-rust::normal::normal_sf_propagate	normal_sf_propagate<T: Float>( value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::normal::normal_sf_u	normal_sf_u<T: Float>(z: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::normal::z_from_p	z_from_p<T: Float>(p: T) -> Result<T, Error>
-rust::normal::z_from_p_propagate	z_from_p_propagate<T: Float>( value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::normal::z_from_p_u	z_from_p_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::onoff::li_ma_z	li_ma_z<T: Float>(n_on: u32, n_off: u32, alpha: T) -> Result<T, Error>
 rust::onoff::onoff_p_bi	onoff_p_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error>
 rust::onoff::onoff_profile_b	onoff_profile_b<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
 rust::onoff::onoff_q	onoff_q<T: Float>(n_on: u32, n_off: u32, tau: T, s: T) -> Result<T, Error>
 rust::onoff::onoff_z_bi	onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error>
-rust::onoff_u::li_ma_z_propagate	li_ma_z_propagate<T: Float>( n_on: u32, n_off: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::onoff_u::li_ma_z_u	li_ma_z_u<T: Float>( n_on: u32, n_off: u32, alpha: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::onoff_u::onoff_profile_b_propagate	onoff_profile_b_propagate<T: Float>( n_on: u32, n_off: u32, value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::onoff_u::onoff_profile_b_u	onoff_profile_b_u<T: Float>( n_on: u32, n_off: u32, tau: Measured<T>, s: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
-rust::onoff_u::onoff_q_propagate	onoff_q_propagate<T: Float>( n_on: u32, n_off: u32, value: [T; 2], std_dev: [T; 2], correlation: Option<&[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
-rust::onoff_u::onoff_q_u	onoff_q_u<T: Float>( n_on: u32, n_off: u32, tau: Measured<T>, s: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 rust::poisson::poisson_cdf	poisson_cdf<T: Float>(n: u32, mu: T) -> Result<T, Error>
-rust::poisson::poisson_cdf_propagate	poisson_cdf_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::poisson::poisson_cdf_u	poisson_cdf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::poisson::poisson_pmf	poisson_pmf<T: Float>(n: u32, mu: T) -> Result<T, Error>
-rust::poisson::poisson_pmf_propagate	poisson_pmf_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::poisson::poisson_pmf_u	poisson_pmf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 rust::poisson::poisson_sf	poisson_sf<T: Float>(n: u32, mu: T) -> Result<T, Error>
-rust::poisson::poisson_sf_propagate	poisson_sf_propagate<T: Float>( n: u32, value: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
-rust::poisson::poisson_sf_u	poisson_sf_u<T: Float>(n: u32, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>
