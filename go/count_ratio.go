@@ -1,5 +1,7 @@
 package physstats
 
+import "math"
+
 // RatioMethod selects the interval of the binomial fraction a/(a+b) that
 // CountRatioInterval and HardnessRatioInterval use.
 type RatioMethod[T Float] struct {
@@ -67,8 +69,14 @@ func CountRatioInterval[T Float](a, b uint32, exposureA, exposureB, cl T, method
 		return 0, 0, false, err
 	}
 	scale := exposureB / exposureA
+	if !(scale > 0 && !math.IsInf(float64(scale), 0)) {
+		return 0, 0, false, &InvalidInputError{Name: "exposure_b", Reason: "ratio of the exposures out of range"}
+	}
 	low, _ = ratioOf(p[0], scale)
 	high, hasHigh = ratioOf(p[1], scale)
+	if math.IsInf(float64(low), 0) || (hasHigh && math.IsInf(float64(high), 0)) {
+		return 0, 0, false, &InvalidInputError{Name: "exposure_b", Reason: "ratio of the exposures out of range"}
+	}
 	return low, high, hasHigh, nil
 }
 
