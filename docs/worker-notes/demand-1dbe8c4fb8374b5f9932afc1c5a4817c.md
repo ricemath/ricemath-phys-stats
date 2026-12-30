@@ -1,0 +1,1 @@
+- Plan: add tools/gate_scope.py (text from packet), wire SKYBUILD_REVIEW_BASE block into tools/gate.sh, add Rust test in tests/, changelog line. Do not run full gate.
