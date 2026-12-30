@@ -26,7 +26,7 @@ def main() -> None:
     """Print the two values as JSON."""
     before = gil_enabled()
     importlib.import_module("pyrmathphysstats")
-    print(json.dumps({"before": before, "after": gil_enabled()}))
+    sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}) + "\n")
 
 
 if __name__ == "__main__":
