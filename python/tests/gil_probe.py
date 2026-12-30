@@ -12,7 +12,7 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> list[str]:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> list[str]:
     """Return the faults of a pair of values: the import must not turn the lock on."""
     out = []
     if before != after:
