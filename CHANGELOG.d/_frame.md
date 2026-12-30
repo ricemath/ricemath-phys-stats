@@ -4,6 +4,7 @@ This file lists what is new for a user in each release. The newest release is fi
 
 ## Unreleased
 
+<!-- parts -->
 - Batch (feature `simd`): the AVX2 kernels of `onoff_profile_b_batch` are rewritten as one kernel for `f32` and one for `f64`. They are now faster than the scalar loop (the `f64` kernel was slower before). Result bits do not change. `docs/benchmarks.md` has the new times and the cause.
 - Docs and gate: pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them, and the gate runs each `gate.sh` of these folders when it exists.
 - C library: the shared library now names itself by its file name (SONAME on Linux, install name `@rpath/...` on macOS), so a program linked with it starts on another computer and no longer looks for the build folder.

@@ -14,6 +14,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics | as published | paper | text | `lee`; not read (`read: none`) |
 | Loader, C. (2000), Fast and accurate computation of binomial probabilities | as published | report | text | the saddle-point form of `poisson`; not read (`read: none`) |
 | Garwood, F. (1936), Fiducial limits for the Poisson distribution | as published | paper | text | `limits`; not read (`read: none`) |
+<!-- parts -->
 
 The oracle packages live in a separate Python environment (owner approval 2026-11-30). The seed session
 CALLED mpmath, numpy and scipy for values only; it did not READ their source to write the Rust code. The
