@@ -1,4 +1,5 @@
 with Ricemath_Phys_Stats.Checks;
+with Ricemath_Phys_Stats.Float_Ops;
 with Ricemath_Phys_Stats.Fraction;
 
 package body Ricemath_Phys_Stats.Count_Ratio
@@ -6,6 +7,7 @@ package body Ricemath_Phys_Stats.Count_Ratio
 is
    package Chk is new Ricemath_Phys_Stats.Checks (Real);
    package Frac is new Ricemath_Phys_Stats.Fraction (Real);
+   package Ops is new Ricemath_Phys_Stats.Float_Ops (Real);
 
    function Bad (E : Error) return Ratio_Result
    is (False, E);
@@ -63,11 +65,25 @@ is
          return Bad (Iv.Fault);
       end if;
       Scale := Exposure_B / Exposure_A;
+      if not Ops.Is_Finite (Scale) or else Scale <= 0.0 then
+         return
+           Bad (Invalid ("exposure_b", "ratio of the exposures out of range"));
+      end if;
       Low :=
         (if Has_Ratio (Iv.Value.Low)
          then Ratio_Of (Iv.Value.Low, Scale)
          else 0.0);
+      if not Ops.Is_Finite (Low) then
+         return
+           Bad (Invalid ("exposure_b", "ratio of the exposures out of range"));
+      end if;
       if Has_Ratio (Iv.Value.High) then
+         if not Ops.Is_Finite (Ratio_Of (Iv.Value.High, Scale)) then
+            return
+              Bad
+                (Invalid
+                   ("exposure_b", "ratio of the exposures out of range"));
+         end if;
          return
            (True,
             (Has_High => True,
