@@ -304,3 +304,20 @@ fn documented_discrete_seams_are_observable() -> Result<(), Error> {
     assert_eq!((above - below).to_bits(), 1.0_f64.to_bits());
     Ok(())
 }
+
+/// All ricemath libraries use one `libm` version, so two of them work together.
+#[test]
+fn libm_version_is_exact() {
+    let manifest =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .unwrap_or_default();
+    let line = manifest
+        .lines()
+        .find(|l| l.starts_with("libm"))
+        .unwrap_or("");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be \"=0.2.16\": {line}"
+    );
+    assert!(!line.contains("force-soft-floats"), "{line}");
+}

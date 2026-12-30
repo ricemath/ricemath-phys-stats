@@ -1,0 +1,9 @@
+# function<TAB>reason: plain functions with no row in docs/validation-report.json
+batch_kernel	helper with no input and no reference rows: it names the active kernel
+force_scalar_kernel	takes a flag and gives no result: tests/batch.rs compares both kernels
+error_kind	function of the C library only: it maps an error code to a kind, checked in the C tests
+error_kind_name	function of the C library only: gives a text
+version	function of the C library only: gives a text
+fc_gauss_interval_sigma	no reference rows: checked by the property that it scales fc_gauss_interval by sigma (tests/properties.rs)
+count_ratio_interval	the upper limit may be absent, so the rows are replayed by tests/count_ratio.rs against tests/data/count_ratio.tsv
+hardness_ratio_interval	replayed by tests/count_ratio.rs against tests/data/count_ratio.tsv
