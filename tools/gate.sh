@@ -39,9 +39,6 @@ python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
-python3 -I tools/parts.py --write
-python3 -I tools/parts.py --check
-python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -108,6 +105,11 @@ try:
 except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
+
+step "joined files of the tasks"
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 
 step "third-party compiled crate licence texts"
 python3 -I tools/third_party_notices.py --check
