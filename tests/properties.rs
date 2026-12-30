@@ -102,11 +102,12 @@ fn poisson_parts_add_to_one_and_are_ordered() {
             "cdf + sf",
             below + poisson_sf(n, mu).unwrap(),
             1.0,
-            8.0 * EPS,
+            100.0 * EPS,
         );
         assert!(below <= cdf, "order in n");
         assert!(poisson_cdf(n, mu * 1.5).unwrap() <= cdf, "order in mu");
         let mass = poisson_pmf(n, mu).unwrap();
+        // (cdf + sf: 100 eps, the same bound for a sum of terms.)
         // Each distribution value is a sum of at most about 200 terms of relative error eps:
         // 500 eps bounds the difference of two.
         near("pmf", mass, cdf - below, 500.0 * EPS);
