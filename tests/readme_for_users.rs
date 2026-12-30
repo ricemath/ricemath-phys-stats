@@ -125,12 +125,23 @@ fn readme_has_release_notes_with_dates_and_a_link_to_the_changelog() {
     assert!(notes.contains("/blob/main/CHANGELOG.md"));
 }
 
+/// The text of a joined file: `tools/parts.py --show` makes it, so a fresh clone needs no earlier write.
+fn joined_text(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "{name}: tools/parts.py --show failed");
+    String::from_utf8(out.stdout).expect("utf-8 text")
+}
+
 #[test]
 fn readme_sources_do_not_claim_a_read_source() {
     // Given the README, when the sources are read, then it links to PROVENANCE.md and says none was read.
     let sources = &README[position("## Sources")..position("## Release notes")];
     assert!(sources.contains("/blob/main/PROVENANCE.md"));
     assert!(sources.contains("did not read"));
-    let provenance = include_str!("../PROVENANCE.md");
+    let provenance = joined_text("PROVENANCE.md");
     assert!(provenance.contains("| Source | Spec | Read |"));
 }
