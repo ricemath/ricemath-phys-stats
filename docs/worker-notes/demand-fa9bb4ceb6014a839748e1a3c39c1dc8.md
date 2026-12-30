@@ -1,1 +1,2 @@
 Plan: add tools/check_basics.py, make_sbom.py, c_pkg_config.py from the task text; fix findings; edit workflows; add gate.d step; gil probe.
+- 2026-12-30T19:24:07Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: .gitattributes, .github/workflows/c-release.yml, .github/workflows/release.yml, CHANGELOG.d/repository-basics.md, docs/worker-notes/demand-fa9bb4ceb6014a839748e1a3c39c1dc8.md, fortran/fpm.toml, php/README.md, python/tests/gil_probe.py, python/tests/test_gil_probe.py, rust-toolchain.toml, tools/c_pkg_config.py, tools/check_basics.py.
