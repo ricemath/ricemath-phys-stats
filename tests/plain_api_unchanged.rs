@@ -9,6 +9,8 @@ use std::path::Path;
 
 type Pins = BTreeMap<String, String>;
 
+// The C names error_kind, error_kind_name and version are pinned as `c::` lines by their header text.
+
 fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pins = Pins::new();
@@ -129,6 +131,41 @@ fn results<T: Float>(pins: &mut Pins, typ: &str) -> Result<(), Box<dyn core::err
         scalar!(gross_vitells_p_global, b + T::from(4), T::HALF, x);
         scalar!(trials_factor, b + T::from(4), T::HALF, x);
         scalar!(sidak_p_global, x / T::from(10), b);
+        scalar!(beta_cdf, x / T::from(4), x + T::HALF, b);
+        scalar!(beta_quantile, x / T::from(4), x + T::HALF, b);
+        let counts = [n, n + 1];
+        let model = [x, b];
+        scalar!(cash, &counts, &model);
+        scalar!(cstat, &counts, &model);
+        pin!(cstat_expected, cstat_expected(&model)?.to_vec());
+        scalar!(wstat, &counts, &[n + 2, n], T::HALF, &model);
+        pin!(fc_gauss_acceptance, fc_gauss_acceptance(x, cl)?.to_vec());
+        pin!(fc_gauss_interval, fc_gauss_interval(x, cl)?.to_vec());
+        pin!(
+            fc_gauss_interval_sigma,
+            fc_gauss_interval_sigma(x, b, cl)?.to_vec()
+        );
+        pin!(
+            fraction_interval_bayes,
+            fraction_interval_bayes(n, n + 4, cl, T::HALF, b)?.to_vec()
+        );
+        pin!(
+            fraction_interval_exact,
+            fraction_interval_exact(n, n + 4, cl)?.to_vec()
+        );
+        pin!(
+            fraction_interval_wilson,
+            fraction_interval_wilson(n, n + 4, cl)?.to_vec()
+        );
+        scalar!(fraction_median_bayes, n, n + 4, T::HALF, b);
+        scalar!(onoff_p_bi, n, n + 3, b);
+        scalar!(onoff_z_bi, n, n + 3, b);
+        let (low, high) = count_ratio_interval(n, n + 4, x, b, cl, RatioMethod::Exact)?;
+        pin!(count_ratio_interval, vec![low, high.unwrap_or(T::ZERO)]);
+        pin!(
+            hardness_ratio_interval,
+            hardness_ratio_interval(n, n + 4, x, b, cl, RatioMethod::Wilson)?.to_vec()
+        );
     }
     Ok(())
 }
