@@ -1,2 +1,3 @@
 Plan: write tools/parts.py, tests/parts.rs, run move.py from tmp, git rm cached, edit bibliography.py, fix gate. Then gate.
 parts.py, parts.rs, move.py done; bibliography.py edited; now fixing readers and running gate
+- 2026-12-30T15:51:01Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: .gitignore, AGENTS.md, CHANGELOG.d/_frame.md, Cargo.toml, PROVENANCE.d/_frame.md, README.md, docs/bibliography/functions.d/_frame.toml, docs/bibliography/works.bib, docs/bibliography/works.d/_frame.toml, docs/missing-citations.d/_frame.txt, docs/missing-citations.txt, docs/pages/bibliography.md.
