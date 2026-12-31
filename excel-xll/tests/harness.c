@@ -246,6 +246,7 @@ int main(int argc, char **argv) {
     failures += replay(module, argv[2]);
     check(snprintf(reference, sizeof(reference), "%s/../data/plain_api.txt", argv[3]) < (int)sizeof(reference), "plain API path");
     test_gauss_pins(module, reference);
+    test_gauss_edges(module);
     test_version(module);
     check_lifecycle(module);
     check(FreeLibrary(module) != 0, "unload XLL");
