@@ -78,6 +78,26 @@ test('all missing tools are named in one run before cargo', () => {
   assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
 });
 
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'],
+  ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${folder} gate fails when ${tool} is missing`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'language-missing-tool-'));
+    for (const [name, body] of [['dirname', '${1%/*}'], ['readlink', '$2']]) {
+      const file = join(root, name);
+      writeFileSync(file, `#!/bin/bash\nprintf '%s\\n' "${body}"\n`);
+      chmodSync(file, 0o755);
+    }
+    const script = new URL(`../../${folder}/gate.sh`, import.meta.url).pathname;
+    const result = spawnSync('/bin/bash', [script], {
+      env: { HOME: root, PATH: root }, encoding: 'utf8', timeout: 3000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|all checks passed/);
+  });
+}
+
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, () => {
     failsBeforeBuild({ missingTarget: target },
