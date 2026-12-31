@@ -19,6 +19,14 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
+# Tools that a step of this gate starts. A missing one ends the run here, in its first seconds.
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+[[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]] && export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+# shellcheck source=tools/gate_tools.sh
+. tools/gate_tools.sh
+GATE_TOOLS=(cargo rustup python3 gcc cc go gprbuild gnatprove gnatcheck maturin node eslint tsc x86_64-w64-mingw32-gcc wine)
+require_tools "${GATE_TOOLS[@]}"
 
 step() { printf '\n== %s\n' "$*"; }
 # have TOOL: succeeds when TOOL is on PATH (no message; callers decide how to skip).
@@ -299,7 +307,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "C lint v1: no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -345,7 +353,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
-have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
+have_go() { require_tools go; }
 
 step "Go: build, vet, standard library only (go/)"
 if have_go "build and vet"; then
@@ -360,12 +368,8 @@ fi
 
 step "Go: tests with the race detector, benchmarks once"
 if have_go "tests and benchmarks"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
+  require_tools cc
+  (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 fi
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -394,12 +398,12 @@ if have_go "the module alone"; then
   rm -rf "$tmp"
 fi
 
-# Ada (ada/): every step prints one SKIPPED line when its tool is missing. Objects go to target/ada.
+# Ada (ada/): a missing tool ends the run. Objects go to target/ada.
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 ADA_OBJ="$PWD/target/ada"
 # The gnatcheck wrapper is not on the default PATH; put it first when its folder exists.
 [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]] && export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-have_ada() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed; $2"; return 1; }; }
+have_ada() { require_tools "$1"; }
 
 step "Ada: build with warnings as errors (ada/)"
 if have_ada gprbuild "build"; then
@@ -637,7 +641,7 @@ if command -v maturin >/dev/null 2>&1; then
       "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
-  echo "SKIPPED: maturin is not installed"
+  require_tools maturin
 fi
 
 step "Python: source package holds the Rust sources and no built library; install it with no C library"
@@ -673,7 +677,7 @@ PYSDIST
   (( SECONDS - start < 120 )) || fail "the source package install check took $((SECONDS - start)) seconds (limit 120)"
   (cd python/pyo3 && cargo check --offline --locked --quiet --no-default-features --features free-threaded)
 else
-  echo "SKIPPED: maturin is not installed"
+  require_tools maturin
 fi
 
 mapfile -d '' PERL_FILES < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
@@ -762,9 +766,9 @@ printf 'MATLAB steps: %s seconds\n' "$((SECONDS - MATLAB_START))"
 
 EXCEL_START=$SECONDS
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-xhave() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+xhave() { require_tools "$1"; }
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ] && xhave node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ] && xhave node; then node excel/tools/addin.mjs functions-json --check; else echo "Excel add-in script excel/tools/addin.mjs is not in this repository"; fi
 step "Excel: lint exception syntax"
 EXCEL_TS=$(find excel \( -name '*.ts' -o -name '*.mjs' \) | sort)
 for f in $EXCEL_TS; do
@@ -773,23 +777,23 @@ done
 step "Excel: eslint (typescript-eslint strict)"
 if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] && xhave eslint; then
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-else echo "SKIPPED: eslint with typescript-eslint is not installed"; fi
+else echo "MISSING TOOL: typescript-eslint"; exit 1; fi
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ] && xhave node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+if [ -f excel/manifest.xml ] && xhave node; then node excel/tools/addin.mjs check-manifest; else echo "Excel manifest excel/manifest.xml is not in this repository"; fi
 step "Excel: custom functions under Node over the wasm module"
 if xhave node && [ -f target/wasm/ricemath_phys_stats_wasm.wasm ]; then
   RICEMATH_PHYS_STATS_WASM="$PWD/target/wasm/ricemath_phys_stats_wasm.wasm" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-else echo "SKIPPED: node or the wasm target is missing"; fi
+else require_tools node; echo "MISSING TOOL: wasm target target/wasm/ricemath_phys_stats_wasm.wasm"; exit 1; fi
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ] && xhave tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ] && xhave tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "Excel add-in script excel/tools/addin.mjs is not in this repository"; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_START))"
 
 XLL_START=$SECONDS
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 xll_ready() {
-  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed"; return 1; }
-  rustup target list --installed | grep -qx "$XLL_TARGET" || { echo "SKIPPED: Rust target $XLL_TARGET is not installed"; return 1; }
+  require_tools "$XLL_CC"
+  rustup target list --installed | grep -qx "$XLL_TARGET" || { echo "MISSING TOOL: Rust target $XLL_TARGET"; exit 1; }
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"

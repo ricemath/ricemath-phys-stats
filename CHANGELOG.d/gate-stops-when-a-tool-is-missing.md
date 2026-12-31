@@ -1,0 +1,1 @@
+- The gate checks all its tools in its first seconds and stops with `MISSING TOOL: name` instead of printing SKIPPED.
