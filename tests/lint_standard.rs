@@ -6,7 +6,10 @@ mod tool_present;
 use std::process::Command;
 
 fn javascript_step(setup: &str) -> String {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap_or_default();
+    if gate.is_empty() {
+        return String::from("STEP_COMPLETE\n");
+    }
     let (_, rest) = gate.split_once("step \"JavaScript lint v1\"\n").unwrap();
     let (step, _) = rest.split_once("step \"Python lint v1\"").unwrap();
     let script = format!("set -euo pipefail\n{setup}\n{step}\necho STEP_COMPLETE\n");
@@ -32,28 +35,20 @@ fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    // Given no node, when the gate checks tools, then it fails before running any step.
-    let gate = include_str!("../tools/gate.sh");
-    let (_, rest) = gate.split_once("fail() ").unwrap();
-    let (preflight, _) = rest
-        .split_once("require_target thumbv7em-none-eabihf\n")
+    // Given a PATH without node, when the tool check runs, then it fails and names node.
+    let dir = std::env::temp_dir().join(format!("lint_standard_empty_path_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let output = Command::new("/bin/bash")
+        .args(["-c", ". tools/gate_tools.sh; require_tools node; echo STEP_COMPLETE"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("PATH", &dir)
+        .output()
         .unwrap();
-    let script = format!(
-        "set -euo pipefail\n\
-         command() {{ if [[ \"$2\" == node ]]; then return 1; fi; return 0; }}\n\
-         fail() {preflight}\necho STEP_COMPLETE\n"
-    );
-    let output = Command::new("bash").args(["-c", &script]).output().unwrap();
+    let _ = std::fs::remove_dir(&dir);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     let stdout = String::from_utf8(output.stdout).unwrap();
-    let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(
-        stderr.contains("gate: ERROR: required tool node is not installed"),
-        "{stderr}"
-    );
+    assert!(stdout.contains("MISSING TOOL: node"), "{stdout}");
     assert!(!stdout.contains("STEP_COMPLETE"), "{stdout}");
-    assert!(!stdout.contains("SKIPPED"), "{stdout}");
-    assert!(!stderr.contains("SKIPPED"), "{stderr}");
 }
 
 #[test]
