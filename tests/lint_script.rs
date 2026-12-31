@@ -1,11 +1,11 @@
 //! Check language selection and failures with isolated tools and temporary repositories.
 #![cfg(unix)]
 
+use core::sync::atomic::{AtomicU32, Ordering};
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::PathBuf;
 use std::process::{Command, Output};
-use core::sync::atomic::{AtomicU32, Ordering};
 
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
