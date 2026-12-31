@@ -11,9 +11,13 @@ export PATH LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-export XDG_CACHE_HOME="$OUT/cache"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/lint-cache}"
+export GOMAXPROCS=2
 COBOL_FORM=-free
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
+
+# File discovery is required even when selection would otherwise be empty.
+command -v git >/dev/null 2>&1 || { echo "lint: required tool git is not installed" >&2; exit 1; }
 
 changed() {
     git log --format= --name-only HEAD --not --exclude='origin/task/*' --remotes=origin
