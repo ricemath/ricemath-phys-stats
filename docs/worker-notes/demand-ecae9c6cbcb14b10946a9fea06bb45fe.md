@@ -4,3 +4,4 @@ Verify missing-tool failures and the packaged Rust regression test with focused 
 The full gate is reserved for the factory by the session instructions.
 Reproduced 36 Node failures: the isolated gate lacks its sourced helper and newer tool stubs; the packaged Rust test also needs its repository-only guard.
 The repaired Node suite passes all 85 tests, including each missing executable and a batch of three missing tools. Focused Rust and lint checks are running next.
+Focused Rust tests and clippy pass. Found four called language gates still returning success for absent compilers; changed those exits to 1 and included their executables in preflight.

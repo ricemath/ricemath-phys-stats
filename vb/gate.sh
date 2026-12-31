@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet"; exit 1; }
 
 echo "Visual Basic: build of the C library"
 cargo build --release --offline --locked -p ricemath-phys-stats-capi

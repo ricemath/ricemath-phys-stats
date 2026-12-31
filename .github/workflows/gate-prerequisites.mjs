@@ -5,11 +5,15 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
-  'eslint', 'g++', 'gcc', 'gnatcheck', 'gnatprove', 'go', 'gprbuild', 'maturin', 'mkoctfile',
-  'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64',
-  'ruff', 'rustup', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
-const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
+const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc',
+  'cppcheck', 'dotnet', 'eslint', 'g++', 'gcc', 'gfortran', 'git', 'gnatcheck', 'gnatformat',
+  'gnatprove', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'jar',
+  'java', 'javac', 'javadoc', 'kotlinc', 'maturin', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php', 'podchecker',
+  'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup',
+  'staticcheck', 'swift', 'swiftc', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'x86_64-w64-mingw32-objdump'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate(options = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -32,6 +36,7 @@ echo 'unexpected cargo invocation' >&2
 exit 73`;
     if (tool === 'rustup') body = options.rustupFails ? 'exit 9'
       : `printf '%s\\n' ${targets.filter(target => target !== options.missingTarget).join(' ')}`;
+    if (tool === 'Rscript' && options.missingRPackage) body = 'exit 9';
     if (tool === 'perl') body = `[[ "$1" != '-M${options.missingModule ?? ''}' ]]`;
     if (tool === 'python3') body = options.missingPytest ? 'exit 9'
       : '[[ "$1" == -c ]] && exit 0\nexit 74';
@@ -87,6 +92,10 @@ for (const module of ['FFI::Platypus', 'Test2::V0']) {
     failsBeforeBuild({ missingModule: module }, `MISSING TOOL: Perl module ${module} is missing`);
   });
 }
+test('missing R package fails', () => {
+  failsBeforeBuild({ missingRPackage: true }, 'MISSING TOOL: R package testthat');
+});
+
 test('missing pytest fails', () => {
   failsBeforeBuild({ missingPytest: true }, 'MISSING TOOL: Python module pytest is missing');
 });

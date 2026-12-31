@@ -26,14 +26,19 @@ export PATH="$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 # shellcheck source=tools/gate_tools.sh
 . tools/gate_tools.sh
-GATE_TOOLS=(aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck eslint g++ gcc
-  gnatcheck gnatprove go gprbuild maturin mkoctfile nm node octave perl perlcritic
-  perltidy prove python3 qemu-aarch64 ruff rustup tsc wine x86_64-w64-mingw32-gcc)
+GATE_TOOLS=(aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck dotnet eslint
+  g++ gcc gfortran git gnatcheck gnatformat gnatprove go gofmt gofumpt goimports
+  golangci-lint gprbuild jar java javac javadoc kotlinc maturin mh_lint mh_metric
+  mh_style mkoctfile nm node octave perl perlcritic perltidy php podchecker prettier
+  prove pyright python3 qemu-aarch64 R Rscript ruff rustup staticcheck swift swiftc
+  tsc wine x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump)
 require_tools "${GATE_TOOLS[@]}"
 
 step() { printf '\n== %s\n' "$*"; }
 # have TOOL: a missing tool ends the run, including calls in a conditional.
 have() { require_tools "$1"; }
+
+require_tool() { require_tools "$1"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_target() {
@@ -48,8 +53,10 @@ require_target() {
 require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+require_target x86_64-pc-windows-gnu
 perl -MFFI::Platypus -e1 2>/dev/null || fail "MISSING TOOL: Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "MISSING TOOL: Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat"
 python3 -c 'import pytest' 2>/dev/null || fail "MISSING TOOL: Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component clippy is missing"
@@ -417,7 +424,7 @@ fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if have_ada gprbuild "tests"; then
   if [[ ! -f /usr/share/gpr/aunit.gpr && -z "${ADA_AUNIT:-}" ]]; then
-    fail "AUnit is not installed (no /usr/share/gpr/aunit.gpr); the Ada tests cannot be built"
+    fail "MISSING TOOL: AUnit (/usr/share/gpr/aunit.gpr)"
   fi
   gprbuild -q -P ada/tests/ricemath_phys_stats_tests.gpr -XADA_OBJ_DIR="$ADA_OBJ"
   "$ADA_OBJ/tests/run_tests"
@@ -484,7 +491,7 @@ diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 step "R: build, install and test the package of r/"
 gate_path="$PATH" PATH="$HOME/.local/rlang/bin:$PATH" # this R has testthat
 require_tool R && require_tool Rscript
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat"
 mkdir -p target/r/lib
 (cd target/r && R CMD build ../../r)
 RICEMATH_PHYSSTATS_ROOT="$PWD" R CMD INSTALL --library=target/r/lib target/r/physstats_*.tar.gz
