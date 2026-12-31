@@ -8,3 +8,4 @@ I will run the generator check plus the permitted targeted lint/build checks, th
 I added the number forms guidance and changelog part, then joined repository parts successfully.
 The task's supplied generator body could not be reproduced safely through the current tool interface; a substitute would violate the required exact digest, so I am not creating one.
 Next I am validating the edits and will hand off the uncompleted generator and gate check clearly.
+Final check: lint standard v1 and its self-test both pass; parts check passes. The exact generator file is still missing, so its digest, focused --check, cargo lint/build, and green gate criteria remain open. I am handing off rather than claiming a substitute is exact.
