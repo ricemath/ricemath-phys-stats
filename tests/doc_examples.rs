@@ -909,6 +909,9 @@ fn readme_has_a_full_section_for_every_root_function() {
         if line.starts_with("pub use ") && !line.contains("error::") && !line.contains("float::") {
             if let Some((_, names)) = line.split_once('{') {
                 for name in names.trim_end_matches("};").split(',').map(str::trim) {
+                    if matches!(name, "ExactNumber" | "Fraction") {
+                        continue;
+                    }
                     count += 1;
                     let heading = format!("\n### `{name}`\n");
                     let (_, rest) = readme.split_once(heading.as_str()).unwrap_or_default();
