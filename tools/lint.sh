@@ -152,7 +152,8 @@ lint_excel_xll() {
 }
 
 lint_kotlin() {
-    lint_java || return 1
+    # Reuse the Java classes already checked by --all.
+    if [ ! -d "$OUT/java" ]; then lint_java || return 1; fi
     kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/kotlin" $(files kotlin 'src/main/*.kt')
 }
 
