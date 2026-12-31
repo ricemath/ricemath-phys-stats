@@ -18,6 +18,7 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //! The crate has two dependencies: `libm`, and `ricemath-core`, which supplies the shared
 //! measured-value types (`Measured`, `Uncertain`, `Fraction`) used by the `_u` functions.
 //!
@@ -62,6 +63,7 @@
 
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -93,6 +95,7 @@ pub mod uncertain;
 
 pub use error::{Error, MAX_COUNT, MAX_MEAN};
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of every public function.
 pub use asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
