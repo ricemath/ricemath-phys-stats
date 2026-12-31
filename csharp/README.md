@@ -15,6 +15,14 @@ dotnet add package RiceMath.PhysStats --version 0.1.2
 
 If the registry does not have this version, build it from the source. Use a copy of this repository:
 
+```sh
+cargo build --release -p ricemath-phys-stats-capi
+dotnet build csharp/src/RiceMath.PhysStats.csproj -c Release
+dotnet add reference csharp/src/RiceMath.PhysStats.csproj
+```
+
+Run `dotnet add reference` in the folder of your own project, and give the path of the project file in the copy.
+
 The package carries the native library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and
 win-x64, in `runtimes/<rid>/native/`. It has no package dependency. The platform win-arm64 is not built, so
 the package has no library for it. On win-arm64, build the library from this repository and set

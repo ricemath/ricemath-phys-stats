@@ -8,6 +8,10 @@ In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.
 
 ## Install
 
+```sh
+npm install @ricemath/phys-stats@0.1.2
+```
+
 If the registry does not have this version, build the add-in from a checkout. Choose one route. Do not load both at once, because the names would clash.
 
 | | Office add-in | XLL |

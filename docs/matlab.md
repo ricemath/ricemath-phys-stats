@@ -8,6 +8,10 @@ The MATLAB and Octave package is `ricemath.physstats`. It calls the same Rust co
 
 ## Install
 
+```sh
+octave --eval "pkg install ricemath-physstats-0.1.2.tar.gz"
+```
+
 If the registry does not have this version, build the package from a checkout.
 
 - **Octave:** version 8 or later. You need `mkoctfile`, a C compiler, Python 3, `tar` and Rust.

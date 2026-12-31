@@ -8,6 +8,10 @@ The C library `ricemath-phys-stats-capi` gives you the 30 functions of the libra
 
 ## Install
 
+```sh
+cargo add ricemath-phys-stats-capi@0.1.2
+```
+
 If the registry does not have this version, build the C library from a checkout.
 
 - **Versions:** a Rust toolchain (version 1.85 or later) and a C99 compiler. The header also works in C++ (C++11 or later, with C linkage).
