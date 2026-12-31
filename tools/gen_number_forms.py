@@ -268,14 +268,17 @@ class Formula:
     """Turn an exact formula into checked operations, one in each line."""
 
     def __init__(self, f: Function) -> None:
+        """Keep parameter kinds for formula rendering."""
         self.kinds = {p.name: p.kind for p in f.params}
         self.lines: list[str] = []
 
     def step(self, text: str) -> str:
+        """Add checked operation line and return its temporary name."""
         self.lines.append(f"        let t{len(self.lines)} = {text}?;")
         return f"t{len(self.lines) - 1}"
 
     def value(self, node: ast.expr) -> str:
+        """Render one formula expression."""
         if isinstance(node, ast.Constant) and isinstance(node.value, int):
             return self.step(f"number::whole({node.value:_}_i64)")
         if isinstance(node, ast.Name) and self.kinds.get(node.id) == "whole":
@@ -291,11 +294,11 @@ class Formula:
             for _ in range(power - 1):
                 out = self.step(f"{out}.checked_mul({base})")
             return out
-        raise SystemExit(
-            f"gen_number_forms: a formula has only + - * / and whole powers: {ast.unparse(node)}"
-        )
+        message = "gen_number_forms: a formula has only + - * / and whole powers: "
+        sys.exit(message + ast.unparse(node))
 
     def text(self, formula: str) -> list[str]:
+        """Return checked Rust lines for formula."""
         last = self.value(ast.parse(formula, mode="eval").body)
         return ["    let value = || {", *self.lines, f"        Some({last})", "    };"]
 
@@ -325,6 +328,7 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
 
 
 def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
+    """Return form parameters, setup lines, and plain-call arguments."""
     params, lines, args = [], [], []
     single = form == "f32"
     lists = [p for p in f.params if p.kind == "list" or (p.kind == "out" and single)]
@@ -359,6 +363,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
 
 
 def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
+    """Return result type and conversion expression for f32 form."""
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     checked = fallible or inner != f.result
     if inner == "f64":
@@ -388,6 +393,7 @@ def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
 
 
 def f32_form(f: Function) -> str:
+    """Render the f32 form of one function."""
     params, lines, args = body_of(f, "f32")
     lists = bool(lines)
     result, end = single_result(f, fallible=lists)
@@ -423,6 +429,7 @@ def f32_form(f: Function) -> str:
 
 
 def ratio_form(f: Function, formula: str) -> str:
+    """Render ratio form of one function."""
     params, lines, args = body_of(f, "ratio")
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     mark = "?" if inner != f.result else ""
@@ -465,6 +472,7 @@ def ratio_form(f: Function, formula: str) -> str:
 
 
 def literal(value: Fraction) -> str:
+    """Return Rust text for nearest f64 literal."""
     text, _, power = repr(float(value)).partition("e")
     head, _, tail = text.partition(".")
     sign, head = ("-", head[1:]) if head.startswith("-") else ("", head)
@@ -473,16 +481,17 @@ def literal(value: Fraction) -> str:
 
 
 def exact_literal(value: Fraction, *, pair: bool = False) -> str:
+    """Return Rust text for exact integer or ratio literal."""
     if max(abs(value.numerator), value.denominator) >= 2**63:
-        raise SystemExit(
-            f"gen_number_forms: use an example with fewer digits than {value}"
-        )
+        message = f"gen_number_forms: use an example with fewer digits than {value}"
+        sys.exit(message)
     if value.denominator == 1 and not pair:
         return f"{value.numerator:_}_i64"
     return f"({value.numerator:_}, {value.denominator:_})"
 
 
 def call_args(f: Function, args: list[str], form: str, big: str) -> str:
+    """Render call arguments for a generated test."""
     out = []
     for p, arg in zip(f.params, args, strict=True):
         values = (
@@ -519,6 +528,7 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
 
 
 def f32_test(f: Function, args: list[str]) -> list[str]:
+    """Render the f32 equivalence assertions for one function."""
     plain = f"super::super::{f.name}({call_args(f, args, 'wide', '')})"
     lines = [f"        let single = {f.name}_f32({call_args(f, args, 'f32', '')});"]
     result, _ = single_result(
@@ -553,6 +563,7 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
 
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
+    """Render ratio equivalence and integer precision assertions."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
@@ -573,11 +584,14 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
 
 
 def tests_of(f: Function, row: dict[str, str]) -> str:
+    """Render generated tests for one inventory row."""
     args = example_of(f, row["example"])
     if args is None:
-        raise SystemExit(
-            f"gen_number_forms: {f.name}: the example does not fit the parameters: {row['example']}"
+        message = (
+            f"gen_number_forms: {f.name}: the example does not fit the parameters: "
+            f"{row['example']}"
         )
+        sys.exit(message)
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
@@ -594,6 +608,7 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
 def render(
     module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
 ) -> str:
+    """Render generated module source and tests."""
     forms, tests = [], []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
@@ -619,7 +634,11 @@ def render(
         for n in re.findall(r"\b[A-Z]\w+", types)
         if n not in KNOWN and re.search(rf"\b{n}\b", code)
     }
-    head = f"// @generated by tools/gen_number_forms.py. Do not edit. Change docs/number-forms/{module}.tsv.\n//! The `_f32` and `_ratio` forms of the module `{module}`.\n\n"
+    head = (
+        "// @generated by tools/gen_number_forms.py. Do not edit. "
+        f"Change docs/number-forms/{module}.tsv.\n"
+        f"//! The `_f32` and `_ratio` forms of the module `{module}`.\n\n"
+    )
     for lint in (note.partition("expect:")[2].strip() for note in notes):
         head += (
             f'#![expect({lint}, reason = "the names are those of the plain forms")]\n'
@@ -634,6 +653,7 @@ def render(
 
 
 def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
+    """Read notes and existing inventory rows for module."""
     path = LISTS / f"{module}.tsv"
     lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.is_file() else []
     cells = [line.split("\t") for line in lines if not line.startswith("#")]
@@ -642,6 +662,7 @@ def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
 
 
 def files_of(module: str) -> dict[Path, str]:
+    """Return expected inventory, generated module, and source texts."""
     functions = read_module(module)
     notes, old = read_list(module)
     rows = [row_of(f, old.get(f.name, {})) for f in functions]
@@ -662,6 +683,7 @@ def files_of(module: str) -> dict[Path, str]:
 
 
 def modules() -> list[str]:
+    """Return source modules with public functions."""
     found = [
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
         for p in sorted((ROOT / "src").rglob("*.rs"))
@@ -674,6 +696,7 @@ def modules() -> list[str]:
 
 
 def joined(listed: list[str]) -> str:
+    """Return combined inventory text for listed modules."""
     out = "module\t" + HEAD
     for m in listed:
         lines = (LISTS / f"{m}.tsv").read_text(encoding="utf-8").splitlines()[1:]
@@ -682,6 +705,7 @@ def joined(listed: list[str]) -> str:
 
 
 def check(*, complete: bool) -> None:
+    """Compare inventories and generated files with current source."""
     listed = sorted(
         p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")
     )
@@ -720,6 +744,7 @@ def check(*, complete: bool) -> None:
 
 
 def main() -> None:
+    """Run requested generator command."""
     args = sys.argv[1:]
     if args[:1] == ["--write"] and args[1:]:
         for m in args[1:]:
