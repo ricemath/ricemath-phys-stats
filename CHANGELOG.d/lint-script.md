@@ -1,0 +1,2 @@
+- Add tools/lint.sh for language checks before hand-in and in the gate, with changed-folder selection and isolated regression tests.
+- Retain the gate's Excel ESLint invocation with its existing configuration and warning limit.
