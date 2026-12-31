@@ -116,6 +116,20 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
+fn readme_has_no_registry_absence_claims() {
+    // Given the user page, when registry status wording is searched, then no absent-package claim remains.
+    let lower = README.to_ascii_lowercase();
+    for registry in ["nuget", "maven central", "npm", "cpan", "pypi", "crates.io"] {
+        for phrase in ["not on ", "not yet on ", "not in ", "not yet in "] {
+            assert!(
+                !lower.contains(&format!("{phrase}{registry}")),
+                "README claims a package is absent from {registry}"
+            );
+        }
+    }
+}
+
+#[test]
 fn readme_has_release_notes_with_dates_and_a_link_to_the_changelog() {
     // Given the README, when the release notes are read, then each release has a date, newest first.
     let notes = &README[position("## Release notes")..position("## Help")];

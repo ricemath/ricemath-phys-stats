@@ -8,7 +8,11 @@ The MATLAB and Octave package is `ricemath.physstats`. It calls the same Rust co
 
 ## Install
 
-The package is in this repository only. It is in no package registry. You build it from a checkout.
+```sh
+octave --eval "pkg install ricemath-physstats-0.1.2.tar.gz"
+```
+
+If the registry does not have this version, build the package from a checkout.
 
 - **Octave:** version 8 or later. You need `mkoctfile`, a C compiler, Python 3, `tar` and Rust.
 - **MATLAB:** you need a configured C compiler. The commands below are for Linux. Other platforms need their own library file names and linker options. You need a MATLAB licence to build with MATLAB.
@@ -1598,7 +1602,7 @@ Read the [guide on numbers with an uncertainty](https://github.com/ricemath/rice
 
 Newest first. This is what a MATLAB or Octave user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
 
-- Unreleased: the MATLAB and Octave interface is in this repository, in no package registry. Build it from a checkout. It has all 30 functions, in double and single precision.
+- Unreleased: if the registry does not have this version, build the MATLAB and Octave interface from a checkout. It has all 30 functions, in double and single precision.
 - Unreleased: the C library under the interface has 60 numerical entry points and three utilities. [Build them from a checkout](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md).
 - Unreleased: a plain-language page for the library and for each function: [functions page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/functions.md).
 

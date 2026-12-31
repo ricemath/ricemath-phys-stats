@@ -27,8 +27,8 @@ Wheels are available for these platforms:
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows with CPython 3.11 and later | `abi3` wheels | on PyPI |
-| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package (`.tar.gz`) | not on PyPI yet |
-| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheels built with the `free-threaded` feature | built on release runs; not on PyPI yet |
+| Any platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package (`.tar.gz`) | build from source |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheels built with the `free-threaded` feature | build from source |
 
 The wheel has no runtime dependency. It uses only the Python standard library.
 For the build from source, read the [Python guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/python.md).

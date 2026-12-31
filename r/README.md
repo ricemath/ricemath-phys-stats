@@ -5,7 +5,7 @@ This library does statistics for experiments that count rare events. You count e
 
 [Source folder](https://github.com/ricemath/ricemath-phys-stats/tree/main/r)
 ## Install
-The package is not on CRAN. Build it from a checkout of the repository. You need R, a C compiler, GNU make and Rust 1.85 or later. These steps are tested on Linux.
+If the registry does not have this version, build it from a checkout of the repository. You need R, a C compiler, GNU make and Rust 1.85 or later. These steps are tested on Linux.
 ```sh
 git clone https://github.com/ricemath/ricemath-phys-stats.git
 cd ricemath-phys-stats

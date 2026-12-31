@@ -9,7 +9,12 @@ The Kotlin names use named and default arguments, and each result has field name
 
 ## Install
 
-The package is not on Maven Central. Build it from the source folder of this repository. You need Java 22 or later (`javac`), `kotlinc` and Rust (`cargo`).
+```kotlin
+repositories { mavenCentral() }
+dependencies { implementation("com.ricemath:ricemath-phys-stats:0.1.2") }
+```
+
+If the registry does not have this version, build it from the source folder of this repository. You need Java 22 or later (`javac`), `kotlinc` and Rust (`cargo`).
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi
@@ -1159,7 +1164,7 @@ Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Release notes
 
-No release yet. The package is not on a package index; build it from the source folder.
+No release yet. If the registry does not have this version, build it from the source folder as shown above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
