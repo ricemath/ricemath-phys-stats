@@ -909,9 +909,9 @@ fn readme_has_a_full_section_for_every_root_function() {
     let readme = include_str!("../README.md");
     let generated = number_forms::generated_names();
     let mut count = 0;
-    for line in include_str!("../src/lib.rs").split(";") {
-        let line = line.trim();
-        if line.starts_with("pub use ") && !line.contains("error::") && !line.contains("float::") {
+    for tail in include_str!("../src/lib.rs").split("pub use ").skip(1) {
+        let line = tail.split(';').next().unwrap_or_default();
+        if !line.contains("error::") && !line.contains("float::") {
             if let Some((_, names)) = line.split_once('{') {
                 for name in names.trim_end_matches('}').split(',').map(str::trim) {
                     if matches!(name, "ExactNumber" | "Fraction") || generated.contains(name) {

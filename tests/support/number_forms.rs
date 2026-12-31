@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-pub fn generated_names() -> BTreeSet<String> {
+pub(crate) fn generated_names() -> BTreeSet<String> {
     // Generated forms follow their plain functions in documentation and language bindings.
     fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
         .into_iter()
