@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gross_vitells_p_global	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0	
+trials_factor	yes	native	yes	rounded	yes		4.0_f64, 0.0, 1.0	
+sidak_p_global	yes	native	yes	rounded	yes		1e-12_f64, 100.0	

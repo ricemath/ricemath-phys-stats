@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+p_value_from_q	yes	native	yes	rounded	yes		0.0_f64	
+p_value_q_tilde	yes	native	yes	rounded	yes		3.0_f64, 1.0	
+cls_from_q	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+expected_cls_limit	yes	native	yes	rounded	yes		1.0_f64, 0.5, 0.0	

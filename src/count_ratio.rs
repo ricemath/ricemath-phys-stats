@@ -171,3 +171,8 @@ pub fn hardness_ratio_interval<T: Float>(
     let hi = high.map_or(T::ONE, map);
     Ok([map(low).max(-T::ONE), hi.min(T::ONE)])
 }
+
+#[rustfmt::skip]
+#[path = "generated/count_ratio.rs"]
+mod forms;
+pub use forms::*;

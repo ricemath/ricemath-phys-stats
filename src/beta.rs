@@ -273,3 +273,8 @@ pub(crate) fn quantile_unchecked<T: Float>(p: T, a: T, b: T) -> Result<T, Error>
         }
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/beta.rs"]
+mod forms;
+pub use forms::*;

@@ -337,3 +337,8 @@ pub fn wstat<T: Float>(
     }
     finite(sum)
 }
+
+#[rustfmt::skip]
+#[path = "generated/cash.rs"]
+mod forms;
+pub use forms::*;

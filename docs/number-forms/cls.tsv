@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cls_values	yes	native	yes	rounded	yes		0, 0.0_f64, 0.0	
+cls_upper_limit	yes	native	yes	rounded	yes		0, 2.0_f64, 0.5	
+cls_expected_limits	yes	native	yes	rounded	yes		0.001_f64, 0.5	

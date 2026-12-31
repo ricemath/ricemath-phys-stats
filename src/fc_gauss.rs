@@ -277,3 +277,8 @@ pub fn fc_gauss_interval_sigma<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2]
         Err(no_value("the scaled interval is not finite"))
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/fc_gauss.rs"]
+mod forms;
+pub use forms::*;

@@ -284,6 +284,11 @@ fn h<T: Float>(x: T) -> T {
 
 include!("counting_u.rs");
 
+#[rustfmt::skip]
+#[path = "generated/counting.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::g;
