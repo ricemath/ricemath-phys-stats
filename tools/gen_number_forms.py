@@ -603,7 +603,10 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            lines += [
+                f"        let {names} = (core::array::from_fn(|_| Ok(0.0_f64)), "
+                "core::array::from_fn(|_| Ok(0.0_f32)));"
+            ]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":
