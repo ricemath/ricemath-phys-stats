@@ -11,6 +11,7 @@ export PATH LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
+export XDG_CACHE_HOME="$OUT/cache"
 COBOL_FORM=-free
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
@@ -133,7 +134,7 @@ lint_matlab() {
 lint_excel() {
     PATH="$JS/.bin:$PATH"
     tsc -p excel/tsconfig.json --noEmit || return 1
-    tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS/@types" excel/tests/erasable.ts || return 1
+    tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS/@types" excel/src/*.ts excel/tests/*.ts || return 1
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests || return 1
     prettier --config excel/package.json --check excel
 }
