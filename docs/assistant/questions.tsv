@@ -1,0 +1,47 @@
+What discovery significance should I expect from ten signal events over a hundred background events?	asimov_discovery_z
+How much expected discovery sensitivity remains when my background estimate has an uncertainty?	asimov_discovery_z_unc
+How strongly could I exclude a signal before collecting data?	asimov_exclusion_z
+What is the probability above three standard deviations on a bell curve?	normal_sf
+What fraction of a bell curve lies below three standard deviations?	normal_cdf
+How many standard deviations is a one sided p value worth?	z_from_p
+How likely am I to see exactly three events when the average is two?	poisson_pmf
+What is the chance of two events or fewer when I expect three?	poisson_cdf
+What is the chance of ten events or more when I expect only three?	poisson_sf
+What is the largest mean count allowed after seeing zero events?	upper_limit
+What is the smallest mean count allowed by my observation?	lower_limit
+What two sided confidence range should I report for the mean of a Poisson count?	central_interval
+What are both the p value and significance of ten events over a known background?	discovery_p_value
+How do I express a deficit as a signed significance compared with a known background?	lr_discovery_z
+How many events do I need to reach a target discovery significance?	discovery_count
+What are the signal plus background and background probabilities and their modified frequentist ratio?	cls_values
+What is the observed CLs upper bound on my signal over background?	cls_upper_limit
+What are the five expected CLs bands including the median for my background count?	cls_expected_limits
+Which counts are accepted in a unified Poisson confidence belt for a tested signal?	fc_acceptance
+What unified confidence interval on a signal grid follows from my observed count?	fc_interval
+What are the p value and significance of a nonnegative profile likelihood statistic?	p_value_from_q
+What p value follows from a bounded signal likelihood statistic beyond its boundary?	p_value_q_tilde
+What asymptotic CLs ratio follows from observed and expected likelihood statistics?	cls_from_q
+What upper limit should I expect in an asymptotic uncertainty band?	expected_cls_limit
+How significant is my source compared with counts from a control region?	li_ma_z
+What background best fits my source and control counts when I hold the signal fixed?	onoff_profile_b
+What likelihood statistic tests a fixed signal against source and control counts?	onoff_q
+What is the exact conditional binomial probability of an excess in my source region?	onoff_p_bi
+What is the exact conditional binomial significance in sigma for source and control counts?	onoff_z_bi
+Which measurements are accepted for a Gaussian mean that cannot be negative?	fc_gauss_acceptance
+What confidence interval should I give a nonnegative Gaussian mean with unit spread?	fc_gauss_interval
+What confidence interval should I give a nonnegative Gaussian mean with a known measurement error?	fc_gauss_interval_sigma
+How can I bound the chance of a peak anywhere using expected up crossings?	gross_vitells_p_global
+How much does searching many locations increase my peak p value?	trials_factor
+What is the chance of at least one false alarm in ten independent searches?	sidak_p_global
+What is the probability below a fraction for a beta distribution?	beta_cdf
+Where does a chosen percentile of a beta distribution lie?	beta_quantile
+What Bayesian credible range should I report for an efficiency with few trials?	fraction_interval_bayes
+What is the middle posterior estimate of efficiency when I have no successes?	fraction_median_bayes
+What exact interval for a success fraction guarantees at least the requested coverage?	fraction_interval_exact
+What quick score interval for efficiency stays between zero and one?	fraction_interval_wilson
+What confidence limits compare two small event rates with different exposures?	count_ratio_interval
+What limits should I report for X ray hardness from hard and soft photon counts?	hardness_ratio_interval
+What Poisson likelihood statistic should I use to fit binned counts to a model?	cash
+How far are binned Poisson counts from a perfect fitting model?	cstat
+What mean and variance should the goodness of fit statistic have for my known model?	cstat_expected
+What likelihood statistic compares binned source and background counts with my signal model?	wstat

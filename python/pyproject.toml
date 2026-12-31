@@ -48,4 +48,4 @@ bindings = "pyo3"
 module-name = "pyrmathphysstats._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathphysstats"]
-include = ["pyrmathphysstats/py.typed", "pyrmathphysstats/*.pyi"]
+include = ["pyrmathphysstats/py.typed", "pyrmathphysstats/*.pyi", "pyrmathphysstats/assistant.json"]
