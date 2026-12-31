@@ -187,21 +187,25 @@ is
       if Bg < Real'Model_Small then
          return
            (False, No_Value_Error
-              ("the background CDF is below the smallest positive normal value"));
+              ("the background CDF is below the smallest positive normal"
+               & " value"));
       end if;
       loop
          declare
             F : constant Real := Fn (Hi);
          begin
             if Ops.Is_NaN (F) then
-               return (False, No_Value_Error ("the function of the root search is NaN"));
+               return
+                 (False, No_Value_Error
+                    ("the function of the root search is NaN"));
             end if;
             exit when F <= 0.0;
          end;
          Lo := Hi;
          Hi := Hi * 2.0;
          if not Ops.Is_Finite (Hi) then
-            return (False, No_Value_Error ("the root search found no upper end"));
+            return
+              (False, No_Value_Error ("the root search found no upper end"));
          end if;
       end loop;
       for I in 1 .. 4096 loop
