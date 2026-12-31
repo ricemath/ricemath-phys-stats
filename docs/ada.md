@@ -767,6 +767,8 @@ G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval_Sigma (2.0, 2.0, 0.9);
 
 ### cls_upper_limit
 
+**In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
+
 **Ada call:** `Counting.Cls_Upper_Limit (N : Natural; B, Cl : Real) return Counting.Result`
 
 This gives the upper signal limit in expected events, solving
@@ -782,6 +784,8 @@ order, `Std_Dev` and `Note`. Inputs within two standard deviations of a range
 edge give `Near_Limit`. Invalid deviations or correlation give a failed result.
 
 ### cls_expected_limits
+
+**In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
 
 **Ada call:** `Counting.Cls_Expected_Limits (B, Cl : Real) return Counting.Bands_Result`
 
