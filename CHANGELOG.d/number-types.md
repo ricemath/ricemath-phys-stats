@@ -1,0 +1,1 @@
+- Rust: the exact input types `ExactNumber` and `Fraction` are available for integer and ratio forms, with integers rejected when conversion to `f64` would round.
