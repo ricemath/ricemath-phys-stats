@@ -3,7 +3,7 @@
 use ricemath_phys_stats::{cls_upper_limit, li_ma_z, normal_sf};
 
 #[test]
-fn worked_examples_have_matching_code_and_results() -> Result<(), Box<dyn std::error::Error>> {
+fn worked_examples_have_matching_code_and_results() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let folder = root.join("docs/pages");
     if !folder.is_dir() {
