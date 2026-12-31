@@ -178,10 +178,10 @@ mod tests {
     #[test]
     fn a_ratio_is_rounded_one_time() {
         for n in -40_i32..40 {
-            for d in [1_i64, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
+            for d in [1_i32, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
                 let expected = f64::from(n) / f64::from(d);
-                assert_eq!(real((i64::from(n), d), "x"), Ok(expected));
-                assert_eq!(real((d, 3_i64), "x"), Ok(f64::from(d) / 3.0));
+                assert_eq!(real((i64::from(n), i64::from(d)), "x"), Ok(expected));
+                assert_eq!(real((i64::from(d), 3_i64), "x"), Ok(f64::from(d) / 3.0));
             }
         }
         let tiny = Fraction::new(1, i128::MAX).and_then(nearest);
