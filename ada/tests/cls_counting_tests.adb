@@ -89,7 +89,8 @@ is
          elsif F = "cls_upper_limit" then
             declare
                R : constant N.Result :=
-                 N.Cls_Upper_Limit (Natural (Arg (C, 1)), Arg (C, 2), Arg (C, 3));
+                 N.Cls_Upper_Limit
+                   (Natural (Arg (C, 1)), Arg (C, 2), Arg (C, 3));
             begin
                return (if R.Success then One (R.Value) else Fault (R.Fault));
             end;

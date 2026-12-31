@@ -168,8 +168,9 @@ is
    end Cls_Values;
 
    function Cls_Upper_Limit (N : Natural; B, Cl : Real) return Result is
-      V : constant array (1 .. 3) of C.Verdict :=
-        [C.Check_Count ("n", N), C.Check_Mean ("b", B),
+      V  : constant array (1 .. 3) of C.Verdict :=
+        [C.Check_Count ("n", N),
+         C.Check_Mean ("b", B),
          C.Check_Level ("cl", Cl)];
       Bg : Real;
       Lo : Real := 0.0;
@@ -186,7 +187,8 @@ is
       Bg := P.Cdf (P.Wide_Count (N), B);
       if Bg < Real'Model_Small then
          return
-           (False, No_Value_Error
+           (False,
+            No_Value_Error
               ("the background CDF is below the smallest positive normal"
                & " value"));
       end if;
@@ -196,8 +198,8 @@ is
          begin
             if Ops.Is_NaN (F) then
                return
-                 (False, No_Value_Error
-                    ("the function of the root search is NaN"));
+                 (False,
+                  No_Value_Error ("the function of the root search is NaN"));
             end if;
             exit when F <= 0.0;
          end;
@@ -224,12 +226,14 @@ is
    end Cls_Upper_Limit;
 
    function Cls_Expected_Limits (B, Cl : Real) return Bands_Result is
-      V : constant array (1 .. 3) of C.Verdict :=
-        [C.Check_Positive ("b", B), C.Check_Mean ("b", B),
+      V      : constant array (1 .. 3) of C.Verdict :=
+        [C.Check_Positive ("b", B),
+         C.Check_Mean ("b", B),
          C.Check_Level ("cl", Cl)];
-      Q : constant Bands :=
+      Q      : constant Bands :=
         [P.Gaussian.Normal_Cdf (-2.0).Value,
-         P.Gaussian.Normal_Cdf (-1.0).Value, 0.5,
+         P.Gaussian.Normal_Cdf (-1.0).Value,
+         0.5,
          P.Gaussian.Normal_Cdf (1.0).Value,
          P.Gaussian.Normal_Cdf (2.0).Value];
       Values : Bands;
@@ -246,7 +250,8 @@ is
          begin
             if P.Cdf (P.Wide_Count (Hi), B) < Q (I) then
                return
-                 (False, No_Value_Error
+                 (False,
+                  No_Value_Error
                     ("the background quantile count exceeds MAX_COUNT"));
             end if;
             while Lo < Hi loop

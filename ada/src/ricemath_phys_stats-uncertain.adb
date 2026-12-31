@@ -1078,11 +1078,8 @@ is
      (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
       return Measured_Result
    is (Onoff_Form (N_On, N_Off, Tau, S, R, True));
-   function Cls_Slopes (N : Natural; B, Cl, S : Real)
-      return Gradient_Array
-   is
-      P1 : constant Real :=
-        Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), S + B);
+   function Cls_Slopes (N : Natural; B, Cl, S : Real) return Gradient_Array is
+      P1 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), S + B);
       P0 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), B);
    begin
       return
@@ -1096,8 +1093,8 @@ is
    is
       Plain : constant Plain_Count.Result :=
         Plain_Count.Cls_Upper_Limit (N, B.Value, Cl.Value);
-      Nb : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
-      Nc : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
    begin
       if Bad_Dev (B) or else Bad_Dev (Cl) then
          return Fail ("std_dev", "must be finite and not negative");
@@ -1106,10 +1103,14 @@ is
       elsif not Plain.Success then
          return (False, Plain.Fault);
       end if;
-      return Finish
-        (Plain.Value, Cls_Slopes (N, B.Value, Cl.Value, Plain.Value),
-         [B.Std_Dev, Cl.Std_Dev], 2, R,
-         (if Nb.Kind = Near_Limit then Nb else Nc));
+      return
+        Finish
+          (Plain.Value,
+           Cls_Slopes (N, B.Value, Cl.Value, Plain.Value),
+           [B.Std_Dev, Cl.Std_Dev],
+           2,
+           R,
+           (if Nb.Kind = Near_Limit then Nb else Nc));
    end Cls_Upper_Limit;
 
    --  Binary search gives the first count whose CDF reaches Q. A count
@@ -1137,7 +1138,7 @@ is
 
    function Cls_Seam (K : Natural; Q, B, Other : Real) return Real is
       Near : Real := B;
-      Far : Real := Other;
+      Far  : Real := Other;
    begin
       for I in 1 .. 50 loop
          declare
@@ -1156,9 +1157,14 @@ is
    --  Inspect the other side of one quantile seam, preserving the largest
    --  uncertainty and the largest jump across all background probes.
    procedure Cls_Probe
-     (K : Natural; Q : Real; B, Cl : Measured; R : Correlation;
-      Probe : Real; G : in out Gradient_Array; Sd, Step : in out Real;
-      Seam : in out Boolean)
+     (K        : Natural;
+      Q        : Real;
+      B, Cl    : Measured;
+      R        : Correlation;
+      Probe    : Real;
+      G        : in out Gradient_Array;
+      Sd, Step : in out Real;
+      Seam     : in out Boolean)
    is
       K1 : Natural;
    begin
@@ -1171,12 +1177,12 @@ is
       end if;
       Seam := True;
       declare
-         V : constant Plain_Count.Result :=
+         V    : constant Plain_Count.Result :=
            Plain_Count.Cls_Upper_Limit (K1, B.Value, Cl.Value);
          Edge : constant Real := Cls_Seam (K, Q, B.Value, Probe);
-         A : constant Plain_Count.Result :=
+         A    : constant Plain_Count.Result :=
            Plain_Count.Cls_Upper_Limit (K, Edge, Cl.Value);
-         C : constant Plain_Count.Result :=
+         C    : constant Plain_Count.Result :=
            Plain_Count.Cls_Upper_Limit (K1, Edge, Cl.Value);
       begin
          if not V.Success or else not A.Success or else not C.Success then
@@ -1186,8 +1192,7 @@ is
          declare
             G1 : constant Gradient_Array :=
               Cls_Slopes (K1, B.Value, Cl.Value, V.Value);
-            S1 : constant Real := Std_Dev_Of
-              (G1, [B.Std_Dev, Cl.Std_Dev], R);
+            S1 : constant Real := Std_Dev_Of (G1, [B.Std_Dev, Cl.Std_Dev], R);
          begin
             if S1 > Sd then
                Sd := S1;
@@ -1202,19 +1207,19 @@ is
      (Value, Q : Real; B, Cl : Measured; R : Correlation; W : Note)
       return Output
    is
-      K : constant Natural := Cls_Count (B.Value, Q);
-      G : Gradient_Array := Cls_Slopes (K, B.Value, Cl.Value, Value);
+      K    : constant Natural := Cls_Count (B.Value, Q);
+      G    : Gradient_Array := Cls_Slopes (K, B.Value, Cl.Value, Value);
       Devs : constant Gradient_Array := [B.Std_Dev, Cl.Std_Dev];
-      Sd : Real := Std_Dev_Of (G, Devs, R);
+      Sd   : Real := Std_Dev_Of (G, Devs, R);
       Step : Real := 0.0;
       Seam : Boolean := False;
-      N : Note := W;
+      N    : Note := W;
    begin
       if B.Std_Dev > 0.0 then
-         Cls_Probe (K, Q, B, Cl, R, B.Value - 2.0 * B.Std_Dev,
-                    G, Sd, Step, Seam);
-         Cls_Probe (K, Q, B, Cl, R, B.Value + 2.0 * B.Std_Dev,
-                    G, Sd, Step, Seam);
+         Cls_Probe
+           (K, Q, B, Cl, R, B.Value - 2.0 * B.Std_Dev, G, Sd, Step, Seam);
+         Cls_Probe
+           (K, Q, B, Cl, R, B.Value + 2.0 * B.Std_Dev, G, Sd, Step, Seam);
       end if;
       if Seam then
          if Step > 0.01 * Sd then
@@ -1242,13 +1247,14 @@ is
    is
       Plain : constant Plain_Count.Bands_Result :=
         Plain_Count.Cls_Expected_Limits (B.Value, Cl.Value);
-      Q : constant Plain_Count.Bands :=
+      Q     : constant Plain_Count.Bands :=
         [Plain_Normal.Normal_Cdf (-2.0).Value,
-         Plain_Normal.Normal_Cdf (-1.0).Value, 0.5,
+         Plain_Normal.Normal_Cdf (-1.0).Value,
+         0.5,
          Plain_Normal.Normal_Cdf (1.0).Value,
          Plain_Normal.Normal_Cdf (2.0).Value];
-      Nb : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
-      Nc : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
       Items : Output_Bands;
    begin
       if Bad_Dev (B) or else Bad_Dev (Cl) then
@@ -1260,8 +1266,14 @@ is
          return (False, Plain.Fault);
       end if;
       for I in Items'Range loop
-         Items (I) := Cls_Band (Plain.Value (I), Q (I), B, Cl, R,
-                               (if Nb.Kind = Near_Limit then Nb else Nc));
+         Items (I) :=
+           Cls_Band
+             (Plain.Value (I),
+              Q (I),
+              B,
+              Cl,
+              R,
+              (if Nb.Kind = Near_Limit then Nb else Nc));
       end loop;
       return (True, Items);
    end Cls_Expected_Limits;
