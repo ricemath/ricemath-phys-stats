@@ -6,7 +6,8 @@ mod tool_present;
 use std::process::Command;
 
 fn javascript_step(setup: &str) -> String {
-    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap_or_default();
+    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh"))
+        .unwrap_or_default();
     if gate.is_empty() {
         return String::from("STEP_COMPLETE\n");
     }
@@ -39,7 +40,10 @@ fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
     let dir = std::env::temp_dir().join(format!("lint_standard_empty_path_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let output = Command::new("/bin/bash")
-        .args(["-c", ". tools/gate_tools.sh; require_tools node; echo STEP_COMPLETE"])
+        .args([
+            "-c",
+            ". tools/gate_tools.sh; require_tools node; echo STEP_COMPLETE",
+        ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .env("PATH", &dir)
         .output()
