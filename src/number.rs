@@ -179,9 +179,9 @@ mod tests {
     fn a_ratio_is_rounded_one_time() {
         for n in -40_i32..40 {
             for d in [1_i64, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
-                let expected = f64::from(n) / (d as f64);
+                let expected = f64::from(n) / f64::from(d);
                 assert_eq!(real((i64::from(n), d), "x"), Ok(expected));
-                assert_eq!(real((d, 3_i64), "x"), Ok((d as f64) / 3.0));
+                assert_eq!(real((d, 3_i64), "x"), Ok(f64::from(d) / 3.0));
             }
         }
         let tiny = Fraction::new(1, i128::MAX).and_then(nearest);
@@ -196,6 +196,8 @@ mod tests {
 
     #[test]
     fn exact_arithmetic_and_its_limits() {
+        assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3));
+        assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(2, 6));
         let of = |n, d| Fraction::new(n, d).unwrap();
         assert_eq!(of(1, 3).checked_add(of(1, 6)), Some(of(1, 2)));
         assert_eq!(of(1, 3).checked_sub(of(1, 3)), Some(of(0, 1)));
@@ -220,3 +222,10 @@ mod tests {
         assert!(narrow(&[1e39], &mut [0.0]).is_err());
     }
 }
+
+const _: () = {
+    let _ = (
+        (widen, narrow, fill::<i64>, single),
+        (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>),
+    );
+};
