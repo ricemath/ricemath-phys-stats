@@ -18,7 +18,7 @@ fn given_inventories_when_read_then_every_form_is_present_or_explained() {
         eprintln!("SKIP: docs/number-forms/ is absent from the unpacked crate");
         return;
     }
-    let exports = std::fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    let exports = fs::read_to_string(root.join("src/lib.rs")).unwrap();
     for name in support::generated_names() {
         assert!(
             exports
@@ -27,9 +27,9 @@ fn given_inventories_when_read_then_every_form_is_present_or_explained() {
             "missing root export: {name}"
         );
     }
-    for entry in std::fs::read_dir(folder).unwrap() {
+    for entry in fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
-        let text = std::fs::read_to_string(&path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
         for row in text.lines().skip(1).filter(|row| !row.starts_with('#')) {
             let cells: Vec<_> = row.split('\t').collect();
             assert_eq!(cells.len(), 9, "{}: {row}", path.display());
