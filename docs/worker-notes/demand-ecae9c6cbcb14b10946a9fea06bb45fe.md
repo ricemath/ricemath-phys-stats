@@ -6,3 +6,4 @@ Reproduced 36 Node failures: the isolated gate lacks its sourced helper and newe
 The repaired Node suite passes all 85 tests, including each missing executable and a batch of three missing tools. Focused Rust and lint checks are running next.
 Focused Rust tests and clippy pass. Found four called language gates still returning success for absent compilers; changed those exits to 1 and included their executables in preflight.
 All 118 Node checks pass, including four direct language-gate missing-tool cases. Shell syntax, Rust formatting, lint standard, and joined-file checks pass; the unpacked-package Rust test is running.
+The packaged crate test passes. Ensured the gate clears RICEMATH_REPO_TESTS for its unpacked-package subprocess while enabling it before repository Rust tests; added a regression check for that boundary.
