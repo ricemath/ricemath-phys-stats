@@ -1252,7 +1252,8 @@ is
       Items : Output_Bands;
    begin
       if Bad_Dev (B) or else Bad_Dev (Cl) then
-         return (False, Invalid ("std_dev", "must be finite and not negative"));
+         return
+           (False, Invalid ("std_dev", "must be finite and not negative"));
       elsif Bad_Correlation (R) then
          return (False, Invalid ("correlation", "invalid correlation matrix"));
       elsif not Plain.Success then
