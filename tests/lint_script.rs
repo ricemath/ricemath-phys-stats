@@ -9,6 +9,19 @@ use std::process::{Command, Output};
 
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
+#[test]
+fn gate_retains_excel_eslint_check() {
+    let tools = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools");
+    if !tools.is_dir() {
+        eprintln!("SKIP: tools/ is absent from the unpacked crate");
+        return;
+    }
+    let gate = fs::read_to_string(tools.join("gate.sh")).unwrap();
+    assert!(gate.lines().any(|line| {
+        line.trim() == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+    }));
+}
+
 struct Repository(PathBuf);
 
 impl Repository {
