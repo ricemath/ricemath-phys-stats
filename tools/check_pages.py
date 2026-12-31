@@ -220,8 +220,12 @@ def run(root: Path) -> list[str]:
             continue
         text = f.read_text()
         rel = str(f.relative_to(root))
-        if f.name in SPECIAL or MARK in text or f in files:
+        if f.name in SPECIAL or MARK in text:
             errs += check_page(rel, text, funcs, ref)
+        else:
+            for number, line in enumerate(text.splitlines(), 1):
+                if REGISTRY_ABSENCE.search(line):
+                    errs.append(f"{rel}:{number}: registry absence claim")
     errs += check_uncertainty_guide(root, ftext)
     all_pages = [str(f.relative_to(root)) for f in files if f.is_file()]
     errs += check_missing_claims(root, all_pages, header_functions(root))
