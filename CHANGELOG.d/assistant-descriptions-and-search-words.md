@@ -1,0 +1,1 @@
+- Add assistant descriptions for every plain Python function, live examples, and plain-language search questions; include the catalogue in Python wheels and check source and installed package resources.
