@@ -770,6 +770,10 @@ EXCEL_TS=$(find excel \( -name '*.ts' -o -name '*.mjs' \) | sort)
 for f in $EXCEL_TS; do
   perl -ne 'if (/eslint-disable/ && !/eslint-disable-next-line [@\w\/-]+ -- \S/) { die "$ARGV:$.: eslint-disable needs a rule and a reason\n"; }' "$f"
 done
+step "Excel: eslint (typescript-eslint strict)"
+if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] && xhave eslint; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else echo "SKIPPED: eslint with typescript-eslint is not installed"; fi
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && xhave node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
 step "Excel: custom functions under Node over the wasm module"
