@@ -1,6 +1,8 @@
 //! Number-form inventories, public exports, exact inputs and unchanged native precision.
 
-use ricemath_phys_stats::{ExactNumber, Fraction, normal_sf, normal_sf_ratio, poisson_pmf, poisson_pmf_ratio};
+use ricemath_phys_stats::{
+    ExactNumber, Fraction, normal_sf, normal_sf_ratio, poisson_pmf, poisson_pmf_ratio,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -82,7 +84,10 @@ fn given_invalid_exact_inputs_when_called_then_the_input_is_named() {
 
 #[test]
 fn given_exact_number_inputs_when_converted_then_inexact_integers_are_refused() {
-    assert_eq!(9_007_199_254_740_992_i64.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(
+        9_007_199_254_740_992_i64.to_f64(),
+        Some(9_007_199_254_740_992.0)
+    );
     assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
@@ -108,7 +113,11 @@ fn given_a_new_function_or_open_cell_when_checked_then_the_tool_names_it() {
         eprintln!("SKIP: tools/ is absent from the unpacked crate");
         return;
     }
-    if !Command::new("python3").arg("--version").output().is_ok_and(|run| run.status.success()) {
+    if !Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|run| run.status.success())
+    {
         eprintln!("SKIP: python3 is not installed");
         return;
     }
@@ -130,14 +139,24 @@ fn given_a_new_function_or_open_cell_when_checked_then_the_tool_names_it() {
     assert!(number_forms_tool(&root, &["--write", "a"]).0);
     assert_eq!(
         number_forms_tool(&root, &["--check"]),
-        (true, "number forms: ok, 1 modules; without a list: none\n".into())
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
     );
     let text = fs::read_to_string(&source).unwrap();
-    fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
     let (ok, message) = number_forms_tool(&root, &["--check"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
     assert!(number_forms_tool(&root, &["--write", "a"]).0);
     let (ok, message) = number_forms_tool(&root, &["--check"]);
-    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
     fs::remove_dir_all(&root).unwrap();
 }
