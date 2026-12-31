@@ -12,8 +12,8 @@ When the folder is absent, --write creates it from the current sources.
 import re
 import shutil
 import subprocess
-import tempfile
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -224,13 +224,14 @@ def gap_errors_test() -> None:
                 try:
                     operation()
                 except ValueError as error:
-                    assert bad.name in str(error)
-                    if bad.name == "language_gaps.txt":
-                        assert "git rm" in str(error)
-                        assert "python3 -I tools/check_language_functions.py --write" in str(error)
+                    detail = str(error)
                 else:
                     message = f"invalid gap file accepted: {bad.name}"
                     raise AssertionError(message)
+                assert bad.name in detail
+                if bad.name == "language_gaps.txt":
+                    assert "git rm" in detail
+                    assert "python3 -I tools/check_language_functions.py --write" in detail
             bad.unlink()
 
 
@@ -245,7 +246,10 @@ def gap_merge_test() -> None:
 
         def run(*args: str) -> str:
             return subprocess.run(
-                [git, "-C", str(root), *args], capture_output=True, text=True, check=True,
+                ["/usr/bin/env", "git", "-C", str(root), *args],
+                capture_output=True,
+                text=True,
+                check=True,
                 timeout=10,
             ).stdout.strip()
 
