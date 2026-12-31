@@ -1,5 +1,8 @@
 //! Executable README and guide examples, with checks against the published Markdown.
 
+#[path = "support/number_forms.rs"]
+mod number_forms;
+
 use ricemath_phys_stats::Error;
 
 const BASE: &str = "https://github.com/ricemath/ricemath-phys-stats/blob/main/";
@@ -904,12 +907,13 @@ fn readme_examples_run_and_print_the_text_below_them() -> Result<(), Error> {
 fn readme_has_a_full_section_for_every_root_function() {
     // Given the root re-exports, when the README is read, then each function has all the parts of a section.
     let readme = include_str!("../README.md");
+    let generated = number_forms::generated_names();
     let mut count = 0;
     for line in include_str!("../src/lib.rs").lines() {
         if line.starts_with("pub use ") && !line.contains("error::") && !line.contains("float::") {
             if let Some((_, names)) = line.split_once('{') {
                 for name in names.trim_end_matches("};").split(',').map(str::trim) {
-                    if matches!(name, "ExactNumber" | "Fraction") {
+                    if matches!(name, "ExactNumber" | "Fraction") || generated.contains(name) {
                         continue;
                     }
                     count += 1;

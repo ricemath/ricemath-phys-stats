@@ -394,6 +394,13 @@ def crate_missing(methods: list[Method]) -> str:
     for m in re.finditer(r"pub use \w+::\{([^}]*)\};", text):
         names += [n.strip() for n in m[1].split(",") if n.strip().islower()]
     names += re.findall(r"pub use batch::(\w+);", text)
+    # Generated forms follow their plain functions in documentation and language bindings.
+    generated = {
+        n
+        for path in (LIB_RS.parent.parent / "src/generated").glob("*.rs")
+        for n in re.findall(r"^pub fn (\w+)\(", path.read_text(), re.MULTILINE)
+    }
+    names = [n for n in names if n not in generated]
     have = {norm(m.name) for m in methods}
     return ", ".join(n for n in names if n.islower() and norm(n) not in have)
 

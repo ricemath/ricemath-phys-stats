@@ -1,7 +1,9 @@
 package physstats
 
 import (
+	"io/fs"
 	"math"
+	"os"
 	"regexp"
 	"testing"
 )
@@ -122,6 +124,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"onoff_p_bi": OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
 		"fc_gauss_interval": FcGaussInterval[float64], "fc_gauss_interval_sigma": FcGaussIntervalSigma[float64],
 	}
+	// Generated forms follow their plain functions in documentation and language bindings.
+	generated := map[string]bool{}
+	dir := os.DirFS("../src/generated")
+	files, err := fs.Glob(dir, "*.rs")
+	requireCondition(t, err == nil, "generated sources: %v", err)
+	for _, name := range files {
+		data, err := fs.ReadFile(dir, name)
+		requireCondition(t, err == nil, "generated source: %v", err)
+		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)\(`).FindAllStringSubmatch(string(data), -1) {
+			generated[match[1]] = true
+		}
+	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
@@ -129,6 +143,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, export := range exports {
 		// Public function identifiers are lowercase; types and constants are excluded.
 		for _, name := range names.FindAllString(export[1], -1) {
+			if generated[name] {
+				continue
+			}
 			found[name] = true
 			// The batch API and kernel name are available only in Rust.
 			if name == "onoff_profile_b_batch" || name == "batch_kernel" {
