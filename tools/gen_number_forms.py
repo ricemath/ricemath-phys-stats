@@ -612,10 +612,9 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             if row["f32"] == "rounded":
                 names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-                lines += [
-                    f"        let {names} = (core::array::from_fn::<_, {size}, _>(|_| Ok::<f64, Error>(0.0)), "
-                    f"core::array::from_fn::<_, {size}, _>(|_| Ok::<f32, Error>(0.0)));"
-                ]
+                out_f64 = f"core::array::from_fn::<_, {size}, _>(|_| Ok::<f64, Error>(0.0))"
+                out_f32 = f"core::array::from_fn::<_, {size}, _>(|_| Ok::<f32, Error>(0.0))"
+                lines.append(f"        let {names} = ({out_f64}, {out_f32});")
             else:
                 lines.append(
                     f"        let mut {p.name}_f64 = "
