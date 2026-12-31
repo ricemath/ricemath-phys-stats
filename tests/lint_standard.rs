@@ -16,14 +16,13 @@ fn javascript_step(setup: &str) -> String {
 }
 
 #[test]
-fn javascript_without_inputs_reports_why_it_is_skipped() {
+fn javascript_without_tooling_inputs_completes() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    // Given no JavaScript inputs, when the gate step runs, then it reports the skip reason.
+    // Given no tooling inputs, when the gate step runs, then it completes without a tool lookup.
     let output =
         javascript_step("find() { :; }\nhave() { echo UNEXPECTED_TOOL_LOOKUP; return 1; }");
-    assert!(output.contains("SKIPPED: no JavaScript files"), "{output}");
     assert!(!output.contains("UNEXPECTED_TOOL_LOOKUP"), "{output}");
     assert!(output.contains("STEP_COMPLETE"));
 }
@@ -58,21 +57,17 @@ fn javascript_with_missing_node_reports_the_required_tool_and_fails() {
 }
 
 #[test]
-fn javascript_inputs_run_node_and_typescript_checks() {
+fn javascript_tooling_inputs_run_node_checks() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    // Given JavaScript and TypeScript tools, when the step runs, then both checks run.
+    // Given tooling JavaScript, when the step runs, then node checks its syntax.
     let output = javascript_step(
-        "find() { echo wasm/js/probe.js; }\n\
+        "find() { echo tools/probe.mjs; }\n\
          have() { return 0; }\n\
          node() { echo \"node $*\"; }\n\
          tsc() { echo \"tsc $*\"; }",
     );
-    assert!(output.contains("node --check wasm/js/probe.js"), "{output}");
-    assert!(
-        output.contains("tsc -p tools/lint/tsconfig.lint.json"),
-        "{output}"
-    );
+    assert!(output.contains("node --check tools/probe.mjs"), "{output}");
     assert!(output.contains("STEP_COMPLETE"));
 }

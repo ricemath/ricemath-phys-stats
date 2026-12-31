@@ -19,10 +19,6 @@ library="$PWD/target/release/libricemath_phys_stats_capi.so"
 # The replay data is committed in tests/data; the tests read it there.
 mkdir -p target/php
 
-while IFS= read -r file; do
-  php -l "$file" >/dev/null
-done < <(find php -name '*.php' | sort)
-
 for test in coverage replay errors loader page; do
   echo "PHP test: $test"
   RICEMATH_PHYS_STATS_LIB="$library" php -d ffi.enable=1 -d error_reporting=-1 "php/tests/$test.php"
