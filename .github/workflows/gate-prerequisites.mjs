@@ -5,9 +5,10 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
-  'nm', 'node', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff',
-  'rustup', 'tsc'];
+const tools = ['aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck',
+  'eslint', 'g++', 'gcc', 'gnatcheck', 'gnatprove', 'go', 'gprbuild', 'maturin', 'mkoctfile',
+  'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove', 'python3', 'qemu-aarch64',
+  'ruff', 'rustup', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown'];
 
 function runGate(options = {}) {
@@ -15,10 +16,12 @@ function runGate(options = {}) {
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
-  copyFileSync(new URL('../../tools/gate.sh', import.meta.url), join(root, 'tools/gate.sh'));
+  for (const file of ['gate.sh', 'gate_tools.sh']) {
+    copyFileSync(new URL(`../../tools/${file}`, import.meta.url), join(root, 'tools', file));
+  }
   // These stubs stop at the first real check; no build or recursive test runs.
   for (const tool of tools) {
-    if (tool === options.missingTool) continue;
+    if (tool === options.missingTool || options.missingTools?.includes(tool)) continue;
     let body = 'exit 0';
     if (tool === 'cargo') body = `
 if [[ "$2" == --version ]]; then
@@ -51,19 +54,29 @@ function failsBeforeBuild(options, message) {
   const result = runGate(options);
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok((result.stdout + result.stderr).includes(message), result.stdout + result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
-    failsBeforeBuild({ missingTool: tool }, `required tool ${tool} is not installed`);
+    failsBeforeBuild({ missingTool: tool }, `MISSING TOOL: ${tool}`);
   });
 }
+test('all missing tools are named in one run before cargo', () => {
+  const result = runGate({ missingTools: ['cargo', 'node', 'maturin'] });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const tool of ['cargo', 'node', 'maturin']) {
+    assert.ok(result.stdout.includes(`MISSING TOOL: ${tool}`), result.stdout);
+  }
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
+});
+
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, () => {
     failsBeforeBuild({ missingTarget: target },
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `MISSING TOOL: Rust target ${target} (rustup target add ${target})`);
   });
 }
 test('rustup failure is explicit', () => {
@@ -71,15 +84,15 @@ test('rustup failure is explicit', () => {
 });
 for (const module of ['FFI::Platypus', 'Test2::V0']) {
   test(`missing Perl module ${module} fails`, () => {
-    failsBeforeBuild({ missingModule: module }, `required Perl module ${module} is missing`);
+    failsBeforeBuild({ missingModule: module }, `MISSING TOOL: Perl module ${module} is missing`);
   });
 }
 test('missing pytest fails', () => {
-  failsBeforeBuild({ missingPytest: true }, 'required Python module pytest is missing');
+  failsBeforeBuild({ missingPytest: true }, 'MISSING TOOL: Python module pytest is missing');
 });
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`missing ${name} fails`, () => {
-    failsBeforeBuild({ missingComponent: component }, `required Rust component ${name} is missing`);
+    failsBeforeBuild({ missingComponent: component }, `MISSING TOOL: Rust component ${name} is missing`);
   });
 }
 for (const [name, action] of [

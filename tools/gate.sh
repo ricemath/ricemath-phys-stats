@@ -18,6 +18,7 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   unset SKYBUILD_REVIEW_BASE
 fi
 export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
 J="-j 2"
 # Tools that a step of this gate starts. A missing one ends the run here, in its first seconds.
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/go/bin"
@@ -25,38 +26,33 @@ export PATH="$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 # shellcheck source=tools/gate_tools.sh
 . tools/gate_tools.sh
-GATE_TOOLS=(cargo rustup python3 gcc cc go gprbuild gnatprove gnatcheck maturin node eslint tsc x86_64-w64-mingw32-gcc wine)
+GATE_TOOLS=(aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck eslint g++ gcc
+  gnatcheck gnatprove go gprbuild maturin mkoctfile nm node octave perl perlcritic
+  perltidy prove python3 qemu-aarch64 ruff rustup tsc wine x86_64-w64-mingw32-gcc)
 require_tools "${GATE_TOOLS[@]}"
 
 step() { printf '\n== %s\n' "$*"; }
-# have TOOL: succeeds when TOOL is on PATH (no message; callers decide how to skip).
-have() { command -v "$1" >/dev/null 2>&1; }
+# have TOOL: a missing tool ends the run, including calls in a conditional.
+have() { require_tools "$1"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-
 require_target() {
   local installed target
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   while IFS= read -r target; do
     if [[ "$target" == "$1" ]]; then return 0; fi
   done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
+  fail "MISSING TOOL: Rust target $1 (rustup target add $1)"
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc nm node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup tsc; do
-  require_tool "$tool"
-done
 require_target aarch64-unknown-linux-gnu
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
-perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+perl -MFFI::Platypus -e1 2>/dev/null || fail "MISSING TOOL: Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 2>/dev/null || fail "MISSING TOOL: Perl module Test2::V0 is missing"
+python3 -c 'import pytest' 2>/dev/null || fail "MISSING TOOL: Python module pytest is missing"
+cargo fmt --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component rustfmt is missing"
+cargo clippy --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component clippy is missing"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
