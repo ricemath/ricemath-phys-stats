@@ -1,0 +1,1 @@
+- Add tools/lint.sh for language checks before hand-in and in the gate, with changed-folder selection and isolated regression tests.
