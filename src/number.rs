@@ -155,6 +155,13 @@ pub(crate) fn agrees(exact_result: Result<Fraction, Error>, plain: f64) {
     );
 }
 
+const _: () = {
+    let _ = (
+        (widen, narrow, fill::<i64>, single),
+        (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>),
+    );
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,10 +229,3 @@ mod tests {
         assert!(narrow(&[1e39], &mut [0.0]).is_err());
     }
 }
-
-const _: () = {
-    let _ = (
-        (widen, narrow, fill::<i64>, single),
-        (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>),
-    );
-};

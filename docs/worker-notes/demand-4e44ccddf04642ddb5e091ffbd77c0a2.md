@@ -7,3 +7,5 @@ I added the requested helper keepalive and explicit pair/Fraction equality asser
 The lint baseline was added through its joined part; lint standard, self-test, Ruff, focused tests, and clippy pass.
 The full gate is still running through its crate packaging step; I will capture its final status and inspect the diff.
 - 2026-12-31T06:19:52Z launcher: no commit for 63 s; 353 s elapsed. Files changed so far: CHANGELOG.d/number-types.md, docs/worker-notes/demand-4e44ccddf04642ddb5e091ffbd77c0a2.md, src/lib.rs, src/number.rs, tools/lint/baseline.d/number-types.txt.
+The full gate reached workspace clippy and found the helper keepalive const after the test module.
+I moved that const before the test module, then will rerun clippy and the gate to confirm completion.
