@@ -18,7 +18,8 @@ fn gate_retains_excel_eslint_check() {
     }
     let gate = fs::read_to_string(tools.join("gate.sh")).unwrap();
     assert!(gate.lines().any(|line| {
-        line.trim() == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+        line.trim()
+            == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
     }));
 }
 
