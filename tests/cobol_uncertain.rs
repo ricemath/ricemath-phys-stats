@@ -5,6 +5,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -52,10 +54,11 @@ fn arrays_go_by_reference_and_counts_by_value() {
 #[test]
 fn example_prints_the_readme_output() {
     let lib = root().join("target/release");
-    if Command::new("cobc").arg("--version").output().is_err()
-        || !lib.join("libricemath_phys_stats_capi.so").exists()
-    {
-        eprintln!("cobc or the built C library is missing: skipped");
+    if !tool_present::tool_present("cobc", "--version") {
+        return;
+    }
+    if !lib.join("libricemath_phys_stats_capi.so").exists() {
+        eprintln!("SKIP: the built C library is missing");
         return;
     }
     let out_dir = root().join("target/cobol");
