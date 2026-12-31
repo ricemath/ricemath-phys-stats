@@ -76,6 +76,10 @@ PAGES = [
 ]
 PREP = "<!-- package: in preparation -->"
 SPECIAL = ("functions.md", "under-construction.md")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+    re.IGNORECASE,
+)
 
 
 def norm(name: str) -> str:
@@ -178,6 +182,9 @@ def check_shell(page: str, text: str) -> list[str]:
         errs.append(page + ": no ## Release notes section")
     main = text.split("\n## Technical notes", 1)[0]
     errs += [page + ": banned text: " + w for w in BANNED if w in main]
+    for number, line in enumerate(text.splitlines(), 1):
+        if REGISTRY_ABSENCE.search(line):
+            errs.append(f"{page}:{number}: registry absence claim")
     return errs
 
 
@@ -215,6 +222,10 @@ def run(root: Path) -> list[str]:
         rel = str(f.relative_to(root))
         if f.name in SPECIAL or MARK in text:
             errs += check_page(rel, text, funcs, ref)
+        else:
+            for number, line in enumerate(text.splitlines(), 1):
+                if REGISTRY_ABSENCE.search(line):
+                    errs.append(f"{rel}:{number}: registry absence claim")
     errs += check_uncertainty_guide(root, ftext)
     all_pages = [str(f.relative_to(root)) for f in files if f.is_file()]
     errs += check_missing_claims(root, all_pages, header_functions(root))
@@ -276,6 +287,9 @@ def self_test() -> None:
     for label, (text, want) in cases.items():
         errs = check_page("p.md", text, funcs, ref)
         assert any(want in e and "p.md" in e for e in errs), label
+    registry_page = page.replace("Says how long.", "The package is not on NuGet yet.")
+    registry_errs = check_page("registry.md", registry_page, funcs, ref)
+    assert any("registry.md:" in e and "registry absence claim" in e for e in registry_errs)
     skip = page.replace("### NewSlope", "### other") + "\nNot in this language: slope\n"
     assert not check_page("p.md", skip, funcs, ref)
     notes = "\n\n## Release notes\nNo release yet.\n\n"

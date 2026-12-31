@@ -8,7 +8,11 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Use a copy of this repository:
+```sh
+dotnet add package RiceMath.PhysStats --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Use a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi
