@@ -1,0 +1,2 @@
+- The gate checks all its tools in its first seconds and stops with `MISSING TOOL: name` instead of printing SKIPPED.
+- Isolated gate regressions copy the shared prerequisite helper and cover every listed tool; packaged crate tests leave repository-only checks to the gate.
