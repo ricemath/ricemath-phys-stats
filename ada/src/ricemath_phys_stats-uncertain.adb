@@ -1081,7 +1081,8 @@ is
    function Cls_Slopes (N : Natural; B, Cl, S : Real)
       return Gradient_Array
    is
-      P1 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), S + B);
+      P1 : constant Real :=
+        Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), S + B);
       P0 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), B);
    begin
       return
