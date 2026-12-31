@@ -191,7 +191,10 @@ def main() -> None:
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # Compact entries keep the two catalogues within the task's added-line budget.
-        text = json.dumps(data, ensure_ascii=False) + "\n"
+        text = (
+            json.dumps(data, ensure_ascii=False).replace('}, {"function":', '},\n {"function":')
+            + "\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
