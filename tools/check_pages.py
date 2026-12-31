@@ -94,6 +94,13 @@ def crate_functions(root: Path) -> list[str]:
     for m in re.finditer(r"pub use \w+::\{([^}]*)\};", text):
         names += [n.strip() for n in m.group(1).split(",") if n.strip().islower()]
     names += re.findall(r"pub use batch::(\w+);", text)
+    # Generated forms follow their plain functions in documentation and language bindings.
+    generated = {
+        n
+        for path in (root / "src/generated").glob("*.rs")
+        for n in re.findall(r"^pub fn (\w+)\(", path.read_text(), re.MULTILINE)
+    }
+    names = [n for n in names if n not in generated]
     return [name for name in names if name.islower()]
 
 

@@ -428,6 +428,11 @@ pub fn onoff_z_bi<T: Float>(n_on: u32, n_off: u32, tau: T) -> Result<T, Error> {
 
 include!("onoff_u.rs");
 
+#[rustfmt::skip]
+#[path = "generated/onoff.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     #[test]

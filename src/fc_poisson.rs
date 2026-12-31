@@ -258,3 +258,8 @@ pub fn fc_interval<T: Float>(n: u32, b: T, cl: T, step: T, mu_max: T) -> Result<
 }
 
 include!("fc_poisson_u.rs");
+
+#[rustfmt::skip]
+#[path = "generated/fc_poisson.rs"]
+mod forms;
+pub use forms::*;

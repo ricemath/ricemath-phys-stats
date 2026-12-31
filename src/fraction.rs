@@ -292,6 +292,11 @@ pub fn fraction_interval_wilson<T: Float>(k: u32, n: u32, cl: T) -> Result<[T; 2
     Ok(order(low, high))
 }
 
+#[rustfmt::skip]
+#[path = "generated/fraction.rs"]
+mod forms;
+pub use forms::*;
+
 /// The largest count that the functions of this module accept, for the doc tests.
 #[cfg(test)]
 mod tests {

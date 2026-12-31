@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+discovery_p_value	yes	native	yes	rounded	yes		10, 3.2_f64	
+lr_discovery_z	yes	native	yes	rounded	yes		0, 2.0_f64	
+discovery_count	yes	native	-	rounded	yes		1.0_f64, 5.0	uncertain: the result is not a real number

@@ -477,6 +477,11 @@ pub fn central_interval_propagate<T: Float>(
     Ok(out)
 }
 
+#[rustfmt::skip]
+#[path = "generated/limits.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{central_interval, lower_limit, upper_limit};

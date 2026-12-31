@@ -1,0 +1,1 @@
+- Add exact integer and ratio input forms for the counting, interval, significance and probability functions of fifteen modules, with generated agreement tests and per-module number-form lists. Preserve native `f32` support and existing plain-call results.

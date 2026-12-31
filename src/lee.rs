@@ -206,3 +206,8 @@ pub fn sidak_p_global<T: Float>(p_local: T, trials: T) -> Result<T, Error> {
 }
 
 include!("lee_u.rs");
+
+#[rustfmt::skip]
+#[path = "generated/lee.rs"]
+mod forms;
+pub use forms::*;

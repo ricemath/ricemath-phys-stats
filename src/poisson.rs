@@ -561,6 +561,11 @@ pub fn poisson_sf_propagate<T: Float>(
     mu_result(v, g, &std_dev, correlation, m)
 }
 
+#[rustfmt::skip]
+#[path = "generated/poisson.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{poisson_cdf, poisson_pmf, poisson_sf};

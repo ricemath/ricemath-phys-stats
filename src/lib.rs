@@ -122,6 +122,47 @@ pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub use asimov::{
+    asimov_discovery_z_ratio, asimov_discovery_z_unc_ratio, asimov_exclusion_z_ratio,
+};
+
+pub use beta::{beta_cdf_ratio, beta_quantile_ratio};
+
+pub use cash::{cash_ratio, cstat_expected_ratio, cstat_ratio, wstat_ratio};
+
+pub use fraction::{
+    fraction_interval_bayes_ratio, fraction_interval_exact_ratio, fraction_interval_wilson_ratio,
+    fraction_median_bayes_ratio,
+};
+
+pub use lee::{gross_vitells_p_global_ratio, sidak_p_global_ratio, trials_factor_ratio};
+
+pub use fc_gauss::{
+    fc_gauss_acceptance_ratio, fc_gauss_interval_ratio, fc_gauss_interval_sigma_ratio,
+};
+
+pub use asymptotic::{
+    cls_from_q_ratio, expected_cls_limit_ratio, p_value_from_q_ratio, p_value_q_tilde_ratio,
+};
+
+pub use counting::{discovery_count_ratio, discovery_p_value_ratio, lr_discovery_z_ratio};
+
+pub use normal::{normal_cdf_ratio, normal_sf_ratio, z_from_p_ratio};
+
+pub use fc_poisson::{fc_acceptance_ratio, fc_interval_ratio};
+
+pub use count_ratio::{count_ratio_interval_ratio, hardness_ratio_interval_ratio};
+
+pub use cls::{cls_expected_limits_ratio, cls_upper_limit_ratio, cls_values_ratio};
+
+pub use onoff::{
+    li_ma_z_ratio, onoff_p_bi_ratio, onoff_profile_b_ratio, onoff_q_ratio, onoff_z_bi_ratio,
+};
+
+pub use poisson::{poisson_cdf_ratio, poisson_pmf_ratio, poisson_sf_ratio};
+
+pub use limits::{central_interval_ratio, lower_limit_ratio, upper_limit_ratio};
+
 #[cfg(test)]
 mod tests {
     #[test]

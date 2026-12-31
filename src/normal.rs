@@ -454,6 +454,11 @@ pub(crate) fn sf<T: Float>(z: T) -> T {
     T::HALF * (z * T::FRAC_1_SQRT_2).erfc()
 }
 
+#[rustfmt::skip]
+#[path = "generated/normal.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{normal_cdf, normal_sf, z_from_p};
