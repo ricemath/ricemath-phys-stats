@@ -116,6 +116,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
     check(address != NULL, name); return address;
 }
 #include "replay.h"
+#include "gaps.h"
 #include "docs.h"
 #include "uncertain.h"
 static void test_replay_decimal(void) {
@@ -236,6 +237,9 @@ int main(int argc, char **argv) {
     check_exports(header);
     check_docs(module);
     failures += replay(module, argv[2]);
+    check(snprintf(reference, sizeof(reference), "%s/../data/plain_api.txt", argv[3]) < (int)sizeof(reference), "plain API path");
+    test_gauss_pins(module, reference);
+    test_version(module);
     check_lifecycle(module);
     check(FreeLibrary(module) != 0, "unload XLL");
     (void)printf("XLL: %u registrations, valid bits and invalid inputs; %d failures\n", (unsigned)(sizeof(rows) / sizeof(rows[0])), failures);
