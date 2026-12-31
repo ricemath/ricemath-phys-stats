@@ -765,6 +765,39 @@ G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval (1.0, 0.9);
 G : constant Zbi.Pair_Result := Zbi.Fc_Gauss_Interval_Sigma (2.0, 2.0, 0.9);
 ```
 
+### cls_upper_limit
+
+**Ada call:** `Counting.Cls_Upper_Limit (N : Natural; B, Cl : Real) return Counting.Result`
+
+This gives the upper signal limit in expected events, solving
+`CDF(N; S + B) / CDF(N; B) = 1 - Cl`. `N` is at most `Max_Count`, `B` is finite
+in `[0, Max_Mean]`, and `Cl` is finite in `(0, 1)`, checked in that order.
+A background CDF below the smallest normal value or a failed root search gives
+`No_Value`. Read `Value` after `Success`, otherwise read `Fault`.
+
+The measured overload `Uncertain.Cls_Upper_Limit (N, B, Cl, R)` takes `Measured`
+inputs for `B` and `Cl`. It serves both the C `_u` and `_propagate` forms:
+`R` is optional correlation, and the result includes `Gradient` in `[d/db, d/dcl]`
+order, `Std_Dev` and `Note`. Inputs within two standard deviations of a range
+edge give `Near_Limit`. Invalid deviations or correlation give a failed result.
+
+### cls_expected_limits
+
+**Ada call:** `Counting.Cls_Expected_Limits (B, Cl : Real) return Counting.Bands_Result`
+
+This gives five upper signal limits in expected events at the background Poisson
+quantiles `Phi(-2)`, `Phi(-1)`, `1/2`, `Phi(1)`, `Phi(2)`. The median is `Value (3)`.
+`B` must be finite in `(0, Max_Mean]` and `Cl` finite in `(0, 1)`. A quantile count
+above `Max_Count` or a failed upper-limit call gives `No_Value`.
+
+The measured overload `Uncertain.Cls_Expected_Limits (B, Cl, R)` serves both the C
+`_u` and `_propagate` forms, with optional correlation and gradients `[d/db, d/dcl]`.
+On success, read each of the five `Items` only after its `Available` discriminant.
+When changing `B` by two standard deviations crosses a quantile step, that band
+is unavailable if the limit jump exceeds one percent of the larger side's
+uncertainty. Otherwise that side's uncertainty is inflated by the jump and the
+band has `Near_Limit` for `b`. Other bands remain available.
+
 ### cls_values
 
 **In plain words:** Tells you how well the data fits a signal of size `s` over a background `b`, for a count of `n`. You need it to test one proposed signal.
