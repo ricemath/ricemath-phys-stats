@@ -122,14 +122,6 @@ pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_eq!(super::VERSION.split('.').count(), 3);
-    }
-}
-
 pub use asimov::{
     asimov_discovery_z_ratio, asimov_discovery_z_unc_ratio, asimov_exclusion_z_ratio,
 };
@@ -170,3 +162,11 @@ pub use onoff::{
 pub use poisson::{poisson_cdf_ratio, poisson_pmf_ratio, poisson_sf_ratio};
 
 pub use limits::{central_interval_ratio, lower_limit_ratio, upper_limit_ratio};
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}
