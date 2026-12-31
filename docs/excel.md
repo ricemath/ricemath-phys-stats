@@ -8,7 +8,7 @@ In Excel you call each function as a formula in a cell, for example `=PHYSSTATS.
 
 ## Install
 
-Nothing is in a package registry or in an add-in store. You build the add-in from a checkout. Choose one route. Do not load both at once, because the names would clash.
+If the registry does not have this version, build the add-in from a checkout. Choose one route. Do not load both at once, because the names would clash.
 
 | | Office add-in | XLL |
 |---|---|---|
@@ -1399,7 +1399,7 @@ The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-
 
 Newest first. This is what an Excel user can see. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md).
 
-- Unreleased: the Excel add-in and the Excel XLL are in this repository, in no package registry. Build them from a checkout. They have all 30 functions in double precision.
+- Unreleased: if the registry does not have this version, build the Excel add-in and the Excel XLL from a checkout. They have all 30 functions in double precision.
 - Unreleased: the C library under the XLL has 60 numerical entry points and three utilities. [Build them from a checkout](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/c-api.md).
 - Unreleased: a plain-language page for the library and for each function: [functions page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/functions.md).
 

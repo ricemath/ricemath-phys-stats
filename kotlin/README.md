@@ -11,7 +11,7 @@ The Kotlin names use named and default arguments, and each result has field name
 
 ```kotlin
 repositories { mavenCentral() }
-dependencies { implementation("com.ricemath:ricemath-phys-stats-kotlin:0.1.2") }
+dependencies { implementation("com.ricemath:ricemath-phys-stats:0.1.2") }
 ```
 
 If the registry does not have this version, build it from the source folder of this repository. You need Java 22 or later (`javac`), `kotlinc` and Rust (`cargo`).

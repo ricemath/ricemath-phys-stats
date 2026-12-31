@@ -9,7 +9,7 @@ The Swift names use argument labels. A call that fails throws an error, and each
 
 ## Install
 
-The package is not on a package index. Build the C library with `cargo`, then use a path dependency on the `swift/` folder of this repository. You need Swift 6 on Linux and Rust (`cargo`).
+If the registry does not have this version, build the C library with `cargo`, then use a path dependency on the `swift/` folder of this repository. You need Swift 6 on Linux and Rust (`cargo`).
 
 ```sh
 cargo build --release -p ricemath-phys-stats-capi
@@ -1140,7 +1140,7 @@ Not in this language: batch_kernel, onoff_profile_b_batch
 
 ## Release notes
 
-No release yet. The package is not on a package index; build it from the source folder.
+No release yet. If the registry does not have this version, build it from the source folder.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

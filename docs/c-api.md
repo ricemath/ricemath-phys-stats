@@ -8,7 +8,7 @@ The C library `ricemath-phys-stats-capi` gives you the 30 functions of the libra
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout.
+If the registry does not have this version, build the C library from a checkout.
 
 - **Versions:** a Rust toolchain (version 1.85 or later) and a C99 compiler. The header also works in C++ (C++11 or later, with C linkage).
 - **Platforms:** the commands below are for Linux. This is the system that the project tests. On other systems the file extensions of shared libraries and the link libraries are different.
@@ -1739,7 +1739,7 @@ Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quanti
 
 Newest first. This list holds only what a C user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
 
-- **Unreleased:** the C library has 60 numerical functions and three helper functions. They are in this repository and in no package registry. This page shows how to build them.
+- **Unreleased:** if the registry does not have this version, build the C library from a checkout. It has 60 numerical functions and three helper functions.
 
 ## Help
 

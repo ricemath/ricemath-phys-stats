@@ -220,7 +220,7 @@ def run(root: Path) -> list[str]:
             continue
         text = f.read_text()
         rel = str(f.relative_to(root))
-        if f.name in SPECIAL or MARK in text:
+        if f.name in SPECIAL or MARK in text or f in files:
             errs += check_page(rel, text, funcs, ref)
     errs += check_uncertainty_guide(root, ftext)
     all_pages = [str(f.relative_to(root)) for f in files if f.is_file()]

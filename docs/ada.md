@@ -8,7 +8,7 @@ The Ada package is a native Ada 2022 port of the Rust crate. It needs no other l
 
 ## Install
 
-The crate is not in the Alire index yet. Until then, use a copy of this repository.
+If the registry does not have this version, build from a copy of this repository.
 
 With Alire, make a copy of the repository, then add the crate of `ada/alire.toml` from the copy:
 
@@ -1168,7 +1168,7 @@ The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-
 
 Newest first. These are the changes that an Ada user can see.
 
-- **Unreleased.** The Ada package is in this repository. It is not on the Alire index yet. Build it from a clone, as the Install section shows.
+- **Unreleased.** If the registry does not have this version, build it from a clone, as the Install section shows.
 - **Unreleased.** This page has a section for each function.
 - **Unreleased.** The Ada package has `onoff_p_bi`, `onoff_z_bi`, `fc_gauss_acceptance`, `fc_gauss_interval` and `fc_gauss_interval_sigma`.
 
