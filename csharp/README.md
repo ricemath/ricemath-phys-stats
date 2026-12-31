@@ -9,12 +9,11 @@ The assembly is `RiceMath.PhysStats`. It has no third-party package.
 
 ## Install
 
-The package `RiceMath.PhysStats` is built and tested by this repository. It is not published on nuget.org yet:
-the upload is done by another repository. When a version is there, this command installs it:
-
 ```sh
-dotnet add package RiceMath.PhysStats
+dotnet add package RiceMath.PhysStats --version 0.1.2
 ```
+
+If the registry does not have this version, build it from the source. Use a copy of this repository:
 
 The package carries the native library for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and
 win-x64, in `runtimes/<rid>/native/`. It has no package dependency. The platform win-arm64 is not built, so
