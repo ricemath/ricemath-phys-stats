@@ -117,7 +117,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if type_ in ("&mut [f64]", "&mut [Result<f64, Error>]"):
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -515,7 +515,13 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
         if big == p.name and texts:
             texts[0] = texts[0] if pair else BIG
         if p.kind == "out":
-            out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
+            if form in ("f32", "ratio"):
+                out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
+            else:
+                size = arg.rsplit(";", 1)[-1].strip(" ]")
+                out.append(
+                    f"&mut core::array::from_fn::<_, {size}, _>(|_| Ok(0.0_f64))"
+                )
         elif p.kind == "list":
             out.append(f"&[{', '.join(texts)}]")
         else:
@@ -576,7 +582,9 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     if formula:
         return [f"        number::agrees({call}, {plain}{'.unwrap()' * checked});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    nested = f.result.startswith("Result") and not f.result.endswith(", Error>")
+    expected = f"Ok({plain})" if nested else plain if checked else f"Ok({plain})"
+    lines = [f"        assert_eq!({call}, {expected});"]
     big = call_args(f, args, "ratio", first)
     return (
         lines

@@ -28,8 +28,9 @@ mod tests {
 
     #[test]
     fn onoff_profile_b_batch_forms() {
-        assert_eq!(onoff_profile_b_batch_ratio(&[10, 0], &[20, 0], &[2_i64, 1_i64], &[3_i64, 0_i64], &mut [0.0; 2], &mut [0.0; 64]), super::super::onoff_profile_b_batch(&[10, 0], &[20, 0], &[2.0, 1.0], &[3.0, 0.0], &mut [0.0; 2]));
-        let big = onoff_profile_b_batch_ratio(&[10, 0], &[20, 0], &[9_007_199_254_740_993_i64, 1_i64], &[3_i64, 0_i64], &mut [0.0; 2], &mut [0.0; 64]);
+        let (mut out_f64, mut out_f32) = (core::array::from_fn(|_| Ok(0.0_f64)), core::array::from_fn(|_| Ok(0.0_f32)));
+        assert_eq!(onoff_profile_b_batch_ratio(&[10, 0], &[20, 0], &[2_i64, 1_i64], &[3_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::onoff_profile_b_batch(&[10, 0], &[20, 0], &[2.0, 1.0], &[3.0, 0.0], &mut core::array::from_fn::<_, 2, _>(|_| Ok(0.0_f64)))));
+        let big = onoff_profile_b_batch_ratio(&[10, 0], &[20, 0], &[9_007_199_254_740_993_i64, 1_i64], &[3_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("tau")));
     }
 }
