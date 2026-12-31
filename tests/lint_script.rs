@@ -64,7 +64,11 @@ impl Repository {
 
     fn node(&self, exit: u8) {
         let path = self.0.join("bin/node");
-        fs::write(&path, format!("#!/bin/sh\nexit {exit}\n")).unwrap();
+        fs::write(
+            &path,
+            format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> calls\nexit {exit}\n"),
+        )
+        .unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
     }
 
@@ -106,6 +110,13 @@ fn untracked_file_selects_only_its_language() {
     fs::write(repo.0.join("wasm/new.js"), "// new\n").unwrap();
     let output = repo.run(&[]);
     assert!(output.status.success(), "{output:?}");
+    assert!(
+        fs::read_to_string(repo.0.join("calls"))
+            .unwrap()
+            .contains("--check wasm/new.js")
+    );
+    let output = repo.run(&[]);
+    assert!(output.status.success(), "{output:?}");
     assert_eq!(
         String::from_utf8(output.stdout).unwrap().trim(),
         "lint: wasm is done"
@@ -139,4 +150,60 @@ fn missing_linter_fails_and_names_language() {
             .unwrap()
             .contains("lint: wasm has findings")
     );
+}
+
+#[test]
+fn committed_change_selects_only_its_language() {
+    let Some(repo) = Repository::new() else {
+        return;
+    };
+    fs::write(repo.0.join("wasm/base.js"), "// changed\n").unwrap();
+    repo.git(&["add", "wasm/base.js"]);
+    repo.git(&[
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "change",
+    ]);
+    repo.node(0);
+    let output = repo.run(&[]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "lint: wasm is done"
+    );
+}
+
+#[test]
+fn tracked_working_change_selects_only_its_language() {
+    let Some(repo) = Repository::new() else {
+        return;
+    };
+    repo.node(0);
+    fs::write(repo.0.join("wasm/base.js"), "// changed\n").unwrap();
+    let output = repo.run(&[]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "lint: wasm is done"
+    );
+}
+
+#[test]
+fn all_languages_continue_after_a_finding() {
+    let Some(repo) = Repository::new() else {
+        return;
+    };
+    repo.node(1);
+    let path = repo.0.join("bin/php");
+    fs::write(&path, "#!/bin/sh\nexit 0\n").unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    let output = repo.run(&["--all"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("lint: wasm has findings"), "{stdout}");
+    assert!(stdout.contains("lint: php is done"), "{stdout}");
 }

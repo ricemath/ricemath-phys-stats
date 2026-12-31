@@ -1,4 +1,4 @@
-//! Exercise the Ada gnatcheck gate step with a fake gnatcheck on PATH (no Ada tools needed).
+//! Exercise the Ada gnatcheck lint function with a fake gnatcheck on PATH (no Ada tools needed).
 #![cfg(unix)]
 
 mod tool_present;
@@ -6,11 +6,6 @@ mod tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
-
-const HELPERS: &str = "have_ada() { command -v \"$1\" >/dev/null 2>&1 || return 1; }\n\
-fail() { printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }\n\
-step() { printf '\\n== %s\\n' \"$*\"; }\n\
-ADA_OBJ=\"$PWD/target/ada\"\n";
 
 fn gnatcheck_step() -> String {
     let gate = fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/lint.sh"))
@@ -43,7 +38,7 @@ fn run_step(name: &str, fake: &str, stale_report: Option<&str>) -> Output {
     std::os::unix::fs::PermissionsExt::set_mode(&mut permissions, 0o755);
     fs::set_permissions(bin.join("gnatformat"), permissions).unwrap();
     let script = format!(
-        "set -euo pipefail\n{HELPERS}{}\necho STEP_COMPLETE\n",
+        "set -euo pipefail\n{}\necho STEP_COMPLETE\n",
         gnatcheck_step()
     );
     let path = format!(
@@ -66,7 +61,7 @@ fn gnatcheck_findings_are_printed_with_file_line_and_rule() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    // Given a gnatcheck run with a finding in its report, when the gate step runs, then it prints the file, line, column and rule text and fails.
+    // Given a gnatcheck run that prints a finding, when the gate step runs, then it prints the file, line, column and rule text and fails.
     let fake = "printf 'ada/src/x.adb:3:5: rule Broken_Rule\\n'\nexit 1";
     let output = run_step("findings", fake, None);
     let stdout = String::from_utf8_lossy(&output.stdout);
@@ -84,7 +79,7 @@ fn gnatcheck_diagnostic_is_printed_and_fails() {
     if !tool_present::tool_present("bash", "--version") {
         return;
     }
-    // Given a failing gnatcheck that writes no report, when the gate step runs, then it names the path it looked for and fails.
+    // Given a failing gnatcheck that writes no report, when the gate step runs, then it prints the diagnostic and fails.
     let output = run_step("no-report", "echo 'gnatcheck: some message'\nexit 1", None);
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
