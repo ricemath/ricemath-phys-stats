@@ -45,6 +45,12 @@ Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
 
+class _Record(typing.Protocol):
+    """A result record that exposes its named fields."""
+
+    def _asdict(self) -> dict[str, object]: ...
+
+
 def words(value: object) -> list[str]:
     """Return the words of a text or of a list of texts in lower case."""
     text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
@@ -70,7 +76,7 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in getattr(value, "_asdict")().items()}
+        return {k: simple(v) for k, v in typing.cast("_Record", value)._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
