@@ -913,7 +913,12 @@ fn readme_has_a_full_section_for_every_root_function() {
         let line = tail.split(';').next().unwrap_or_default();
         if !line.contains("error::") && !line.contains("float::") {
             if let Some((_, names)) = line.split_once('{') {
-                for name in names.trim_end_matches('}').split(',').map(str::trim) {
+                for name in names
+                    .trim_end_matches('}')
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|name| !name.is_empty())
+                {
                     if matches!(name, "ExactNumber" | "Fraction") || generated.contains(name) {
                         continue;
                     }
