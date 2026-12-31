@@ -124,5 +124,8 @@ UDF(fraction_interval_exact, FRACTION_INTERVAL_EXACT, CCR, A2, "Exact (Clopper-P
 UDF(fraction_interval_wilson, FRACTION_INTERVAL_WILSON, CCR, A2, "Wilson fraction interval; a=k: successes,b=n: trials,c=cl: probability; result: [low, high] fractions.")
 UDF(onoff_p_bi, ONOFF_P_BI, CCR, S, "Binomial on/off p-value; a=n_on,b=n_off: events,c=tau: exposure ratio; result: probability.")
 UDF(onoff_z_bi, ONOFF_Z_BI, CCR, S, "Binomial on/off significance; a=n_on,b=n_off: events,c=tau: exposure ratio; result: Gaussian standard deviations.")
+UDF(fc_gauss_acceptance, FC_GAUSS_ACCEPTANCE, R2, A2, "Bounded Gaussian acceptance; a=m: nonnegative standard deviations,b=cl: probability; result: [low, high] standard deviations.")
+UDF(fc_gauss_interval, FC_GAUSS_INTERVAL, R2, A2, "Bounded Gaussian interval; a=x: standard deviations,b=cl: probability; result: [low, high] nonnegative means in standard deviations.")
+UDF(fc_gauss_interval_sigma, FC_GAUSS_INTERVAL_SIGMA, R3, A2, "Bounded Gaussian interval; a=x,c=cl: observation and probability,b=sigma: positive measurement uncertainty; result: [low, high] in observation units.")
 UDF(count_ratio_interval, COUNT_RATIO_INTERVAL, CCRRRCRR, A2, "Limits of the ratio of two counts; a=a,b=b: counts,c,d: exposures,e=cl: probability,f=method: 0 exact 1 Wilson 2 Bayes,g,h: priors; result: [low, high], high is #N/A when it does not exist.")
 UDF(hardness_ratio_interval, HARDNESS_RATIO_INTERVAL, CCRRRCRR, A2, "Limits of the hardness ratio; a=hard,b=soft: counts,c,d: exposures,e=cl: probability,f=method: 0 exact 1 Wilson 2 Bayes,g,h: priors; result: [low, high] from -1 to 1.")

@@ -104,7 +104,20 @@ static XLOPER12 *finish_u(int32_t code, const rm_measured_out *o, int32_t count)
 #define UDFU(fn, id, nc, nr, nt, nout, help) UDFU_REF(fn, nc, nr, nout) DEFINE_U(fn, nc, nr, nt, nout)
 #include "udf_u_list.h"
 #undef UDFU
+/* Excel strings have a length prefix and at most 255 characters. Version text is ASCII. */
+__declspec(dllexport) XLOPER12 *xll_version(void);
+XLOPER12 *xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    const char *version = rm_physstats_version();
+    size_t length = strlen(version);
+    if (length > 255) { length = 255; }
+    text[0] = (XCHAR)length;
+    for (size_t i = 0; i < length; ++i) { text[i + 1] = (XCHAR)(unsigned char)version[i]; }
+    output = (XLOPER12){.xltype = xltypeStr, .val.str = text};
+    return &output;
+}
 static const char *const registration[][9] = {
+    {"xll_version", "Q$", "PHYSSTATS.VERSION", "", NULL, "ricemath physstats", "", "", "C library version as text; no arguments."},
 #define UDF(fn, id, args, out, help) \
     {"xll_" #fn, CAT(TYPE_, CAT(N_, args)), "PHYSSTATS." #id, CAT(ARGS_, CAT(N_, args)), NULL, "ricemath physstats", "", "", help},
 #include "udf_list.h"

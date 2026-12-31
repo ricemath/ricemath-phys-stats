@@ -57,10 +57,13 @@ static const struct { const char *name; double a[8]; } samples[] = {
     {"beta_cdf", {0.5, 2, 3}}, {"beta_quantile", {0.5, 2, 3}}, {"fraction_interval_bayes", {3, 10, 0.9, 1, 1}},
     {"fraction_median_bayes", {3, 10, 1, 1}}, {"fraction_interval_exact", {3, 10, 0.9}},
     {"fraction_interval_wilson", {3, 10, 0.9}},
+    {"fc_gauss_acceptance", {1, 0.9}}, {"fc_gauss_interval", {1, 0.9}},
+    {"fc_gauss_interval_sigma", {1, 2, 0.9}},
     {"count_ratio_interval", {5, 2, 1, 1, 0.9, 0, 1, 1}}, {"hardness_ratio_interval", {5, 2, 1, 1, 0.9, 0, 1, 1}},
 };
 static unsigned seen[sizeof(rows) / sizeof(rows[0])];
 static unsigned seen_u[sizeof(urows) / sizeof(urows[0])];
+static unsigned seen_version;
 static int failures;
 static int free_calls;
 static int reject_registration;
@@ -89,6 +92,12 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function != xlfRegister || count != 10 || args == NULL) { return 1; }
     if (reject_registration != 0) { return 1; }
     int found = 0;
+    if (text_is(args[1], "xll_version")) {
+        ++seen_version; found = 1;
+        check(text_is(args[2], "Q$"), "version thread safe type text");
+        check(text_is(args[3], "PHYSSTATS.VERSION"), "version Excel name");
+        check(text_is(args[4], ""), "version has no arguments");
+    }
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         if (text_is(args[1], rows[i].proc) != 0) {
             ++seen[i]; found = 1;
@@ -163,8 +172,6 @@ static void test_row(HMODULE module, size_t row) {
         if (((rows[row].counts >> k) & 1U) != 0U) { check_invalid(address, row, sample, k, 1.5); check_invalid(address, row, sample, k, -1); }
     }
 }
-/* C exports that the add-in does not offer yet; docs/excel.md names them with the reason. */
-static const char *const not_in_addin[] = {"fc_gauss_acceptance", "fc_gauss_interval", "fc_gauss_interval_sigma"};
 /* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");
@@ -181,7 +188,6 @@ static void check_exports(const char *path) {
                              strcmp(name, "cstat_expected") == 0 || strcmp(name, "wstat") == 0;
         if (array_function || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
         int found = 0;
-        for (size_t i = 0; i < sizeof(not_in_addin) / sizeof(not_in_addin[0]); ++i) { found |= strcmp(not_in_addin[i], name) == 0; }
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }
         if (found == 0) { (void)fprintf(stderr, "C export without a UDF row: %s\n", name); }
         check(found, "C export has a UDF row");
@@ -228,6 +234,7 @@ int main(int argc, char **argv) {
     }
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(seen[i] == 1, "registered once"); }
     for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { check(seen_u[i] == 1, "_U registered once"); }
+    check(seen_version == 1, "version registered once");
     check(free_calls == 2, "free module name on success and failure");
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { test_row(module, i); }
     for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { test_u_row(module, i); }
