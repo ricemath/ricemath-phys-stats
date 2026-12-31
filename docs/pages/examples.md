@@ -51,7 +51,7 @@ print(f"{z:.4f}")
 ```
 
 ```text
-2.3998
+1.2961
 ```
 
 This significance summarizes the difference between the signal and control counts.
@@ -78,7 +78,7 @@ print(f"{limit:.4f}")
 ```
 
 ```text
-4.3561
+4.9259
 ```
 
 This limit is the largest signal mean that remains allowed by the CLs procedure at the chosen confidence level.
