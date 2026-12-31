@@ -134,7 +134,7 @@ lint_matlab() {
 lint_excel() {
     PATH="$JS/.bin:$PATH"
     tsc -p excel/tsconfig.json --noEmit || return 1
-    tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS/@types" excel/tests/*.test.ts || return 1
+    tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS/@types" excel/tests/*.ts || return 1
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests || return 1
     prettier --config excel/package.json --check excel
 }
