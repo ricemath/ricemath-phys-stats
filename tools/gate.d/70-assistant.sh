@@ -6,6 +6,6 @@ if [ -x target/wheel-venv/bin/python ]; then
     (
         cd target/wheel-run
         unset RICEMATH_PHYS_STATS_LIB PYTHONPATH
-        PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_assistant.py"
+        PYTHONDONTWRITEBYTECODE=1 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_assistant.py"
     )
 fi
