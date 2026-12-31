@@ -9,9 +9,9 @@ When the folder is absent, --write creates it from the current sources.
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -244,14 +244,26 @@ def gap_merge_test() -> None:
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
 
+        async def start(args: tuple[str, ...]) -> str:
+            task = await asyncio.create_subprocess_exec(
+                git,
+                "-C",
+                str(root),
+                *args,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            try:
+                out, err = await asyncio.wait_for(task.communicate(), timeout=10)
+            except TimeoutError:
+                task.kill()
+                await task.wait()
+                raise
+            assert task.returncode == 0, err.decode()
+            return out.decode().strip()
+
         def run(*args: str) -> str:
-            return subprocess.run(
-                ["/usr/bin/env", "git", "-C", str(root), *args],
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=10,
-            ).stdout.strip()
+            return asyncio.run(start(args))
 
         run("init", "--quiet")
         run("config", "user.name", "Gap test")
@@ -259,22 +271,23 @@ def gap_merge_test() -> None:
         run("config", "commit.gpgsign", "false")
         run("config", "core.hooksPath", str(root / "no-hooks"))
         path = root / "tools/language_gaps"
-        initial = {("java", "shared"), ("go", "shared")}
+        retained = {("java", "retained"), ("go", "retained")}
+        initial = retained | {("java", "shared"), ("go", "shared")}
         write_gaps(path, initial, [])
         run("add", ".")
         run("commit", "--quiet", "-m", "Initial gaps")
         base = run("rev-parse", "HEAD")
-        write_gaps(path, {("java", "shared")}, [])
+        write_gaps(path, retained | {("java", "shared")}, [])
         run("add", ".")
         run("commit", "--quiet", "-m", "Complete Go function")
         first = run("rev-parse", "HEAD")
         run("checkout", "--quiet", "--detach", base)
-        write_gaps(path, {("go", "shared")}, [])
+        write_gaps(path, retained | {("go", "shared")}, [])
         run("add", ".")
         run("commit", "--quiet", "-m", "Complete Java function")
         run("merge", "--quiet", "--no-edit", first)
         assert not run("ls-files", "--unmerged")
-        assert read_gaps(path) == set()
+        assert read_gaps(path) == retained
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
