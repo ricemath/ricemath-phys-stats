@@ -710,8 +710,8 @@ is
             "CLs upper correlated uncertainty");
       end Visit;
 
-      --  Replay every expected band in the generated cases and compare its
-      --  uncertainty with the upper limit at the same quantile count.
+      --  Replay every expected band and check the implicit slopes against
+      --  differences of the plain limits away from quantile seams.
       Data : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/cases.tsv");
       Used : Natural := 0;
@@ -751,6 +751,34 @@ is
                     (V.Items (I).Std_Dev,
                      abs V.Items (I).Gradient (2) * 0.001),
                   "CLs band uncertainty");
+               declare
+                  H  : constant Long_Float := 1.0E-6;
+                  Hi : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B, Cl + H);
+                  Lo : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B, Cl - H);
+                  Bh : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B + H, Cl);
+                  Bl : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B - H, Cl);
+               begin
+                  Assert
+                    (Hi.Success
+                     and then Lo.Success
+                     and then Bh.Success
+                     and then Bl.Success,
+                     "CLs shifted inputs available");
+                  Assert
+                    (abs (V.Items (I).Gradient (2)
+                          - (Hi.Value (I) - Lo.Value (I)) / (2.0 * H))
+                     <= 1.0E-5 * abs V.Items (I).Gradient (2),
+                     "CLs expected level slope");
+                  Assert
+                    (abs (V.Items (I).Gradient (1)
+                          - (Bh.Value (I) - Bl.Value (I)) / (2.0 * H))
+                     <= 1.0E-5,
+                     "CLs expected background slope");
+               end;
                Used := Used + 1;
             end;
          end if;
@@ -765,6 +793,31 @@ is
       Assert
         (not U.Cls_Expected_Limits ((0.0, 0.0), (0.9, 0.0)).Success,
          "CLs bands zero background rejected");
+      declare
+         Bad_R  : constant U.Correlation := [[1.0, 2.0], [2.0, 1.0]];
+         Corner : constant U.Bands_Result :=
+           U.Cls_Expected_Limits ((5.0, 1.0), (0.95, 100.0));
+         Plain  : constant C.Bands_Result := C.Cls_Expected_Limits (5.0, 0.95);
+      begin
+         Assert
+           (not U.Cls_Upper_Limit (3, (2.0, 0.1), (0.95, 0.01), Bad_R).Success,
+            "CLs invalid correlation rejected");
+         Assert
+           (not U.Cls_Expected_Limits ((2.0, 0.1), (0.95, 0.01), Bad_R)
+                  .Success,
+            "CLs bands invalid correlation rejected");
+         Assert (Corner.Success, "CLs corners available");
+         for I in Corner.Items'Range loop
+            Assert
+              (Corner.Items (I).Available, "small quantile step is a corner");
+            Assert
+              (Same_Bits (Corner.Items (I).Value, Plain.Value (I)),
+               "corner keeps nominal value");
+            Assert
+              (Corner.Items (I).Note.Kind = U.Near_Limit,
+               "corner near-limit note");
+         end loop;
+      end;
       declare
          V       : constant U.Bands_Result :=
            U.Cls_Expected_Limits ((5.0, 1.0), (0.95, 0.01));
