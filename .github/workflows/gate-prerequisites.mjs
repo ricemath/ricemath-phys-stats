@@ -150,6 +150,14 @@ for (const [name, workflow] of [
   });
 }
 
+test('repository tests are enabled before cargo test and disabled for the unpacked package', () => {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const enabled = gate.indexOf('export RICEMATH_REPO_TESTS=1');
+  const repositoryTests = gate.indexOf('step "cargo test"');
+  assert.ok(enabled >= 0 && enabled < repositoryTests);
+  assert.match(gate, /cd "\$\{pkg_dirs\[0\]\}" && unset RICEMATH_REPO_TESTS && PATH=/);
+});
+
 const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
 
 function checkReleaseFiles(citation, zenodo) {

@@ -261,7 +261,7 @@ done
 pkg_dirs=("$pkg_tmp"/src/ricemath-phys-stats-*)
 pkg_log="$pkg_tmp/test.log"
 pkg_status=0
-(cd "${pkg_dirs[0]}" && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$ROOT_GATE/target/package-test" cargo test --offline) > "$pkg_log" 2>&1 || pkg_status=$?
+(cd "${pkg_dirs[0]}" && unset RICEMATH_REPO_TESTS && PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$ROOT_GATE/target/package-test" cargo test --offline) > "$pkg_log" 2>&1 || pkg_status=$?
 if [[ $pkg_status -ne 0 ]]; then cat "$pkg_log"; fi
 pkg_total=0
 while IFS= read -r pkg_line; do
