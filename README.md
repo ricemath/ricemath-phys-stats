@@ -12,6 +12,8 @@ This library does statistics for experiments that count rare events. You count e
 
 ## Install
 
+See [Worked examples](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/pages/examples.md) for short Rust and Python programs based on common analysis tasks.
+
 The Ada package is not on the Alire index yet. To use it today, build it from the source. See the
 [Ada page](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/ada.md).
 
