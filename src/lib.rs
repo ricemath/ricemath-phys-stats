@@ -129,3 +129,33 @@ mod tests {
         assert_eq!(super::VERSION.split('.').count(), 3);
     }
 }
+
+pub use asimov::{asimov_discovery_z_ratio, asimov_discovery_z_unc_ratio, asimov_exclusion_z_ratio};
+
+pub use beta::{beta_cdf_ratio, beta_quantile_ratio};
+
+pub use cash::{cash_ratio, cstat_ratio, cstat_expected_ratio, wstat_ratio};
+
+pub use fraction::{fraction_interval_bayes_ratio, fraction_median_bayes_ratio, fraction_interval_exact_ratio, fraction_interval_wilson_ratio};
+
+pub use lee::{gross_vitells_p_global_ratio, trials_factor_ratio, sidak_p_global_ratio};
+
+pub use fc_gauss::{fc_gauss_acceptance_ratio, fc_gauss_interval_ratio, fc_gauss_interval_sigma_ratio};
+
+pub use asymptotic::{p_value_from_q_ratio, p_value_q_tilde_ratio, cls_from_q_ratio, expected_cls_limit_ratio};
+
+pub use counting::{discovery_p_value_ratio, lr_discovery_z_ratio, discovery_count_ratio};
+
+pub use normal::{normal_sf_ratio, normal_cdf_ratio, z_from_p_ratio};
+
+pub use fc_poisson::{fc_acceptance_ratio, fc_interval_ratio};
+
+pub use count_ratio::{count_ratio_interval_ratio, hardness_ratio_interval_ratio};
+
+pub use cls::{cls_values_ratio, cls_upper_limit_ratio, cls_expected_limits_ratio};
+
+pub use onoff::{li_ma_z_ratio, onoff_profile_b_ratio, onoff_q_ratio, onoff_p_bi_ratio, onoff_z_bi_ratio};
+
+pub use poisson::{poisson_pmf_ratio, poisson_cdf_ratio, poisson_sf_ratio};
+
+pub use limits::{upper_limit_ratio, lower_limit_ratio, central_interval_ratio};

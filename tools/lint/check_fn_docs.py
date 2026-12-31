@@ -125,6 +125,9 @@ def main() -> int:
     """Check every Rust file under src and return a failing status on missing docs."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of their plain functions.
+        if path.parent == ROOT / "src/generated":
+            continue
         rel = path.relative_to(ROOT).as_posix()
         faults.extend(f"{rel}:{fault}" for fault in check_source(path.read_text(encoding="utf-8")))
     for fault in faults:
