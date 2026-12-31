@@ -114,8 +114,15 @@ pub fn count_ratio_interval<T: Float>(
     check_positive("exposure_b", exposure_b)?;
     let [p_low, p_high] = fraction_limits(a, b, cl, method)?;
     let scale = exposure_b / exposure_a;
+    if !(scale.is_finite() && scale > T::ZERO) {
+        return Err(invalid("exposure_b", "ratio of the exposures out of range"));
+    }
     let low = ratio_of(p_low, scale).unwrap_or(T::ZERO);
-    Ok((low, ratio_of(p_high, scale)))
+    let high = ratio_of(p_high, scale);
+    if !low.is_finite() || high.is_some_and(|h| !h.is_finite()) {
+        return Err(invalid("exposure_b", "ratio of the exposures out of range"));
+    }
+    Ok((low, high))
 }
 
 /// Gives you limits for the hardness ratio `(Rh - Rs) / (Rh + Rs)` of the rates of a hard and

@@ -9,6 +9,8 @@ use std::path::Path;
 
 type Pins = BTreeMap<String, String>;
 
+// The C names error_kind, error_kind_name and version are pinned as `c::` lines by their header text.
+
 fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pins = Pins::new();
@@ -64,7 +66,81 @@ fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
     Ok(pins)
 }
 
+/// The result bits of one value list, as hex text.
+fn hex<T: Float>(values: &[T]) -> String {
+    values
+        .iter()
+        .map(|v| {
+            if T::MANTISSA_DIGITS == 24 {
+                format!("{:08x}", f32::from_f64(v.to_f64()).to_bits())
+            } else {
+                format!("{:016x}", v.to_f64().to_bits())
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// The pins of the functions of the fit statistics, the fractions, the Gauss intervals and the ratios.
+fn more_results<T: Float>(pins: &mut Pins, typ: &str) -> Result<(), Box<dyn core::error::Error>> {
+    for point in 1..=3_u16 {
+        let x = T::from(point);
+        let n = u32::from(point) + 2;
+        let b = x + T::ONE;
+        let cl = T::from_f64(0.8) + x * T::from_f64(0.04);
+        macro_rules! pin {
+            ($name:ident, $values:expr) => {{
+                let values: Vec<T> = $values;
+                pins.insert(
+                    format!("bits::{typ}::{}::{point}", stringify!($name)),
+                    hex(&values),
+                );
+            }};
+        }
+        macro_rules! scalar {
+            ($name:ident, $($arg:expr),+) => { pin!($name, vec![$name($($arg),+)?]); };
+        }
+        scalar!(beta_cdf, x / T::from(4), x + T::HALF, b);
+        scalar!(beta_quantile, x / T::from(4), x + T::HALF, b);
+        let counts = [n, n + 1];
+        let model = [x, b];
+        scalar!(cash, &counts, &model);
+        scalar!(cstat, &counts, &model);
+        pin!(cstat_expected, cstat_expected(&model)?.to_vec());
+        scalar!(wstat, &counts, &[n + 2, n], T::HALF, &model);
+        pin!(fc_gauss_acceptance, fc_gauss_acceptance(x, cl)?.to_vec());
+        pin!(fc_gauss_interval, fc_gauss_interval(x, cl)?.to_vec());
+        pin!(
+            fc_gauss_interval_sigma,
+            fc_gauss_interval_sigma(x, b, cl)?.to_vec()
+        );
+        pin!(
+            fraction_interval_bayes,
+            fraction_interval_bayes(n, n + 4, cl, T::HALF, b)?.to_vec()
+        );
+        pin!(
+            fraction_interval_exact,
+            fraction_interval_exact(n, n + 4, cl)?.to_vec()
+        );
+        pin!(
+            fraction_interval_wilson,
+            fraction_interval_wilson(n, n + 4, cl)?.to_vec()
+        );
+        scalar!(fraction_median_bayes, n, n + 4, T::HALF, b);
+        scalar!(onoff_p_bi, n, n + 3, b);
+        scalar!(onoff_z_bi, n, n + 3, b);
+        let (low, high) = count_ratio_interval(n, n + 4, x, b, cl, RatioMethod::Exact)?;
+        pin!(count_ratio_interval, vec![low, high.unwrap_or(T::ZERO)]);
+        pin!(
+            hardness_ratio_interval,
+            hardness_ratio_interval(n, n + 4, x, b, cl, RatioMethod::Wilson)?.to_vec()
+        );
+    }
+    Ok(())
+}
+
 fn results<T: Float>(pins: &mut Pins, typ: &str) -> Result<(), Box<dyn core::error::Error>> {
+    more_results::<T>(pins, typ)?;
     for point in 1..=3_u16 {
         let x = T::from(point);
         let n = u32::from(point) + 2;
@@ -266,4 +342,21 @@ fn documented_discrete_seams_are_observable() -> Result<(), Error> {
     let [_, above] = fc_interval(0, 0.0, coverage + 1e-6, 1.0, 20.0)?;
     assert_eq!((above - below).to_bits(), 1.0_f64.to_bits());
     Ok(())
+}
+
+/// All ricemath libraries use one `libm` version, so two of them work together.
+#[test]
+fn libm_version_is_exact() {
+    let manifest =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .unwrap_or_default();
+    let line = manifest
+        .lines()
+        .find(|l| l.starts_with("libm"))
+        .unwrap_or("");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be \"=0.2.16\": {line}"
+    );
+    assert!(!line.contains("force-soft-floats"), "{line}");
 }
