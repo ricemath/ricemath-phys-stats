@@ -1279,7 +1279,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`beta_cdf_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.beta_cdf_u.html).
+**Example:** See the executable example for [`beta_cdf_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### beta_quantile_u
 
@@ -1293,7 +1293,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`beta_quantile_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.beta_quantile_u.html).
+**Example:** See the executable example for [`beta_quantile_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fc_gauss_acceptance_u
 
@@ -1307,7 +1307,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fc_gauss_acceptance_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_acceptance_u.html).
+**Example:** See the executable example for [`fc_gauss_acceptance_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fc_gauss_interval_u
 
@@ -1321,7 +1321,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fc_gauss_interval_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_interval_u.html).
+**Example:** See the executable example for [`fc_gauss_interval_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fc_gauss_interval_sigma_u
 
@@ -1335,7 +1335,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fc_gauss_interval_sigma_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_interval_sigma_u.html).
+**Example:** See the executable example for [`fc_gauss_interval_sigma_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fraction_interval_bayes_u
 
@@ -1349,7 +1349,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fraction_interval_bayes_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_bayes_u.html).
+**Example:** See the executable example for [`fraction_interval_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fraction_median_bayes_u
 
@@ -1363,7 +1363,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fraction_median_bayes_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_median_bayes_u.html).
+**Example:** See the executable example for [`fraction_median_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fraction_interval_exact_u
 
@@ -1377,7 +1377,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fraction_interval_exact_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_exact_u.html).
+**Example:** See the executable example for [`fraction_interval_exact_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### fraction_interval_wilson_u
 
@@ -1391,7 +1391,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`fraction_interval_wilson_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_wilson_u.html).
+**Example:** See the executable example for [`fraction_interval_wilson_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### onoff_p_bi_u
 
@@ -1405,7 +1405,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`onoff_p_bi_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.onoff_p_bi_u.html).
+**Example:** See the executable example for [`onoff_p_bi_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 ### onoff_z_bi_u
 
@@ -1419,7 +1419,7 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
-**Example:** See the executable example for [`onoff_z_bi_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.onoff_z_bi_u.html).
+**Example:** See the executable example for [`onoff_z_bi_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
 
 ---
