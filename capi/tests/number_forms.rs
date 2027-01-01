@@ -1,8 +1,8 @@
 //! Coverage and ABI edge cases for the C number forms.
 use ricemath_phys_stats_capi::{
     RM_PHYSSTATS_INVALID_INPUT, RM_PHYSSTATS_NULL_POINTER, RmPhysstatsErrorDetail, RmRatio,
-    rm_physstats_error_kind, rm_physstats_normal_sf_f32, rm_physstats_normal_sf_i64,
-    rm_physstats_normal_sf_ratio,
+    rm_physstats_error_kind, rm_physstats_normal_sf_i64, rm_physstats_normal_sf_ratio,
+    rm_physstats_z_from_p_f32,
 };
 
 fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
@@ -10,7 +10,7 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
     for line in index.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
         let [_, name, plain, ..] = fields.as_slice() else {
-            panic!("bad index row");
+            return vec!["bad index row".to_owned()];
         };
         if *plain == "-" {
             continue;
@@ -24,7 +24,7 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
         };
         let columns: Vec<_> = row.split('\t').collect();
         let [_, single, ratio, integer, reason] = columns.as_slice() else {
-            panic!("bad coverage row");
+            return vec!["bad coverage row".to_owned()];
         };
         for (present, suffix) in [(single, "f32"), (ratio, "ratio"), (integer, "i64")] {
             if *present == "yes" {
@@ -110,7 +110,7 @@ fn a_value_outside_f32_range_is_rejected_without_writing() {
     assert!(f64::from(f32::MAX) < f64::MAX);
     let mut out = 7.0_f32;
     // SAFETY: out is live, aligned storage; detail is optional.
-    let code = unsafe { rm_physstats_normal_sf_f32(above, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe { rm_physstats_z_from_p_f32(above, &raw mut out, core::ptr::null_mut()) };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     assert_eq!(out.to_bits(), 7.0_f32.to_bits());
 }

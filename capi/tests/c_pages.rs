@@ -125,7 +125,8 @@ fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String
     let dir = std::env::temp_dir().join(format!("rm-c-pages-{}", std::process::id()));
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    for (i, b) in programs.iter().enumerate() {
+    assert_eq!(found.iter().filter(|b| b.name == "number_types").count(), 1);
+    for (i, b) in found.iter().filter(|b| b.program).enumerate() {
         let got = compile_and_run(&dir, &format!("quick{i}"), &b.code, &lib)?;
         assert_eq!(got, b.want, "Quick start program {i}");
     }

@@ -17,7 +17,9 @@ results, so `_ratio` and `_i64` keep the plain output type. The `rm_ratio` input
 struct has two `int64_t` fields, `num` and `den`. It is passed by value. Counts,
 method selectors, output arrays, return codes and optional error details retain
 their existing meaning. A float outside the finite `f32` range becomes an infinity
-in C; the numerical input check rejects it. Failed calls preserve output storage.
+in C; the existing domain checks apply. For example, `z_from_p_f32` rejects
+such a p-value. Normal tails retain their defined limits at infinity. Failed calls
+preserve output storage.
 
 ```c
 #include <stdio.h>
