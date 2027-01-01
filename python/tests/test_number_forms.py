@@ -72,9 +72,13 @@ def _convert(value: object, form: str) -> object:
 
 def _plain(value: object) -> object:
     """Widen selected real inputs for the reference backend call."""
-    if isinstance(value, list):
-        return [_plain(v) for v in value]
-    return float(value) if isinstance(value, Fraction) or _is_float32(value) else value
+    return (
+        [_plain(v) for v in value]
+        if isinstance(value, list)
+        else float(value)
+        if isinstance(value, Fraction) or _is_float32(value)
+        else value
+    )
 
 
 @pytest.mark.parametrize("form", ["ratio", "integer", "f32"])

@@ -3,3 +3,4 @@ Read repository rules and generator inputs, then update types at their source.
 Run focused Python, generator, and lint checks; the factory runs the full gate.
 Reproduced the type errors; regenerated missing ratio-interval stubs and narrowed conversion/callable annotations. Focused checks are running.
 Focused tests: 67 passed, 3 installed-wheel checks skipped; pyright now reports zero errors and vulture is clean for the affected module/test. Running generator, lint, coverage, and installed-wheel verification next.
+Language coverage and assistant checks pass; 100 percent public typing, cargo fmt/clippy, and repository lint checks pass. Refurb found one test-helper simplification, now corrected; the fresh wheel has been built for installation tests.
