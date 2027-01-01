@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -18,13 +19,15 @@ def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
         re.DOTALL,
     )
     if not match:
-        raise SystemExit(f"{module}::{name}: unsupported signature")
+        msg = f"{module}::{name}: unsupported signature"
+        raise SystemExit(msg)
     params = [tuple(p.strip().split(":", 1)) for p in match[1].split(",") if p.strip()]
     params = [(p.strip(), t.strip()) for p, t in params]
     result = match[2].strip()
     array = re.fullmatch(r"\[T; (\d+)\]", result)
     if result != "T" and not array:
-        raise SystemExit(f"{module}::{name}: unsupported result {result}")
+        msg = f"{module}::{name}: unsupported result {result}"
+        raise SystemExit(msg)
     return params, int(array[1]) if array else 0
 
 
@@ -34,7 +37,8 @@ def wrapper(
     """Render one wrapper and its Monte Carlo test."""
     params, count = signature(module, name)
     if len(params) != len(values) or len(values) != len(sds):
-        raise SystemExit(f"{name}: argument count mismatch")
+        msg = f"{name}: argument count mismatch"
+        raise SystemExit(msg)
     real = [p for p, t in params if t == "T"]
     args = ", ".join(
         f"{p}: Measured<T>" if t == "T" else f"{p}: {t}" for p, t in params
@@ -94,7 +98,9 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
         &[{names}], &[{xs}], &[{us}],
     )?;
     if spread.iter().any(|d| !T::from_f64(*d).is_finite()) {{
-        return Err(UncertainError::Unavailable(Unavailable {{ reason: "standard deviation out of range" }}));
+        return Err(UncertainError::Unavailable(Unavailable {{ 
+            reason: "standard deviation out of range"
+        }}));
     }}
 {end}}}
 """
@@ -180,7 +186,13 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
     stale = []
     for path, body in files.items():
         final = subprocess.run(  # executable is the repository's formatter
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+            [
+                shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                "--edition",
+                "2024",
+                "--emit",
+                "stdout",
+            ],
             input=body,
             capture_output=True,
             text=True,

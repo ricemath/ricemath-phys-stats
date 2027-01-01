@@ -283,4 +283,6 @@ pub fn fc_gauss_interval_sigma<T: Float>(x: T, sigma: T, cl: T) -> Result<[T; 2]
 mod forms;
 pub use forms::*;
 
-pub use crate::uncertain_rest::{fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u};
+pub use crate::uncertain_rest::{
+    fc_gauss_acceptance_u, fc_gauss_interval_sigma_u, fc_gauss_interval_u,
+};

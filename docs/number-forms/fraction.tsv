@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-fraction_interval_bayes	yes	native	-	rounded	yes		5, 10, 0.683, 1.0_f64, 1.0	uncertain: to do
-fraction_median_bayes	yes	native	-	rounded	yes		0, 1, 1.0_f64, 1.0	uncertain: to do
-fraction_interval_exact	yes	native	-	rounded	yes		0, 10, 0.9_f64	uncertain: to do
-fraction_interval_wilson	yes	native	-	rounded	yes		0, 10, 0.95_f64	uncertain: to do
+fraction_interval_bayes	yes	native	yes	rounded	yes		5, 10, 0.683, 1.0_f64, 1.0	
+fraction_median_bayes	yes	native	yes	rounded	yes		0, 1, 1.0_f64, 1.0	
+fraction_interval_exact	yes	native	yes	rounded	yes		0, 10, 0.9_f64	
+fraction_interval_wilson	yes	native	yes	rounded	yes		0, 10, 0.95_f64	

@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-fc_gauss_acceptance	yes	native	-	rounded	yes		10.0_f64, 0.9	uncertain: to do
-fc_gauss_interval	yes	native	-	rounded	yes		5.0_f64, 0.9	uncertain: to do
-fc_gauss_interval_sigma	yes	native	-	rounded	yes		10.0_f64, 2.0, 0.9	uncertain: to do
+fc_gauss_acceptance	yes	native	yes	rounded	yes		10.0_f64, 0.9	
+fc_gauss_interval	yes	native	yes	rounded	yes		5.0_f64, 0.9	
+fc_gauss_interval_sigma	yes	native	yes	rounded	yes		10.0_f64, 2.0, 0.9	

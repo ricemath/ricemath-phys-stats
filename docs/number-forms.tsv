@@ -8,29 +8,29 @@ asymptotic	cls_from_q	yes	native	yes	rounded	yes		0.0_f64, 0.0
 asymptotic	expected_cls_limit	yes	native	yes	rounded	yes		1.0_f64, 0.5, 0.0	
 batch	batch_kernel	-	-	-	-	-		()	no real number
 batch	onoff_profile_b_batch	yes	native	-	rounded	yes		&[10, 0], &[20, 0], &[2.0, 1.0], &[3.0, 0.0], &mut [0.0; 2]	uncertain: measured values are not supported by the batch API
-beta	beta_cdf	yes	native	-	rounded	yes		0.3_f64, 1.0, 1.0	uncertain: to do
-beta	beta_quantile	yes	native	-	rounded	yes		0.25_f64, 1.0, 1.0	uncertain: to do
+beta	beta_cdf	yes	native	yes	rounded	yes		0.3_f64, 1.0, 1.0	
+beta	beta_quantile	yes	native	yes	rounded	yes		0.25_f64, 1.0, 1.0	
 cash	cash	yes	native	-	rounded	yes		&[0], &[1.5_f64]	uncertain: to do
 cash	cstat	yes	native	-	rounded	yes		&[4], &[4.0_f64]	uncertain: to do
 cash	cstat_expected	yes	native	-	rounded	yes		&[10000.0_f64]	uncertain: to do
-cash	wstat	yes	native	-	rounded	yes		&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0]	uncertain: to do
+cash	wstat	yes	native	yes	rounded	yes		&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0]	
 cls	cls_values	yes	native	yes	rounded	yes		0, 0.0_f64, 0.0	
 cls	cls_upper_limit	yes	native	yes	rounded	yes		0, 2.0_f64, 0.5	
 cls	cls_expected_limits	yes	native	yes	rounded	yes		0.001_f64, 0.5	
-count_ratio	count_ratio_interval	yes	native	-	rounded	yes		5, 0, 1.0_f64, 1.0, 0.9, RatioMethod::Exact	uncertain: to do
-count_ratio	hardness_ratio_interval	yes	native	-	rounded	yes		5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact	uncertain: to do
+count_ratio	count_ratio_interval	yes	native	yes	rounded	yes		5, 0, 1.0_f64, 1.0, 0.9, RatioMethod::Exact	
+count_ratio	hardness_ratio_interval	yes	native	yes	rounded	yes		5, 2, 1.0_f64, 1.0, 0.9, RatioMethod::Exact	
 counting	discovery_p_value	yes	native	yes	rounded	yes		10, 3.2_f64	
 counting	lr_discovery_z	yes	native	yes	rounded	yes		0, 2.0_f64	
 counting	discovery_count	yes	native	-	rounded	yes		1.0_f64, 5.0	uncertain: the result is not a real number
-fc_gauss	fc_gauss_acceptance	yes	native	-	rounded	yes		10.0_f64, 0.9	uncertain: to do
-fc_gauss	fc_gauss_interval	yes	native	-	rounded	yes		5.0_f64, 0.9	uncertain: to do
-fc_gauss	fc_gauss_interval_sigma	yes	native	-	rounded	yes		10.0_f64, 2.0, 0.9	uncertain: to do
+fc_gauss	fc_gauss_acceptance	yes	native	yes	rounded	yes		10.0_f64, 0.9	
+fc_gauss	fc_gauss_interval	yes	native	yes	rounded	yes		5.0_f64, 0.9	
+fc_gauss	fc_gauss_interval_sigma	yes	native	yes	rounded	yes		10.0_f64, 2.0, 0.9	
 fc_poisson	fc_acceptance	yes	native	-	rounded	yes		0.0_f64, 0.0, 0.9	uncertain: the result is an interval of integer counts
 fc_poisson	fc_interval	yes	native	yes	rounded	yes		0, 0.0_f64, 0.9, 0.01, 10.005	
-fraction	fraction_interval_bayes	yes	native	-	rounded	yes		5, 10, 0.683, 1.0_f64, 1.0	uncertain: to do
-fraction	fraction_median_bayes	yes	native	-	rounded	yes		0, 1, 1.0_f64, 1.0	uncertain: to do
-fraction	fraction_interval_exact	yes	native	-	rounded	yes		0, 10, 0.9_f64	uncertain: to do
-fraction	fraction_interval_wilson	yes	native	-	rounded	yes		0, 10, 0.95_f64	uncertain: to do
+fraction	fraction_interval_bayes	yes	native	yes	rounded	yes		5, 10, 0.683, 1.0_f64, 1.0	
+fraction	fraction_median_bayes	yes	native	yes	rounded	yes		0, 1, 1.0_f64, 1.0	
+fraction	fraction_interval_exact	yes	native	yes	rounded	yes		0, 10, 0.9_f64	
+fraction	fraction_interval_wilson	yes	native	yes	rounded	yes		0, 10, 0.95_f64	
 lee	gross_vitells_p_global	yes	native	yes	rounded	yes		1.0_f64, 0.0, 0.0	
 lee	trials_factor	yes	native	yes	rounded	yes		4.0_f64, 0.0, 1.0	
 lee	sidak_p_global	yes	native	yes	rounded	yes		1e-12_f64, 100.0	
@@ -43,8 +43,8 @@ normal	z_from_p	yes	native	yes	rounded	yes		0.5_f64
 onoff	li_ma_z	yes	native	yes	rounded	yes		0, 0, 0.5_f64	
 onoff	onoff_profile_b	yes	native	yes	rounded	yes		10, 20, 2.0_f64, 0.0	
 onoff	onoff_q	yes	native	yes	rounded	yes		40, 100, 4.0_f64, 15.0	
-onoff	onoff_p_bi	yes	native	-	rounded	yes		1, 0, 1.0_f64	uncertain: to do
-onoff	onoff_z_bi	yes	native	-	rounded	yes		1, 0, 1.0_f64	uncertain: to do
+onoff	onoff_p_bi	yes	native	yes	rounded	yes		1, 0, 1.0_f64	
+onoff	onoff_z_bi	yes	native	yes	rounded	yes		1, 0, 1.0_f64	
 poisson	poisson_pmf	yes	native	yes	rounded	yes		0, 0.0_f64	
 poisson	poisson_cdf	yes	native	yes	rounded	yes		2, 3.0_f64	
 poisson	poisson_sf	yes	native	yes	rounded	yes		1, 1e-9_f64	

@@ -1,0 +1,1 @@
+- Add independent first-order uncertainty forms for beta, Gaussian Feldman–Cousins, fraction, on/off binomial, count-ratio, hardness-ratio and W-statistic functions; retain the integer-bound exemption for `fc_acceptance`.
