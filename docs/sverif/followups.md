@@ -31,3 +31,8 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given spec/lee.yaml, when read, then it states the one-sided convention and what n_ref counts.
 2. Given each cited paper in docs/sources/, when its formula is compared, then the report says yes or no with the page.
+
+STATUS (fix open findings):
+- SVERIF-FIX-R4-1-TOLERANCE-BOUNDS: partly repaired. tests/cls.rs `float_types_agree` now uses 64 * f32 eps (7.6e-6) in place of 1e-4; `cargo test --test cls` -> 7 passed. The other tolerance literals in tests/ are not compared yet with their row bounds.
+- SVERIF-FIX-R4-2-UPSTREAM-SCOPE-LIST: open. It needs a copy of scipy.stats, which is not in this repository (offline run).
+- SVERIF-FIX-R4-3-PAPER-FORMULAS: open. It needs the paper files in docs/sources/, which are not there (offline run).

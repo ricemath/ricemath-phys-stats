@@ -98,7 +98,7 @@ fn expected_limits_rise() {
 fn float_types_agree() {
     let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
     let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
-    assert!((f64::from(narrow) - wide).abs() <= 1e-4 * wide);
+    assert!((f64::from(narrow) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide);
 }
 
 #[test]
