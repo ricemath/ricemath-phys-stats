@@ -67,8 +67,13 @@ fn trials_factor_rises() {
 fn sidak_small_p_and_limits() {
     let s = sidak_p_global(1e-12_f64, 100.0).unwrap();
     let want = 1e-10 * (1.0 - 99.0 * 1e-12 / 2.0);
-    assert!(((s - want) / want).abs() < 1e-14, "{s}");
-    assert!(((s - 1e-10) / 1e-10).abs() < 1e-10, "{s}");
+    // The alternating binomial terms decrease here. The next term bounds
+    // the quadratic truncation; the quadratic term bounds the linear one.
+    let quadratic = 100.0 * 99.0 * 1e-24 / 2.0;
+    let cubic = 100.0 * 99.0 * 98.0 * 1e-36 / 6.0;
+    let rounding = 16.0 * f64::EPSILON * want;
+    assert!((s - want).abs() <= cubic + rounding, "{s}");
+    assert!((s - 1e-10).abs() <= quadratic + rounding, "{s}");
     let one = sidak_p_global(1.0_f64, 5.0).unwrap();
     assert_eq!(one.to_bits(), 1.0_f64.to_bits());
     let zero = sidak_p_global(0.0_f64, 5.0).unwrap();

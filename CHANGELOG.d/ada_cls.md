@@ -1,0 +1,1 @@
+- Add native Ada CLs upper and expected limits, with measured overloads, correlation, gradients and per-band quantile seam handling. Replay the limits and implicit slopes against generated reference data.

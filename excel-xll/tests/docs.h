@@ -99,10 +99,12 @@ static void check_docs(HMODULE module) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     check(file != NULL, "docs/excel-xll.md readable");
     if (file == NULL) { return; }
+    unsigned listed_version = 0;
     unsigned listed[sizeof(rows) / sizeof(rows[0])] = {0};
     unsigned listed_u[sizeof(urows) / sizeof(urows[0])] = {0};
     char line[2048];
     while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, "| `PHYSSTATS.VERSION` |", strlen("| `PHYSSTATS.VERSION` |")) == 0) { ++listed_version; }
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
             char cell[128];
             (void)snprintf(cell, sizeof(cell), "| `%s` |", rows[i].name);
@@ -122,6 +124,7 @@ static void check_docs(HMODULE module) {
         if (listed_u[i] != 1) { (void)fprintf(stderr, "Document must list %s exactly once in its function table\n", urows[i].name); }
         check(listed_u[i] == 1, "document registered _U Excel id");
     }
+    check(listed_version == 1, "document version Excel id");
     check(fseek(file, 0, SEEK_SET) == 0, "document seek");
     check(compare_example(file, expected, stderr) == 0, "document example matches exported UDFs");
     (void)fclose(file);

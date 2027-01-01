@@ -100,6 +100,10 @@ The C function column omits its output pointer and optional error detail pointer
 | `PHYSSTATS.UPPER_LIMIT` | n (event count), cl in (0, 1) | `rm_physstats_upper_limit` |
 | `PHYSSTATS.LOWER_LIMIT` | n (event count), cl in (0, 1) | `rm_physstats_lower_limit` |
 | `PHYSSTATS.CENTRAL_INTERVAL` | n (event count), cl in (0, 1) | `rm_physstats_central_interval` |
+| `PHYSSTATS.FC_GAUSS_ACCEPTANCE` | m ≥ 0 (standard deviations), cl in (0, 1); returns [low, high] observations | `rm_physstats_fc_gauss_acceptance` |
+| `PHYSSTATS.FC_GAUSS_INTERVAL` | finite x (standard deviations), cl in (0, 1); returns [low, high] nonnegative means | `rm_physstats_fc_gauss_interval` |
+| `PHYSSTATS.FC_GAUSS_INTERVAL_SIGMA` | finite x, sigma > 0 (observation units), cl in (0, 1); returns [low, high] means in observation units | `rm_physstats_fc_gauss_interval_sigma` |
+| `PHYSSTATS.VERSION` | no arguments; returns the C library version as text | `rm_physstats_version` |
 | `PHYSSTATS.BETA_CDF` | x in [0, 1], a > 0, b > 0 (shape parameters) | `rm_physstats_beta_cdf` |
 | `PHYSSTATS.BETA_QUANTILE` | p in [0, 1], a > 0, b > 0 (shape parameters) | `rm_physstats_beta_quantile` |
 | `PHYSSTATS.FRACTION_INTERVAL_BAYES` | k ≤ n (counts), n ≥ 1, cl in (0, 1), priorA > 0, priorB > 0 | `rm_physstats_fraction_interval_bayes` |
@@ -112,7 +116,12 @@ The C function column omits its output pointer and optional error detail pointer
 `POISSON_SF(n, mu)` returns **P(N ≥ n)**, including n. `POISSON_CDF` returns
 P(N ≤ n), and `POISSON_PMF` returns P(N = n).
 
-Scalar functions return one cell. These functions spill one row, from left to right:
+The XLL accepts scalar double inputs only. The C functions `cash`, `cstat`,
+`cstat_expected` and `wstat` require arrays of counts or model means; the XLL
+argument conversion cannot pass those arrays. These exclusions are recorded in
+[language coverage](language-coverage.md).
+
+`=PHYSSTATS.VERSION()` returns version text. Scalar functions return one cell. These functions spill one row, from left to right:
 
 | Function id | Columns (units) |
 |---|---|
@@ -120,6 +129,8 @@ Scalar functions return one cell. These functions spill one row, from left to ri
 | `CLS_VALUES` | cls_sb, cls_b, cls (dimensionless) |
 | `CLS_EXPECTED_LIMITS` | minus_2, minus_1, median, plus_1, plus_2 (signal events) |
 | `FC_ACCEPTANCE` | n_min, n_max (event counts) |
+| `FC_GAUSS_ACCEPTANCE`, `FC_GAUSS_INTERVAL` | low, high (standard deviations) |
+| `FC_GAUSS_INTERVAL_SIGMA` | low, high (observation units) |
 | `FC_INTERVAL`, `CENTRAL_INTERVAL` | mu_min, mu_max (events) |
 | `COUNT_RATIO_INTERVAL` | low, high (rate ratio); high is the cell error `#N/A` when the upper limit does not exist |
 | `HARDNESS_RATIO_INTERVAL` | low, high (from -1 to 1); high is 1 when the rate ratio has no upper limit |
@@ -237,7 +248,7 @@ they do not replace testing in Excel. The type tags used are 1 (number),
 
 UDF results use thread-local storage, with one row for array results. Excel must
 consume a result before the next call on that thread. The harness copies or
-compares each result immediately. The XLL registers all 36 functions as thread
+compares each result immediately. The XLL registers its functions as thread
 safe and implements add-in open, close and manager-name entry points.
 
 ### Lint and tests
@@ -252,7 +263,8 @@ C11 and `--error-exitcode=1`. Exceptions use only
 
 The harness provides Excel's registration callback, loads the actual XLL and
 checks every registration, lifecycle, valid output bits, invalid inputs and
-fixture results. The import check rejects external MinGW runtime DLLs.
+fixture results. Gaussian interval calls also replay nine generated bit pins from
+`tests/data/plain_api.txt`; version text is compared with the C library. The import check rejects external MinGW runtime DLLs.
 The wine prefix is isolated under `target/xll/wine`. The DLL overrides disable
 Mono and HTML setup; no Excel installation is needed for the harness:
 
