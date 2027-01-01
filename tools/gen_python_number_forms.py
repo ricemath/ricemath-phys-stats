@@ -92,7 +92,23 @@ def files() -> dict[str, str]:
 def main() -> int:
     """Write or check generated files with the same formatting as the Python gate."""
     check = sys.argv[1:] == ["--check"]
-    for rel, source in files().items():
+    for rel, raw in files().items():
+        source = subprocess.run(
+            [
+                "/usr/bin/env",
+                "ruff",
+                "format",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--stdin-filename",
+                rel,
+                "-",
+            ],
+            input=raw,
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
         linted = subprocess.run(
             [
                 "/usr/bin/env",
@@ -113,7 +129,16 @@ def main() -> int:
             check=True,
         ).stdout
         text = subprocess.run(
-            ["/usr/bin/env", "ruff", "format", "--config", "tools/lint/ruff.toml", "-"],
+            [
+                "/usr/bin/env",
+                "ruff",
+                "format",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--stdin-filename",
+                rel,
+                "-",
+            ],
             input=linted,
             text=True,
             capture_output=True,

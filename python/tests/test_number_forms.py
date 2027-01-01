@@ -4,7 +4,6 @@
 import ast
 import csv
 import subprocess
-import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -116,7 +115,7 @@ def test_index_coverage() -> None:
                 require(callable(getattr(stats, name + "_f32")), f"{name} has no f32 form")
 
 
-@pytest.mark.parametrize("name,example", EXAMPLES)
+@pytest.mark.parametrize(("name", "example"), EXAMPLES)
 def test_each_rounded_form_rejects_large_integer(name: str, example: str) -> None:
     """Given 2^53+1 at a real input, each rounded form refuses it before calculation."""
     definition = next(row for row in DEFINITIONS if row[0] == name)
@@ -135,4 +134,4 @@ def test_no_numpy_import() -> None:
         "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
         "assert 'numpy' not in sys.modules"
     )
-    subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
+    subprocess.run(["/usr/bin/env", "python3", "-c", code], check=True, timeout=10)

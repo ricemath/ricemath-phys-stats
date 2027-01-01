@@ -32,22 +32,27 @@ def fraction_interval_bayes(
     k: int,
     n: int,
     cl: _RealInput,
-    prior_a: _RealInput,
-    prior_b: _RealInput,
+    prior_a: _RealInput = 1.0,
+    prior_b: _RealInput = 1.0,
 ) -> tuple[float, float]: ...
 def fraction_interval_bayes_f32(
     k: int,
     n: int,
     cl: _RealInput,
-    prior_a: _RealInput,
-    prior_b: _RealInput,
+    prior_a: _RealInput = 1.0,
+    prior_b: _RealInput = 1.0,
 ) -> tuple[float, float]: ...
-def fraction_median_bayes(k: int, n: int, prior_a: _RealInput, prior_b: _RealInput) -> float: ...
+def fraction_median_bayes(
+    k: int,
+    n: int,
+    prior_a: _RealInput = 1.0,
+    prior_b: _RealInput = 1.0,
+) -> float: ...
 def fraction_median_bayes_f32(
     k: int,
     n: int,
-    prior_a: _RealInput,
-    prior_b: _RealInput,
+    prior_a: _RealInput = 1.0,
+    prior_b: _RealInput = 1.0,
 ) -> float: ...
 def fraction_interval_exact(k: int, n: int, cl: _RealInput) -> tuple[float, float]: ...
 def fraction_interval_exact_f32(k: int, n: int, cl: _RealInput) -> tuple[float, float]: ...
