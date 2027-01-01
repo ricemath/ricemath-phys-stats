@@ -9,10 +9,10 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
     let mut lost = Vec::new();
     for line in index.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        if fields[2] == "-" {
+        if *fields.get(2).unwrap() == "-" {
             continue;
         }
-        let name = fields[1];
+        let name = *fields.get(1).unwrap();
         let row = coverage
             .lines()
             .find(|row| row.starts_with(&format!("{name}\t")));
@@ -22,11 +22,11 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
         };
         let columns: Vec<_> = row.split('\t').collect();
         for (at, suffix) in [(1, "f32"), (2, "ratio"), (3, "i64")] {
-            if columns[at] == "yes" {
+            if *columns.get(at).unwrap() == "yes" {
                 if !header.contains(&format!("rm_physstats_{name}_{suffix}(")) {
                     lost.push(format!("{name}_{suffix}"));
                 }
-            } else if columns[4].is_empty() {
+            } else if columns.get(4).unwrap().is_empty() {
                 lost.push(format!("{name}_{suffix}: no reason"));
             }
         }
@@ -39,7 +39,7 @@ fn each_index_form_has_a_declaration_or_a_reason() {
     let index = include_str!("../../docs/number-forms.tsv");
     let header = include_str!("../include/ricemath_physstats.h");
     let coverage = include_str!("../../docs/c-number-forms.tsv");
-    assert!(missing(index, header, coverage).is_empty());
+    assert_eq!(missing(index, header, coverage), Vec::<String>::new());
     assert!(header.contains("typedef struct rm_ratio"));
     let damaged = header.replace("rm_physstats_normal_sf_ratio(", "removed(");
     assert_eq!(missing(index, &damaged, coverage), ["normal_sf_ratio"]);
@@ -78,6 +78,7 @@ fn integer_limits_normalization_and_output_preservation() {
     ] {
         // SAFETY: Live, aligned, non-overlapping output storage.
         assert_eq!(
+            // SAFETY: Live, aligned, non-overlapping output storage.
             unsafe { rm_physstats_normal_sf_ratio(value, &raw mut out, &raw mut detail) },
             0
         );
@@ -88,6 +89,7 @@ fn integer_limits_normalization_and_output_preservation() {
     for value in [1_i64 << 53, (1_i64 << 53) + 2, i64::from(i32::MAX)] {
         // SAFETY: Live, aligned, non-overlapping output storage.
         assert_eq!(
+            // SAFETY: Live, aligned, non-overlapping output storage.
             unsafe { rm_physstats_normal_sf_i64(value, &raw mut out, core::ptr::null_mut()) },
             0
         );
