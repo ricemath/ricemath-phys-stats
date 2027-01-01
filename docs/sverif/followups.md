@@ -1,38 +1,24 @@
-KEY_TAIL: SVERIF-FIX-R4-1-TOLERANCE-BOUNDS
-TITLE: Physstats SVERIF fix R4 1: no test tolerance wider than the row bound
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F1 (D7.2). No test is ignored for it. The literal 1e-4 at tests/cls.rs line 101 is wider than the spec bound (k eps of the fixture rows). Use the bound there, then compare the `2` to `64` eps literals of the other tests with their row bounds and tighten each wider one.
-Files it may change: tests/*.rs, docs/sverif/report.md.
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given tests/cls.rs, when the f32 and f64 limits are compared, then the tolerance is the row bound and the test passes.
-2. Given each tolerance literal in tests/, when compared with the row bound of its function, then none is wider.
+# Retained verification findings
 
-KEY_TAIL: SVERIF-FIX-R4-2-UPSTREAM-SCOPE-LIST
-TITLE: Physstats SVERIF fix R4 2: list the upstream functions left out of 0.1
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F1 (D1.8, scope part). No test is ignored for it. Add to the PLAN.md later list (or an excluded list there) each public method of scipy.stats.poisson, norm and chi2 that Recheck 3 of the report names, and the general profile-likelihood fit.
-Files it may change: PLAN.md, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given dir() of the three scipy distributions, when compared with PLAN.md, then each public method is in scope or listed.
-2. Given PLAN.md, when read, then the general profile-likelihood fit is listed with its reason.
+This records repairs and limits for PHYSSTAT-SVERIF-FIX-OPEN-FINDINGS. It does not assign a grade.
+The chronological report remains intact. Its final Recheck 3 says that only F1/D1.8 and F1/D7.2
+remain open; F2, F3 and the other D-statements were closed in earlier fixes. Historical SKIPPED/no
+entries are not fresh failures when the later report gives a specific passing check.
 
-KEY_TAIL: SVERIF-FIX-R4-3-PAPER-FORMULAS
-TITLE: Physstats SVERIF fix R4 3: finish the formula check against the papers
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F1 (D1.8, paper part). No test is ignored for it. State the one-sided convention of the first term of spec/lee.yaml against Gross-Vitells Eq. (3). Compare the CLs, mu_up, Z0 and Z1 formulas with the Cowan et al. paper. Compare Cowan (2012), Read (2002), Li and Ma (1983), Loader (2000) and Garwood (1936) when their files are in docs/sources/; the row needs those files.
-Files it may change: spec/lee.yaml, docs/sverif/report.md.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given spec/lee.yaml, when read, then it states the one-sided convention and what n_ref counts.
-2. Given each cited paper in docs/sources/, when its formula is compared, then the report says yes or no with the page.
+| Finding | Disposition and proof |
+|---|---|
+| R4-1 / D7.2, CLs comparison | repaired: `tests/cls.rs::float_types_agree` reads the actual generated row via `tests/support/sverif_bounds.rs::assert_row`. The case's k is 16, rather than the old test's 64 or the function maximum 32. Both calls use the f32-rounded confidence level. `float_types_reject_excess_error` rejects an injected 32-eps error that the old 64-eps assertion accepted. |
+| R4-1 / D7.2, other direct-value literals | repaired for the reported release 0.1 sites: `tests/normal.rs::round_trip_and_reflection`, `tests/counting.rs::f32_agrees_with_f64`, `lr_near_equality_keeps_digits`, `tests/poisson.rs::large_counts_in_f32` and `tests/asimov.rs::tiny_signal_keeps_digits` use their actual row's k, scale and oracle. No reference value was typed or regenerated. `tests/sverif.rs::d7_2_literals_not_wider_than_spec_bound` repeats the four reported comparisons against actual rows, without the obsolete literal listing or function-maximum bound. |
+| R4-1 / D7.2, remaining epsilon/approximation checks | repaired in the audited sites as described in report.md's retained-finding audit. The 2/4/8/16-eps checks are below the minimum k=16 where they compare a value; composite identities and asymptotic approximations need an algebraic error budget rather than a row for a different input. The 64-eps central-interval identity is now bit equality; the trials-factor identity uses 16 eps. Asimov and Sidak approximation tests now state their remainder limits. This is not an audit of every later expansion module or binding. |
+| R4-2 / D1.8, upstream scope | repaired as an explicit exclusion inventory in `docs/sverif/upstream-scope.md`. Local scipy 1.16.3 introspection lists every public callable method of poisson, norm and chi2; the inventory classifies all of them. PLAN.md already excludes a general profile fit in adjustment 2. PLAN.md is outside this packet's allowed paths and the owner forbids changing the plan, so the requested additional list is recorded in docs instead. The installed version cannot prove completeness for a different scipy version. |
+| R4-3 / D1.8, look-elsewhere convention | repaired: `spec/lee.yaml` states the one-sided local Q(sqrt(q)) convention, the meaning of n_ref as expected upward crossings of that same statistic, and that the bound is not clipped. `tests/sverif.rs::d1_8_one_sided_lee_convention` failed before this change and passes afterward. The numerical formula and its generated references did not change. |
+| R4-3 / D1.8, source-paper comparisons | cannot be closed from the files supplied in this offline checkout: none of the cited statistical papers is present under docs/sources/. In particular there is no source text for checking the remaining Cowan CLs, mu_up, Z0/Z1 formulas or the conventions in Gross-Vitells. The historical claim that three papers are present does not describe this checkout. Read (2002), Li and Ma (1983), Loader (2000), Garwood (1936), Cowan (2012), and the Feldman-Cousins comparison also cannot be rechecked here. No new page, equation locator or claim of having read a paper is added. This source comparison remains unverified. |
+| Historical D1.7 public-api command and coverage skip | reason: public-api tooling is not required for the repository's spec/export checks; `tools/check_specs.py` checks the present API and the existing SVERIF surface/doc tests pass. No coverage percentage proves a numerical result. This task does not claim to have run those optional tools. |
+| Historical D7.1 oracle regeneration | repaired by the prior regeneration recorded in Recheck 2; this task runs `tools/check_fixtures.py` to verify the committed files and generator hashes. It does not claim another full oracle regeneration. Fresh f64/f32 replay tests run against the committed independently generated TSV. |
+| Historical ignored tests and other SKIPPED statements | the focused SVERIF run passes with zero ignored tests. The latest recheck closes the other D-statements; its named edge, property, documentation and cross-binding tests are rerun here. There is no retained passing ignored test to enable. |
+| D7.6 full gate | execution belongs to the factory under this session's explicit rule. This run executes the affected Rust suites, format, clippy, spec, fixture and lint checks only; it does not claim GATE GREEN. |
 
-STATUS (fix open findings):
-- SVERIF-FIX-R4-1-TOLERANCE-BOUNDS: partly repaired. tests/cls.rs `float_types_agree` now uses 64 * f32 eps (7.6e-6) in place of 1e-4; `cargo test --test cls` -> 7 passed. The other tolerance literals in tests/ are not compared yet with their row bounds.
-- SVERIF-FIX-R4-2-UPSTREAM-SCOPE-LIST: open. It needs a copy of scipy.stats, which is not in this repository (offline run).
-- SVERIF-FIX-R4-3-PAPER-FORMULAS: open. It needs the paper files in docs/sources/, which are not there (offline run).
+Red/green proof: before the repairs, the injected-error CLs regression failed because the old
+comparison did not panic; the convention test failed because the spec had no convention field.
+After the repairs both pass. The row-bound helper also rejects NaN and a nonzero result for a
+zero-scale row; these checks avoid false passes at the two important tolerance boundaries.

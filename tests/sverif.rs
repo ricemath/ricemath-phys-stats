@@ -450,8 +450,8 @@ fn d4_prop_4_7() {
             let [lo, up] = central_interval(n, cl).unwrap();
             assert!(lo <= up);
             let p = f64::midpoint(1.0, cl);
-            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 64.0));
-            assert!(rel_close(up, upper_limit(n, p).unwrap(), 64.0));
+            assert_eq!(lo.to_bits(), lower_limit(n, p).unwrap().to_bits());
+            assert_eq!(up.to_bits(), upper_limit(n, p).unwrap().to_bits());
         }
     }
 }
@@ -787,7 +787,7 @@ fn d4_17_gross_vitells_and_trials_factor() {
             let f = trials_factor(q, n_ref, 1.0).unwrap();
             assert!(g > last, "{q} {n_ref}");
             assert!(f >= 1.0 - 4.0 * f64::EPSILON, "{f}");
-            assert!((f * local - g).abs() <= 64.0 * f64::EPSILON * g, "{q} {n_ref} {f} {g}");
+            assert!((f * local - g).abs() <= 16.0 * f64::EPSILON * g, "{q} {n_ref} {f} {g}");
             last = g;
         }
     }
