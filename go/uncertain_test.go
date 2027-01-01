@@ -38,8 +38,8 @@ func TestStdDevOfOverflowingTerms(t *testing.T) {
 	if got := StdDevOf([]float64{1e200, 1e200}, []float64{1, 1}, r); got != 1e200 {
 		t.Fatalf("negative correlation: got %g, want 1e200", got)
 	}
-	if got := StdDevOf([]float64{3, 4}, []float64{2, 1}, nil); got != math.Sqrt(20) {
-		t.Fatalf("ordinary inputs: got %g, want %g", got, math.Sqrt(20))
+	if got := StdDevOf([]float64{3, 4}, []float64{2, 1}, nil); got != math.Sqrt(52) {
+		t.Fatalf("ordinary inputs: got %g, want %g", got, math.Sqrt(52))
 	}
 }
 

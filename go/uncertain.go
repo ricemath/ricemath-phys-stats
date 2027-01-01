@@ -220,7 +220,7 @@ func StdDevOf(g, u []float64, r [][]float64) float64 {
 		}
 		variance = 0
 		for i := range g {
-				a := (g[i] * u[i]) / scale
+			a := (g[i] * u[i]) / scale
 			for j := range g {
 				b := (g[j] * u[j]) / scale
 				c := 0.0
