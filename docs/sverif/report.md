@@ -9,7 +9,7 @@ No wrong result was found: no finding of grade C, D or F, so no test is ignored 
 - F1 (grade B): SKIPPED statements, all grouped here: D1.3, D1.4, D1.8, D1.9, D1.10, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D3.7, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D4.7, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D5.2, D5.3, D5.4, D5.6, D5.7, D5.10, D5.11, D5.12, D5.15, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.5. Reason: no oracle packages (above) or no time in the session to write the test. These are not "yes".
 - F2 (grade B): edge and error tests cover a few functions only (D3.1 to D3.8, D3.10, D3.15 each checked for 1 to 4 functions, not all 30 and not f32). Missing: each range end and NaN per argument for each function; the NoValue causes of D3.9.
 - F3 (grade B): bindings (D5): `capi/tests/smoke.c` uses 4 `rm_physstats` names only; the replay tests name all 30 functions, but error variants (NULL_POINTER, PANIC, detail flags) and cross-binding bit equality (D5.15) have no test found by name search.
-Current state (Recheck 3, end of this file): F1 is open for D1.8 and D7.2 only; F2 and F3 are closed.
+Current state: see the final independent recheck below. Earlier sections are historical evidence, not the current statement table.
 ## Fix 2 (edge, error and property tests)
 - F2 is closed by `tests/sverif.rs`: `d3_nan_inf_negative_all_functions` (NaN, infinity and a negative value name the argument, 30 functions, f64 and f32), `d3_range_ends_all_functions` (each range end of `spec/*.yaml` and the value past it, counts and floats, f64 and f32), `d3_9_no_value_causes` (the five causes of `NoValue`), `d4_4_poisson_monotony` and `d4_prop_d4_*` (D4.7, D4.10 to D4.16 property runs).
 ## Statements
@@ -345,3 +345,30 @@ paper is supplied under docs/sources/ here; source comparisons remain unverified
 
 Focused validation commands and final results are recorded in followups.md and the worker note.
 The full gate is reserved for the factory and is not reported as run by this task.
+
+## Independent recheck after the last fixes (PHYSSTAT-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Date: 2027-01-01. Assigned base: 3d220d415325f464791a279f2531e7af3237b5a3.
+This section supersedes the historical status tables above. Product code and generated references
+are unchanged by this recheck. A passing test establishes the behavior it actually exercises;
+source agreement and larger sampling claims require their own evidence.
+
+### Findings
+
+- F1 / D1.8 (grade B, open limit): the local scipy 1.16.3 callable-method inventory is complete
+  (poisson 23, norm 25, chi2 25, no omissions or overlap). The one-sided convention is explicit
+  in spec/lee.yaml. Neither result proves agreement with a paper. There are no statistical
+  paper PDFs under docs/sources/ in this checkout. Earlier paper comparisons cannot be rerun;
+  the remaining Cowan CLs, expected-limit and Asimov comparisons, Gross-Vitells convention
+  normalization, and the missing Read, Li-Ma, Loader and Garwood comparisons stay unverified.
+  This is an offline source-availability limit, not a claim that academic papers are forbidden.
+- F1 / D7.2 (grade B, open limit): the repaired direct-value sites use their own generated
+  row bounds, including the CLs k=16 row. The audit explicitly leaves composite residuals,
+  sums, inverse round trips and approximation errors without a propagated bound. Therefore
+  the universal D7.2 statement is not closed by the repaired sites alone.
+- F2 and F3: prior closures are being checked against the focused suites in this recheck.
+
+The full gate is reserved for the factory by the session instructions. This report does not
+claim a current GATE GREEN result.
+
+SVERIF: B 2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3
