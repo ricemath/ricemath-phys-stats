@@ -8,3 +8,4 @@ mw-test php/tests/page.php failed in the runner: it passed Python file names to 
 PHP focused checks passed: coverage (210 functions), replay (298 rows), errors, loader and page. The XLL Windows static-library build is running for the retained replay harness.
 Verified gap delta against the pinned base: exactly the eight requested names removed, with no added lines. PHP and page checks remain green; compiling XLL and its harness with the gate warning flags.
 XLL manual link lacked the current Rust native system libraries; obtaining native-static-libs exactly as the gate does before retrying. Lint standard v1 passed.
+XLL linked successfully using Rust-reported native libraries, and its import table has no external MinGW runtime DLLs. Waiting for the Wine replay harness; the full gate remains for the factory.
