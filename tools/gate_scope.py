@@ -80,6 +80,14 @@ def owner(name: str) -> str | None:
         return part_owner(name)
     if name.startswith("tests/") and not name.startswith("tests/fixtures/"):
         return RUST
+    found = code_owner(name)
+    if found is None and PAGES.fullmatch(name):
+        return ""
+    return found
+
+
+def code_owner(name: str) -> str | None:
+    """Return the language whose folders or files hold the changed file, or None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -87,8 +95,6 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    if PAGES.fullmatch(name):
-        return ""
     return None
 
 
@@ -188,7 +194,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], rust: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, rust: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -273,7 +279,7 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    rust_short, rust_out = shorten(text, set(), True)
+    rust_short, rust_out = shorten(text, set(), rust=True)
     plain_out = shorten(text, set())[1]
     if any(CORE.match(t) for t in rust_out) or not any(
         CORE.match(t) for t in plain_out
@@ -308,7 +314,7 @@ def main() -> int:
         owner(name) == RUST
         for name in changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", ""))
     )
-    short, left_out = shorten(GATE.read_text(), langs, rust)
+    short, left_out = shorten(GATE.read_text(), langs, rust=rust)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
