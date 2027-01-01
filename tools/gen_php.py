@@ -117,6 +117,10 @@ def parse_headers(root: Path) -> list[Func]:
             match = FUNC_RE.match(line)
             if not match:
                 continue
+            # The forms of this language come with its own task.
+            base = re.sub(r"_(ratio|i64)$", "", match["name"])
+            if base != match["name"] and f"{base}(" in (root / rel).read_text():
+                continue
             args = match["args"].strip()
             params = [] if args == "void" else [parse_param(a) for a in split_args(args)]
             funcs.append(Func(match["name"], match["ret"].strip(), params, doc))
@@ -485,6 +489,12 @@ def render_all(root: Path) -> dict[str, str]:
         "php/src/declarations.h": render_header(funcs, root),
         "php/src/Stats.php": render_stats(funcs),
         README: page,
+        "php/not-in-this-package.tsv": (
+            "# Number forms are supplied by separate language tasks.\n" + "".join(
+            name + "\tthe forms of this language come with its own task\n"
+            for name in re.findall(r"\b(rm_physstats_\w+(?:_ratio|_i64))\(",
+                                   (root / HEADERS[0]).read_text())
+        )),
     }
 
 

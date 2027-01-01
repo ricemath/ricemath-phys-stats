@@ -1337,7 +1337,9 @@ Propagates the input uncertainty through `clsExpectedLimits`. See `clsExpectedLi
 
 ## C function coverage
 
-Each `_f32` name maps to the overload with `float` inputs. This table lists every header function.
+Each `_f32` name maps to the overload with `float` inputs. C `_ratio` and `_i64` forms
+whose plain function exists are omitted: the forms of this language come with its own task.
+This table lists the remaining header functions.
 
 | C function | Java method |
 |---|---|

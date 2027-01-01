@@ -30,11 +30,29 @@ public final class BindingTest {
         System.out.println("Java binding tests passed");
     }
 
+    // The forms of this language come with its own task; unknown names still require coverage.
+    private static boolean deferredNumberForm(String name, List<String> names) {
+        for (String suffix : List.of("_ratio", "_i64")) {
+            if (name.endsWith(suffix)
+                    && names.contains(name.substring(0, name.length() - suffix.length()))) return true;
+        }
+        return false;
+    }
+
     private static void coverage() throws Exception {
         var functions = Pattern.compile("(rm_physstats_\\w+)\\(([^;]+)\\);")
             .matcher(Files.readString(Path.of("capi/include/ricemath_physstats.h")));
+        var names = functions.results().map(match -> match.group(1)).toList();
+        require(deferredNumberForm("rm_physstats_normal_sf_ratio", names), "Defer ratio form");
+        require(deferredNumberForm("rm_physstats_normal_sf_i64", names), "Defer integer form");
+        require(!deferredNumberForm("rm_physstats_unknown_ratio", names), "Unknown ratio needs coverage");
+        require(!deferredNumberForm("rm_physstats_unknown_i64", names), "Unknown integer needs coverage");
+        require(!deferredNumberForm("rm_physstats_count_ratio_interval", names), "Plain ratio function");
+        require(!deferredNumberForm("rm_physstats_normal_sf_f32", names), "Float form needs coverage");
+        functions.reset();
         int count = 0;
         while (functions.find()) {
+            if (deferredNumberForm(functions.group(1), names)) continue;
             String name = camel(functions.group(1).substring("rm_physstats_".length())
                 .replaceFirst("_f32$", ""));
             List<Class<?>> parameters = new ArrayList<>();

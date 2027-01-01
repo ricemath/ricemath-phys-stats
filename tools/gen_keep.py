@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_physstats.h", "capi/include/ricemath_phys_stats_uncertain.h")
 SOURCES = (
     ("lib.rs", ""),
+    ("number_forms_generated.rs", ""),
     ("multi_u.rs", "multi_u::"),
     ("scalar_u.rs", "scalar_u::"),
     ("uncertain.rs", "uncertain::"),

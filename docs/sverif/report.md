@@ -9,7 +9,7 @@ No wrong result was found: no finding of grade C, D or F, so no test is ignored 
 - F1 (grade B): SKIPPED statements, all grouped here: D1.3, D1.4, D1.8, D1.9, D1.10, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D3.7, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D4.7, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D5.2, D5.3, D5.4, D5.6, D5.7, D5.10, D5.11, D5.12, D5.15, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.5. Reason: no oracle packages (above) or no time in the session to write the test. These are not "yes".
 - F2 (grade B): edge and error tests cover a few functions only (D3.1 to D3.8, D3.10, D3.15 each checked for 1 to 4 functions, not all 30 and not f32). Missing: each range end and NaN per argument for each function; the NoValue causes of D3.9.
 - F3 (grade B): bindings (D5): `capi/tests/smoke.c` uses 4 `rm_physstats` names only; the replay tests name all 30 functions, but error variants (NULL_POINTER, PANIC, detail flags) and cross-binding bit equality (D5.15) have no test found by name search.
-Current state (Recheck 3, end of this file): F1 is open for D1.8 and D7.2 only; F2 and F3 are closed.
+Current state: see the final independent recheck below. Earlier sections are historical evidence, not the current statement table.
 ## Fix 2 (edge, error and property tests)
 - F2 is closed by `tests/sverif.rs`: `d3_nan_inf_negative_all_functions` (NaN, infinity and a negative value name the argument, 30 functions, f64 and f32), `d3_range_ends_all_functions` (each range end of `spec/*.yaml` and the value past it, counts and floats, f64 and f32), `d3_9_no_value_causes` (the five causes of `NoValue`), `d4_4_poisson_monotony` and `d4_prop_d4_*` (D4.7, D4.10 to D4.16 property runs).
 ## Statements
@@ -345,3 +345,304 @@ paper is supplied under docs/sources/ here; source comparisons remain unverified
 
 Focused validation commands and final results are recorded in followups.md and the worker note.
 The full gate is reserved for the factory and is not reported as run by this task.
+
+## Independent recheck after the last fixes (PHYSSTAT-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Date: 2027-01-01. Assigned base: 3d220d415325f464791a279f2531e7af3237b5a3.
+This section supersedes the historical status tables above. Product code and generated references
+are unchanged by this recheck. A passing test establishes the behavior it actually exercises;
+source agreement and larger sampling claims require their own evidence.
+
+### Current statement table
+
+This table covers all 85 original statement IDs. `yes (tested scope)` means that the named
+release 0.1 behavior passed, with the sampling and ABI qualifications below; it does not certify
+unexecuted inputs. Newer APIs are outside that original numerical audit. The present spec checker
+reports 17 specs and 49 functions, so the old global counts of 30 Rust functions and 63 C names
+are historical counts, not assertions about the expanded API.
+
+| id | result | evidence rerun in this recheck |
+|---|---|---|
+| D1.1 | yes (tested scope) | `d1_9_scope_bullets_map_to_modules`, `d1_10_replay`; `tools/check_specs.py` |
+| D1.2 | yes (tested scope) | `d1_2_constants_and_count_end` |
+| D1.3 | yes (tested scope) | Independent rustc trait-object program below; `src/error.rs` retains `#[non_exhaustive]` |
+| D1.4 | yes (tested scope) | Independent rustc third-implementation rejection below; only f32/f64 implement private::Sealed |
+| D1.5 | yes (tested scope) | `tools/check_specs.py`: all implemented, consistent |
+| D1.6 | yes (tested scope) | Source marker scan below: no todo!/unimplemented! in src/ |
+| D1.7 | yes (tested scope) | `tools/check_specs.py`; original scope set checked by `d1_9_scope_bullets_map_to_modules` |
+| D1.8 | partial, open B | Scope inventory: 23/25/25 methods; `d1_8_one_sided_lee_convention` passes; papers absent (F1) |
+| D1.9 | yes (tested scope) | `d1_9_scope_bullets_map_to_modules` |
+| D1.10 | yes (tested scope) | `d1_10_replay`, `fresh_points_f32`, module fixture replays |
+| D2.1 | partial; evidence limit B | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.2 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.3 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.4 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.5 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.6 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.7 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.8 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.9 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.10 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.11 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.12 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.13 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.14 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.15 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.16 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D3.1 | yes (tested scope) | `d3_range_ends_all_functions`, module fixture error rows |
+| D3.2 | yes (tested scope) | `d3_range_ends_all_functions`, `d3_range_ends` |
+| D3.3 | yes (tested scope) | `d3_nan_inf_negative_all_functions` (f32/f64) |
+| D3.4 | yes (tested scope) | `d3_nan_inf_negative_all_functions`, `d3_range_ends` |
+| D3.5 | yes (tested scope) | `d3_nan_inf_negative_all_functions`, `d3_range_ends_all_functions` |
+| D3.6 | yes (tested scope) | `d3_range_ends_all_functions`, normal/Poisson fixture replays |
+| D3.7 | yes (tested scope) | `d3_7_max_float_each_argument` |
+| D3.8 | yes (tested scope) | `d3_first_bad_argument_named`, module input-order tests |
+| D3.9 | yes (tested scope) | `d3_9_no_value_causes` (five f64 causes) |
+| D3.10 | yes (tested scope) | `d3_nan_inf_negative_all_functions` |
+| D3.11 | yes (tested scope) | `d3_11_f32_overflow_asimov` |
+| D3.12 | yes (tested scope) | `d3_12_f32_exact_counts` |
+| D3.13 | yes (tested scope) | `d3_13_g_and_poisson_cdf_switches`, `d3_13_z_from_p_switch_at_half` |
+| D3.14 | yes (tested scope) | `d3_14_fc_acceptance_zero`, `d3_14_fc_acceptance_tie` |
+| D3.15 | yes (tested scope) | `d3_15_cls_b_zero_and_onoff_zero_counts` |
+| D4.1 | partial; evidence limit B | `d4_normal_properties`, normal::monotone_tail, normal::symmetry; sampling qualification below |
+| D4.2 | partial; evidence limit B | `d4_normal_properties`, normal::round_trip_and_reflection; conditioning qualification below |
+| D4.3 | yes (tested scope) | `d4_poisson_closure`, poisson::sums_close, poisson::recurrence |
+| D4.4 | yes (tested scope) | `d4_4_poisson_monotony` |
+| D4.5 | yes (tested scope) | `d4_limits`, limits::zero_count_closed_form, limits::equations_and_order |
+| D4.6 | yes (tested scope) | `d4_limits`, limits::equations_and_order; residual budget remains part of D7.2 limit |
+| D4.7 | yes (tested scope) | `d4_prop_4_7` |
+| D4.8 | yes (tested scope) | `d4_asimov_limits`, asimov::discovery_rises_with_signal, asimov::discovery_above_exclusion |
+| D4.9 | yes (tested scope) | `d4_9_asimov_unc_properties`, asimov::zero_uncertainty_matches_bits |
+| D4.10 | yes (tested scope) | `d4_prop_4_10`, counting::discovery_count_is_the_smallest |
+| D4.11 | yes (tested scope) | `d4_prop_4_11`, cls::zero_signal_and_monotonicity |
+| D4.12 | yes (tested scope) | `d4_prop_4_12`, cls::expected_limits_rise |
+| D4.13 | yes (tested scope) | `d4_prop_4_13`, fc_poisson fixture replay and property tests |
+| D4.14 | yes (tested scope) | `d4_prop_4_14`, asymptotic fixture replays and boundary/band tests |
+| D4.15 | yes (tested scope) | `d4_prop_4_15`, onoff::q_at_best_signal_is_zero, onoff::li_ma_sign_follows_excess |
+| D4.16 | yes (tested scope) | `d4_prop_4_16`, onoff::profile_b_solves_the_score |
+| D4.17 | yes (tested scope) | `d4_17_sidak_properties`, `d4_17_gross_vitells_and_trials_factor` |
+| D4.18 | yes (tested scope) | `d4_18_determinism`, `d4_18_f32_versus_f64_rounding`, `fresh_points_f32` |
+| D5.1 | yes (tested scope) | C smoke and C replay compile/link all original entry points; current ABI extends the historical count |
+| D5.2 | yes (tested scope) | C smoke: 2805 checks; capi replay::asimov_f32_overflow_matches_core |
+| D5.3 | yes (tested scope) | C smoke; capi replay::second_argument_nan_matches_core and stale_detail_is_named; current core errors carry field/reason rather than an index |
+| D5.4 | yes (tested scope) | C smoke: unchanged outputs, null outputs and array shape checks |
+| D5.5 | yes (tested scope) | capi replay::replay_f64 / replay_f32: 532/517 rows, 0 skipped |
+| D5.6 | yes (tested scope) | `d5_cross_binding_bit_equality`: wasm JS/d.ts names match (47/47 current wrapper names) |
+| D5.7 | yes (tested scope) | Node fixture replay: errors and values across all 1049 rows; cross-binding invalid-input cases |
+| D5.8 | yes (tested scope) | `node wasm/tests/replay.mjs` with explicit module/stream paths: 1049 rows, equal bits |
+| D5.9 | yes (tested scope) | `d5_cross_binding_bit_equality` generated Go driver calls all 30 original functions in both types |
+| D5.10 | yes (tested scope) | Go error-kind checks in `d5_cross_binding_bit_equality` |
+| D5.11 | yes (tested scope) | Go computations pass owner tolerance rule in `d5_cross_binding_bit_equality` |
+| D5.12 | yes (tested scope) | Python driver and python/tests/test_replay.py: all original calls and both precision attributes |
+| D5.13 | yes (tested scope) | python/tests/test_replay.py: 3 passed over the native fixture stream |
+| D5.14 | yes (tested scope) | Original absence statement is historical; this checkout also has newer binding surfaces outside this audit |
+| D5.15 | partial; evidence limit B | `d5_cross_binding_bit_equality`: 422 calls; C/Python/wasm bit equal, Go passes owner rule; sample-size qualification below |
+| D6.1 | partial; evidence limit B | `tools/lint/check_fn_docs.py`: public function rustdoc sections ok; does not prove every prose requirement |
+| D6.2 | yes (tested scope) | `d6_2_each_function_states_float_choice` |
+| D6.3 | yes (tested scope) | `cargo test --doc`: 108 passed, including original function examples |
+| D6.4 | yes (tested scope) | `d6_4_citations_match_specs_and_no_locator` |
+| D6.5 | yes (tested scope) | `d6_5_docs_name_the_same_functions` |
+| D7.1 | yes (tested scope) | Fixture hashes and `d7_1_manifest_rows_and_headers` pass; independent regeneration result below |
+| D7.2 | partial, open B | Row-bound checks, injected-error/NaN/zero-scale regressions pass; universal bound audit remains open (F1) |
+| D7.3 | yes (tested scope) | Focused suites: zero ignored; source ignore-marker scan below |
+| D7.4 | yes (tested scope) | `d7_4_fixture_rows_per_function` |
+| D7.5 | yes (tested scope) | `d7_5_every_d3_d4_id_has_a_test` plus execution of those tests |
+| D7.6 | SKIPPED; factory validation pending | Not run: full gate explicitly reserved for factory; no current GATE GREEN claim |
+
+Evidence limits (grade B): fresh replays require at least three cases per function/type, not the
+30 normal draws of D2.1 or the 100 points per function of D5.15. The normal property grid does
+not establish the requested 1000 fresh draws. A tail round trip near z=-8 loses information when
+its probability rounds near one; a uniform inverse bound over [-8,37] is not established by the
+smaller tested interval. The function-doc checker proves section presence, not a manual audit of
+all units, ranges, citations and f32 prose. These limits retain the corresponding statements as
+partial rather than promoting a passing subset to a full proof. They identify verification work,
+not observed wrong numerical results. Fresh route X is absent for fc_acceptance,
+cls_expected_limits, onoff_profile_b and onoff_q; their O/S comparisons still run.
+
+### Findings
+
+- F1 / D1.8 (grade B, open limit): the local scipy 1.16.3 callable-method inventory is complete
+  (poisson 23, norm 25, chi2 25, no omissions or overlap). The one-sided convention is explicit
+  in spec/lee.yaml. Neither result proves agreement with a paper. There are no statistical
+  paper PDFs under docs/sources/ in this checkout. Earlier paper comparisons cannot be rerun;
+  the remaining Cowan CLs, expected-limit and Asimov comparisons, Gross-Vitells convention
+  normalization, and the missing Read, Li-Ma, Loader and Garwood comparisons stay unverified.
+  This is an offline source-availability limit, not a claim that academic papers are forbidden.
+- F1 / D7.2 (grade B, open limit): the repaired direct-value sites use their own generated
+  row bounds, including the CLs k=16 row. The audit explicitly leaves composite residuals,
+  sums, inverse round trips and approximation errors without a propagated bound. Therefore
+  the universal D7.2 statement is not closed by the repaired sites alone.
+- F2 (closed for tested edges): all named D3 tests ran in the 49-test SVERIF suite, with no failures
+  or ignored tests; the release module suites also replay both types and error rows.
+- F3 (closed for tested binding/error behavior): C smoke passed 2805 checks; capi replay passed
+  all seven tests, including unchanged detail and NaN/overflow checks. The cross-binding test
+  actually ran C, Python, wasm and Go. The original D5.15 sample-size claim remains a separate
+  evidence limit, as recorded above.
+- F4 (grade B, open evidence limits): D2.1, D4.1, D4.2, D5.15 and D6.1 retain the explicit
+  sampling, conditioning and prose-audit limits above. Prior historical closures do not prove
+  those stronger statements.
+
+The full gate is reserved for the factory by the session instructions. This report does not
+claim a current GATE GREEN result.
+
+### Commands and observed results
+
+All commands ran offline. Commands below are separate focused checks, not a whole gate.
+The attempted `mw-test tests/sverif.rs` wrapper failed before compilation because it appended
+unrelated Python test paths to Cargo. The equivalent direct Cargo command succeeded.
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --test cls --test normal --test counting --test poisson --test asimov --test lee --test asymptotic --test limits --test onoff --test fc_poisson --test sverif -- --nocapture
+nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test sverif -- --skip d5_cross_binding_bit_equality
+nice -n 10 cargo test --offline --locked -j 2 --doc
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-phys-stats-capi --test replay
+```
+
+Observed: 109 Rust tests passed (49 SVERIF), 48 no_std SVERIF tests passed with only the
+already-executed cross-binding test filtered out, 108 doctests passed, and seven C replay tests
+passed. Every executed suite had zero failures and zero ignored tests. The cross-binding check
+ran in 44.47 seconds including its builds. It exercised 422 calls, with 29 Go results not bit
+equal (largest difference 16396 ulps); all Go results met the existing owner rule, which uses
+one ulp for well-conditioned cases and the row bound for the seven named ill-conditioned functions.
+The two Go tolerance-rule regression tests also passed. This is not a universal bit-equality claim.
+
+```sh
+mkdir -p target/sverif-recheck
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/sverif-recheck/smoke
+target/sverif-recheck/smoke
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/sverif-recheck/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm target/sverif-recheck/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/sverif-recheck/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+```
+
+Observed: C smoke `2805 checks`; Node `wasm replay: 1049 fixture rows with equal bits`;
+Python `3 passed in 0.34s`. These use the C/wasm builds made by the cross-binding test.
+The existing binding replay uses pytest; no Python test was added by this task.
+
+The previously missing D1.3/D1.4 checks were executed independently of the Rust test bodies:
+
+```sh
+python3 -I - <<'PY_TRAITS'
+from pathlib import Path
+import subprocess
+out = Path('target/sverif-recheck')
+out.mkdir(parents=True, exist_ok=True)
+lib = next(Path('target/debug/build/ricemath-phys-stats').glob('*/out/libricemath_phys_stats-*.rlib')).resolve()
+base = ['rustc', '--edition=2024', '--extern', f'ricemath_phys_stats={lib}']
+base += [arg for directory in Path('target/debug/build').glob('*/*/out')
+         for arg in ('-L', f'dependency={directory.resolve()}')]
+(out/'error_trait.rs').write_text('use ricemath_phys_stats::Error;\nfn main() { let e = Error::InvalidInput { name: "x", reason: "test" }; let e: &dyn core::error::Error = &e; assert!(!e.to_string().is_empty()); }\n')
+(out/'sealed.rs').write_text('struct Other;\nimpl ricemath_phys_stats::Float for Other {}\nfn main() {}\n')
+for name, success in [('error_trait', True), ('sealed', False)]:
+    result = subprocess.run([*base, str(out/f'{name}.rs'), '-o', str(out/name)],
+                            capture_output=True, text=True, check=False)
+    if success:
+        assert result.returncode == 0, result.stderr
+        subprocess.run([str(out/name)], check=True)
+    else:
+        assert result.returncode != 0 and 'Sealed' in result.stderr, result.stderr
+    print(name, 'PASS')
+PY_TRAITS
+```
+
+Observed: Error trait-object program compiled and ran; the third Float implementation was
+rejected with the private Sealed bound. An initial command omitted the nested dependency search
+paths and failed to find the crate; the command above fixes that invocation, without code changes.
+
+D1.8 scope inventory reproduction (documentation/runtime introspection only, no upstream source):
+
+```sh
+python3 -I - <<'PY_SCOPE'
+from pathlib import Path
+import re
+import scipy.stats as stats
+text = Path('docs/sverif/upstream-scope.md').read_text()
+for name in ('poisson', 'norm', 'chi2'):
+    row = next(line for line in text.splitlines() if line.startswith('| '+name+' |'))
+    _, _, scoped, excluded, _ = row.split('|')
+    dist = getattr(stats, name)
+    actual = {n for n in dir(dist) if not n.startswith('_') and callable(getattr(dist, n))}
+    inside = set(re.findall(r'\b[a-z][a-z_]*\b', scoped)) & actual
+    outside = {n.strip() for n in excluded.split(',')}
+    assert not inside & outside
+    assert actual == inside | outside
+    print(name, len(actual), 'classified; no gaps or overlap')
+print('PDF sources:', len(list(Path('docs/sources').rglob('*.pdf'))))
+PY_SCOPE
+```
+
+Observed: poisson 23, norm 25, chi2 25; zero PDF sources. Python imports mpmath 1.3.0,
+numpy 2.3.5 and scipy 1.16.3 successfully; the fallback interpreter was unnecessary.
+`cargo public-api --version` still reports `no such command`; its role is covered by the
+spec/export and original-scope tests, not a fabricated public-api run. Coverage was not run:
+no coverage threshold is one of the 85 statements, and coverage alone would not prove correctness.
+No download or source inspection was attempted.
+
+### D7.1 independent oracle regeneration
+
+The generator was rerun into temporary build output, without changing tests/fixtures/ or tools/.
+Both committed data sets match exactly: 532 f64 rows and 517 f32 rows. Only one generator-version
+header differs in each file because the installed oracle package versions differ from the
+historical header. No numerical row, tolerance, error classification or other header differs.
+This reruns the D7.1 evidence rather than relying only on the MANIFEST hashes.
+
+```sh
+nice -n 10 python3 -I - <<'PY_ORACLE'
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('tools/oracle').resolve()))
+import gen_fixtures as gf
+gf.FIX = Path('target/sverif-recheck/oracle')
+sys.argv = ['gen_fixtures.py', '--date', '2026-12-02']
+gf.main()
+for name in ('cases.tsv', 'cases_f32.tsv'):
+    old = Path('tests/fixtures', name).read_text().splitlines()
+    new = (gf.FIX/name).read_text().splitlines()
+    assert len(old) == len(new), name
+    changes = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
+    assert all(a.startswith('# generator:') and b.startswith('# generator:')
+               for a, b in changes), (name, changes)
+    data = [line for line in new if line and not line.startswith(('#', 'function'))]
+    print(name, len(data), 'data rows identical; version-header differences', len(changes))
+PY_ORACLE
+```
+
+Observed: `cases.tsv 532 data rows identical; version-header differences 1` and
+`cases_f32.tsv 517 data rows identical; version-header differences 1`.
+The first comparison used the incorrect prefix `# generated with` and stopped at the actual
+`# generator:` header after confirming f64 data equality. The corrected command above was rerun
+from generation through both comparisons and exited zero. Committed fixture hashes still match.
+
+### Focused gate checks and report consistency
+
+`cargo fmt --all --check`, focused `cargo clippy --offline --locked -j 2 --test sverif
+--test cls --test normal --test counting --test poisson --test asimov --test lee -- -D warnings`,
+`python3 -I tools/check_fixtures.py`, `python3 -I tools/check_specs.py`,
+`python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/lint/check_lints.py` and its self-test,
+`python3 -I tools/check_user_text.py`, and `python3 -I tools/bibliography.py --check` passed.
+No lint exception, oracle value or product source was changed. A source scan found no todo! or
+unimplemented! markers in src/ and no ignore attributes in src/ or tests/.
+
+The following consistency check verifies that each original statement has exactly one current row
+and that the final grade is the lowest grade among the open findings (B here):
+
+```sh
+python3 -I - <<'PY_REPORT'
+from pathlib import Path
+import re
+report = Path('docs/sverif/report.md').read_text()
+current = report.split('## Independent recheck after the last fixes (', 1)[1]
+expected = re.findall(r'^\| (D[0-9]+\.[0-9]+) \|', Path('docs/sverif/dod.md').read_text(), re.M)
+actual = re.findall(r'^\| (D[0-9]+\.[0-9]+) \|', current, re.M)
+assert len(actual) == len(set(actual)) == 85
+assert set(actual) == set(expected)
+findings = current.split('### Findings', 1)[1].split('### Commands', 1)[0]
+grades = re.findall(r'^- F[^\n]*\(grade ([ABCDF]), open', findings, re.M)
+assert len(grades) == 3, grades
+assert report.splitlines()[-1].split()[1] == max(grades, default='A')
+assert report.splitlines()[-1].endswith('2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3')
+print('85 current statements; three open grade-B findings; final grade B: PASS')
+PY_REPORT
+```
+
+SVERIF: B 2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3
