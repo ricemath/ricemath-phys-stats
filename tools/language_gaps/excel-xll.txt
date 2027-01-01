@@ -13,7 +13,6 @@ asimov_exclusion_z_f32_u
 asimov_exclusion_z_propagate
 beta_cdf_f32
 beta_quantile_f32
-cash
 cash_f32
 central_interval_f32
 central_interval_f32_propagate
@@ -36,8 +35,6 @@ cls_values_f32_propagate
 cls_values_f32_u
 cls_values_propagate
 count_ratio_interval_f32
-cstat
-cstat_expected
 cstat_expected_f32
 cstat_f32
 discovery_count_f32
@@ -50,11 +47,8 @@ expected_cls_limit_f32_propagate
 expected_cls_limit_f32_u
 expected_cls_limit_propagate
 fc_acceptance_f32
-fc_gauss_acceptance
 fc_gauss_acceptance_f32
-fc_gauss_interval
 fc_gauss_interval_f32
-fc_gauss_interval_sigma
 fc_gauss_interval_sigma_f32
 fc_interval_f32
 fc_interval_f32_propagate
@@ -131,8 +125,6 @@ upper_limit_f32
 upper_limit_f32_propagate
 upper_limit_f32_u
 upper_limit_propagate
-version
-wstat
 wstat_f32
 z_from_p_f32
 z_from_p_f32_propagate

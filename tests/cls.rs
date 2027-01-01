@@ -1,6 +1,8 @@
 //! Replay routes O and X and route P properties for the Poisson CLs method.
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use ricemath_phys_stats::cls::{cls_expected_limits, cls_upper_limit, cls_values};
 use ricemath_phys_stats::{Error, Float, MAX_COUNT};
@@ -96,9 +98,12 @@ fn expected_limits_rise() {
 
 #[test]
 fn float_types_agree() {
-    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
-    let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
-    assert!((f64::from(narrow) - wide).abs() <= 1e-4 * wide);
+    // Both evaluations use the f32 input; each must satisfy that row's oracle bound.
+    let cl = 0.95_f32;
+    let narrow = cls_upper_limit(3, 2.0_f32, cl).unwrap();
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, narrow);
+    let wide = cls_upper_limit(3, 2.0_f64, f64::from(cl)).unwrap();
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, f32::from_f64(wide));
 }
 
 #[test]
@@ -139,4 +144,15 @@ fn input_order_and_no_value() {
         cls_expected_limits(1e7_f64, 0.95),
         Err(Error::NoValue { .. })
     ));
+}
+
+/// Given a result outside the generated bound, the CLs comparison must reject it.
+#[test]
+#[should_panic(expected = "row bound")]
+fn float_types_reject_excess_error() {
+    let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
+    // This error is larger than this row's k=16 bound and smaller than the old 64 eps.
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, narrow);
+    let wrong = narrow * (1.0 + 32.0 * f32::EPSILON);
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, wrong);
 }

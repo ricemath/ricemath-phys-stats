@@ -11,6 +11,7 @@ signatures: |
 summary: "the look-elsewhere effect: the global p-value by the up-crossing bound of Gross and Vitells, its trials factor, and the Sidak global p-value of independent trials"
 fixture: cases.tsv gross_vitells_p_global
 formula: "p_global = Q(sqrt q) + n_ref exp(-(q - q_ref) / 2); trials factor = p_global / Q(sqrt q); Sidak: -expm1(N ln(1 - p))"
+convention: "one-sided local test: Q(sqrt q), not the two-sided chi-square tail 2 Q(sqrt q); n_ref counts the expected upward crossings of the same one-sided test statistic at q_ref over the search range, not independent trials or crossings of a two-sided statistic; the bound is not clipped to one"
 range_note: "q, n_ref, q_ref finite >= 0; p_local finite in [0, 1]; trials finite >= 1"
 citations:
   - source: "Gross, E. and Vitells, O. (2010), Trial factors for the look elsewhere effect in high energy physics; not read in the seed session"

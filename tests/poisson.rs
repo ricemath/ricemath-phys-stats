@@ -2,6 +2,8 @@
 //! O and X, and properties of the functions (route P).
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use common::Case;
 use ricemath_phys_stats::poisson::{poisson_cdf, poisson_pmf, poisson_sf};
@@ -69,9 +71,5 @@ fn recurrence() {
 #[test]
 fn large_counts_in_f32() {
     let p = poisson_pmf(1_000_000, 1e6_f32).unwrap();
-    let want = 3.989_421_8e-4_f64; // 1 / sqrt(2 pi 1e6), less 1 / (12 n) relative
-    assert!(
-        (f64::from(p) - want * (1.0 - 1.0 / 12e6)).abs() < 1e-5 * want,
-        "{p}"
-    );
+    sverif_bounds::assert_row("poisson_pmf", "1000000_1000000.0", 0, p);
 }
