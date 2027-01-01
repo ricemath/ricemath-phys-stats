@@ -2,7 +2,6 @@
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
@@ -98,7 +97,7 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
         &[{names}], &[{xs}], &[{us}],
     )?;
     if spread.iter().any(|d| !T::from_f64(*d).is_finite()) {{
-        return Err(UncertainError::Unavailable(Unavailable {{ 
+        return Err(UncertainError::Unavailable(Unavailable {{
             reason: "standard deviation out of range"
         }}));
     }}
@@ -187,7 +186,8 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
     for path, body in files.items():
         final = subprocess.run(  # executable is the repository's formatter
             [
-                shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                "/usr/bin/env",
+                "rustfmt",
                 "--edition",
                 "2024",
                 "--emit",
