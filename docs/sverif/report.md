@@ -578,4 +578,36 @@ spec/export and original-scope tests, not a fabricated public-api run. Coverage 
 no coverage threshold is one of the 85 statements, and coverage alone would not prove correctness.
 No download or source inspection was attempted.
 
+### Focused gate checks and report consistency
+
+`cargo fmt --all --check`, focused `cargo clippy --offline --locked -j 2 --test sverif
+--test cls --test normal --test counting --test poisson --test asimov --test lee -- -D warnings`,
+`python3 -I tools/check_fixtures.py`, `python3 -I tools/check_specs.py`,
+`python3 -I tools/lint/check_fn_docs.py`, `python3 -I tools/lint/check_lints.py` and its self-test,
+`python3 -I tools/check_user_text.py`, and `python3 -I tools/bibliography.py --check` passed.
+No lint exception, oracle value or product source was changed. A source scan found no todo! or
+unimplemented! markers in src/ and no ignore attributes in src/ or tests/.
+
+The following consistency check verifies that each original statement has exactly one current row
+and that the final grade is the lowest grade among the open findings (B here):
+
+```sh
+python3 -I - <<'PY_REPORT'
+from pathlib import Path
+import re
+report = Path('docs/sverif/report.md').read_text()
+current = report.split('## Independent recheck after the last fixes (', 1)[1]
+expected = re.findall(r'^\| (D[0-9]+\.[0-9]+) \|', Path('docs/sverif/dod.md').read_text(), re.M)
+actual = re.findall(r'^\| (D[0-9]+\.[0-9]+) \|', current, re.M)
+assert len(actual) == len(set(actual)) == 85
+assert set(actual) == set(expected)
+findings = current.split('### Findings', 1)[1].split('### Commands', 1)[0]
+grades = re.findall(r'^- F[^\n]*\(grade ([ABCDF]), open', findings, re.M)
+assert len(grades) == 3, grades
+assert report.splitlines()[-1].split()[1] == max(grades, default='A')
+assert report.splitlines()[-1].endswith('2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3')
+print('85 current statements; three open grade-B findings; final grade B: PASS')
+PY_REPORT
+```
+
 SVERIF: B 2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3
