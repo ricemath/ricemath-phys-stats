@@ -18,7 +18,7 @@ $names = [];
 foreach (glob(repoRoot() . '/capi/include/*.h') ?: [] as $file) {
     preg_match_all('/^[\w ]+?[ *]rm_(?:physstats|phys_stats)_(\w+)\(/m', (string) file_get_contents($file), $found);
     foreach ($found[1] as $name) {
-        $base = preg_replace('/(_propagate|_u|_f32)+$/', '', $name);
+        $base = preg_replace('/(_propagate|_u|_f32|_ratio|_i64)+$/', '', $name);
         $names[camel((string) $base)] = true;
     }
 }

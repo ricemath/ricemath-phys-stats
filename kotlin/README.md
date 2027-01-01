@@ -107,56 +107,142 @@ Each line is one function. The `Double` form and the `Float` form share the line
 | Function | Forms | Inputs and units | Result and unit |
 |---|---|---|---|
 | `asimovDiscoveryZ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `asimovDiscoveryZPropagate` (arrays and correlation) | `s`: the expected signal count; `b`: the expected background count | The expected discovery significance, in standard deviations |
+| `asimovDiscoveryZI64` | not in this package | none | none |
+| `asimovDiscoveryZRatio` | not in this package | none | none |
 | `asimovDiscoveryZUnc` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `asimovDiscoveryZUncPropagate` (arrays and correlation) | `s`: the expected signal count; `b`: the expected background count; `sigma_b`: the uncertainty of the background count | The expected discovery significance, in standard deviations |
+| `asimovDiscoveryZUncI64` | not in this package | none | none |
+| `asimovDiscoveryZUncRatio` | not in this package | none | none |
 | `asimovExclusionZ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `asimovExclusionZPropagate` (arrays and correlation) | `s`: the expected signal count; `b`: the expected background count | The expected exclusion significance, in standard deviations |
+| `asimovExclusionZI64` | not in this package | none | none |
+| `asimovExclusionZRatio` | not in this package | none | none |
 | `betaCdf` | `Double` form, `Float` form | `x`: a number from 0 to 1; `a`: the first shape, finite, above 0, at most 2,000,000; `b`: the second shape, finite, above 0, at most 2,000,000 | The regularized incomplete beta function, a number from 0 to 1 |
+| `betaCdfI64` | not in this package | none | none |
+| `betaCdfRatio` | not in this package | none | none |
 | `betaQuantile` | `Double` form, `Float` form | `p`: a probability, above 0 and below 1; `a`: the first shape, above 0, at most 2,000,000; `b`: the second shape, above 0, at most 2,000,000 | The smallest `x` of the float type with `beta_cdf(x, a, b) >= p` |
+| `betaQuantileI64` | not in this package | none | none |
+| `betaQuantileRatio` | not in this package | none | none |
 | `cash` | `Double` form, `Float` form | `counts`: the observed counts per bin; `model`: the expected count per bin | `C = 2 sum (m - n ln m)`, no unit |
 | `centralInterval` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `centralIntervalPropagate` (arrays and correlation) | `n`: the number of events you counted; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | A pair `[low, high]` of expected counts |
+| `centralIntervalI64` | not in this package | none | none |
+| `centralIntervalRatio` | not in this package | none | none |
 | `clsExpectedLimits` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `clsExpectedLimitsPropagate` (arrays and correlation) | `b`: the expected background count; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | Five limits as expected counts, from the lowest band to the highest band, with the median in the middle |
+| `clsExpectedLimitsI64` | not in this package | none | none |
+| `clsExpectedLimitsRatio` | not in this package | none | none |
 | `clsFromQ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `clsFromQPropagate` (arrays and correlation) | `q`: the test statistic of the data; `q_asimov`: the test statistic of the Asimov data | CLs, a number from 0 to 1 |
+| `clsFromQI64` | not in this package | none | none |
+| `clsFromQRatio` | not in this package | none | none |
 | `clsUpperLimit` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `clsUpperLimitPropagate` (arrays and correlation) | `n`: the number of events you counted; `b`: the expected background count; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | The upper limit of the signal, as an expected count |
+| `clsUpperLimitI64` | not in this package | none | none |
+| `clsUpperLimitRatio` | not in this package | none | none |
 | `clsValues` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `clsValuesPropagate` (arrays and correlation) | `n`: the number of events you counted; `s`: the expected signal count; `b`: the expected background count; The sum `s + b` must also be at most 10,000,000 | Three values `[CLs+b, CLb, CLs]` |
+| `clsValuesI64` | not in this package | none | none |
+| `clsValuesRatio` | not in this package | none | none |
 | `countRatioInterval` | `Double` form, `Float` form | `a`, `b`: the two counts; `exposure_a`, `exposure_b`: the exposure of each count; `cl`: the central confidence level, above 0 and below 1; `method`: `Exact`, `Wilson`, or `Bayes` with its two prior parameters | `(low, high)` for `(a / exposure_a) / (b / exposure_b)` |
+| `countRatioIntervalI64` | not in this package | none | none |
+| `countRatioIntervalRatio` | not in this package | none | none |
 | `cstat` | `Double` form, `Float` form | `counts`: the observed counts per bin; `model`: the expected count per bin | A number, 0 or more |
 | `cstatExpected` | `Double` form, `Float` form | `model`: the expected counts | `[mean, variance]`, two numbers |
 | `discoveryCount` | `Double` form, `Float` form | `b`: the expected background count; `z`: the significance you want, in standard deviations | The smallest whole count that reaches the significance |
+| `discoveryCountI64` | not in this package | none | none |
+| `discoveryCountRatio` | not in this package | none | none |
 | `discoveryPValue` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `discoveryPValuePropagate` (arrays and correlation) | `n`: the number of events you counted; `b`: the expected background count | A pair `[p, z]`: the p-value, and the same result as a significance in standard deviations |
+| `discoveryPValueI64` | not in this package | none | none |
+| `discoveryPValueRatio` | not in this package | none | none |
 | `errorKind` | `Double` form | none | text |
 | `errorKindName` | `Double` form | none | text |
 | `expectedClsLimit` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `expectedClsLimitPropagate` (arrays and correlation) | `sigma`: the spread of the signal estimate; `cl`: the confidence level, as a fraction (0.9 means 90 percent); `n_sigma`: the band, in standard deviations from the median (0 is the median) | The expected limit, in the unit of `sigma` |
+| `expectedClsLimitI64` | not in this package | none | none |
+| `expectedClsLimitRatio` | not in this package | none | none |
 | `fcAcceptance` | `Double` form, `Float` form | `mu`: the signal mean you test; `b`: the expected background count; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | A pair `[low, high]` of whole counts |
+| `fcAcceptanceI64` | not in this package | none | none |
+| `fcAcceptanceRatio` | not in this package | none | none |
 | `fcGaussAcceptance` | `Double` form, `Float` form | `m`: the true mean; `cl`: the confidence level | a pair `[x1, x2]` of the same type, the lowest and the highest accepted value |
+| `fcGaussAcceptanceI64` | not in this package | none | none |
+| `fcGaussAcceptanceRatio` | not in this package | none | none |
 | `fcGaussInterval` | `Double` form, `Float` form | `x`: the measured value; `cl`: the confidence level | a pair `[lo, hi]` of the same type, in the units of the standard deviation |
+| `fcGaussIntervalI64` | not in this package | none | none |
+| `fcGaussIntervalRatio` | not in this package | none | none |
 | `fcGaussIntervalSigma` | `Double` form, `Float` form | `x`: the measured value; `sigma`: the standard deviation of the measurement; `cl`: the confidence level | a pair `[lo, hi]` of the same type, in the unit of `x` |
+| `fcGaussIntervalSigmaI64` | not in this package | none | none |
+| `fcGaussIntervalSigmaRatio` | not in this package | none | none |
 | `fcInterval` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `fcIntervalPropagate` (arrays and correlation) | `n`: the number of events you counted; `b`: the expected background count; `cl`: the confidence level, as a fraction (0.9 means 90 percent); `step`: the spacing of the signal values to try; `mu_max`: the largest signal value to try | A pair `[low, high]` of signal values on the grid |
+| `fcIntervalI64` | not in this package | none | none |
+| `fcIntervalRatio` | not in this package | none | none |
 | `fractionIntervalBayes` | `Double` form, `Float` form | `k`: the number of successes; `n`: the number of trials; `cl`: the central confidence level, above 0 and below 1; `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000 | `[low, high]`, two numbers from 0 to 1 |
+| `fractionIntervalBayesI64` | not in this package | none | none |
+| `fractionIntervalBayesRatio` | not in this package | none | none |
 | `fractionIntervalExact` | `Double` form, `Float` form | `k`: the number of successes; `n`: the number of trials; `cl`: the central confidence level, above 0 and below 1 | `[low, high]`, two numbers from 0 to 1 |
+| `fractionIntervalExactI64` | not in this package | none | none |
+| `fractionIntervalExactRatio` | not in this package | none | none |
 | `fractionIntervalWilson` | `Double` form, `Float` form | `k`: the number of successes; `n`: the number of trials; `cl`: the central confidence level, above 0 and below 1 | `[low, high]`, two numbers from 0 to 1 |
+| `fractionIntervalWilsonI64` | not in this package | none | none |
+| `fractionIntervalWilsonRatio` | not in this package | none | none |
 | `fractionMedianBayes` | `Double` form, `Float` form | `k`: the number of successes; `n`: the number of trials; `prior_a`, `prior_b`: the prior shapes, above 0, at most 1,000,000 | The median, a number from 0 to 1 |
+| `fractionMedianBayesI64` | not in this package | none | none |
+| `fractionMedianBayesRatio` | not in this package | none | none |
 | `grossVitellsPGlobal` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `grossVitellsPGlobalPropagate` (arrays and correlation) | `q`: the test statistic of the peak; `n_ref`: the expected number of up-crossings at the level `q_ref`; `q_ref`: the reference level | The global p-value bound |
+| `grossVitellsPGlobalI64` | not in this package | none | none |
+| `grossVitellsPGlobalRatio` | not in this package | none | none |
 | `hardnessRatioInterval` | `Double` form, `Float` form | `hard`, `soft`: the hard and soft counts, as `a` and `b` above; `exposure_hard`, `exposure_soft`, `cl`, `method`: as above | `[low, high]`, two numbers from -1 to 1 |
+| `hardnessRatioIntervalI64` | not in this package | none | none |
+| `hardnessRatioIntervalRatio` | not in this package | none | none |
 | `liMaZ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `liMaZPropagate` (arrays and correlation) | `n_on`: the count in the signal region; `n_off`: the count in the control region; `alpha`: the ratio of the exposure of the signal region to that of the control region | The significance in standard deviations |
+| `liMaZI64` | not in this package | none | none |
+| `liMaZRatio` | not in this package | none | none |
 | `lowerLimit` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `lowerLimitPropagate` (arrays and correlation) | `n`: the number of events you counted; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | The lower limit of the mean, as an expected count |
+| `lowerLimitI64` | not in this package | none | none |
+| `lowerLimitRatio` | not in this package | none | none |
 | `lrDiscoveryZ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `lrDiscoveryZPropagate` (arrays and correlation) | `n`: the number of events you counted; `b`: the expected background count | The significance in standard deviations |
+| `lrDiscoveryZI64` | not in this package | none | none |
+| `lrDiscoveryZRatio` | not in this package | none | none |
 | `normalCdf` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `normalCdfPropagate` (arrays and correlation) | `z`: the distance from the middle, in standard deviations | The lower-tail probability, from 0 to 1 |
+| `normalCdfI64` | not in this package | none | none |
+| `normalCdfRatio` | not in this package | none | none |
 | `normalSf` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `normalSfPropagate` (arrays and correlation) | `z`: the distance from the middle, in standard deviations | The upper-tail probability, from 0 to 1 |
+| `normalSfI64` | not in this package | none | none |
+| `normalSfRatio` | not in this package | none | none |
 | `noteText` | not in this package | none | none |
 | `onoffPBi` | `Double` form, `Float` form | `n_on`: the count in the signal region; `n_off`: the count in the control region; `tau`: the ratio of the control exposure to the signal exposure | type `T`, the p-value in 0 to 1 |
+| `onoffPBiI64` | not in this package | none | none |
+| `onoffPBiRatio` | not in this package | none | none |
 | `onoffProfileB` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `onoffProfileBPropagate` (arrays and correlation) | `n_on`: the count in the signal region; `n_off`: the count in the control region; `tau`: the ratio of the control exposure to the signal exposure; `s`: the fixed signal count | The fitted background in the signal region, as an expected count |
+| `onoffProfileBI64` | not in this package | none | none |
+| `onoffProfileBRatio` | not in this package | none | none |
 | `onoffQ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `onoffQPropagate` (arrays and correlation) | `n_on`: the count in the signal region; `n_off`: the count in the control region; `tau`: the ratio of the control exposure to the signal exposure; `s`: the signal count to test | The test statistic `q`, 0 or more |
+| `onoffQI64` | not in this package | none | none |
+| `onoffQRatio` | not in this package | none | none |
 | `onoffZBi` | `Double` form, `Float` form | `n_on`: the count in the signal region; `n_off`: the count in the control region; `tau`: the ratio of the control exposure to the signal exposure | type `T`, the significance in standard deviations |
+| `onoffZBiI64` | not in this package | none | none |
+| `onoffZBiRatio` | not in this package | none | none |
 | `pValueFromQ` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `pValueFromQPropagate` (arrays and correlation) | `q`: the test statistic | A pair `[p, z]`: the p-value and the significance in standard deviations |
+| `pValueFromQI64` | not in this package | none | none |
+| `pValueFromQRatio` | not in this package | none | none |
 | `pValueQTilde` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `pValueQTildePropagate` (arrays and correlation) | `q`: the test statistic; `mu_over_sigma`: the tested signal divided by its spread | A pair `[p, z]`: the p-value and the significance in standard deviations |
+| `pValueQTildeI64` | not in this package | none | none |
+| `pValueQTildeRatio` | not in this package | none | none |
 | `poissonCdf` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `poissonCdfPropagate` (arrays and correlation) | `n`: the number of events you counted; `mu`: the expected number of events | The probability of `n` events or fewer, from 0 to 1 |
+| `poissonCdfI64` | not in this package | none | none |
+| `poissonCdfRatio` | not in this package | none | none |
 | `poissonPmf` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `poissonPmfPropagate` (arrays and correlation) | `n`: the number of events you counted; `mu`: the expected number of events | The probability of exactly `n` events, from 0 to 1 |
+| `poissonPmfI64` | not in this package | none | none |
+| `poissonPmfRatio` | not in this package | none | none |
 | `poissonSf` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `poissonSfPropagate` (arrays and correlation) | `n`: the number of events you counted; `mu`: the expected number of events | The probability of `n` events or more, from 0 to 1 |
+| `poissonSfI64` | not in this package | none | none |
+| `poissonSfRatio` | not in this package | none | none |
 | `sidakPGlobal` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `sidakPGlobalPropagate` (arrays and correlation) | `p_local`: the local p-value; `trials`: the number of independent trials | The global p-value, from 0 to 1 |
+| `sidakPGlobalI64` | not in this package | none | none |
+| `sidakPGlobalRatio` | not in this package | none | none |
 | `trialsFactor` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `trialsFactorPropagate` (arrays and correlation) | `q`: the test statistic of the peak; `n_ref`: the expected number of up-crossings at the level `q_ref`; `q_ref`: the reference level | The ratio of the global p-value to the local p-value |
+| `trialsFactorI64` | not in this package | none | none |
+| `trialsFactorRatio` | not in this package | none | none |
 | `upperLimit` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `upperLimitPropagate` (arrays and correlation) | `n`: the number of events you counted; `cl`: the confidence level, as a fraction (0.9 means 90 percent) | The upper limit of the mean, as an expected count |
+| `upperLimitI64` | not in this package | none | none |
+| `upperLimitRatio` | not in this package | none | none |
 | `version` | `Double` form | none | text |
 | `wstat` | `Double` form, `Float` form | `on_counts`: the counts in the signal region; `off_counts`: the counts in the control region; `tau`: the control exposure divided by the signal exposure; `model_signal`: the expected signal per bin | A number, 0 or more |
 | `zFromP` | `Double` form, `Float` form, `Measured` form (result with `stdDev` and notes), `zFromPPropagate` (arrays and correlation) | `p`: the p-value (a probability) | The significance `z`, in standard deviations |
+| `zFromPI64` | not in this package | none | none |
+| `zFromPRatio` | not in this package | none | none |
 
 ## Functions
 

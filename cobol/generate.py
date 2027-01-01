@@ -44,6 +44,10 @@ def parse() -> list[tuple[str, list[tuple[str, str]], str, int]]:
     """Return (C name, inputs, output type, output length) for each function."""
     out = []
     for name, params in PROTO.findall(HEADER.read_text()):
+        # The forms of this language come with its own task.
+        base = re.sub(r"_(ratio|i64)$", "", name)
+        if base != name and f"rm_physstats_{base}(" in HEADER.read_text():
+            continue
         parts = [p.strip() for p in params.split(",") if p.strip()]
         match = re.fullmatch(r"(\w+) (?:\*out|\(\*out\)\[(\d+)\])", parts[-1])
         inputs = [tuple(p.split()) for p in parts[:-1]]

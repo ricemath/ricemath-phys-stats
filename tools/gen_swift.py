@@ -145,6 +145,10 @@ def parse_headers() -> list[Func]:
             m = DECL_RE.match(line)
             if not m:
                 continue
+            # The forms of this language come with its own task.
+            plain = re.sub(r"_(ratio|i64)$", "", m[1])
+            if plain != m[1] and plain in header_names():
+                continue
             base, form = split_cname(m[1])
             if base in HAND_WRITTEN:
                 continue
@@ -525,7 +529,8 @@ def wrapped(funcs: list[Func], cname: str) -> bool:
 def tsv_source(funcs: list[Func]) -> str:
     """Return the text of swift/not-in-this-package.tsv."""
     rows = [
-        n + "\tno Swift call is written for this function"
+        n + ("\tthe forms of this language come with its own task"
+             if n.endswith(("_ratio", "_i64")) else "\tno Swift call is written for this function")
         for n in header_names()
         if not wrapped(funcs, n)
     ]
