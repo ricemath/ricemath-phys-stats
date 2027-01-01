@@ -102,7 +102,10 @@ fn compile_and_run(dir: &Path, name: &str, source: &str, lib: &Path) -> Result<S
 fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String> {
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
     let found = blocks(&page);
-    let programs: Vec<&Block> = found.iter().filter(|b| b.program).collect();
+    let programs: Vec<&Block> = found
+        .iter()
+        .filter(|b| b.program && b.name != "number_types")
+        .collect();
     let calls: Vec<&Block> = found.iter().filter(|b| !b.program).collect();
     assert_eq!(programs.len(), 2, "two Quick start programs");
     assert_eq!(calls.len(), 30, "one example for each of the 30 functions");

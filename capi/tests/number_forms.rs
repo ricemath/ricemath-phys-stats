@@ -19,7 +19,7 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
             .lines()
             .find(|row| row.starts_with(&format!("{name}\t")));
         let Some(row) = row else {
-            lost.push(name.to_owned());
+            lost.push((*name).to_owned());
             continue;
         };
         let columns: Vec<_> = row.split('\t').collect();
