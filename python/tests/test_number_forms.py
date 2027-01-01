@@ -129,9 +129,15 @@ def test_each_rounded_form_rejects_large_integer(name: str, example: str) -> Non
 
 def test_no_numpy_import() -> None:
     """Given a fresh interpreter, plain and ratio calls do not import numpy."""
-    code = (
-        "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
-        "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
-        "assert 'numpy' not in sys.modules"
+    subprocess.run(
+        [
+            "/usr/bin/env",
+            "python3",
+            "-c",
+            "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
+            "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
+            "assert 'numpy' not in sys.modules",
+        ],
+        check=True,
+        timeout=10,
     )
-    subprocess.run(["/usr/bin/env", "python3", "-c", code], check=True, timeout=10)

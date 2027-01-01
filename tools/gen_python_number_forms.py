@@ -16,6 +16,44 @@ BANNER = (
 )
 
 
+def extra_stubs(function: object, module: str) -> list[str]:
+    """Generate the existing extra binding signatures without listing wrappers by hand."""
+    stubs = []
+    for suffix in ("", "_f32"):
+        params = []
+        for param in function.params:
+            kind = param.kind
+            annotation = (
+                "_RealInput"
+                if kind == "real"
+                else "Sequence[_RealInput]"
+                if kind == "list"
+                else "int"
+                if kind == "whole"
+                else "Sequence[int]"
+            )
+            if module == "count_ratio" and param.name == "method":
+                annotation = 'int | str = "exact"'
+            if param.name in {"prior_a", "prior_b"}:
+                annotation += " = 1.0"
+            params.append(f"{param.name}: {annotation}")
+        if module == "count_ratio":
+            params += ["prior_a: _RealInput = 0.5", "prior_b: _RealInput = 0.5"]
+        result = (
+            "tuple[float, float | None, str]"
+            if module == "count_ratio"
+            else "tuple[float, float]"
+            if "[" in function.result
+            else "float"
+        )
+        stubs.append(
+            f"def {function.name}{suffix}(\n    "
+            + ",\n    ".join(params)
+            + f",\n) -> {result}: ...\n"
+        )
+    return stubs
+
+
 def files() -> dict[str, str]:
     """Return dispatch definitions and the example matrix; no backend is imported."""
     with (ROOT / "docs/number-forms.tsv").open() as stream:
@@ -39,34 +77,7 @@ def files() -> dict[str, str]:
         raw = raw.replace("RatioMethod::Exact", "0").replace("&[", "[")
         examples.append((function.name, raw))
         if function.name not in native_names:
-            for suffix in ("", "_f32"):
-                params = []
-                for param in function.params:
-                    kind = param.kind
-                    annotation = (
-                        "_RealInput"
-                        if kind == "real"
-                        else "Sequence[_RealInput]"
-                        if kind == "list"
-                        else "int"
-                        if kind == "whole"
-                        else "Sequence[int]"
-                    )
-                    if row["module"] == "count_ratio" and param.name == "method":
-                        annotation = 'int | str = "exact"'
-                    if param.name in {"prior_a", "prior_b"}:
-                        annotation += " = 1.0"
-                    params.append(f"{param.name}: {annotation}")
-                if row["module"] == "count_ratio":
-                    params += ["prior_a: _RealInput = 0.5", "prior_b: _RealInput = 0.5"]
-                result = (
-                    "tuple[float, float | None, str]"
-                    if row["module"] == "count_ratio"
-                    else "tuple[float, float]"
-                    if "[" in function.result
-                    else "float"
-                )
-                stubs.append(f"def {function.name}{suffix}({', '.join(params)}) -> {result}: ...\n")
+            stubs.extend(extra_stubs(function, row["module"]))
     text = BANNER + '"""Index-driven public dispatch installation."""\n\n'
     text += (
         "from typing import Any\n\nfrom ._number_dispatch import _install\n\nDEFINITIONS = "
@@ -89,11 +100,10 @@ def files() -> dict[str, str]:
     }
 
 
-def main() -> int:
-    """Write or check generated files with the same formatting as the Python gate."""
-    check = sys.argv[1:] == ["--check"]
-    for rel, raw in files().items():
-        source = subprocess.run(
+def formatted(source: str, extension: str) -> str:
+    """Format generated Python with fixed commands and no library import."""
+    if extension == ".pyi":
+        return subprocess.run(
             [
                 "/usr/bin/env",
                 "ruff",
@@ -101,26 +111,7 @@ def main() -> int:
                 "--config",
                 "tools/lint/ruff.toml",
                 "--stdin-filename",
-                rel,
-                "-",
-            ],
-            input=raw,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
-        linted = subprocess.run(
-            [
-                "/usr/bin/env",
-                "ruff",
-                "check",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--select",
-                "ALL",
-                "--fix",
-                "--stdin-filename",
-                rel,
+                "generated.pyi",
                 "-",
             ],
             input=source,
@@ -128,23 +119,30 @@ def main() -> int:
             capture_output=True,
             check=True,
         ).stdout
-        text = subprocess.run(
-            [
-                "/usr/bin/env",
-                "ruff",
-                "format",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--stdin-filename",
-                rel,
-                "-",
-            ],
-            input=linted,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
+    return subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "format",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--stdin-filename",
+            "generated.py",
+            "-",
+        ],
+        input=source,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+
+
+def main() -> int:
+    """Write or check generated files with the same formatting as the Python gate."""
+    check = sys.argv[1:] == ["--check"]
+    for rel, raw in files().items():
         path = ROOT / rel
+        text = formatted(raw, path.suffix)
         if check:
             if not path.exists() or path.read_text() != text:
                 message = f"not current: {rel}"
