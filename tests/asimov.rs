@@ -1,6 +1,8 @@
 //! Replay and property tests of the Asimov discovery and exclusion significances.
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use ricemath_phys_stats::Float;
 use ricemath_phys_stats::asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
@@ -40,8 +42,11 @@ fn discovery_above_exclusion() {
         // Only the smallest signal is required to sit on `s / sqrt(b)`.
         if s <= 1e-8 {
             let approx = s / b.sqrt();
-            assert!((disc - approx).abs() <= 1e-6 * approx, "{disc} {approx}");
-            assert!((excl - approx).abs() <= 1e-6 * approx, "{excl} {approx}");
+            // Integrating t/(1+t) and ln(1+t) bounds the relative departure
+            // from s/sqrt(b) by x=s/b for 0<=x<=1; add the 16-eps row budget.
+            let bound = (s / b + 16.0 * f64::EPSILON) * approx;
+            assert!((disc - approx).abs() <= bound, "{disc} {approx}");
+            assert!((excl - approx).abs() <= bound, "{excl} {approx}");
         }
     }
 }
@@ -93,12 +98,11 @@ fn discovery_rises_with_signal() {
 /// Route P: `s = 1e-12`, `b = 1` keeps the digits of `Z0` (leading term `1e-12`).
 #[test]
 fn tiny_signal_keeps_digits() {
-    // The textbook form `(s + b) ln(1 + s / b) - s` gives 0 or noise here: `ln(1 + s / b)`
-    // loses the `s^2` term that the significance is made of.
-    // `Z0 = (s / sqrt(b)) * (1 - s / (6 b) + ...)`, so the value is the leading term `1e-12`
-    // minus that next term (about 750 eps). The stable result matches the true significance
-    // within 4 eps relative.
     let z = asimov_discovery_z(1e-12_f64, 1.0).unwrap();
-    let want = 9.999_999_999_998_334e-13_f64;
-    assert!((z - want).abs() <= 4.0 * f64::EPSILON * want, "{z}");
+    sverif_bounds::assert_row("asimov_discovery_z", "1e-12_1.0", 0, z);
+    // Retain the original tighter 4-eps check. The first correction is -s/6;
+    // the omitted relative term is O(s^2), below epsilon at this input.
+    let s = 1e-12_f64;
+    let approximation = s * (1.0 - s / 6.0);
+    assert!((z - approximation).abs() <= 4.0 * f64::EPSILON * approximation);
 }
