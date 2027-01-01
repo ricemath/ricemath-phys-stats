@@ -489,7 +489,7 @@ def render_all(root: Path) -> dict[str, str]:
         "php/src/declarations.h": render_header(funcs, root),
         "php/src/Stats.php": render_stats(funcs),
         README: page,
-        "php/not-in-this-package.tsv": "".join(
+        "php/not-in-this-package.tsv": "# Number forms are supplied by separate language tasks.\n" + "".join(
             name + "\tthe forms of this language come with its own task\n"
             for name in re.findall(r"\b(rm_physstats_\w+(?:_ratio|_i64))\(",
                                    (root / HEADERS[0]).read_text())
