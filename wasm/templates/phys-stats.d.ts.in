@@ -69,6 +69,8 @@ export type MeasuredClsExpectedLimits = Readonly<{
 }> & Extras;
 export type MeasuredInterval = Readonly<{ mu_min: MeasuredOutput | null; mu_max: MeasuredOutput | null }> & Extras;
 
+export type ExactRatioMethod = 'exact' | 'wilson' | Readonly<{ kind: 'bayes'; priorA: ExactInput; priorB: ExactInput }>;
+export type IntegerRatioMethod = 'exact' | 'wilson' | Readonly<{ kind: 'bayes'; priorA: bigint; priorB: bigint }>;
 export type ExactInput = bigint | Readonly<{ num: bigint; den: bigint }>;
 
 export interface Functions {

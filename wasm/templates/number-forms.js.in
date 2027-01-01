@@ -1,0 +1,81 @@
+/** @type {ReadonlyArray<readonly [string, readonly string[], readonly string[]]>} */
+const NUMBER_FORMS = NUMBER_FORM_TABLE;
+
+/**
+ * Convert a signed 64-bit integer or ratio, rounding a noninteger once to nearest, ties to even.
+ * @param {any} input
+ * @returns {number}
+ */
+function roundedRatio(input) {
+  const { num, den } = typeof input === 'bigint' ? { num: input, den: 1n } : input ?? {};
+  const limit = 1n << 63n;
+  if (typeof num !== 'bigint' || typeof den !== 'bigint'
+      || num < -limit || num >= limit || den < -limit || den >= limit || den === 0n) {
+    throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'expected signed 64-bit bigint parts and a nonzero denominator');
+  }
+  const sign = (num < 0n) !== (den < 0n) ? -1 : 1;
+  const n = num < 0n ? -num : num;
+  const d = den < 0n ? -den : den;
+  if (n % d === 0n) {
+    const integer = n / d;
+    const value = Number(integer);
+    if (BigInt(value) !== integer) {
+      throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'integer cannot be represented exactly by a number');
+    }
+    return sign * value;
+  }
+  // Scale to a 53-bit significand using integer operations only.
+  let exponent = 0;
+  let numerator = n;
+  let denominator = d;
+  while (numerator < denominator) { numerator <<= 1n; exponent -= 1; }
+  while (numerator >= (denominator << 1n)) { denominator <<= 1n; exponent += 1; }
+  numerator <<= 52n;
+  let significand = numerator / denominator;
+  const twiceRemainder = (numerator % denominator) * 2n;
+  if (twiceRemainder > denominator || (twiceRemainder === denominator && significand % 2n === 1n)) {
+    significand += 1n;
+  }
+  return sign * Number(significand) * 2 ** (exponent - 52);
+}
+
+/**
+ * Install generated suffix methods on one precision object.
+ * @param {Record<string, any>} target
+ * @param {Record<string, any>} single
+ */
+function installNumberForms(target, single) {
+  for (const [member, kinds, forms] of NUMBER_FORMS) {
+    for (const suffix of forms) {
+      /** @param {...any} args */
+      target[member + suffix] = (...args) => {
+        if (args.length !== kinds.length) {
+          throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+        }
+        /** @param {any} value */
+        const convert = (value) => {
+          if (suffix === 'F32') {
+            if (typeof value !== 'number') throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'expected a number');
+            return Math.fround(value);
+          }
+          if (suffix === 'I64' && typeof value !== 'bigint') {
+            throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', '', 'expected a bigint');
+          }
+          return roundedRatio(value);
+        };
+        const values = args.map((value, i) => {
+          const category = kinds[i];
+          if (category === 'same') return value;
+          if (category === 'list') return Array.from(value, convert);
+          if (category === 'method') {
+            if (value === 'exact' || value === 'wilson') return value;
+            if (value?.kind !== 'bayes') throw new PhysStatsError(STATUS.BAD_CALL, 'bad_call', 'method', 'expected a ratio method');
+            return { kind: 'bayes', priorA: convert(value.priorA), priorB: convert(value.priorB) };
+          }
+          return convert(value);
+        });
+        return (suffix === 'F32' ? single : target)[member](...values);
+      };
+    }
+  }
+}
