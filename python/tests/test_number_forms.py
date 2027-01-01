@@ -36,3 +36,85 @@ def test_numpy_selection() -> None:
     require(stats.normal_sf(1e40) == 0.0, "wide input differs")
     with pytest.raises(ValueError, match="range of f32"):
         stats.normal_sf_f32(1e40)
+
+
+def _outcome(function: object, args: list[object]) -> object:
+    """Compare results or domain failures for examples outside a form's domain."""
+    try:
+        return function(*args)
+    except (ValueError, ArithmeticError) as error:
+        return type(error).__name__, str(error)
+
+
+def _convert(value: object, form: str) -> object:
+    """Convert real example values without changing integer count arguments."""
+    if isinstance(value, list):
+        return [_convert(v, form) for v in value]
+    if not isinstance(value, float):
+        return value
+    if form == "ratio":
+        return Fraction(str(value))
+    if form == "integer":
+        return int(value)
+    numpy = pytest.importorskip("numpy")
+    return numpy.float32(value)
+
+
+def _plain(value: object) -> object:
+    """Widen selected real inputs for the reference backend call."""
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
+    return (
+        float(value) if isinstance(value, Fraction) or type(value).__module__ == "numpy" else value
+    )
+
+
+@pytest.mark.parametrize("form", ["ratio", "integer", "f32"])
+def test_index_examples(form: str) -> None:
+    """Given each index example, when a form runs, then it agrees with the existing backend."""
+    import ast
+
+    from .number_form_examples import EXAMPLES
+
+    for name, example in EXAMPLES:
+        values = list(ast.literal_eval("(" + example + ",)"))
+        selected = [_convert(v, form) for v in values]
+        expected = [_plain(v) for v in selected]
+        if form == "integer":
+            # Integer real inputs are widened in the reference while counts stay integer.
+            expected = [
+                float(v) if isinstance(old, float) else v
+                for old, v in zip(values, expected, strict=True)
+            ]
+        public = getattr(stats, name)
+        backend = getattr(stats, name + "_f32") if form == "f32" else public.__wrapped__
+        require(
+            _outcome(public, selected) == _outcome(backend, expected),
+            f"{name} {form} differs for {selected!r}",
+        )
+
+
+def test_index_coverage() -> None:
+    """Given the shared index, every real form has dispatch and an example or a page reason."""
+    import csv
+    from pathlib import Path
+
+    from pyrmathphysstats._number_forms import DEFINITIONS
+
+    from .number_form_examples import EXAMPLES
+
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "python/README.md").read_text()
+    defined = {row[0]: row for row in DEFINITIONS}
+    examples = dict(EXAMPLES)
+    with (root / "docs/number-forms.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            name = row["function"]
+            if name not in defined:
+                require(name in page, f"{name} needs a page reason")
+                continue
+            require(name in examples, f"{name} has no example test")
+            require(defined[name][2:] == (row["f32"], row["ratio"], row["integer"]), name)
+            require(callable(getattr(stats, name)), f"{name} has no public dispatch")
+            if row["f32"] != "-":
+                require(callable(getattr(stats, name + "_f32")), f"{name} has no f32 form")

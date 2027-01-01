@@ -25,7 +25,11 @@ def _checked(value: object, *, single: bool) -> object:
         message = "bool is not a real-number input"
         raise TypeError(message)
     if isinstance(value, (int, Fraction)):
-        rounded = float(value)
+        try:
+            rounded = float(value)
+        except OverflowError as error:
+            message = "integer cannot be represented exactly as float"
+            raise ValueError(message) from error
         integral = isinstance(value, int) or value.denominator == 1
         if integral and (not math.isfinite(rounded) or int(rounded) != value):
             message = "integer cannot be represented exactly as float"
