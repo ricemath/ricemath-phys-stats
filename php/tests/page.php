@@ -16,8 +16,14 @@ foreach (['## Install', '## Complete example', '## Errors', '## Functions', '## 
 // One table line for each function. The names come from the headers.
 $names = [];
 foreach (glob(repoRoot() . '/capi/include/*.h') ?: [] as $file) {
-    preg_match_all('/^[\w ]+?[ *]rm_(?:physstats|phys_stats)_(\w+)\(/m', (string) file_get_contents($file), $found);
+    $header = (string) file_get_contents($file);
+    preg_match_all('/^[\w ]+?[ *]rm_(?:physstats|phys_stats)_(\w+)\(/m', $header, $found);
     foreach ($found[1] as $name) {
+        // The forms of this language come with its own task; retain unrelated names.
+        $plain = preg_replace('/_(ratio|i64)$/', '', $name);
+        if ($plain !== $name && str_contains($header, 'rm_physstats_' . $plain . '(')) {
+            continue;
+        }
         $base = preg_replace('/(_propagate|_u|_f32)+$/', '', $name);
         $names[camel((string) $base)] = true;
     }

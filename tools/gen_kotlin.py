@@ -257,6 +257,8 @@ def wrapped(methods: list[Method], cname: str) -> bool:
 
 def reason(cname: str) -> str:
     """Return the reason why the Java package has no call for a C function."""
+    if cname.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     form = split_cname(cname)[1]
     if form in {"f32_u", "f32_propagate"}:
         return "the Java package has no float form of the measured calls"
