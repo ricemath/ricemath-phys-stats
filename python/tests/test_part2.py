@@ -4,6 +4,7 @@
 import ctypes as c
 import os
 import struct
+from itertools import chain
 from pathlib import Path
 
 import pyrmathphysstats as stats
@@ -18,7 +19,7 @@ MODULES = {
     "fc_poisson": ("fc_acceptance", "fc_interval"),
     "limits": ("upper_limit", "lower_limit", "central_interval"),
 }
-NAMES = [name for names in MODULES.values() for name in names]
+NAMES = list(chain.from_iterable(MODULES.values()))
 
 
 def require(*, condition: bool) -> None:
