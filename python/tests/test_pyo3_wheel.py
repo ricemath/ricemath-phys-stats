@@ -2,6 +2,7 @@
 """Check the maturin wheel: pyo3 module in use, replay bits, contents, build files and docs."""
 
 import importlib.util
+import inspect
 import os
 import re
 import struct
@@ -94,7 +95,7 @@ def test_replay_through_pyo3_equal_bits() -> None:
     require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     require({row.precision for row in rows} == {"f64", "f32"}, "both precisions must replay")
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats.normal_sf_f32.__wrapped__ is native.normal_sf_f32, "pyo3 is not in use")
+    require(inspect.unwrap(stats.normal_sf_f32) is native.normal_sf_f32, "pyo3 is not in use")
     differences = [text for row in rows if (text := replay.compare_call(row)) is not None]
     require(not differences, "\n".join(differences[:10]))
 

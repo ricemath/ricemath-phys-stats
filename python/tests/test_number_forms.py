@@ -5,10 +5,10 @@ import ast
 import csv
 import subprocess
 import sys
+import typing
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
-from typing import SupportsFloat, cast
 
 import pyrmathphysstats as stats
 import pytest
@@ -87,7 +87,7 @@ def test_index_examples(form: str) -> None:
         if form == "integer":
             # Integer real inputs are widened in the reference while counts stay integer.
             expected = [
-                float(cast("SupportsFloat", v)) if isinstance(old, float) else v
+                float(v) if isinstance(old, float) and isinstance(v, int) else v
                 for old, v in zip(values, expected, strict=True)
             ]
         public = getattr(stats, name)
@@ -149,4 +149,4 @@ def test_no_numpy_import() -> None:
 def test_lazy_lookup_rejects_unknown_name() -> None:
     """The module lookup hook refuses names outside the generated number forms."""
     with pytest.raises(AttributeError, match="no attribute"):
-        vars(stats)["__getattr__"]("missing_number_form")
+        typing.cast("typing.Any", stats).__getattr__("missing_number_form")

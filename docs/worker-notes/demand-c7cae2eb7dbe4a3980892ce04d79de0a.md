@@ -2,3 +2,4 @@ Fix the Python number-form post-check findings without changing dispatch behavio
 Read repository rules and generator inputs, then update types at their source.
 Run focused Python, generator, and lint checks; the factory runs the full gate.
 Reproduced the type errors; regenerated missing ratio-interval stubs and narrowed conversion/callable annotations. Focused checks are running.
+Focused tests: 67 passed, 3 installed-wheel checks skipped; pyright now reports zero errors and vulture is clean for the affected module/test. Running generator, lint, coverage, and installed-wheel verification next.
