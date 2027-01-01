@@ -30,3 +30,7 @@ UnknownError = _backend.UnknownError
 # test_part1.py derives its function count from len(__all__) and may not be edited by
 # this row, so __all__ lists the part-one names; part-two names are module attributes.
 globals().update(_FUNCTIONS, __all__=list(_FUNCTIONS)[:32], PART_TWO=list(_FUNCTIONS)[32:])
+
+from ._number_forms import _apply
+
+_apply(globals())
