@@ -84,15 +84,16 @@ def files() -> dict[str, str]:
         if row["f64"] == "-":
             continue
         function = next(f for f in read_module(row["module"]) if f.name == row["function"])
+        ratio_interval = row["module"] == "count_ratio"
         if any(
             p.kind in {"out", "other"}
-            and not (row["module"] == "count_ratio" and p.name == "method")
+            and not (ratio_interval and p.name == "method")
             for p in function.params
         ):
             continue
         kinds = tuple("same" if p.name == "method" else p.kind for p in function.params)
         # Python's existing ratio-interval binding also accepts two real priors.
-        if row["module"] == "count_ratio":
+        if ratio_interval:
             kinds += ("real", "real")
         definitions.append((function.name, kinds, row["f32"], row["ratio"], row["integer"]))
         raw = re.sub(r"_(?:f64|f32|u32|i64)\b", "", row["example"])
