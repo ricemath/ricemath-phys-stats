@@ -1265,6 +1265,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **How it fits:** This function names the kernel that [onoff_profile_b_batch](#onoff_profile_b_batch) uses.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
+
 ## Additional measured-input forms
 
 ### beta_cdf_u
@@ -1281,6 +1283,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Example:** See the executable example for [`beta_cdf_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
+**Sources:** same method as `beta_cdf` (complete).
+
 ### beta_quantile_u
 
 **In plain words:** Returns `beta_quantile` with a standard deviation for independent measured inputs.
@@ -1294,6 +1298,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
 **Example:** See the executable example for [`beta_quantile_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `beta_quantile` (complete).
 
 ### fc_gauss_acceptance_u
 
@@ -1309,6 +1315,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Example:** See the executable example for [`fc_gauss_acceptance_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
+**Sources:** same method as `fc_gauss_acceptance` (complete).
+
 ### fc_gauss_interval_u
 
 **In plain words:** Returns `fc_gauss_interval` with a standard deviation for independent measured inputs.
@@ -1322,6 +1330,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
 **Example:** See the executable example for [`fc_gauss_interval_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fc_gauss_interval` (complete).
 
 ### fc_gauss_interval_sigma_u
 
@@ -1337,6 +1347,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Example:** See the executable example for [`fc_gauss_interval_sigma_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
+**Sources:** same method as `fc_gauss_interval_sigma` (complete).
+
 ### fraction_interval_bayes_u
 
 **In plain words:** Returns `fraction_interval_bayes` with a standard deviation for independent measured inputs.
@@ -1350,6 +1362,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
 **Example:** See the executable example for [`fraction_interval_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_interval_bayes` (complete).
 
 ### fraction_median_bayes_u
 
@@ -1365,6 +1379,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Example:** See the executable example for [`fraction_median_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
+**Sources:** same method as `fraction_median_bayes` (complete).
+
 ### fraction_interval_exact_u
 
 **In plain words:** Returns `fraction_interval_exact` with a standard deviation for independent measured inputs.
@@ -1378,6 +1394,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
 **Example:** See the executable example for [`fraction_interval_exact_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_interval_exact` (complete).
 
 ### fraction_interval_wilson_u
 
@@ -1393,6 +1411,8 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **Example:** See the executable example for [`fraction_interval_wilson_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
 
+**Sources:** same method as `fraction_interval_wilson` (complete).
+
 ### onoff_p_bi_u
 
 **In plain words:** Returns `onoff_p_bi` with a standard deviation for independent measured inputs.
@@ -1406,6 +1426,8 @@ citation. The gate checks this rule for the files that the new functions live in
 **Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
 
 **Example:** See the executable example for [`onoff_p_bi_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `onoff_p_bi` (complete).
 
 ### onoff_z_bi_u
 
@@ -1429,7 +1451,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
+**Sources:** same method as `onoff_z_bi` (complete).
 
 ## Independent uncertainty forms
 
