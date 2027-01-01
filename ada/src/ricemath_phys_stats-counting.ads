@@ -56,4 +56,23 @@ package Ricemath_Phys_Stats.Counting with SPARK_Mode => Off, Pure is
    --  s >= 0, then b in [0, Max_Mean], then s+b in [0, Max_Mean] (named s).
    --  No_Value: CLb is below the smallest normal value.
    function Cls_Values (N : Natural; S, B : Real) return Triple_Result;
+   type Bands is array (1 .. 5) of Real;
+   type Bands_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Bands;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   --  Signal limit solving CDF(n, s+b) / CDF(n, b) = 1-cl, in events.
+   --  Invalid_Input: n > Max_Count, b outside [0, Max_Mean], or cl outside
+   --  (0, 1), checked in that order. No_Value: background CDF underflow or
+   --  no finite root bracket.
+   function Cls_Upper_Limit (N : Natural; B, Cl : Real) return Result;
+   --  Limits at background Poisson quantiles Phi(-2), Phi(-1), 1/2,
+   --  Phi(1), Phi(2), in events. Invalid_Input: b outside (0, Max_Mean]
+   --  or cl outside (0, 1). No_Value: quantile above Max_Count or root error.
+   function Cls_Expected_Limits (B, Cl : Real) return Bands_Result;
 end Ricemath_Phys_Stats.Counting;

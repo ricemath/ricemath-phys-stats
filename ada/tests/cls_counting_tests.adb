@@ -86,6 +86,28 @@ is
                      others => <>)
                   else Fault (R.Fault));
             end;
+         elsif F = "cls_upper_limit" then
+            declare
+               R : constant N.Result :=
+                 N.Cls_Upper_Limit
+                   (Natural (Arg (C, 1)), Arg (C, 2), Arg (C, 3));
+            begin
+               return (if R.Success then One (R.Value) else Fault (R.Fault));
+            end;
+         elsif F = "cls_expected_limits" then
+            declare
+               R : constant N.Bands_Result :=
+                 N.Cls_Expected_Limits (Arg (C, 1), Arg (C, 2));
+               V : Fixture_Replay.Value_Array := [others => 0.0];
+            begin
+               if not R.Success then
+                  return Fault (R.Fault);
+               end if;
+               for I in R.Value'Range loop
+                  V (I) := Long_Float (R.Value (I));
+               end loop;
+               return (Count => 5, Values => V, others => <>);
+            end;
          elsif F = "lr_discovery_z" then
             declare
                R : constant N.Result :=
@@ -118,6 +140,8 @@ is
          Check_Rows ("discovery_p_value");
          Check_Rows ("lr_discovery_z");
          Check_Rows ("cls_values");
+         Check_Rows ("cls_upper_limit");
+         Check_Rows ("cls_expected_limits");
          Assert
            (not N.Cls_Values (0, -1.0, 1.0).Success
             and then N.Cls_Values (0, 1.0, 1.0).Success,

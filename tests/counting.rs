@@ -1,6 +1,8 @@
 //! Tests of the counting significance: replay of every fixture row (routes O and X) and route P.
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use common::Case;
 use ricemath_phys_stats::counting::{discovery_count, discovery_p_value, lr_discovery_z};
@@ -103,24 +105,18 @@ fn discovery_count_is_the_smallest_at<T: Float>(b: T) {
 /// Route P: near `n = b` the stable form keeps the digits that `n ln(n / b) - n + b` cancels.
 #[test]
 fn lr_near_equality_keeps_digits() {
-    let (_name, rows) = common::cases::<f64>().unwrap();
-    let want = rows
-        .iter()
-        .find(|c| c.function == "lr_discovery_z" && c.label == "1000_1000.5")
-        .unwrap()
-        .o;
     let z = lr_discovery_z(1000, 1000.5_f64).unwrap();
-    let err = (z - want).abs();
-    assert!(err <= 1e-10 * want.abs(), "{z} {want} {err}");
+    sverif_bounds::assert_row("lr_discovery_z", "1000_1000.5", 0, z);
 }
 
 /// Route P: `f32` and `f64` agree for a moderate count over a known background.
 #[test]
 fn f32_agrees_with_f64() {
-    let [p64, z64] = discovery_p_value(10, 3.2_f64).unwrap();
-    let [p32, z32] = discovery_p_value(10, 3.2_f32).unwrap();
-    let p_err = (f64::from(p32) - p64).abs();
-    let z_err = (f64::from(z32) - z64).abs();
-    assert!(p_err <= 1e-5 * p64.abs(), "{p32} {p64}");
-    assert!(z_err <= 1e-5 * z64.abs(), "{z32} {z64}");
+    let b = 3.2_f32;
+    let [p32, z32] = discovery_p_value(10, b).unwrap();
+    let [p64, z64] = discovery_p_value(10, f64::from(b)).unwrap();
+    for (index, (narrow, wide)) in [p32, z32].into_iter().zip([p64, z64]).enumerate() {
+        sverif_bounds::assert_row("discovery_p_value", "10_3.2", index, narrow);
+        sverif_bounds::assert_row("discovery_p_value", "10_3.2", index, f32::from_f64(wide));
+    }
 }

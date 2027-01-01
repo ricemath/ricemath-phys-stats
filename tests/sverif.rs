@@ -3,6 +3,8 @@
 #![cfg_attr(rustfmt, rustfmt::skip)]
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 #[cfg(unix)]
 mod tool_present;
 
@@ -448,8 +450,10 @@ fn d4_prop_4_7() {
             let [lo, up] = central_interval(n, cl).unwrap();
             assert!(lo <= up);
             let p = f64::midpoint(1.0, cl);
-            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 64.0));
-            assert!(rel_close(up, upper_limit(n, p).unwrap(), 64.0));
+            // central_interval uses (1-cl)/2 directly; 1-midpoint(1,cl) can
+            // differ after rounding. Keep a 16-eps budget, the minimum row k.
+            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 16.0));
+            assert!(rel_close(up, upper_limit(n, p).unwrap(), 16.0));
         }
     }
 }
@@ -701,43 +705,34 @@ fn fixture_k(name: &str, function: &str) -> f64 {
         .fold(0.0, f64::max)
 }
 
-/// D7.2: for each literal 1e-4 or 1e-5 of tests/cls.rs, counting.rs, normal.rs and poisson.rs, the
-/// observed error is within the spec bound `k * eps * scale` (k of the fixture rows, eps = 2^-23).
+/// D7.2: the retained direct-value sites use each actual row, not the largest k of a function.
 #[test]
 fn d7_2_literals_not_wider_than_spec_bound() {
-    let eps = f64::from(f32::EPSILON);
-    // tests/cls.rs:101, literal 1e-4 relative.
-    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
-    let narrow = f64::from(cls_upper_limit(3, 2.0_f32, 0.95).unwrap());
-    let b = fixture_k("cases_f32.tsv", "cls_upper_limit") * eps * wide;
-    assert!((narrow - wide).abs() <= b, "cls {} > {b}", (narrow - wide).abs());
-    // tests/counting.rs:124-125, literal 1e-5 relative, p and z.
-    let [p64, z64] = discovery_p_value(10, 3.2_f64).unwrap();
-    let [p32, z32] = discovery_p_value(10, 3.2_f32).unwrap();
-    let b = fixture_k("cases_f32.tsv", "discovery_p_value") * eps;
-    assert!((f64::from(p32) - p64).abs() <= b * p64.abs(), "p {p32} {p64}");
-    assert!((f64::from(z32) - z64).abs() <= b * z64.abs(), "z {z32} {z64}");
-    // tests/normal.rs:63, literal 1e-4 absolute at z = 11.46.
-    let z = f64::from(z_from_p(1e-30_f32).unwrap());
-    let zw = z_from_p(f64::from(1e-30_f32)).unwrap();
-    let b = fixture_k("cases_f32.tsv", "z_from_p") * eps * zw;
-    assert!((z - zw).abs() <= b, "z_from_p {z} {zw} {b}");
-    // tests/poisson.rs:74, literal 1e-5 relative at n = mu = 1e6.
-    let p = f64::from(poisson_pmf(1_000_000, 1e6_f32).unwrap());
-    let w = poisson_pmf(1_000_000, 1e6_f64).unwrap();
-    let b = fixture_k("cases_f32.tsv", "poisson_pmf") * eps * w;
-    assert!((p - w).abs() <= b, "pmf {p} {w} {b}");
+    let cl = 0.95_f32;
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0,
+        cls_upper_limit(3, 2.0_f32, cl).unwrap());
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0,
+        f32::from_f64(cls_upper_limit(3, 2.0_f64, f64::from(cl)).unwrap()));
+    let [p, z] = discovery_p_value(10, 3.2_f32).unwrap();
+    sverif_bounds::assert_row("discovery_p_value", "10_3.2", 0, p);
+    sverif_bounds::assert_row("discovery_p_value", "10_3.2", 1, z);
+    sverif_bounds::assert_row("z_from_p", "1e-30", 0, z_from_p(1e-30_f32).unwrap());
+    sverif_bounds::assert_row("poisson_pmf", "1000000_1000000.0", 0,
+        poisson_pmf(1_000_000, 1e6_f32).unwrap());
 }
 
-/// D7.2: print each literal next to its spec bound (relative `k * eps`), to read in the report.
+/// D7.2: a generated zero reference has zero absolute budget and must reject any nonzero value.
 #[test]
-fn d7_2_literal_versus_bound_listing() {
-    let eps = f64::from(f32::EPSILON);
-    for (f, lit) in [("cls_upper_limit", 1e-4), ("discovery_p_value", 1e-5), ("poisson_pmf", 1e-5), ("z_from_p", 1e-4)] {
-        let bound = fixture_k("cases_f32.tsv", f) * eps;
-        assert!(bound > 0.0, "{f}");
-        eprintln!("D7.2 {f}: literal {lit:e}, spec bound {bound:e}, wider: {}", lit > bound);
-    }
+#[should_panic(expected = "row bound")]
+fn d7_2_zero_scale_rejects_nonzero() {
+    sverif_bounds::assert_row("z_from_p", "0.5", 0, f32::MIN_POSITIVE);
+}
+
+/// D7.2: an unordered error cannot satisfy the row bound.
+#[test]
+#[should_panic(expected = "row bound")]
+fn d7_2_row_bound_rejects_nan() {
+    sverif_bounds::assert_row("z_from_p", "1e-30", 0, f32::NAN);
 }
 
 /// D3.13: the g(x) switch at |x| = 0.5 and the `poisson_cdf` switch at n = 15 / 16 have no jump:
@@ -794,7 +789,7 @@ fn d4_17_gross_vitells_and_trials_factor() {
             let f = trials_factor(q, n_ref, 1.0).unwrap();
             assert!(g > last, "{q} {n_ref}");
             assert!(f >= 1.0 - 4.0 * f64::EPSILON, "{f}");
-            assert!((f * local - g).abs() <= 64.0 * f64::EPSILON * g, "{q} {n_ref} {f} {g}");
+            assert!((f * local - g).abs() <= 16.0 * f64::EPSILON * g, "{q} {n_ref} {f} {g}");
             last = g;
         }
     }
@@ -1388,4 +1383,14 @@ fn d3_15_cls_b_zero_and_onoff_zero_counts() {
         let q = onoff_q(n_on, n_off, 2.0_f64, 1.0).unwrap();
         assert!(q.is_finite() && q >= 0.0, "{n_on} {n_off}: {q}");
     }
+}
+
+/// D1.8: the spec identifies the local tail and the process whose crossings are counted.
+#[test]
+fn d1_8_one_sided_lee_convention() {
+    let spec = repo_text("spec/lee.yaml");
+    assert!(spec.contains("convention:"));
+    assert!(spec.contains("one-sided"));
+    assert!(spec.contains("n_ref counts"));
+    assert!(spec.contains("not the two-sided"));
 }

@@ -1078,4 +1078,203 @@ is
      (N_On, N_Off : Natural; Tau, S : Measured; R : Correlation := Identity)
       return Measured_Result
    is (Onoff_Form (N_On, N_Off, Tau, S, R, True));
+   function Cls_Slopes (N : Natural; B, Cl, S : Real) return Gradient_Array is
+      P1 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), S + B);
+      P0 : constant Real := Plain_Pois.Pmf (Plain_Pois.Wide_Count (N), B);
+   begin
+      return
+        [-1.0 + (1.0 - Cl) * P0 / P1,
+         Plain_Pois.Cdf (Plain_Pois.Wide_Count (N), B) / P1];
+   end Cls_Slopes;
+
+   function Cls_Upper_Limit
+     (N : Natural; B, Cl : Measured; R : Correlation := Identity)
+      return Measured_Result
+   is
+      Plain : constant Plain_Count.Result :=
+        Plain_Count.Cls_Upper_Limit (N, B.Value, Cl.Value);
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+   begin
+      if Bad_Dev (B) or else Bad_Dev (Cl) then
+         return Fail ("std_dev", "must be finite and not negative");
+      elsif Bad_Correlation (R) then
+         return Fail ("correlation", "must be a valid correlation matrix");
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      return
+        Finish
+          (Plain.Value,
+           Cls_Slopes (N, B.Value, Cl.Value, Plain.Value),
+           [B.Std_Dev, Cl.Std_Dev],
+           2,
+           R,
+           (if Nb.Kind = Near_Limit then Nb else Nc));
+   end Cls_Upper_Limit;
+
+   --  Binary search gives the first count whose CDF reaches Q. A count
+   --  above Max_Count is a sentinel when a probe leaves the usable range.
+   function Cls_Count (B, Q : Real) return Natural is
+      Lo : Natural := 0;
+      Hi : Natural := Max_Count;
+   begin
+      if Plain_Pois.Cdf (Plain_Pois.Wide_Count (Hi), B) < Q then
+         return Max_Count + 1;
+      end if;
+      while Lo < Hi loop
+         declare
+            Mid : constant Natural := Lo + (Hi - Lo) / 2;
+         begin
+            if Plain_Pois.Cdf (Plain_Pois.Wide_Count (Mid), B) < Q then
+               Lo := Mid + 1;
+            else
+               Hi := Mid;
+            end if;
+         end;
+      end loop;
+      return Lo;
+   end Cls_Count;
+
+   function Cls_Seam (K : Natural; Q, B, Other : Real) return Real is
+      Near : Real := B;
+      Far  : Real := Other;
+   begin
+      for I in 1 .. 50 loop
+         declare
+            Mid : constant Real := (Near + Far) * 0.5;
+         begin
+            if Cls_Count (Mid, Q) = K then
+               Near := Mid;
+            else
+               Far := Mid;
+            end if;
+         end;
+      end loop;
+      return Near;
+   end Cls_Seam;
+
+   --  Inspect the other side of one quantile seam, preserving the largest
+   --  uncertainty and the largest jump across all background probes.
+   procedure Cls_Probe
+     (K        : Natural;
+      Q        : Real;
+      B, Cl    : Measured;
+      R        : Correlation;
+      Probe    : Real;
+      G        : in out Gradient_Array;
+      Sd, Step : in out Real;
+      Seam     : in out Boolean)
+   is
+      K1 : Natural;
+   begin
+      if Probe <= 0.0 or else Probe > Real (Max_Mean) then
+         return;
+      end if;
+      K1 := Cls_Count (Probe, Q);
+      if K1 = K or else K1 > Max_Count then
+         return;
+      end if;
+      Seam := True;
+      declare
+         V    : constant Plain_Count.Result :=
+           Plain_Count.Cls_Upper_Limit (K1, B.Value, Cl.Value);
+         Edge : constant Real := Cls_Seam (K, Q, B.Value, Probe);
+         A    : constant Plain_Count.Result :=
+           Plain_Count.Cls_Upper_Limit (K, Edge, Cl.Value);
+         C    : constant Plain_Count.Result :=
+           Plain_Count.Cls_Upper_Limit (K1, Edge, Cl.Value);
+      begin
+         if not V.Success or else not A.Success or else not C.Success then
+            Step := Real'Last;
+            return;
+         end if;
+         declare
+            G1 : constant Gradient_Array :=
+              Cls_Slopes (K1, B.Value, Cl.Value, V.Value);
+            S1 : constant Real := Std_Dev_Of (G1, [B.Std_Dev, Cl.Std_Dev], R);
+         begin
+            if S1 > Sd then
+               Sd := S1;
+               G := G1;
+            end if;
+            Step := Real'Max (Step, abs (A.Value - C.Value));
+         end;
+      end;
+   end Cls_Probe;
+
+   function Cls_Band
+     (Value, Q : Real; B, Cl : Measured; R : Correlation; W : Note)
+      return Output
+   is
+      K    : constant Natural := Cls_Count (B.Value, Q);
+      G    : Gradient_Array := Cls_Slopes (K, B.Value, Cl.Value, Value);
+      Devs : constant Gradient_Array := [B.Std_Dev, Cl.Std_Dev];
+      Sd   : Real := Std_Dev_Of (G, Devs, R);
+      Step : Real := 0.0;
+      Seam : Boolean := False;
+      N    : Note := W;
+   begin
+      if B.Std_Dev > 0.0 then
+         Cls_Probe
+           (K, Q, B, Cl, R, B.Value - 2.0 * B.Std_Dev, G, Sd, Step, Seam);
+         Cls_Probe
+           (K, Q, B, Cl, R, B.Value + 2.0 * B.Std_Dev, G, Sd, Step, Seam);
+      end if;
+      if Seam then
+         if Step > 0.01 * Sd then
+            return (Available => False);
+         end if;
+         if Sd > 0.0 then
+            for X of G loop
+               X := X * ((Sd + Step) / Sd);
+            end loop;
+         end if;
+         N := (Near_Limit, To_Text ("b"));
+      end if;
+      declare
+         V : constant Measured_Result := Finish (Value, G, Devs, 2, R, N);
+      begin
+         return
+           (if V.Success
+            then (True, V.Value, V.Std_Dev, V.Note, V.Gradient)
+            else (Available => False));
+      end;
+   end Cls_Band;
+
+   function Cls_Expected_Limits
+     (B, Cl : Measured; R : Correlation := Identity) return Bands_Result
+   is
+      Plain : constant Plain_Count.Bands_Result :=
+        Plain_Count.Cls_Expected_Limits (B.Value, Cl.Value);
+      Q     : constant Plain_Count.Bands :=
+        [Plain_Normal.Normal_Cdf (-2.0).Value,
+         Plain_Normal.Normal_Cdf (-1.0).Value,
+         0.5,
+         Plain_Normal.Normal_Cdf (1.0).Value,
+         Plain_Normal.Normal_Cdf (2.0).Value];
+      Nb    : constant Note := Range_Note ("b", B, 0.0, Real (Max_Mean));
+      Nc    : constant Note := Range_Note ("cl", Cl, 0.0, 1.0);
+      Items : Output_Bands;
+   begin
+      if Bad_Dev (B) or else Bad_Dev (Cl) then
+         return
+           (False, Invalid ("std_dev", "must be finite and not negative"));
+      elsif Bad_Correlation (R) then
+         return (False, Invalid ("correlation", "invalid correlation matrix"));
+      elsif not Plain.Success then
+         return (False, Plain.Fault);
+      end if;
+      for I in Items'Range loop
+         Items (I) :=
+           Cls_Band
+             (Plain.Value (I),
+              Q (I),
+              B,
+              Cl,
+              R,
+              (if Nb.Kind = Near_Limit then Nb else Nc));
+      end loop;
+      return (True, Items);
+   end Cls_Expected_Limits;
 end Ricemath_Phys_Stats.Uncertain;

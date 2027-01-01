@@ -167,4 +167,115 @@ is
       end;
    end Cls_Values;
 
+   function Cls_Upper_Limit (N : Natural; B, Cl : Real) return Result is
+      V  : constant array (1 .. 3) of C.Verdict :=
+        [C.Check_Count ("n", N),
+         C.Check_Mean ("b", B),
+         C.Check_Level ("cl", Cl)];
+      Bg : Real;
+      Lo : Real := 0.0;
+      Hi : Real := Real (N) + 1.0;
+
+      function Fn (S : Real) return Real
+      is (P.Cdf (P.Wide_Count (N), S + B) / Bg - (1.0 - Cl));
+   begin
+      for X of V loop
+         if not X.Ok then
+            return (False, X.Fault);
+         end if;
+      end loop;
+      Bg := P.Cdf (P.Wide_Count (N), B);
+      if Bg < Real'Model_Small then
+         return
+           (False,
+            No_Value_Error
+              ("the background CDF is below the smallest positive normal"
+               & " value"));
+      end if;
+      loop
+         declare
+            F : constant Real := Fn (Hi);
+         begin
+            if Ops.Is_NaN (F) then
+               return
+                 (False,
+                  No_Value_Error ("the function of the root search is NaN"));
+            end if;
+            exit when F <= 0.0;
+         end;
+         Lo := Hi;
+         Hi := Hi * 2.0;
+         if not Ops.Is_Finite (Hi) then
+            return
+              (False, No_Value_Error ("the root search found no upper end"));
+         end if;
+      end loop;
+      for I in 1 .. 4096 loop
+         declare
+            Mid : constant Real := Lo + (Hi - Lo) * 0.5;
+         begin
+            exit when Mid <= Lo or else Mid >= Hi;
+            if Fn (Mid) > 0.0 then
+               Lo := Mid;
+            else
+               Hi := Mid;
+            end if;
+         end;
+      end loop;
+      return (True, Hi);
+   end Cls_Upper_Limit;
+
+   function Cls_Expected_Limits (B, Cl : Real) return Bands_Result is
+      V      : constant array (1 .. 3) of C.Verdict :=
+        [C.Check_Positive ("b", B),
+         C.Check_Mean ("b", B),
+         C.Check_Level ("cl", Cl)];
+      Q      : constant Bands :=
+        [P.Gaussian.Normal_Cdf (-2.0).Value,
+         P.Gaussian.Normal_Cdf (-1.0).Value,
+         0.5,
+         P.Gaussian.Normal_Cdf (1.0).Value,
+         P.Gaussian.Normal_Cdf (2.0).Value];
+      Values : Bands;
+   begin
+      for X of V loop
+         if not X.Ok then
+            return (False, X.Fault);
+         end if;
+      end loop;
+      for I in Q'Range loop
+         declare
+            Lo : Natural := 0;
+            Hi : Natural := Max_Count;
+         begin
+            if P.Cdf (P.Wide_Count (Hi), B) < Q (I) then
+               return
+                 (False,
+                  No_Value_Error
+                    ("the background quantile count exceeds MAX_COUNT"));
+            end if;
+            while Lo < Hi loop
+               declare
+                  Mid : constant Natural := Lo + (Hi - Lo) / 2;
+               begin
+                  if P.Cdf (P.Wide_Count (Mid), B) < Q (I) then
+                     Lo := Mid + 1;
+                  else
+                     Hi := Mid;
+                  end if;
+               end;
+            end loop;
+            declare
+               R : constant Result := Cls_Upper_Limit (Lo, B, Cl);
+            begin
+               if not R.Success then
+                  return (False, R.Fault);
+               end if;
+               Values (I) := R.Value;
+            end;
+         end;
+      end loop;
+      return (True, Values);
+   end Cls_Expected_Limits;
+
 end Ricemath_Phys_Stats.Counting;

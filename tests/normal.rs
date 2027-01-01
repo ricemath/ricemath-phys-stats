@@ -2,6 +2,8 @@
 //! and properties of the functions (route P).
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use common::Case;
 use ricemath_phys_stats::normal::{normal_cdf, normal_sf, z_from_p};
@@ -60,7 +62,7 @@ fn round_trip_and_reflection() {
         assert_eq!(a.to_bits(), (-b).to_bits(), "{p}");
     }
     let z = z_from_p(1e-30_f32).unwrap();
-    assert!((z - 11.464_024).abs() < 1e-4, "{z}");
+    sverif_bounds::assert_row("z_from_p", "1e-30", 0, z);
 }
 
 /// Route P: the tails fall monotonically, also deep in the tail where `1 - Phi` would be 0.

@@ -26,6 +26,10 @@ fn ada_forms() -> Vec<String> {
 
 #[test]
 fn page_shows_each_uncertainty_form() {
+    if !root().join("ada").is_dir() {
+        println!("Ada documentation check skipped: ada/ is absent from this package.");
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/ada.md")).unwrap();
     let forms = ada_forms();
     assert!(forms.len() >= 20, "found {forms:?}");

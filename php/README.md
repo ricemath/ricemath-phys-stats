@@ -701,6 +701,8 @@ Stats::clsUpperLimitF32U(int $n, Measured $b, Measured $cl): MeasuredResult
 Stats::clsUpperLimitF32Propagate(int $n, array $value, array $stdDev, ?array $corr = null): Propagated
 ```
 
+**Ada:** `Counting.Cls_Upper_Limit` for plain inputs; `Uncertain.Cls_Upper_Limit` for measured inputs, with optional correlation and gradients. See the [Ada CLs guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/ada/README.md).
+
 **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
 
 **Inputs:**
@@ -732,6 +734,8 @@ Stats::clsExpectedLimitsPropagate(array $value, array $stdDev, ?array $corr = nu
 Stats::clsExpectedLimitsF32U(Measured $b, Measured $cl): array
 Stats::clsExpectedLimitsF32Propagate(array $value, array $stdDev, ?array $corr = null): Propagated
 ```
+
+**Ada:** `Counting.Cls_Expected_Limits` for plain inputs; `Uncertain.Cls_Expected_Limits` for measured inputs, with optional correlation and gradients. See the [Ada CLs guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/ada/README.md).
 
 **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
 

@@ -302,3 +302,46 @@ Findings after this recheck:
 - F2 and F3: closed (Fix 2; Recheck 1 and the D5.15 row above).
 
 SVERIF: B 2026-12-15 ec20efc
+
+## Retained-finding repair audit
+
+This appendix supersedes the R4 status text in followups.md, without assigning a grade or
+rewriting the historical runs. The task changes verification assertions and documentation;
+no numerical implementation, generated reference, or tolerance in the oracle was changed.
+
+D7.2 direct-value checks now use `tests/support/sverif_bounds.rs::assert_row`, which reads the
+matching generated row by function, label, output index and precision. Its comparison is exactly
+`abs(result - oracle) <= k * eps * scale`. It rejects NaN, and a row with scale zero allows only
+zero error. Unlike the earlier audit it never substitutes the function's largest k for a smaller
+case bound. The CLs case has k=16, so even the previous partial repair (64 eps) was four times wider.
+The f64 comparison now widens the f32 input rather than evaluating a different confidence level.
+
+| Audited test | Budget or reason |
+|---|---|
+| cls::float_types_agree | Actual k=16 row `3_2.0_0.95`, f32; both evaluations use its rounded input. |
+| counting::f32_agrees_with_f64 | Actual `10_3.2` rows for p and Z; both use the f32-rounded background. |
+| counting::lr_near_equality_keeps_digits | Actual f64 `1000_1000.5` row, replacing the loose 1e-10 relative comparison. |
+| normal::round_trip_and_reflection, f32 tail | Actual `1e-30` row, replacing a rounded decimal reference and 1e-4 absolute tolerance. |
+| poisson::large_counts_in_f32 | Actual `1000000_1000000.0` row, replacing a rounded asymptotic reference and 1e-5. |
+| asimov::tiny_signal_keeps_digits | Actual `1e-12_1.0` row, replacing a typed reference; retain the tighter 4-eps check against the first Taylor correction, whose omitted relative O(s^2) term is below epsilon. |
+| asimov::discovery_above_exclusion | For x=s/b in [0,1], integrating bounds for ln(1+x) and x/(1+x) bounds the relative departure from s/sqrt(b) by x. Add 16 eps for arithmetic; replace the bare 1e-6 approximation limit. |
+| lee::sidak_small_p_and_limits | Alternating binomial remainder: the cubic term bounds the quadratic approximation error and the quadratic term bounds the linear approximation error; add 16 eps for arithmetic. No bare 1e-14/1e-10 approximation tolerance remains. |
+| normal symmetry, asymptotic boundary/bands, limits zero-count, cls zero-count | The original 2, 4 and 8 eps checks remain tighter than minimum k=16 for value checks. Symmetry and boundary differences concern composite identities, including input displacement at the boundary, rather than reference-value error. |
+| sverif::d4_prop_4_7 | The former 64-eps central-interval/one-sided-limit comparison now uses 16 eps, the minimum fixture k. Exact bits are inappropriate because computing the central tail directly and subtracting a rounded midpoint need not give the same probability. |
+| sverif::d4_17_gross_vitells_and_trials_factor | Reduce the former 64-eps product/quotient identity budget to 16 eps. |
+| poisson sum/recurrence, normal inverse round trip, limits and cls equation residuals | These compare compositions, sums or probability residuals at non-fixture inputs. A fixture's relative output budget cannot directly bound a different expression. Their existing thresholds are additional property checks, not replacements for the independently replayed row checks. No claim is made that these thresholds are certified per-row oracle bounds. |
+
+The audit covers the original 30-function SVERIF scope and the specifically reported sites.
+A universal claim about every tolerance in the expanded repository cannot be inferred from these
+rows: newer APIs, derivatives, sums and approximations require their own reference inputs and
+propagated error analyses. Such a claim remains unproved; the table makes that limit explicit.
+
+D1.8 scope: see `docs/sverif/upstream-scope.md` for the runtime method inventory and exclusions.
+No scipy implementation source was read. General profile fitting is already excluded by PLAN.md
+adjustment 2; the older statement that it is absent from the plan is incorrect for this checkout.
+The spec now describes its existing one-sided local tail and n_ref crossing count. This repairs
+the missing convention but does not assert agreement with any unavailable paper. No statistical
+paper is supplied under docs/sources/ here; source comparisons remain unverified for that reason.
+
+Focused validation commands and final results are recorded in followups.md and the worker note.
+The full gate is reserved for the factory and is not reported as run by this task.
