@@ -22,3 +22,15 @@ Red/green proof: before the repairs, the injected-error CLs regression failed be
 comparison did not panic; the convention test failed because the spec had no convention field.
 After the repairs both pass. The row-bound helper also rejects NaN and a nonzero result for a
 zero-scale row; these checks avoid false passes at the two important tolerance boundaries.
+
+Validation on the repaired files:
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test cls --test normal --test counting --test poisson --test asimov --test lee --test asymptotic --test limits --test onoff --test fc_poisson --test sverif`: 109 tests pass, including both fresh-point replays and the C/Python/wasm/Go comparison.
+- `nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test cls --test normal --test counting --test poisson --test asimov --test lee --test sverif -- --skip d5_cross_binding_bit_equality`: 82 tests pass; the cross-binding comparison is covered in the default-feature run.
+- Focused `cargo clippy --offline --locked -j 2` for cls, normal, counting, poisson, asimov, lee and sverif with `-D warnings`: passes.
+- `cargo fmt --all --check`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_specs.py`, `python3 -I tools/check_fixtures.py` and the base-relative `git diff --check`: pass. No lint exception was added and the fixture hashes are unchanged.
+- The runtime inventory comparison against the scope table reports all 23 poisson, 25 norm and 25 chi2 public callable methods classified, without overlap or omissions.
+
+`mw-test` was attempted with both the test path and the focused Cargo command; its wrapper appended
+unrelated Python test paths to Cargo and failed before compilation. The equivalent focused Cargo
+commands above were used directly. No whole-gate command was run.
