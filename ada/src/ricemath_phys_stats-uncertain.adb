@@ -37,16 +37,39 @@ is
    function Std_Dev_Of
      (G, U : Gradient_Array; R : Correlation := Identity) return Real
    is
-      Var  : Real := 0.0;
-      A, B : Real;
+      Var           : Real := 0.0;
+      A, B          : Real;
+      Terms         : Gradient_Array := [others => 0.0];
+      Scale, Scaled : Real := 0.0;
    begin
       for I in Gradient_Array'Range loop
-         A := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         Terms (I) := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         Scale := Real'Max (Scale, abs Terms (I));
+      end loop;
+      for I in Gradient_Array'Range loop
+         A := Terms (I);
          for J in Gradient_Array'Range loop
-            B := (if U (J) = 0.0 then 0.0 else G (J) * U (J));
-            Var := Var + A * B * R (I, J);
+            B := Terms (J);
+            if A /= 0.0 and then B /= 0.0 and then R (I, J) /= 0.0 then
+               Var := Var + A * B * R (I, J);
+            end if;
          end loop;
       end loop;
+      if not Ops.Is_Finite (Var) then
+         if not Ops.Is_Finite (Scale) or else Scale = 0.0 then
+            return Ops.Infinity;
+         end if;
+         for I in Gradient_Array'Range loop
+            A := Terms (I) / Scale;
+            for J in Gradient_Array'Range loop
+               B := Terms (J) / Scale;
+               if A /= 0.0 and then B /= 0.0 and then R (I, J) /= 0.0 then
+                  Scaled := Scaled + A * B * R (I, J);
+               end if;
+            end loop;
+         end loop;
+         return Scale * Ops.Sqrt (Real'Max (0.0, Scaled));
+      end if;
       return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
    end Std_Dev_Of;
 
@@ -322,16 +345,39 @@ is
 
    function Std_Dev_3 (G, U : Gradient_Array_3; R : Correlation_3) return Real
    is
-      Var  : Real := 0.0;
-      A, B : Real;
+      Var           : Real := 0.0;
+      A, B          : Real;
+      Terms         : Gradient_Array_3 := [others => 0.0];
+      Scale, Scaled : Real := 0.0;
    begin
       for I in Gradient_Array_3'Range loop
-         A := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         Terms (I) := (if U (I) = 0.0 then 0.0 else G (I) * U (I));
+         Scale := Real'Max (Scale, abs Terms (I));
+      end loop;
+      for I in Gradient_Array_3'Range loop
+         A := Terms (I);
          for J in Gradient_Array_3'Range loop
-            B := (if U (J) = 0.0 then 0.0 else G (J) * U (J));
-            Var := Var + A * B * R (I, J);
+            B := Terms (J);
+            if A /= 0.0 and then B /= 0.0 and then R (I, J) /= 0.0 then
+               Var := Var + A * B * R (I, J);
+            end if;
          end loop;
       end loop;
+      if not Ops.Is_Finite (Var) then
+         if not Ops.Is_Finite (Scale) or else Scale = 0.0 then
+            return Ops.Infinity;
+         end if;
+         for I in Gradient_Array_3'Range loop
+            A := Terms (I) / Scale;
+            for J in Gradient_Array_3'Range loop
+               B := Terms (J) / Scale;
+               if A /= 0.0 and then B /= 0.0 and then R (I, J) /= 0.0 then
+                  Scaled := Scaled + A * B * R (I, J);
+               end if;
+            end loop;
+         end loop;
+         return Scale * Ops.Sqrt (Real'Max (0.0, Scaled));
+      end if;
       return (if Var > 0.0 then Ops.Sqrt (Var) else 0.0);
    end Std_Dev_3;
 

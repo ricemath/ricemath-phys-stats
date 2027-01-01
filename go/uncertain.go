@@ -190,11 +190,37 @@ func checkPSD(r [][]float64, n int) error {
 // StdDevOf returns sqrt(sum over i,j of g[i] g[j] u[i] u[j] r[i][j]). A nil r
 // is the identity. A negative variance gives 0.
 func StdDevOf(g, u []float64, r [][]float64) float64 {
+	scale := 0.0
+	for i := range g {
+		term := g[i] * u[i]
+		if math.Abs(term) > scale {
+			scale = math.Abs(term)
+		}
+	}
+	variance := covarianceSum(g, u, r, 1.0)
+	if math.IsNaN(variance) || math.IsInf(variance, 0) {
+		return scaledStdDev(g, u, r, scale)
+	}
+	if variance > 0 {
+		return math.Sqrt(variance)
+	}
+	return 0
+}
+
+func scaledStdDev(g, u []float64, r [][]float64, scale float64) float64 {
+	if math.IsInf(scale, 0) || scale == 0 {
+		return math.Inf(1)
+	}
+	variance := covarianceSum(g, u, r, scale)
+	return scale * math.Sqrt(math.Max(variance, 0))
+}
+
+func covarianceSum(g, u []float64, r [][]float64, scale float64) float64 {
 	variance := 0.0
 	for i := range g {
-		a := g[i] * u[i]
+		a := (g[i] * u[i]) / scale
 		for j := range g {
-			b := g[j] * u[j]
+			b := (g[j] * u[j]) / scale
 			c := 0.0
 			switch {
 			case r != nil:
@@ -202,13 +228,12 @@ func StdDevOf(g, u []float64, r [][]float64) float64 {
 			case i == j:
 				c = 1
 			}
-			variance += a * b * c
+			if a != 0 && b != 0 && c != 0 {
+				variance += a * b * c
+			}
 		}
 	}
-	if variance > 0 {
-		return math.Sqrt(variance)
-	}
-	return 0
+	return variance
 }
 
 func unavailable[T Float](value T, reason string) Field[T] {

@@ -141,6 +141,16 @@ pub(crate) fn std_dev_of<const N: usize>(
     u: &[f64; N],
     r: Option<&[[f64; N]; N]>,
 ) -> f64 {
+    let mut terms = [0.0_f64; N];
+    let mut scale = 0.0_f64;
+    for (i, term) in terms.iter_mut().enumerate() {
+        let deviation = u.get(i).copied().unwrap_or(0.0);
+        let slope = g.get(i).copied().unwrap_or(0.0);
+        *term = slope * deviation;
+        if term.abs() > scale {
+            scale = term.abs();
+        }
+    }
     let mut var = 0.0_f64;
     for i in 0..N {
         let a = g.get(i).copied().unwrap_or(0.0) * u.get(i).copied().unwrap_or(0.0);
@@ -151,10 +161,33 @@ pub(crate) fn std_dev_of<const N: usize>(
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += a * b * c;
+            if a != 0.0 && b != 0.0 && c != 0.0 {
+                var += a * b * c;
+            }
         }
     }
-    if var > 0.0 { libm::sqrt(var) } else { 0.0 }
+    if var.is_finite() {
+        return if var > 0.0 { libm::sqrt(var) } else { 0.0 };
+    }
+    if !scale.is_finite() || scale == 0.0 {
+        return f64::INFINITY;
+    }
+    let mut scaled = 0.0_f64;
+    for i in 0..N {
+        let a = terms.get(i).copied().unwrap_or(0.0) / scale;
+        for j in 0..N {
+            let b = terms.get(j).copied().unwrap_or(0.0) / scale;
+            let c = match r {
+                Some(m) => at(m, i, j),
+                None if i == j => 1.0,
+                None => 0.0,
+            };
+            if a != 0.0 && b != 0.0 && c != 0.0 {
+                scaled += a * b * c;
+            }
+        }
+    }
+    scale * libm::sqrt(if scaled > 0.0 { scaled } else { 0.0 })
 }
 
 /// The checked standard deviations and correlation matrix of a `_propagate` call, in `f64`.
@@ -309,4 +342,18 @@ pub(crate) fn fields<T: Float, const N: usize, const M: usize>(
         }
     }
     Ok(a.map(|r| r.map(|p| p.output)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::std_dev_of;
+
+    #[test]
+    fn given_overflowing_covariance_terms_when_standard_deviation_is_calculated_then_zero_is_never_returned()
+     {
+        assert_eq!(std_dev_of(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+        let corr = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(std_dev_of(&[1e200, 1e200], &[1.0, 1.0], Some(&corr)), 1e200);
+        assert_eq!(std_dev_of(&[3.0, 4.0], &[2.0, 1.0], None), libm::sqrt(52.0));
+    }
 }

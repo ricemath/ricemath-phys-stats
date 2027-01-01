@@ -544,27 +544,39 @@ is
 
    procedure Test_Three_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Corr : constant U.Correlation_3 :=
+      Overflow_Zero : constant Long_Float :=
+        U.Std_Dev_Of ([1.0E200, 1.0], [0.0, 1.0]);
+      Overflow_Corr : constant Long_Float :=
+        U.Std_Dev_Of
+          ([1.0E200, 1.0E200], [1.0, 1.0], [[1.0, -0.5], [-0.5, 1.0]]);
+      Ordinary      : constant Long_Float :=
+        U.Std_Dev_Of ([3.0, 4.0], [2.0, 1.0]);
+      Corr          : constant U.Correlation_3 :=
         [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
-      Ind  : constant U.Measured_Result_3 :=
+      Ind           : constant U.Measured_Result_3 :=
         U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1));
-      Cor  : constant U.Measured_Result_3 :=
+      Cor           : constant U.Measured_Result_3 :=
         U.Trials_Factor ((9.0, 0.3), (3.0, 0.2), (1.0, 0.1), Corr);
-      Zero : constant U.Measured_Result_3 :=
+      Zero          : constant U.Measured_Result_3 :=
         U.Gross_Vitells_P_Global ((0.0, 0.1), (3.0, 0.0), (1.0, 0.0));
-      Flat : constant U.Measured_Result_3 :=
+      Flat          : constant U.Measured_Result_3 :=
         U.Gross_Vitells_P_Global ((0.0, 0.0), (3.0, 0.0), (1.0, 0.0));
-      Edge : constant U.Measured_Result_3 :=
+      Edge          : constant U.Measured_Result_3 :=
         U.Gross_Vitells_P_Global ((0.01, 0.01), (3.0, 0.0), (1.0, 0.0));
-      Bad  : constant U.Measured_Result_3 :=
+      Bad           : constant U.Measured_Result_3 :=
         U.Trials_Factor
           ((9.0, 0.3),
            (3.0, 0.2),
            (1.0, 0.1),
            [[1.0, 2.0, 0.0], [2.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
-      Lim  : constant U.Measured_Result_3 :=
+      Lim           : constant U.Measured_Result_3 :=
         U.Expected_Cls_Limit ((1.0, 0.1), (0.5, 0.3), (0.0, 0.0));
    begin
+      Assert (Overflow_Zero = 1.0, "zero deviation avoids overflow");
+      Assert (Overflow_Corr = 1.0E200, "scaled negative correlation");
+      Assert
+        (Ordinary = Ada.Numerics.Long_Elementary_Functions.Sqrt (52.0),
+         "ordinary variance");
       Three_Rows
         ("gross_vitells_p_global",
          Plain_Gv'Access,
