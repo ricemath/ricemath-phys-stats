@@ -1,0 +1,1 @@
+- Add the CLs upper-limit and expected-limit calls to the Ada uncertainty table, and skip the table test when the Ada folder is absent from the packaged crate.

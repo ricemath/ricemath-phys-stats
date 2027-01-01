@@ -1067,6 +1067,8 @@ Each function below has a same-name form in `Unc` (`Ricemath_Phys_Stats.Uncertai
 | `Asimov_Discovery_Z_Unc` | `Asimov.Asimov_Discovery_Z_Unc (10.0, 100.0, 5.0)` | `Unc.Asimov_Discovery_Z_Unc ((10.0, 1.0), (100.0, 5.0), (5.0, 0.5))` |
 | `Asimov_Exclusion_Z` | `Asimov.Asimov_Exclusion_Z (5.0, 2.0)` | `Unc.Asimov_Exclusion_Z ((5.0, 0.5), (2.0, 0.3))` |
 | `Cls_From_Q` | `Asymptotic.Cls_From_Q (2.0, 6.0)` | `Unc.Cls_From_Q ((2.0, 0.1), (6.0, 0.1))` |
+| `Cls_Upper_Limit` | `Counting.Cls_Upper_Limit (3, 2.0, 0.95)` | `Unc.Cls_Upper_Limit (3, (2.0, 0.1), (0.95, 0.01))` |
+| `Cls_Expected_Limits` | `Counting.Cls_Expected_Limits (2.0, 0.95)` | `Unc.Cls_Expected_Limits ((2.0, 0.1), (0.95, 0.01))` |
 | `Li_Ma_Z` | `Onoff.Li_Ma_Z (10, 20, 0.5)` | `Unc.Li_Ma_Z (10, 20, (0.5, 0.05))` |
 | `Lower_Limit` | `Limits.Lower_Limit (3, 0.9)` | `Unc.Lower_Limit (3, (0.9, 0.01))` |
 | `Upper_Limit` | `Limits.Upper_Limit (3, 0.9)` | `Unc.Upper_Limit (3, (0.9, 0.01))` |
