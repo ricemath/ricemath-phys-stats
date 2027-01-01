@@ -349,7 +349,8 @@ mod tests {
     use super::std_dev_of;
 
     #[test]
-    fn given_overflowing_covariance_terms_when_standard_deviation_is_calculated_then_zero_is_never_returned() {
+    fn given_overflowing_covariance_terms_when_standard_deviation_is_calculated_then_zero_is_never_returned()
+     {
         assert_eq!(std_dev_of(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
         let corr = [[1.0, -0.5], [-0.5, 1.0]];
         assert_eq!(std_dev_of(&[1e200, 1e200], &[1.0, 1.0], Some(&corr)), 1e200);
