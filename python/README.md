@@ -1705,10 +1705,59 @@ If the package cannot load its native library, it raises `LibraryNotFoundError` 
 
 ## Number types
 
-- Functions without a suffix use 64-bit floats. A Python `float` is a 64-bit float.
-- The `_f32` forms round float inputs to 32-bit floats. They return the result as a Python `float`.
-- Counts `n`, `n_on` and `n_off` are unsigned 32-bit integers. A Python `float` with a whole value is also accepted.
-- `discovery_count` returns a Python `int`. `fc_acceptance` returns a pair of `int` values. All other results are `float` values or tuples of them.
+Keep the same function name and choose the input types you need. With Python `float`
+real inputs, the function uses 64-bit arithmetic and keeps the same results as before.
+An `int` or `fractions.Fraction` selects the rounded ratio form. A `float` beside it
+uses the plain form after each integer is checked. An integer must fit exactly in a
+64-bit float: `2**53 + 1` raises `ValueError`. Fractions are rounded once to 64 bits.
+All ratio forms in the current list have rounded results; none returns an exact
+`Fraction`. An exact result, when available in the list, has type `fractions.Fraction`.
+`Fraction(1, 0)` raises `ZeroDivisionError` before the function is called.
+
+```python
+from fractions import Fraction
+import pyrmathphysstats as stats
+
+print(stats.normal_sf(0.1))
+print(stats.normal_sf(0))
+print(stats.normal_sf(Fraction(1, 10)))
+```
+
+Output:
+
+```text
+0.460172162722971
+0.5
+0.460172162722971
+```
+
+When every real input is `numpy.float32`, the same name uses 32-bit arithmetic.
+The package does not import numpy. Import it yourself to use this form.
+
+```python
+import numpy as np
+import pyrmathphysstats as stats
+
+print(stats.normal_sf(np.float32(0.1)))
+```
+
+Output:
+
+```text
+0.460172176361084
+```
+
+The existing `_f32` names also select 32-bit arithmetic. They return Python floats
+and refuse finite inputs above the range of `f32`. Counts remain unsigned 32-bit
+integers; whole-valued Python floats are also accepted as counts. `bool` is refused.
+`discovery_count` returns an `int`; `fc_acceptance` returns two integers.
+Other current results are floats or tuples of floats.
+
+The list functions `cash`, `cstat`, `cstat_expected` and `wstat` use the same
+selection for their real list entries. Python prepares the input buffers; the
+library does not allocate. The additional C bindings load on demand in a wheel.
+The Rust batch functions `onoff_profile_b_batch` and `batch_kernel` have no Python
+forms: the present binding has no caller-supplied output buffer or kernel selector.
 
 ## Accuracy
 

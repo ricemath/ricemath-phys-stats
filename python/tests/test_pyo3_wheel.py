@@ -2,8 +2,11 @@
 """Check the maturin wheel: pyo3 module in use, replay bits, contents, build files and docs."""
 
 import importlib.util
+import inspect
 import os
 import re
+import struct
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -53,7 +56,9 @@ def load_replay() -> ModuleType:
         "replay_rows",
         Path(__file__).with_name("test_replay.py"),
     )
-    require(spec is not None and spec.loader is not None, "test_replay.py cannot load")
+    if spec is None or spec.loader is None:
+        message = "test_replay.py cannot load"
+        raise AssertionError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -63,7 +68,19 @@ def test_installed_wheel_uses_compiled_module() -> None:
     """Given the installed wheel, when pyrmathphysstats imports, then _native_pyo3 is in use."""
     installed_wheel()
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats.normal_sf is native.normal_sf, "pyrmathphysstats does not use _native_pyo3")
+    require(vars(stats)["_backend"].__name__.endswith("_native_pyo3"), "backend is not pyo3")
+    require(
+        struct.pack("d", stats.normal_sf(0.25)) == struct.pack("d", native.normal_sf(0.25)),
+        "plain call differs from pyo3",
+    )
+    native_file = native.__file__
+    if native_file is None:
+        message = "compiled module has no file"
+        raise AssertionError(message)
+    require(
+        Path(sysconfig.get_paths()["platlib"]).resolve() in Path(native_file).resolve().parents,
+        "compiled module is outside the installed environment",
+    )
     require(stats.PhysStatsError is native.PhysStatsError, "error classes are not from pyo3")
     require(re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)), str(native.__file__))
     location = Path(str(native.__file__)).resolve()
@@ -78,7 +95,7 @@ def test_replay_through_pyo3_equal_bits() -> None:
     require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     require({row.precision for row in rows} == {"f64", "f32"}, "both precisions must replay")
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats.normal_sf_f32 is native.normal_sf_f32, "pyo3 is not in use")
+    require(inspect.unwrap(stats.normal_sf_f32) is native.normal_sf_f32, "pyo3 is not in use")
     differences = [text for row in rows if (text := replay.compare_call(row)) is not None]
     require(not differences, "\n".join(differences[:10]))
 
