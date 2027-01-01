@@ -387,6 +387,10 @@ The table gives right minus left value and partial slopes with respect to the na
 
 **In plain words:** Gives you the significance of an on/off count from the binomial p-value. You need it when the control region has few events.
 
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
+
 ## Release notes
 
 Added the plain-call compatibility baseline and the uncertainty scope inventory. No scalar library code changes.

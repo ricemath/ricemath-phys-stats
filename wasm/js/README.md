@@ -1626,6 +1626,10 @@ The library was compared with trusted reference values. The check has 532 rows f
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
 
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
+
 ## Release notes
 
 Newest first. This list holds only what a JavaScript or TypeScript user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.

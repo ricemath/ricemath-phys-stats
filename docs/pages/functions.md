@@ -1265,6 +1265,163 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **How it fits:** This function names the kernel that [onoff_profile_b_batch](#onoff_profile_b_batch) uses.
 
+## Additional measured-input forms
+
+### beta_cdf_u
+
+**In plain words:** Returns `beta_cdf` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `beta_cdf`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `beta_cdf`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`beta_cdf_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.beta_cdf_u.html).
+
+### beta_quantile_u
+
+**In plain words:** Returns `beta_quantile` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `beta_quantile`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `beta_quantile`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`beta_quantile_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.beta_quantile_u.html).
+
+### fc_gauss_acceptance_u
+
+**In plain words:** Returns `fc_gauss_acceptance` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_acceptance`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_acceptance`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_acceptance_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_acceptance_u.html).
+
+### fc_gauss_interval_u
+
+**In plain words:** Returns `fc_gauss_interval` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_interval`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_interval`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_interval_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_interval_u.html).
+
+### fc_gauss_interval_sigma_u
+
+**In plain words:** Returns `fc_gauss_interval_sigma` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_interval_sigma`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_interval_sigma`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_interval_sigma_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fc_gauss_interval_sigma_u.html).
+
+### fraction_interval_bayes_u
+
+**In plain words:** Returns `fraction_interval_bayes` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_bayes`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_bayes`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_bayes_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_bayes_u.html).
+
+### fraction_median_bayes_u
+
+**In plain words:** Returns `fraction_median_bayes` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_median_bayes`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_median_bayes`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_median_bayes_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_median_bayes_u.html).
+
+### fraction_interval_exact_u
+
+**In plain words:** Returns `fraction_interval_exact` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_exact`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_exact`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_exact_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_exact_u.html).
+
+### fraction_interval_wilson_u
+
+**In plain words:** Returns `fraction_interval_wilson` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_wilson`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_wilson`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_wilson_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.fraction_interval_wilson_u.html).
+
+### onoff_p_bi_u
+
+**In plain words:** Returns `onoff_p_bi` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `onoff_p_bi`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `onoff_p_bi`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`onoff_p_bi_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.onoff_p_bi_u.html).
+
+### onoff_z_bi_u
+
+**In plain words:** Returns `onoff_z_bi` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `onoff_z_bi`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `onoff_z_bi`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`onoff_z_bi_u`](https://docs.rs/ricemath-phys-stats/latest/ricemath_phys_stats/uncertain_rest/fn.onoff_z_bi_u.html).
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
