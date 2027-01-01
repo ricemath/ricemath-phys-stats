@@ -1,8 +1,0 @@
-Continue the existing JavaScript number-form implementation and resolve the retained cross-binding review failure.
-Read repository rules and inspect the export-name verification before changing its expectations.
-Run focused cross-binding and number-form tests plus applicable lint steps; the full gate is reserved for factory checks.
-The declarations and runtime exports already agree; the retained Rust test still expects 47 declarations rather than 188 after adding three forms per plain function. Reproducing that failure before updating the stale assertion.
-Reproduced the exact retained failure (188 versus 47). Updated only the stale expected declaration count and explanatory test comment; exact runtime/declaration name equality remains enforced. mw-test cannot dispatch this Rust test (it passes Python paths to cargo), so using the project's focused cargo and Node commands directly.
-All 52 Node number-form tests and the declaration check pass. Number-form generators, language coverage, cargo fmt, workspace/all-target Clippy, lint checker/self-test and Ruff all pass. Running the corrected cross-binding test and plain fixture replay next.
-The corrected d5_cross_binding_bit_equality test passes (1 passed, 0 failed); runtime/declaration name equality and C/Python/wasm/Go comparisons remain intact. No production API or fixture was changed.
-Finished: plain wasm replay passes all 1049 fixture rows with equal bits, and git diff --check is clean. The retained assertion is fixed and all focused checks pass; the full gate remains for the factory, as required by the session instructions.
