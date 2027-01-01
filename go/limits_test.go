@@ -144,12 +144,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	requireCondition(t, ok, "missing uncertainty omission table")
 	section, _, _ = strings.Cut(section, "\n## ")
 	omitted := map[string]bool{}
+	goSrc := goSourceForCoverage(t)
 	for _, row := range regexp.MustCompile("(?m)^\\| `([a-z_0-9]+)` \\| ([^|]+) \\|$").FindAllStringSubmatch(section, -1) {
 		name, reason := row[1], strings.TrimSpace(row[2])
 		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
 		requireCondition(t, plain != name && ports[plain] != nil, "omission has no Go plain function: %s", name)
 		requireCondition(t, generated[name] && ports[name] == nil, "omission is not an unported generated form: %s", name)
 		requireCondition(t, reason != "" && !omitted[name], "empty reason or duplicate omission: %s", name)
+		for _, opening := range []string{"[", "("} {
+			requireCondition(t, !strings.Contains(goSrc, "func "+camel(name)+opening), "omission already has a Go form: %s", name)
+		}
 		omitted[name] = true
 	}
 	data := repoFile(t, "src/lib.rs")
