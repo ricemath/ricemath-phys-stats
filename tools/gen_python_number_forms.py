@@ -132,7 +132,7 @@ def formatted(source: str, extension: str) -> str:
             "--config",
             "tools/lint/ruff.toml",
             "--stdin-filename",
-            f"generated{extension}",
+            "generated.pyi" if extension == ".pyi" else "generated.py",
             "-",
         ],
         input=source,

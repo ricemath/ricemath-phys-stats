@@ -3,3 +3,4 @@ I will preserve the packet scope and existing public names, and fix only remaini
 I will run focused Python, generator, and lint checks; the factory will run the whole gate.
 
 Focused checks started: the generator and Ruff pass; Python tests and Refurb are running.
+Python suite passed: 1271 passed, 3 installed-wheel tests skipped. Refurb passed directly; consolidated duplicate generator formatting commands without changing generated output.
