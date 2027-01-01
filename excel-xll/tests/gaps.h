@@ -1,7 +1,7 @@
 #ifndef RICEMATH_XLL_TEST_GAPS_H
 #define RICEMATH_XLL_TEST_GAPS_H
 /* Replay the generated plain API pins; input construction matches tests/plain_api_unchanged.rs. */
-static void replay_gauss_pin(HMODULE module, char *point_text, const char *name, int scaled) {
+static void replay_gauss_pin(HMODULE module, const char *point_text, const char *name, int scaled) {
     char *tab = strchr(point_text, '\t');
     check(tab != NULL, "Gaussian pin has result field");
     if (tab == NULL) { return; }
@@ -53,7 +53,7 @@ static void test_gauss_edges(HMODULE module) {
         size_t nargs = i == 2 ? 3U : 2U;
         size_t cl_index = nargs - 1;
         double args[3] = {0, 1, 0};
-        double expected[8] = {0};
+        const double expected[8] = {0};
         args[cl_index] = 0;
         check(result_matches(invoke(address, nargs, args), RM_PHYSSTATS_INVALID_INPUT, expected, 1), "Gaussian rejects zero confidence");
         args[cl_index] = 1;
