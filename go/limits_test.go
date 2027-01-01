@@ -103,6 +103,30 @@ func TestUpperLimitLowerLimitCentralIntervalInputRules(t *testing.T) {
 	}
 }
 
+func goGeneratedOmissions(t *testing.T, generated map[string]bool, ports map[string]any) map[string]bool {
+	t.Helper()
+	// Each omitted uncertainty form must have a documented reason and a Go plain function.
+	page := string(repoFile(t, "go/README.md"))
+	heading := "## Forms with uncertainty that are not in this language yet\n"
+	_, section, ok := strings.Cut(page, heading)
+	requireCondition(t, ok, "missing uncertainty omission table")
+	section, _, _ = strings.Cut(section, "\n## ")
+	omitted := map[string]bool{}
+	goSrc := goSourceForCoverage(t)
+	for _, row := range regexp.MustCompile("(?m)^\\| `([a-z_0-9]+)` \\| ([^|]+) \\|$").FindAllStringSubmatch(section, -1) {
+		name, reason := row[1], strings.TrimSpace(row[2])
+		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		requireCondition(t, plain != name && ports[plain] != nil, "omission has no Go plain function: %s", name)
+		requireCondition(t, generated[name] && ports[name] == nil, "omission is not an unported generated form: %s", name)
+		requireCondition(t, reason != "" && !omitted[name], "empty reason or duplicate omission: %s", name)
+		for _, opening := range []string{"[", "("} {
+			requireCondition(t, !strings.Contains(goSrc, "func "+camel(name)+opening), "omission already has a Go form: %s", name)
+		}
+		omitted[name] = true
+	}
+	return omitted
+}
+
 // Given the Rust re-exports, when compared with Go ports, then the 30 scalar functions match.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -137,25 +161,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			generated[match[1]] = true
 		}
 	}
-	// Each omitted uncertainty form must have a documented reason and a Go plain function.
-	page := string(repoFile(t, "go/README.md"))
-	heading := "## Forms with uncertainty that are not in this language yet\n"
-	_, section, ok := strings.Cut(page, heading)
-	requireCondition(t, ok, "missing uncertainty omission table")
-	section, _, _ = strings.Cut(section, "\n## ")
-	omitted := map[string]bool{}
-	goSrc := goSourceForCoverage(t)
-	for _, row := range regexp.MustCompile("(?m)^\\| `([a-z_0-9]+)` \\| ([^|]+) \\|$").FindAllStringSubmatch(section, -1) {
-		name, reason := row[1], strings.TrimSpace(row[2])
-		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
-		requireCondition(t, plain != name && ports[plain] != nil, "omission has no Go plain function: %s", name)
-		requireCondition(t, generated[name] && ports[name] == nil, "omission is not an unported generated form: %s", name)
-		requireCondition(t, reason != "" && !omitted[name], "empty reason or duplicate omission: %s", name)
-		for _, opening := range []string{"[", "("} {
-			requireCondition(t, !strings.Contains(goSrc, "func "+camel(name)+opening), "omission already has a Go form: %s", name)
-		}
-		omitted[name] = true
-	}
+	omitted := goGeneratedOmissions(t, generated, ports)
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
