@@ -102,6 +102,11 @@ fn ratio_of<T: Float>(p: T, scale: T) -> Option<T> {
 /// # See also
 ///
 /// [`hardness_ratio_interval`].
+///
+/// # References
+///
+/// Method: `docs/expansion/count-ratio.md#count_ratio_interval`.
+/// The definition or the derivation is in the method section.
 pub fn count_ratio_interval<T: Float>(
     a: u32,
     b: u32,
@@ -156,6 +161,11 @@ pub fn count_ratio_interval<T: Float>(
 /// # See also
 ///
 /// [`count_ratio_interval`].
+///
+/// # References
+///
+/// Method: `docs/expansion/count-ratio.md#hardness_ratio_interval`.
+/// The definition or the derivation is in the method section.
 pub fn hardness_ratio_interval<T: Float>(
     hard: u32,
     soft: u32,
@@ -196,6 +206,14 @@ use crate::uncertain::{self, Measured, Uncertain, UncertainError};
 /// let (lo, hi) = count_ratio_interval_u(5, 12, m(2.0), m(3.0), 0.9, RatioMethod::Exact).unwrap();
 /// assert!(lo.std_dev > 0.0 && hi.is_some());
 /// ```
+///
+/// # Usage
+///
+/// Give independent measured inputs; settings and counts remain exact.
+///
+/// # See also
+///
+/// [`count_ratio_interval`].
 ///
 /// # References
 ///
@@ -246,6 +264,14 @@ pub fn count_ratio_interval_u<T: Float>(
 /// let r = hardness_ratio_interval_u(5, 12, m(2.0), m(3.0), 0.9, RatioMethod::Exact).unwrap();
 /// assert!(r[0].std_dev > 0.0);
 /// ```
+///
+/// # Usage
+///
+/// Give independent measured inputs; settings and counts remain exact.
+///
+/// # See also
+///
+/// [`hardness_ratio_interval`].
 ///
 /// # References
 ///

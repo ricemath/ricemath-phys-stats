@@ -162,6 +162,9 @@ fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
 """
 
 
+HAND_TESTS = "use ricemath_phys_stats::{RatioMethod, cash, count_ratio};\n#[test]\nfn ratios_match_analytic_derivatives_and_plain_bits() {\n    let (lo, hi) = count_ratio::count_ratio_interval_u(\n        5,\n        12,\n        m(2.0, 0.006),\n        m(3.0, 0.012),\n        0.9,\n        RatioMethod::Exact,\n    )\n    .unwrap();\n    let (a, b) =\n        count_ratio::count_ratio_interval(5, 12, 2.0_f64, 3.0, 0.9, RatioMethod::Exact).unwrap();\n    let relative = libm::hypot(0.003, 0.004);\n    for (r, v) in [(lo, a), (hi.unwrap(), b.unwrap())] {\n        assert_eq!(r.value.to_bits(), v.to_bits());\n        assert!((r.std_dev - v * relative).abs() <= 1e-6 * r.std_dev);\n    }\n    let h = count_ratio::hardness_ratio_interval_u(\n        5,\n        12,\n        m(2.0, 0.006),\n        m(3.0, 0.012),\n        0.9,\n        RatioMethod::Exact,\n    )\n    .unwrap();\n    let plain =\n        count_ratio::hardness_ratio_interval(5, 12, 2.0_f64, 3.0, 0.9, RatioMethod::Exact).unwrap();\n    for ((r, v), ratio) in h.into_iter().zip(plain).zip([a, b.unwrap()]) {\n        assert_eq!(r.value.to_bits(), v.to_bits());\n        let expected = 2.0 * ratio / (1.0 + ratio).powi(2) * relative;\n        assert!((r.std_dev - expected).abs() <= 1e-6 * expected);\n    }\n}\n#[test]\nfn absent_ratio_limit_stays_absent_and_hardness_endpoint_is_exact() {\n    let (_, hi) = count_ratio::count_ratio_interval_u(\n        5,\n        0,\n        m(2.0, 0.006),\n        m(3.0, 0.012),\n        0.9,\n        RatioMethod::Exact,\n    )\n    .unwrap();\n    assert!(hi.is_none());\n    let h = count_ratio::hardness_ratio_interval_u(\n        5,\n        0,\n        m(2.0, 0.006),\n        m(3.0, 0.012),\n        0.9,\n        RatioMethod::Exact,\n    )\n    .unwrap();\n    assert_eq!(h[1].value.to_bits(), 1.0_f64.to_bits());\n    assert_eq!(h[1].std_dev.to_bits(), 0.0_f64.to_bits());\n}\n#[test]\nfn wstat_matches_envelope_derivatives_and_plain_bits() {\n    let mut work = [0.0; 2];\n    let signals = [m(3.0, 0.009), m(1.0, 0.003)];\n    let r = cash::wstat_u(&[10, 3], &[20, 4], m(2.0, 0.006), &signals, &mut work).unwrap();\n    assert_eq!(\n        r.value.to_bits(),\n        cash::wstat(&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0])\n            .unwrap()\n            .to_bits()\n    );\n    let mut variance = 0.0;\n    let mut gt = 0.0;\n    for (on, off, s, sd) in [(10, 20, 3.0, 0.009), (3, 4, 1.0, 0.003)] {\n        let b = ricemath_phys_stats::onoff_profile_b(on, off, 2.0, s).unwrap();\n        let gs = 2.0 * (1.0 - f64::from(on) / (s + b));\n        gt += 2.0 * (b - f64::from(off) / 2.0);\n        variance += (gs * sd).powi(2);\n    }\n    let expected = libm::sqrt(variance + (gt * 0.006).powi(2));\n    assert!((r.std_dev - expected).abs() <= 1e-6 * expected);\n    assert!(cash::wstat_u(&[1], &[2], m(2.0, 0.0), &[m(1.0, 0.0)], &mut []).is_err());\n}\n"
+
+
 def main() -> int:
     """Write or check rustfmt-normalized generated files."""
     sources, tests = [], []
@@ -180,7 +183,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
 """
     files = {
         ROOT / "src/generated/uncertain_rest.rs": HEAD + header + "".join(sources),
-        ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
+        ROOT / "tests/uncertain_rest.rs": HEAD
+        + TEST_HEAD
+        + "".join(tests)
+        + HAND_TESTS,
     }
     stale = []
     for path, body in files.items():

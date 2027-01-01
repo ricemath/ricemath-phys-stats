@@ -397,3 +397,9 @@ Added the plain-call compatibility baseline and the uncertainty scope inventory.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-phys-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+| `count_ratio_interval_u` | in scope | independent measured inputs; tested in tests/uncertain_rest.rs |
+
+| `hardness_ratio_interval_u` | in scope | independent measured inputs; tested in tests/uncertain_rest.rs |
+
+| `wstat_u` | in scope | independent measured inputs; tested in tests/uncertain_rest.rs |

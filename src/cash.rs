@@ -365,6 +365,14 @@ use crate::uncertain::{self, Measured, Unavailable, Uncertain, UncertainError};
 /// assert!(r.std_dev > 0.0);
 /// ```
 ///
+/// # Usage
+///
+/// Give independent measured inputs; settings and counts remain exact.
+///
+/// # See also
+///
+/// [`wstat`].
+///
 /// # References
 ///
 /// Same method as `wstat`; see its entry.

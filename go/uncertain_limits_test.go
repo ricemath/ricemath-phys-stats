@@ -40,6 +40,19 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 		}
 		goSrc.Write(b)
 	}
+	page, err := os.ReadFile("../docs/go.md")
+	if err != nil { t.Fatal(err) }
+	exceptions := map[string]bool{}
+	for _, row := range strings.Split(string(page), "\n") {
+		cells := strings.Split(row, "|")
+		if len(cells) != 4 { continue }
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+		base := strings.TrimSuffix(name, "_u")
+		if base == name || strings.TrimSpace(cells[2]) == "" { continue }
+		if !strings.Contains(goSrc.String(), "func "+camel(base)+"[") { t.Errorf("exception %s has no plain Go function", name) }
+		if strings.Contains(goSrc.String(), "func "+camel(base)+"U[") { t.Errorf("exception %s already has a Go form", name) }
+		exceptions[base] = true
+	}
 	seen := 0
 	for _, f := range files {
 		b, err := os.ReadFile(filepath.Clean(f))
@@ -49,7 +62,7 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 		for _, m := range rustRe.FindAllStringSubmatch(string(b), -1) {
 			seen++
 			for _, name := range []string{camel(m[1]) + "U", camel(m[1]) + "Propagate"} {
-				if !strings.Contains(goSrc.String(), "func "+name+"[") {
+				if !strings.Contains(goSrc.String(), "func "+name+"[") && !exceptions[m[1]] {
 					t.Errorf("%s has an uncertain form in Rust but Go has no %s", m[1], name)
 				}
 			}
