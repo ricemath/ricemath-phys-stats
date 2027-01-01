@@ -5,3 +5,4 @@ Added initial regression tests, generator, and generic dispatch; building the C 
 Initial dispatch regressions pass. The full Python suite needs the separately built pyo3 extension; that build is running. Next I will add index-wide examples and preserve compiled-backend checks after wrapping.
 Index examples now exercise ratio, integer, and f32 forms; compiled identity tests now inspect the wrapped backend. Added README examples and number-input type hints.
 The complete Python suite is running with the pyo3 extension built. Index examples and per-function large-integer rejection pass; final lint fixes keep the generator independent of the native library.
+The Python suite passed: 1266 tests, with only the three installed-wheel tests skipped before installation. Python lint, formatting, generator consistency, workspace clippy, and type completeness are now being finalized; the wheel is building for its separate installed checks.
