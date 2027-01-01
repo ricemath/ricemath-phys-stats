@@ -6,15 +6,20 @@ use ricemath_phys_stats_capi::*;
 fn asimov_discovery_z_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_asimov_discovery_z_ratio(
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_ratio(
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -43,10 +48,15 @@ fn asimov_discovery_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_asimov_discovery_z_i64(0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_i64(0, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -62,22 +72,28 @@ fn asimov_discovery_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z(
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_asimov_discovery_z_f32(
-            0.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z(
+                f64::from(0.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_f32(
+                0.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -87,22 +103,27 @@ fn asimov_discovery_z_forms() {
 fn asimov_discovery_z_unc_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z_unc(
-            5.0,
-            10.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_asimov_discovery_z_unc_ratio(
-            RmRatio { num: 5, den: 1 },
-            RmRatio { num: 10, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z_unc(
+                5.0,
+                10.0,
+                0.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_unc_ratio(
+                RmRatio { num: 5, den: 1 },
+                RmRatio { num: 10, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -133,22 +154,27 @@ fn asimov_discovery_z_unc_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z_unc(
-            5.0,
-            10.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_asimov_discovery_z_unc_i64(
-            5,
-            10,
-            0,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z_unc(
+                5.0,
+                10.0,
+                0.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_unc_i64(
+                5,
+                10,
+                0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -165,24 +191,30 @@ fn asimov_discovery_z_unc_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_discovery_z_unc(
-            f64::from(5.0_f32),
-            f64::from(10.0_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_asimov_discovery_z_unc_f32(
-            5.0_f32,
-            10.0_f32,
-            0.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_discovery_z_unc(
+                f64::from(5.0_f32),
+                f64::from(10.0_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_discovery_z_unc_f32(
+                5.0_f32,
+                10.0_f32,
+                0.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -192,15 +224,20 @@ fn asimov_discovery_z_unc_forms() {
 fn asimov_exclusion_z_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_exclusion_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_asimov_exclusion_z_ratio(
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_exclusion_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_exclusion_z_ratio(
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -229,10 +266,15 @@ fn asimov_exclusion_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_exclusion_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_asimov_exclusion_z_i64(0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_exclusion_z(0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_exclusion_z_i64(0, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -248,22 +290,28 @@ fn asimov_exclusion_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_asimov_exclusion_z(
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_asimov_exclusion_z_f32(
-            0.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_asimov_exclusion_z(
+                f64::from(0.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_asimov_exclusion_z_f32(
+                0.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -273,14 +321,18 @@ fn asimov_exclusion_z_forms() {
 fn p_value_from_q_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_from_q(0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_p_value_from_q_ratio(
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_p_value_from_q(0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_p_value_from_q_ratio(
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -307,10 +359,13 @@ fn p_value_from_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_from_q(0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_p_value_from_q_i64(0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_p_value_from_q(0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_p_value_from_q_i64(0, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -325,14 +380,19 @@ fn p_value_from_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_from_q(
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_p_value_from_q_f32(0.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_p_value_from_q(
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_p_value_from_q_f32(0.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -344,15 +404,20 @@ fn p_value_from_q_forms() {
 fn p_value_q_tilde_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_q_tilde(3.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_p_value_q_tilde_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_p_value_q_tilde(3.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_p_value_q_tilde_ratio(
+                RmRatio { num: 3, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -381,10 +446,15 @@ fn p_value_q_tilde_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_q_tilde(3.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_p_value_q_tilde_i64(3, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_p_value_q_tilde(3.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_p_value_q_tilde_i64(3, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -400,20 +470,25 @@ fn p_value_q_tilde_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_p_value_q_tilde(
-            f64::from(3.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_p_value_q_tilde_f32(
-            3.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_p_value_q_tilde(
+                f64::from(3.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_p_value_q_tilde_f32(
+                3.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -425,15 +500,19 @@ fn p_value_q_tilde_forms() {
 fn cls_from_q_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_from_q(0.0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_from_q_ratio(
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_cls_from_q(0.0, 0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_from_q_ratio(
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -462,10 +541,13 @@ fn cls_from_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_from_q(0.0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_from_q_i64(0, 0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_cls_from_q(0.0, 0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_cls_from_q_i64(0, 0, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -481,18 +563,23 @@ fn cls_from_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_from_q(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_cls_from_q_f32(0.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_from_q(
+                f64::from(0.0_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_from_q_f32(0.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -502,22 +589,21 @@ fn cls_from_q_forms() {
 fn expected_cls_limit_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_expected_cls_limit(
-            1.0,
-            0.5,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_expected_cls_limit_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 2 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_expected_cls_limit(1.0, 0.5, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_expected_cls_limit_ratio(
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 2 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -548,17 +634,15 @@ fn expected_cls_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_expected_cls_limit(
-            1.0,
-            1.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_expected_cls_limit_i64(1, 1, 0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_expected_cls_limit(1.0, 1.0, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_expected_cls_limit_i64(1, 1, 0, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -575,24 +659,30 @@ fn expected_cls_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_expected_cls_limit(
-            f64::from(1.0_f32),
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_expected_cls_limit_f32(
-            1.0_f32,
-            0.5_f32,
-            0.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_expected_cls_limit(
+                f64::from(1.0_f32),
+                f64::from(0.5_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_expected_cls_limit_f32(
+                1.0_f32,
+                0.5_f32,
+                0.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -602,16 +692,21 @@ fn expected_cls_limit_forms() {
 fn beta_cdf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_beta_cdf(0.3, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_beta_cdf_ratio(
-            RmRatio { num: 3, den: 10 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_cdf(0.3, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_beta_cdf_ratio(
+                RmRatio { num: 3, den: 10 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -642,10 +737,14 @@ fn beta_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_beta_cdf(3.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_beta_cdf_i64(3, 1, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_cdf(3.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_beta_cdf_i64(3, 1, 1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -662,24 +761,30 @@ fn beta_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_beta_cdf(
-            f64::from(0.3_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_beta_cdf_f32(
-            0.3_f32,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_cdf(
+                f64::from(0.3_f32),
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_beta_cdf_f32(
+                0.3_f32,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -689,17 +794,21 @@ fn beta_cdf_forms() {
 fn beta_quantile_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_beta_quantile(0.25, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_beta_quantile_ratio(
-            RmRatio { num: 1, den: 4 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_quantile(0.25, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_beta_quantile_ratio(
+                RmRatio { num: 1, den: 4 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -730,10 +839,15 @@ fn beta_quantile_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_beta_quantile(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_beta_quantile_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_quantile(1.0, 1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_beta_quantile_i64(1, 1, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -750,24 +864,30 @@ fn beta_quantile_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_beta_quantile(
-            f64::from(0.25_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_beta_quantile_f32(
-            0.25_f32,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_beta_quantile(
+                f64::from(0.25_f32),
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_beta_quantile_f32(
+                0.25_f32,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -777,16 +897,21 @@ fn beta_quantile_forms() {
 fn cls_values_forms() {
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f64; 3] = [0.0; 3];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_values(0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_values_ratio(
-            0,
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_values(0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_values_ratio(
+                0,
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -817,10 +942,14 @@ fn cls_values_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f64; 3] = [0.0; 3];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_values(0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_values_i64(0, 0, 0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_values(0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_cls_values_i64(0, 0, 0, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -837,22 +966,21 @@ fn cls_values_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f32; 3] = [0.0; 3];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_values(
-            0,
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_cls_values_f32(
-            0,
-            0.0_f32,
-            0.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_values(
+                0,
+                f64::from(0.0_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_values_f32(0, 0.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -864,16 +992,21 @@ fn cls_values_forms() {
 fn cls_upper_limit_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_upper_limit(0, 2.0, 0.5, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_upper_limit_ratio(
-            0,
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 2 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_upper_limit(0, 2.0, 0.5, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_upper_limit_ratio(
+                0,
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -904,10 +1037,15 @@ fn cls_upper_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_upper_limit(0, 2.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_upper_limit_i64(0, 2, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_upper_limit(0, 2.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_upper_limit_i64(0, 2, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -924,24 +1062,30 @@ fn cls_upper_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_upper_limit(
-            0,
-            f64::from(2.0_f32),
-            f64::from(0.5_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_cls_upper_limit_f32(
-            0,
-            2.0_f32,
-            0.5_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_upper_limit(
+                0,
+                f64::from(2.0_f32),
+                f64::from(0.5_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_upper_limit_f32(
+                0,
+                2.0_f32,
+                0.5_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -951,16 +1095,20 @@ fn cls_upper_limit_forms() {
 fn cls_expected_limits_forms() {
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f64; 5] = [0.0; 5];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_cls_expected_limits(0.001, 0.5, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_expected_limits_ratio(
-            RmRatio { num: 1, den: 1000 },
-            RmRatio { num: 1, den: 2 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_expected_limits(0.001, 0.5, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_expected_limits_ratio(
+                RmRatio { num: 1, den: 1_000 },
+                RmRatio { num: 1, den: 2 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -989,11 +1137,15 @@ fn cls_expected_limits_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f64; 5] = [0.0; 5];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_cls_expected_limits(1.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_cls_expected_limits_i64(1, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_expected_limits(1.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_expected_limits_i64(1, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1009,20 +1161,25 @@ fn cls_expected_limits_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f32; 5] = [0.0; 5];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_cls_expected_limits(
-            f64::from(0.001_f32),
-            f64::from(0.5_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_cls_expected_limits_f32(
-            0.001_f32,
-            0.5_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_cls_expected_limits(
+                f64::from(0.001_f32),
+                f64::from(0.5_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_cls_expected_limits_f32(
+                0.001_f32,
+                0.5_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1034,32 +1191,37 @@ fn cls_expected_limits_forms() {
 fn count_ratio_interval_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_count_ratio_interval(
-            5,
-            0,
-            1.0,
-            1.0,
-            0.9,
-            0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_count_ratio_interval_ratio(
-            5,
-            0,
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            0,
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_count_ratio_interval(
+                5,
+                0,
+                1.0,
+                1.0,
+                0.9,
+                0,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_count_ratio_interval_ratio(
+                5,
+                0,
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                0,
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1100,32 +1262,37 @@ fn count_ratio_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_count_ratio_interval(
-            5,
-            0,
-            1.0,
-            1.0,
-            9.0,
-            0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_count_ratio_interval_i64(
-            5,
-            0,
-            1,
-            1,
-            9,
-            0,
-            1,
-            1,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_count_ratio_interval(
+                5,
+                0,
+                1.0,
+                1.0,
+                9.0,
+                0,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_count_ratio_interval_i64(
+                5,
+                0,
+                1,
+                1,
+                9,
+                0,
+                1,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1147,32 +1314,37 @@ fn count_ratio_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_count_ratio_interval(
-            5,
-            0,
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            f64::from(0.9_f32),
-            0,
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_count_ratio_interval_f32(
-            5,
-            0,
-            1.0_f32,
-            1.0_f32,
-            0.9_f32,
-            0,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_count_ratio_interval(
+                5,
+                0,
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                f64::from(0.9_f32),
+                0,
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_count_ratio_interval_f32(
+                5,
+                0,
+                1.0_f32,
+                1.0_f32,
+                0.9_f32,
+                0,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1184,32 +1356,37 @@ fn count_ratio_interval_forms() {
 fn hardness_ratio_interval_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_hardness_ratio_interval(
-            5,
-            2,
-            1.0,
-            1.0,
-            0.9,
-            0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_hardness_ratio_interval_ratio(
-            5,
-            2,
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            0,
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_hardness_ratio_interval(
+                5,
+                2,
+                1.0,
+                1.0,
+                0.9,
+                0,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_hardness_ratio_interval_ratio(
+                5,
+                2,
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                0,
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1250,32 +1427,37 @@ fn hardness_ratio_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_hardness_ratio_interval(
-            5,
-            2,
-            1.0,
-            1.0,
-            9.0,
-            0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_hardness_ratio_interval_i64(
-            5,
-            2,
-            1,
-            1,
-            9,
-            0,
-            1,
-            1,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_hardness_ratio_interval(
+                5,
+                2,
+                1.0,
+                1.0,
+                9.0,
+                0,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_hardness_ratio_interval_i64(
+                5,
+                2,
+                1,
+                1,
+                9,
+                0,
+                1,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1297,32 +1479,37 @@ fn hardness_ratio_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_hardness_ratio_interval(
-            5,
-            2,
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            f64::from(0.9_f32),
-            0,
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_hardness_ratio_interval_f32(
-            5,
-            2,
-            1.0_f32,
-            1.0_f32,
-            0.9_f32,
-            0,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_hardness_ratio_interval(
+                5,
+                2,
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                f64::from(0.9_f32),
+                0,
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_hardness_ratio_interval_f32(
+                5,
+                2,
+                1.0_f32,
+                1.0_f32,
+                0.9_f32,
+                0,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1334,15 +1521,20 @@ fn hardness_ratio_interval_forms() {
 fn discovery_p_value_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_p_value(10, 3.2, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_discovery_p_value_ratio(
-            10,
-            RmRatio { num: 16, den: 5 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_p_value(10, 3.2, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_p_value_ratio(
+                10,
+                RmRatio { num: 16, den: 5 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1371,10 +1563,15 @@ fn discovery_p_value_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_p_value(10, 16.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_discovery_p_value_i64(10, 16, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_p_value(10, 16.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_p_value_i64(10, 16, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1390,16 +1587,20 @@ fn discovery_p_value_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_p_value(
-            10,
-            f64::from(3.2_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_discovery_p_value_f32(10, 3.2_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_p_value(
+                10,
+                f64::from(3.2_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_p_value_f32(10, 3.2_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1411,15 +1612,20 @@ fn discovery_p_value_forms() {
 fn lr_discovery_z_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lr_discovery_z(0, 2.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_lr_discovery_z_ratio(
-            0,
-            RmRatio { num: 2, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_lr_discovery_z(0, 2.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_lr_discovery_z_ratio(
+                0,
+                RmRatio { num: 2, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1448,10 +1654,15 @@ fn lr_discovery_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lr_discovery_z(0, 2.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_lr_discovery_z_i64(0, 2, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_lr_discovery_z(0, 2.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_lr_discovery_z_i64(0, 2, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1467,17 +1678,23 @@ fn lr_discovery_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lr_discovery_z(
-            0,
-            f64::from(2.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_lr_discovery_z_f32(0, 2.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_lr_discovery_z(
+                0,
+                f64::from(2.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_lr_discovery_z_f32(0, 2.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -1487,15 +1704,20 @@ fn lr_discovery_z_forms() {
 fn discovery_count_forms() {
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_count(1.0, 5.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_discovery_count_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 5, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_count(1.0, 5.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_count_ratio(
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 5, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1524,10 +1746,15 @@ fn discovery_count_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_count(1.0, 5.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_discovery_count_i64(1, 5, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_count(1.0, 5.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_count_i64(1, 5, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1543,20 +1770,25 @@ fn discovery_count_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_discovery_count(
-            f64::from(1.0_f32),
-            f64::from(5.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_discovery_count_f32(
-            1.0_f32,
-            5.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_discovery_count(
+                f64::from(1.0_f32),
+                f64::from(5.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_discovery_count_f32(
+                1.0_f32,
+                5.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(actual, expected);
     }
@@ -1566,16 +1798,20 @@ fn discovery_count_forms() {
 fn fc_gauss_acceptance_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_fc_gauss_acceptance(10.0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_gauss_acceptance_ratio(
-            RmRatio { num: 10, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_acceptance(10.0, 0.9, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_acceptance_ratio(
+                RmRatio { num: 10, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1604,11 +1840,15 @@ fn fc_gauss_acceptance_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_fc_gauss_acceptance(10.0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_gauss_acceptance_i64(10, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_acceptance(10.0, 9.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_acceptance_i64(10, 9, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1624,20 +1864,25 @@ fn fc_gauss_acceptance_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_acceptance(
-            f64::from(10.0_f32),
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_gauss_acceptance_f32(
-            10.0_f32,
-            0.9_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_acceptance(
+                f64::from(10.0_f32),
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_acceptance_f32(
+                10.0_f32,
+                0.9_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1649,15 +1894,20 @@ fn fc_gauss_acceptance_forms() {
 fn fc_gauss_interval_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval(5.0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_gauss_interval_ratio(
-            RmRatio { num: 5, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval(5.0, 0.9, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_ratio(
+                RmRatio { num: 5, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1686,10 +1936,15 @@ fn fc_gauss_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval(5.0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_gauss_interval_i64(5, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval(5.0, 9.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_i64(5, 9, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1705,20 +1960,25 @@ fn fc_gauss_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval(
-            f64::from(5.0_f32),
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_gauss_interval_f32(
-            5.0_f32,
-            0.9_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval(
+                f64::from(5.0_f32),
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_f32(
+                5.0_f32,
+                0.9_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1730,22 +1990,27 @@ fn fc_gauss_interval_forms() {
 fn fc_gauss_interval_sigma_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval_sigma(
-            10.0,
-            2.0,
-            0.9,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_gauss_interval_sigma_ratio(
-            RmRatio { num: 10, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval_sigma(
+                10.0,
+                2.0,
+                0.9,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_sigma_ratio(
+                RmRatio { num: 10, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1776,22 +2041,27 @@ fn fc_gauss_interval_sigma_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval_sigma(
-            10.0,
-            2.0,
-            9.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_gauss_interval_sigma_i64(
-            10,
-            2,
-            9,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval_sigma(
+                10.0,
+                2.0,
+                9.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_sigma_i64(
+                10,
+                2,
+                9,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1808,22 +2078,27 @@ fn fc_gauss_interval_sigma_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_gauss_interval_sigma(
-            f64::from(10.0_f32),
-            f64::from(2.0_f32),
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_gauss_interval_sigma_f32(
-            10.0_f32,
-            2.0_f32,
-            0.9_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_gauss_interval_sigma(
+                f64::from(10.0_f32),
+                f64::from(2.0_f32),
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_gauss_interval_sigma_f32(
+                10.0_f32,
+                2.0_f32,
+                0.9_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -1835,16 +2110,21 @@ fn fc_gauss_interval_sigma_forms() {
 fn fc_acceptance_forms() {
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_acceptance(0.0, 0.0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_acceptance_ratio(
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_acceptance(0.0, 0.0, 0.9, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_acceptance_ratio(
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1875,10 +2155,15 @@ fn fc_acceptance_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_acceptance(0.0, 0.0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_fc_acceptance_i64(0, 0, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_acceptance(0.0, 0.0, 9.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_acceptance_i64(0, 0, 9, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1895,22 +2180,27 @@ fn fc_acceptance_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_acceptance(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_acceptance_f32(
-            0.0_f32,
-            0.0_f32,
-            0.9_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_acceptance(
+                f64::from(0.0_f32),
+                f64::from(0.0_f32),
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_acceptance_f32(
+                0.0_f32,
+                0.0_f32,
+                0.9_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(actual, expected);
     }
@@ -1920,29 +2210,34 @@ fn fc_acceptance_forms() {
 fn fc_interval_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_interval(
-            0,
-            0.0,
-            0.9,
-            0.01,
-            10.005,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_interval_ratio(
-            0,
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 9, den: 10 },
-            RmRatio { num: 1, den: 100 },
-            RmRatio {
-                num: 2001,
-                den: 200,
-            },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_interval(
+                0,
+                0.0,
+                0.9,
+                0.01,
+                10.005,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_interval_ratio(
+                0,
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 9, den: 10 },
+                RmRatio { num: 1, den: 100 },
+                RmRatio {
+                    num: 2_001,
+                    den: 200,
+                },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -1954,7 +2249,7 @@ fn fc_interval_forms() {
             RmRatio { num: 9, den: 10 },
             RmRatio { num: 1, den: 100 },
             RmRatio {
-                num: 2001,
+                num: 2_001,
                 den: 200,
             },
             &raw mut actual,
@@ -1973,7 +2268,7 @@ fn fc_interval_forms() {
             RmRatio { num: 9, den: 10 },
             RmRatio { num: 1, den: 100 },
             RmRatio {
-                num: 2001,
+                num: 2_001,
                 den: 200,
             },
             &raw mut actual,
@@ -1983,19 +2278,23 @@ fn fc_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_interval(
-            0,
-            0.0,
-            9.0,
-            1.0,
-            2001.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_fc_interval_i64(0, 0, 9, 1, 2001, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_interval(
+                0,
+                0.0,
+                9.0,
+                1.0,
+                2001.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_interval_i64(0, 0, 9, 1, 2001, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2014,26 +2313,31 @@ fn fc_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fc_interval(
-            0,
-            f64::from(0.0_f32),
-            f64::from(0.9_f32),
-            f64::from(0.01_f32),
-            f64::from(10.005_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fc_interval_f32(
-            0,
-            0.0_f32,
-            0.9_f32,
-            0.01_f32,
-            10.005_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fc_interval(
+                0,
+                f64::from(0.0_f32),
+                f64::from(0.9_f32),
+                f64::from(0.01_f32),
+                f64::from(10.005_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fc_interval_f32(
+                0,
+                0.0_f32,
+                0.9_f32,
+                0.01_f32,
+                10.005_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -2045,29 +2349,34 @@ fn fc_interval_forms() {
 fn fraction_interval_bayes_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_bayes(
-            5,
-            10,
-            0.683,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_bayes_ratio(
-            5,
-            10,
-            RmRatio {
-                num: 683,
-                den: 1000,
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_bayes(
+                5,
+                10,
+                0.683,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_bayes_ratio(
+                5,
+                10,
+                RmRatio {
+                    num: 683,
+                    den: 1_000,
+                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2102,26 +2411,31 @@ fn fraction_interval_bayes_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_bayes(
-            5,
-            10,
-            683.0,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_bayes_i64(
-            5,
-            10,
-            683,
-            1,
-            1,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_bayes(
+                5,
+                10,
+                683.0,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_bayes_i64(
+                5,
+                10,
+                683,
+                1,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2140,26 +2454,31 @@ fn fraction_interval_bayes_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_bayes(
-            5,
-            10,
-            f64::from(0.683_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_bayes_f32(
-            5,
-            10,
-            0.683_f32,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_bayes(
+                5,
+                10,
+                f64::from(0.683_f32),
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_bayes_f32(
+                5,
+                10,
+                0.683_f32,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -2171,24 +2490,29 @@ fn fraction_interval_bayes_forms() {
 fn fraction_median_bayes_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_median_bayes(
-            0,
-            1,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_median_bayes_ratio(
-            0,
-            1,
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_median_bayes(
+                0,
+                1,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_median_bayes_ratio(
+                0,
+                1,
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2221,24 +2545,29 @@ fn fraction_median_bayes_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_median_bayes(
-            0,
-            1,
-            1.0,
-            1.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_median_bayes_i64(
-            0,
-            1,
-            1,
-            1,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_median_bayes(
+                0,
+                1,
+                1.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_median_bayes_i64(
+                0,
+                1,
+                1,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2256,26 +2585,32 @@ fn fraction_median_bayes_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_median_bayes(
-            0,
-            1,
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_median_bayes_f32(
-            0,
-            1,
-            1.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_median_bayes(
+                0,
+                1,
+                f64::from(1.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_median_bayes_f32(
+                0,
+                1,
+                1.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2285,22 +2620,27 @@ fn fraction_median_bayes_forms() {
 fn fraction_interval_exact_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_exact(
-            0,
-            10,
-            0.9,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_exact_ratio(
-            0,
-            10,
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_exact(
+                0,
+                10,
+                0.9,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_exact_ratio(
+                0,
+                10,
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2331,22 +2671,27 @@ fn fraction_interval_exact_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_exact(
-            0,
-            10,
-            9.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_exact_i64(
-            0,
-            10,
-            9,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_exact(
+                0,
+                10,
+                9.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_exact_i64(
+                0,
+                10,
+                9,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2363,22 +2708,27 @@ fn fraction_interval_exact_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_exact(
-            0,
-            10,
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_exact_f32(
-            0,
-            10,
-            0.9_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_exact(
+                0,
+                10,
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_exact_f32(
+                0,
+                10,
+                0.9_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -2390,22 +2740,27 @@ fn fraction_interval_exact_forms() {
 fn fraction_interval_wilson_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_wilson(
-            0,
-            10,
-            0.95,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_wilson_ratio(
-            0,
-            10,
-            RmRatio { num: 19, den: 20 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_wilson(
+                0,
+                10,
+                0.95,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_wilson_ratio(
+                0,
+                10,
+                RmRatio { num: 19, den: 20 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2436,22 +2791,27 @@ fn fraction_interval_wilson_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_wilson(
-            0,
-            10,
-            19.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_wilson_i64(
-            0,
-            10,
-            19,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_wilson(
+                0,
+                10,
+                19.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_wilson_i64(
+                0,
+                10,
+                19,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2468,22 +2828,27 @@ fn fraction_interval_wilson_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_fraction_interval_wilson(
-            0,
-            10,
-            f64::from(0.95_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_fraction_interval_wilson_f32(
-            0,
-            10,
-            0.95_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_fraction_interval_wilson(
+                0,
+                10,
+                f64::from(0.95_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_fraction_interval_wilson_f32(
+                0,
+                10,
+                0.95_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -2495,22 +2860,27 @@ fn fraction_interval_wilson_forms() {
 fn gross_vitells_p_global_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_gross_vitells_p_global(
-            1.0,
-            0.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_gross_vitells_p_global_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_gross_vitells_p_global(
+                1.0,
+                0.0,
+                0.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_gross_vitells_p_global_ratio(
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2541,22 +2911,21 @@ fn gross_vitells_p_global_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_gross_vitells_p_global(
-            1.0,
-            0.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_gross_vitells_p_global_i64(
-            1,
-            0,
-            0,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_gross_vitells_p_global(
+                1.0,
+                0.0,
+                0.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_gross_vitells_p_global_i64(1, 0, 0, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2573,24 +2942,30 @@ fn gross_vitells_p_global_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_gross_vitells_p_global(
-            f64::from(1.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_gross_vitells_p_global_f32(
-            1.0_f32,
-            0.0_f32,
-            0.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_gross_vitells_p_global(
+                f64::from(1.0_f32),
+                f64::from(0.0_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_gross_vitells_p_global_f32(
+                1.0_f32,
+                0.0_f32,
+                0.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2600,16 +2975,21 @@ fn gross_vitells_p_global_forms() {
 fn trials_factor_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_trials_factor(4.0, 0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_trials_factor_ratio(
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_trials_factor(4.0, 0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_trials_factor_ratio(
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2640,10 +3020,15 @@ fn trials_factor_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_trials_factor(4.0, 0.0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_trials_factor_i64(4, 0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_trials_factor(4.0, 0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_trials_factor_i64(4, 0, 1, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2660,24 +3045,30 @@ fn trials_factor_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_trials_factor(
-            f64::from(4.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_trials_factor_f32(
-            4.0_f32,
-            0.0_f32,
-            1.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_trials_factor(
+                f64::from(4.0_f32),
+                f64::from(0.0_f32),
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_trials_factor_f32(
+                4.0_f32,
+                0.0_f32,
+                1.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2687,18 +3078,23 @@ fn trials_factor_forms() {
 fn sidak_p_global_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_sidak_p_global(1e-12, 100.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_sidak_p_global_ratio(
-            RmRatio {
-                num: 1,
-                den: 1000000000000,
-            },
-            RmRatio { num: 100, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_sidak_p_global(1e-12, 100.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_sidak_p_global_ratio(
+                RmRatio {
+                    num: 1,
+                    den: 1_000_000_000_000,
+                },
+                RmRatio { num: 100, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2727,10 +3123,15 @@ fn sidak_p_global_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_sidak_p_global(1.0, 100.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_sidak_p_global_i64(1, 100, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_sidak_p_global(1.0, 100.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_sidak_p_global_i64(1, 100, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2746,22 +3147,28 @@ fn sidak_p_global_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_sidak_p_global(
-            f64::from(1e-12_f32),
-            f64::from(100.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_sidak_p_global_f32(
-            1e-12_f32,
-            100.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_sidak_p_global(
+                f64::from(1e-12_f32),
+                f64::from(100.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_sidak_p_global_f32(
+                1e-12_f32,
+                100.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2771,15 +3178,19 @@ fn sidak_p_global_forms() {
 fn upper_limit_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_upper_limit(0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_upper_limit_ratio(
-            0,
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_upper_limit(0, 0.9, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_upper_limit_ratio(
+                0,
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2808,10 +3219,13 @@ fn upper_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_upper_limit(0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_upper_limit_i64(0, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_upper_limit(0, 9.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_upper_limit_i64(0, 9, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2827,17 +3241,23 @@ fn upper_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_upper_limit(
-            0,
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_upper_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_upper_limit(
+                0,
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_upper_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2847,15 +3267,19 @@ fn upper_limit_forms() {
 fn lower_limit_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lower_limit(0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_lower_limit_ratio(
-            0,
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_lower_limit(0, 0.9, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_lower_limit_ratio(
+                0,
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2884,10 +3308,13 @@ fn lower_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lower_limit(0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_lower_limit_i64(0, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_lower_limit(0, 9.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_lower_limit_i64(0, 9, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2903,17 +3330,23 @@ fn lower_limit_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_lower_limit(
-            0,
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_lower_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_lower_limit(
+                0,
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_lower_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -2923,15 +3356,20 @@ fn lower_limit_forms() {
 fn central_interval_forms() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_central_interval(0, 0.9, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_central_interval_ratio(
-            0,
-            RmRatio { num: 9, den: 10 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_central_interval(0, 0.9, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_central_interval_ratio(
+                0,
+                RmRatio { num: 9, den: 10 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2960,10 +3398,15 @@ fn central_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_central_interval(0, 9.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_central_interval_i64(0, 9, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_central_interval(0, 9.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_central_interval_i64(0, 9, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -2979,16 +3422,20 @@ fn central_interval_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_central_interval(
-            0,
-            f64::from(0.9_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_central_interval_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_central_interval(
+                0,
+                f64::from(0.9_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_central_interval_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
@@ -3000,14 +3447,17 @@ fn central_interval_forms() {
 fn normal_sf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_normal_sf(0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_normal_sf_ratio(
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_normal_sf(0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_normal_sf_ratio(
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3034,10 +3484,11 @@ fn normal_sf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_normal_sf(0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_normal_sf_i64(0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_normal_sf(0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe { rm_physstats_normal_sf_i64(0, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3052,13 +3503,17 @@ fn normal_sf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a =
-            rm_physstats_normal_sf(f64::from(0.0_f32), &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_normal_sf_f32(0.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_normal_sf(f64::from(0.0_f32), &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_normal_sf_f32(0.0_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3068,14 +3523,17 @@ fn normal_sf_forms() {
 fn normal_cdf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_normal_cdf(-1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_normal_cdf_ratio(
-            RmRatio { num: -1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_normal_cdf(-1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_normal_cdf_ratio(
+                RmRatio { num: -1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3102,10 +3560,11 @@ fn normal_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_normal_cdf(-1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_normal_cdf_i64(-1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_normal_cdf(-1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe { rm_physstats_normal_cdf_i64(-1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3120,16 +3579,22 @@ fn normal_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_normal_cdf(
-            f64::from(-1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_normal_cdf_f32(-1.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_normal_cdf(
+                f64::from(-1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_normal_cdf_f32(-1.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3139,14 +3604,17 @@ fn normal_cdf_forms() {
 fn z_from_p_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_z_from_p(0.5, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_z_from_p_ratio(
-            RmRatio { num: 1, den: 2 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_z_from_p(0.5, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_z_from_p_ratio(
+                RmRatio { num: 1, den: 2 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3173,10 +3641,11 @@ fn z_from_p_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_z_from_p(1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_z_from_p_i64(1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe { rm_physstats_z_from_p(1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe { rm_physstats_z_from_p_i64(1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3191,12 +3660,17 @@ fn z_from_p_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_z_from_p(f64::from(0.5_f32), &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_z_from_p_f32(0.5_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_z_from_p(f64::from(0.5_f32), &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_z_from_p_f32(0.5_f32, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3206,16 +3680,20 @@ fn z_from_p_forms() {
 fn li_ma_z_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_li_ma_z(0, 0, 0.5, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_li_ma_z_ratio(
-            0,
-            0,
-            RmRatio { num: 1, den: 2 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_li_ma_z(0, 0, 0.5, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_li_ma_z_ratio(
+                0,
+                0,
+                RmRatio { num: 1, den: 2 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3246,10 +3724,13 @@ fn li_ma_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_li_ma_z(0, 0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_li_ma_z_i64(0, 0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_li_ma_z(0, 0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_li_ma_z_i64(0, 0, 1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3266,18 +3747,24 @@ fn li_ma_z_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_li_ma_z(
-            0,
-            0,
-            f64::from(0.5_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_li_ma_z_f32(0, 0, 0.5_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_li_ma_z(
+                0,
+                0,
+                f64::from(0.5_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_li_ma_z_f32(0, 0, 0.5_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3287,24 +3774,22 @@ fn li_ma_z_forms() {
 fn onoff_profile_b_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_profile_b(
-            10,
-            20,
-            2.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_onoff_profile_b_ratio(
-            10,
-            20,
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_profile_b(10, 20, 2.0, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_profile_b_ratio(
+                10,
+                20,
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3337,18 +3822,15 @@ fn onoff_profile_b_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_profile_b(
-            10,
-            20,
-            2.0,
-            0.0,
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b =
-            rm_physstats_onoff_profile_b_i64(10, 20, 2, 0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_profile_b(10, 20, 2.0, 0.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_profile_b_i64(10, 20, 2, 0, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3366,26 +3848,32 @@ fn onoff_profile_b_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_profile_b(
-            10,
-            20,
-            f64::from(2.0_f32),
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_onoff_profile_b_f32(
-            10,
-            20,
-            2.0_f32,
-            0.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_profile_b(
+                10,
+                20,
+                f64::from(2.0_f32),
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_profile_b_f32(
+                10,
+                20,
+                2.0_f32,
+                0.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3395,17 +3883,22 @@ fn onoff_profile_b_forms() {
 fn onoff_q_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_q(40, 100, 4.0, 15.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_q_ratio(
-            40,
-            100,
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 15, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_q(40, 100, 4.0, 15.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_q_ratio(
+                40,
+                100,
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 15, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3438,10 +3931,15 @@ fn onoff_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_q(40, 100, 4.0, 15.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_q_i64(40, 100, 4, 15, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_q(40, 100, 4.0, 15.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_q_i64(40, 100, 4, 15, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3459,26 +3957,32 @@ fn onoff_q_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_q(
-            40,
-            100,
-            f64::from(4.0_f32),
-            f64::from(15.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_onoff_q_f32(
-            40,
-            100,
-            4.0_f32,
-            15.0_f32,
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_q(
+                40,
+                100,
+                f64::from(4.0_f32),
+                f64::from(15.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_q_f32(
+                40,
+                100,
+                4.0_f32,
+                15.0_f32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3488,16 +3992,20 @@ fn onoff_q_forms() {
 fn onoff_p_bi_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_p_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_p_bi_ratio(
-            1,
-            0,
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_onoff_p_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_p_bi_ratio(
+                1,
+                0,
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3528,10 +4036,13 @@ fn onoff_p_bi_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_p_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_p_bi_i64(1, 0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_onoff_p_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_onoff_p_bi_i64(1, 0, 1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3548,18 +4059,24 @@ fn onoff_p_bi_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_p_bi(
-            1,
-            0,
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_onoff_p_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_p_bi(
+                1,
+                0,
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_p_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3569,16 +4086,20 @@ fn onoff_p_bi_forms() {
 fn onoff_z_bi_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_z_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_z_bi_ratio(
-            1,
-            0,
-            RmRatio { num: 1, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_onoff_z_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_z_bi_ratio(
+                1,
+                0,
+                RmRatio { num: 1, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3609,10 +4130,13 @@ fn onoff_z_bi_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_z_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_onoff_z_bi_i64(1, 0, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_onoff_z_bi(1, 0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_onoff_z_bi_i64(1, 0, 1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3629,18 +4153,24 @@ fn onoff_z_bi_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_onoff_z_bi(
-            1,
-            0,
-            f64::from(1.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_onoff_z_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_onoff_z_bi(
+                1,
+                0,
+                f64::from(1.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_onoff_z_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3650,15 +4180,19 @@ fn onoff_z_bi_forms() {
 fn poisson_pmf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_pmf(0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_pmf_ratio(
-            0,
-            RmRatio { num: 0, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_pmf(0, 0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_pmf_ratio(
+                0,
+                RmRatio { num: 0, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3687,10 +4221,13 @@ fn poisson_pmf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_pmf(0, 0.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_pmf_i64(0, 0, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_pmf(0, 0.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_poisson_pmf_i64(0, 0, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3706,17 +4243,23 @@ fn poisson_pmf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_pmf(
-            0,
-            f64::from(0.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_poisson_pmf_f32(0, 0.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_poisson_pmf(
+                0,
+                f64::from(0.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_pmf_f32(0, 0.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3726,15 +4269,19 @@ fn poisson_pmf_forms() {
 fn poisson_cdf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_cdf(2, 3.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_cdf_ratio(
-            2,
-            RmRatio { num: 3, den: 1 },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_cdf(2, 3.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_cdf_ratio(
+                2,
+                RmRatio { num: 3, den: 1 },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3763,10 +4310,13 @@ fn poisson_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_cdf(2, 3.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_cdf_i64(2, 3, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_cdf(2, 3.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_poisson_cdf_i64(2, 3, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3782,17 +4332,23 @@ fn poisson_cdf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_cdf(
-            2,
-            f64::from(3.0_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_poisson_cdf_f32(2, 3.0_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_poisson_cdf(
+                2,
+                f64::from(3.0_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_cdf_f32(2, 3.0_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }
@@ -3802,18 +4358,22 @@ fn poisson_cdf_forms() {
 fn poisson_sf_forms() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_sf(1, 1e-09, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_sf_ratio(
-            1,
-            RmRatio {
-                num: 1,
-                den: 1000000000,
-            },
-            &raw mut actual,
-            core::ptr::null_mut(),
-        );
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_sf(1, 1e-09, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_sf_ratio(
+                1,
+                RmRatio {
+                    num: 1,
+                    den: 1_000_000_000,
+                },
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3842,10 +4402,13 @@ fn poisson_sf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_sf(1, 1.0, &raw mut expected, core::ptr::null_mut());
-        let b = rm_physstats_poisson_sf_i64(1, 1, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a =
+            unsafe { rm_physstats_poisson_sf(1, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b =
+            unsafe { rm_physstats_poisson_sf_i64(1, 1, &raw mut actual, core::ptr::null_mut()) };
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
@@ -3861,17 +4424,23 @@ fn poisson_sf_forms() {
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
-    // SAFETY: All outputs are live, aligned, separate storage.
-    unsafe {
-        let a = rm_physstats_poisson_sf(
-            1,
-            f64::from(1e-09_f32),
-            &raw mut expected,
-            core::ptr::null_mut(),
-        );
-        let b = rm_physstats_poisson_sf_f32(1, 1e-09_f32, &raw mut actual, core::ptr::null_mut());
+    {
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let a = unsafe {
+            rm_physstats_poisson_sf(
+                1,
+                f64::from(1e-09_f32),
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: All outputs are live, aligned, separate storage.
+        let b = unsafe {
+            rm_physstats_poisson_sf_f32(1, 1e-09_f32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(a, b);
-        for (got, want) in [(f64::from(actual), expected)] {
+        {
+            let (got, want) = (f64::from(actual), expected);
             assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
         }
     }

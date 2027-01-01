@@ -98,14 +98,12 @@ def comparison(form: str, out_type: str) -> str:
         return text + '        assert_eq!(format!("{expected:?}"), format!("{actual:?}"));\n'
     if "f64" not in out_type:
         return text + "        assert_eq!(actual, expected);\n"
-    pairs = (
-        "actual.into_iter().map(f64::from).zip(expected)"
-        if out_type.startswith("[")
-        else "[(f64::from(actual), expected)]"
-    )
+    if out_type.startswith("["):
+        text += "        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {\n"
+    else:
+        text += "        { let (got, want) = (f64::from(actual), expected);\n"
     return (
         text
-        + f"        for (got, want) in {pairs} {{\n"
         + "            assert!(a != 0 || (got - want).abs() <= "
         + "2e-4 * (1.0 + want.abs()));\n        }\n"
     )
@@ -136,7 +134,7 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
                 args.append(str(int(value)))
                 plain.append(str(int(value)))
             elif form == "ratio":
-                args.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
+                args.append(f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}")
                 plain.append(f"{float(value)!r}")
             elif form == "i64":
                 args.append(str(value.numerator))
@@ -147,14 +145,16 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
         text += f"    let mut expected: {out_type} = {init};\n"
         form_type = out_type.replace("f64", "f32") if form == "f32" else out_type
         text += f"    let mut actual: {form_type} = {init};\n"
-        text += "    // SAFETY: All outputs are live, aligned, separate storage.\n    unsafe {\n"
+        text += "    {\n"
+        text += "        // SAFETY: All outputs are live, aligned, separate storage.\n"
         text += (
-            f"        let a = {name}({', '.join(plain)}, "
-            "&raw mut expected, core::ptr::null_mut());\n"
+            f"        let a = unsafe {{ {name}({', '.join(plain)}, "
+            "&raw mut expected, core::ptr::null_mut()) };\n"
         )
+        text += "        // SAFETY: All outputs are live, aligned, separate storage.\n"
         text += (
-            f"        let b = {name}_{form}({', '.join(args)}, "
-            "&raw mut actual, core::ptr::null_mut());\n"
+            f"        let b = unsafe {{ {name}_{form}({', '.join(args)}, "
+            "&raw mut actual, core::ptr::null_mut()) };\n"
         )
         text += comparison(form, out_type)
         text += "    }\n"

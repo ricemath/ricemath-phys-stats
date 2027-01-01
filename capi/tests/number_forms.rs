@@ -9,10 +9,12 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
     let mut lost = Vec::new();
     for line in index.lines().skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        if *fields.get(2).unwrap() == "-" {
+        let [_, name, plain, ..] = fields.as_slice() else {
+            panic!("bad index row");
+        };
+        if *plain == "-" {
             continue;
         }
-        let name = *fields.get(1).unwrap();
         let row = coverage
             .lines()
             .find(|row| row.starts_with(&format!("{name}\t")));
@@ -21,12 +23,15 @@ fn missing(index: &str, header: &str, coverage: &str) -> Vec<String> {
             continue;
         };
         let columns: Vec<_> = row.split('\t').collect();
-        for (at, suffix) in [(1, "f32"), (2, "ratio"), (3, "i64")] {
-            if *columns.get(at).unwrap() == "yes" {
+        let [_, single, ratio, integer, reason] = columns.as_slice() else {
+            panic!("bad coverage row");
+        };
+        for (present, suffix) in [(single, "f32"), (ratio, "ratio"), (integer, "i64")] {
+            if *present == "yes" {
                 if !header.contains(&format!("rm_physstats_{name}_{suffix}(")) {
                     lost.push(format!("{name}_{suffix}"));
                 }
-            } else if columns.get(4).unwrap().is_empty() {
+            } else if reason.is_empty() {
                 lost.push(format!("{name}_{suffix}: no reason"));
             }
         }
