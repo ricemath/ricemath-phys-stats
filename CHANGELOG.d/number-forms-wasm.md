@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms from the number-form inventory, with signed 64-bit bigint validation, matching TypeScript types and coverage tests.
