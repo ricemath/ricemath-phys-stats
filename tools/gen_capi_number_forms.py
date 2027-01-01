@@ -56,7 +56,7 @@ def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
         for p in real
     )
     passed = ", ".join(p for p, _ in params)
-    return f"""/// The `{form}` input form of [`{name}`].
+    return f"""/// The `{form}` input form of [`{name}`](crate::{name}).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]

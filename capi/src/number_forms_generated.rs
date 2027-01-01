@@ -2,7 +2,7 @@
 //! Scalar integer and ratio input forms.
 use super::{RmPhysstatsErrorDetail, RmRatio, finish, input, run};
 
-/// The `ratio` input form of [`rm_physstats_asimov_discovery_z`].
+/// The `ratio` input form of [`rm_physstats_asimov_discovery_z`](crate::rm_physstats_asimov_discovery_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -29,7 +29,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_discovery_z_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_asimov_discovery_z`].
+/// The `i64` input form of [`rm_physstats_asimov_discovery_z`](crate::rm_physstats_asimov_discovery_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -61,7 +61,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_discovery_z_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_asimov_discovery_z_unc`].
+/// The `ratio` input form of [`rm_physstats_asimov_discovery_z_unc`](crate::rm_physstats_asimov_discovery_z_unc).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -94,7 +94,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_discovery_z_unc_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_asimov_discovery_z_unc`].
+/// The `i64` input form of [`rm_physstats_asimov_discovery_z_unc`](crate::rm_physstats_asimov_discovery_z_unc).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -139,7 +139,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_discovery_z_unc_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_asimov_exclusion_z`].
+/// The `ratio` input form of [`rm_physstats_asimov_exclusion_z`](crate::rm_physstats_asimov_exclusion_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -166,7 +166,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_exclusion_z_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_asimov_exclusion_z`].
+/// The `i64` input form of [`rm_physstats_asimov_exclusion_z`](crate::rm_physstats_asimov_exclusion_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -198,7 +198,7 @@ pub unsafe extern "C" fn rm_physstats_asimov_exclusion_z_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_p_value_from_q`].
+/// The `ratio` input form of [`rm_physstats_p_value_from_q`](crate::rm_physstats_p_value_from_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -224,7 +224,7 @@ pub unsafe extern "C" fn rm_physstats_p_value_from_q_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_p_value_from_q`].
+/// The `i64` input form of [`rm_physstats_p_value_from_q`](crate::rm_physstats_p_value_from_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -250,7 +250,7 @@ pub unsafe extern "C" fn rm_physstats_p_value_from_q_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_p_value_q_tilde`].
+/// The `ratio` input form of [`rm_physstats_p_value_q_tilde`](crate::rm_physstats_p_value_q_tilde).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -281,7 +281,7 @@ pub unsafe extern "C" fn rm_physstats_p_value_q_tilde_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_p_value_q_tilde`].
+/// The `i64` input form of [`rm_physstats_p_value_q_tilde`](crate::rm_physstats_p_value_q_tilde).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -323,7 +323,7 @@ pub unsafe extern "C" fn rm_physstats_p_value_q_tilde_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_cls_from_q`].
+/// The `ratio` input form of [`rm_physstats_cls_from_q`](crate::rm_physstats_cls_from_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -350,7 +350,7 @@ pub unsafe extern "C" fn rm_physstats_cls_from_q_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_cls_from_q`].
+/// The `i64` input form of [`rm_physstats_cls_from_q`](crate::rm_physstats_cls_from_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -388,7 +388,7 @@ pub unsafe extern "C" fn rm_physstats_cls_from_q_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_expected_cls_limit`].
+/// The `ratio` input form of [`rm_physstats_expected_cls_limit`](crate::rm_physstats_expected_cls_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -427,7 +427,7 @@ pub unsafe extern "C" fn rm_physstats_expected_cls_limit_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_expected_cls_limit`].
+/// The `i64` input form of [`rm_physstats_expected_cls_limit`](crate::rm_physstats_expected_cls_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -472,7 +472,7 @@ pub unsafe extern "C" fn rm_physstats_expected_cls_limit_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_beta_cdf`].
+/// The `ratio` input form of [`rm_physstats_beta_cdf`](crate::rm_physstats_beta_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -505,7 +505,7 @@ pub unsafe extern "C" fn rm_physstats_beta_cdf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_beta_cdf`].
+/// The `i64` input form of [`rm_physstats_beta_cdf`](crate::rm_physstats_beta_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -544,7 +544,7 @@ pub unsafe extern "C" fn rm_physstats_beta_cdf_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_beta_quantile`].
+/// The `ratio` input form of [`rm_physstats_beta_quantile`](crate::rm_physstats_beta_quantile).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -577,7 +577,7 @@ pub unsafe extern "C" fn rm_physstats_beta_quantile_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_beta_quantile`].
+/// The `i64` input form of [`rm_physstats_beta_quantile`](crate::rm_physstats_beta_quantile).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -616,7 +616,7 @@ pub unsafe extern "C" fn rm_physstats_beta_quantile_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_cls_values`].
+/// The `ratio` input form of [`rm_physstats_cls_values`](crate::rm_physstats_cls_values).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -649,7 +649,7 @@ pub unsafe extern "C" fn rm_physstats_cls_values_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_cls_values`].
+/// The `i64` input form of [`rm_physstats_cls_values`](crate::rm_physstats_cls_values).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -687,7 +687,7 @@ pub unsafe extern "C" fn rm_physstats_cls_values_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_cls_upper_limit`].
+/// The `ratio` input form of [`rm_physstats_cls_upper_limit`](crate::rm_physstats_cls_upper_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -720,7 +720,7 @@ pub unsafe extern "C" fn rm_physstats_cls_upper_limit_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_cls_upper_limit`].
+/// The `i64` input form of [`rm_physstats_cls_upper_limit`](crate::rm_physstats_cls_upper_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -758,7 +758,7 @@ pub unsafe extern "C" fn rm_physstats_cls_upper_limit_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_cls_expected_limits`].
+/// The `ratio` input form of [`rm_physstats_cls_expected_limits`](crate::rm_physstats_cls_expected_limits).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -785,7 +785,7 @@ pub unsafe extern "C" fn rm_physstats_cls_expected_limits_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_cls_expected_limits`].
+/// The `i64` input form of [`rm_physstats_cls_expected_limits`](crate::rm_physstats_cls_expected_limits).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -817,7 +817,7 @@ pub unsafe extern "C" fn rm_physstats_cls_expected_limits_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_count_ratio_interval`].
+/// The `ratio` input form of [`rm_physstats_count_ratio_interval`](crate::rm_physstats_count_ratio_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -882,7 +882,7 @@ pub unsafe extern "C" fn rm_physstats_count_ratio_interval_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_count_ratio_interval`].
+/// The `i64` input form of [`rm_physstats_count_ratio_interval`](crate::rm_physstats_count_ratio_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -971,7 +971,7 @@ pub unsafe extern "C" fn rm_physstats_count_ratio_interval_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_hardness_ratio_interval`].
+/// The `ratio` input form of [`rm_physstats_hardness_ratio_interval`](crate::rm_physstats_hardness_ratio_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1045,7 +1045,7 @@ pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_hardness_ratio_interval`].
+/// The `i64` input form of [`rm_physstats_hardness_ratio_interval`](crate::rm_physstats_hardness_ratio_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1143,7 +1143,7 @@ pub unsafe extern "C" fn rm_physstats_hardness_ratio_interval_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_discovery_p_value`].
+/// The `ratio` input form of [`rm_physstats_discovery_p_value`](crate::rm_physstats_discovery_p_value).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1170,7 +1170,7 @@ pub unsafe extern "C" fn rm_physstats_discovery_p_value_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_discovery_p_value`].
+/// The `i64` input form of [`rm_physstats_discovery_p_value`](crate::rm_physstats_discovery_p_value).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1197,7 +1197,7 @@ pub unsafe extern "C" fn rm_physstats_discovery_p_value_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_lr_discovery_z`].
+/// The `ratio` input form of [`rm_physstats_lr_discovery_z`](crate::rm_physstats_lr_discovery_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1224,7 +1224,7 @@ pub unsafe extern "C" fn rm_physstats_lr_discovery_z_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_lr_discovery_z`].
+/// The `i64` input form of [`rm_physstats_lr_discovery_z`](crate::rm_physstats_lr_discovery_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1251,7 +1251,7 @@ pub unsafe extern "C" fn rm_physstats_lr_discovery_z_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_discovery_count`].
+/// The `ratio` input form of [`rm_physstats_discovery_count`](crate::rm_physstats_discovery_count).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1278,7 +1278,7 @@ pub unsafe extern "C" fn rm_physstats_discovery_count_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_discovery_count`].
+/// The `i64` input form of [`rm_physstats_discovery_count`](crate::rm_physstats_discovery_count).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1310,7 +1310,7 @@ pub unsafe extern "C" fn rm_physstats_discovery_count_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fc_gauss_acceptance`].
+/// The `ratio` input form of [`rm_physstats_fc_gauss_acceptance`](crate::rm_physstats_fc_gauss_acceptance).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1337,7 +1337,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_acceptance_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fc_gauss_acceptance`].
+/// The `i64` input form of [`rm_physstats_fc_gauss_acceptance`](crate::rm_physstats_fc_gauss_acceptance).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1369,7 +1369,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_acceptance_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fc_gauss_interval`].
+/// The `ratio` input form of [`rm_physstats_fc_gauss_interval`](crate::rm_physstats_fc_gauss_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1396,7 +1396,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_interval_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fc_gauss_interval`].
+/// The `i64` input form of [`rm_physstats_fc_gauss_interval`](crate::rm_physstats_fc_gauss_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1428,7 +1428,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_interval_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fc_gauss_interval_sigma`].
+/// The `ratio` input form of [`rm_physstats_fc_gauss_interval_sigma`](crate::rm_physstats_fc_gauss_interval_sigma).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1461,7 +1461,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_interval_sigma_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fc_gauss_interval_sigma`].
+/// The `i64` input form of [`rm_physstats_fc_gauss_interval_sigma`](crate::rm_physstats_fc_gauss_interval_sigma).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1500,7 +1500,7 @@ pub unsafe extern "C" fn rm_physstats_fc_gauss_interval_sigma_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fc_acceptance`].
+/// The `ratio` input form of [`rm_physstats_fc_acceptance`](crate::rm_physstats_fc_acceptance).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1533,7 +1533,7 @@ pub unsafe extern "C" fn rm_physstats_fc_acceptance_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fc_acceptance`].
+/// The `i64` input form of [`rm_physstats_fc_acceptance`](crate::rm_physstats_fc_acceptance).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1572,7 +1572,7 @@ pub unsafe extern "C" fn rm_physstats_fc_acceptance_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fc_interval`].
+/// The `ratio` input form of [`rm_physstats_fc_interval`](crate::rm_physstats_fc_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1616,7 +1616,7 @@ pub unsafe extern "C" fn rm_physstats_fc_interval_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fc_interval`].
+/// The `i64` input form of [`rm_physstats_fc_interval`](crate::rm_physstats_fc_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1666,7 +1666,7 @@ pub unsafe extern "C" fn rm_physstats_fc_interval_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fraction_interval_bayes`].
+/// The `ratio` input form of [`rm_physstats_fraction_interval_bayes`](crate::rm_physstats_fraction_interval_bayes).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1718,7 +1718,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_bayes_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fraction_interval_bayes`].
+/// The `i64` input form of [`rm_physstats_fraction_interval_bayes`](crate::rm_physstats_fraction_interval_bayes).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1782,7 +1782,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_bayes_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fraction_median_bayes`].
+/// The `ratio` input form of [`rm_physstats_fraction_median_bayes`](crate::rm_physstats_fraction_median_bayes).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1819,7 +1819,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_median_bayes_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fraction_median_bayes`].
+/// The `i64` input form of [`rm_physstats_fraction_median_bayes`](crate::rm_physstats_fraction_median_bayes).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1873,7 +1873,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_median_bayes_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fraction_interval_exact`].
+/// The `ratio` input form of [`rm_physstats_fraction_interval_exact`](crate::rm_physstats_fraction_interval_exact).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1906,7 +1906,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_exact_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fraction_interval_exact`].
+/// The `i64` input form of [`rm_physstats_fraction_interval_exact`](crate::rm_physstats_fraction_interval_exact).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1939,7 +1939,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_exact_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_fraction_interval_wilson`].
+/// The `ratio` input form of [`rm_physstats_fraction_interval_wilson`](crate::rm_physstats_fraction_interval_wilson).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -1972,7 +1972,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_wilson_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_fraction_interval_wilson`].
+/// The `i64` input form of [`rm_physstats_fraction_interval_wilson`](crate::rm_physstats_fraction_interval_wilson).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2005,7 +2005,7 @@ pub unsafe extern "C" fn rm_physstats_fraction_interval_wilson_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_gross_vitells_p_global`].
+/// The `ratio` input form of [`rm_physstats_gross_vitells_p_global`](crate::rm_physstats_gross_vitells_p_global).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2044,7 +2044,7 @@ pub unsafe extern "C" fn rm_physstats_gross_vitells_p_global_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_gross_vitells_p_global`].
+/// The `i64` input form of [`rm_physstats_gross_vitells_p_global`](crate::rm_physstats_gross_vitells_p_global).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2083,7 +2083,7 @@ pub unsafe extern "C" fn rm_physstats_gross_vitells_p_global_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_trials_factor`].
+/// The `ratio` input form of [`rm_physstats_trials_factor`](crate::rm_physstats_trials_factor).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2122,7 +2122,7 @@ pub unsafe extern "C" fn rm_physstats_trials_factor_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_trials_factor`].
+/// The `i64` input form of [`rm_physstats_trials_factor`](crate::rm_physstats_trials_factor).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2161,7 +2161,7 @@ pub unsafe extern "C" fn rm_physstats_trials_factor_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_sidak_p_global`].
+/// The `ratio` input form of [`rm_physstats_sidak_p_global`](crate::rm_physstats_sidak_p_global).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2192,7 +2192,7 @@ pub unsafe extern "C" fn rm_physstats_sidak_p_global_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_sidak_p_global`].
+/// The `i64` input form of [`rm_physstats_sidak_p_global`](crate::rm_physstats_sidak_p_global).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2240,7 +2240,7 @@ pub unsafe extern "C" fn rm_physstats_sidak_p_global_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_upper_limit`].
+/// The `ratio` input form of [`rm_physstats_upper_limit`](crate::rm_physstats_upper_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2267,7 +2267,7 @@ pub unsafe extern "C" fn rm_physstats_upper_limit_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_upper_limit`].
+/// The `i64` input form of [`rm_physstats_upper_limit`](crate::rm_physstats_upper_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2294,7 +2294,7 @@ pub unsafe extern "C" fn rm_physstats_upper_limit_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_lower_limit`].
+/// The `ratio` input form of [`rm_physstats_lower_limit`](crate::rm_physstats_lower_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2321,7 +2321,7 @@ pub unsafe extern "C" fn rm_physstats_lower_limit_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_lower_limit`].
+/// The `i64` input form of [`rm_physstats_lower_limit`](crate::rm_physstats_lower_limit).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2348,7 +2348,7 @@ pub unsafe extern "C" fn rm_physstats_lower_limit_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_central_interval`].
+/// The `ratio` input form of [`rm_physstats_central_interval`](crate::rm_physstats_central_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2375,7 +2375,7 @@ pub unsafe extern "C" fn rm_physstats_central_interval_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_central_interval`].
+/// The `i64` input form of [`rm_physstats_central_interval`](crate::rm_physstats_central_interval).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2402,7 +2402,7 @@ pub unsafe extern "C" fn rm_physstats_central_interval_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_normal_sf`].
+/// The `ratio` input form of [`rm_physstats_normal_sf`](crate::rm_physstats_normal_sf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2428,7 +2428,7 @@ pub unsafe extern "C" fn rm_physstats_normal_sf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_normal_sf`].
+/// The `i64` input form of [`rm_physstats_normal_sf`](crate::rm_physstats_normal_sf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2454,7 +2454,7 @@ pub unsafe extern "C" fn rm_physstats_normal_sf_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_normal_cdf`].
+/// The `ratio` input form of [`rm_physstats_normal_cdf`](crate::rm_physstats_normal_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2480,7 +2480,7 @@ pub unsafe extern "C" fn rm_physstats_normal_cdf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_normal_cdf`].
+/// The `i64` input form of [`rm_physstats_normal_cdf`](crate::rm_physstats_normal_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2506,7 +2506,7 @@ pub unsafe extern "C" fn rm_physstats_normal_cdf_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_z_from_p`].
+/// The `ratio` input form of [`rm_physstats_z_from_p`](crate::rm_physstats_z_from_p).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2532,7 +2532,7 @@ pub unsafe extern "C" fn rm_physstats_z_from_p_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_z_from_p`].
+/// The `i64` input form of [`rm_physstats_z_from_p`](crate::rm_physstats_z_from_p).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2558,7 +2558,7 @@ pub unsafe extern "C" fn rm_physstats_z_from_p_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_li_ma_z`].
+/// The `ratio` input form of [`rm_physstats_li_ma_z`](crate::rm_physstats_li_ma_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2591,7 +2591,7 @@ pub unsafe extern "C" fn rm_physstats_li_ma_z_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_li_ma_z`].
+/// The `i64` input form of [`rm_physstats_li_ma_z`](crate::rm_physstats_li_ma_z).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2624,7 +2624,7 @@ pub unsafe extern "C" fn rm_physstats_li_ma_z_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_onoff_profile_b`].
+/// The `ratio` input form of [`rm_physstats_onoff_profile_b`](crate::rm_physstats_onoff_profile_b).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2659,7 +2659,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_profile_b_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_onoff_profile_b`].
+/// The `i64` input form of [`rm_physstats_onoff_profile_b`](crate::rm_physstats_onoff_profile_b).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2699,7 +2699,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_profile_b_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_onoff_q`].
+/// The `ratio` input form of [`rm_physstats_onoff_q`](crate::rm_physstats_onoff_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2734,7 +2734,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_q_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_onoff_q`].
+/// The `i64` input form of [`rm_physstats_onoff_q`](crate::rm_physstats_onoff_q).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2774,7 +2774,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_q_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_onoff_p_bi`].
+/// The `ratio` input form of [`rm_physstats_onoff_p_bi`](crate::rm_physstats_onoff_p_bi).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2807,7 +2807,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_p_bi_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_onoff_p_bi`].
+/// The `i64` input form of [`rm_physstats_onoff_p_bi`](crate::rm_physstats_onoff_p_bi).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2840,7 +2840,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_p_bi_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_onoff_z_bi`].
+/// The `ratio` input form of [`rm_physstats_onoff_z_bi`](crate::rm_physstats_onoff_z_bi).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2873,7 +2873,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_z_bi_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_onoff_z_bi`].
+/// The `i64` input form of [`rm_physstats_onoff_z_bi`](crate::rm_physstats_onoff_z_bi).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2906,7 +2906,7 @@ pub unsafe extern "C" fn rm_physstats_onoff_z_bi_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_poisson_pmf`].
+/// The `ratio` input form of [`rm_physstats_poisson_pmf`](crate::rm_physstats_poisson_pmf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2933,7 +2933,7 @@ pub unsafe extern "C" fn rm_physstats_poisson_pmf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_poisson_pmf`].
+/// The `i64` input form of [`rm_physstats_poisson_pmf`](crate::rm_physstats_poisson_pmf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2960,7 +2960,7 @@ pub unsafe extern "C" fn rm_physstats_poisson_pmf_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_poisson_cdf`].
+/// The `ratio` input form of [`rm_physstats_poisson_cdf`](crate::rm_physstats_poisson_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -2987,7 +2987,7 @@ pub unsafe extern "C" fn rm_physstats_poisson_cdf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_poisson_cdf`].
+/// The `i64` input form of [`rm_physstats_poisson_cdf`](crate::rm_physstats_poisson_cdf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -3014,7 +3014,7 @@ pub unsafe extern "C" fn rm_physstats_poisson_cdf_i64(
     }
 }
 
-/// The `ratio` input form of [`rm_physstats_poisson_sf`].
+/// The `ratio` input form of [`rm_physstats_poisson_sf`](crate::rm_physstats_poisson_sf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
@@ -3041,7 +3041,7 @@ pub unsafe extern "C" fn rm_physstats_poisson_sf_ratio(
     }
 }
 
-/// The `i64` input form of [`rm_physstats_poisson_sf`].
+/// The `i64` input form of [`rm_physstats_poisson_sf`](crate::rm_physstats_poisson_sf).
 /// # Safety
 /// Pointers follow the same rules as the plain function.
 #[unsafe(no_mangle)]
