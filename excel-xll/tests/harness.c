@@ -172,7 +172,32 @@ static void test_row(HMODULE module, size_t row) {
         if (((rows[row].counts >> k) & 1U) != 0U) { check_invalid(address, row, sample, k, 1.5); check_invalid(address, row, sample, k, -1); }
     }
 }
-/* Every C export of the header (no f32 variant, no helper) needs a UDF row; a missing one is named. */
+/* Ratio and integer forms belong to the separate XLL number-form task.
+ * Match a registered plain function so an unrelated export still fails coverage. */
+static int deferred_number_form(const char *name) {
+    const char *endings[] = {"_ratio", "_i64"};
+    const size_t length = strlen(name);
+    for (size_t i = 0; i < sizeof(endings) / sizeof(endings[0]); ++i) {
+        const size_t suffix = strlen(endings[i]);
+        if (length <= suffix || strcmp(name + length - suffix, endings[i]) != 0) { continue; }
+        for (size_t row = 0; row < sizeof(rows) / sizeof(rows[0]); ++row) {
+            if (strlen(rows[row].c_name) == length - suffix &&
+                strncmp(name, rows[row].c_name, length - suffix) == 0) { return 1; }
+        }
+    }
+    return 0;
+}
+static void test_number_form_coverage(void) {
+    check(deferred_number_form("asimov_discovery_z_ratio"), "registered ratio form is deferred");
+    check(deferred_number_form("normal_sf_i64"), "registered integer form is deferred");
+    check(deferred_number_form("count_ratio_interval_ratio"), "ratio in plain name is retained");
+    check(!deferred_number_form("unknown_ratio"), "unknown ratio export still requires coverage");
+    check(!deferred_number_form("unknown_i64"), "unknown integer export still requires coverage");
+    check(!deferred_number_form("normal_sf"), "plain export still requires coverage");
+    check(!deferred_number_form("normal_sf_ratio_extra"), "only an ending is deferred");
+    check(!deferred_number_form("_ratio"), "empty plain name still requires coverage");
+}
+/* Every plain scalar C export of the header needs a UDF row; a missing one is named. */
 static void check_exports(const char *path) {
     FILE *file = fopen(path, "r");
     check(file != NULL, "C header readable");
@@ -186,7 +211,7 @@ static void check_exports(const char *path) {
         /* The four array functions take ranges of counts; the XLL passes scalar arguments only. */
         int array_function = strcmp(name, "cash") == 0 || strcmp(name, "cstat") == 0 ||
                              strcmp(name, "cstat_expected") == 0 || strcmp(name, "wstat") == 0;
-        if (array_function || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
+        if (array_function || deferred_number_form(name) || strcmp(name, "error_kind") == 0 || (length > 4 && strcmp(name + length - 4, "_f32") == 0)) { continue; }
         int found = 0;
         for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { found |= strcmp(rows[i].c_name, name) == 0; }
         if (found == 0) { (void)fprintf(stderr, "C export without a UDF row: %s\n", name); }
@@ -210,6 +235,7 @@ static void check_lifecycle(HMODULE module) {
     if (close_addin != NULL) { check(close_addin() == 1, "xlAutoClose"); }
 }
 int main(int argc, char **argv) {
+    test_number_form_coverage();
     test_replay_decimal();
     test_docs_comparison();
     check(rm_physstats_version() != NULL, "C library version");
