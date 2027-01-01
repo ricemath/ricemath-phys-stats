@@ -6,6 +6,8 @@ from fractions import Fraction
 import pyrmathphysstats as stats
 import pytest
 
+from .test_replay import require
+
 
 def test_integer_precision() -> None:
     """Given an inexact integer, when rounded input is requested, then it is refused."""
@@ -17,9 +19,9 @@ def test_integer_precision() -> None:
 
 def test_fraction_and_bool() -> None:
     """Fractions select rounded ratios; booleans and zero denominators are refused."""
-    assert stats.normal_sf(Fraction(1, 2)) == stats.normal_sf(0.5)
+    require(stats.normal_sf(Fraction(1, 2)) == stats.normal_sf(0.5), "fraction differs")
     with pytest.raises(TypeError, match="bool"):
-        stats.normal_sf(True)
+        stats.normal_sf(bool(1))
     with pytest.raises(ZeroDivisionError):
         stats.normal_sf(Fraction(1, 0))
 
@@ -27,7 +29,10 @@ def test_fraction_and_bool() -> None:
 def test_numpy_selection() -> None:
     """All float32 real inputs select the existing f32 backend, including keyword calls."""
     np = pytest.importorskip("numpy")
-    assert stats.normal_sf(z=np.float32(0.1)) == stats.normal_sf_f32(float(np.float32(0.1)))
-    assert stats.normal_sf(1e40) == 0.0
-    with pytest.raises(ValueError):
+    require(
+        stats.normal_sf(z=np.float32(0.1)) == stats.normal_sf_f32(float(np.float32(0.1))),
+        "float32 dispatch differs",
+    )
+    require(stats.normal_sf(1e40) == 0.0, "wide input differs")
+    with pytest.raises(ValueError, match="range of f32"):
         stats.normal_sf_f32(1e40)

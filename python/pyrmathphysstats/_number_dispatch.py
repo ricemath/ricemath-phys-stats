@@ -50,7 +50,7 @@ def _wrapper(
     signature = inspect.signature(plain)
 
     @wraps(plain)
-    def invoke(*args: Any, **kwargs: Any) -> Any:
+    def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         items = list(bound.arguments.items())
         values = []
@@ -60,7 +60,7 @@ def _wrapper(
                 values.append(value)
             elif kind == "list":
                 values.extend(value)
-        single = force_single or bool(values) and all(_is_float32(v) for v in values)
+        single = force_single or (bool(values) and all(_is_float32(v) for v in values))
         for index, (key, value) in enumerate(items):
             kind = kinds[index] if index < len(kinds) else "same"
             if kind == "real":
