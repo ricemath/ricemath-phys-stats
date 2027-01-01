@@ -199,16 +199,20 @@ func StdDevOf(g, u []float64, r [][]float64) float64 {
 	}
 	variance := covarianceSum(g, u, r, 1.0)
 	if math.IsNaN(variance) || math.IsInf(variance, 0) {
-		if math.IsInf(scale, 0) || scale == 0 {
-			return math.Inf(1)
-		}
-		variance = covarianceSum(g, u, r, scale)
-		return scale * math.Sqrt(math.Max(variance, 0))
+		return scaledStdDev(g, u, r, scale)
 	}
 	if variance > 0 {
 		return math.Sqrt(variance)
 	}
 	return 0
+}
+
+func scaledStdDev(g, u []float64, r [][]float64, scale float64) float64 {
+	if math.IsInf(scale, 0) || scale == 0 {
+		return math.Inf(1)
+	}
+	variance := covarianceSum(g, u, r, scale)
+	return scale * math.Sqrt(math.Max(variance, 0))
 }
 
 func covarianceSum(g, u []float64, r [][]float64, scale float64) float64 {
