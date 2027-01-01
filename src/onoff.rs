@@ -442,3 +442,5 @@ mod tests {
         assert!(super::g(1.0_f32) < 0.0);
     }
 }
+
+pub use crate::uncertain_rest::{onoff_p_bi_u, onoff_z_bi_u};
