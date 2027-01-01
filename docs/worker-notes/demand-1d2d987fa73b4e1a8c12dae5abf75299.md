@@ -3,3 +3,6 @@ Read repository rules and inspect the reported stale PHP generated documentation
 Regenerate affected outputs through their generators, then run focused language and page checks.
 The factory runs the whole gate; this session runs only relevant checks.
 Reproduced stale php/README.md; regenerated PHP outputs and refreshed language gaps through their tools. Next: generator consistency, page validation and focused package tests.
+All gate-listed generator checks and both page checks passed after the PHP regeneration. Building the C library for the focused PHP page and replay tests.
+mw-test php/tests/page.php failed in the runner: it passed Python file names to cargo test. Use the repository PHP test commands directly; no runner changes are in scope.
+PHP focused checks passed: coverage (210 functions), replay (298 rows), errors, loader and page. The XLL Windows static-library build is running for the retained replay harness.
