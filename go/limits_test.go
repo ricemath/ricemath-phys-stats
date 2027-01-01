@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -149,9 +150,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"onoff_p_bi": OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
 		"fc_gauss_interval": FcGaussInterval[float64], "fc_gauss_interval_sigma": FcGaussIntervalSigma[float64],
 	}
+	// Check repository availability before validating generated-form omissions.
+	data := repoFile(t, "src/lib.rs")
 	// Generated forms follow their plain functions in documentation and language bindings.
 	generated := map[string]bool{}
-	dir := os.DirFS("../src/generated")
+	dir := os.DirFS(filepath.Join(repoRoot(t), "src/generated"))
 	files, err := fs.Glob(dir, "*.rs")
 	requireCondition(t, err == nil, "generated sources: %v", err)
 	for _, name := range files {
@@ -162,7 +165,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	omitted := goGeneratedOmissions(t, generated, ports)
-	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
 	found := map[string]bool{}
