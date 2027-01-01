@@ -1,6 +1,8 @@
 //! Replay and property tests of the Asimov discovery and exclusion significances.
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use ricemath_phys_stats::Float;
 use ricemath_phys_stats::asimov::{asimov_discovery_z, asimov_discovery_z_unc, asimov_exclusion_z};
@@ -93,12 +95,6 @@ fn discovery_rises_with_signal() {
 /// Route P: `s = 1e-12`, `b = 1` keeps the digits of `Z0` (leading term `1e-12`).
 #[test]
 fn tiny_signal_keeps_digits() {
-    // The textbook form `(s + b) ln(1 + s / b) - s` gives 0 or noise here: `ln(1 + s / b)`
-    // loses the `s^2` term that the significance is made of.
-    // `Z0 = (s / sqrt(b)) * (1 - s / (6 b) + ...)`, so the value is the leading term `1e-12`
-    // minus that next term (about 750 eps). The stable result matches the true significance
-    // within 4 eps relative.
     let z = asimov_discovery_z(1e-12_f64, 1.0).unwrap();
-    let want = 9.999_999_999_998_334e-13_f64;
-    assert!((z - want).abs() <= 4.0 * f64::EPSILON * want, "{z}");
+    sverif_bounds::assert_row("asimov_discovery_z", "1e-12_1.0", 0, z);
 }

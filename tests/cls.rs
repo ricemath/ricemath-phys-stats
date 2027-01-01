@@ -98,9 +98,12 @@ fn expected_limits_rise() {
 
 #[test]
 fn float_types_agree() {
-    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
-    let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
-    assert!((f64::from(narrow) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide);
+    // Both evaluations use the f32 input; each must satisfy that row's oracle bound.
+    let cl = 0.95_f32;
+    let narrow = cls_upper_limit(3, 2.0_f32, cl).unwrap();
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, narrow);
+    let wide = cls_upper_limit(3, 2.0_f64, f64::from(cl)).unwrap();
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, f32::from_f64(wide));
 }
 
 #[test]
@@ -147,10 +150,9 @@ fn input_order_and_no_value() {
 #[test]
 #[should_panic(expected = "row bound")]
 fn float_types_reject_excess_error() {
-    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
     let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
     // This error is larger than this row's k=16 bound and smaller than the old 64 eps.
     sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, narrow);
     let wrong = narrow * (1.0 + 32.0 * f32::EPSILON);
-    assert!((f64::from(wrong) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide);
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, wrong);
 }
