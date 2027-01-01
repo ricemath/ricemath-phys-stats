@@ -41,16 +41,26 @@ func TestEveryRustUncertainFormHasGoForm(t *testing.T) {
 		goSrc.Write(b)
 	}
 	page, err := os.ReadFile("../docs/go.md")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	exceptions := map[string]bool{}
 	for _, row := range strings.Split(string(page), "\n") {
 		cells := strings.Split(row, "|")
-		if len(cells) != 4 { continue }
+		if len(cells) != 4 {
+			continue
+		}
 		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
 		base := strings.TrimSuffix(name, "_u")
-		if base == name || strings.TrimSpace(cells[2]) == "" { continue }
-		if !strings.Contains(goSrc.String(), "func "+camel(base)+"[") { t.Errorf("exception %s has no plain Go function", name) }
-		if strings.Contains(goSrc.String(), "func "+camel(base)+"U[") { t.Errorf("exception %s already has a Go form", name) }
+		if base == name || strings.TrimSpace(cells[2]) == "" {
+			continue
+		}
+		if !strings.Contains(goSrc.String(), "func "+camel(base)+"[") {
+			t.Errorf("exception %s has no plain Go function", name)
+		}
+		if strings.Contains(goSrc.String(), "func "+camel(base)+"U[") {
+			t.Errorf("exception %s already has a Go form", name)
+		}
 		exceptions[base] = true
 	}
 	seen := 0
