@@ -186,6 +186,10 @@ Methods can be called from many threads at the same time.
 
 ## C functions without a method
 
+The C exports ending in `_ratio` or `_i64`, when the plain export exists, have no
+C# method yet: the forms of this language come with its own task.
+The coverage test still checks every plain export and every `_f32` form.
+
 The C library has no function that takes a slice or a callback, so no method needs a `ReadOnlySpan` or a delegate.
 Some C functions have no method, because the exception already gives their result:
 

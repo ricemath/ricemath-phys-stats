@@ -147,6 +147,20 @@ void Threads()
     Console.WriteLine("C# 4 threads: " + rows.Count + " rows each");
 }
 
+// The forms of this language come with its own task; unknown names still require coverage.
+bool DeferredNumberForm(string name, HashSet<string> names)
+{
+    foreach (string suffix in new[] { "_ratio", "_i64" })
+    {
+        if (name.EndsWith(suffix, StringComparison.Ordinal) && names.Contains(name[..^suffix.Length]))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void Coverage()
 {
     string header = File.ReadAllText("capi/include/ricemath_physstats.h");
@@ -156,8 +170,23 @@ void Coverage()
     var listed = Regex.Matches(tail, @"`(rm_physstats_\w+)`").Select(m => m.Groups[1].Value).ToHashSet();
     var names = Regex.Matches(header, @"^\S.* \**(rm_physstats_\w+)\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
     Check(names.Count >= 60, "header functions found: " + names.Count);
+    var exports = names.ToHashSet();
+    Check(DeferredNumberForm("rm_physstats_normal_sf_ratio", exports), "defer ratio form with a plain export");
+    Check(DeferredNumberForm("rm_physstats_normal_sf_i64", exports), "defer integer form with a plain export");
+    Check(!DeferredNumberForm("rm_physstats_unknown_ratio", exports), "unknown ratio needs coverage");
+    Check(!DeferredNumberForm("rm_physstats_unknown_i64", exports), "unknown integer needs coverage");
+    Check(!DeferredNumberForm("rm_physstats_count_ratio_interval", exports), "plain ratio function needs coverage");
+    Check(!DeferredNumberForm("rm_physstats_normal_sf_f32", exports), "float form needs coverage");
+    Check(!DeferredNumberForm("rm_physstats_normal_sf_ratio_extra", exports), "only a form ending is deferred");
+    Check(!DeferredNumberForm("_ratio", exports), "empty plain name needs coverage");
+    Check(page.Contains("the forms of this language come with its own task", StringComparison.Ordinal), "page explains deferred number forms");
     foreach (string name in names)
     {
+        if (DeferredNumberForm(name, exports))
+        {
+            continue;
+        }
+
         string baseName = Regex.Replace(name["rm_physstats_".Length..], "_f32$", string.Empty);
         string method = string.Concat(baseName.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
         bool has = typeof(PhysStats).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(m => m.Name == method);
