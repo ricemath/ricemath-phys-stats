@@ -578,6 +578,41 @@ spec/export and original-scope tests, not a fabricated public-api run. Coverage 
 no coverage threshold is one of the 85 statements, and coverage alone would not prove correctness.
 No download or source inspection was attempted.
 
+### D7.1 independent oracle regeneration
+
+The generator was rerun into temporary build output, without changing tests/fixtures/ or tools/.
+Both committed data sets match exactly: 532 f64 rows and 517 f32 rows. Only one generator-version
+header differs in each file because the installed oracle package versions differ from the
+historical header. No numerical row, tolerance, error classification or other header differs.
+This reruns the D7.1 evidence rather than relying only on the MANIFEST hashes.
+
+```sh
+nice -n 10 python3 -I - <<'PY_ORACLE'
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path('tools/oracle').resolve()))
+import gen_fixtures as gf
+gf.FIX = Path('target/sverif-recheck/oracle')
+sys.argv = ['gen_fixtures.py', '--date', '2026-12-02']
+gf.main()
+for name in ('cases.tsv', 'cases_f32.tsv'):
+    old = Path('tests/fixtures', name).read_text().splitlines()
+    new = (gf.FIX/name).read_text().splitlines()
+    assert len(old) == len(new), name
+    changes = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
+    assert all(a.startswith('# generator:') and b.startswith('# generator:')
+               for a, b in changes), (name, changes)
+    data = [line for line in new if line and not line.startswith(('#', 'function'))]
+    print(name, len(data), 'data rows identical; version-header differences', len(changes))
+PY_ORACLE
+```
+
+Observed: `cases.tsv 532 data rows identical; version-header differences 1` and
+`cases_f32.tsv 517 data rows identical; version-header differences 1`.
+The first comparison used the incorrect prefix `# generated with` and stopped at the actual
+`# generator:` header after confirming f64 data equality. The corrected command above was rerun
+from generation through both comparisons and exited zero. Committed fixture hashes still match.
+
 ### Focused gate checks and report consistency
 
 `cargo fmt --all --check`, focused `cargo clippy --offline --locked -j 2 --test sverif

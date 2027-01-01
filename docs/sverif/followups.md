@@ -18,6 +18,6 @@ never substitute a prohibited implementation or paid standard.
 
 F2 is closed for the tested edge/error behavior; F3 is closed for the tested binding behavior.
 Evidence rerun: 109 focused Rust tests, 48 no_std SVERIF tests, 108 doctests, seven C replay tests,
-2805 C smoke checks, 1049 wasm fixture rows and three Python replay tests. No executed suite
-failed or ignored tests. The full gate (D7.6 and task criterion 3) is reserved for the factory;
+2805 C smoke checks, 1049 wasm fixture rows and three Python replay tests. Independent regeneration also reproduces all 532/517 fixture data rows exactly; only the
+package-version header differs. No executed suite failed or ignored tests. The full gate (D7.6 and task criterion 3) is reserved for the factory;
 this session makes no current GATE GREEN claim. Its pending execution is not a numerical finding.
