@@ -43,6 +43,8 @@ let z = z_from_p(p).unwrap();              // about 2.918 standard deviations
 
 A background alone gives 10 events or more only about 0.18 percent of the time. That is a significance of about 2.9 standard deviations. The library does this in Rust, and in other languages through the same code.
 
+Each plain function name, such as `normal_sf`, takes `f64`; `normal_sf(2.0_f64)` gives about `0.02275013194817921`. The `_f32` form takes `f32` and rounds one time; `normal_sf_f32(2.0_f32)` gives about `0.022750132`. The `_u` form takes measured numbers; `normal_sf_u(Measured::new(2.0_f64, 0.0).unwrap())` gives a value of about `0.02275013194817921` with standard deviation `0.0`. The `_ratio` form takes integers and exact ratios; `normal_sf_ratio((2, 1))` gives `Ok(0.02275013194817921)`. A ratio result is exact only when that function's formula is listed in the number forms table; otherwise its inputs are converted to `f64` once and it returns the plain `f64` result. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error. The complete list is in `docs/number-forms.tsv`.
+
 ## Words to know
 
 - **Event:** one thing that you count, such as a flash in a detector.

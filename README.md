@@ -1664,6 +1664,8 @@ Select the type with a suffix on a literal: `3.2_f64` for double precision, or `
 All inputs of one call have the same float type, and the result has that type.
 Counts are always `u32`.
 
+Each plain function name, such as `normal_sf`, takes `f64`; `normal_sf(2.0_f64)` gives about `0.02275013194817921`. The `_f32` form takes `f32` and rounds one time; `normal_sf_f32(2.0_f32)` gives about `0.022750132`. The `_u` form takes measured numbers; `normal_sf_u(Measured::new(2.0_f64, 0.0).unwrap())` gives a value of about `0.02275013194817921` with standard deviation `0.0`. The `_ratio` form takes integers and exact ratios; `normal_sf_ratio((2, 1))` gives `Ok(0.02275013194817921)`. A ratio result is exact only when that function's formula is listed in the number forms table; otherwise its inputs are converted to `f64` once and it returns the plain `f64` result. An integer that `f64` cannot hold exactly, such as `9_007_199_254_740_993_i64`, is an error. The complete list is in `docs/number-forms.tsv`.
+
 ## Accuracy
 
 The team compared each function with a high-precision reference calculation. The reference uses the mpmath library at 60 digits. For some functions it also uses scipy and numpy in `f64`. The team also tests identities, monotonicity and round trips.
