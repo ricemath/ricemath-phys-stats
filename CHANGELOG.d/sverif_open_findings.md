@@ -1,0 +1,2 @@
+- Replace loose verification comparisons and typed reference values with generated per-row bounds for CLs, normal inversion, counting, the large-count Poisson PMF and tiny Asimov discovery. Check both precisions at the same rounded inputs and reject an injected CLs error previously accepted by 64 eps.
+- State the one-sided look-elsewhere convention and crossing-count meaning in its spec, derive small-signal and Sidak approximation limits, and record the upstream method exclusions and remaining source limitations without assigning a verification grade.

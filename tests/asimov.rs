@@ -42,8 +42,11 @@ fn discovery_above_exclusion() {
         // Only the smallest signal is required to sit on `s / sqrt(b)`.
         if s <= 1e-8 {
             let approx = s / b.sqrt();
-            assert!((disc - approx).abs() <= 1e-6 * approx, "{disc} {approx}");
-            assert!((excl - approx).abs() <= 1e-6 * approx, "{excl} {approx}");
+            // Integrating t/(1+t) and ln(1+t) bounds the relative departure
+            // from s/sqrt(b) by x=s/b for 0<=x<=1; add the 16-eps row budget.
+            let bound = (s / b + 16.0 * f64::EPSILON) * approx;
+            assert!((disc - approx).abs() <= bound, "{disc} {approx}");
+            assert!((excl - approx).abs() <= bound, "{excl} {approx}");
         }
     }
 }
