@@ -13,8 +13,18 @@ pub(crate) fn generated_names() -> BTreeSet<String> {
         .flat_map(|text| {
             text.lines()
                 .filter_map(|line| line.strip_prefix("pub fn "))
-                .filter_map(|tail| tail.split_once('(').map(|(name, _)| name.to_owned()))
+                .filter_map(|tail| tail.split_once(['<', '(']).map(|(name, _)| name.to_owned()))
                 .collect::<Vec<_>>()
         })
         .collect()
+}
+
+#[test]
+fn given_generated_signatures_when_read_then_names_have_no_generic_bounds() {
+    let names = generated_names();
+    assert!(names.contains("beta_cdf_u"));
+    assert!(names.contains("beta_cdf_ratio"));
+    assert!(names.iter().all(|name| {
+        !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || c == '_')
+    }));
 }

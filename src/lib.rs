@@ -122,6 +122,11 @@ pub use limits::{central_interval, lower_limit, upper_limit};
 pub use normal::{normal_cdf, normal_sf, z_from_p};
 pub use onoff::{li_ma_z, onoff_p_bi, onoff_profile_b, onoff_q, onoff_z_bi};
 pub use poisson::{poisson_cdf, poisson_pmf, poisson_sf};
+pub use uncertain_rest::{
+    beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_sigma_u, fc_gauss_interval_u,
+    fraction_interval_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u,
+    fraction_median_bayes_u, onoff_p_bi_u, onoff_z_bi_u,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
