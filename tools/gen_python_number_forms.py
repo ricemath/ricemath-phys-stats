@@ -124,23 +124,6 @@ def files() -> dict[str, str]:
 
 def formatted(source: str, extension: str) -> str:
     """Format generated Python with fixed commands and no library import."""
-    if extension == ".pyi":
-        return subprocess.run(
-            [
-                "/usr/bin/env",
-                "ruff",
-                "format",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--stdin-filename",
-                "generated.pyi",
-                "-",
-            ],
-            input=source,
-            text=True,
-            capture_output=True,
-            check=True,
-        ).stdout
     return subprocess.run(
         [
             "/usr/bin/env",
@@ -149,7 +132,7 @@ def formatted(source: str, extension: str) -> str:
             "--config",
             "tools/lint/ruff.toml",
             "--stdin-filename",
-            "generated.py",
+            f"generated{extension}",
             "-",
         ],
         input=source,
