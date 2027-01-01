@@ -274,15 +274,13 @@ def self_test() -> int:
         if kept(files) != want
     ]
     rust_short, rust_out = shorten(text, set(), True)
-    _plain, plain_out = shorten(text, set())
+    plain_out = shorten(text, set())[1]
     if any(CORE.match(t) for t in rust_out) or not any(
         CORE.match(t) for t in plain_out
     ):
         errors.append("tests only: the Rust steps must stay")
     langs_left = [t for t in rust_out if language(t)]
-    all_langs = [
-        t for _, t in [(0, x) for x in sections(text) for x in [x[0]]] if language(t)
-    ]
+    all_langs = [s[0] for s in sections(text) if language(s[0])]
     if len(langs_left) != len(all_langs):
         errors.append("tests only: each language step must go")
     if not valid(rust_short):
