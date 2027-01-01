@@ -2,7 +2,6 @@
 
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -129,13 +128,30 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
         form_type = out_type.replace("f64", "f32") if form == "f32" else out_type
         text += f"    let mut actual: {form_type} = {init};\n"
         text += "    // SAFETY: All outputs are live, aligned, separate storage.\n    unsafe {\n"
-        text += f"        let a = {name}({', '.join(plain)}, &raw mut expected, core::ptr::null_mut());\n"
-        text += f"        let b = {name}_{form}({', '.join(args)}, &raw mut actual, core::ptr::null_mut());\n"
+        text += (
+            f"        let a = {name}({', '.join(plain)}, "
+            "&raw mut expected, core::ptr::null_mut());\n"
+        )
+        text += (
+            f"        let b = {name}_{form}({', '.join(args)}, "
+            "&raw mut actual, core::ptr::null_mut());\n"
+        )
         # f32 solvers can return a different error or endpoint: native fixtures cover their accuracy.
         if form != "f32":
-            text += '        assert_eq!(a, b);\n        assert_eq!(format!("{expected:?}"), format!("{actual:?}"));\n'
+            text += (
+                "        assert_eq!(a, b);\n"
+                '        assert_eq!(format!("{expected:?}"), format!("{actual:?}"));\n'
+            )
         else:
             text += "        assert_eq!(a, b);\n"
+            if "f64" in out_type:
+                if out_type.startswith("["):
+                    text += "        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {\n"
+                else:
+                    text += "        for (got, want) in [(f64::from(actual), expected)] {\n"
+                text += "            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));\n        }\n"
+            else:
+                text += "        assert_eq!(actual, expected);\n"
         text += "    }\n"
         if form in ("ratio", "i64"):
             for bad in (
@@ -146,7 +162,10 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
                 badargs = args.copy()
                 badargs[[p for (p, _), _ in items].index(real[0])] = bad
                 text += "    // SAFETY: The output is live and detail is optional.\n"
-                text += f"    let code = unsafe {{ {name}_{form}({', '.join(badargs)}, &raw mut actual, core::ptr::null_mut()) }};\n"
+                text += (
+                    f"    let code = unsafe {{ {name}_{form}({', '.join(badargs)}, "
+                    "&raw mut actual, core::ptr::null_mut()) };\n"
+                )
                 text += (
                     "    assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);\n"
                 )
@@ -158,7 +177,8 @@ def files() -> dict[str, str]:
     signatures = bindings()
     source = (
         BANNER
-        + "//! Scalar integer and ratio input forms.\nuse super::{RmRatio, RmPhysstatsErrorDetail, run, input, finish};\n\n"
+        + "//! Scalar integer and ratio input forms.\n"
+        + "use super::{RmRatio, RmPhysstatsErrorDetail, run, input, finish};\n\n"
     )
     tests = (
         BANNER
@@ -203,7 +223,7 @@ def main() -> int:
         text = content
         if rel.endswith(".rs"):
             text = subprocess.run(
-                [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+                ["/usr/bin/env", "rustfmt", "--edition", "2024"],
                 input=text,
                 text=True,
                 capture_output=True,

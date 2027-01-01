@@ -77,6 +77,9 @@ fn asimov_discovery_z_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -179,6 +182,9 @@ fn asimov_discovery_z_unc_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -257,6 +263,9 @@ fn asimov_exclusion_z_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -325,6 +334,9 @@ fn p_value_from_q_forms() {
         );
         let b = rm_physstats_p_value_from_q_f32(0.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -403,6 +415,9 @@ fn p_value_q_tilde_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -477,6 +492,9 @@ fn cls_from_q_forms() {
         let b =
             rm_physstats_cls_from_q_f32(0.0_f32, 0.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -574,6 +592,9 @@ fn expected_cls_limit_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -658,6 +679,9 @@ fn beta_cdf_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -743,6 +767,9 @@ fn beta_quantile_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -827,6 +854,9 @@ fn cls_values_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -911,6 +941,9 @@ fn cls_upper_limit_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -991,6 +1024,9 @@ fn cls_expected_limits_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1138,6 +1174,9 @@ fn count_ratio_interval_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1285,6 +1324,9 @@ fn hardness_ratio_interval_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1359,6 +1401,9 @@ fn discovery_p_value_forms() {
         let b =
             rm_physstats_discovery_p_value_f32(10, 3.2_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1432,6 +1477,9 @@ fn lr_discovery_z_forms() {
         );
         let b = rm_physstats_lr_discovery_z_f32(0, 2.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1510,6 +1558,7 @@ fn discovery_count_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        assert_eq!(actual, expected);
     }
 }
 
@@ -1590,6 +1639,9 @@ fn fc_gauss_acceptance_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1668,6 +1720,9 @@ fn fc_gauss_interval_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1770,6 +1825,9 @@ fn fc_gauss_interval_sigma_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -1854,6 +1912,7 @@ fn fc_acceptance_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        assert_eq!(actual, expected);
     }
 }
 
@@ -1976,6 +2035,9 @@ fn fc_interval_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2099,6 +2161,9 @@ fn fraction_interval_bayes_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2210,6 +2275,9 @@ fn fraction_median_bayes_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2312,6 +2380,9 @@ fn fraction_interval_exact_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2414,6 +2485,9 @@ fn fraction_interval_wilson_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2516,6 +2590,9 @@ fn gross_vitells_p_global_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2600,6 +2677,9 @@ fn trials_factor_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2681,6 +2761,9 @@ fn sidak_p_global_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2754,6 +2837,9 @@ fn upper_limit_forms() {
         );
         let b = rm_physstats_upper_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2827,6 +2913,9 @@ fn lower_limit_forms() {
         );
         let b = rm_physstats_lower_limit_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2901,6 +2990,9 @@ fn central_interval_forms() {
         let b =
             rm_physstats_central_interval_f32(0, 0.9_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in actual.into_iter().map(f64::from).zip(expected) {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -2966,6 +3058,9 @@ fn normal_sf_forms() {
             rm_physstats_normal_sf(f64::from(0.0_f32), &raw mut expected, core::ptr::null_mut());
         let b = rm_physstats_normal_sf_f32(0.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3034,6 +3129,9 @@ fn normal_cdf_forms() {
         );
         let b = rm_physstats_normal_cdf_f32(-1.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3098,6 +3196,9 @@ fn z_from_p_forms() {
         let a = rm_physstats_z_from_p(f64::from(0.5_f32), &raw mut expected, core::ptr::null_mut());
         let b = rm_physstats_z_from_p_f32(0.5_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3176,6 +3277,9 @@ fn li_ma_z_forms() {
         );
         let b = rm_physstats_li_ma_z_f32(0, 0, 0.5_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3281,6 +3385,9 @@ fn onoff_profile_b_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3371,6 +3478,9 @@ fn onoff_q_forms() {
             core::ptr::null_mut(),
         );
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3449,6 +3559,9 @@ fn onoff_p_bi_forms() {
         );
         let b = rm_physstats_onoff_p_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3527,6 +3640,9 @@ fn onoff_z_bi_forms() {
         );
         let b = rm_physstats_onoff_z_bi_f32(1, 0, 1.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3600,6 +3716,9 @@ fn poisson_pmf_forms() {
         );
         let b = rm_physstats_poisson_pmf_f32(0, 0.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3673,6 +3792,9 @@ fn poisson_cdf_forms() {
         );
         let b = rm_physstats_poisson_cdf_f32(2, 3.0_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }
 
@@ -3749,5 +3871,8 @@ fn poisson_sf_forms() {
         );
         let b = rm_physstats_poisson_sf_f32(1, 1e-09_f32, &raw mut actual, core::ptr::null_mut());
         assert_eq!(a, b);
+        for (got, want) in [(f64::from(actual), expected)] {
+            assert!(a != 0 || (got - want).abs() <= 2e-4 * (1.0 + want.abs()));
+        }
     }
 }

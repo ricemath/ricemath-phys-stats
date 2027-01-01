@@ -1,0 +1,1 @@
+- Generate C ratio and checked integer input forms from the shared number-form index; preserve native float forms and existing signatures.
