@@ -44,17 +44,27 @@ def files() -> dict[str, str]:
                 for param in function.params:
                     kind = param.kind
                     annotation = (
-                        "_RealInput" if kind == "real" else "Sequence[_RealInput]"
-                        if kind == "list" else "int" if kind == "whole" else "Sequence[int]"
+                        "_RealInput"
+                        if kind == "real"
+                        else "Sequence[_RealInput]"
+                        if kind == "list"
+                        else "int"
+                        if kind == "whole"
+                        else "Sequence[int]"
                     )
                     if row["module"] == "count_ratio" and param.name == "method":
                         annotation = 'int | str = "exact"'
+                    if param.name in {"prior_a", "prior_b"}:
+                        annotation += " = 1.0"
                     params.append(f"{param.name}: {annotation}")
                 if row["module"] == "count_ratio":
                     params += ["prior_a: _RealInput = 0.5", "prior_b: _RealInput = 0.5"]
                 result = (
-                    "tuple[float, float | None, str]" if row["module"] == "count_ratio"
-                    else "tuple[float, float]" if "[" in function.result else "float"
+                    "tuple[float, float | None, str]"
+                    if row["module"] == "count_ratio"
+                    else "tuple[float, float]"
+                    if "[" in function.result
+                    else "float"
                 )
                 stubs.append(f"def {function.name}{suffix}({', '.join(params)}) -> {result}: ...\n")
     text = BANNER + '"""Index-driven public dispatch installation."""\n\n'
@@ -66,7 +76,11 @@ def files() -> dict[str, str]:
     text += "def _apply(namespace: dict[str, Any]) -> None:\n    _install(namespace, DEFINITIONS)\n"
     tests = BANNER + '"""Shared-index example calls, consumed by the number-form tests."""\n\n'
     tests += "EXAMPLES = " + repr(examples) + "\n"
-    stub = BANNER + "from collections.abc import Sequence\nfrom fractions import Fraction\nfrom typing import SupportsFloat\n\n_RealInput = float | int | Fraction | SupportsFloat\n\n"
+    stub = BANNER + (
+        "from collections.abc import Sequence\nfrom fractions import Fraction\n"
+        "from typing import SupportsFloat, TypeAlias\n\n"
+        "_RealInput: TypeAlias = float | int | Fraction | SupportsFloat\n\n"
+    )
     stub += "".join(stubs)
     return {
         "python/pyrmathphysstats/_number_extra.pyi": stub,
@@ -79,9 +93,28 @@ def main() -> int:
     """Write or check generated files with the same formatting as the Python gate."""
     check = sys.argv[1:] == ["--check"]
     for rel, source in files().items():
+        linted = subprocess.run(
+            [
+                "/usr/bin/env",
+                "ruff",
+                "check",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--select",
+                "ALL",
+                "--fix",
+                "--stdin-filename",
+                rel,
+                "-",
+            ],
+            input=source,
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
         text = subprocess.run(
             ["/usr/bin/env", "ruff", "format", "--config", "tools/lint/ruff.toml", "-"],
-            input=source,
+            input=linted,
             text=True,
             capture_output=True,
             check=True,

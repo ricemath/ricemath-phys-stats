@@ -1,6 +1,6 @@
 # Copyright 2026 Kevin J. Rice
 from fractions import Fraction
-from typing import Protocol, overload
+from typing import Protocol, TypeAlias, overload
 
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
@@ -8,37 +8,37 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import PhysStatsError as PhysStatsError
 from ._errors import UnknownError as UnknownError
+from ._missing import LibraryNotFoundError as LibraryNotFoundError
 from ._number_extra import beta_cdf as beta_cdf
 from ._number_extra import beta_cdf_f32 as beta_cdf_f32
 from ._number_extra import beta_quantile as beta_quantile
 from ._number_extra import beta_quantile_f32 as beta_quantile_f32
+from ._number_extra import cash as cash
+from ._number_extra import cash_f32 as cash_f32
+from ._number_extra import count_ratio_interval as count_ratio_interval
+from ._number_extra import count_ratio_interval_f32 as count_ratio_interval_f32
+from ._number_extra import cstat as cstat
+from ._number_extra import cstat_expected as cstat_expected
+from ._number_extra import cstat_expected_f32 as cstat_expected_f32
+from ._number_extra import cstat_f32 as cstat_f32
 from ._number_extra import fraction_interval_bayes as fraction_interval_bayes
 from ._number_extra import fraction_interval_bayes_f32 as fraction_interval_bayes_f32
-from ._number_extra import fraction_median_bayes as fraction_median_bayes
-from ._number_extra import fraction_median_bayes_f32 as fraction_median_bayes_f32
 from ._number_extra import fraction_interval_exact as fraction_interval_exact
 from ._number_extra import fraction_interval_exact_f32 as fraction_interval_exact_f32
 from ._number_extra import fraction_interval_wilson as fraction_interval_wilson
 from ._number_extra import fraction_interval_wilson_f32 as fraction_interval_wilson_f32
-from ._number_extra import cash as cash
-from ._number_extra import cash_f32 as cash_f32
-from ._number_extra import cstat as cstat
-from ._number_extra import cstat_f32 as cstat_f32
-from ._number_extra import cstat_expected as cstat_expected
-from ._number_extra import cstat_expected_f32 as cstat_expected_f32
-from ._number_extra import wstat as wstat
-from ._number_extra import wstat_f32 as wstat_f32
-from ._number_extra import count_ratio_interval as count_ratio_interval
-from ._number_extra import count_ratio_interval_f32 as count_ratio_interval_f32
+from ._number_extra import fraction_median_bayes as fraction_median_bayes
+from ._number_extra import fraction_median_bayes_f32 as fraction_median_bayes_f32
 from ._number_extra import hardness_ratio_interval as hardness_ratio_interval
 from ._number_extra import hardness_ratio_interval_f32 as hardness_ratio_interval_f32
-from ._missing import LibraryNotFoundError as LibraryNotFoundError
+from ._number_extra import wstat as wstat
+from ._number_extra import wstat_f32 as wstat_f32
 from ._uncertain import NearLimitWarning as NearLimitWarning
 
 class _Float32(Protocol):
     def __float__(self) -> float: ...
 
-_RealInput = float | int | Fraction | _Float32
+_RealInput: TypeAlias = float | int | Fraction | _Float32
 
 class Uncertain(Protocol):
     # An object with a numeric nominal value and standard deviation.
@@ -312,7 +312,8 @@ def poisson_pmf(n: int, mu: _RealInput | Uncertain) -> float | tuple[float, ...]
 def poisson_pmf_f32(n: int, mu: _RealInput) -> float: ...
 @overload
 def poisson_pmf_f32(
-    n: int, mu: _RealInput | Uncertain
+    n: int,
+    mu: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def poisson_cdf(n: int, mu: _RealInput) -> float: ...
@@ -322,7 +323,8 @@ def poisson_cdf(n: int, mu: _RealInput | Uncertain) -> float | tuple[float, ...]
 def poisson_cdf_f32(n: int, mu: _RealInput) -> float: ...
 @overload
 def poisson_cdf_f32(
-    n: int, mu: _RealInput | Uncertain
+    n: int,
+    mu: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def poisson_sf(n: int, mu: _RealInput) -> float: ...
@@ -382,7 +384,8 @@ def cls_expected_limits_f32(
 def discovery_p_value(n: int, b: _RealInput) -> tuple[float, float]: ...
 @overload
 def discovery_p_value(
-    n: int, b: _RealInput | Uncertain
+    n: int,
+    b: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def discovery_p_value_f32(n: int, b: _RealInput) -> tuple[float, float]: ...
@@ -399,7 +402,8 @@ def lr_discovery_z(n: int, b: _RealInput | Uncertain) -> float | tuple[float, ..
 def lr_discovery_z_f32(n: int, b: _RealInput) -> float: ...
 @overload
 def lr_discovery_z_f32(
-    n: int, b: _RealInput | Uncertain
+    n: int,
+    b: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 def discovery_count(b: _RealInput, z: _RealInput) -> int: ...
 def discovery_count_f32(b: _RealInput, z: _RealInput) -> int: ...
@@ -407,7 +411,11 @@ def fc_acceptance(mu: _RealInput, b: _RealInput, cl: _RealInput) -> tuple[float,
 def fc_acceptance_f32(mu: _RealInput, b: _RealInput, cl: _RealInput) -> tuple[float, ...]: ...
 @overload
 def fc_interval(
-    n: int, b: _RealInput, cl: _RealInput, step: _RealInput, mu_max: _RealInput
+    n: int,
+    b: _RealInput,
+    cl: _RealInput,
+    step: _RealInput,
+    mu_max: _RealInput,
 ) -> tuple[float, float]: ...
 @overload
 def fc_interval(
@@ -432,7 +440,8 @@ def upper_limit(n: int, cl: _RealInput | Uncertain) -> float | tuple[float, ...]
 def upper_limit_f32(n: int, cl: _RealInput) -> float: ...
 @overload
 def upper_limit_f32(
-    n: int, cl: _RealInput | Uncertain
+    n: int,
+    cl: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def lower_limit(n: int, cl: _RealInput) -> float: ...
@@ -442,13 +451,15 @@ def lower_limit(n: int, cl: _RealInput | Uncertain) -> float | tuple[float, ...]
 def lower_limit_f32(n: int, cl: _RealInput) -> float: ...
 @overload
 def lower_limit_f32(
-    n: int, cl: _RealInput | Uncertain
+    n: int,
+    cl: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def central_interval(n: int, cl: _RealInput) -> tuple[float, float]: ...
 @overload
 def central_interval(
-    n: int, cl: _RealInput | Uncertain
+    n: int,
+    cl: _RealInput | Uncertain,
 ) -> float | tuple[float, ...] | Uncertain: ...
 @overload
 def central_interval_f32(n: int, cl: _RealInput) -> tuple[float, float]: ...
@@ -466,8 +477,12 @@ def fc_gauss_acceptance_f32(m: _RealInput, cl: _RealInput) -> tuple[float, float
 def fc_gauss_interval(x: _RealInput, cl: _RealInput) -> tuple[float, float]: ...
 def fc_gauss_interval_f32(x: _RealInput, cl: _RealInput) -> tuple[float, float]: ...
 def fc_gauss_interval_sigma(
-    x: _RealInput, sigma: _RealInput, cl: _RealInput
+    x: _RealInput,
+    sigma: _RealInput,
+    cl: _RealInput,
 ) -> tuple[float, float]: ...
 def fc_gauss_interval_sigma_f32(
-    x: _RealInput, sigma: _RealInput, cl: _RealInput
+    x: _RealInput,
+    sigma: _RealInput,
+    cl: _RealInput,
 ) -> tuple[float, float]: ...

@@ -65,7 +65,7 @@ def test_installed_wheel_uses_compiled_module() -> None:
     """Given the installed wheel, when pyrmathphysstats imports, then _native_pyo3 is in use."""
     installed_wheel()
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats._backend.__name__.endswith("_native_pyo3"), "backend is not pyo3")
+    require(vars(stats)["_backend"].__name__.endswith("_native_pyo3"), "backend is not pyo3")
     require(
         struct.pack("d", stats.normal_sf(0.25)) == struct.pack("d", native.normal_sf(0.25)),
         "plain call differs from pyo3",

@@ -1,7 +1,10 @@
 # Copyright 2026 Kevin J. Rice
 """Physics counting statistics: the pyo3 module when present, else ctypes (Python 3.10+)."""
 
+from importlib import import_module as _import_module
+
 from ._missing import LibraryNotFoundError as LibraryNotFoundError
+from ._number_forms import DEFINITIONS as _DEFINITIONS
 from ._number_forms import _apply
 from ._uncertain import NearLimitWarning as NearLimitWarning
 
@@ -37,16 +40,14 @@ _apply(globals())
 
 def __getattr__(name: str) -> object:
     """Load the additional C bindings only when requested by a wheel user."""
-    from ._number_forms import DEFINITIONS
-
-    names = {row[0] + suffix for row in DEFINITIONS for suffix in ("", "_f32")}
+    names = {row[0] + suffix for row in _DEFINITIONS for suffix in ("", "_f32")}
     if name not in names or name in _FUNCTIONS:
         message = f"module {__name__!r} has no attribute {name!r}"
         raise AttributeError(message)
-    from ._fraction_cash import FRACTION_CASH
-    from ._ratio import RATIO
-
-    extra = FRACTION_CASH | RATIO
+    extra = (
+        _import_module("._fraction_cash", __name__).FRACTION_CASH
+        | _import_module("._ratio", __name__).RATIO
+    )
     _apply(extra)
     globals().update(extra)
     return extra[name]

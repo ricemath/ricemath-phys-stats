@@ -10,7 +10,6 @@ from pathlib import Path
 
 import pyrmathphysstats as stats
 import pytest
-
 from pyrmathphysstats._number_forms import DEFINITIONS
 
 from .number_form_examples import EXAMPLES
@@ -115,3 +114,25 @@ def test_index_coverage() -> None:
             require(callable(getattr(stats, name)), f"{name} has no public dispatch")
             if row["f32"] != "-":
                 require(callable(getattr(stats, name + "_f32")), f"{name} has no f32 form")
+
+
+@pytest.mark.parametrize("name,example", EXAMPLES)
+def test_each_rounded_form_rejects_large_integer(name: str, example: str) -> None:
+    """Given 2^53+1 at a real input, each rounded form refuses it before calculation."""
+    definition = next(row for row in DEFINITIONS if row[0] == name)
+    kinds = definition[1]
+    args = list(ast.literal_eval("(" + example + ",)"))
+    position = next(i for i, kind in enumerate(kinds) if kind in {"real", "list"})
+    args[position] = [2**53 + 1] if kinds[position] == "list" else 2**53 + 1
+    with pytest.raises(ValueError, match="exactly"):
+        getattr(stats, name)(*args)
+
+
+def test_no_numpy_import() -> None:
+    """Given a fresh interpreter, plain and ratio calls do not import numpy."""
+    code = (
+        "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
+        "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
+        "assert 'numpy' not in sys.modules"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=10)

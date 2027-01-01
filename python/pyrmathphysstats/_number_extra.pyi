@@ -2,10 +2,9 @@
 # Copyright 2026 Kevin J. Rice
 from collections.abc import Sequence
 from fractions import Fraction
-from typing import SupportsFloat
+from typing import SupportsFloat, TypeAlias
 
-_RealInput = float | int | Fraction | SupportsFloat
-
+_RealInput: TypeAlias = float | int | Fraction | SupportsFloat
 
 def beta_cdf(x: _RealInput, a: _RealInput, b: _RealInput) -> float: ...
 def beta_cdf_f32(x: _RealInput, a: _RealInput, b: _RealInput) -> float: ...
@@ -30,14 +29,25 @@ def wstat_f32(
     model_signal: Sequence[_RealInput],
 ) -> float: ...
 def fraction_interval_bayes(
-    k: int, n: int, cl: _RealInput, prior_a: _RealInput, prior_b: _RealInput
+    k: int,
+    n: int,
+    cl: _RealInput,
+    prior_a: _RealInput,
+    prior_b: _RealInput,
 ) -> tuple[float, float]: ...
 def fraction_interval_bayes_f32(
-    k: int, n: int, cl: _RealInput, prior_a: _RealInput, prior_b: _RealInput
+    k: int,
+    n: int,
+    cl: _RealInput,
+    prior_a: _RealInput,
+    prior_b: _RealInput,
 ) -> tuple[float, float]: ...
 def fraction_median_bayes(k: int, n: int, prior_a: _RealInput, prior_b: _RealInput) -> float: ...
 def fraction_median_bayes_f32(
-    k: int, n: int, prior_a: _RealInput, prior_b: _RealInput
+    k: int,
+    n: int,
+    prior_a: _RealInput,
+    prior_b: _RealInput,
 ) -> float: ...
 def fraction_interval_exact(k: int, n: int, cl: _RealInput) -> tuple[float, float]: ...
 def fraction_interval_exact_f32(k: int, n: int, cl: _RealInput) -> tuple[float, float]: ...
