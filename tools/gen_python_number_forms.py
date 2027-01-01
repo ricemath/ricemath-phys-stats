@@ -21,7 +21,9 @@ def files() -> dict[str, str]:
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     read_module = runpy.run_path(str(ROOT / "tools/gen_number_forms.py"))["read_module"]
-    definitions, examples = [], []
+    definitions, examples, stubs = [], [], []
+    main_stub = (ROOT / "python/pyrmathphysstats/_native_pyo3.pyi").read_text()
+    native_names = set(re.findall(r"^def (\w+)\(", main_stub, re.MULTILINE))
     for row in rows:
         if row["f64"] == "-":
             continue
@@ -36,6 +38,25 @@ def files() -> dict[str, str]:
         raw = re.sub(r"_(?:f64|f32|u32|i64)\b", "", row["example"])
         raw = raw.replace("RatioMethod::Exact", "0").replace("&[", "[")
         examples.append((function.name, raw))
+        if function.name not in native_names:
+            for suffix in ("", "_f32"):
+                params = []
+                for param in function.params:
+                    kind = param.kind
+                    annotation = (
+                        "_RealInput" if kind == "real" else "Sequence[_RealInput]"
+                        if kind == "list" else "int" if kind == "whole" else "Sequence[int]"
+                    )
+                    if row["module"] == "count_ratio" and param.name == "method":
+                        annotation = 'int | str = "exact"'
+                    params.append(f"{param.name}: {annotation}")
+                if row["module"] == "count_ratio":
+                    params += ["prior_a: _RealInput = 0.5", "prior_b: _RealInput = 0.5"]
+                result = (
+                    "tuple[float, float | None, str]" if row["module"] == "count_ratio"
+                    else "tuple[float, float]" if "[" in function.result else "float"
+                )
+                stubs.append(f"def {function.name}{suffix}({', '.join(params)}) -> {result}: ...\n")
     text = BANNER + '"""Index-driven public dispatch installation."""\n\n'
     text += (
         "from typing import Any\n\nfrom ._number_dispatch import _install\n\nDEFINITIONS = "
@@ -45,7 +66,10 @@ def files() -> dict[str, str]:
     text += "def _apply(namespace: dict[str, Any]) -> None:\n    _install(namespace, DEFINITIONS)\n"
     tests = BANNER + '"""Shared-index example calls, consumed by the number-form tests."""\n\n'
     tests += "EXAMPLES = " + repr(examples) + "\n"
+    stub = BANNER + "from collections.abc import Sequence\nfrom fractions import Fraction\nfrom typing import SupportsFloat\n\n_RealInput = float | int | Fraction | SupportsFloat\n\n"
+    stub += "".join(stubs)
     return {
+        "python/pyrmathphysstats/_number_extra.pyi": stub,
         "python/pyrmathphysstats/_number_forms.py": text,
         "python/tests/number_form_examples.py": tests,
     }

@@ -1,11 +1,19 @@
 # Copyright 2026 Kevin J. Rice
 """Number-type selection and index coverage through the public package."""
 
+import ast
+import csv
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathphysstats as stats
 import pytest
 
+from pyrmathphysstats._number_forms import DEFINITIONS
+
+from .number_form_examples import EXAMPLES
 from .test_replay import require
 
 
@@ -72,10 +80,6 @@ def _plain(value: object) -> object:
 @pytest.mark.parametrize("form", ["ratio", "integer", "f32"])
 def test_index_examples(form: str) -> None:
     """Given each index example, when a form runs, then it agrees with the existing backend."""
-    import ast
-
-    from .number_form_examples import EXAMPLES
-
     for name, example in EXAMPLES:
         values = list(ast.literal_eval("(" + example + ",)"))
         selected = [_convert(v, form) for v in values]
@@ -96,13 +100,6 @@ def test_index_examples(form: str) -> None:
 
 def test_index_coverage() -> None:
     """Given the shared index, every real form has dispatch and an example or a page reason."""
-    import csv
-    from pathlib import Path
-
-    from pyrmathphysstats._number_forms import DEFINITIONS
-
-    from .number_form_examples import EXAMPLES
-
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text()
     defined = {row[0]: row for row in DEFINITIONS}
