@@ -37,9 +37,9 @@ is
    function Std_Dev_Of
      (G, U : Gradient_Array; R : Correlation := Identity) return Real
    is
-      Var  : Real := 0.0;
-      A, B : Real;
-      Terms : Gradient_Array := [others => 0.0];
+      Var           : Real := 0.0;
+      A, B          : Real;
+      Terms         : Gradient_Array := [others => 0.0];
       Scale, Scaled : Real := 0.0;
    begin
       for I in Gradient_Array'Range loop
@@ -345,9 +345,9 @@ is
 
    function Std_Dev_3 (G, U : Gradient_Array_3; R : Correlation_3) return Real
    is
-      Var  : Real := 0.0;
-      A, B : Real;
-      Terms : Gradient_Array_3 := [others => 0.0];
+      Var           : Real := 0.0;
+      A, B          : Real;
+      Terms         : Gradient_Array_3 := [others => 0.0];
       Scale, Scaled : Real := 0.0;
    begin
       for I in Gradient_Array_3'Range loop
