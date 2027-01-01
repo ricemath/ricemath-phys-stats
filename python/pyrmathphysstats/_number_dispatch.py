@@ -7,12 +7,12 @@ import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import wraps
-from typing import Any
+from typing import Any, SupportsFloat, TypeGuard
 
 _F32_MAX = float.fromhex("0x1.fffffep+127")
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize the caller's loaded numpy type without importing numpy."""
     numpy = sys.modules.get("numpy")
     scalar = getattr(numpy, "float32", None)

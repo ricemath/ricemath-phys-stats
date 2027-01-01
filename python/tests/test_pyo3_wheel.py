@@ -55,7 +55,9 @@ def load_replay() -> ModuleType:
         "replay_rows",
         Path(__file__).with_name("test_replay.py"),
     )
-    require(spec is not None and spec.loader is not None, "test_replay.py cannot load")
+    if spec is None or spec.loader is None:
+        message = "test_replay.py cannot load"
+        raise AssertionError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -70,8 +72,12 @@ def test_installed_wheel_uses_compiled_module() -> None:
         struct.pack("d", stats.normal_sf(0.25)) == struct.pack("d", native.normal_sf(0.25)),
         "plain call differs from pyo3",
     )
+    native_file = native.__file__
+    if native_file is None:
+        message = "compiled module has no file"
+        raise AssertionError(message)
     require(
-        Path(sysconfig.get_paths()["platlib"]).resolve() in Path(native.__file__).resolve().parents,
+        Path(sysconfig.get_paths()["platlib"]).resolve() in Path(native_file).resolve().parents,
         "compiled module is outside the installed environment",
     )
     require(stats.PhysStatsError is native.PhysStatsError, "error classes are not from pyo3")

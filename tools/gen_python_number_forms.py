@@ -1,11 +1,17 @@
 """Generate Python number-type dispatch from the index without loading a library."""
 
+from __future__ import annotations
+
 import csv
 import re
 import runpy
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from gen_number_forms import Function
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,7 +22,7 @@ BANNER = (
 )
 
 
-def extra_stubs(function: object, module: str) -> list[str]:
+def extra_stubs(function: Function, module: str) -> list[str]:
     """Generate the existing extra binding signatures without listing wrappers by hand."""
     stubs = []
     for suffix in ("", "_f32"):
@@ -33,12 +39,20 @@ def extra_stubs(function: object, module: str) -> list[str]:
                 else "Sequence[int]"
             )
             if module == "count_ratio" and param.name == "method":
-                annotation = 'int | str = "exact"'
+                continue
             if param.name in {"prior_a", "prior_b"}:
                 annotation += " = 1.0"
-            params.append(f"{param.name}: {annotation}")
+            name = param.name
+            if module == "count_ratio":
+                name = {
+                    "a": "first",
+                    "b": "second",
+                    "exposure_a": "exposure_first",
+                    "exposure_b": "exposure_second",
+                }.get(name, name)
+            params.append(f"{name}: {annotation}")
         if module == "count_ratio":
-            params += ["prior_a: _RealInput = 0.5", "prior_b: _RealInput = 0.5"]
+            params.append("*rest: int | str | _RealInput")
         result = (
             "tuple[float, float | None, str]"
             if module == "count_ratio"
@@ -66,9 +80,13 @@ def files() -> dict[str, str]:
         if row["f64"] == "-":
             continue
         function = next(f for f in read_module(row["module"]) if f.name == row["function"])
-        if any(p.kind in {"out", "other"} for p in function.params):
+        if any(
+            p.kind in {"out", "other"}
+            and not (row["module"] == "count_ratio" and p.name == "method")
+            for p in function.params
+        ):
             continue
-        kinds = tuple(p.kind for p in function.params)
+        kinds = tuple("same" if p.name == "method" else p.kind for p in function.params)
         # Python's existing ratio-interval binding also accepts two real priors.
         if row["module"] == "count_ratio":
             kinds += ("real", "real")

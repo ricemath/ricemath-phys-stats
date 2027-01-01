@@ -5,11 +5,14 @@ import ast
 import csv
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import SupportsFloat, cast
 
 import pyrmathphysstats as stats
 import pytest
+from pyrmathphysstats._number_dispatch import _is_float32
 from pyrmathphysstats._number_forms import DEFINITIONS
 
 from .number_form_examples import EXAMPLES
@@ -45,7 +48,7 @@ def test_numpy_selection() -> None:
         stats.normal_sf_f32(1e40)
 
 
-def _outcome(function: object, args: list[object]) -> object:
+def _outcome(function: Callable[..., object], args: list[object]) -> object:
     """Compare results or domain failures for examples outside a form's domain."""
     try:
         return function(*args)
@@ -72,7 +75,7 @@ def _plain(value: object) -> object:
     if isinstance(value, list):
         return [_plain(v) for v in value]
     return (
-        float(value) if isinstance(value, Fraction) or type(value).__module__ == "numpy" else value
+        float(value) if isinstance(value, Fraction) or _is_float32(value) else value
     )
 
 
@@ -86,7 +89,7 @@ def test_index_examples(form: str) -> None:
         if form == "integer":
             # Integer real inputs are widened in the reference while counts stay integer.
             expected = [
-                float(v) if isinstance(old, float) else v
+                float(cast("SupportsFloat", v)) if isinstance(old, float) else v
                 for old, v in zip(values, expected, strict=True)
             ]
         public = getattr(stats, name)
@@ -135,7 +138,8 @@ def test_no_numpy_import() -> None:
             sys.executable,
             "-c",
             (
-                "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
+                "import sys; import pyrmathphysstats as s; from collections.abc import Callable
+from fractions import Fraction; "
                 "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
                 "assert 'numpy' not in sys.modules"
             ),
@@ -143,3 +147,11 @@ def test_no_numpy_import() -> None:
         check=True,
         timeout=10,
     )
+
+
+def test_lazy_lookup_rejects_unknown_name() -> None:
+    """The module lookup hook refuses names outside the generated number forms."""
+    from pyrmathphysstats import __getattr__  # local import exercises the module hook directly
+
+    with pytest.raises(AttributeError, match="no attribute"):
+        __getattr__("missing_number_form")

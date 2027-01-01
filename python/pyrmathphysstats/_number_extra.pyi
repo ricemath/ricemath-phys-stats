@@ -60,6 +60,38 @@ def wstat_f32(
     tau: _RealInput,
     model_signal: Sequence[_RealInput],
 ) -> float: ...
+def count_ratio_interval(
+    first: int,
+    second: int,
+    exposure_first: _RealInput,
+    exposure_second: _RealInput,
+    cl: _RealInput,
+    *rest: int | str | _RealInput,
+) -> tuple[float, float | None, str]: ...
+def count_ratio_interval_f32(
+    first: int,
+    second: int,
+    exposure_first: _RealInput,
+    exposure_second: _RealInput,
+    cl: _RealInput,
+    *rest: int | str | _RealInput,
+) -> tuple[float, float | None, str]: ...
+def hardness_ratio_interval(
+    hard: int,
+    soft: int,
+    exposure_hard: _RealInput,
+    exposure_soft: _RealInput,
+    cl: _RealInput,
+    *rest: int | str | _RealInput,
+) -> tuple[float, float | None, str]: ...
+def hardness_ratio_interval_f32(
+    hard: int,
+    soft: int,
+    exposure_hard: _RealInput,
+    exposure_soft: _RealInput,
+    cl: _RealInput,
+    *rest: int | str | _RealInput,
+) -> tuple[float, float | None, str]: ...
 def fraction_interval_bayes(
     k: int,
     n: int,

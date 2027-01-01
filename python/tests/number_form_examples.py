@@ -19,6 +19,8 @@ EXAMPLES = [
     ("cls_values", "0, 0.0, 0.0"),
     ("cls_upper_limit", "0, 2.0, 0.5"),
     ("cls_expected_limits", "0.001, 0.5"),
+    ("count_ratio_interval", "5, 0, 1.0, 1.0, 0.9, 0"),
+    ("hardness_ratio_interval", "5, 2, 1.0, 1.0, 0.9, 0"),
     ("discovery_p_value", "10, 3.2"),
     ("lr_discovery_z", "0, 2.0"),
     ("discovery_count", "1.0, 5.0"),
