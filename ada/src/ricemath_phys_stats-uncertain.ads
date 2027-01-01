@@ -216,4 +216,29 @@ package Ricemath_Phys_Stats.Uncertain with SPARK_Mode => Off is
    function Sidak_P_Global
      (P_Local, Trials : Measured; R : Correlation := Identity)
       return Measured_Result;
+   --  CLs upper signal limit. N stays exact. The measured overload also
+   --  returns the gradient [d/db, d/dcl] and accepts a correlation matrix.
+   --  Errors and nominal values are those of Counting.Cls_Upper_Limit;
+   --  invalid deviations or correlation fail before the plain call.
+   function Cls_Upper_Limit
+     (N : Natural; B, Cl : Measured; R : Correlation := Identity)
+      return Measured_Result;
+
+   type Output_Bands is array (1 .. 5) of Output;
+   type Bands_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Items : Output_Bands;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   --  Expected CLs limits, in minus-two to plus-two sigma order. Each item
+   --  holds its own gradient and availability. A background quantile seam
+   --  within two standard deviations makes a jump unavailable; a corner
+   --  with step <= 1/100 of the uncertainty uses the larger side, inflated
+   --  by the step, with Near_Limit for b. Other bands remain available.
+   function Cls_Expected_Limits
+     (B, Cl : Measured; R : Correlation := Identity) return Bands_Result;
 end Ricemath_Phys_Stats.Uncertain;

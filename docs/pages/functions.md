@@ -476,6 +476,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 
 ### cls_upper_limit
 
+**Ada:** `Counting.Cls_Upper_Limit` for plain inputs; `Uncertain.Cls_Upper_Limit` for measured inputs, with optional correlation and gradients. See the [Ada CLs guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/ada/README.md).
+
 **In plain words:** Tells you the largest signal that the data still allows, when you counted `n` events over a background `b`. You need it to publish a limit.
 
 **Inputs:**
@@ -498,6 +500,8 @@ CLs is a method to set a limit on a signal that does not claim too much when the
 **Sources:** Read (2002): no locator yet; not read. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cls.md#cls_upper_limit) (complete).
 
 ### cls_expected_limits
+
+**Ada:** `Counting.Cls_Expected_Limits` for plain inputs; `Uncertain.Cls_Expected_Limits` for measured inputs, with optional correlation and gradients. See the [Ada CLs guide](https://github.com/ricemath/ricemath-phys-stats/blob/main/ada/README.md).
 
 **In plain words:** Tells you the limits that you expect to get when only the background is present. You need it to plan a search or to draw the expected band.
 

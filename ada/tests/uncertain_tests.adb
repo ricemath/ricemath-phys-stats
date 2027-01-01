@@ -674,10 +674,175 @@ is
          "near_limit near mu_max = 0");
    end Test_Central_Interval;
 
+   procedure Test_Cls_Limits (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Visit (R : Fields) is
+         Inputs : constant Fields := Split (To_String (R (3)), ';');
+         Grad   : constant Fields := Split (To_String (R (5)), ';');
+         N      : constant Natural := Natural (F (R (2)));
+         B      : constant Long_Float := F (Inputs (1));
+         Cl     : constant Long_Float := F (Inputs (2));
+         Plain  : constant C.Result := C.Cls_Upper_Limit (N, B, Cl);
+         V      : constant U.Measured_Result :=
+           U.Cls_Upper_Limit (N, (B, 0.001), (Cl, 0.001));
+         Corr   : constant U.Correlation := [[1.0, 0.5], [0.5, 1.0]];
+         W      : constant U.Measured_Result :=
+           U.Cls_Upper_Limit (N, (B, 0.001), (Cl, 0.001), Corr);
+      begin
+         Assert
+           (Plain.Success and then V.Success and then W.Success,
+            "CLs upper available");
+         Assert (Same_Bits (V.Value, Plain.Value), "CLs upper plain bits");
+         Assert (Near (V.Value, F (R (4))), "CLs upper reference value");
+         for I in 1 .. 2 loop
+            Assert
+              (abs (V.Gradient (I) - F (Grad (I)))
+               <= 256.0
+                  * Long_Float'Model_Epsilon
+                  * Long_Float'Max (1.0, abs F (Grad (I))),
+               "CLs upper reference gradient");
+         end loop;
+         Assert
+           (Near (V.Std_Dev, U.Std_Dev_Of (V.Gradient, [0.001, 0.001])),
+            "CLs upper uncertainty");
+         Assert
+           (Near (W.Std_Dev, U.Std_Dev_Of (W.Gradient, [0.001, 0.001], Corr)),
+            "CLs upper correlated uncertainty");
+      end Visit;
+
+      --  Replay every expected band and check the implicit slopes against
+      --  differences of the plain limits away from quantile seams.
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/cases.tsv");
+      Used : Natural := 0;
+      Corr : constant U.Correlation := [[1.0, -0.5], [-0.5, 1.0]];
+   begin
+      Each_Row ("cls_upper_limit", Visit'Access);
+      for Row of Data.Rows loop
+         if To_String (Row (1)) = "cls_expected_limits"
+           and then To_String (Row (5)) = "-"
+         then
+            declare
+               Args : constant Fields := Split (To_String (Row (3)), ',');
+               B    : constant Long_Float := F (Args (1));
+               Cl   : constant Long_Float := F (Args (2));
+               V    : constant U.Bands_Result :=
+                 U.Cls_Expected_Limits ((B, 0.0), (Cl, 0.001));
+               W    : constant U.Bands_Result :=
+                 U.Cls_Expected_Limits ((B, 0.0), (Cl, 0.001), Corr);
+               P    : constant C.Bands_Result := C.Cls_Expected_Limits (B, Cl);
+               I    : constant Positive :=
+                 Positive'Value (To_String (Row (4))) + 1;
+            begin
+               Assert
+                 (V.Success and then P.Success and then W.Success,
+                  "CLs bands available");
+               Assert
+                 (V.Items (I).Available and then W.Items (I).Available,
+                  "CLs smooth band available");
+               Assert
+                 (Same_Bits (V.Items (I).Value, P.Value (I)),
+                  "CLs band plain bits");
+               Assert
+                 (Near (V.Items (I).Value, F (Row (6))),
+                  "CLs band replay value");
+               Assert
+                 (Near
+                    (V.Items (I).Std_Dev,
+                     abs V.Items (I).Gradient (2) * 0.001),
+                  "CLs band uncertainty");
+               declare
+                  H  : constant Long_Float := 1.0E-6;
+                  Hi : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B, Cl + H);
+                  Lo : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B, Cl - H);
+                  Bh : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B + H, Cl);
+                  Bl : constant C.Bands_Result :=
+                    C.Cls_Expected_Limits (B - H, Cl);
+               begin
+                  Assert
+                    (Hi.Success
+                     and then Lo.Success
+                     and then Bh.Success
+                     and then Bl.Success,
+                     "CLs shifted inputs available");
+                  Assert
+                    (abs (V.Items (I).Gradient (2)
+                          - (Hi.Value (I) - Lo.Value (I)) / (2.0 * H))
+                     <= 1.0E-5 * abs V.Items (I).Gradient (2),
+                     "CLs expected level slope");
+                  Assert
+                    (abs (V.Items (I).Gradient (1)
+                          - (Bh.Value (I) - Bl.Value (I)) / (2.0 * H))
+                     <= 1.0E-5,
+                     "CLs expected background slope");
+               end;
+               Used := Used + 1;
+            end;
+         end if;
+      end loop;
+      Assert (Used >= 25, "all CLs bands replayed");
+      Assert
+        (not U.Cls_Upper_Limit (0, (-1.0, 0.0), (0.9, 0.0)).Success,
+         "CLs plain error stays");
+      Assert
+        (not U.Cls_Upper_Limit (0, (1.0, -0.1), (0.9, 0.0)).Success,
+         "CLs negative deviation rejected");
+      Assert
+        (not U.Cls_Expected_Limits ((0.0, 0.0), (0.9, 0.0)).Success,
+         "CLs bands zero background rejected");
+      declare
+         Bad_R  : constant U.Correlation := [[1.0, 2.0], [2.0, 1.0]];
+         Corner : constant U.Bands_Result :=
+           U.Cls_Expected_Limits ((5.0, 1.0), (0.95, 100.0));
+         Plain  : constant C.Bands_Result := C.Cls_Expected_Limits (5.0, 0.95);
+      begin
+         Assert
+           (not U.Cls_Upper_Limit (3, (2.0, 0.1), (0.95, 0.01), Bad_R).Success,
+            "CLs invalid correlation rejected");
+         Assert
+           (not U.Cls_Expected_Limits ((2.0, 0.1), (0.95, 0.01), Bad_R)
+                  .Success,
+            "CLs bands invalid correlation rejected");
+         Assert (Corner.Success, "CLs corners available");
+         for I in Corner.Items'Range loop
+            Assert
+              (Corner.Items (I).Available, "small quantile step is a corner");
+            Assert
+              (Same_Bits (Corner.Items (I).Value, Plain.Value (I)),
+               "corner keeps nominal value");
+            Assert
+              (Corner.Items (I).Note.Kind = U.Near_Limit,
+               "corner near-limit note");
+         end loop;
+      end;
+      declare
+         V       : constant U.Bands_Result :=
+           U.Cls_Expected_Limits ((5.0, 1.0), (0.95, 0.01));
+         Missing : Natural := 0;
+         Edge    : constant U.Measured_Result :=
+           U.Cls_Upper_Limit (0, (0.01, 0.01), (0.9, 0.01));
+      begin
+         Assert (V.Success, "CLs jump result");
+         for Item of V.Items loop
+            if not Item.Available then
+               Missing := Missing + 1;
+            end if;
+         end loop;
+         Assert (Missing > 0, "quantile jumps make bands unavailable");
+         Assert
+           (Edge.Success and then Edge.Note.Kind = U.Near_Limit,
+            "CLs near background boundary");
+      end;
+   end Test_Cls_Limits;
+
    overriding
    procedure Register_Tests (T : in out Uncertain_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Cls_Limits'Access, "CLs limits replay");
       Register_Routine (T, Test_Cls_From_Q'Access, "cls_from_q reference");
       Register_Routine (T, Test_P_Value_From_Q'Access, "p_value_from_q");
       Register_Routine (T, Test_Discovery_P_Value'Access, "discovery_p_value");
