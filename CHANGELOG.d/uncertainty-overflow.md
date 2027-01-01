@@ -1,0 +1,1 @@
+- Prevented overflowing covariance terms from turning a nonzero uncertainty into zero.
