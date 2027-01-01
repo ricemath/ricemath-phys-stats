@@ -1,0 +1,1 @@
+- Independently recheck the repaired SVERIF findings, record focused Rust and binding evidence for all 85 statement IDs, and retain grade B for unavailable source comparisons and explicit verification limits.
