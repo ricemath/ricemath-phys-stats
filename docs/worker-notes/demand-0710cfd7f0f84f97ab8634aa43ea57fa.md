@@ -1,3 +1,4 @@
 I will inspect the independent verification findings and their existing proofs.
 I will repair retained findings within the packet scope and preserve generator ownership.
 I will run focused checks only; the factory owns the full gate run.
+The latest recheck retains D7.2 and D1.8 only; paper files are absent. The prior CLs change uses 64 eps although the reported fixture maximum is 32 eps. Next I will add a failing regression and derive that comparison from generated rows.
