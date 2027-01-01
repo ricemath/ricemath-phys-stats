@@ -74,9 +74,7 @@ def _plain(value: object) -> object:
     """Widen selected real inputs for the reference backend call."""
     if isinstance(value, list):
         return [_plain(v) for v in value]
-    return (
-        float(value) if isinstance(value, Fraction) or _is_float32(value) else value
-    )
+    return float(value) if isinstance(value, Fraction) or _is_float32(value) else value
 
 
 @pytest.mark.parametrize("form", ["ratio", "integer", "f32"])
@@ -138,8 +136,7 @@ def test_no_numpy_import() -> None:
             sys.executable,
             "-c",
             (
-                "import sys; import pyrmathphysstats as s; from collections.abc import Callable
-from fractions import Fraction; "
+                "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
                 "s.normal_sf(0.5); s.normal_sf(Fraction(1,2)); "
                 "assert 'numpy' not in sys.modules"
             ),
@@ -151,7 +148,5 @@ from fractions import Fraction; "
 
 def test_lazy_lookup_rejects_unknown_name() -> None:
     """The module lookup hook refuses names outside the generated number forms."""
-    from pyrmathphysstats import __getattr__  # local import exercises the module hook directly
-
     with pytest.raises(AttributeError, match="no attribute"):
-        __getattr__("missing_number_form")
+        vars(stats)["__getattr__"]("missing_number_form")
