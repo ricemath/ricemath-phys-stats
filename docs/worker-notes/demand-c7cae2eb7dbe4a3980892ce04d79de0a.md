@@ -5,3 +5,4 @@ Reproduced the type errors; regenerated missing ratio-interval stubs and narrowe
 Focused tests: 67 passed, 3 installed-wheel checks skipped; pyright now reports zero errors and vulture is clean for the affected module/test. Running generator, lint, coverage, and installed-wheel verification next.
 Language coverage and assistant checks pass; 100 percent public typing, cargo fmt/clippy, and repository lint checks pass. Refurb found one test-helper simplification, now corrected; the fresh wheel has been built for installation tests.
 All Python source-package tests pass: 1269 passed, 3 wheel-only skips in 8.80 s. Initial wheel replay command used the wrong working-directory paths; corrected the command to absolute paths and reran.
+Fresh installed wheel: 10 passed, including compiled-backend location and equal-bit replay. Extended ratio-interval regression coverage to optional priors, and corrected generated hardness keyword names to the existing runtime signature.
