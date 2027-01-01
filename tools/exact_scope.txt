@@ -2,3 +2,5 @@ src/fraction.rs
 src/cash.rs
 src/beta.rs
 src/count_ratio.rs
+capi/src/number_forms.rs
+capi/src/number_forms_generated.rs

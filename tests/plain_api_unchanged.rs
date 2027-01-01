@@ -58,6 +58,13 @@ fn signatures() -> Result<Pins, Box<dyn core::error::Error>> {
             .and_then(|s| s.split_whitespace().last())
             .ok_or("C function name")?
             .trim_start_matches('*');
+        // Generated input forms have their own example and edge tests.
+        if ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|base| header.contains(&format!("{base}(")))
+        }) {
+            continue;
+        }
         pins.insert(
             format!("c::{name}"),
             line.split_whitespace().collect::<Vec<_>>().join(" "),

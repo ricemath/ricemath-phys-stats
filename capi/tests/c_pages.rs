@@ -38,7 +38,10 @@ fn blocks(page: &str) -> Vec<Block> {
             name = head.trim_matches('`').to_string();
         }
         if line.starts_with("## ") {
-            quick = line == "## Quick start";
+            quick = line == "## Quick start" || line == "## Number types";
+            if line == "## Number types" {
+                name = "number_types".to_owned();
+            }
         }
         let indent = if quick { "" } else { "  " };
         if line == format!("{indent}```c")
@@ -94,12 +97,37 @@ fn compile_and_run(dir: &Path, name: &str, source: &str, lib: &Path) -> Result<S
     Ok(String::from_utf8_lossy(&run.stdout).trim_end().to_string())
 }
 
+#[test]
+fn number_types_has_one_section_and_one_example_per_page() {
+    for path in ["docs/c-api.md", "capi/README.md"] {
+        let page = std::fs::read_to_string(root().join(path)).expect("C page readable");
+        assert_eq!(
+            page.lines()
+                .filter(|line| *line == "## Number types")
+                .count(),
+            1,
+            "{path}"
+        );
+        assert_eq!(
+            blocks(&page)
+                .iter()
+                .filter(|block| block.name == "number_types")
+                .count(),
+            1,
+            "{path}"
+        );
+    }
+}
+
 #[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String> {
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
     let found = blocks(&page);
-    let programs: Vec<&Block> = found.iter().filter(|b| b.program).collect();
+    let programs: Vec<&Block> = found
+        .iter()
+        .filter(|b| b.program && b.name != "number_types")
+        .collect();
     let calls: Vec<&Block> = found.iter().filter(|b| !b.program).collect();
     assert_eq!(programs.len(), 2, "two Quick start programs");
     assert_eq!(calls.len(), 30, "one example for each of the 30 functions");
@@ -119,7 +147,8 @@ fn every_example_of_the_c_page_prints_what_the_page_shows() -> Result<(), String
     let dir = std::env::temp_dir().join(format!("rm-c-pages-{}", std::process::id()));
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    for (i, b) in programs.iter().enumerate() {
+    assert_eq!(found.iter().filter(|b| b.name == "number_types").count(), 1);
+    for (i, b) in found.iter().filter(|b| b.program).enumerate() {
         let got = compile_and_run(&dir, &format!("quick{i}"), &b.code, &lib)?;
         assert_eq!(got, b.want, "Quick start program {i}");
     }

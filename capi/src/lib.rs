@@ -1,5 +1,10 @@
 //! Stateless C bindings for physics counting statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
+mod number_forms;
+mod number_forms_generated;
+pub use number_forms::RmRatio;
+use number_forms::input;
+pub use number_forms_generated::*;
 pub mod multi_u;
 pub mod scalar_u;
 pub mod uncertain;
