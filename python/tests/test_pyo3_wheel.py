@@ -4,6 +4,8 @@
 import importlib.util
 import os
 import re
+import struct
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -63,7 +65,15 @@ def test_installed_wheel_uses_compiled_module() -> None:
     """Given the installed wheel, when pyrmathphysstats imports, then _native_pyo3 is in use."""
     installed_wheel()
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats.normal_sf is native.normal_sf, "pyrmathphysstats does not use _native_pyo3")
+    require(stats._backend.__name__.endswith("_native_pyo3"), "backend is not pyo3")
+    require(
+        struct.pack("d", stats.normal_sf(0.25)) == struct.pack("d", native.normal_sf(0.25)),
+        "plain call differs from pyo3",
+    )
+    require(
+        Path(sysconfig.get_paths()["platlib"]).resolve() in Path(native.__file__).resolve().parents,
+        "compiled module is outside the installed environment",
+    )
     require(stats.PhysStatsError is native.PhysStatsError, "error classes are not from pyo3")
     require(re.search(r"_native_pyo3\.(abi3\.so|pyd)$", str(native.__file__)), str(native.__file__))
     location = Path(str(native.__file__)).resolve()
@@ -78,7 +88,7 @@ def test_replay_through_pyo3_equal_bits() -> None:
     require(len(rows) == end_count, f"R count {len(rows)} differs from END {end_count}")
     require({row.precision for row in rows} == {"f64", "f32"}, "both precisions must replay")
     native = importlib.import_module("pyrmathphysstats._native_pyo3")
-    require(stats.normal_sf_f32 is native.normal_sf_f32, "pyo3 is not in use")
+    require(stats.normal_sf_f32.__wrapped__ is native.normal_sf_f32, "pyo3 is not in use")
     differences = [text for row in rows if (text := replay.compare_call(row)) is not None]
     require(not differences, "\n".join(differences[:10]))
 

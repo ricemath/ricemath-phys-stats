@@ -127,7 +127,10 @@ def test_package_selects_the_pyo3_module(monkeypatch: pytest.MonkeyPatch) -> Non
     module = native_pyo3()
     package = fresh_package(monkeypatch, module)
     for name in module.NAMES:
-        require(getattr(package, name) is getattr(module, name), f"{name} is not the pyo3 one")
+        require(
+            getattr(package, name).__wrapped__ is getattr(module, name),
+            f"{name} is not the pyo3 one",
+        )
     require(package.InvalidInputError is module.InvalidInputError, "error classes differ")
     require("pyrmathphysstats._native" not in sys.modules, "the pyo3 route loaded the ctypes layer")
     require(len(package.__all__) + len(package.PART_TWO) == len(WRAPPERS), "wrong name count")
@@ -144,7 +147,7 @@ def test_package_falls_back_to_ctypes(monkeypatch: pytest.MonkeyPatch) -> None:
     functions = importlib.import_module("pyrmathphysstats._functions")
     errors = importlib.import_module("pyrmathphysstats._errors")
     for name, wrapper in functions.WRAPPERS.items():
-        require(getattr(package, name) is wrapper, f"{name} is not the ctypes function")
+        require(getattr(package, name).__wrapped__ is wrapper, f"{name} is not the ctypes function")
     require(package.InvalidInputError is errors.InvalidInputError, "error classes differ")
     require(package.__version__ == module.__version__, "the two versions differ")
     found = [repr(getattr(package, n)(*a)) for n, a in PROBE]
