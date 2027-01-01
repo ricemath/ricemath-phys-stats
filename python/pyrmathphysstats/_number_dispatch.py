@@ -58,12 +58,14 @@ def _wrapper(
         bound = signature.bind(*args, **kwargs)
         items = list(bound.arguments.items())
         values = []
-        for index, (_, value) in enumerate(items):
+        for index, (key, value) in enumerate(items):
             kind = kinds[index] if index < len(kinds) else "same"
             if kind == "real":
                 values.append(value)
             elif kind == "list":
                 values.extend(value)
+            elif key == "rest":
+                values.extend(value[1:])
         single = force_single or (bool(values) and all(_is_float32(v) for v in values))
         for index, (key, value) in enumerate(items):
             kind = kinds[index] if index < len(kinds) else "same"

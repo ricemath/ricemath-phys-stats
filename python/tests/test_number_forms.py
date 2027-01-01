@@ -149,3 +149,20 @@ def test_lazy_lookup_rejects_unknown_name() -> None:
     """The module lookup hook refuses names outside the generated number forms."""
     with pytest.raises(AttributeError, match="no attribute"):
         typing.cast("typing.Any", stats).__getattr__("missing_number_form")
+
+
+@pytest.mark.parametrize("name", ["count_ratio_interval", "hardness_ratio_interval"])
+def test_ratio_interval_priors_select_precision(name: str) -> None:
+    """Real priors in the variadic binding participate in precision selection."""
+    np = pytest.importorskip("numpy")
+    public = getattr(stats, name)
+    plain = public.__wrapped__
+    args = [5, 2, np.float32(1), np.float32(1), np.float32(0.9), "bayes"]
+    require(public(*args, 0.5, 0.5) == plain(*args, 0.5, 0.5), "float priors need f64")
+    require(
+        public(*args, np.float32(0.5), np.float32(0.5))
+        == getattr(stats, name + "_f32")(*args, 0.5, 0.5),
+        "float32 priors need f32",
+    )
+    with pytest.raises(ValueError, match="exactly"):
+        public(*args, 2**53 + 1, 0.5)

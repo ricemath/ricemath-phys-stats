@@ -49,6 +49,10 @@ def extra_stubs(function: Function, module: str) -> list[str]:
                     "b": "second",
                     "exposure_a": "exposure_first",
                     "exposure_b": "exposure_second",
+                    "hard": "first",
+                    "soft": "second",
+                    "exposure_hard": "exposure_first",
+                    "exposure_soft": "exposure_second",
                 }.get(name, name)
             params.append(f"{name}: {annotation}")
         if module == "count_ratio":

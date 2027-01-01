@@ -77,18 +77,18 @@ def count_ratio_interval_f32(
     *rest: int | str | _RealInput,
 ) -> tuple[float, float | None, str]: ...
 def hardness_ratio_interval(
-    hard: int,
-    soft: int,
-    exposure_hard: _RealInput,
-    exposure_soft: _RealInput,
+    first: int,
+    second: int,
+    exposure_first: _RealInput,
+    exposure_second: _RealInput,
     cl: _RealInput,
     *rest: int | str | _RealInput,
 ) -> tuple[float, float | None, str]: ...
 def hardness_ratio_interval_f32(
-    hard: int,
-    soft: int,
-    exposure_hard: _RealInput,
-    exposure_soft: _RealInput,
+    first: int,
+    second: int,
+    exposure_first: _RealInput,
+    exposure_second: _RealInput,
     cl: _RealInput,
     *rest: int | str | _RealInput,
 ) -> tuple[float, float | None, str]: ...
