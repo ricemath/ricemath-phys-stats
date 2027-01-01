@@ -48,7 +48,10 @@ fn each_index_form_has_a_declaration_or_a_reason() {
     assert!(header.contains("typedef struct rm_ratio"));
     let damaged = header.replace("rm_physstats_normal_sf_ratio(", "removed(");
     assert_eq!(missing(index, &damaged, coverage), ["normal_sf_ratio"]);
-    let damaged = coverage.replace("normal_sf\tyes\tyes\tyes\t", "normal_sf\tyes\t-\tyes\t");
+    let damaged = coverage.replace(
+        "normal_sf\tyes\tyes\tyes\trounded result",
+        "normal_sf\tyes\t-\tyes\t",
+    );
     assert_eq!(
         missing(index, header, &damaged),
         ["normal_sf_ratio: no reason"]

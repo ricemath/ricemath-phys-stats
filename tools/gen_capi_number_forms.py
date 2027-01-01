@@ -208,7 +208,7 @@ def files() -> dict[str, str]:
             if params is None:
                 table += f"{name}\tyes\t-\t-\t{REASON}\n"
                 continue
-            table += f"{name}\tyes\tyes\tyes\t\n"
+            table += f"{name}\tyes\tyes\tyes\trounded result\n"
             for form, column in (("ratio", "ratio"), ("i64", "integer")):
                 if row[column] == "-":
                     continue
