@@ -104,3 +104,12 @@ test('bigint boundaries, mixed ratios, signs and zero denominators', () => {
     { kind: 'bayes', priorA: 1n, priorB: { num: 1n, den: 2n } }),
   f.countRatioInterval(5, 2, 1, 1, 0.9, { kind: 'bayes', priorA: 1, priorB: 0.5 }));
 });
+
+test('Number types examples print their documented output', () => {
+  const section = page.split('## Number types\n')[1].split('\n## ')[0];
+  const code = section.match(/```js\n([\s\S]*?)\n```/)[1];
+  const expected = [...code.matchAll(/^\/\/ (.*)$/gm)].map((m) => m[1]);
+  const output = [];
+  new Function('stats', 'console', code)(stats, { log: (value) => output.push(String(value)) });
+  assert.deepEqual(output, expected);
+});
