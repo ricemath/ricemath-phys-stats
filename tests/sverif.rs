@@ -450,8 +450,10 @@ fn d4_prop_4_7() {
             let [lo, up] = central_interval(n, cl).unwrap();
             assert!(lo <= up);
             let p = f64::midpoint(1.0, cl);
-            assert_eq!(lo.to_bits(), lower_limit(n, p).unwrap().to_bits());
-            assert_eq!(up.to_bits(), upper_limit(n, p).unwrap().to_bits());
+            // central_interval uses (1-cl)/2 directly; 1-midpoint(1,cl) can
+            // differ after rounding. Keep a 16-eps budget, the minimum row k.
+            assert!(rel_close(lo, lower_limit(n, p).unwrap(), 16.0));
+            assert!(rel_close(up, upper_limit(n, p).unwrap(), 16.0));
         }
     }
 }

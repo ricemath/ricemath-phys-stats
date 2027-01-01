@@ -100,4 +100,9 @@ fn discovery_rises_with_signal() {
 fn tiny_signal_keeps_digits() {
     let z = asimov_discovery_z(1e-12_f64, 1.0).unwrap();
     sverif_bounds::assert_row("asimov_discovery_z", "1e-12_1.0", 0, z);
+    // Retain the original tighter 4-eps check. The first correction is -s/6;
+    // the omitted relative term is O(s^2), below epsilon at this input.
+    let s = 1e-12_f64;
+    let approximation = s * (1.0 - s / 6.0);
+    assert!((z - approximation).abs() <= 4.0 * f64::EPSILON * approximation);
 }
