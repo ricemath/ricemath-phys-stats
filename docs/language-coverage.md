@@ -3,9 +3,7 @@
 Each language folder of ricemath-phys-stats should have the same functions as the C header. A few
 functions are not in a language yet, or cannot be in it. The list of functions that are not written yet is
 in `tools/language_gaps/LANGUAGE.txt`, one file per language. The table below lists the functions that
-<<<<<<< HEAD
-a language cannot have, with the reason. A check in the gate reads the header, the language folders, this table and that list. The table is
-also records number forms assigned to separate language tasks.
+a language cannot have, with the reason. A check in the gate reads the header, the language folders, this table and that list. The table records technical limits, names that differ from C, and number forms assigned to separate language tasks.
 
 | language | function | reason |
 | --- | --- | --- |
@@ -33,12 +31,6 @@ also records number forms assigned to separate language tasks.
 | excel | *_i64 | the forms of this language come with its own task |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
-=======
-a language cannot have, with the reason. A check in the gate reads the header, the language folders, this table and that list. The table records technical limits of each binding. It
-also records functions whose Ada names differ from the C names.
-
-| language | function | reason |
-| --- | --- | --- |
 | ada | cls_expected_limits_propagate | the name is Uncertain.Cls_Expected_Limits (with R and per-band gradients) |
 | ada | cls_expected_limits_u | the name is Uncertain.Cls_Expected_Limits (Measured inputs) |
 | ada | cls_upper_limit_propagate | the name is Uncertain.Cls_Upper_Limit (with R and Gradient) |
@@ -47,7 +39,6 @@ also records functions whose Ada names differ from the C names.
 | excel-xll | cstat | The XLL accepts scalar double inputs only; this C function requires arrays of counts and model means. |
 | excel-xll | cstat_expected | The XLL accepts scalar double inputs only; this C function requires an array of model means. |
 | excel-xll | wstat | The XLL accepts scalar double inputs only; this C function requires arrays of on/off counts and signal means. |
->>>>>>> a83627301f5ca6ddfb012859377582acc1219192
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
