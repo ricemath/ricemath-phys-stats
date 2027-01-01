@@ -3,8 +3,8 @@
 mod number_forms;
 mod number_forms_generated;
 pub use number_forms::RmRatio;
-pub use number_forms_generated::*;
 use number_forms::input;
+pub use number_forms_generated::*;
 pub mod multi_u;
 pub mod scalar_u;
 pub mod uncertain;

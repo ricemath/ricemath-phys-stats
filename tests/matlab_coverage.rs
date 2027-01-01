@@ -31,8 +31,11 @@ fn header_names(header: &str) -> BTreeSet<String> {
         let name = &rest[..end];
         // The forms of this language come with its own task.
         if ["_ratio", "_i64"].iter().any(|suffix| {
-            name.strip_suffix(suffix).is_some_and(|base| header.contains(&format!("rm_physstats_{base}(")))
-        }) { continue; }
+            name.strip_suffix(suffix)
+                .is_some_and(|base| header.contains(&format!("rm_physstats_{base}(")))
+        }) {
+            continue;
+        }
         if !name.is_empty()
             && !name.ends_with("_f32")
             && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')

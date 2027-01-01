@@ -16,8 +16,8 @@ pub(super) fn input(value: RmRatio, name: &'static str) -> Result<f64, Error> {
         name,
         reason: "must be a ratio with nonzero denominator and no rounded integer",
     };
-    let fraction = Fraction::new(i128::from(value.num), i128::from(value.den))
-        .ok_or_else(invalid)?;
+    let fraction =
+        Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(invalid)?;
     if fraction.denom() == 1 {
         let size = fraction.numer().unsigned_abs();
         if 128 - size.leading_zeros() > 53 + size.trailing_zeros() {

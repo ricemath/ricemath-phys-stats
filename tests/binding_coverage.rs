@@ -26,8 +26,11 @@ fn c_names() -> Vec<String> {
         let name = &rest[..end];
         // The forms of this language come with its own task.
         if ["_ratio", "_i64"].iter().any(|suffix| {
-            name.strip_suffix(suffix).is_some_and(|base| text.contains(&format!("rm_physstats_{base}(")))
-        }) { continue; }
+            name.strip_suffix(suffix)
+                .is_some_and(|base| text.contains(&format!("rm_physstats_{base}(")))
+        }) {
+            continue;
+        }
         let utility = matches!(name, "error_kind" | "error_kind_name" | "version");
         if !utility && !name.ends_with("_f32") && !names.iter().any(|n| n == name) {
             names.push(name.to_string());
