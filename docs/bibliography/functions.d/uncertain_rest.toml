@@ -61,4 +61,3 @@ method = "docs/expansion/count-ratio.md#count_ratio_interval"
 ["hardness_ratio_interval"]
 kind = "derived"
 method = "docs/expansion/count-ratio.md#hardness_ratio_interval"
-
