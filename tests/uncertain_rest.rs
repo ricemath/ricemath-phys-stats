@@ -67,6 +67,22 @@ fn beta_cdf_u_agrees_with_monte_carlo() {
         f,
         [(r.value, r.std_dev)],
     );
+    let exact = ricemath_phys_stats::uncertain_rest::beta_cdf_u(
+        Measured::exact(0.4_f64),
+        Measured::exact(2.0_f64),
+        Measured::exact(3.0_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::beta_cdf_u(
+        Measured::new(0.4_f32, 0.001_f32).unwrap(),
+        Measured::new(2.0_f32, 0.005_f32).unwrap(),
+        Measured::new(3.0_f32, 0.008_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single = ricemath_phys_stats::beta::beta_cdf(0.4_f32, 2.0_f32, 3.0_f32).unwrap();
+
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
 }
 
 #[test]
@@ -85,6 +101,22 @@ fn beta_quantile_u_agrees_with_monte_carlo() {
         f,
         [(r.value, r.std_dev)],
     );
+    let exact = ricemath_phys_stats::uncertain_rest::beta_quantile_u(
+        Measured::exact(0.4_f64),
+        Measured::exact(2.0_f64),
+        Measured::exact(3.0_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::beta_quantile_u(
+        Measured::new(0.4_f32, 0.001_f32).unwrap(),
+        Measured::new(2.0_f32, 0.005_f32).unwrap(),
+        Measured::new(3.0_f32, 0.008_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single = ricemath_phys_stats::beta::beta_quantile(0.4_f32, 2.0_f32, 3.0_f32).unwrap();
+
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
 }
 
 #[test]
@@ -101,6 +133,25 @@ fn fc_gauss_acceptance_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fc_gauss_acceptance_u(
+        Measured::exact(3.0_f64),
+        Measured::exact(0.9_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fc_gauss_acceptance_u(
+        Measured::new(3.0_f32, 0.008_f32).unwrap(),
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fc_gauss::fc_gauss_acceptance(3.0_f32, 0.9_f32).unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -115,6 +166,24 @@ fn fc_gauss_interval_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fc_gauss_interval_u(
+        Measured::exact(3.0_f64),
+        Measured::exact(0.9_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fc_gauss_interval_u(
+        Measured::new(3.0_f32, 0.008_f32).unwrap(),
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single = ricemath_phys_stats::fc_gauss::fc_gauss_interval(3.0_f32, 0.9_f32).unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -135,6 +204,27 @@ fn fc_gauss_interval_sigma_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fc_gauss_interval_sigma_u(
+        Measured::exact(6.0_f64),
+        Measured::exact(2.0_f64),
+        Measured::exact(0.9_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fc_gauss_interval_sigma_u(
+        Measured::new(6.0_f32, 0.015_f32).unwrap(),
+        Measured::new(2.0_f32, 0.005_f32).unwrap(),
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fc_gauss::fc_gauss_interval_sigma(6.0_f32, 2.0_f32, 0.9_f32).unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -158,6 +248,32 @@ fn fraction_interval_bayes_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fraction_interval_bayes_u(
+        5,
+        12,
+        Measured::exact(0.9_f64),
+        Measured::exact(1.2_f64),
+        Measured::exact(1.4_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fraction_interval_bayes_u(
+        5,
+        12,
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+        Measured::new(1.2_f32, 0.003_f32).unwrap(),
+        Measured::new(1.4_f32, 0.004_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fraction::fraction_interval_bayes(5, 12, 0.9_f32, 1.2_f32, 1.4_f32)
+            .unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -182,6 +298,25 @@ fn fraction_median_bayes_u_agrees_with_monte_carlo() {
         f,
         [(r.value, r.std_dev)],
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fraction_median_bayes_u(
+        5,
+        12,
+        Measured::exact(1.2_f64),
+        Measured::exact(1.4_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fraction_median_bayes_u(
+        5,
+        12,
+        Measured::new(1.2_f32, 0.003_f32).unwrap(),
+        Measured::new(1.4_f32, 0.004_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fraction::fraction_median_bayes(5, 12, 1.2_f32, 1.4_f32).unwrap();
+
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
 }
 
 #[test]
@@ -198,6 +333,27 @@ fn fraction_interval_exact_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fraction_interval_exact_u(
+        5,
+        12,
+        Measured::exact(0.9_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fraction_interval_exact_u(
+        5,
+        12,
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fraction::fraction_interval_exact(5, 12, 0.9_f32).unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -214,6 +370,27 @@ fn fraction_interval_wilson_u_agrees_with_monte_carlo() {
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
+    let exact = ricemath_phys_stats::uncertain_rest::fraction_interval_wilson_u(
+        5,
+        12,
+        Measured::exact(0.9_f64),
+    )
+    .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::fraction_interval_wilson_u(
+        5,
+        12,
+        Measured::new(0.9_f32, 0.001_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single =
+        ricemath_phys_stats::fraction::fraction_interval_wilson(5, 12, 0.9_f32).unwrap();
+
+    for r in exact {
+        assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
 }
 
 #[test]
@@ -221,6 +398,18 @@ fn onoff_p_bi_u_agrees_with_monte_carlo() {
     let r = ricemath_phys_stats::uncertain_rest::onoff_p_bi_u(15, 20, m(2.0, 0.005)).unwrap();
     let f = |[tau]: &[f64; 1]| [ricemath_phys_stats::onoff::onoff_p_bi(15, 20, *tau).unwrap()];
     check("onoff_p_bi", [2.0], [0.005], f, [(r.value, r.std_dev)]);
+    let exact = ricemath_phys_stats::uncertain_rest::onoff_p_bi_u(15, 20, Measured::exact(2.0_f64))
+        .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::onoff_p_bi_u(
+        15,
+        20,
+        Measured::new(2.0_f32, 0.005_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single = ricemath_phys_stats::onoff::onoff_p_bi(15, 20, 2.0_f32).unwrap();
+
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
 }
 
 #[test]
@@ -228,6 +417,18 @@ fn onoff_z_bi_u_agrees_with_monte_carlo() {
     let r = ricemath_phys_stats::uncertain_rest::onoff_z_bi_u(15, 20, m(2.0, 0.005)).unwrap();
     let f = |[tau]: &[f64; 1]| [ricemath_phys_stats::onoff::onoff_z_bi(15, 20, *tau).unwrap()];
     check("onoff_z_bi", [2.0], [0.005], f, [(r.value, r.std_dev)]);
+    let exact = ricemath_phys_stats::uncertain_rest::onoff_z_bi_u(15, 20, Measured::exact(2.0_f64))
+        .unwrap();
+    let single = ricemath_phys_stats::uncertain_rest::onoff_z_bi_u(
+        15,
+        20,
+        Measured::new(2.0_f32, 0.005_f32).unwrap(),
+    )
+    .unwrap();
+    let plain_single = ricemath_phys_stats::onoff::onoff_z_bi(15, 20, 2.0_f32).unwrap();
+
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
 }
 use ricemath_phys_stats::{RatioMethod, cash, count_ratio};
 #[test]
@@ -311,4 +512,49 @@ fn wstat_matches_envelope_derivatives_and_plain_bits() {
     let expected = libm::sqrt(variance + (gt * 0.006).powi(2));
     assert!((r.std_dev - expected).abs() <= 1e-6 * expected);
     assert!(cash::wstat_u(&[1], &[2], m(2.0, 0.0), &[m(1.0, 0.0)], &mut []).is_err());
+}
+
+#[test]
+fn given_boundary_inputs_then_warning_or_unavailable_is_reported() {
+    use ricemath_phys_stats::uncertain::{UncertainError, WarningKind};
+    use ricemath_phys_stats::uncertain_rest::{beta_cdf_u, beta_quantile_u};
+    let exact = Measured::<f64>::exact;
+    let r = beta_cdf_u(m(0.001, 0.002), exact(1.0), exact(1.0)).unwrap();
+    assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
+    assert_eq!(r.warning.unwrap().input, "x");
+    assert!(matches!(
+        beta_cdf_u(m(0.0, 0.001), exact(0.5), exact(1.0)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        beta_quantile_u(m(-0.1, 0.001), exact(1.0), exact(1.0)),
+        Err(UncertainError::Plain(_))
+    ));
+    assert!(beta_cdf_u(exact(0.0), exact(0.5), exact(1.0)).is_ok());
+}
+#[test]
+fn given_measured_exposures_then_all_methods_preserve_f32_values() {
+    let m = |v| Measured::new(v, 0.001_f32).unwrap();
+    for method in [
+        RatioMethod::Exact,
+        RatioMethod::Wilson,
+        RatioMethod::Bayes {
+            prior_a: 1.0,
+            prior_b: 1.0,
+        },
+    ] {
+        let (a, b) =
+            count_ratio::count_ratio_interval_u(5, 12, m(2.0), m(3.0), 0.9, method).unwrap();
+        let (x, y) = count_ratio::count_ratio_interval(5, 12, 2.0_f32, 3.0, 0.9, method).unwrap();
+        assert_eq!(a.value.to_bits(), x.to_bits());
+        assert_eq!(b.unwrap().value.to_bits(), y.unwrap().to_bits());
+        let h = count_ratio::hardness_ratio_interval_u(5, 12, m(2.0), m(3.0), 0.9, method).unwrap();
+        let p = count_ratio::hardness_ratio_interval(5, 12, 2.0_f32, 3.0, 0.9, method).unwrap();
+        for (r, v) in h.into_iter().zip(p) {
+            assert_eq!(r.value.to_bits(), v.to_bits());
+        }
+    }
+    let r = cash::wstat_u(&[10], &[20], m(2.0), &[m(3.0)], &mut [0.0]).unwrap();
+    let p = cash::wstat(&[10], &[20], 2.0_f32, &[3.0]).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
 }

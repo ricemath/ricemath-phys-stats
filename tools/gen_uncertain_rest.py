@@ -111,12 +111,37 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     x = ", ".join(v for (_, t), v in zip(params, values, strict=True) if t == "T")
     u = ", ".join(d for (_, t), d in zip(params, sds, strict=True) if t == "T")
     got = "r.map(|r| (r.value, r.std_dev))" if count else "[(r.value, r.std_dev)]"
+    exact = ", ".join(
+        f"Measured::exact({v}_f64)" if d != "-" else v
+        for v, d in zip(values, sds, strict=True)
+    )
+    single = ", ".join(
+        f"Measured::new({v}_f32, {d}_f32).unwrap()" if d != "-" else v
+        for v, d in zip(values, sds, strict=True)
+    )
+    plain_single = ", ".join(
+        f"{v}_f32" if d != "-" else v for v, d in zip(values, sds, strict=True)
+    )
+    scalar_checks = """
+    assert_eq!(exact.std_dev.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(single.value.to_bits(), plain_single.to_bits());
+"""
+    array_checks = """
+    for r in exact { assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits()); }
+    for (r, p) in single.into_iter().zip(plain_single) {
+        assert_eq!(r.value.to_bits(), p.to_bits());
+    }
+"""
     test = f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = {crate}::uncertain_rest::{name}_u({example}).unwrap();
     let f = |[{", ".join(real)}]: &[f64; {len(real)}]| {call if count else "[" + call + "]"};
     check("{name}", [{x}], [{u}], f, {got});
+    let exact = {crate}::uncertain_rest::{name}_u({exact}).unwrap();
+    let single = {crate}::uncertain_rest::{name}_u({single}).unwrap();
+    let plain_single = {crate}::{module}::{name}({plain_single}).unwrap();
+    {array_checks if count else scalar_checks}
 }}
 """
     return src, test
@@ -247,6 +272,41 @@ fn wstat_matches_envelope_derivatives_and_plain_bits() {
 }
 """
 
+EDGE_TESTS = """
+#[test]
+fn given_boundary_inputs_then_warning_or_unavailable_is_reported() {
+    use ricemath_phys_stats::uncertain::{UncertainError, WarningKind};
+    use ricemath_phys_stats::uncertain_rest::{beta_cdf_u, beta_quantile_u};
+    let exact = Measured::<f64>::exact;
+    let r = beta_cdf_u(m(0.001, 0.002), exact(1.0), exact(1.0)).unwrap();
+    assert_eq!(r.warning.unwrap().kind, WarningKind::NearLimit);
+    assert_eq!(r.warning.unwrap().input, "x");
+    assert!(matches!(beta_cdf_u(m(0.0, 0.001), exact(0.5), exact(1.0)),
+        Err(UncertainError::Unavailable(_))));
+    assert!(matches!(beta_quantile_u(m(-0.1, 0.001), exact(1.0), exact(1.0)),
+        Err(UncertainError::Plain(_))));
+    assert!(beta_cdf_u(exact(0.0), exact(0.5), exact(1.0)).is_ok());
+}
+#[test]
+fn given_measured_exposures_then_all_methods_preserve_f32_values() {
+    let m = |v| Measured::new(v, 0.001_f32).unwrap();
+    for method in [RatioMethod::Exact, RatioMethod::Wilson,
+        RatioMethod::Bayes { prior_a: 1.0, prior_b: 1.0 }] {
+        let (a, b) = count_ratio::count_ratio_interval_u(
+        5, 12, m(2.0), m(3.0), 0.9, method).unwrap();
+        let (x, y) = count_ratio::count_ratio_interval(5, 12, 2.0_f32, 3.0, 0.9, method).unwrap();
+        assert_eq!(a.value.to_bits(), x.to_bits());
+        assert_eq!(b.unwrap().value.to_bits(), y.unwrap().to_bits());
+        let h = count_ratio::hardness_ratio_interval_u(5, 12, m(2.0), m(3.0), 0.9, method).unwrap();
+        let p = count_ratio::hardness_ratio_interval(5, 12, 2.0_f32, 3.0, 0.9, method).unwrap();
+        for (r, v) in h.into_iter().zip(p) { assert_eq!(r.value.to_bits(), v.to_bits()); }
+    }
+    let r = cash::wstat_u(&[10], &[20], m(2.0), &[m(3.0)], &mut [0.0]).unwrap();
+    let p = cash::wstat(&[10], &[20], 2.0_f32, &[3.0]).unwrap();
+    assert_eq!(r.value.to_bits(), p.to_bits());
+}
+"""
+
 
 def main() -> int:
     """Write or check rustfmt-normalized generated files."""
@@ -269,7 +329,8 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
         ROOT / "tests/uncertain_rest.rs": HEAD
         + TEST_HEAD
         + "".join(tests)
-        + HAND_TESTS,
+        + HAND_TESTS
+        + EDGE_TESTS,
     }
     stale = []
     for path, body in files.items():

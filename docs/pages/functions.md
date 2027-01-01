@@ -1270,3 +1270,25 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
 
+
+## Independent uncertainty forms
+
+Precision: first-order propagation in f64, rounded to the input type. The nominal value
+has exactly the plain-call bits. Confidence/prior settings in the analytic ratio forms remain fixed.
+
+| Function | Method |
+|---|---|
+| `beta_cdf_u` | checked central differences |
+| `beta_quantile_u` | checked central differences |
+| `fc_gauss_acceptance_u` | checked central differences |
+| `fc_gauss_interval_u` | checked central differences |
+| `fc_gauss_interval_sigma_u` | checked central differences |
+| `fraction_interval_bayes_u` | checked central differences |
+| `fraction_median_bayes_u` | checked central differences |
+| `fraction_interval_exact_u` | checked central differences |
+| `fraction_interval_wilson_u` | checked central differences |
+| `onoff_p_bi_u` | checked central differences |
+| `onoff_z_bi_u` | checked central differences |
+| `count_ratio_interval_u` | analytic derivatives |
+| `hardness_ratio_interval_u` | analytic derivatives |
+| `wstat_u` | analytic derivatives |

@@ -298,6 +298,11 @@ mod forms;
 pub use forms::*;
 
 /// The largest count that the functions of this module accept, for the doc tests.
+pub use crate::uncertain_rest::{
+    fraction_interval_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u,
+    fraction_median_bayes_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -307,8 +312,3 @@ mod tests {
         assert!(fraction_interval_exact(1, crate::MAX_COUNT + 1, 0.9_f64).is_err());
     }
 }
-
-pub use crate::uncertain_rest::{
-    fraction_interval_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u,
-    fraction_median_bayes_u,
-};
