@@ -64,6 +64,7 @@
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -92,6 +93,8 @@ pub mod normal;
 pub mod onoff;
 pub mod poisson;
 pub mod uncertain;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 
 pub use error::{Error, MAX_COUNT, MAX_MEAN};
 pub use float::Float;
