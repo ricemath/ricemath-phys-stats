@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import wraps
+from itertools import chain, repeat
 from typing import Any, SupportsFloat, TypeGuard
 
 _F32_MAX = float.fromhex("0x1.fffffep+127")
@@ -56,10 +57,9 @@ def _wrapper(
     @wraps(plain)
     def invoke(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        items = list(bound.arguments.items())
+        items = tuple(zip(bound.arguments.items(), chain(kinds, repeat("same")), strict=False))
         values = []
-        for index, (key, value) in enumerate(items):
-            kind = kinds[index] if index < len(kinds) else "same"
+        for (key, value), kind in items:
             if kind == "real":
                 values.append(value)
             elif kind == "list":
@@ -67,8 +67,7 @@ def _wrapper(
             elif key == "rest":
                 values.extend(value[1:])
         single = force_single or (bool(values) and all(_is_float32(v) for v in values))
-        for index, (key, value) in enumerate(items):
-            kind = kinds[index] if index < len(kinds) else "same"
+        for (key, value), kind in items:
             if kind == "real":
                 bound.arguments[key] = _checked(value, single=single)
             elif kind == "list":
