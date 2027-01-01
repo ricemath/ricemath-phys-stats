@@ -1,0 +1,2 @@
+- Excel XLL: add Gaussian acceptance and interval formulas and version text; replay generated Gaussian pins and document scalar-input exclusions for array statistics.
+- Regenerate the PHP function page so its shared language list includes the Excel XLL Gaussian functions.
