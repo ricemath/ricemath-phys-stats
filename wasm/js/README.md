@@ -1576,7 +1576,39 @@ The other kinds of the C library (`null_pointer`, `panic`, `unknown_error`) do n
 
 ## Number types
 
-- All arguments and results are JavaScript numbers.
+Plain calls use JavaScript numbers. Each bound function also has `F32`, `Ratio` and `I64`
+endings, on both precision objects. `F32` rounds real inputs with `Math.fround`, computes with
+the existing single-precision binding and returns single-precision results as JavaScript numbers.
+Counts stay exact whole numbers.
+
+`Ratio` accepts each real input as a signed 64-bit `bigint` or `{ num, den }` with signed
+64-bit `bigint` parts. You can mix these inputs. `I64` accepts only `bigint` real inputs.
+The denominator must be nonzero. An integer that cannot be represented exactly by a JavaScript
+number, including `2n ** 53n + 1n`, raises `PhysStatsError` before the module is called.
+Noninteger ratios are rounded once to the nearest double, with ties to even. A call on `f32`
+then rounds to single precision. Numeric results and result records keep their plain types.
+The current table has no exact-result functions in this binding; such a result would use
+`{ num, den }` with `bigint` parts.
+
+```js
+console.log(stats.f64.normalSfF32(0));
+// 0.5
+console.log(stats.f64.normalSfI64(0n));
+// 0.5
+console.log(stats.f64.normalSfRatio({ num: 0n, den: 3n }));
+// 0.5
+console.log(stats.f64.asimovDiscoveryZRatio(0n, { num: 3n, den: 2n }));
+// 0
+```
+
+Lists use the same forms: real list elements are converted in JavaScript and counts stay
+numbers. The existing wasm transport already carries those lists; the core library allocates
+nothing. In a Bayes method record, pass the prior fields in the chosen number form too.
+
+The only numerical function in the table without these forms is `onoff_profile_b_batch`:
+its caller-owned output and per-item error buffers have no representation in the present
+wasm transport. `batch_kernel` selects a kernel and has no real-number forms in the table.
+
 - Counts (`n`, `nOn`, `nOff`) must be exact whole numbers from 0 to 1,000,000. A count that is not a whole number gives `bad_call`. A count above 1,000,000 gives `invalid_input`.
 - Poisson means are at most 10,000,000.
 - `f64` computes in double precision. `f32` rounds the inputs to single precision, computes in single precision and widens the results to JavaScript numbers.
@@ -1625,6 +1657,10 @@ The library was compared with trusted reference values. The check has 532 rows f
 
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 Not in this language: onoff_profile_b_batch, batch_kernel, count_ratio_interval, hardness_ratio_interval
+
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
 
 ## Release notes
 

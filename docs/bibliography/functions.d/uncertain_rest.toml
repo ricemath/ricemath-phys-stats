@@ -1,0 +1,63 @@
+["beta_cdf_u"]
+kind = "same-as"
+of = "beta_cdf"
+
+["beta_quantile_u"]
+kind = "same-as"
+of = "beta_quantile"
+
+["fc_gauss_acceptance_u"]
+kind = "same-as"
+of = "fc_gauss_acceptance"
+
+["fc_gauss_interval_u"]
+kind = "same-as"
+of = "fc_gauss_interval"
+
+["fc_gauss_interval_sigma_u"]
+kind = "same-as"
+of = "fc_gauss_interval_sigma"
+
+["fraction_interval_bayes_u"]
+kind = "same-as"
+of = "fraction_interval_bayes"
+
+["fraction_median_bayes_u"]
+kind = "same-as"
+of = "fraction_median_bayes"
+
+["fraction_interval_exact_u"]
+kind = "same-as"
+of = "fraction_interval_exact"
+
+["fraction_interval_wilson_u"]
+kind = "same-as"
+of = "fraction_interval_wilson"
+
+["onoff_p_bi_u"]
+kind = "same-as"
+of = "onoff_p_bi"
+
+["onoff_z_bi_u"]
+kind = "same-as"
+of = "onoff_z_bi"
+
+["count_ratio_interval_u"]
+kind = "same-as"
+of = "count_ratio_interval"
+
+["hardness_ratio_interval_u"]
+kind = "same-as"
+of = "hardness_ratio_interval"
+
+["wstat_u"]
+kind = "same-as"
+of = "wstat"
+
+["count_ratio_interval"]
+kind = "derived"
+method = "docs/expansion/count-ratio.md#count_ratio_interval"
+
+["hardness_ratio_interval"]
+kind = "derived"
+method = "docs/expansion/count-ratio.md#hardness_ratio_interval"

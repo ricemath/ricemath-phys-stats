@@ -4,7 +4,9 @@ import (
 	"io/fs"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -102,6 +104,30 @@ func TestUpperLimitLowerLimitCentralIntervalInputRules(t *testing.T) {
 	}
 }
 
+func goGeneratedOmissions(t *testing.T, generated map[string]bool, ports map[string]any) map[string]bool {
+	t.Helper()
+	// Each omitted uncertainty form must have a documented reason and a Go plain function.
+	page := string(repoFile(t, "go/README.md"))
+	heading := "## Forms with uncertainty that are not in this language yet\n"
+	_, section, ok := strings.Cut(page, heading)
+	requireCondition(t, ok, "missing uncertainty omission table")
+	section, _, _ = strings.Cut(section, "\n## ")
+	omitted := map[string]bool{}
+	goSrc := goSourceForCoverage(t)
+	for _, row := range regexp.MustCompile("(?m)^\\| `([a-z_0-9]+)` \\| ([^|]+) \\|$").FindAllStringSubmatch(section, -1) {
+		name, reason := row[1], strings.TrimSpace(row[2])
+		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		requireCondition(t, plain != name && ports[plain] != nil, "omission has no Go plain function: %s", name)
+		requireCondition(t, generated[name] && ports[name] == nil, "omission is not an unported generated form: %s", name)
+		requireCondition(t, reason != "" && !omitted[name], "empty reason or duplicate omission: %s", name)
+		for _, opening := range []string{"[", "("} {
+			requireCondition(t, !strings.Contains(goSrc, "func "+camel(name)+opening), "omission already has a Go form: %s", name)
+		}
+		omitted[name] = true
+	}
+	return omitted
+}
+
 // Given the Rust re-exports, when compared with Go ports, then the 30 scalar functions match.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -124,19 +150,21 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"onoff_p_bi": OnoffPBi[float64], "onoff_z_bi": OnoffZBi[float64], "fc_gauss_acceptance": FcGaussAcceptance[float64],
 		"fc_gauss_interval": FcGaussInterval[float64], "fc_gauss_interval_sigma": FcGaussIntervalSigma[float64],
 	}
+	// Check repository availability before validating generated-form omissions.
+	data := repoFile(t, "src/lib.rs")
 	// Generated forms follow their plain functions in documentation and language bindings.
 	generated := map[string]bool{}
-	dir := os.DirFS("../src/generated")
+	dir := os.DirFS(filepath.Join(repoRoot(t), "src/generated"))
 	files, err := fs.Glob(dir, "*.rs")
 	requireCondition(t, err == nil, "generated sources: %v", err)
 	for _, name := range files {
 		data, err := fs.ReadFile(dir, name)
 		requireCondition(t, err == nil, "generated source: %v", err)
-		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)\(`).FindAllStringSubmatch(string(data), -1) {
+		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)[(<]`).FindAllStringSubmatch(string(data), -1) {
 			generated[match[1]] = true
 		}
 	}
-	data := repoFile(t, "src/lib.rs")
+	omitted := goGeneratedOmissions(t, generated, ports)
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
 	found := map[string]bool{}
@@ -144,6 +172,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		// Public function identifiers are lowercase; types and constants are excluded.
 		for _, name := range names.FindAllString(export[1], -1) {
 			if generated[name] {
+				if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+					requireCondition(t, omitted[name], "missing Go uncertainty form or documented reason: %s", name)
+				}
 				continue
 			}
 			found[name] = true

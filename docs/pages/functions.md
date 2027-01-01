@@ -1107,11 +1107,12 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Uses [fraction_interval_exact](#fraction_interval_exact), [fraction_interval_wilson](#fraction_interval_wilson) and [fraction_interval_bayes](#fraction_interval_bayes).
 
-**Sources:** Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953. Not read for this row; no page or equation is cited.
 
 **Languages:** Rust, Fortran (`physstats_count_ratio_interval`, `physstats_hardness_ratio_interval`), MATLAB (`ricemath.physstats.count_ratio_interval`, `ricemath.physstats.hardness_ratio_interval`), COBOL (`rm_physstats_count_ratio_interval`, `rm_physstats_hardness_ratio_interval`), Perl (`count_ratio_interval`, `hardness_ratio_interval`), Excel with the XLL (`COUNT_RATIO_INTERVAL`, `HARDNESS_RATIO_INTERVAL`), Go (`CountRatioInterval`, `HardnessRatioInterval`), Ada (`Count_Ratio.Count_Ratio_Interval`, `Count_Ratio.Hardness_Ratio_Interval`), JavaScript over WebAssembly (`countRatioInterval`, `hardnessRatioInterval`) and Excel with the Office add-in (`PHYSSTATS.COUNT_RATIO_INTERVAL`, `PHYSSTATS.HARDNESS_RATIO_INTERVAL`). In JavaScript the method is `'exact'`, `'wilson'` or `{ kind: 'bayes', priorA, priorB }`, and the absent upper limit is `high: null`, not a number. In Excel the method is the number 0 (exact), 1 (Wilson) or 2 (Bayes) with the two prior cells, and the absent upper limit is the cell error `#N/A`. In Fortran the absent upper limit is NaN and the status argument is `PHYSSTATS_ABSENT_LIMIT`. In MATLAB it is `NaN` and the kind `absent_limit`. In COBOL the status field is `RM-ABSENT-LIMIT` and the upper value is NaN, not a real-looking number. In Perl it is `undef` and the kind is `'absent_limit'`. In the XLL it is the cell error `#N/A`. In every language `hardness_ratio_interval` gives the upper limit 1. In Ada the absent upper limit is a result with `Has_High` False and no `High`; `Hardness_Ratio_Interval` gives the upper limit 1. In Go the absent upper limit is the value `hasHigh = false` (the result is `low, high, hasHigh, err`), and `high` is 0 then; `HardnessRatioInterval` gives the upper limit 1.
 
 **Worked example:** 5 events above and 2 below, equal exposure, 90 % level, `Exact`: the ratio is from 0.518 to 17.7. With 5 above and 0 below the lower limit is 1.22 and there is no upper limit.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/expansion/count-ratio.md#count_ratio_interval) (complete).
 
 ### hardness_ratio_interval
 
@@ -1131,9 +1132,10 @@ These functions give the range of a fraction `k / n` and the fit statistics of c
 
 **How it fits:** Uses [count_ratio_interval](#count_ratio_interval).
 
-**Sources:** Park, Kashyap, Siemiginowska, van Dyk, Zezas, Heinke and Wargelin (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406, for the hardness ratio; the sources of [count_ratio_interval](#count_ratio_interval) for the limits. Not read for this row.
 
 **Worked example:** 5 hard and 2 soft counts, equal exposure, 90 % level, `Exact`: the hardness ratio is from -0.317 to 0.893.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/expansion/count-ratio.md#hardness_ratio_interval) (complete).
 
 ### cash
 
@@ -1263,6 +1265,185 @@ citation. The gate checks this rule for the files that the new functions live in
 
 **How it fits:** This function names the kernel that [onoff_profile_b_batch](#onoff_profile_b_batch) uses.
 
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
+
+## Additional measured-input forms
+
+### beta_cdf_u
+
+**In plain words:** Returns `beta_cdf` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `beta_cdf`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `beta_cdf`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`beta_cdf_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `beta_cdf` (complete).
+
+### beta_quantile_u
+
+**In plain words:** Returns `beta_quantile` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `beta_quantile`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `beta_quantile`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`beta_quantile_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `beta_quantile` (complete).
+
+### fc_gauss_acceptance_u
+
+**In plain words:** Returns `fc_gauss_acceptance` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_acceptance`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_acceptance`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_acceptance_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fc_gauss_acceptance` (complete).
+
+### fc_gauss_interval_u
+
+**In plain words:** Returns `fc_gauss_interval` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_interval`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_interval`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_interval_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fc_gauss_interval` (complete).
+
+### fc_gauss_interval_sigma_u
+
+**In plain words:** Returns `fc_gauss_interval_sigma` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fc_gauss_interval_sigma`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fc_gauss_interval_sigma`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fc_gauss_interval_sigma_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fc_gauss_interval_sigma` (complete).
+
+### fraction_interval_bayes_u
+
+**In plain words:** Returns `fraction_interval_bayes` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_bayes`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_bayes`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_interval_bayes` (complete).
+
+### fraction_median_bayes_u
+
+**In plain words:** Returns `fraction_median_bayes` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_median_bayes`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_median_bayes`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_median_bayes_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_median_bayes` (complete).
+
+### fraction_interval_exact_u
+
+**In plain words:** Returns `fraction_interval_exact` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_exact`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_exact`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_exact_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_interval_exact` (complete).
+
+### fraction_interval_wilson_u
+
+**In plain words:** Returns `fraction_interval_wilson` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `fraction_interval_wilson`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `fraction_interval_wilson`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`fraction_interval_wilson_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `fraction_interval_wilson` (complete).
+
+### onoff_p_bi_u
+
+**In plain words:** Returns `onoff_p_bi` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `onoff_p_bi`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `onoff_p_bi`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`onoff_p_bi_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+**Sources:** same method as `onoff_p_bi` (complete).
+
+### onoff_z_bi_u
+
+**In plain words:** Returns `onoff_z_bi` with a standard deviation for independent measured inputs.
+
+**Inputs:** Use the inputs and units of `onoff_z_bi`; replace real-valued arguments with `Measured<T>`. Counts and other settings stay unchanged.
+
+**Result:** The plain result, bit for bit, with its propagated standard deviation and an optional warning near a domain limit. Array results contain one `Uncertain<T>` per endpoint.
+
+**Errors:** The errors of `onoff_z_bi`, or an error when a varied input has no single finite slope or the propagated spread is not representable.
+
+**Precision:** First-order propagation with checked numerical slopes in `f64`, rounded to the output type. Use small independent input uncertainties; a corner or an infinite slope has no result.
+
+**Example:** See the executable example for [`onoff_z_bi_u`](https://github.com/ricemath/ricemath-phys-stats/blob/main/src/generated/uncertain_rest.rs).
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -1270,5 +1451,26 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
+**Sources:** same method as `onoff_z_bi` (complete).
 
+## Independent uncertainty forms
+
+Precision: first-order propagation in f64, rounded to the input type. The nominal value
+has exactly the plain-call bits. Confidence/prior settings in the analytic ratio forms remain fixed.
+
+| Function | Method |
+|---|---|
+| `beta_cdf_u` | checked central differences |
+| `beta_quantile_u` | checked central differences |
+| `fc_gauss_acceptance_u` | checked central differences |
+| `fc_gauss_interval_u` | checked central differences |
+| `fc_gauss_interval_sigma_u` | checked central differences |
+| `fraction_interval_bayes_u` | checked central differences |
+| `fraction_median_bayes_u` | checked central differences |
+| `fraction_interval_exact_u` | checked central differences |
+| `fraction_interval_wilson_u` | checked central differences |
+| `onoff_p_bi_u` | checked central differences |
+| `onoff_z_bi_u` | checked central differences |
+| `count_ratio_interval_u` | analytic derivatives |
+| `hardness_ratio_interval_u` | analytic derivatives |
+| `wstat_u` | analytic derivatives |

@@ -1483,11 +1483,12 @@ Stats::countRatioIntervalF32(int $a, int $b, float $exposureA, float $exposureB,
 
 **How it fits:** Uses [fractionIntervalExact](#fractionintervalexact), [fractionIntervalWilson](#fractionintervalwilson) and [fractionIntervalBayes](#fractionintervalbayes).
 
-**Sources:** Przyborowski and Wilenski (1940), Biometrika 31(3-4), 313-323, doi:10.1093/biomet/31.3-4.313; Clopper and Pearson (1934), Biometrika 26(4), 404-413, doi:10.1093/biomet/26.4.404; Wilson (1927), J. Am. Stat. Assoc. 22(158), 209-212, doi:10.1080/01621459.1927.10502953. Not read for this row; no page or equation is cited.
 
 **Languages:** Rust, Fortran (`physstats_count_ratio_interval`, `physstats_hardness_ratio_interval`), MATLAB (`ricemath.physstats.count_ratio_interval`, `ricemath.physstats.hardness_ratio_interval`), COBOL (`rm_physstats_count_ratio_interval`, `rm_physstats_hardness_ratio_interval`), Perl (`count_ratio_interval`, `hardness_ratio_interval`), Excel with the XLL (`COUNT_RATIO_INTERVAL`, `HARDNESS_RATIO_INTERVAL`), Go (`CountRatioInterval`, `HardnessRatioInterval`), Ada (`Count_Ratio.Count_Ratio_Interval`, `Count_Ratio.Hardness_Ratio_Interval`), JavaScript over WebAssembly (`countRatioInterval`, `hardnessRatioInterval`) and Excel with the Office add-in (`PHYSSTATS.COUNT_RATIO_INTERVAL`, `PHYSSTATS.HARDNESS_RATIO_INTERVAL`). In JavaScript the method is `'exact'`, `'wilson'` or `{ kind: 'bayes', priorA, priorB }`, and the absent upper limit is `high: null`, not a number. In Excel the method is the number 0 (exact), 1 (Wilson) or 2 (Bayes) with the two prior cells, and the absent upper limit is the cell error `#N/A`. In Fortran the absent upper limit is NaN and the status argument is `PHYSSTATS_ABSENT_LIMIT`. In MATLAB it is `NaN` and the kind `absent_limit`. In COBOL the status field is `RM-ABSENT-LIMIT` and the upper value is NaN, not a real-looking number. In Perl it is `undef` and the kind is `'absent_limit'`. In the XLL it is the cell error `#N/A`. In every language `hardness_ratio_interval` gives the upper limit 1. In Ada the absent upper limit is a result with `Has_High` False and no `High`; `Hardness_Ratio_Interval` gives the upper limit 1. In Go the absent upper limit is the value `hasHigh = false` (the result is `low, high, hasHigh, err`), and `high` is 0 then; `HardnessRatioInterval` gives the upper limit 1.
 
 **Worked example:** 5 events above and 2 below, equal exposure, 90 % level, `Exact`: the ratio is from 0.518 to 17.7. With 5 above and 0 below the lower limit is 1.22 and there is no upper limit.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/expansion/count-ratio.md#count_ratio_interval) (complete).
 
 ### hardnessRatioInterval
 
@@ -1512,9 +1513,10 @@ Stats::hardnessRatioIntervalF32(int $hard, int $soft, float $exposureHard, float
 
 **How it fits:** Uses [countRatioInterval](#countratiointerval).
 
-**Sources:** Park, Kashyap, Siemiginowska, van Dyk, Zezas, Heinke and Wargelin (2006), Astrophys. J. 652(1), 610-628, doi:10.1086/507406, for the hardness ratio; the sources of [countRatioInterval](#countratiointerval) for the limits. Not read for this row.
 
 **Worked example:** 5 hard and 2 soft counts, equal exposure, 90 % level, `Exact`: the hardness ratio is from -0.317 to 0.893.
+
+**Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/expansion/count-ratio.md#hardness_ratio_interval) (complete).
 
 ### cash
 
@@ -1618,6 +1620,10 @@ Stats::wstatF32(array $onCounts, array $offCounts, array $modelSignal, float $ta
 **Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/cash.md#wstat) (complete).
 
 <!-- END GENERATED: tools/gen_php.py sections -->
+
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
 
 ## Release notes
 

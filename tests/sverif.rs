@@ -1290,7 +1290,8 @@ fn compare_go(jobs: &[&Job], got: &str) -> (u64, usize) {
 
 /// Given the fresh TSV rows and bad inputs, when C, wasm, Go and Python compute every call, then each
 /// value equals the Rust value bit for bit for the same type and each error kind equals the Rust kind.
-/// Given wasm/js/phys-stats.js, when its exports are compared with the d.ts, then the 30 names match.
+/// Given wasm/js/phys-stats.js, when its exports are compared with the d.ts, then all 188 plain and
+/// number-form names match, while the underlying wasm inventory still has 47 functions.
 #[cfg(unix)]
 #[test]
 fn d5_cross_binding_bit_equality() {
@@ -1337,7 +1338,7 @@ fn d5_cross_binding_bit_equality() {
     std::fs::write(dir.join("driver.mjs"), node).unwrap();
     let out = run(Command::new("node").arg(dir.join("driver.mjs")).arg(format!("{root}/target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm")).arg(&jobs_file), "node driver");
     let (head, rest) = out.split_once('\n').unwrap();
-    assert_eq!(head, "names\tmatch\t47\t47", "wasm export names against the d.ts");
+    assert_eq!(head, "names\tmatch\t188\t47", "wasm export names against the d.ts");
     compare("wasm", &all, rest);
 
     // Go: its own implementation, from a module in the target directory

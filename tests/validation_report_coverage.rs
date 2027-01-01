@@ -19,6 +19,50 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "no report rows: replayed by tests/count_ratio.rs against tests/data/count_ratio.tsv",
     ),
     (
+        "beta_cdf_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "beta_quantile_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fc_gauss_acceptance_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fc_gauss_interval_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fc_gauss_interval_sigma_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fraction_interval_bayes_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fraction_median_bayes_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fraction_interval_exact_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "fraction_interval_wilson_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "onoff_p_bi_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
+        "onoff_z_bi_u",
+        "no reference rows: the form with uncertainty is checked against Monte Carlo by tests/uncertain_rest.rs",
+    ),
+    (
         "batch_kernel",
         "helper with no input and no reference rows: it names the active kernel",
     ),

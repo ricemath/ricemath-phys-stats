@@ -433,6 +433,8 @@ include!("onoff_u.rs");
 mod forms;
 pub use forms::*;
 
+pub use crate::uncertain_rest::{onoff_p_bi_u, onoff_z_bi_u};
+
 #[cfg(test)]
 mod tests {
     #[test]
