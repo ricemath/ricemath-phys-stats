@@ -353,6 +353,112 @@ This section supersedes the historical status tables above. Product code and gen
 are unchanged by this recheck. A passing test establishes the behavior it actually exercises;
 source agreement and larger sampling claims require their own evidence.
 
+### Current statement table
+
+This table covers all 85 original statement IDs. `yes (tested scope)` means that the named
+release 0.1 behavior passed, with the sampling and ABI qualifications below; it does not certify
+unexecuted inputs. Newer APIs are outside that original numerical audit. The present spec checker
+reports 17 specs and 49 functions, so the old global counts of 30 Rust functions and 63 C names
+are historical counts, not assertions about the expanded API.
+
+| id | result | evidence rerun in this recheck |
+|---|---|---|
+| D1.1 | yes (tested scope) | `d1_9_scope_bullets_map_to_modules`, `d1_10_replay`; `tools/check_specs.py` |
+| D1.2 | yes (tested scope) | `d1_2_constants_and_count_end` |
+| D1.3 | yes (tested scope) | Independent rustc trait-object program below; `src/error.rs` retains `#[non_exhaustive]` |
+| D1.4 | yes (tested scope) | Independent rustc third-implementation rejection below; only f32/f64 implement private::Sealed |
+| D1.5 | yes (tested scope) | `tools/check_specs.py`: all implemented, consistent |
+| D1.6 | yes (tested scope) | Source marker scan below: no todo!/unimplemented! in src/ |
+| D1.7 | yes (tested scope) | `tools/check_specs.py`; original scope set checked by `d1_9_scope_bullets_map_to_modules` |
+| D1.8 | partial, open B | Scope inventory: 23/25/25 methods; `d1_8_one_sided_lee_convention` passes; papers absent (F1) |
+| D1.9 | yes (tested scope) | `d1_9_scope_bullets_map_to_modules` |
+| D1.10 | yes (tested scope) | `d1_10_replay`, `fresh_points_f32`, module fixture replays |
+| D2.1 | partial; evidence limit B | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.2 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.3 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.4 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.5 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.6 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.7 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.8 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.9 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.10 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.11 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.12 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.13 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.14 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.15 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D2.16 | yes (tested scope) | `fresh_points_f64`, `fresh_points_f32` plus matching module fixture replays; mpmath O/S and available scipy X; numerical scope only |
+| D3.1 | yes (tested scope) | `d3_range_ends_all_functions`, module fixture error rows |
+| D3.2 | yes (tested scope) | `d3_range_ends_all_functions`, `d3_range_ends` |
+| D3.3 | yes (tested scope) | `d3_nan_inf_negative_all_functions` (f32/f64) |
+| D3.4 | yes (tested scope) | `d3_nan_inf_negative_all_functions`, `d3_range_ends` |
+| D3.5 | yes (tested scope) | `d3_nan_inf_negative_all_functions`, `d3_range_ends_all_functions` |
+| D3.6 | yes (tested scope) | `d3_range_ends_all_functions`, normal/Poisson fixture replays |
+| D3.7 | yes (tested scope) | `d3_7_max_float_each_argument` |
+| D3.8 | yes (tested scope) | `d3_first_bad_argument_named`, module input-order tests |
+| D3.9 | yes (tested scope) | `d3_9_no_value_causes` (five f64 causes) |
+| D3.10 | yes (tested scope) | `d3_nan_inf_negative_all_functions` |
+| D3.11 | yes (tested scope) | `d3_11_f32_overflow_asimov` |
+| D3.12 | yes (tested scope) | `d3_12_f32_exact_counts` |
+| D3.13 | yes (tested scope) | `d3_13_g_and_poisson_cdf_switches`, `d3_13_z_from_p_switch_at_half` |
+| D3.14 | yes (tested scope) | `d3_14_fc_acceptance_zero`, `d3_14_fc_acceptance_tie` |
+| D3.15 | yes (tested scope) | `d3_15_cls_b_zero_and_onoff_zero_counts` |
+| D4.1 | partial; evidence limit B | `d4_normal_properties`, normal::monotone_tail, normal::symmetry; sampling qualification below |
+| D4.2 | partial; evidence limit B | `d4_normal_properties`, normal::round_trip_and_reflection; conditioning qualification below |
+| D4.3 | yes (tested scope) | `d4_poisson_closure`, poisson::sums_close, poisson::recurrence |
+| D4.4 | yes (tested scope) | `d4_4_poisson_monotony` |
+| D4.5 | yes (tested scope) | `d4_limits`, limits::zero_count_closed_form, limits::equations_and_order |
+| D4.6 | yes (tested scope) | `d4_limits`, limits::equations_and_order; residual budget remains part of D7.2 limit |
+| D4.7 | yes (tested scope) | `d4_prop_4_7` |
+| D4.8 | yes (tested scope) | `d4_asimov_limits`, asimov::discovery_rises_with_signal, asimov::discovery_above_exclusion |
+| D4.9 | yes (tested scope) | `d4_9_asimov_unc_properties`, asimov::zero_uncertainty_matches_bits |
+| D4.10 | yes (tested scope) | `d4_prop_4_10`, counting::discovery_count_is_the_smallest |
+| D4.11 | yes (tested scope) | `d4_prop_4_11`, cls::zero_signal_and_monotonicity |
+| D4.12 | yes (tested scope) | `d4_prop_4_12`, cls::expected_limits_rise |
+| D4.13 | yes (tested scope) | `d4_prop_4_13`, fc_poisson fixture replay and property tests |
+| D4.14 | yes (tested scope) | `d4_prop_4_14`, asymptotic fixture replays and boundary/band tests |
+| D4.15 | yes (tested scope) | `d4_prop_4_15`, onoff::q_at_best_signal_is_zero, onoff::li_ma_sign_follows_excess |
+| D4.16 | yes (tested scope) | `d4_prop_4_16`, onoff::profile_b_solves_the_score |
+| D4.17 | yes (tested scope) | `d4_17_sidak_properties`, `d4_17_gross_vitells_and_trials_factor` |
+| D4.18 | yes (tested scope) | `d4_18_determinism`, `d4_18_f32_versus_f64_rounding`, `fresh_points_f32` |
+| D5.1 | yes (tested scope) | C smoke and C replay compile/link all original entry points; current ABI extends the historical count |
+| D5.2 | yes (tested scope) | C smoke: 2805 checks; capi replay::asimov_f32_overflow_matches_core |
+| D5.3 | yes (tested scope) | C smoke; capi replay::second_argument_nan_matches_core and stale_detail_is_named; current core errors carry field/reason rather than an index |
+| D5.4 | yes (tested scope) | C smoke: unchanged outputs, null outputs and array shape checks |
+| D5.5 | yes (tested scope) | capi replay::replay_f64 / replay_f32: 532/517 rows, 0 skipped |
+| D5.6 | yes (tested scope) | `d5_cross_binding_bit_equality`: wasm JS/d.ts names match (47/47 current wrapper names) |
+| D5.7 | yes (tested scope) | Node fixture replay: errors and values across all 1049 rows; cross-binding invalid-input cases |
+| D5.8 | yes (tested scope) | `node wasm/tests/replay.mjs` with explicit module/stream paths: 1049 rows, equal bits |
+| D5.9 | yes (tested scope) | `d5_cross_binding_bit_equality` generated Go driver calls all 30 original functions in both types |
+| D5.10 | yes (tested scope) | Go error-kind checks in `d5_cross_binding_bit_equality` |
+| D5.11 | yes (tested scope) | Go computations pass owner tolerance rule in `d5_cross_binding_bit_equality` |
+| D5.12 | yes (tested scope) | Python driver and python/tests/test_replay.py: all original calls and both precision attributes |
+| D5.13 | yes (tested scope) | python/tests/test_replay.py: 3 passed over the native fixture stream |
+| D5.14 | yes (tested scope) | Original absence statement is historical; this checkout also has newer binding surfaces outside this audit |
+| D5.15 | partial; evidence limit B | `d5_cross_binding_bit_equality`: 422 calls; C/Python/wasm bit equal, Go passes owner rule; sample-size qualification below |
+| D6.1 | partial; evidence limit B | `tools/lint/check_fn_docs.py`: public function rustdoc sections ok; does not prove every prose requirement |
+| D6.2 | yes (tested scope) | `d6_2_each_function_states_float_choice` |
+| D6.3 | yes (tested scope) | `cargo test --doc`: 108 passed, including original function examples |
+| D6.4 | yes (tested scope) | `d6_4_citations_match_specs_and_no_locator` |
+| D6.5 | yes (tested scope) | `d6_5_docs_name_the_same_functions` |
+| D7.1 | yes (tested scope) | Fixture hashes and `d7_1_manifest_rows_and_headers` pass; independent regeneration result below |
+| D7.2 | partial, open B | Row-bound checks, injected-error/NaN/zero-scale regressions pass; universal bound audit remains open (F1) |
+| D7.3 | yes (tested scope) | Focused suites: zero ignored; source ignore-marker scan below |
+| D7.4 | yes (tested scope) | `d7_4_fixture_rows_per_function` |
+| D7.5 | yes (tested scope) | `d7_5_every_d3_d4_id_has_a_test` plus execution of those tests |
+| D7.6 | SKIPPED; factory validation pending | Not run: full gate explicitly reserved for factory; no current GATE GREEN claim |
+
+Evidence limits (grade B): fresh replays require at least three cases per function/type, not the
+30 normal draws of D2.1 or the 100 points per function of D5.15. The normal property grid does
+not establish the requested 1000 fresh draws. A tail round trip near z=-8 loses information when
+its probability rounds near one; a uniform inverse bound over [-8,37] is not established by the
+smaller tested interval. The function-doc checker proves section presence, not a manual audit of
+all units, ranges, citations and f32 prose. These limits retain the corresponding statements as
+partial rather than promoting a passing subset to a full proof. They identify verification work,
+not observed wrong numerical results. Fresh route X is absent for fc_acceptance,
+cls_expected_limits, onoff_profile_b and onoff_q; their O/S comparisons still run.
+
 ### Findings
 
 - F1 / D1.8 (grade B, open limit): the local scipy 1.16.3 callable-method inventory is complete
@@ -366,7 +472,15 @@ source agreement and larger sampling claims require their own evidence.
   row bounds, including the CLs k=16 row. The audit explicitly leaves composite residuals,
   sums, inverse round trips and approximation errors without a propagated bound. Therefore
   the universal D7.2 statement is not closed by the repaired sites alone.
-- F2 and F3: prior closures are being checked against the focused suites in this recheck.
+- F2 (closed for tested edges): all named D3 tests ran in the 49-test SVERIF suite, with no failures
+  or ignored tests; the release module suites also replay both types and error rows.
+- F3 (closed for tested binding/error behavior): C smoke passed 2805 checks; capi replay passed
+  all seven tests, including unchanged detail and NaN/overflow checks. The cross-binding test
+  actually ran C, Python, wasm and Go. The original D5.15 sample-size claim remains a separate
+  evidence limit, as recorded above.
+- F4 (grade B, open evidence limits): D2.1, D4.1, D4.2, D5.15 and D6.1 retain the explicit
+  sampling, conditioning and prose-audit limits above. Prior historical closures do not prove
+  those stronger statements.
 
 The full gate is reserved for the factory by the session instructions. This report does not
 claim a current GATE GREEN result.
