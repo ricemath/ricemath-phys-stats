@@ -1,6 +1,8 @@
 //! Replay routes O and X and route P properties for the Poisson CLs method.
 
 mod common;
+#[path = "support/sverif_bounds.rs"]
+mod sverif_bounds;
 
 use ricemath_phys_stats::cls::{cls_expected_limits, cls_upper_limit, cls_values};
 use ricemath_phys_stats::{Error, Float, MAX_COUNT};
@@ -139,4 +141,15 @@ fn input_order_and_no_value() {
         cls_expected_limits(1e7_f64, 0.95),
         Err(Error::NoValue { .. })
     ));
+}
+
+/// Given a result outside the generated bound, the CLs comparison must reject it.
+#[test]
+#[should_panic(expected = "row bound")]
+fn float_types_reject_excess_error() {
+    let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
+    let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
+    // This error is larger than this row's k=16 bound and smaller than the old 64 eps.
+    let wrong = narrow * (1.0 + 32.0 * f32::EPSILON);
+    assert!((f64::from(wrong) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide);
 }
