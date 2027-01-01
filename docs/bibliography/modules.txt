@@ -14,3 +14,5 @@ normal
 onoff
 poisson
 uncertain
+count_ratio
+generated/uncertain_rest

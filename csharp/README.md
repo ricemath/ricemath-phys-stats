@@ -1060,6 +1060,10 @@ IntervalF32 FcGaussIntervalSigma(float x, float sigma, float cl)
 
 **Method:** It scales the value, calls the interval for standard deviation 1, and scales the result back.
 
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
+
 ## Release notes
 
 ### 0.1.2

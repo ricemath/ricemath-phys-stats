@@ -278,3 +278,5 @@ pub(crate) fn quantile_unchecked<T: Float>(p: T, a: T, b: T) -> Result<T, Error>
 #[path = "generated/beta.rs"]
 mod forms;
 pub use forms::*;
+
+pub use crate::uncertain_rest::{beta_cdf_u, beta_quantile_u};

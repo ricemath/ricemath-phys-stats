@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 cash	yes	native	-	rounded	yes		&[0], &[1.5_f64]	uncertain: to do
 cstat	yes	native	-	rounded	yes		&[4], &[4.0_f64]	uncertain: to do
 cstat_expected	yes	native	-	rounded	yes		&[10000.0_f64]	uncertain: to do
-wstat	yes	native	-	rounded	yes		&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0]	uncertain: to do
+wstat	yes	native	yes	rounded	yes		&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0]	

@@ -1,0 +1,12 @@
+#set crate ricemath_phys_stats
+beta::beta_cdf	0.4; 2.0; 3.0	0.001; 0.005; 0.008
+beta::beta_quantile	0.4; 2.0; 3.0	0.001; 0.005; 0.008
+fc_gauss::fc_gauss_acceptance	3.0; 0.9	0.008; 0.001
+fc_gauss::fc_gauss_interval	3.0; 0.9	0.008; 0.001
+fc_gauss::fc_gauss_interval_sigma	6.0; 2.0; 0.9	0.015; 0.005; 0.001
+fraction::fraction_interval_bayes	5; 12; 0.9; 1.2; 1.4	-; -; 0.001; 0.003; 0.004
+fraction::fraction_median_bayes	5; 12; 1.2; 1.4	-; -; 0.003; 0.004
+fraction::fraction_interval_exact	5; 12; 0.9	-; -; 0.001
+fraction::fraction_interval_wilson	5; 12; 0.9	-; -; 0.001
+onoff::onoff_p_bi	15; 20; 2.0	-; -; 0.005
+onoff::onoff_z_bi	15; 20; 2.0	-; -; 0.005

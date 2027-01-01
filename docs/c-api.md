@@ -1785,6 +1785,10 @@ sha256sum -c SHA256SUMS.txt
 The batch functions `onoff_profile_b_batch` and `batch_kernel` are in the Rust library only.
 Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quantile, cash, cstat, cstat_expected, wstat, fraction_interval_bayes, fraction_interval_exact, fraction_interval_wilson, fraction_median_bayes
 
+Not in this language: beta_cdf_u, beta_quantile_u, fc_gauss_acceptance_u, fc_gauss_interval_u, fc_gauss_interval_sigma_u, fraction_interval_bayes_u, fraction_median_bayes_u, fraction_interval_exact_u, fraction_interval_wilson_u, onoff_p_bi_u, onoff_z_bi_u
+
+The measured-input forms above are Rust APIs. Their bindings are separate work.
+
 ## Release notes
 
 Newest first. This list holds only what a C user can see. The [full change log](https://github.com/ricemath/ricemath-phys-stats/blob/main/CHANGELOG.md) has all releases.
@@ -1794,6 +1798,26 @@ Newest first. This list holds only what a C user can see. The [full change log](
 ## Help
 
 Found a fault, or have a question? Open an issue at [the issues page](https://github.com/ricemath/ricemath-phys-stats/issues).
+
+## Rust uncertainty forms outside this C header
+
+| Function | Reason |
+|---|---|
+| `beta_cdf_u` | not exported, the C form comes with its own task. |
+| `beta_quantile_u` | not exported, the C form comes with its own task. |
+| `fc_gauss_acceptance_u` | not exported, the C form comes with its own task. |
+| `fc_gauss_interval_u` | not exported, the C form comes with its own task. |
+| `fc_gauss_interval_sigma_u` | not exported, the C form comes with its own task. |
+| `fraction_interval_bayes_u` | not exported, the C form comes with its own task. |
+| `fraction_median_bayes_u` | not exported, the C form comes with its own task. |
+| `fraction_interval_exact_u` | not exported, the C form comes with its own task. |
+| `fraction_interval_wilson_u` | not exported, the C form comes with its own task. |
+| `onoff_p_bi_u` | not exported, the C form comes with its own task. |
+| `onoff_z_bi_u` | not exported, the C form comes with its own task. |
+| `count_ratio_interval_u` | not exported, the C form comes with its own task. |
+| `hardness_ratio_interval_u` | not exported, the C form comes with its own task. |
+| `wstat_u` | not exported, the C form comes with its own task. |
+
 
 ## Technical notes
 

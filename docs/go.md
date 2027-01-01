@@ -221,6 +221,14 @@ error: invalid input z: must not be NaN
 fraction interval = [0, 0.166845]
 ```
 
+## Forms with uncertainty that are not in this language yet
+
+| Function | Reason |
+|---|---|
+| `count_ratio_interval_u` | Rust measured exposures need a separate Go binding task. |
+| `hardness_ratio_interval_u` | Rust measured exposures need a separate Go binding task. |
+| `wstat_u` | Rust measured bin signals and caller workspace need a separate Go binding task. |
+
 ## Optional uncertainty
 
 Every in-scope function also has a form that carries an uncertainty. The plain call above does not change: its
