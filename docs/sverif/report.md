@@ -485,4 +485,97 @@ cls_expected_limits, onoff_profile_b and onoff_q; their O/S comparisons still ru
 The full gate is reserved for the factory by the session instructions. This report does not
 claim a current GATE GREEN result.
 
+### Commands and observed results
+
+All commands ran offline. Commands below are separate focused checks, not a whole gate.
+The attempted `mw-test tests/sverif.rs` wrapper failed before compilation because it appended
+unrelated Python test paths to Cargo. The equivalent direct Cargo command succeeded.
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --test cls --test normal --test counting --test poisson --test asimov --test lee --test asymptotic --test limits --test onoff --test fc_poisson --test sverif -- --nocapture
+nice -n 10 cargo test --offline --locked -j 2 --no-default-features --test sverif -- --skip d5_cross_binding_bit_equality
+nice -n 10 cargo test --offline --locked -j 2 --doc
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-phys-stats-capi --test replay
+```
+
+Observed: 109 Rust tests passed (49 SVERIF), 48 no_std SVERIF tests passed with only the
+already-executed cross-binding test filtered out, 108 doctests passed, and seven C replay tests
+passed. Every executed suite had zero failures and zero ignored tests. The cross-binding check
+ran in 44.47 seconds including its builds. It exercised 422 calls, with 29 Go results not bit
+equal (largest difference 16396 ulps); all Go results met the existing owner rule, which uses
+one ulp for well-conditioned cases and the row bound for the seven named ill-conditioned functions.
+The two Go tolerance-rule regression tests also passed. This is not a universal bit-equality claim.
+
+```sh
+mkdir -p target/sverif-recheck
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_phys_stats_capi.a -ldl -lpthread -lm -o target/sverif-recheck/smoke
+target/sverif-recheck/smoke
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-phys-stats-wasm --example fixture_results > target/sverif-recheck/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_phys_stats_wasm.wasm target/sverif-recheck/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_PHYS_STATS_LIB="$PWD/target/release/libricemath_phys_stats_capi.so" RICEMATH_PHYS_STATS_RESULTS="$PWD/target/sverif-recheck/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+```
+
+Observed: C smoke `2805 checks`; Node `wasm replay: 1049 fixture rows with equal bits`;
+Python `3 passed in 0.34s`. These use the C/wasm builds made by the cross-binding test.
+The existing binding replay uses pytest; no Python test was added by this task.
+
+The previously missing D1.3/D1.4 checks were executed independently of the Rust test bodies:
+
+```sh
+python3 -I - <<'PY_TRAITS'
+from pathlib import Path
+import subprocess
+out = Path('target/sverif-recheck')
+out.mkdir(parents=True, exist_ok=True)
+lib = next(Path('target/debug/build/ricemath-phys-stats').glob('*/out/libricemath_phys_stats-*.rlib')).resolve()
+base = ['rustc', '--edition=2024', '--extern', f'ricemath_phys_stats={lib}']
+base += [arg for directory in Path('target/debug/build').glob('*/*/out')
+         for arg in ('-L', f'dependency={directory.resolve()}')]
+(out/'error_trait.rs').write_text('use ricemath_phys_stats::Error;\nfn main() { let e = Error::InvalidInput { name: "x", reason: "test" }; let e: &dyn core::error::Error = &e; assert!(!e.to_string().is_empty()); }\n')
+(out/'sealed.rs').write_text('struct Other;\nimpl ricemath_phys_stats::Float for Other {}\nfn main() {}\n')
+for name, success in [('error_trait', True), ('sealed', False)]:
+    result = subprocess.run([*base, str(out/f'{name}.rs'), '-o', str(out/name)],
+                            capture_output=True, text=True, check=False)
+    if success:
+        assert result.returncode == 0, result.stderr
+        subprocess.run([str(out/name)], check=True)
+    else:
+        assert result.returncode != 0 and 'Sealed' in result.stderr, result.stderr
+    print(name, 'PASS')
+PY_TRAITS
+```
+
+Observed: Error trait-object program compiled and ran; the third Float implementation was
+rejected with the private Sealed bound. An initial command omitted the nested dependency search
+paths and failed to find the crate; the command above fixes that invocation, without code changes.
+
+D1.8 scope inventory reproduction (documentation/runtime introspection only, no upstream source):
+
+```sh
+python3 -I - <<'PY_SCOPE'
+from pathlib import Path
+import re
+import scipy.stats as stats
+text = Path('docs/sverif/upstream-scope.md').read_text()
+for name in ('poisson', 'norm', 'chi2'):
+    row = next(line for line in text.splitlines() if line.startswith('| '+name+' |'))
+    _, _, scoped, excluded, _ = row.split('|')
+    dist = getattr(stats, name)
+    actual = {n for n in dir(dist) if not n.startswith('_') and callable(getattr(dist, n))}
+    inside = set(re.findall(r'\b[a-z][a-z_]*\b', scoped)) & actual
+    outside = {n.strip() for n in excluded.split(',')}
+    assert not inside & outside
+    assert actual == inside | outside
+    print(name, len(actual), 'classified; no gaps or overlap')
+print('PDF sources:', len(list(Path('docs/sources').rglob('*.pdf'))))
+PY_SCOPE
+```
+
+Observed: poisson 23, norm 25, chi2 25; zero PDF sources. Python imports mpmath 1.3.0,
+numpy 2.3.5 and scipy 1.16.3 successfully; the fallback interpreter was unnecessary.
+`cargo public-api --version` still reports `no such command`; its role is covered by the
+spec/export and original-scope tests, not a fabricated public-api run. Coverage was not run:
+no coverage threshold is one of the 85 statements, and coverage alone would not prove correctness.
+No download or source inspection was attempted.
+
 SVERIF: B 2027-01-01 3d220d415325f464791a279f2531e7af3237b5a3
