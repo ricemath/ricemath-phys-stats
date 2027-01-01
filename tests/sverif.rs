@@ -1389,3 +1389,13 @@ fn d3_15_cls_b_zero_and_onoff_zero_counts() {
         assert!(q.is_finite() && q >= 0.0, "{n_on} {n_off}: {q}");
     }
 }
+
+/// D1.8: the spec identifies the local tail and the process whose crossings are counted.
+#[test]
+fn d1_8_one_sided_lee_convention() {
+    let spec = repo_text("spec/lee.yaml");
+    assert!(spec.contains("convention:"));
+    assert!(spec.contains("one-sided"));
+    assert!(spec.contains("n_ref counts"));
+    assert!(spec.contains("not the two-sided"));
+}

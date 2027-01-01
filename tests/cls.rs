@@ -150,6 +150,7 @@ fn float_types_reject_excess_error() {
     let wide = cls_upper_limit(3, 2.0_f64, 0.95).unwrap();
     let narrow = cls_upper_limit(3, 2.0_f32, 0.95).unwrap();
     // This error is larger than this row's k=16 bound and smaller than the old 64 eps.
+    sverif_bounds::assert_row("cls_upper_limit", "3_2.0_0.95", 0, narrow);
     let wrong = narrow * (1.0 + 32.0 * f32::EPSILON);
     assert!((f64::from(wrong) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide);
 }

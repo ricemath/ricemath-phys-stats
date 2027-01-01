@@ -3,7 +3,7 @@
 use ricemath_phys_stats::Float;
 
 /// Compare with the generated reference and its own bound, without a typed reference value.
-pub fn assert_row<T: Float>(function: &str, label: &str, index: usize, got: T) {
+pub(crate) fn assert_row<T: Float>(function: &str, label: &str, index: usize, got: T) {
     let text = if T::MANTISSA_DIGITS == 53 {
         include_str!("../fixtures/cases.tsv")
     } else {
