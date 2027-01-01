@@ -23,9 +23,7 @@ await test("every f64 result line replays through its custom function", async ()
 
   // Excel cells cannot carry bigint inputs; explicit single precision is a separate API.
   // The scalar custom functions continue to cover every unsuffixed wrapper member.
-  const members = Object.keys(wasm.f64).filter(
-    (m) => m !== "call" && !/(F32|Ratio|I64)$/.test(m),
-  );
+  const members = Object.keys(wasm.f64).filter((m) => m !== "call" && !/(F32|Ratio|I64)$/.test(m));
   const missing = members.filter((m) => typeof bound[m] !== "function");
   assert.deepEqual(missing, [], `no custom function for: ${missing.join(", ")}`);
 
