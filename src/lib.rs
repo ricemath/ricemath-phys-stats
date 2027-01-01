@@ -103,6 +103,7 @@ pub use asymptotic::{cls_from_q, expected_cls_limit, p_value_from_q, p_value_q_t
 pub use batch::BatchError;
 pub use batch::batch_kernel;
 pub use batch::onoff_profile_b_batch;
+pub use batch::onoff_profile_b_batch_ratio;
 pub use beta::{beta_cdf, beta_quantile};
 pub use cash::{cash, cstat, cstat_expected, wstat};
 pub use cls::{cls_expected_limits, cls_upper_limit, cls_values};
