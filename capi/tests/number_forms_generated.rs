@@ -3,7 +3,7 @@
 use ricemath_phys_stats_capi::*;
 
 #[test]
-fn asimov_discovery_z_forms() {
+fn asimov_discovery_z_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -23,6 +23,11 @@ fn asimov_discovery_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_discovery_z_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_ratio(
@@ -33,6 +38,11 @@ fn asimov_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_ratio(
@@ -46,6 +56,10 @@ fn asimov_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -60,6 +74,11 @@ fn asimov_discovery_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_discovery_z_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_i64(
@@ -70,6 +89,10 @@ fn asimov_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -100,7 +123,7 @@ fn asimov_discovery_z_forms() {
 }
 
 #[test]
-fn asimov_discovery_z_unc_forms() {
+fn asimov_discovery_z_unc_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -127,6 +150,11 @@ fn asimov_discovery_z_unc_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_discovery_z_unc_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_unc_ratio(
@@ -138,6 +166,11 @@ fn asimov_discovery_z_unc_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_unc_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_unc_ratio(
@@ -152,6 +185,10 @@ fn asimov_discovery_z_unc_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_unc_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -178,6 +215,11 @@ fn asimov_discovery_z_unc_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_discovery_z_unc_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_discovery_z_unc_i64(
@@ -189,6 +231,10 @@ fn asimov_discovery_z_unc_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_discovery_z_unc_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -221,7 +267,7 @@ fn asimov_discovery_z_unc_forms() {
 }
 
 #[test]
-fn asimov_exclusion_z_forms() {
+fn asimov_exclusion_z_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -241,6 +287,11 @@ fn asimov_exclusion_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_exclusion_z_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_exclusion_z_ratio(
@@ -251,6 +302,11 @@ fn asimov_exclusion_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_exclusion_z_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_exclusion_z_ratio(
@@ -264,6 +320,10 @@ fn asimov_exclusion_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_exclusion_z_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -278,6 +338,11 @@ fn asimov_exclusion_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn asimov_exclusion_z_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_asimov_exclusion_z_i64(
@@ -288,6 +353,10 @@ fn asimov_exclusion_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn asimov_exclusion_z_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -318,7 +387,7 @@ fn asimov_exclusion_z_forms() {
 }
 
 #[test]
-fn p_value_from_q_forms() {
+fn p_value_from_q_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -336,6 +405,11 @@ fn p_value_from_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn p_value_from_q_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_from_q_ratio(
@@ -345,6 +419,11 @@ fn p_value_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_from_q_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_from_q_ratio(
@@ -357,6 +436,10 @@ fn p_value_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_from_q_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -369,6 +452,11 @@ fn p_value_from_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn p_value_from_q_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_from_q_i64(
@@ -378,6 +466,10 @@ fn p_value_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_from_q_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -401,7 +493,7 @@ fn p_value_from_q_forms() {
 }
 
 #[test]
-fn p_value_q_tilde_forms() {
+fn p_value_q_tilde_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -421,6 +513,11 @@ fn p_value_q_tilde_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn p_value_q_tilde_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_q_tilde_ratio(
@@ -431,6 +528,11 @@ fn p_value_q_tilde_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_q_tilde_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_q_tilde_ratio(
@@ -444,6 +546,10 @@ fn p_value_q_tilde_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_q_tilde_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -458,6 +564,11 @@ fn p_value_q_tilde_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn p_value_q_tilde_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_p_value_q_tilde_i64(
@@ -468,6 +579,10 @@ fn p_value_q_tilde_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn p_value_q_tilde_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -497,7 +612,7 @@ fn p_value_q_tilde_forms() {
 }
 
 #[test]
-fn cls_from_q_forms() {
+fn cls_from_q_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -516,6 +631,11 @@ fn cls_from_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_from_q_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_from_q_ratio(
@@ -526,6 +646,11 @@ fn cls_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_from_q_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_from_q_ratio(
@@ -539,6 +664,10 @@ fn cls_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_from_q_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -551,6 +680,11 @@ fn cls_from_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_from_q_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_from_q_i64(
@@ -561,6 +695,10 @@ fn cls_from_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_from_q_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -586,7 +724,7 @@ fn cls_from_q_forms() {
 }
 
 #[test]
-fn expected_cls_limit_forms() {
+fn expected_cls_limit_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -607,6 +745,11 @@ fn expected_cls_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn expected_cls_limit_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_expected_cls_limit_ratio(
@@ -618,6 +761,11 @@ fn expected_cls_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn expected_cls_limit_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_expected_cls_limit_ratio(
@@ -632,6 +780,10 @@ fn expected_cls_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn expected_cls_limit_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -646,6 +798,11 @@ fn expected_cls_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn expected_cls_limit_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_expected_cls_limit_i64(
@@ -657,6 +814,10 @@ fn expected_cls_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn expected_cls_limit_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -689,7 +850,7 @@ fn expected_cls_limit_forms() {
 }
 
 #[test]
-fn beta_cdf_forms() {
+fn beta_cdf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -710,6 +871,11 @@ fn beta_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn beta_cdf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_cdf_ratio(
@@ -721,6 +887,11 @@ fn beta_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_cdf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_cdf_ratio(
@@ -735,6 +906,10 @@ fn beta_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_cdf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -748,6 +923,11 @@ fn beta_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn beta_cdf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_cdf_i64(
@@ -759,6 +939,10 @@ fn beta_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_cdf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -791,7 +975,7 @@ fn beta_cdf_forms() {
 }
 
 #[test]
-fn beta_quantile_forms() {
+fn beta_quantile_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -812,6 +996,11 @@ fn beta_quantile_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn beta_quantile_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_quantile_ratio(
@@ -823,6 +1012,11 @@ fn beta_quantile_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_quantile_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_quantile_ratio(
@@ -837,6 +1031,10 @@ fn beta_quantile_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_quantile_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -851,6 +1049,11 @@ fn beta_quantile_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn beta_quantile_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_beta_quantile_i64(
@@ -862,6 +1065,10 @@ fn beta_quantile_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn beta_quantile_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -894,7 +1101,7 @@ fn beta_quantile_forms() {
 }
 
 #[test]
-fn cls_values_forms() {
+fn cls_values_ratio_example() {
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f64; 3] = [0.0; 3];
     {
@@ -915,6 +1122,11 @@ fn cls_values_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_values_ratio_zero() {
+    let mut actual: [f64; 3] = [0.0; 3];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_values_ratio(
@@ -926,6 +1138,11 @@ fn cls_values_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_values_ratio_large() {
+    let mut actual: [f64; 3] = [0.0; 3];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_values_ratio(
@@ -940,6 +1157,10 @@ fn cls_values_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_values_i64_example() {
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f64; 3] = [0.0; 3];
     {
@@ -953,6 +1174,11 @@ fn cls_values_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_values_i64_large() {
+    let mut actual: [f64; 3] = [0.0; 3];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_values_i64(
@@ -964,6 +1190,10 @@ fn cls_values_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_values_f32_example() {
     let mut expected: [f64; 3] = [0.0; 3];
     let mut actual: [f32; 3] = [0.0; 3];
     {
@@ -989,7 +1219,7 @@ fn cls_values_forms() {
 }
 
 #[test]
-fn cls_upper_limit_forms() {
+fn cls_upper_limit_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -1010,6 +1240,11 @@ fn cls_upper_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_upper_limit_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_upper_limit_ratio(
@@ -1021,6 +1256,11 @@ fn cls_upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_upper_limit_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_upper_limit_ratio(
@@ -1035,6 +1275,10 @@ fn cls_upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_upper_limit_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -1049,6 +1293,11 @@ fn cls_upper_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_upper_limit_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_upper_limit_i64(
@@ -1060,6 +1309,10 @@ fn cls_upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_upper_limit_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -1092,7 +1345,7 @@ fn cls_upper_limit_forms() {
 }
 
 #[test]
-fn cls_expected_limits_forms() {
+fn cls_expected_limits_ratio_example() {
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f64; 5] = [0.0; 5];
     {
@@ -1112,6 +1365,11 @@ fn cls_expected_limits_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_expected_limits_ratio_zero() {
+    let mut actual: [f64; 5] = [0.0; 5];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_expected_limits_ratio(
@@ -1122,6 +1380,11 @@ fn cls_expected_limits_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_expected_limits_ratio_large() {
+    let mut actual: [f64; 5] = [0.0; 5];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_expected_limits_ratio(
@@ -1135,6 +1398,10 @@ fn cls_expected_limits_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_expected_limits_i64_example() {
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f64; 5] = [0.0; 5];
     {
@@ -1149,6 +1416,11 @@ fn cls_expected_limits_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn cls_expected_limits_i64_large() {
+    let mut actual: [f64; 5] = [0.0; 5];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_cls_expected_limits_i64(
@@ -1159,6 +1431,10 @@ fn cls_expected_limits_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn cls_expected_limits_f32_example() {
     let mut expected: [f64; 5] = [0.0; 5];
     let mut actual: [f32; 5] = [0.0; 5];
     {
@@ -1188,7 +1464,7 @@ fn cls_expected_limits_forms() {
 }
 
 #[test]
-fn count_ratio_interval_forms() {
+fn count_ratio_interval_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1225,6 +1501,11 @@ fn count_ratio_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn count_ratio_interval_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_count_ratio_interval_ratio(
@@ -1241,6 +1522,11 @@ fn count_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn count_ratio_interval_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_count_ratio_interval_ratio(
@@ -1260,6 +1546,10 @@ fn count_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn count_ratio_interval_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1296,6 +1586,11 @@ fn count_ratio_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn count_ratio_interval_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_count_ratio_interval_i64(
@@ -1312,6 +1607,10 @@ fn count_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn count_ratio_interval_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -1353,7 +1652,7 @@ fn count_ratio_interval_forms() {
 }
 
 #[test]
-fn hardness_ratio_interval_forms() {
+fn hardness_ratio_interval_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1390,6 +1689,11 @@ fn hardness_ratio_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn hardness_ratio_interval_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_hardness_ratio_interval_ratio(
@@ -1406,6 +1710,11 @@ fn hardness_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn hardness_ratio_interval_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_hardness_ratio_interval_ratio(
@@ -1425,6 +1734,10 @@ fn hardness_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn hardness_ratio_interval_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1461,6 +1774,11 @@ fn hardness_ratio_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn hardness_ratio_interval_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_hardness_ratio_interval_i64(
@@ -1477,6 +1795,10 @@ fn hardness_ratio_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn hardness_ratio_interval_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -1518,7 +1840,7 @@ fn hardness_ratio_interval_forms() {
 }
 
 #[test]
-fn discovery_p_value_forms() {
+fn discovery_p_value_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1538,6 +1860,11 @@ fn discovery_p_value_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn discovery_p_value_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_p_value_ratio(
@@ -1548,6 +1875,11 @@ fn discovery_p_value_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_p_value_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_p_value_ratio(
@@ -1561,6 +1893,10 @@ fn discovery_p_value_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_p_value_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1575,6 +1911,11 @@ fn discovery_p_value_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn discovery_p_value_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_p_value_i64(
@@ -1585,6 +1926,10 @@ fn discovery_p_value_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_p_value_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -1609,7 +1954,7 @@ fn discovery_p_value_forms() {
 }
 
 #[test]
-fn lr_discovery_z_forms() {
+fn lr_discovery_z_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -1629,6 +1974,11 @@ fn lr_discovery_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn lr_discovery_z_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lr_discovery_z_ratio(
@@ -1639,6 +1989,11 @@ fn lr_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lr_discovery_z_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lr_discovery_z_ratio(
@@ -1652,6 +2007,10 @@ fn lr_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lr_discovery_z_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -1666,6 +2025,11 @@ fn lr_discovery_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn lr_discovery_z_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lr_discovery_z_i64(
@@ -1676,6 +2040,10 @@ fn lr_discovery_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lr_discovery_z_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -1701,7 +2069,7 @@ fn lr_discovery_z_forms() {
 }
 
 #[test]
-fn discovery_count_forms() {
+fn discovery_count_ratio_example() {
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
     {
@@ -1721,6 +2089,11 @@ fn discovery_count_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn discovery_count_ratio_zero() {
+    let mut actual: u32 = 0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_count_ratio(
@@ -1731,6 +2104,11 @@ fn discovery_count_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_count_ratio_large() {
+    let mut actual: u32 = 0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_count_ratio(
@@ -1744,6 +2122,10 @@ fn discovery_count_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_count_i64_example() {
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
     {
@@ -1758,6 +2140,11 @@ fn discovery_count_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn discovery_count_i64_large() {
+    let mut actual: u32 = 0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_discovery_count_i64(
@@ -1768,6 +2155,10 @@ fn discovery_count_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn discovery_count_f32_example() {
     let mut expected: u32 = 0;
     let mut actual: u32 = 0;
     {
@@ -1795,7 +2186,7 @@ fn discovery_count_forms() {
 }
 
 #[test]
-fn fc_gauss_acceptance_forms() {
+fn fc_gauss_acceptance_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1815,6 +2206,11 @@ fn fc_gauss_acceptance_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_acceptance_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_acceptance_ratio(
@@ -1825,6 +2221,11 @@ fn fc_gauss_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_acceptance_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_acceptance_ratio(
@@ -1838,6 +2239,10 @@ fn fc_gauss_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_acceptance_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1852,6 +2257,11 @@ fn fc_gauss_acceptance_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_acceptance_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_acceptance_i64(
@@ -1862,6 +2272,10 @@ fn fc_gauss_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_acceptance_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -1891,7 +2305,7 @@ fn fc_gauss_acceptance_forms() {
 }
 
 #[test]
-fn fc_gauss_interval_forms() {
+fn fc_gauss_interval_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1911,6 +2325,11 @@ fn fc_gauss_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_interval_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_ratio(
@@ -1921,6 +2340,11 @@ fn fc_gauss_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_ratio(
@@ -1934,6 +2358,10 @@ fn fc_gauss_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -1948,6 +2376,11 @@ fn fc_gauss_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_interval_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_i64(
@@ -1958,6 +2391,10 @@ fn fc_gauss_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -1987,7 +2424,7 @@ fn fc_gauss_interval_forms() {
 }
 
 #[test]
-fn fc_gauss_interval_sigma_forms() {
+fn fc_gauss_interval_sigma_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2014,6 +2451,11 @@ fn fc_gauss_interval_sigma_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_interval_sigma_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_sigma_ratio(
@@ -2025,6 +2467,11 @@ fn fc_gauss_interval_sigma_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_sigma_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_sigma_ratio(
@@ -2039,6 +2486,10 @@ fn fc_gauss_interval_sigma_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_sigma_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2065,6 +2516,11 @@ fn fc_gauss_interval_sigma_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_gauss_interval_sigma_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_gauss_interval_sigma_i64(
@@ -2076,6 +2532,10 @@ fn fc_gauss_interval_sigma_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_gauss_interval_sigma_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -2107,7 +2567,7 @@ fn fc_gauss_interval_sigma_forms() {
 }
 
 #[test]
-fn fc_acceptance_forms() {
+fn fc_acceptance_ratio_example() {
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
     {
@@ -2128,6 +2588,11 @@ fn fc_acceptance_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_acceptance_ratio_zero() {
+    let mut actual: [u32; 2] = [0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_acceptance_ratio(
@@ -2139,6 +2604,11 @@ fn fc_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_acceptance_ratio_large() {
+    let mut actual: [u32; 2] = [0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_acceptance_ratio(
@@ -2153,6 +2623,10 @@ fn fc_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_acceptance_i64_example() {
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
     {
@@ -2167,6 +2641,11 @@ fn fc_acceptance_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_acceptance_i64_large() {
+    let mut actual: [u32; 2] = [0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_acceptance_i64(
@@ -2178,6 +2657,10 @@ fn fc_acceptance_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_acceptance_f32_example() {
     let mut expected: [u32; 2] = [0; 2];
     let mut actual: [u32; 2] = [0; 2];
     {
@@ -2207,7 +2690,7 @@ fn fc_acceptance_forms() {
 }
 
 #[test]
-fn fc_interval_forms() {
+fn fc_interval_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2241,6 +2724,11 @@ fn fc_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_interval_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_interval_ratio(
@@ -2257,6 +2745,11 @@ fn fc_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_interval_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_interval_ratio(
@@ -2276,6 +2769,10 @@ fn fc_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_interval_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2298,6 +2795,11 @@ fn fc_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fc_interval_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fc_interval_i64(
@@ -2311,6 +2813,10 @@ fn fc_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fc_interval_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -2346,7 +2852,7 @@ fn fc_interval_forms() {
 }
 
 #[test]
-fn fraction_interval_bayes_forms() {
+fn fraction_interval_bayes_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2380,6 +2886,11 @@ fn fraction_interval_bayes_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_bayes_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_bayes_ratio(
@@ -2393,6 +2904,11 @@ fn fraction_interval_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_bayes_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_bayes_ratio(
@@ -2409,6 +2925,10 @@ fn fraction_interval_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_bayes_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2439,6 +2959,11 @@ fn fraction_interval_bayes_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_bayes_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_bayes_i64(
@@ -2452,6 +2977,10 @@ fn fraction_interval_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_bayes_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -2487,7 +3016,7 @@ fn fraction_interval_bayes_forms() {
 }
 
 #[test]
-fn fraction_median_bayes_forms() {
+fn fraction_median_bayes_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -2516,6 +3045,11 @@ fn fraction_median_bayes_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_median_bayes_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_median_bayes_ratio(
@@ -2528,6 +3062,11 @@ fn fraction_median_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_median_bayes_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_median_bayes_ratio(
@@ -2543,6 +3082,10 @@ fn fraction_median_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_median_bayes_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -2571,6 +3114,11 @@ fn fraction_median_bayes_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_median_bayes_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_median_bayes_i64(
@@ -2583,6 +3131,10 @@ fn fraction_median_bayes_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_median_bayes_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -2617,7 +3169,7 @@ fn fraction_median_bayes_forms() {
 }
 
 #[test]
-fn fraction_interval_exact_forms() {
+fn fraction_interval_exact_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2644,6 +3196,11 @@ fn fraction_interval_exact_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_exact_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_exact_ratio(
@@ -2655,6 +3212,11 @@ fn fraction_interval_exact_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_exact_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_exact_ratio(
@@ -2669,6 +3231,10 @@ fn fraction_interval_exact_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_exact_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2695,6 +3261,11 @@ fn fraction_interval_exact_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_exact_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_exact_i64(
@@ -2706,6 +3277,10 @@ fn fraction_interval_exact_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_exact_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -2737,7 +3312,7 @@ fn fraction_interval_exact_forms() {
 }
 
 #[test]
-fn fraction_interval_wilson_forms() {
+fn fraction_interval_wilson_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2764,6 +3339,11 @@ fn fraction_interval_wilson_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_wilson_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_wilson_ratio(
@@ -2775,6 +3355,11 @@ fn fraction_interval_wilson_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_wilson_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_wilson_ratio(
@@ -2789,6 +3374,10 @@ fn fraction_interval_wilson_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_wilson_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -2815,6 +3404,11 @@ fn fraction_interval_wilson_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn fraction_interval_wilson_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_fraction_interval_wilson_i64(
@@ -2826,6 +3420,10 @@ fn fraction_interval_wilson_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn fraction_interval_wilson_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -2857,7 +3455,7 @@ fn fraction_interval_wilson_forms() {
 }
 
 #[test]
-fn gross_vitells_p_global_forms() {
+fn gross_vitells_p_global_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -2884,6 +3482,11 @@ fn gross_vitells_p_global_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn gross_vitells_p_global_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_gross_vitells_p_global_ratio(
@@ -2895,6 +3498,11 @@ fn gross_vitells_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn gross_vitells_p_global_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_gross_vitells_p_global_ratio(
@@ -2909,6 +3517,10 @@ fn gross_vitells_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn gross_vitells_p_global_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -2929,6 +3541,11 @@ fn gross_vitells_p_global_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn gross_vitells_p_global_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_gross_vitells_p_global_i64(
@@ -2940,6 +3557,10 @@ fn gross_vitells_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn gross_vitells_p_global_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -2972,7 +3593,7 @@ fn gross_vitells_p_global_forms() {
 }
 
 #[test]
-fn trials_factor_forms() {
+fn trials_factor_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -2993,6 +3614,11 @@ fn trials_factor_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn trials_factor_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_trials_factor_ratio(
@@ -3004,6 +3630,11 @@ fn trials_factor_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn trials_factor_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_trials_factor_ratio(
@@ -3018,6 +3649,10 @@ fn trials_factor_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn trials_factor_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3032,6 +3667,11 @@ fn trials_factor_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn trials_factor_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_trials_factor_i64(
@@ -3043,6 +3683,10 @@ fn trials_factor_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn trials_factor_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3075,7 +3719,7 @@ fn trials_factor_forms() {
 }
 
 #[test]
-fn sidak_p_global_forms() {
+fn sidak_p_global_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3098,6 +3742,11 @@ fn sidak_p_global_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn sidak_p_global_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_sidak_p_global_ratio(
@@ -3108,6 +3757,11 @@ fn sidak_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn sidak_p_global_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_sidak_p_global_ratio(
@@ -3121,6 +3775,10 @@ fn sidak_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn sidak_p_global_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3135,6 +3793,11 @@ fn sidak_p_global_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn sidak_p_global_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_sidak_p_global_i64(
@@ -3145,6 +3808,10 @@ fn sidak_p_global_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn sidak_p_global_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3175,7 +3842,7 @@ fn sidak_p_global_forms() {
 }
 
 #[test]
-fn upper_limit_forms() {
+fn upper_limit_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3194,6 +3861,11 @@ fn upper_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn upper_limit_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_upper_limit_ratio(
@@ -3204,6 +3876,11 @@ fn upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn upper_limit_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_upper_limit_ratio(
@@ -3217,6 +3894,10 @@ fn upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn upper_limit_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3229,6 +3910,11 @@ fn upper_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn upper_limit_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_upper_limit_i64(
@@ -3239,6 +3925,10 @@ fn upper_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn upper_limit_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3264,7 +3954,7 @@ fn upper_limit_forms() {
 }
 
 #[test]
-fn lower_limit_forms() {
+fn lower_limit_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3283,6 +3973,11 @@ fn lower_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn lower_limit_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lower_limit_ratio(
@@ -3293,6 +3988,11 @@ fn lower_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lower_limit_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lower_limit_ratio(
@@ -3306,6 +4006,10 @@ fn lower_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lower_limit_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3318,6 +4022,11 @@ fn lower_limit_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn lower_limit_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_lower_limit_i64(
@@ -3328,6 +4037,10 @@ fn lower_limit_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn lower_limit_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3353,7 +4066,7 @@ fn lower_limit_forms() {
 }
 
 #[test]
-fn central_interval_forms() {
+fn central_interval_ratio_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -3373,6 +4086,11 @@ fn central_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn central_interval_ratio_zero() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_central_interval_ratio(
@@ -3383,6 +4101,11 @@ fn central_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn central_interval_ratio_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_central_interval_ratio(
@@ -3396,6 +4119,10 @@ fn central_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn central_interval_i64_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f64; 2] = [0.0; 2];
     {
@@ -3410,6 +4137,11 @@ fn central_interval_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn central_interval_i64_large() {
+    let mut actual: [f64; 2] = [0.0; 2];
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_central_interval_i64(
@@ -3420,6 +4152,10 @@ fn central_interval_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn central_interval_f32_example() {
     let mut expected: [f64; 2] = [0.0; 2];
     let mut actual: [f32; 2] = [0.0; 2];
     {
@@ -3444,7 +4180,7 @@ fn central_interval_forms() {
 }
 
 #[test]
-fn normal_sf_forms() {
+fn normal_sf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3461,6 +4197,11 @@ fn normal_sf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn normal_sf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_sf_ratio(
@@ -3470,6 +4211,11 @@ fn normal_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_sf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_sf_ratio(
@@ -3482,6 +4228,10 @@ fn normal_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_sf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3492,6 +4242,11 @@ fn normal_sf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn normal_sf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_sf_i64(
@@ -3501,6 +4256,10 @@ fn normal_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_sf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3520,7 +4279,7 @@ fn normal_sf_forms() {
 }
 
 #[test]
-fn normal_cdf_forms() {
+fn normal_cdf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3537,6 +4296,11 @@ fn normal_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn normal_cdf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_cdf_ratio(
@@ -3546,6 +4310,11 @@ fn normal_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_cdf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_cdf_ratio(
@@ -3558,6 +4327,10 @@ fn normal_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_cdf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3568,6 +4341,11 @@ fn normal_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn normal_cdf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_normal_cdf_i64(
@@ -3577,6 +4355,10 @@ fn normal_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn normal_cdf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3601,7 +4383,7 @@ fn normal_cdf_forms() {
 }
 
 #[test]
-fn z_from_p_forms() {
+fn z_from_p_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3618,6 +4400,11 @@ fn z_from_p_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn z_from_p_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_z_from_p_ratio(
@@ -3627,6 +4414,11 @@ fn z_from_p_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn z_from_p_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_z_from_p_ratio(
@@ -3639,6 +4431,10 @@ fn z_from_p_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn z_from_p_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3649,6 +4445,11 @@ fn z_from_p_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn z_from_p_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_z_from_p_i64(
@@ -3658,6 +4459,10 @@ fn z_from_p_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn z_from_p_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3677,7 +4482,7 @@ fn z_from_p_forms() {
 }
 
 #[test]
-fn li_ma_z_forms() {
+fn li_ma_z_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3697,6 +4502,11 @@ fn li_ma_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn li_ma_z_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_li_ma_z_ratio(
@@ -3708,6 +4518,11 @@ fn li_ma_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn li_ma_z_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_li_ma_z_ratio(
@@ -3722,6 +4537,10 @@ fn li_ma_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn li_ma_z_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3734,6 +4553,11 @@ fn li_ma_z_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn li_ma_z_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_li_ma_z_i64(
@@ -3745,6 +4569,10 @@ fn li_ma_z_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn li_ma_z_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3771,7 +4599,7 @@ fn li_ma_z_forms() {
 }
 
 #[test]
-fn onoff_profile_b_forms() {
+fn onoff_profile_b_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3793,6 +4621,11 @@ fn onoff_profile_b_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_profile_b_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_profile_b_ratio(
@@ -3805,6 +4638,11 @@ fn onoff_profile_b_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_profile_b_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_profile_b_ratio(
@@ -3820,6 +4658,10 @@ fn onoff_profile_b_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_profile_b_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3834,6 +4676,11 @@ fn onoff_profile_b_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_profile_b_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_profile_b_i64(
@@ -3846,6 +4693,10 @@ fn onoff_profile_b_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_profile_b_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3880,7 +4731,7 @@ fn onoff_profile_b_forms() {
 }
 
 #[test]
-fn onoff_q_forms() {
+fn onoff_q_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3902,6 +4753,11 @@ fn onoff_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_q_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_q_ratio(
@@ -3914,6 +4770,11 @@ fn onoff_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_q_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_q_ratio(
@@ -3929,6 +4790,10 @@ fn onoff_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_q_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -3943,6 +4808,11 @@ fn onoff_q_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_q_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_q_i64(
@@ -3955,6 +4825,10 @@ fn onoff_q_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_q_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -3989,7 +4863,7 @@ fn onoff_q_forms() {
 }
 
 #[test]
-fn onoff_p_bi_forms() {
+fn onoff_p_bi_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4009,6 +4883,11 @@ fn onoff_p_bi_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_p_bi_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_p_bi_ratio(
@@ -4020,6 +4899,11 @@ fn onoff_p_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_p_bi_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_p_bi_ratio(
@@ -4034,6 +4918,10 @@ fn onoff_p_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_p_bi_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4046,6 +4934,11 @@ fn onoff_p_bi_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_p_bi_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_p_bi_i64(
@@ -4057,6 +4950,10 @@ fn onoff_p_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_p_bi_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -4083,7 +4980,7 @@ fn onoff_p_bi_forms() {
 }
 
 #[test]
-fn onoff_z_bi_forms() {
+fn onoff_z_bi_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4103,6 +5000,11 @@ fn onoff_z_bi_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_z_bi_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_z_bi_ratio(
@@ -4114,6 +5016,11 @@ fn onoff_z_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_z_bi_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_z_bi_ratio(
@@ -4128,6 +5035,10 @@ fn onoff_z_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_z_bi_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4140,6 +5051,11 @@ fn onoff_z_bi_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn onoff_z_bi_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_onoff_z_bi_i64(
@@ -4151,6 +5067,10 @@ fn onoff_z_bi_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn onoff_z_bi_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -4177,7 +5097,7 @@ fn onoff_z_bi_forms() {
 }
 
 #[test]
-fn poisson_pmf_forms() {
+fn poisson_pmf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4196,6 +5116,11 @@ fn poisson_pmf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_pmf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_pmf_ratio(
@@ -4206,6 +5131,11 @@ fn poisson_pmf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_pmf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_pmf_ratio(
@@ -4219,6 +5149,10 @@ fn poisson_pmf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_pmf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4231,6 +5165,11 @@ fn poisson_pmf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_pmf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_pmf_i64(
@@ -4241,6 +5180,10 @@ fn poisson_pmf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_pmf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -4266,7 +5209,7 @@ fn poisson_pmf_forms() {
 }
 
 #[test]
-fn poisson_cdf_forms() {
+fn poisson_cdf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4285,6 +5228,11 @@ fn poisson_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_cdf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_cdf_ratio(
@@ -4295,6 +5243,11 @@ fn poisson_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_cdf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_cdf_ratio(
@@ -4308,6 +5261,10 @@ fn poisson_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_cdf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4320,6 +5277,11 @@ fn poisson_cdf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_cdf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_cdf_i64(
@@ -4330,6 +5292,10 @@ fn poisson_cdf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_cdf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {
@@ -4355,7 +5321,7 @@ fn poisson_cdf_forms() {
 }
 
 #[test]
-fn poisson_sf_forms() {
+fn poisson_sf_ratio_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4377,6 +5343,11 @@ fn poisson_sf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_sf_ratio_zero() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_sf_ratio(
@@ -4387,6 +5358,11 @@ fn poisson_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_sf_ratio_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_sf_ratio(
@@ -4400,6 +5376,10 @@ fn poisson_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_sf_i64_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f64 = 0.0;
     {
@@ -4412,6 +5392,11 @@ fn poisson_sf_forms() {
         assert_eq!(a, b);
         assert_eq!(format!("{expected:?}"), format!("{actual:?}"));
     }
+}
+
+#[test]
+fn poisson_sf_i64_large() {
+    let mut actual: f64 = 0.0;
     // SAFETY: The output is live and detail is optional.
     let code = unsafe {
         rm_physstats_poisson_sf_i64(
@@ -4422,6 +5407,10 @@ fn poisson_sf_forms() {
         )
     };
     assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);
+}
+
+#[test]
+fn poisson_sf_f32_example() {
     let mut expected: f64 = 0.0;
     let mut actual: f32 = 0.0;
     {

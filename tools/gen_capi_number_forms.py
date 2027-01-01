@@ -126,8 +126,9 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
         )
     )
     real = [p for (p, ty), _ in items if ty == "f64"]
-    text = f"#[test]\nfn {row['function']}_forms() {{\n"
+    text = ""
     for form in ("ratio", "i64", "f32"):
+        text += f"#[test]\nfn {row['function']}_{form}_example() {{\n"
         args, plain = [], []
         for (_, ty), value in items:
             if ty != "f64":
@@ -157,7 +158,7 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
             "&raw mut actual, core::ptr::null_mut()) };\n"
         )
         text += comparison(form, out_type)
-        text += "    }\n"
+        text += "    }\n}\n\n"
         if form in ("ratio", "i64"):
             for bad in (
                 ["RmRatio { num: 1, den: 0 }", "RmRatio { num: 9_007_199_254_740_993, den: 1 }"]
@@ -166,6 +167,9 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
             ):
                 badargs = args.copy()
                 badargs[[p for (p, _), _ in items].index(real[0])] = bad
+                label = "zero" if "den: 0" in bad else "large"
+                text += f"#[test]\nfn {row['function']}_{form}_{label}() {{\n"
+                text += f"    let mut actual: {out_type} = {init};\n"
                 text += "    // SAFETY: The output is live and detail is optional.\n"
                 text += (
                     f"    let code = unsafe {{ {name}_{form}({', '.join(badargs)}, "
@@ -174,7 +178,8 @@ def example_test(row: dict[str, str], params: list[tuple[str, str]]) -> str:
                 text += (
                     "    assert_eq!(rm_physstats_error_kind(code), RM_PHYSSTATS_INVALID_INPUT);\n"
                 )
-    return text + "}\n\n"
+                text += "}\n\n"
+    return text
 
 
 def files() -> dict[str, str]:
