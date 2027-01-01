@@ -39,7 +39,9 @@ fn blocks(page: &str) -> Vec<Block> {
         }
         if line.starts_with("## ") {
             quick = line == "## Quick start" || line == "## Number types";
-            if line == "## Number types" { name = "number_types".to_owned(); }
+            if line == "## Number types" {
+                name = "number_types".to_owned();
+            }
         }
         let indent = if quick { "" } else { "  " };
         if line == format!("{indent}```c")

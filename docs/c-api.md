@@ -1795,7 +1795,7 @@ integer. The ratio form normalizes signed denominators, rejects zero denominator
 and also rejects an integral ratio that cannot be represented exactly in `double`.
 Other ratios round once to `double` before the existing numerical calculation.
 
-All current ratio forms in [the shared index](number-forms.tsv) have rounded
+All current ratio forms in the shared index (`docs/number-forms.tsv`) have rounded
 results, so `_ratio` and `_i64` keep the plain output type. The `rm_ratio` input
 struct has two `int64_t` fields, `num` and `den`. It is passed by value. Counts,
 method selectors, output arrays, return codes and optional error details retain
@@ -1827,6 +1827,6 @@ int main(void) {
 They have no `_ratio` or `_i64` form: converting their input lists needs
 caller-supplied workspace that the present C binding does not provide. The library
 allocates no storage. `onoff_profile_b_batch` has no plain C binding, so it has no
-C number forms. [The generated coverage table](c-number-forms.tsv) checks these
+C number forms. The generated coverage table (`docs/c-number-forms.tsv`) checks these
 exceptions against the shared index. Error-kind and version utilities have no real
 parameters and need no number forms.
