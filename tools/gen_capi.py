@@ -66,7 +66,7 @@ def structures(source: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
     for block in source.split("\n#[repr(C)]")[1:]:
         item = require(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)? \{(.*?)\n\}.*", block)
         structs.append(item)
-        types[item[1]] = item[1]
+        types[item[1]] = "rm_ratio" if item[1] == "RmRatio" else item[1]
         if item[2]:
             types[f"{item[1]}<f64>"] = item[1]
             types[f"{item[1]}<f32>"] = f"{item[1]}_f32"
@@ -78,7 +78,7 @@ def structures(source: str) -> tuple[list[tuple[str, str]], dict[str, str]]:
                     continue
                 field = require(r"pub (\w+): (.+),", line)
                 fields.append(declaration(field[2], field[1], types | {"T": real}) + ";")
-            name = item[1] + suffix
+            name = types[item[1]] + suffix
             if not fields:
                 message = f"empty struct: {name}"
                 raise ValueError(message)
@@ -199,7 +199,10 @@ def main() -> int:
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         return 2
     try:
-        header = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")).encode("utf-8")
+        source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
+        for module in ("number_forms", "number_forms_generated"):
+            source += "\n" + (ROOT / f"capi/src/{module}.rs").read_text(encoding="utf-8")
+        header = generate(source).encode("utf-8")
         path = ROOT / HEADER
         if sys.argv[1:]:
             if not path.exists() or path.read_bytes() != header:
