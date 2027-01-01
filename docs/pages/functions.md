@@ -1270,7 +1270,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Sources:** no outside source. [How it works](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/methods/batch.md#batch_kernel) (complete).
 
-
 ## Independent uncertainty forms
 
 Precision: first-order propagation in f64, rounded to the input type. The nominal value
