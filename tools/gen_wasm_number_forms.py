@@ -21,7 +21,7 @@ def signatures(source: str) -> dict[str, tuple[str, str]]:
     """Read the plain declarations, excluding measured overloads."""
     return {
         name: (args, result)
-        for name, args, result in re.findall(r"^  (\w+)\(([^\n]*)\): (\w+);", source, re.M)
+        for name, args, result in re.findall(r"^  (\w+)\(([^\n]*)\): (\w+);", source, re.MULTILINE)
         if "Input" not in args
     }
 
@@ -43,8 +43,10 @@ def generate() -> dict[Path, str]:
     js = (TEMPLATES / "phys-stats.js.in").read_text()
     types = (TEMPLATES / "phys-stats.d.ts.in").read_text()
     sigs = signatures(types)
-    names = dict(re.findall(r"^  \['(\w+)', '(\w+)'", js, re.M))
-    names.update(countRatioInterval="count_ratio_interval", hardnessRatioInterval="hardness_ratio_interval")
+    names = dict(re.findall(r"^  \['(\w+)', '(\w+)'", js, re.MULTILINE))
+    names.update(
+        countRatioInterval="count_ratio_interval", hardnessRatioInterval="hardness_ratio_interval"
+    )
     by_name = {row["function"]: row for row in inventory()}
     entries, declarations = [], []
     for member, name in names.items():
@@ -52,20 +54,34 @@ def generate() -> dict[Path, str]:
         args, result = sigs[member]
         params = [part.split(": ", 1) for part in args.split(", ")]
         kinds = [kind(member, *p) for p in params]
-        forms = [suffix for col, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")) if row[col] != "-"]
+        forms = [
+            suffix
+            for col, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64"))
+            if row[col] != "-"
+        ]
         entries.append([member, kinds, forms])
         for suffix in forms:
             converted = []
             for (param, type_), category in zip(params, kinds, strict=True):
+                rendered_type = type_
                 if suffix != "F32" and category != "same":
                     exact = "bigint" if suffix == "I64" else "ExactInput"
-                    type_ = {"real": exact, "list": f"ArrayLike<{exact}>", "method": "ExactRatioMethod" if suffix == "Ratio" else "IntegerRatioMethod"}[category]
-                converted.append(f"{param}: {type_}")
+                    rendered_type = {
+                        "real": exact,
+                        "list": f"ArrayLike<{exact}>",
+                        "method": "ExactRatioMethod" if suffix == "Ratio" else "IntegerRatioMethod",
+                    }[category]
+                converted.append(f"{param}: {rendered_type}")
             declarations.append(f"  {member}{suffix}({', '.join(converted)}): {result};")
-    helper = (TEMPLATES / "number-forms.js.in").read_text().replace("NUMBER_FORM_TABLE", json.dumps(entries, indent=2))
+    helper = (
+        (TEMPLATES / "number-forms.js.in")
+        .read_text()
+        .replace("NUMBER_FORM_TABLE", json.dumps(entries, indent=2))
+    )
     return {
         ROOT / "wasm/js/phys-stats.js": BANNER + js.replace("// NUMBER_FORMS", helper),
-        ROOT / "wasm/js/phys-stats.d.ts": BANNER + types.replace("// NUMBER_FORMS", "\n".join(declarations)),
+        ROOT / "wasm/js/phys-stats.d.ts": BANNER
+        + types.replace("// NUMBER_FORMS", "\n".join(declarations)),
     }
 
 
