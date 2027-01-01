@@ -62,10 +62,8 @@ def _wrapper(
         for (key, value), kind in items:
             if kind == "real":
                 values.append(value)
-            elif kind == "list":
-                values.extend(value)
-            elif key == "rest":
-                values.extend(value[1:])
+            elif kind == "list" or key == "rest":
+                values.extend(value if kind == "list" else value[1:])
         single = force_single or (bool(values) and all(_is_float32(v) for v in values))
         for (key, value), kind in items:
             if kind == "real":
