@@ -1343,6 +1343,22 @@ Not in this language: onoff_profile_b_batch, batch_kernel, beta_cdf, beta_quanti
 
 Read the [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-phys-stats/blob/main/docs/guide/numbers-with-an-uncertainty.md) when an input is a measured number with a standard deviation (`std_dev`). Plain calls do not change.
 
+## Forms with uncertainty that are not in this language yet
+
+| Rust function | Reason |
+| --- | --- |
+| `beta_cdf_u` | Not exported; the Go form comes with its own task. |
+| `beta_quantile_u` | Not exported; the Go form comes with its own task. |
+| `fc_gauss_acceptance_u` | Not exported; the Go form comes with its own task. |
+| `fc_gauss_interval_u` | Not exported; the Go form comes with its own task. |
+| `fc_gauss_interval_sigma_u` | Not exported; the Go form comes with its own task. |
+| `fraction_interval_bayes_u` | Not exported; the Go form comes with its own task. |
+| `fraction_median_bayes_u` | Not exported; the Go form comes with its own task. |
+| `fraction_interval_exact_u` | Not exported; the Go form comes with its own task. |
+| `fraction_interval_wilson_u` | Not exported; the Go form comes with its own task. |
+| `onoff_p_bi_u` | Not exported; the Go form comes with its own task. |
+| `onoff_z_bi_u` | Not exported; the Go form comes with its own task. |
+
 ## Release notes
 
 Newest first. These are the changes that a Go user can see.

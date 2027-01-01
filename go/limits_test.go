@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -136,6 +137,21 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			generated[match[1]] = true
 		}
 	}
+	// Each omitted uncertainty form must have a documented reason and a Go plain function.
+	page := string(repoFile(t, "go/README.md"))
+	heading := "## Forms with uncertainty that are not in this language yet\n"
+	_, section, ok := strings.Cut(page, heading)
+	requireCondition(t, ok, "missing uncertainty omission table")
+	section, _, _ = strings.Cut(section, "\n## ")
+	omitted := map[string]bool{}
+	for _, row := range regexp.MustCompile("(?m)^\\| `([a-z_0-9]+)` \\| ([^|]+) \\|$").FindAllStringSubmatch(section, -1) {
+		name, reason := row[1], strings.TrimSpace(row[2])
+		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		requireCondition(t, plain != name && ports[plain] != nil, "omission has no Go plain function: %s", name)
+		requireCondition(t, generated[name] && ports[name] == nil, "omission is not an unported generated form: %s", name)
+		requireCondition(t, reason != "" && !omitted[name], "empty reason or duplicate omission: %s", name)
+		omitted[name] = true
+	}
 	data := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^:;]+::([^;]+);`).FindAllStringSubmatch(string(data), -1)
 	names := regexp.MustCompile(`\b[a-z_][a-z_0-9]*\b`)
@@ -144,6 +160,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		// Public function identifiers are lowercase; types and constants are excluded.
 		for _, name := range names.FindAllString(export[1], -1) {
 			if generated[name] {
+				if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+					requireCondition(t, omitted[name], "missing Go uncertainty form or documented reason: %s", name)
+				}
 				continue
 			}
 			found[name] = true
