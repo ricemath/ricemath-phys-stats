@@ -101,8 +101,21 @@ fn compile_and_run(dir: &Path, name: &str, source: &str, lib: &Path) -> Result<S
 fn number_types_has_one_section_and_one_example_per_page() {
     for path in ["docs/c-api.md", "capi/README.md"] {
         let page = std::fs::read_to_string(root().join(path)).expect("C page readable");
-        assert_eq!(page.lines().filter(|line| *line == "## Number types").count(), 1, "{path}");
-        assert_eq!(blocks(&page).iter().filter(|block| block.name == "number_types").count(), 1, "{path}");
+        assert_eq!(
+            page.lines()
+                .filter(|line| *line == "## Number types")
+                .count(),
+            1,
+            "{path}"
+        );
+        assert_eq!(
+            blocks(&page)
+                .iter()
+                .filter(|block| block.name == "number_types")
+                .count(),
+            1,
+            "{path}"
+        );
     }
 }
 
