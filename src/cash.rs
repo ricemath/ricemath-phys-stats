@@ -342,3 +342,5 @@ pub fn wstat<T: Float>(
 #[path = "generated/cash.rs"]
 mod forms;
 pub use forms::*;
+
+include!("cash_u.rs");

@@ -31,7 +31,7 @@ fn wstat_matches_envelope_derivatives_and_plain_bits() {
     let mut work = [0.0; 2];
     let signals = [m(3.0, 0.009), m(1.0, 0.003)];
     let r = cash::wstat_u(&[10, 3], &[20, 4], m(2.0, 0.006), &signals, &mut work).unwrap();
-    assert_eq!(r.value.to_bits(), cash::wstat(&[10, 3], &[20, 4], 2.0, &[3.0, 1.0]).unwrap().to_bits());
+    assert_eq!(r.value.to_bits(), cash::wstat(&[10, 3], &[20, 4], 2.0_f64, &[3.0, 1.0]).unwrap().to_bits());
     let mut variance = 0.0;
     let mut gt = 0.0;
     for (on, off, s, sd) in [(10, 20, 3.0, 0.009), (3, 4, 1.0, 0.003)] {

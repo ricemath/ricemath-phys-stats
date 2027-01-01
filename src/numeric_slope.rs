@@ -1,5 +1,6 @@
 //! Checked central differences for independent first-order uncertainty propagation.
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
+#[cfg(not(feature = "std"))]
 use crate::Float;
 
 const STEP: f64 = 1e-3;
@@ -93,7 +94,8 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    use crate::Float;
+    #[cfg(not(feature = "std"))]
+use crate::Float;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {

@@ -28,13 +28,17 @@ def signature(module: str, name: str) -> tuple[list[tuple[str, str]], int]:
     return params, int(array[1]) if array else 0
 
 
-def wrapper(module: str, name: str, values: list[str], sds: list[str]) -> tuple[str, str]:
+def wrapper(
+    module: str, name: str, values: list[str], sds: list[str]
+) -> tuple[str, str]:
     """Render one wrapper and its Monte Carlo test."""
     params, count = signature(module, name)
     if len(params) != len(values) or len(values) != len(sds):
         raise SystemExit(f"{name}: argument count mismatch")
     real = [p for p, t in params if t == "T"]
-    args = ", ".join(f"{p}: Measured<T>" if t == "T" else f"{p}: {t}" for p, t in params)
+    args = ", ".join(
+        f"{p}: Measured<T>" if t == "T" else f"{p}: {t}" for p, t in params
+    )
     plain = ", ".join(f"{p}.value()" if t == "T" else p for p, t in params)
     inner = ", ".join(f"*{p}" if t == "T" else p for p, t in params)
     path = f"crate::{module}::{name}"
@@ -77,7 +81,7 @@ def wrapper(module: str, name: str, values: list[str], sds: list[str]) -> tuple[
 /// use ricemath_phys_stats::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = ricemath_phys_stats::uncertain_rest::{name}_u({example}).unwrap();
-/// assert!({'r[0]' if count else 'r'}.std_dev >= 0.0);
+/// assert!({"r[0]" if count else "r"}.std_dev >= 0.0);
 /// ```
 ///
 /// # References
@@ -86,7 +90,7 @@ def wrapper(module: str, name: str, values: list[str], sds: list[str]) -> tuple[
 pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {path}({plain})?;
     let (spread, warning) = std_devs(
-        |[{', '.join(real)}]: &[f64; {len(real)}]| {body},
+        |[{", ".join(real)}]: &[f64; {len(real)}]| {body},
         &[{names}], &[{xs}], &[{us}],
     )?;
     if spread.iter().any(|d| !T::from_f64(*d).is_finite()) {{
@@ -95,7 +99,9 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
 {end}}}
 """
     crate = "ricemath_phys_stats"
-    test_args = ", ".join(f"*{p}" if t == "T" else v for (p, t), v in zip(params, values, strict=True))
+    test_args = ", ".join(
+        f"*{p}" if t == "T" else v for (p, t), v in zip(params, values, strict=True)
+    )
     call = f"{crate}::{module}::{name}({test_args}).unwrap()"
     x = ", ".join(v for (_, t), v in zip(params, values, strict=True) if t == "T")
     u = ", ".join(d for (_, t), d in zip(params, sds, strict=True) if t == "T")
@@ -104,7 +110,7 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = {crate}::uncertain_rest::{name}_u({example}).unwrap();
-    let f = |[{', '.join(real)}]: &[f64; {len(real)}]| {call if count else '[' + call + ']'};
+    let f = |[{", ".join(real)}]: &[f64; {len(real)}]| {call if count else "[" + call + "]"};
     check("{name}", [{x}], [{u}], f, {got});
 }}
 """
@@ -175,7 +181,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, Unavailable};
     for path, body in files.items():
         final = subprocess.run(  # executable is the repository's formatter
             ["rustfmt", "--edition", "2024", "--emit", "stdout"],
-            input=body, capture_output=True, text=True, check=True,
+            input=body,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         if path.exists() and path.read_text() == final:
             continue

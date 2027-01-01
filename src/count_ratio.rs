@@ -176,3 +176,5 @@ pub fn hardness_ratio_interval<T: Float>(
 #[path = "generated/count_ratio.rs"]
 mod forms;
 pub use forms::*;
+
+include!("count_ratio_u.rs");
