@@ -1,1 +1,2 @@
 - Generate C ratio and checked integer input forms from the shared number-form index; preserve native float forms and existing signatures.
+- Keep XLL coverage strict for unknown exports while deferring registered integer and ratio forms; preserve binding limits in the language coverage report and check the single C number-type section.
