@@ -1,0 +1,2 @@
+- Python functions select rounded ratio inputs for integers and `fractions.Fraction`, and native f32 arithmetic for all-`numpy.float32` real inputs, without importing numpy. Plain float calls keep the existing backend and results.
+- The shared number-form index drives generated Python dispatch metadata, extra binding type hints and example coverage, with checked integer conversion and lazy additional C bindings in installed wheels.

@@ -4,6 +4,7 @@
 import ast
 import csv
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -131,8 +132,7 @@ def test_no_numpy_import() -> None:
     """Given a fresh interpreter, plain and ratio calls do not import numpy."""
     subprocess.run(
         [
-            "/usr/bin/env",
-            "python3",
+            sys.executable,
             "-c",
             (
                 "import sys; import pyrmathphysstats as s; from fractions import Fraction; "
