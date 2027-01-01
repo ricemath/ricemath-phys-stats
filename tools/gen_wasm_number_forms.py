@@ -51,6 +51,9 @@ def generate() -> dict[Path, str]:
     entries, declarations = [], []
     for member, name in names.items():
         row = by_name[name]
+        if row["ratio"] not in {"-", "rounded"}:
+            message = f"{name}: the wasm transport needs an exact-result representation"
+            raise ValueError(message)
         args, result = sigs[member]
         params = [part.split(": ", 1) for part in args.split(", ")]
         kinds = [kind(member, *p) for p in params]

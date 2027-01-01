@@ -51,8 +51,9 @@ for (const row of rows.filter((r) => r.f64 !== '-')) {
   const member = camel(row.function);
   test(`${row.function}: inventory coverage and example for every form`, () => {
     if (typeof stats.f64[member] !== 'function') {
-      assert.ok(page.includes(`\`${row.function}\``), `missing page reason: ${row.function}`);
-      assert.match(page, /caller-owned.*buffers/);
+      assert.equal(row.function, 'onoff_profile_b_batch', 'unexpected missing binding');
+      assert.ok(page.includes('`onoff_profile_b_batch`'));
+      assert.match(page, /caller-owned output and per-item error buffers/);
       return;
     }
     const match = declarations.match(new RegExp(`^  ${member}\\((.+)\\):`, 'm'));
@@ -95,7 +96,8 @@ test('bigint boundaries, mixed ratios, signs and zero denominators', () => {
   assert.throws(() => f.normalSfRatio({ num: 18014398509481986n, den: 2n }), { code: 'bad_call' });
   assert.equal(f.normalSfRatio({ num: 18014398509481986n, den: 4n }), f.normalSf(4503599627370496.5));
   assert.throws(() => f.normalSfI64({ num: 1n, den: 2n }), { code: 'bad_call' });
-  assert.throws(() => f.normalSfF32(Number.MAX_VALUE));
+  assert.equal(f.normalSfF32(Number.MAX_VALUE), stats.f32.normalSf(Infinity));
+  assert.throws(() => f.asimovDiscoveryZF32(Number.MAX_VALUE, 1));
   assert.throws(() => f.normalSfF32(1n), { code: 'bad_call' });
   assert.throws(() => f.normalSfRatio(), { code: 'bad_call' });
   assert.deepEqual(f.countRatioIntervalRatio(5, 2, 1n, 1n, { num: 9n, den: 10n },
