@@ -132,7 +132,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, name := range files {
 		data, err := fs.ReadFile(dir, name)
 		requireCondition(t, err == nil, "generated source: %v", err)
-		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)\(`).FindAllStringSubmatch(string(data), -1) {
+		for _, match := range regexp.MustCompile(`(?m)^pub fn (\w+)[(<]`).FindAllStringSubmatch(string(data), -1) {
 			generated[match[1]] = true
 		}
 	}
