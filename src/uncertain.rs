@@ -353,6 +353,6 @@ mod tests {
         assert_eq!(std_dev_of(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
         let corr = [[1.0, -0.5], [-0.5, 1.0]];
         assert_eq!(std_dev_of(&[1e200, 1e200], &[1.0, 1.0], Some(&corr)), 1e200);
-        assert_eq!(std_dev_of(&[3.0, 4.0], &[2.0, 1.0], None), 2.0_f64.hypot(4.0));
+        assert_eq!(std_dev_of(&[3.0, 4.0], &[2.0, 1.0], None), libm::sqrt(20.0));
     }
 }

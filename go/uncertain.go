@@ -190,6 +190,13 @@ func checkPSD(r [][]float64, n int) error {
 // StdDevOf returns sqrt(sum over i,j of g[i] g[j] u[i] u[j] r[i][j]). A nil r
 // is the identity. A negative variance gives 0.
 func StdDevOf(g, u []float64, r [][]float64) float64 {
+	scale := 0.0
+	for i := range g {
+		term := g[i] * u[i]
+		if math.Abs(term) > scale {
+			scale = math.Abs(term)
+		}
+	}
 	variance := 0.0
 	for i := range g {
 		a := g[i] * u[i]
@@ -202,8 +209,33 @@ func StdDevOf(g, u []float64, r [][]float64) float64 {
 			case i == j:
 				c = 1
 			}
-			variance += a * b * c
+			if a != 0 && b != 0 && c != 0 {
+				variance += a * b * c
+			}
 		}
+	}
+	if math.IsNaN(variance) || math.IsInf(variance, 0) {
+		if math.IsInf(scale, 0) || scale == 0 {
+			return math.Inf(1)
+		}
+		variance = 0
+		for i := range g {
+				a := (g[i] * u[i]) / scale
+			for j := range g {
+				b := (g[j] * u[j]) / scale
+				c := 0.0
+				switch {
+				case r != nil:
+					c = r[i][j]
+				case i == j:
+					c = 1
+				}
+				if a != 0 && b != 0 && c != 0 {
+					variance += a * b * c
+				}
+			}
+		}
+		return scale * math.Sqrt(math.Max(variance, 0))
 	}
 	if variance > 0 {
 		return math.Sqrt(variance)
